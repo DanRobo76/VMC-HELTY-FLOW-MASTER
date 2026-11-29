@@ -6,6 +6,8 @@ import json
 import re
 from pathlib import Path
 
+from tests.versioni import almeno
+
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vmc_master" / "package"
 
 
@@ -22,7 +24,7 @@ def test_versioni_b34() -> None:
                             _testo("vmc_master_automazione.txt")[:1000])
     assert automazione and int(automazione.group(1)) >= 34
     manifest = json.loads((PKG.parent / "manifest.json").read_text(encoding="utf-8"))
-    assert re.fullmatch(r"9\.0\.0b(\d+)", manifest["version"]) and int(manifest["version"].split("b")[1]) >= 34
+    assert almeno(manifest["version"], "9.0.0b34")
 
 
 def test_script_non_cambiati() -> None:

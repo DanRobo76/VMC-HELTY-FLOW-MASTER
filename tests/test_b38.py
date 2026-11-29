@@ -25,6 +25,8 @@ from homeassistant.helpers.template import Template, result_as_boolean
 from homeassistant.util import dt as dt_util
 from homeassistant.util import yaml as hay
 
+from tests.versioni import almeno
+
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vmc_master" / "package"
 GREZZA = "sensor.vmc_master_status_ventola"
 SCELTA = "input_text.vmc_master_ultima_scelta_utente"
@@ -74,7 +76,7 @@ def test_versioni_b38() -> None:
         trovata = re.search(titolo + r" VMC HELTY FLOW PLUS RELEASE \[VER\. 9\.0\.0b(\d+)\]", _testo(nome)[:2000])
         assert trovata and int(trovata.group(1)) >= 38, nome
     manifest = json.loads((PKG.parent / "manifest.json").read_text(encoding="utf-8"))
-    assert re.fullmatch(r"9\.0\.0b(\d+)", manifest["version"]) and int(manifest["version"].split("b")[1]) >= 38
+    assert almeno(manifest["version"], "9.0.0b38")
     assert "RELEASE [VER. 9.0.0b31]" in _testo("vmc_master_script_cambio_ip.sh")[:1000]
     assert "RELEASE [VER. 9.0.0b32]" in _testo("vmc_master_script_cambio_nome.sh")[:1000]
 

@@ -3,6 +3,7 @@ riattivato dicono «ATTENDERE LA RIATTIVAZIONE DEL N° GRUPPO», come il pannell
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
@@ -10,6 +11,8 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.template import Template
 from homeassistant.util import yaml as hay
+
+from tests.versioni import almeno
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 FASE = "input_number.vmc_master_fase_riallineamento_al_riavvio"
@@ -155,5 +158,5 @@ def test_versioni() -> None:
     """Scheda e manifest sono cambiati nella b32: la loro versione e' almeno 9.0.0b32."""
     scheda = re.search(r"RELEASE \[VER\. 9\.0\.0b(\d+)\]", _testo("vmc_master_scheda_manuale_interfaccia.txt")[:2000])
     assert scheda and int(scheda.group(1)) >= 32
-    manifest = re.search(r'"version": "9\.0\.0b(\d+)"', (PKG.parent / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest and int(manifest.group(1)) >= 32
+    manifest = json.loads((PKG.parent / "manifest.json").read_text(encoding="utf-8"))
+    assert almeno(manifest["version"], "9.0.0b32")

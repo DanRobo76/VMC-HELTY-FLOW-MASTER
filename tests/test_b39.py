@@ -42,6 +42,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util import yaml as hay
 
 from custom_components.vmc_master import trasforma
+from tests.versioni import almeno
 
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vmc_master" / "package"
 GIORNI = ("lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato", "domenica")
@@ -166,7 +167,7 @@ def test_versioni_b39() -> None:
         trovata = re.search(titolo + r" VMC HELTY FLOW PLUS RELEASE \[VER\. 9\.0\.0b(\d+)\]", _testo(nome)[:2000])
         assert trovata and int(trovata.group(1)) >= 39, nome
     manifest = json.loads((PKG.parent / "manifest.json").read_text(encoding="utf-8"))
-    assert re.fullmatch(r"9\.0\.0b(\d+)", manifest["version"]) and int(manifest["version"].split("b")[1]) >= 39
+    assert almeno(manifest["version"], "9.0.0b39")
 
 
 # ------------------------------------------------------------------ A: uscita in Fascia
