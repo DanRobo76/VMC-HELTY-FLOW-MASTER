@@ -262,7 +262,9 @@ Dopo l'installazione tutto si regola dall'interfaccia, senza modificare lo YAML.
 Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli aprire il **Pannello Informazioni** della scheda, con 22 voci illustrate.
 
 **Da *Impostazioni → Dispositivi e servizi → VMC Master*:**
-- **nome della VMC**: la riga mostra il nome dell'App Air Guard e si aggiorna a ogni avvio; con **tre puntini → Rinomina** se ne può mostrare un altro. Il nome interno (entità, scheda) non cambia;
+- **nome della VMC**: la riga mostra il nome che la VMC ha nell'App Air Guard;
+  - per mostrare un altro nome: **tre puntini → Rinomina**;
+  - cambia solo la scritta della riga: entità e scheda restano come sono;
 - **cambiare l'IP**:
   1. icona ingranaggio sulla riga della VMC → **«Cambia l'IP della VMC»**;
   2. scrivere il nuovo IP;
@@ -595,7 +597,9 @@ After installation everything is set from the interface, without editing YAML.
 Every button asks for confirmation with the «Vuoi Procedere?» popup. For details open the card's **Pannello Informazioni**, with 22 illustrated items.
 
 **From *Settings → Devices & services → VMC Master*:**
-- **unit name**: the row shows the Air Guard name and is refreshed at every start; **three dots → Rename** shows another one. The internal name (entities, card) never changes;
+- **unit name**: the row shows the unit's name from the Air Guard app;
+  - to show another name: **three dots → Rename**;
+  - only the row's label changes: entities and card stay as they are;
 - **change the IP**:
   1. gear icon on the unit's row → **«Change the unit's IP»**;
   2. enter the new IP;
