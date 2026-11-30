@@ -71,6 +71,7 @@ from custom_components.vmc_master.nativa.motore.memoria_interna import (
 from custom_components.vmc_master.nativa.motore.memoria_interna import INTERNI
 from custom_components.vmc_master.nativa.motore.stati_logiche import stati_logiche
 from custom_components.vmc_master.nativa.tabelle import DOMANI, TOLTE
+from custom_components.vmc_master.nativa.voce import entity_id_scelta
 
 from .banco import (
     aggiungi_e_avvia,
@@ -273,9 +274,10 @@ async def test_passaggio_di_una_vmc(
                     if DOMANI[k] not in ("interna", "tolta")
                 }
                 | (set(sensori_b) - _tolte("master"))
+                | {entity_id_scelta("master")}  # 10.1: la voce delle Notifiche Audio
             )
             assert native == attese
-            assert len(native) == 367
+            assert len(native) == 368
             assert not native & _tolte("master")
             assert {e for e in sensori_b if e in native} == set(sensori_b) - _tolte(
                 "master"
@@ -541,7 +543,7 @@ async def test_passaggio_di_tre_vmc(
                 assert nuova.runtime_data.situazione == passaggio.NATIVA
                 assert (
                     len(er.async_entries_for_config_entry(registro, nuova.entry_id))
-                    == 367
+                    == 368
                 )
                 assert (
                     ir.async_get(nativa).async_get_issue(DOMAIN, ISSUE_PASSAGGIO)

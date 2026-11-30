@@ -2083,6 +2083,7 @@ riga;colonna;tipo;posto;prima;dopo
 11494;29;nome;condizione;input_boolean.vmc_master_opzione_finestra_audio;switch.vmc_master_opzione_finestra_audio
 11501;35;nome;entity;input_boolean.vmc_master_notifica_audio;switch.vmc_master_notifica_audio
 11503;35;nome;entity;input_select.vmc_master_selected_media_player_entity;select.vmc_master_selected_media_player_entity
+11505;1;riga nuova;entity;;select.vmc_master_selected_tts_engine
 11505;35;nome;entity;input_number.vmc_master_audio_volume;number.vmc_master_audio_volume
 11507;35;nome;entity;input_datetime.vmc_master_audio_start_time;time.vmc_master_audio_start_time
 11509;35;nome;entity;input_datetime.vmc_master_audio_end_time;time.vmc_master_audio_end_time
@@ -2145,6 +2146,7 @@ riga;colonna;tipo;posto;prima;dopo
 <strong>VMC Master - Ripristina Tempi di Attesa Originali</strong>
 Non ha un pulsante nella scheda: i Tempi di Attesa sono fissi e non vanno modificati.
 Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso nel Profilo Inizializzazione e parte da solo a ogni avvio di Home Assistant.";(10 s). Non riavvia Home Assistant.
+12879;74;testo;modello markdown;I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli.;I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant (i Profili non la cambiano).
 12887;19;testo;modello markdown;<summary><b>16 Booleans ON</b></summary>;<summary><b>16 Spie e Interruttori ON</b></summary>
 12890;89;testo;modello markdown;"le variabili booleane (input_boolean) del Package che in questo momento sono su ON. Sono le «spie» con cui le automazioni ricordano quale logica sta comandando la VMC e a quale velocità tornare. Le variabili sono raggruppate per funzione: un riquadro compare solo se almeno una sua variabile è ON; se nessuna è ON la voce resta vuota.";"le spie e gli interruttori dell'integrazione che in questo momento sono su ON. Con le «spie» l'integrazione ricorda quale logica sta comandando la VMC e a quale velocità tornare. Spie e interruttori sono raggruppati per funzione: un riquadro compare solo se almeno uno dei suoi è ON; se nessuno è ON la voce resta vuota."
 12906;31;testo;modello markdown;Le spie sono gestite solo dalle automazioni e non vanno modificate a mano.;Le spie sono gestite solo dall'integrazione e non si possono modificare a mano.

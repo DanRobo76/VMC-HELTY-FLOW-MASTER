@@ -11307,6 +11307,8 @@ cards:
                           secondary_info: last-updated
                         - entity: select.vmc_master_selected_media_player_entity
                           secondary_info: last-updated
+                        - entity: select.vmc_master_selected_tts_engine
+                          secondary_info: last-updated
                         - entity: number.vmc_master_audio_volume
                           secondary_info: last-updated
                         - entity: time.vmc_master_audio_start_time
@@ -12647,7 +12649,9 @@ cards:
                   <table><tr><td align="justify">
                   <b>Valori impostabili.</b> [Volume Media Player] da 0 a 1 (passo 0,05; 0,30 = 30 %); orari
                   di inizio e fine della Notifica Audio in ore e minuti. I valori impostati dai Profili si
-                  possono poi modificare liberamente entro i rispettivi intervalli.
+                  possono poi modificare liberamente entro i rispettivi intervalli. La voce che legge le
+                  Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle installate in
+                  Home Assistant (i Profili non la cambiano).
                   </td></tr></table>
                   </details>
 

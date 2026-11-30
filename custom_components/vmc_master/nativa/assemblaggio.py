@@ -21,7 +21,10 @@ template, tcp, ping e rest):
   ``ScritturaComandi`` (i servizi degli aiutanti di oggi); manda i comandi alla VMC con
   ``ClientVMC``;
 - i 34 sensori con l'istante di fine dei timer del motore (sensori_timer.py);
-- i 25 pulsanti degli script e dei comandi della scheda (pulsanti.py).
+- i 25 pulsanti degli script e dei comandi della scheda (pulsanti.py);
+- la voce delle Notifiche Audio (10.1, voce.py): la scelta «Seleziona Voce Notifiche
+  Audio», impostazione solo della versione nativa, e la chiamata che il motore fa per ogni
+  Notifica Audio (``Contesto.voce``).
 
 Il collegamento con la voce di configurazione dell'integrazione è della fase 5:
 ``VMCAssemblata.avvia`` riceve chi aggiunge le entità a Home Assistant (``aggiungi``),
@@ -58,6 +61,7 @@ from .sensori_template import (
 from .sensori_timer import SensoreTimer, collega_a_stato, crea_sensori_timer
 from .tabelle import IMPOSTAZIONI
 from .vmc import CHIAVE_VERSIONE, VMCNativa
+from .voce import SceltaVoceVMC, VoceNotifiche
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -126,6 +130,11 @@ class VMCAssemblata:
         self.memoria = MemoriaInterna(hass, nome, stato=self.stato)
         self.motore = Motore(hass, nome, memoria=self.memoria)
         self.c = self.motore.c
+        # la voce delle Notifiche Audio (10.1): il motore manda ogni Notifica Audio alla
+        # voce scelta per la VMC
+        self.voce = VoceNotifiche(hass, nome)
+        self.scelta_voce = SceltaVoceVMC(self.voce)
+        self.c.voce = self.voce
         self._codice = codice
         self._versione = versione
         if codice_sensori is None:
@@ -168,6 +177,7 @@ class VMCAssemblata:
         uscita: dict[str, list[Entity]] = {}
         for dominio, gruppo in self.comandi.items():
             uscita.setdefault(dominio, []).extend(gruppo)
+        uscita.setdefault("select", []).append(self.scelta_voce)
         uscita.setdefault("sensor", []).extend(self.sensori)
         uscita.setdefault("binary_sensor", []).extend(self.binari)
         for dominio, gruppo in a_gruppi(self.template):
@@ -186,6 +196,8 @@ class VMCAssemblata:
         await self.memoria.async_carica()
         for dominio, gruppo in self.comandi.items():
             await aggiungi(dominio, list(gruppo))
+        # con le impostazioni anche la voce delle Notifiche Audio (scelta ripristinata)
+        await aggiungi("select", [self.scelta_voce])
         await self.vmc.avvia()
         await aggiungi("sensor", list(self.sensori))
         await aggiungi("binary_sensor", list(self.binari))

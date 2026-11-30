@@ -37,6 +37,9 @@ Il traduttore parte dalla scheda della VMC Master senza le due sezioni
   cambia dall'ingranaggio della VMC;
 - ``chiave tipi``: nel modello che conta le voci dell'elenco per tipo, le chiavi dei
   domini di oggi diventano quelle di domani;
+- ``riga nuova`` (10.1): dopo la riga di un'entità di oggi entra la riga di un'entità che
+  c'è solo domani (``RIGHE_NUOVE``): in «Opzioni - Audio», dopo il Media Player,
+  «Seleziona Voce Notifiche Audio»;
 - ``esclusioni``: dal modello di «Pulisci cronologia» esce il ramo per le entità escluse dal
   Recorder (da ``{%- set escluse = ...`` a ``{%- else -%}``, e il suo ``{%- endif -%}``):
   domani nessuna entità è esclusa (un'integrazione del catalogo non può escludere entità dal
@@ -100,6 +103,14 @@ SERVIZI = {
 }
 COMANDO = "shell_command"
 PREMI = "button.press"
+
+# 10.1: le righe delle entità che ci sono solo domani, ognuna dopo la riga di un'entità di
+# oggi (stesso rientro, con l'ora dell'ultimo cambio come la riga di prima).
+RIGHE_NUOVE = {
+    "input_select.vmc_master_selected_media_player_entity": (
+        "select.vmc_master_selected_tts_engine"
+    ),
+}
 
 # Chiavi del modello «tipi» di «Pulisci cronologia» (dominio di oggi -> dominio di domani).
 CHIAVI_TIPI = {
@@ -389,6 +400,15 @@ TESTI = (
         "VELOCITÀ 1 PER L'ALLERTA UMIDITÀ [NOTA 3, PANNELLO INFORMAZIONI, VOCE 7]:",
         2,
     ),
+    # 10.1: la voce 15 dice dove si sceglie la voce che legge le Notifiche Audio
+    Testo(
+        "I valori impostati dai Profili si possono poi modificare liberamente entro i"
+        " rispettivi intervalli.",
+        "I valori impostati dai Profili si possono poi modificare liberamente entro i"
+        " rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in"
+        " [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant (i"
+        " Profili non la cambiano).",
+    ),
     # i richiami alle Note della voce 15 dicono dove sono
     Testo(
         "Vedere Pannello Informazioni, Nota Entità Scelte non Disponibili.",
@@ -623,6 +643,8 @@ class _Traduttore:
         self._modelli = [modello_testo(t.prima) for t in testi]
         # quante volte è stato trovato ogni testo di ``testi``
         self.trovati: Counter[int] = Counter()
+        # quante righe nuove dopo ogni entità di ``RIGHE_NUOVE``
+        self.nuove: Counter[str] = Counter()
         self.a_capo = "\r\n" if "\r\n" in testo else "\n"
         self.tagli: list[_Taglio] = []
         # pezzi di testo coperti da un taglio: lì i nomi li cambia il taglio
@@ -661,6 +683,12 @@ class _Traduttore:
                     f"testo {testo.prima!r}: trovato {self.trovati[i]} volte invece di"
                     f" {testo.volte}"
                 )
+        # una volta ogni entità della mappa (le schede di prova senza mappa non le hanno)
+        for entita in RIGHE_NUOVE.keys() & self.mappa.entita.keys():
+            if self.nuove[entita] != 1:
+                raise NonTraducibile(
+                    f"riga nuova dopo {entita}: {self.nuove[entita]} volte invece di 1"
+                )
         self._nomi(radice, None, None)
         return self._applica()
 
@@ -686,6 +714,7 @@ class _Traduttore:
                     self._togli_riga(nodo, i, *tolta)
                 else:
                     self._visita(v, chiave, padre)
+                    self._riga_nuova(nodo, i)
         elif isinstance(nodo, yaml.ScalarNode) and isinstance(nodo.value, str):
             self._testi(nodo, _posto(chiave, padre))
             if _INIZIO_ELENCO in nodo.value:
@@ -729,6 +758,38 @@ class _Traduttore:
         if self.testo[fine:seguente].strip() != "-":
             raise NonTraducibile(f"riga {nodo.start_mark.line + 1}: riga dopo non prevista")
         self._taglio(inizio, fine, "", (inizio, "riga tolta", posto, voce, ""))
+
+    def _riga_nuova(self, elenco: yaml.SequenceNode, i: int) -> None:
+        """Se la voce ``i`` di ``elenco`` è la riga di un'entità di ``RIGHE_NUOVE``, la
+        riga della sua entità nuova entra subito dopo: all'inizio della riga della voce che
+        segue, con lo stesso rientro."""
+        nodo = elenco.value[i]
+        if not isinstance(nodo, yaml.MappingNode):
+            return
+        coppie = {k.value: v for k, v in nodo.value if isinstance(k, yaml.ScalarNode)}
+        entita = coppie.get("entity")
+        if (
+            not isinstance(entita, yaml.ScalarNode)
+            or entita.value not in RIGHE_NUOVE
+            or coppie.keys() & {"condition", "state", "state_not"}
+        ):
+            return
+        riga = nodo.start_mark.line + 1
+        inizio = self.testo.rfind("\n", 0, nodo.start_mark.index) + 1
+        trattino = self.testo[inizio : nodo.start_mark.index]
+        if trattino.strip() != "-" or i + 1 == len(elenco.value):
+            raise NonTraducibile(f"riga {riga}: riga nuova non dopo una voce di un elenco")
+        seguente = elenco.value[i + 1].start_mark.index
+        dove = self.testo.rfind("\n", 0, seguente) + 1
+        if self.testo[dove:seguente].strip() != "-":
+            raise NonTraducibile(f"riga {riga}: riga dopo non prevista")
+        rientro, a_capo = " " * trattino.index("-"), self.a_capo
+        nuova = RIGHE_NUOVE[entita.value]
+        righe = f"{rientro}- entity: {nuova}{a_capo}{rientro}  secondary_info: last-updated"
+        self.tagli.append(
+            _Taglio(dove, dove, righe + a_capo, [(dove, "riga nuova", "entity", "", nuova)])
+        )
+        self.nuove[entita.value] += 1
 
     def _azione(self, coppie: dict[str, tuple[yaml.Node, yaml.Node]]) -> None:
         if "perform_action" not in coppie:

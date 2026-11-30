@@ -51,6 +51,7 @@ from .traduci_scheda import (
     PREMI,
     RAMO_ESCLUSE,
     RIGA_CONTO,
+    RIGHE_NUOVE,
     SERVIZI,
     TESTI,
     Commento,
@@ -197,14 +198,15 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "riga conto alla rovescia": 39,
         "colore riga conto alla rovescia": 39,
         "comando": 23,
-        "testo": 67,
+        "testo": 68,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
         "chiave tipi": 5,
         "intestazione": 2,
+        "riga nuova": 1,
     }
-    assert sum(per_tipo.values()) == 2406
+    assert sum(per_tipo.values()) == 2408
 
 
 # ------------------------------------------------------------------------ i testi
@@ -377,9 +379,11 @@ def test_entita_della_scheda_tradotta_esistono(schede) -> None:
         "sensor.vmc_",
         "sensor.vmc_master_",
     }
-    # 366 entità native diverse: 136 sensori della fase 2 e 230 di aiutanti, script e comandi
-    # (non il sensore delle entità escluse dal Recorder, che la scheda non legge più)
-    assert len(interi) == 366
+    # 367 entità native diverse: 136 sensori della fase 2, 230 di aiutanti, script e comandi
+    # (non il sensore delle entità escluse dal Recorder, che la scheda non legge più) e
+    # «Seleziona Voce Notifiche Audio», che c'è solo domani (10.1)
+    assert len(interi) == 367
+    assert set(RIGHE_NUOVE.values()) <= interi
     assert SENSORE_ESCLUSE in nativo and SENSORE_ESCLUSE not in interi
     assert Counter(e.split(".", 1)[0] for e in interi) == {
         "sensor": 157,
@@ -387,7 +391,7 @@ def test_entita_della_scheda_tradotta_esistono(schede) -> None:
         "switch": 37,
         "time": 30,
         "button": 25,
-        "select": 14,
+        "select": 15,
         "number": 10,
         "text": 1,
     }
@@ -396,7 +400,8 @@ def test_entita_della_scheda_tradotta_esistono(schede) -> None:
 def test_nessuna_entita_persa(schede) -> None:
     """Ogni entità che la scheda di oggi usa fuori dall'elenco di «Pulisci cronologia» è
     usata, con il nome di domani, dalla scheda tradotta, e viceversa; tranne il sensore delle
-    entità escluse dal Recorder, che leggeva solo il ramo tolto («esclusioni»)."""
+    entità escluse dal Recorder, che leggeva solo il ramo tolto («esclusioni»), e le entità
+    che ci sono solo domani (``RIGHE_NUOVE``)."""
     oggi, domani = schede
     mappa = mappa_fase_1()
     nomi_oggi = {
@@ -407,7 +412,7 @@ def test_nessuna_entita_persa(schede) -> None:
     trovati = {
         n for n in _nomi(domani, DOMINI_DI_DOMANI) if n in nativi.insieme_nativo()
     }
-    assert trovati == attesi
+    assert trovati == attesi | set(RIGHE_NUOVE.values())
     assert (
         len(nomi_oggi - set(SERVIZI)) == 489 - 0
     )  # come le righe di traduzione_scheda.csv
@@ -555,7 +560,13 @@ def _traduci_struttura(config: Any, mappa: Mappa) -> Any:
 
     def visita(nodo: Any, colore: str | None = None) -> Any:
         if isinstance(nodo, list):
-            return [visita(x, colore) for x in nodo if not _riga_tolta(x, mappa.tolte)]
+            uscita = []
+            for x in nodo:
+                if not _riga_tolta(x, mappa.tolte):
+                    uscita.append(visita(x, colore))
+                    if (nuova := _riga_nuova_dopo(x)) is not None:
+                        uscita.append({"entity": nuova, "secondary_info": "last-updated"})
+            return uscita
         if isinstance(nodo, str):
             return nome(nodo)
         if not isinstance(nodo, Mapping):
@@ -583,6 +594,14 @@ def _traduci_struttura(config: Any, mappa: Mappa) -> Any:
     tradotta = visita(config)
     assert trovati == {t.prima: t.volte for t in TESTI}
     return tradotta
+
+
+def _riga_nuova_dopo(riga: Any) -> str | None:
+    """L'entità che c'è solo domani la cui riga entra dopo ``riga`` (``RIGHE_NUOVE``)."""
+    if not isinstance(riga, Mapping) or "condition" in riga:
+        return None
+    entita = riga.get("entity")
+    return RIGHE_NUOVE.get(entita) if isinstance(entita, str) else None
 
 
 def _colore_della_scheda(scheda: Mapping[str, Any]) -> str:
@@ -615,6 +634,8 @@ def _righe_dei_timer(oggi: Any, domani: Any, colore: str | None = None):
                 yield from _righe_dei_timer(valore, domani[chiave], colore)
     elif isinstance(oggi, list):
         tenute = [a for a in oggi if not _riga_tolta(a, tolte_fase_1())]
+        nuove = set(RIGHE_NUOVE.values())
+        domani = [b for b in domani if not (isinstance(b, Mapping) and b.get("entity") in nuove)]
         for a, b in zip(tenute, domani, strict=True):
             yield from _righe_dei_timer(a, b, colore)
 
@@ -652,7 +673,11 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
         elif riga.startswith("+ "):
             aggiunte[riga[2:]] += 1
     tolte_intere = ("elenco", "esclusioni", "riga tolta")
-    righe_toccate = {m.riga for m in traduzione.modifiche if m.tipo not in tolte_intere}
+    # una riga nuova entra prima della riga della modifica e non la cambia
+    righe_toccate = {
+        m.riga for m in traduzione.modifiche if m.tipo not in (*tolte_intere, "riga nuova")
+    }
+    righe_nuove = [m for m in traduzione.modifiche if m.tipo == "riga nuova"]
     elenco = [m for m in traduzione.modifiche if m.tipo == "elenco"]
     esclusioni = [m for m in traduzione.modifiche if m.tipo == "esclusioni"]
     righe_tolte = [m for m in traduzione.modifiche if m.tipo == "riga tolta"]
@@ -660,8 +685,8 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     # dell'elenco, le 20 righe del ramo delle entità escluse dal Recorder, i 17
     # «target: {}» dei comandi e le 237 righe del campo «Cambia IP VMC» (3 volte 79: la riga
     # del campo e le 8 righe condizionali dei suoi esiti); aggiunte le 39 righe «type:» e le
-    # 39 righe «color:» delle righe dei timer e, per i 23 comandi, 23 «target:» e 23
-    # «entity_id:»
+    # 39 righe «color:» delle righe dei timer, per i 23 comandi 23 «target:» e 23
+    # «entity_id:» e le 2 righe di «Seleziona Voce Notifiche Audio» (10.1)
     assert len(elenco) == 122 and len(esclusioni) == 20 and len(righe_tolte) == 27
     assert Counter(m.posto for m in righe_tolte) == {"riga": 3, "riga condizionale": 24}
     assert not righe_toccate & set(range(556, 635))
@@ -673,11 +698,13 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
         r.strip() for r in tolte.elements()
     )
     assert tolte[next(r for r in tolte if r.strip() == "target: {}")] == 17
-    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23
+    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 2
     nuove = Counter(r.strip() for r in aggiunte.elements())
     assert nuove[f"type: {RIGA_CONTO}"] == 39 and nuove["target:"] >= 23
     assert nuove["color: state"] == 30 and nuove["color: none"] == 9
-    assert len(dopo) == len(prima) - 122 - 20 - 237 + 39 + 39 + 6 + 23
+    assert [m.dopo for m in righe_nuove] == list(RIGHE_NUOVE.values())
+    assert nuove["- entity: select.vmc_master_selected_tts_engine"] == 1
+    assert len(dopo) == len(prima) - 122 - 20 - 237 + 39 + 39 + 6 + 23 + 2
 
 
 def test_righe_cambiate_dai_testi(traduzione) -> None:
@@ -719,10 +746,11 @@ def test_righe_cambiate_dai_testi(traduzione) -> None:
         assert " ".join(_testi_nuovi(vecchio).split()) == " ".join(
             " ".join(righe_con[j1:j2]).split()
         )
-    # 104 righe con testi di oggi (55 testi, alcuni su più righe, su più capoversi o sulla
-    # stessa riga), in 44 gruppi di righe consecutive
-    assert (len(coperte), len(gruppi)) == (117, 54)
-    assert len(righe_con) == len(righe_senza) - 35
+    # 119 righe con testi di oggi (57 testi, alcuni su più righe, su più capoversi o sulla
+    # stessa riga), in 55 gruppi di righe consecutive (10.1: +2 righe, +1 gruppo, la voce
+    # delle Notifiche Audio nella voce 15, che va a capo su 2 righe in più)
+    assert (len(coperte), len(gruppi)) == (119, 55)
+    assert len(righe_con) == len(righe_senza) - 33
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani
