@@ -11527,19 +11527,19 @@ cards:
                   <details> <summary><b>1 Info Lettura Dati nella
                   VMC</b></summary>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cosa mostra</summary><table><tr><td align="justify">
                   <b>Che cosa mostra.</b> Le risposte originali della VMC, lette sulla porta 5001 con i comandi
                   dell'App Air Guard: <b>Sensori Ventilazione</b> (VMGH?), <b>Sensori Ambientali</b> (VMGI?),
                   <b>Lan</b> (VMSL?) e <b>Nome</b> (VMNM?). Sono i dati da cui l'integrazione ricava velocità,
                   temperature, umidità, CO₂, VOC e stato dei LED.
                   <br><br>
-                  <b>A cosa serve.</b> Alla diagnosi: se un valore dell'interfaccia sembra errato, qui si vede
+                  </td></tr></table></details><details><summary>A cosa serve</summary><table><tr><td align="justify"><b>A cosa serve.</b> Alla diagnosi: se un valore dell'interfaccia sembra errato, qui si vede
                   il dato grezzo inviato dalla VMC. Se la VMC è OFF-Line viene mostrato «Non disponibile».
                   <br><br>
-                  <b>Verifica On-Line (Ping).</b> Il riquadro «Verifica On-Line (Ping)» mostra se la VMC risponde in rete (ON-Line /
+                  </td></tr></table></details><details><summary>Verifica On-Line (Ping)</summary><table><tr><td align="justify"><b>Verifica On-Line (Ping).</b> Il riquadro «Verifica On-Line (Ping)» mostra se la VMC risponde in rete (ON-Line /
                   OFF-Line); Home Assistant la controlla ogni 10 secondi: ogni controllo invia 3 ping, uno al secondo, e dura al massimo 4 secondi; basta una risposta perché la VMC risulti ON-Line.
                   <br><br>
-                  <b>Timer Lettura Dati VMC.</b> Nella scheda «Sensori - Selezionati» il pulsantino ⏱ dopo quello degli Offset apre la
+                  </td></tr></table></details><details><summary>Timer Lettura Dati VMC</summary><table><tr><td align="justify"><b>Timer Lettura Dati VMC.</b> Nella scheda «Sensori - Selezionati» il pulsantino ⏱ dopo quello degli Offset apre la
                   finestra «Timer Lettura Dati VMC»: per Ping (ogni 10 s), Sensori Ventilazione (ogni 5 s), Sensori Ambientali (ogni
                   1227 s), Sensori Lan (ogni 57641 s) e Sensore Nome (ogni 43227 s) mostra il tempo che manca alla prossima lettura
                   che Home Assistant fa da solo, calcolato dall'ultima lettura registrata, e sotto ogni voce da quanto tempo è
@@ -11548,7 +11548,7 @@ cards:
                   fissati dall'integrazione e non si modificano dalla scheda.
                   </td></tr></table>
 
-                  <strong>- Verifica On-Line (Ping)</strong> <pre style="font-size:6px; background-color: #d9ffcc;">{{ states('sensor.vmc_master_status_ip') }}</pre>
+                  </details></blockquote><strong>- Verifica On-Line (Ping)</strong> <pre style="font-size:6px; background-color: #d9ffcc;">{{ states('sensor.vmc_master_status_ip') }}</pre>
 
                   <strong>- Sensori Ventilazione</strong>
                   <pre style="font-size:6px; background-color: #d9ffcc;">{% if
@@ -11576,11 +11576,11 @@ cards:
 
                   <summary><b>2 Status Routine Sensori</b></summary>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> Accende o spegne le routine dei sensori interni della VMC, come l'opzione
                   SENSORI dell'App Air Guard (comandi VMWH0300000 e VMWH0300002).
                   <br><br>
-                  <b>Impostazione consigliata: Off.</b> Con le routine accese il Firmware della VMC gestisce in
+                  </td></tr></table></details><details><summary>Impostazione consigliata: Off</summary><table><tr><td align="justify"><b>Impostazione consigliata: Off.</b> Con le routine accese il Firmware della VMC gestisce in
                   autonomia le proprie funzioni e i propri allarmi e può intervenire sulla ventilazione senza
                   passare da Home Assistant. Questi interventi si sovrappongono ai comandi dell'integrazione VMC
                   Master: la VMC riceve ordini da due sistemi diversi, che possono entrare in collisione (cambi di
@@ -11588,16 +11588,16 @@ cards:
                   dell'utente). Con le routine spente le decisioni restano solo all'integrazione,
                   che segue le logiche descritte in questo Pannello.
                   <br><br>
-                  <b>Con le routine spente</b> i valori dei sensori non compaiono più nella schermata INFO
+                  </td></tr></table></details><details><summary>Con le routine spente</summary><table><tr><td align="justify"><b>Con le routine spente</b> i valori dei sensori non compaiono più nella schermata INFO
                   dell'App Mobile e le funzioni e gli allarmi del Firmware della VMC restano disattivati.
                   <br><br>
-                  <b>Telecomando.</b> Si illumina il tasto «Sensori On» se le routine sono accese, il tasto
+                  </td></tr></table></details><details><summary>Telecomando</summary><table><tr><td align="justify"><b>Telecomando.</b> Si illumina il tasto «Sensori On» se le routine sono accese, il tasto
                   «Sensori Off» se sono spente; se lo stato non è disponibile restano spenti entrambi.
                   <br><br>
-                  <b>N.b.</b> Il Profilo Inizializzazione la disattiva.
+                  </td></tr></table></details><details><summary>N.b.</summary><table><tr><td align="justify"><b>N.b.</b> Il Profilo Inizializzazione la disattiva.
                   </td></tr></table>
 
-                  </details>
+                  </details></blockquote></details>
 
 
 
@@ -11625,32 +11625,32 @@ cards:
 
                   <summary><b>4 Congelamento [°C]</b></summary>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> Il blocco automatico dell'unità per proteggere lo scambiatore dal gelo.
                   <br><br>
-                  <b>Come interviene.</b> L'unità si blocca quando la Temperatura Esterna raggiunge o scende
+                  </td></tr></table></details><details><summary>Come interviene</summary><table><tr><td align="justify"><b>Come interviene.</b> L'unità si blocca quando la Temperatura Esterna raggiunge o scende
                   sotto i -18 °C. Un pre-avviso viene emesso tra -18 °C e -15 °C. Durante il Congelamento la
                   VMC resta ferma: se si prova a cambiarle velocità, viene riportata a Velocità 0.
                   </td></tr></table>
 
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/04_congelamento.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/04_congelamento.png?v=20261107" alt="Soglie di Congelamento" width="100%"></a>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Priorità sulle impostazioni</summary><table><tr><td align="justify">
                   <b>Priorità sulle impostazioni.</b> I sensori interni della VMC hanno priorità sui sensori
                   esterni selezionati dall'utente.
                   <br><br>
-                  <b>N.b.</b> I valori Offset configurati dall'utente non influenzano in alcun modo i sensori
+                  </td></tr></table></details><details><summary>N.b.</summary><table><tr><td align="justify"><b>N.b.</b> I valori Offset configurati dall'utente non influenzano in alcun modo i sensori
                   interni della VMC, ma influenzano il comportamento dell'integrazione finché il sensore esterno
                   della temperatura della VMC non legge un valore minore o uguale a -18 °C; in tal caso, per
                   logica del Firmware, avviene il blocco automatico della VMC, bypassando l'integrazione.
                   </td></tr></table>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Valori impostabili</summary><table><tr><td align="justify">
                   <b>Valori impostabili.</b> [Offset Temperatura Ext.] da −50 a +50 °C (passo 0,1 °C):
                   si somma alla temperatura esterna letta dal sensore selezionato. La soglia di -18 °C e il
                   pre-avviso da -18 a -15 °C sono fissi.
                   </td></tr></table>
-                  </details>
+                  </details></blockquote></details>
 
 
 
@@ -11658,33 +11658,33 @@ cards:
 
                   <summary><b>5 Diff. Temp. (Int-Est) > 23 [°C]</b></summary>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> La riduzione automatica della velocità quando la differenza tra
                   temperatura interna ed esterna è troppo alta e lo scambiatore non riuscirebbe a recuperare
                   il calore in modo efficace.
                   <br><br>
-                  <b>Come interviene.</b> Se la differenza tra la temperatura interna ed esterna supera i
+                  </td></tr></table></details><details><summary>Come interviene</summary><table><tr><td align="justify"><b>Come interviene.</b> Se la differenza tra la temperatura interna ed esterna supera i
                   23 °C, l'unità viene impostata su Velocità 1. Un pre-avviso viene emesso quando la
                   differenza è compresa tra 20 °C e 23 °C.
                   </td></tr></table>
 
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/05_diff_temperatura.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/05_diff_temperatura.png?v=20261107" alt="Soglie della differenza di temperatura" width="100%"></a>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Priorità sulle impostazioni</summary><table><tr><td align="justify">
                   <b>Priorità sulle impostazioni.</b> I sensori interni della VMC hanno priorità sui sensori
                   esterni selezionati dall'utente.
                   <br><br>
-                  <b>N.b.</b> I valori Offset configurati dall'utente non influenzano in alcun modo i sensori
+                  </td></tr></table></details><details><summary>N.b.</summary><table><tr><td align="justify"><b>N.b.</b> I valori Offset configurati dall'utente non influenzano in alcun modo i sensori
                   interni della VMC, ma influenzano il comportamento dell'integrazione: la VMC viene impostata su
                   Velocità 1 anche quando è la differenza letta dai sensori selezionati dall'utente, con i loro
                   Offset, a superare i 23 °C.
                   </td></tr></table>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Valori impostabili</summary><table><tr><td align="justify">
                   <b>Valori impostabili.</b> [Offset Temperatura] (interna) e [Offset Temperatura Ext.] da −50
                   a +50 °C (passo 0,1 °C). Le soglie di 23 °C e del pre-avviso da 20 a 23 °C sono fisse.
                   </td></tr></table>
-                  </details>
+                  </details></blockquote></details>
 
 
 
@@ -11692,19 +11692,19 @@ cards:
 
                   <summary><b>6 Punto di Rugiada [°C]</b></summary>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> La temperatura alla quale l'aria diventa satura di vapore acqueo e inizia a
                   formare goccioline d'acqua. Se un oggetto ha una temperatura inferiore al punto di rugiada
                   dell'aria circostante, l'umidità in eccesso si deposita su di esso.
                   <br><br>
-                  <b>Formazione di condensa.</b> Il vapore acqueo si trasforma in acqua liquida, creando rugiada
+                  </td></tr></table></details><details><summary>Formazione di condensa</summary><table><tr><td align="justify"><b>Formazione di condensa.</b> Il vapore acqueo si trasforma in acqua liquida, creando rugiada
                   o goccioline sulla superficie dell'oggetto: è il fenomeno che si vede sui vetri freddi e nei
                   ponti termici, e che favorisce la muffa.
                   </td></tr></table>
 
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/06_punto_di_rugiada.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/06_punto_di_rugiada.png?v=20261107" alt="Punto di Rugiada in funzione dell'umidità relativa" width="100%"></a>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Calcolo</summary><table><tr><td align="justify">
                   <b>Calcolo.</b> Formula di Magnus-Tetens (sotto), con la temperatura T [°C] e l'umidità relativa UR [%]
                   dell'ambiente Interno ed Esterno. Il valore risulta [Non Calcolabile] se UR ≤ 0 %; oltre il 100 %
                   (ad esempio per l'Offset) l'umidità viene limitata a 100 % e il valore è calcolabile. Più l'aria è umida, più il punto di rugiada si avvicina alla temperatura dell'aria.
@@ -11714,7 +11714,7 @@ cards:
                   E<sub>s</sub> = pressione di vapore saturo [hPa]; E = pressione di vapore [hPa]; T<sub>d</sub> = Punto di Rugiada [°C].
                   </td></tr></table>
 
-                  </details>
+                  </details></blockquote></details>
 
 
 
@@ -11722,7 +11722,7 @@ cards:
 
                   <summary><b>7 Umidità Interna: Fasce, Avvio e Arresto</b></summary>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> L'umidità relativa interna U viene classificata in fasce. Le fasce generano gli
                   avvisi Pop-Up e, con l'interruttore [VMC ON/OFF, in Funzione dell'Umidità Interna] su ON e senza
                   altre allerte in corso (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a
@@ -11730,7 +11730,7 @@ cards:
                   della Free; con la [Set Velocità Umidità di Avvio] su Velocità 0 la VMC resta ferma), comandano l'avvio
                   e l'arresto automatico della VMC.
                   </td></tr></table>
-                  <table width="100%">
+                  </details><details><summary>Fasce, Avvio e Arresto</summary><table width="100%">
                   <tr><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Umidità interna U</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Fascia</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Avviso</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC (interruttore ON)</th></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">U &lt; 1 %</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">[Non Calcolabile]</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">nessuno</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">non si avvia</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">1 % ≤ U ≤ 35 %</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Possibile Secchezza, Disidratazione</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Pop-Up</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">si avvia (aria secca: si fa entrare aria dall'esterno)</td></tr>
@@ -11747,7 +11747,7 @@ cards:
                   [Nota 3]).
                   </td></tr></table>
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/07_umidita_avvio_arresto.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/07_umidita_avvio_arresto.png?v=20261107" alt="Avvio e arresto in funzione dell'umidità" width="100%"></a>
-                  <table><tr><td align="justify">
+                  </details><details><summary>Note</summary><table><tr><td align="justify">
                   <b>Note.</b>
                   <br><br>
                   • <b>[Nota 3] Velocità 1 dell'Umidità con la Free Cool./Heat. sospesa</b> (è la Nota 3 dello schema «Logiche di Funzionamento» in fondo alla voce 17). Con l'interruttore della Free Cooling o della Free Heating su ON, nel mese programmato, se la temperatura esterna non è favorevole la Free è sospesa e la VMC resta ferma in attesa. Se in questa attesa è in corso un'allerta Umidità, la VMC va a Velocità 1, qualunque sia la [Set Velocità Umidità di Avvio] (con Velocità 0 resta ferma), e a fine Umidità torna a Velocità 0; con gli Inquinanti va a Velocità 1 fino al loro rientro. Quando la temperatura esterna torna favorevole la VMC riprende da sola la Free Cooling o la Free Heating, dopo 24 secondi (20 secondi con gli Inquinanti). <br><br> • L'avvio e l'arresto non hanno effetto durante le Fasce del Calendario.
@@ -11794,7 +11794,7 @@ cards:
                   interruttore non si spegne fino alla ripresa o all'annullamento della Free; con la [Set Velocità Umidità
                   di Avvio] su Velocità 0 la VMC resta ferma).
                   </td></tr></table>
-                  <table><tr><td align="justify">
+                  </details><details><summary>Valori impostabili</summary><table><tr><td align="justify">
                   <b>Valori impostabili.</b>
                   <br>• [Avvio VMC per Umidità ≥] (Limite): da 65 a 100 % (passo 0,1 %); da questo valore parte la fascia
                   Possibile Muffe, Batteri.
@@ -11802,7 +11802,7 @@ cards:
                   <br>• [Offset Umidità Int.]: da −100 a +100 % (passo 0,1 %), si somma al valore letto.
                   <br>Fisse: le soglie dell'1 % e del 35 %; sotto l'1 % il valore è [Non Calcolabile]; sopra il 100 % (con l'Offset) è limitato a 100 %.
                   </td></tr></table>
-                  </details>
+                  </details></blockquote></details>
 
 
 
@@ -11812,21 +11812,24 @@ cards:
                   Rugiada]</b></summary>
 
 
+                  <blockquote><details><summary>Che cos'è</summary>
+
+
                   <table><tr><td align="justify">
                   <b>Che cos'è.</b> Il controllo che verifica se ventilare porta davvero l'umidità dall'interno
                   verso l'esterno: il punto di rugiada dell'aria esterna meno quello dell'aria interna deve
                   essere minore del [Set Lim. Δ P. di Rugiada] impostato.
                   <br><br>
-                  <b>Δ P. di Rugiada</b> = Punto di Rugiada Esterno − Punto di Rugiada Interno [°C]. L'integrazione
+                  </td></tr></table></details><details><summary>Δ P. di Rugiada</summary><table><tr><td align="justify"><b>Δ P. di Rugiada</b> = Punto di Rugiada Esterno − Punto di Rugiada Interno [°C]. L'integrazione
                   confronta il Δ solo con il Set (da -10 a +10 °C, passo 1 °C); la tabella seguente è indicativa.
                   <br><br>
-                  <b>Se il Δ raggiunge o supera il Set</b> e l'impostazione [VMC ON/OFF, in Funzione del Lim. Δ P. di
+                  </td></tr></table></details><details><summary>Se il Δ raggiunge o supera il Set</summary><table><tr><td align="justify"><b>Se il Δ raggiunge o supera il Set</b> e l'impostazione [VMC ON/OFF, in Funzione del Lim. Δ P. di
                   Rugiada] è attiva, la VMC si arresta e riparte non appena le condizioni lo permettono.
                   </td></tr></table>
 
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/08_delta_punto_di_rugiada.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/08_delta_punto_di_rugiada.png?v=20261107" alt="Verifica del Lim. Delta Punto di Rugiada" width="100%"></a>
 
-                  <b>Tabella di Attivazione della VMC in Base al Punto di
+                  </details><details><summary>Tabella di Attivazione della VMC in Base al Punto di Rugiada</summary><b>Tabella di Attivazione della VMC in Base al Punto di
                   Rugiada:</b><br>
 
                   <br>
@@ -11902,6 +11905,9 @@ cards:
                   significativo dell'umidità interna. |
 
 
+                  </details><details><summary>Spiegazione</summary>
+
+
                   ### Spiegazione
 
                   - **Estremamente freddo e secco**: Ideale per ridurre
@@ -11938,6 +11944,9 @@ cards:
                   attivare la VMC.
 
 
+                  </details><details><summary>Confronto del Δ Punto di Rugiada con il Set</summary>
+
+
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_delta_pdr.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_delta_pdr.png?v=20261107" alt="Confronto del Δ Punto di Rugiada con il Set" width="90%"></a>
                   <table><tr><td align="justify">
                   Si può impiegare = [Nessuna Allerta]; Se ne sconsiglia l'impiego = [Allerta]. Se l'impostazione
@@ -11949,10 +11958,16 @@ cards:
                   </td></tr></table>
 
 
+                  </details><details><summary>Suggerimenti di impostazione del [Set Lim. Δ P. di Rugiada]</summary>
+
+
                   Suggerimenti di impostazione del [Set Lim. Δ P. di Rugiada]:
                     - Locale Bagno : -7°C
                     - Locale Camera: -5°C
                   <br>
+
+                  </details></blockquote>
+
 
                   </details>
 
@@ -11989,13 +12004,13 @@ cards:
 
                   <summary><b>10 Range Sensore CO₂ [ppm]</b></summary>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cosa indica</summary><table><tr><td align="justify">
                   <b>Che cosa indica.</b> La concentrazione di anidride carbonica nell'aria interna, in
                   parti per milione. Cresce con la presenza di persone in ambienti chiusi: è un buon
                   indicatore della necessità di ricambio d'aria. Oltre 800 ppm compare l'Allerta Pop-Up.
                   </td></tr></table>
 
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/11_co2.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/11_co2.png?v=20261107" alt="Fasce di concentrazione CO2" width="100%"></a>
+                  </details><details><summary>Fasce di concentrazione</summary><a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/11_co2.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/11_co2.png?v=20261107" alt="Fasce di concentrazione CO2" width="100%"></a>
 
 
                   <table width="100%">
@@ -12010,13 +12025,13 @@ cards:
 
                   <br>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Riquadro di avviso Inquinanti</summary><table><tr><td align="justify">
                   <b>Riquadro di avviso Inquinanti.</b> Con un'allerta CO₂ (da Moderata Concentrazione, oltre
                   800 ppm) e/o VOC (oltre 300 ppb) compare in cima alla scheda il riquadro «Allerta Livello di
                   Concentrazione», con livello e valore. Non compare durante il Congelamento o la Diff. Temp. >
                   23 °C.
                   <br><br>
-                  <b>Con l'interruttore [VMC ON/OFF, in Funzione del Lim. CO₂ e/o VOC] su ON:</b> a Velocità 0
+                  </td></tr></table></details><details><summary>Con l'interruttore [VMC ON/OFF, in Funzione del Lim. CO₂ e/o VOC] su ON</summary><table><tr><td align="justify"><b>Con l'interruttore [VMC ON/OFF, in Funzione del Lim. CO₂ e/o VOC] su ON:</b> a Velocità 0
                   la VMC viene avviata a Velocità 1 dopo circa 8 secondi; se è già in funzione mantiene la
                   velocità in uso, che viene memorizzata. Una velocità scelta durante l'allerta viene memorizzata dopo 8
                   secondi e mantenuta anche a fine allerta (con la Velocità 0 la VMC riparte invece a Velocità 1 dopo
@@ -12025,28 +12040,28 @@ cards:
                   se la velocità da ripristinare è Free Cool./Heat. o è in corso un'allerta Congelamento o Δ Temp.).
                   Spegnendo l'interruttore durante l'allerta, anche nei primi 8 secondi, la VMC si arresta subito.
                   <br><br>
-                  <b>Con l'interruttore su OFF:</b> la VMC non cambia velocità e il riquadro consiglia di
+                  </td></tr></table></details><details><summary>Con l'interruttore su OFF</summary><table><tr><td align="justify"><b>Con l'interruttore su OFF:</b> la VMC non cambia velocità e il riquadro consiglia di
                   accendere l'interruttore o di scegliere una velocità adatta.
                   </td></tr></table>
-                  <table><tr><td align="justify">
+                  </details><details><summary>Valori impostabili</summary><table><tr><td align="justify">
                   <b>Valori impostabili.</b> [Offset CO₂ Int.] da −1500 a +1500 ppm (passo 1 ppm), si somma
                   sempre al valore letto dall'entità scelta, anche quando è la sonda della VMC: con la sonda assente
                   («-») e un Offset positivo si vede il valore dell'Offset. Le fasce di concentrazione sono fisse.
                   </td></tr></table>
-                  </details>
+                  </details></blockquote></details>
 
 
                   <details>
 
                   <summary><b>11 Range Sensore VOC [ppb]</b></summary>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cosa indica</summary><table><tr><td align="justify">
                   <b>Che cosa indica.</b> La concentrazione di composti organici volatili (vernici,
                   detergenti, cottura, fumo), in parti per miliardo. Oltre 300 ppb compare l'Allerta
                   Pop-Up.
                   </td></tr></table>
 
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/12_voc.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/12_voc.png?v=20261107" alt="Fasce di concentrazione VOC" width="100%"></a>
+                  </details><details><summary>Fasce di concentrazione</summary><a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/12_voc.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/12_voc.png?v=20261107" alt="Fasce di concentrazione VOC" width="100%"></a>
 
 
                   <table width="100%">
@@ -12060,15 +12075,15 @@ cards:
 
                   <br>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Riquadro di avviso Inquinanti</summary><table><tr><td align="justify">
                   <b>Riquadro di avviso Inquinanti.</b> Vale quanto descritto alla voce 10.
                   </td></tr></table>
-                  <table><tr><td align="justify">
+                  </details><details><summary>Valori impostabili</summary><table><tr><td align="justify">
                   <b>Valori impostabili.</b> [Offset VOC Int.] da −1000 a +1000 ppb (passo 1 ppb), si somma
                   sempre al valore letto dalla sonda della VMC: con la sonda assente («-») e un Offset positivo si vede
                   il valore dell'Offset. Le fasce di concentrazione sono fisse.
                   </td></tr></table>
-                  </details>
+                  </details></blockquote></details>
 
 
                   <details>
@@ -12077,12 +12092,12 @@ cards:
 
                   <br>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> La programmazione settimanale: per ogni giorno si impostano
                   l'orario di Accensione e di Spegnimento su due Fasce, anche contigue (con almeno 1 minuto tra il 1° Spegnimento e la 2° Accensione). La velocità di
                   ogni Fascia si sceglie dal menù "Opzioni -> Opzioni - Calendario".
                   <br><br>
-                  <b>Come interviene.</b> L'ingresso e l'uscita dalla Fascia avvengono dopo 3 secondi;
+                  </td></tr></table></details><details><summary>Come interviene</summary><table><tr><td align="justify"><b>Come interviene.</b> L'ingresso e l'uscita dalla Fascia avvengono dopo 3 secondi;
                   all'ingresso il comando alla VMC parte dopo ulteriori 5 secondi (attesa della procedura della Fascia);
                   all'uscita la VMC si arresta. L'ingresso e l'uscita aspettano la fine di un'allerta Congelamento o
                   Δ Temp. e il ritorno ON-Line della VMC; dopo un riavvio di Home Assistant aspettano il 3° gruppo (140
@@ -12093,12 +12108,12 @@ cards:
                   accende la Spia Comando non eseguito del Calendario: appena la velocità torna leggibile la Fascia riparte,
                   salvo se nel frattempo si è scelta un'altra velocità; lo stesso vale per la Velocità 0 di uscita (voce 17).
                   <br><br>
-                  <b>Giorno non valido.</b> Le Fasce non possono attraversare la mezzanotte e devono rispettare le
+                  </td></tr></table></details><details><summary>Giorno non valido</summary><table><tr><td align="justify"><b>Giorno non valido.</b> Le Fasce non possono attraversare la mezzanotte e devono rispettare le
                   regole qui sotto: se una regola non è rispettata il giorno risulta «Disabilitata» e nessuna delle due
                   Fasce parte.
                   </td></tr></table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/13_calendario.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/13_calendario.png?v=20261107" alt="Esempio di programmazione del Calendario" width="100%"></a>
-                  <pre style="font-size: smaller;">
+                  </details><details><summary>Esempio di programmazione del Calendario</summary><a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/13_calendario.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/13_calendario.png?v=20261107" alt="Esempio di programmazione del Calendario" width="100%"></a>
+                  </details><details><summary>Regole</summary><pre style="font-size: smaller;">
 
                   <strong>Regole:</strong>
 
@@ -12147,7 +12162,7 @@ cards:
 
                   <br>
 
-                  <strong>Es. Programmazione 1° e 2° Fascia contigue, dalle
+                  </details><details><summary>Es. Programmazione 1° e 2° Fascia contigue</summary><strong>Es. Programmazione 1° e 2° Fascia contigue, dalle
                   10:00 alle 10:30</strong><br>
 
                   1° Fascia<br>
@@ -12165,7 +12180,7 @@ cards:
 
                   <br>
 
-                  <strong>Es. Programmazione 1° e 2° Fascia non contigue, dalle
+                  </details><details><summary>Es. Programmazione 1° e 2° Fascia non contigue</summary><strong>Es. Programmazione 1° e 2° Fascia non contigue, dalle
                   00:00 alle 06:00 e dalle 20:00 alle 23:59</strong><br>
 
                   1° Fascia<br>
@@ -12176,14 +12191,14 @@ cards:
                         Dom. 2° Spegnimento: 23:59<br>
                   <br>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Valori impostabili</summary><table><tr><td align="justify">
                   <b>Valori impostabili.</b>
                   <br>• Orari di Accensione e Spegnimento di ogni giorno (1° e 2° Fascia): ore e minuti, da 00:00
                   a 23:59; il confronto con l'ora attuale avviene al minuto.
                   <br>• [Set Velocità 1° Fascia Calendario] e [Set Velocità 2° Fascia Calendario]: Velocità 0,
                   1, 2, 3, 4, Notturna, Iperventilazione, Free Cool./Heat.
                   </td></tr></table>
-                  </details>
+                  </details></blockquote></details>
 
 
                   <details>
@@ -12192,17 +12207,17 @@ cards:
 
                   <br>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> La programmazione mensile dei periodi di Riscaldamento (velocità
                   Free Heating) e di Raffrescamento (velocità Free Cooling) con aria esterna, quando le
                   condizioni ambientali sono favorevoli: lo scambiatore viene escluso e l'aria esterna
                   entra direttamente.
                   <br><br>
-                  <b>Come si imposta.</b> Per ogni Fascia (Set Inizio Mese - Set Fine Mese) dal menù
+                  </td></tr></table></details><details><summary>Come si imposta</summary><table><tr><td align="justify"><b>Come si imposta.</b> Per ogni Fascia (Set Inizio Mese - Set Fine Mese) dal menù
                   "Opzioni -> Opzioni - Free Heating / Free Cooling".
                   </td></tr></table>
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/14_free_heating_cooling.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/14_free_heating_cooling.png?v=20261107" alt="Programmazione mensile Free Heating / Free Cooling" width="100%"></a>
-                  <pre style="font-size: smaller;">
+                  </details><details><summary>Regole</summary><pre style="font-size: smaller;">
 
                   <strong>Regole:</strong>
 
@@ -12225,19 +12240,19 @@ cards:
 
                   <br>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Valori impostabili</summary><table><tr><td align="justify">
                   <b>Valori impostabili.</b> [Set Inizio Mese] e [Set Fine Mese] del Free Heating e del Free
                   Cooling: da Gennaio a Dicembre. I mesi fuori da entrambe le Fasce risultano non
                   programmati («Disabilitata», voce 14).
                   </td></tr></table>
-                  </details>
+                  </details></blockquote></details>
 
 
                   <details>
 
                   <summary><b>14 Riscaldamento / Raffrescamento</b></summary>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> Il controllo che l'integrazione esegue quando la VMC lavora in velocità Free
                   Cool./Heat. (scambiatore escluso: l'aria esterna entra direttamente). Verifica che l'aria
                   esterna serva davvero allo scopo del mese programmato nella voce 13, confrontando la
@@ -12247,7 +12262,7 @@ cards:
                   <b>Free Cooling</b> (raffrescare): serve aria esterna più fresca o uguale a quella interna.
                   </td></tr></table>
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/15_free_logica.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/15_free_logica.png?v=20261107" alt="Velocità Free Cool./Heat.: logica" width="100%"></a>
-                  <table><tr><td align="justify">
+                  </details><details><summary>Come interviene</summary><table><tr><td align="justify">
                   <b>Come interviene.</b> Nei mesi programmati, se la condizione non è favorevole la VMC si
                   arresta (Velocità 0) dopo 24 secondi, mostrando un avviso, e riparte in Free Cool./Heat. quando
                   la condizione torna favorevole (dopo 24 secondi; 20 con Inquinanti). Con un'allerta Lim. Δ PdR in corso la ripresa attende il termine dell'allerta. Se però all'inizio
@@ -12257,7 +12272,7 @@ cards:
                   invece di arrestarsi, passa a Velocità 1 (dopo 24 secondi), salvo con la [Set Velocità Umidità di
                   Avvio] su Velocità 0: in questo caso si arresta.
                   <br><br>
-                  <b>Cambio di velocità durante l'avviso.</b> Se, con la VMC arrestata dall'avviso, si sceglie
+                  </td></tr></table></details><details><summary>Cambio di velocità durante l'avviso</summary><table><tr><td align="justify"><b>Cambio di velocità durante l'avviso.</b> Se, con la VMC arrestata dall'avviso, si sceglie
                   un'altra velocità (ad esempio Velocità 1) e la si mantiene per 20 secondi, la ripresa automatica in Free Cool./Heat. viene
                   annullata: la VMC resta sulla velocità scelta, con lo scambiatore attivo, e non torna da sola
                   in Free quando la condizione ritorna favorevole. Per riattivarla premere il tasto Free Heating
@@ -12267,46 +12282,46 @@ cards:
                   condizione torna favorevole la VMC riprende in Free Cool./Heat.; scegliendo Free Cool./Heat. con la
                   condizione ancora sfavorevole la VMC torna a Velocità 0 dopo 24 secondi.
                   <br><br>
-                  <b>Cambio del mese programmato.</b> Se durante l'avviso il mese corrente esce dalla Fascia, la
+                  </td></tr></table></details><details><summary>Cambio del mese programmato</summary><table><tr><td align="justify"><b>Cambio del mese programmato.</b> Se durante l'avviso il mese corrente esce dalla Fascia, la
                   ripresa in Free Cool./Heat. viene annullata e la VMC resta a Velocità 0 (Velocità 1 con
                   Inquinanti, fino al loro rientro). Con un'allerta Umidità in corso la VMC va invece alla
                   velocità di avvio dell'Umidità ([Set Velocità Umidità di Avvio]) e a fine Umidità torna a
                   Velocità 0. Spegnendo l'interruttore Free Heating / Free Cooling la VMC si ferma (voce 17).
                   <br><br>
-                  <b>Mesi non programmati.</b> Se il mese corrente non rientra in nessuna Fascia (stato
+                  </td></tr></table></details><details><summary>Mesi non programmati</summary><table><tr><td align="justify"><b>Mesi non programmati.</b> Se il mese corrente non rientra in nessuna Fascia (stato
                   «Disabilitata») viene mostrato solo l'avviso di Raffrescamento o di Riscaldamento: la VMC
                   non si arresta.
                   <br><br>
-                  <b>Prima dell'avvio.</b> Se la VMC non è in Free Cool./Heat. e le condizioni non sono
+                  </td></tr></table></details><details><summary>Prima dell'avvio</summary><table><tr><td align="justify"><b>Prima dell'avvio.</b> Se la VMC non è in Free Cool./Heat. e le condizioni non sono
                   favorevoli, l'avviso «Non Avviare in Velocità Free Heating / Free Cooling» lo segnala in
                   anticipo.
                   <br><br>
-                  <b>Perché conviene.</b> In Free Heating la VMC porta in casa aria esterna più calda di quella interna,
+                  </td></tr></table></details><details><summary>Perché conviene</summary><table><tr><td align="justify"><b>Perché conviene.</b> In Free Heating la VMC porta in casa aria esterna più calda di quella interna,
                   scaldata gratuitamente dal sole: il riscaldamento lavora meno e si ottiene un risparmio energetico. Allo
                   stesso modo, in Free Cooling la VMC porta in casa aria esterna più fresca e riduce il lavoro del
                   condizionatore.
                   </td></tr></table>
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/15_free_heating_giornata.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/15_free_heating_giornata.png?v=20261107" alt="Esempio di giornata in Free Heating" width="100%"></a>
-                  <table><tr><td align="justify">
+                  </details><details><summary>Esempio di programmazione</summary><table><tr><td align="justify">
                   <b>Esempio di programmazione.</b> Free Heating da Novembre a Maggio, Free Cooling da Luglio
                   a Ottobre: il Mese di Giugno è un mese non programmato, pertanto se si impiega la velocità
                   Free Cool./Heat. in condizioni non ideali la VMC non si arresta ma mostra l'avviso di
                   Raffrescamento o di Riscaldamento.
                   <br><br>
-                  <b>Consigli.</b> È consigliato avere su ON: [VMC ON/OFF, in Funzione del Lim. CO₂ e/o VOC],
+                  </td></tr></table></details><details><summary>Consigli</summary><table><tr><td align="justify"><b>Consigli.</b> È consigliato avere su ON: [VMC ON/OFF, in Funzione del Lim. CO₂ e/o VOC],
                   [VMC ON/OFF, in Funzione della Vel. Free Heating], [VMC ON/OFF, in Funzione della Vel. Free
                   Cooling] e [VMC ON/OFF, in Funzione del Lim. Δ P. di Rugiada]. Senza l'interruttore Free
                   Heating o Free Cooling su ON il controllo del relativo mese non interviene.
                   <br><br>
-                  <b>Programmazione Giornaliera / Mensile.</b> Controllare la scheda Status Programmazione
+                  </td></tr></table></details><details><summary>Programmazione Giornaliera / Mensile</summary><table><tr><td align="justify"><b>Programmazione Giornaliera / Mensile.</b> Controllare la scheda Status Programmazione
                   Giornaliera: se compare «Disabilitata» per un mese che si voleva programmare, rivedere e
                   correggere i mesi impostati nella voce 13.
                   <br><br>
-                  <b>Valori impostabili.</b> Solo i mesi della voce 13: non ci sono soglie di temperatura da
+                  </td></tr></table></details><details><summary>Valori impostabili</summary><table><tr><td align="justify"><b>Valori impostabili.</b> Solo i mesi della voce 13: non ci sono soglie di temperatura da
                   impostare, il confronto è diretto tra Temperatura Esterna e Interna.
                   </td></tr></table>
 
-                  </details>
+                  </details></blockquote></details>
 
 
                   <details>
@@ -12317,7 +12332,7 @@ cards:
 
                   <h4 style="font-size: smaller;"></h4>
 
-                  <pre style="font-size: smaller;">
+                  <blockquote><details><summary>1° VMC Master - Profilo Elementi Chimici</summary><pre style="font-size: smaller;">
 
                   <strong>1° VMC Master - Profilo Elementi Chimici (compreso nel Profilo Inizializzazione)</strong>
 
@@ -12325,21 +12340,21 @@ cards:
 
                   <br>
 
-                  <strong>2° VMC Master - Profilo Umidità Interna di Avvio</strong>
+                  </pre></details><details><summary>2° VMC Master - Profilo Umidità Interna di Avvio</summary><pre style="font-size: smaller;"><strong>2° VMC Master - Profilo Umidità Interna di Avvio</strong>
 
                   Attiva [VMC ON/OFF, in Funzione dell'Umidità Interna], imposta
                   il Valore a 75 % con Velocità Iperventilazione
 
                   <br>
 
-                  <strong>3° VMC Master - Profilo Lim. Δ P. di Rugiada</strong>
+                  </pre></details><details><summary>3° VMC Master - Profilo Lim. Δ P. di Rugiada</summary><pre style="font-size: smaller;"><strong>3° VMC Master - Profilo Lim. Δ P. di Rugiada</strong>
 
                   Attiva [VMC ON/OFF, in Funzione del Lim. Δ P. di Rugiada] e
                   imposta il [Set Lim. Δ Punto di Rugiada] a 0 °C
 
                   <br>
 
-                  <strong>4° VMC Master - Profilo
+                  </pre></details><details><summary>4° VMC Master - Profilo Calendario</summary><pre style="font-size: smaller;"><strong>4° VMC Master - Profilo
                   Calendario</strong>
 
                   Attiva [VMC ON/OFF, in Funzione del Calendario], imposta la
@@ -12349,7 +12364,7 @@ cards:
 
                   <br>
 
-                  <strong>5° VMC Master - Profilo Free Heating/Cooling</strong>
+                  </pre></details><details><summary>5° VMC Master - Profilo Free Heating/Cooling</summary><pre style="font-size: smaller;"><strong>5° VMC Master - Profilo Free Heating/Cooling</strong>
 
                   Attiva [VMC ON/OFF, in Funzione della Vel. Free Heating] e
                   [VMC ON/OFF, in Funzione della Vel. Free Cooling], Programma
@@ -12358,7 +12373,7 @@ cards:
 
                   <br>
 
-                  <strong>6° VMC Master - Profilo Audio</strong>
+                  </pre></details><details><summary>6° VMC Master - Profilo Audio</summary><pre style="font-size: smaller;"><strong>6° VMC Master - Profilo Audio</strong>
 
                   Imposta:
                    - On, l'Invio delle Notifiche Audio
@@ -12369,14 +12384,14 @@ cards:
 
                   <br>
 
-                  <strong>Nota VMC Master - Pulisci cronologia Audio</strong>
+                  </pre></details><details><summary>Nota VMC Master - Pulisci cronologia Audio</summary><pre style="font-size: smaller;"><strong>Nota VMC Master - Pulisci cronologia Audio</strong>
 
                   Cancella tutti i Files (non solo correlati alla VMC) presenti
                   nella cartella tts, generati dal Text-to-speech
 
                   <br>
 
-                  <strong>Nota VMC Master - Pulisci cronologia Entità</strong>
+                  </pre></details><details><summary>Nota VMC Master - Pulisci cronologia Entità</summary><pre style="font-size: smaller;"><strong>Nota VMC Master - Pulisci cronologia Entità</strong>
 
                   Cancella dal database lo storico (grafici e registro) delle
                   entità della VMC; entità e impostazioni restano invariate.
@@ -12385,7 +12400,7 @@ cards:
 
                   <br>
 
-                  <strong>Nota Entità Scelte non Disponibili</strong>
+                  </pre></details><details><summary>Nota Entità Scelte non Disponibili</summary><pre style="font-size: smaller;"><strong>Nota Entità Scelte non Disponibili</strong>
 
                   Se un'entità scelta in Opzioni non è disponibile, al suo
                   posto si usa la sonda della VMC, senza Offset (l'Offset è
@@ -12445,7 +12460,7 @@ cards:
 
                   <br>
 
-                  <strong>Nota VMC Master - Agg. Sensori</strong>
+                  </pre></details><details><summary>Nota VMC Master - Agg. Sensori</summary><pre style="font-size: smaller;"><strong>Nota VMC Master - Agg. Sensori</strong>
 
                   Rilegge subito tutti i dati della VMC (stato, sensori, nome
                   e dati LAN): attendere il termine del processo, 79
@@ -12453,7 +12468,7 @@ cards:
 
                   <br>
 
-                  <strong>Nota Grafici dei Sensori</strong>
+                  </pre></details><details><summary>Nota Grafici dei Sensori</summary><pre style="font-size: smaller;"><strong>Nota Grafici dei Sensori</strong>
 
                   Toccando una riga delle schede «Sensori - Selezionati»,
                   «Sensori - Extra» e «Sensori VMC Interni» si apre il grafico
@@ -12494,7 +12509,7 @@ cards:
 
                   <br>
 
-                  <strong>Nota Conferma dei Pulsanti</strong>
+                  </pre></details><details><summary>Nota Conferma dei Pulsanti</summary><pre style="font-size: smaller;"><strong>Nota Conferma dei Pulsanti</strong>
 
                   Ogni pulsante chiede conferma con il popup «Sei sicuro? -
                   Vuoi Procedere?»: «OK» lo esegue, «Annulla» no.
@@ -12503,7 +12518,7 @@ cards:
 
                   <br>
 
-                  <strong>Nota Countdown dei Pulsanti</strong>
+                  </pre></details><details><summary>Nota Countdown dei Pulsanti</summary><pre style="font-size: smaller;"><strong>Nota Countdown dei Pulsanti</strong>
 
                   Mentre è in corso un'operazione che dura qualche secondo, sotto il suo
                   pulsante compare una riga con il tempo che manca alla fine:
@@ -12516,7 +12531,7 @@ cards:
 
                   <br>
 
-                  <strong>Nota VMC OFF-Line</strong>
+                  </pre></details><details><summary>Nota VMC OFF-Line</summary><pre style="font-size: smaller;"><strong>Nota VMC OFF-Line</strong>
 
                   Quando la VMC non risponde la scheda mostra il countdown
                   «Rilevazione Black-Out tra» (32 secondi): non serve fare
@@ -12533,7 +12548,7 @@ cards:
 
                   <br>
 
-                  <strong>Nota VMC di nuovo ON-Line</strong>
+                  </pre></details><details><summary>Nota VMC di nuovo ON-Line</summary><pre style="font-size: smaller;"><strong>Nota VMC di nuovo ON-Line</strong>
 
                   Quando la VMC torna ON-Line dopo un Black-Out, o dopo
                   l'inserimento di una nuova VMC, la scheda mostra «VMC di
@@ -12573,7 +12588,7 @@ cards:
 
                   <br>
 
-                  <strong>Nota Avvio di Home Assistant</strong>
+                  </pre></details><details><summary>Nota Avvio di Home Assistant</summary><pre style="font-size: smaller;"><strong>Nota Avvio di Home Assistant</strong>
 
                   Dopo ogni avvio di Home Assistant le allerte restano in
                   pausa e si riattivano da sole in sequenza: dopo 60 secondi
@@ -12598,21 +12613,21 @@ cards:
 
                   <br>
 
-                  <strong>Nota Cambia IP VMC</strong>
+                  </pre></details><details><summary>Nota Cambia IP VMC</summary><pre style="font-size: smaller;"><strong>Nota Cambia IP VMC</strong>
 
                   L'IP della VMC si cambia da *Impostazioni → Dispositivi e
                   servizi → VMC Master → ⚙️ → Cambia l'IP della VMC*.
 
                   <br>
 
-                  <strong>Nota Cambia Nome VMC</strong>
+                  </pre></details><details><summary>Nota Cambia Nome VMC</summary><pre style="font-size: smaller;"><strong>Nota Cambia Nome VMC</strong>
 
                   Con la VMC ON-Line il nuovo nome viene scritto nella VMC e il
                   campo si svuota. Il campo non chiede conferma.
 
                   <br>
 
-                  <strong>VMC Master - Panic Button</strong>
+                  </pre></details><details><summary>VMC Master - Panic Button</summary><pre style="font-size: smaller;"><strong>VMC Master - Panic Button</strong>
 
                   Da impiegare se il comportamento della VMC non risponde
                   correttamente alle logiche automatiche e/o ai comandi.
@@ -12626,7 +12641,7 @@ cards:
 
                   <br>
 
-                  <strong>VMC Master - Profilo Inizializzazione</strong>
+                  </pre></details><details><summary>VMC Master - Profilo Inizializzazione</summary><pre style="font-size: smaller;"><strong>VMC Master - Profilo Inizializzazione</strong>
 
                   Parte da solo una volta, 140 s dopo l'aggiunta di una VMC nuova (se la VMC è spenta, quando si accende); non parte per una VMC riaggiunta o passata dalla versione Marketplace. Il pulsante serve per rifarlo.
 
@@ -12644,26 +12659,26 @@ cards:
 
                   <br>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Valori impostabili</summary><table><tr><td align="justify">
                   <b>Valori impostabili.</b> [Volume Media Player] da 0 a 1 (passo 0,05; 0,30 = 30 %); orari
                   di inizio e fine della Notifica Audio in ore e minuti. I valori impostati dai Profili si
                   possono poi modificare liberamente entro i rispettivi intervalli.
                   </td></tr></table>
-                  </details>
+                  </details></blockquote></details>
 
 
                   <details>
 
                   <summary><b>16 Spie e Interruttori ON</b></summary>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> Un pannello di diagnosi che mostra, in tempo reale, le spie e gli
                   interruttori dell'integrazione che in questo momento sono su ON. Con le «spie»
                   l'integrazione ricorda quale logica sta comandando la VMC e a quale velocità tornare. Spie
                   e interruttori sono raggruppati per funzione: un riquadro compare solo se almeno uno dei
                   suoi è ON; se nessuno è ON la voce resta vuota.
                   <br><br>
-                  <b>A cosa serve.</b> A capire perché la VMC si comporta in un certo modo. Esempi:
+                  </td></tr></table></details><details><summary>A cosa serve</summary><table><tr><td align="justify"><b>A cosa serve.</b> A capire perché la VMC si comporta in un certo modo. Esempi:
                   <br>• vmc_master_spia_umidita_velocita_2: On → è in corso un'allerta Umidità con Velocità 2
                   memorizzata;
                   <br>• vmc_master_spia_calendario_lunedi_1: On → è in corso la 1° Fascia del Calendario di
@@ -12673,7 +12688,7 @@ cards:
                   <br>• vmc_master_opzioni_accendi_spegni_vmc_vs_umidita (riquadro AUTOMAZIONI): On →
                   l'interruttore [VMC ON/OFF, in Funzione dell'Umidità Interna] è acceso.
                   <br><br>
-                  <b>N.b.</b> Le spie sono gestite solo dall'integrazione e non si possono modificare a mano. Alla fine
+                  </td></tr></table></details><details><summary>N.b.</summary><table><tr><td align="justify"><b>N.b.</b> Le spie sono gestite solo dall'integrazione e non si possono modificare a mano. Alla fine
                   di ogni Fascia del Calendario le spie (e le schede aperte dell'interfaccia) vengono riportate
                   su OFF, mentre gli interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il Panic
                   Button spegne anche gli interruttori VMC ON/OFF e arresta la VMC.
@@ -12681,7 +12696,7 @@ cards:
 
                   <br>
 
-                  {% if is_state('switch.vmc_master_opzioni_vmc', 'on')
+                  </details></blockquote>{% if is_state('switch.vmc_master_opzioni_vmc', 'on')
                   or
                   is_state('switch.vmc_master_opzioni_monitoraggio_sensori',
                   'on') or
@@ -13382,7 +13397,7 @@ cards:
 
                   <details> 
                     <summary><b>17 Logiche di Funzionamento</b></summary> 
-                    <table><tr><td align="justify">
+                    <blockquote><details><summary>Priorità di attivazione degli allarmi</summary><table><tr><td align="justify">
                     <b>PRIORITA' DI ATTIVAZIONE DEGLI ALLARMI (Secondi per l'Attivazione e per la Ripresa):</b><br>
                     <i>I Secondi indicati sono fissi e non si possono modificare.
                     Mentre l'integrazione
@@ -13392,18 +13407,18 @@ cards:
                     velocità da ripristinare è illuminato con l'icona ↺, anche durante un'allerta (la scritta Alert compare solo
                     sotto i tasti spenti); i tasti Sensori e Led Pannello illuminano lo stato attuale (On oppure Off) e con
                     «Verificare Filtro» il tasto «Led Pannello On» mostra l'icona del filtro.</i><br><br>
-                    - Congelamento ≤ -18 [°C] Temp. Ext.: 0 Secondi. Durante il Congelamento la VMC resta ferma: se si prova a cambiarle Velocità viene riportata subito a Velocità 0 e, se non si ferma, il comando di arresto viene ripetuto finché non si ferma (circa ogni 4 Secondi);<br>
-                    - VMC Sensori Int. Δ Temp. > 23 [°C]: 4 Secondi; se durante l'allerta si cambia Velocità, la VMC viene riportata a Velocità 1 e la Velocità scelta viene memorizzata dopo 4 Secondi e impostata a fine allerta (se l'allerta finisce prima che sia memorizzata, la Velocità scelta resta); scegliere Velocità 1 non cambia la memoria;<br>
-                    - Inquinanti (CO₂ e VOC): 8 Secondi. Se la VMC è partita da Velocità 0 resta a Velocità 1 fino al rientro degli Inquinanti, poi torna a Velocità 0; se nel frattempo l'utente sceglie un'altra Velocità diversa da 0 (anche durante il Congelamento o il Δ Temp.) questa viene memorizzata dopo 8 Secondi e mantenuta, anche dopo il rientro; se invece sceglie Velocità 0 con gli Inquinanti ancora presenti, dopo circa 8 Secondi la VMC riparte a Velocità 1 e al rientro degli Inquinanti torna a Velocità 0, anche se prima dell'allerta era a un'altra Velocità; una Velocità scelta durante gli 8 Secondi di attesa dopo il rientro degli Inquinanti resta e la Velocità memorizzata non viene ripristinata (salvo con un'allerta Congelamento o Δ Temp. in corso e salvo se la Free Cool./Heat. è sospesa da un'allerta, che ha la sua ripresa); con la Free Cool./Heat. sospesa la Velocità 0 scelta, durante l'allerta o nell'attesa, annulla la ripresa in Free e resta, anche con un'allerta Umidità in corso; se un'allerta Lim. Δ PdR è iniziata con la VMC a Velocità 0, all'arrivo degli Inquinanti la sua memoria di Velocità 0 si azzera e la VMC parte a Velocità 1 dopo 8 Secondi;<br>
-                    - Sup. Lim. Δ PdR con Inquinanti: 12 Secondi;<br>
-                    - Sup. Lim. Δ PdR: 16 Secondi. Se l'allerta inizia con la VMC a Velocità 0, l'Umidità non la avvia fino al termine dell'allerta e un'eventuale ripresa in Free Cool./Heat. in attesa riparte solo al termine dell'allerta; se durante l'allerta si cambia Velocità, la VMC viene riportata a Velocità 0 e la nuova Velocità viene memorizzata e ripristinata al termine dell'allerta, anche al posto della ripresa in Free Cool./Heat. (lo stesso vale per una Velocità scelta poco prima dell'allerta, con la ripresa in attesa); se l'Umidità aveva avviato la VMC da Velocità 0 ed è finita durante l'allerta, al termine dell'allerta la VMC resta a Velocità 0; se il Punto di Rugiada non è calcolabile (per esempio con l'Umidità Esterna non disponibile) l'allerta non parte e, se è in corso, termina: la VMC riprende la Velocità memorizzata dopo 16 Secondi (12 con Inquinanti);<br>
-                    - Free Cool./Heat. con Inquinanti: 20 Secondi;<br>
-                    - Free Cool./Heat.: 24 Secondi. Se durante l'avviso si sceglie un'altra Velocità e la si mantiene per 20 Secondi, la ripresa automatica in Free Cool./Heat. viene annullata e la VMC resta sulla Velocità scelta, anche se le condizioni sono già tornate favorevoli (con Inquinanti la Velocità scelta viene memorizzata dall'allerta Inquinanti dopo 8 Secondi); scegliendo Free Cool./Heat. con le condizioni ancora sfavorevoli la VMC torna a Velocità 0 dopo 24 Secondi; se durante l'avviso il mese corrente esce dalla Fascia, la ripresa viene annullata e la VMC resta a Velocità 0 (Velocità 1 con Inquinanti), ma con un'allerta Umidità in corso va alla [Set Velocità Umidità di Avvio] e a fine Umidità torna a Velocità 0;<br>
-                    - Umidità: 28 Secondi (la logica Umidità memorizza subito la Velocità in uso); con la [Set Velocità Umidità di Avvio] su Velocità 0 l'allerta Umidità si accende ma la VMC resta ferma, anche con la Free Cool./Heat. sospesa (all'avvio dell'Umidità, all'arresto per condizioni sfavorevoli e a fine Inquinanti, dove con un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3, voce 7]); se durante l'allerta si cambia Velocità, la nuova Velocità viene memorizzata dopo 4 Secondi e mantenuta a fine Umidità (se l'Umidità finisce prima che sia memorizzata, la Velocità scelta resta); se però l'Umidità ha avviato la VMC da Velocità 0 e la VMC risulta ancora, o di nuovo, a Velocità 0, dopo 4 Secondi viene riportata alla [Set Velocità Umidità di Avvio] e a fine Umidità torna a Velocità 0 (per fermarla si spegne l'interruttore dell'Umidità; con la Free Cool./Heat. sospesa nessun cambio: la VMC resta a Velocità 0); se invece prima si sceglie una Velocità diversa da quella di avvio e la si tiene almeno 4 Secondi, la Velocità 0 scelta dopo viene memorizzata e la VMC resta ferma anche a fine Umidità; se l'Umidità ha avviato la VMC da Velocità 0, la VMC è ancora alla [Set Velocità Umidità di Avvio] e a fine Umidità sono ancora presenti gli Inquinanti, la VMC scende a Velocità 1 dopo 28 Secondi e torna a Velocità 0 al rientro degli Inquinanti (se l'utente ha scelto un'altra Velocità, quella resta);<br>
-                    - Black-Out: 32 Secondi per il Rilevamento e per il Ripristino; una Velocità scelta dopo il ritorno della corrente e prima del ripristino (Telecomando, scheda o App) resta e il ripristino non avviene (la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'integrazione non la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi da sola a Velocità 1); le allerte in corso la trattano come una scelta fatta durante l'allerta (Congelamento e Δ Temp. impongono comunque la loro Velocità); se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima lettura), la ripartenza vale come un Black-Out: 32 Secondi dopo che la VMC è di nuovo ON-Line con la velocità leggibile (dopo un riavvio di Home Assistant, a 1° gruppo del riallineamento riattivato) la VMC torna alla Velocità letta prima del taglio, o durante una Fascia riparte con la Velocità della Fascia (logica «Ripartenza della VMC» dell'integrazione; una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non si distingue dalla ripartenza); durante una Fascia del Calendario la rilevazione del Black-Out non è attiva: al ritorno della corrente (VMC OFF-Line almeno 32 Secondi) la VMC riparte con la Velocità della Fascia in corso 32 Secondi dopo che è di nuovo ON-Line con la velocità leggibile (+5 Secondi della procedura della Fascia) (una Velocità scelta nel frattempo resta e la Fascia non riparte); le allerte in corso aspettano il ritorno della Fascia e poi ripartono dalla sua Velocità, come fuori dalle Fasce aspettano il ripristino dopo il Black-Out (con un'allerta Congelamento o Δ Temp. in corso invece la Fascia riparte alla fine dell'allerta, al posto della Velocità memorizzata dall'allerta); il Black-Out resta memorizzato nella Spia Black-Out del Calendario, così la VMC riparte anche dopo un riavvio di Home Assistant o se la corrente torna a Home Assistant spento: in questo caso riparte dall'ultima fase del riallineamento (140 Secondi dall'avvio) più i 32 Secondi; se la corrente torna durante il riallineamento al riavvio (fasi 1-3) dopo almeno 32 Secondi OFF-Line, la VMC riparte 32 Secondi dopo il ritorno ON-Line anche se il Black-Out non è stato ancora memorizzato (se in quel momento la sua velocità non si legge ancora, riparte 32 Secondi dopo che torna leggibile, non prima dell'ultima fase del riallineamento); se invece la VMC risponde al ping ma la sua velocità non si legge (porta 5001), dopo 32 Secondi la Fascia smette di ripetere il comando e, appena la velocità torna leggibile, la Fascia riparte, salvo se nel frattempo la Velocità è cambiata (per esempio con il Telecomando); lo stesso vale per la Velocità 0 di fine Fascia e per il comando dato spegnendo l'interruttore del Calendario durante una Fascia (Velocità 0, o Velocità 1 con Inquinanti): appena la velocità torna leggibile il comando viene ripetuto, anche con l'interruttore del Calendario spento, salvo se nel frattempo la Velocità è cambiata; lo stesso vale per il comando di un'allerta (o del suo ripristino) dato durante una Fascia: dopo 32 Secondi la ripetizione si ferma e, appena la velocità torna leggibile, il comando viene ripetuto, salvo se nel frattempo la Velocità è cambiata o l'allerta è finita (se anche il comando del Calendario non è stato eseguito, prima riparte la Fascia); con un'allerta Congelamento o Δ Temp. in corso il comando del Calendario aspetta la fine dell'allerta: a fine allerta, appena la velocità è leggibile, la Fascia riparte con la sua Velocità (o si ripete la Velocità 0, o 1, in sospeso) al posto della Velocità memorizzata dall'allerta, salvo se si sceglie un'altra Velocità dopo la fine dell'allerta; se invece la corrente manca proprio mentre la Fascia finisce o mentre si spegne l'interruttore del Calendario, al ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità 1, se l'interruttore è stato spento con Inquinanti presenti);<br>
-                    - Avvisi (riquadro degli Avvisi e avviso di aggiornamento dell'integrazione): 5 Secondi.<br>
+                    </td></tr></table></details><details><summary>- Congelamento</summary><table><tr><td align="justify">- Congelamento ≤ -18 [°C] Temp. Ext.: 0 Secondi. Durante il Congelamento la VMC resta ferma: se si prova a cambiarle Velocità viene riportata subito a Velocità 0 e, se non si ferma, il comando di arresto viene ripetuto finché non si ferma (circa ogni 4 Secondi);<br>
+                    </td></tr></table></details><details><summary>- VMC Sensori Int. Δ Temp. > 23 [°C]</summary><table><tr><td align="justify">- VMC Sensori Int. Δ Temp. > 23 [°C]: 4 Secondi; se durante l'allerta si cambia Velocità, la VMC viene riportata a Velocità 1 e la Velocità scelta viene memorizzata dopo 4 Secondi e impostata a fine allerta (se l'allerta finisce prima che sia memorizzata, la Velocità scelta resta); scegliere Velocità 1 non cambia la memoria;<br>
+                    </td></tr></table></details><details><summary>- Inquinanti (CO₂ e VOC)</summary><table><tr><td align="justify">- Inquinanti (CO₂ e VOC): 8 Secondi. Se la VMC è partita da Velocità 0 resta a Velocità 1 fino al rientro degli Inquinanti, poi torna a Velocità 0; se nel frattempo l'utente sceglie un'altra Velocità diversa da 0 (anche durante il Congelamento o il Δ Temp.) questa viene memorizzata dopo 8 Secondi e mantenuta, anche dopo il rientro; se invece sceglie Velocità 0 con gli Inquinanti ancora presenti, dopo circa 8 Secondi la VMC riparte a Velocità 1 e al rientro degli Inquinanti torna a Velocità 0, anche se prima dell'allerta era a un'altra Velocità; una Velocità scelta durante gli 8 Secondi di attesa dopo il rientro degli Inquinanti resta e la Velocità memorizzata non viene ripristinata (salvo con un'allerta Congelamento o Δ Temp. in corso e salvo se la Free Cool./Heat. è sospesa da un'allerta, che ha la sua ripresa); con la Free Cool./Heat. sospesa la Velocità 0 scelta, durante l'allerta o nell'attesa, annulla la ripresa in Free e resta, anche con un'allerta Umidità in corso; se un'allerta Lim. Δ PdR è iniziata con la VMC a Velocità 0, all'arrivo degli Inquinanti la sua memoria di Velocità 0 si azzera e la VMC parte a Velocità 1 dopo 8 Secondi;<br>
+                    </td></tr></table></details><details><summary>- Sup. Lim. Δ PdR con Inquinanti</summary><table><tr><td align="justify">- Sup. Lim. Δ PdR con Inquinanti: 12 Secondi;<br>
+                    </td></tr></table></details><details><summary>- Sup. Lim. Δ PdR</summary><table><tr><td align="justify">- Sup. Lim. Δ PdR: 16 Secondi. Se l'allerta inizia con la VMC a Velocità 0, l'Umidità non la avvia fino al termine dell'allerta e un'eventuale ripresa in Free Cool./Heat. in attesa riparte solo al termine dell'allerta; se durante l'allerta si cambia Velocità, la VMC viene riportata a Velocità 0 e la nuova Velocità viene memorizzata e ripristinata al termine dell'allerta, anche al posto della ripresa in Free Cool./Heat. (lo stesso vale per una Velocità scelta poco prima dell'allerta, con la ripresa in attesa); se l'Umidità aveva avviato la VMC da Velocità 0 ed è finita durante l'allerta, al termine dell'allerta la VMC resta a Velocità 0; se il Punto di Rugiada non è calcolabile (per esempio con l'Umidità Esterna non disponibile) l'allerta non parte e, se è in corso, termina: la VMC riprende la Velocità memorizzata dopo 16 Secondi (12 con Inquinanti);<br>
+                    </td></tr></table></details><details><summary>- Free Cool./Heat. con Inquinanti</summary><table><tr><td align="justify">- Free Cool./Heat. con Inquinanti: 20 Secondi;<br>
+                    </td></tr></table></details><details><summary>- Free Cool./Heat.</summary><table><tr><td align="justify">- Free Cool./Heat.: 24 Secondi. Se durante l'avviso si sceglie un'altra Velocità e la si mantiene per 20 Secondi, la ripresa automatica in Free Cool./Heat. viene annullata e la VMC resta sulla Velocità scelta, anche se le condizioni sono già tornate favorevoli (con Inquinanti la Velocità scelta viene memorizzata dall'allerta Inquinanti dopo 8 Secondi); scegliendo Free Cool./Heat. con le condizioni ancora sfavorevoli la VMC torna a Velocità 0 dopo 24 Secondi; se durante l'avviso il mese corrente esce dalla Fascia, la ripresa viene annullata e la VMC resta a Velocità 0 (Velocità 1 con Inquinanti), ma con un'allerta Umidità in corso va alla [Set Velocità Umidità di Avvio] e a fine Umidità torna a Velocità 0;<br>
+                    </td></tr></table></details><details><summary>- Umidità</summary><table><tr><td align="justify">- Umidità: 28 Secondi (la logica Umidità memorizza subito la Velocità in uso); con la [Set Velocità Umidità di Avvio] su Velocità 0 l'allerta Umidità si accende ma la VMC resta ferma, anche con la Free Cool./Heat. sospesa (all'avvio dell'Umidità, all'arresto per condizioni sfavorevoli e a fine Inquinanti, dove con un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3, voce 7]); se durante l'allerta si cambia Velocità, la nuova Velocità viene memorizzata dopo 4 Secondi e mantenuta a fine Umidità (se l'Umidità finisce prima che sia memorizzata, la Velocità scelta resta); se però l'Umidità ha avviato la VMC da Velocità 0 e la VMC risulta ancora, o di nuovo, a Velocità 0, dopo 4 Secondi viene riportata alla [Set Velocità Umidità di Avvio] e a fine Umidità torna a Velocità 0 (per fermarla si spegne l'interruttore dell'Umidità; con la Free Cool./Heat. sospesa nessun cambio: la VMC resta a Velocità 0); se invece prima si sceglie una Velocità diversa da quella di avvio e la si tiene almeno 4 Secondi, la Velocità 0 scelta dopo viene memorizzata e la VMC resta ferma anche a fine Umidità; se l'Umidità ha avviato la VMC da Velocità 0, la VMC è ancora alla [Set Velocità Umidità di Avvio] e a fine Umidità sono ancora presenti gli Inquinanti, la VMC scende a Velocità 1 dopo 28 Secondi e torna a Velocità 0 al rientro degli Inquinanti (se l'utente ha scelto un'altra Velocità, quella resta);<br>
+                    </td></tr></table></details><details><summary>- Black-Out</summary><table><tr><td align="justify">- Black-Out: 32 Secondi per il Rilevamento e per il Ripristino; una Velocità scelta dopo il ritorno della corrente e prima del ripristino (Telecomando, scheda o App) resta e il ripristino non avviene (la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'integrazione non la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi da sola a Velocità 1); le allerte in corso la trattano come una scelta fatta durante l'allerta (Congelamento e Δ Temp. impongono comunque la loro Velocità); se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima lettura), la ripartenza vale come un Black-Out: 32 Secondi dopo che la VMC è di nuovo ON-Line con la velocità leggibile (dopo un riavvio di Home Assistant, a 1° gruppo del riallineamento riattivato) la VMC torna alla Velocità letta prima del taglio, o durante una Fascia riparte con la Velocità della Fascia (logica «Ripartenza della VMC» dell'integrazione; una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non si distingue dalla ripartenza); durante una Fascia del Calendario la rilevazione del Black-Out non è attiva: al ritorno della corrente (VMC OFF-Line almeno 32 Secondi) la VMC riparte con la Velocità della Fascia in corso 32 Secondi dopo che è di nuovo ON-Line con la velocità leggibile (+5 Secondi della procedura della Fascia) (una Velocità scelta nel frattempo resta e la Fascia non riparte); le allerte in corso aspettano il ritorno della Fascia e poi ripartono dalla sua Velocità, come fuori dalle Fasce aspettano il ripristino dopo il Black-Out (con un'allerta Congelamento o Δ Temp. in corso invece la Fascia riparte alla fine dell'allerta, al posto della Velocità memorizzata dall'allerta); il Black-Out resta memorizzato nella Spia Black-Out del Calendario, così la VMC riparte anche dopo un riavvio di Home Assistant o se la corrente torna a Home Assistant spento: in questo caso riparte dall'ultima fase del riallineamento (140 Secondi dall'avvio) più i 32 Secondi; se la corrente torna durante il riallineamento al riavvio (fasi 1-3) dopo almeno 32 Secondi OFF-Line, la VMC riparte 32 Secondi dopo il ritorno ON-Line anche se il Black-Out non è stato ancora memorizzato (se in quel momento la sua velocità non si legge ancora, riparte 32 Secondi dopo che torna leggibile, non prima dell'ultima fase del riallineamento); se invece la VMC risponde al ping ma la sua velocità non si legge (porta 5001), dopo 32 Secondi la Fascia smette di ripetere il comando e, appena la velocità torna leggibile, la Fascia riparte, salvo se nel frattempo la Velocità è cambiata (per esempio con il Telecomando); lo stesso vale per la Velocità 0 di fine Fascia e per il comando dato spegnendo l'interruttore del Calendario durante una Fascia (Velocità 0, o Velocità 1 con Inquinanti): appena la velocità torna leggibile il comando viene ripetuto, anche con l'interruttore del Calendario spento, salvo se nel frattempo la Velocità è cambiata; lo stesso vale per il comando di un'allerta (o del suo ripristino) dato durante una Fascia: dopo 32 Secondi la ripetizione si ferma e, appena la velocità torna leggibile, il comando viene ripetuto, salvo se nel frattempo la Velocità è cambiata o l'allerta è finita (se anche il comando del Calendario non è stato eseguito, prima riparte la Fascia); con un'allerta Congelamento o Δ Temp. in corso il comando del Calendario aspetta la fine dell'allerta: a fine allerta, appena la velocità è leggibile, la Fascia riparte con la sua Velocità (o si ripete la Velocità 0, o 1, in sospeso) al posto della Velocità memorizzata dall'allerta, salvo se si sceglie un'altra Velocità dopo la fine dell'allerta; se invece la corrente manca proprio mentre la Fascia finisce o mentre si spegne l'interruttore del Calendario, al ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità 1, se l'interruttore è stato spento con Inquinanti presenti);<br>
+                    </td></tr></table></details><details><summary>- Avvisi</summary><table><tr><td align="justify">- Avvisi (riquadro degli Avvisi e avviso di aggiornamento dell'integrazione): 5 Secondi.<br>
                     <br>
-                    <b>CAMBIO MANUALE DELLA VELOCITÀ:</b> ogni comando dell'integrazione viene ripetuto ogni 4-5 Secondi finché la VMC non
+                    </td></tr></table></details><details><summary>Cambio manuale della velocità</summary><table><tr><td align="justify"><b>CAMBIO MANUALE DELLA VELOCITÀ:</b> ogni comando dell'integrazione viene ripetuto ogni 4-5 Secondi finché la VMC non
                     lo esegue; se nel frattempo si sceglie un'altra Velocità (Telecomando, scheda o App), la ripetizione si interrompe e la scelta
                     viene rispettata e gestita dalle regole sopra (es. memorizzata dal Lim. Δ PdR o dall'Umidità). Fanno eccezione Congelamento e
                     Δ Temp., che impongono comunque la loro Velocità, gli Inquinanti ancora presenti, che riavviano la VMC fermata a Velocità 0, e
@@ -13417,7 +13432,7 @@ cards:
                     (una VMC lenta può metterci circa 6 Secondi a eseguirlo) non viene cancellata da quel comando: quando è arrivato, la
                     scelta viene rimandata alla VMC. I tempi delle attese non cambiano. Dopo ogni comando dell'integrazione la velocità si legge ogni Secondo per 7 Secondi: così anche una Velocità scelta dall'App Air Guard o dal telecomando della VMC, che Home Assistant non vede, viene letta e rimandata. Va persa solo se dura meno di un Secondo o se si sceglie la velocità che la VMC ha ancora (es. 0 con la VMC ancora a 0 in attesa del comando): in quei momenti usare la finestra Telecomando, che Home Assistant vede subito.<br>
                     </td></tr></table>
-                    <table width="100%">
+                    </details><details><summary>Cambio di velocità durante un'allerta (comportamento misurato)</summary><table width="100%">
                     <tr><th colspan="3" style="padding: 4px 8px; border: 1px solid #c3c2b7;">CAMBIO DI VELOCITÀ DURANTE UN'ALLERTA (comportamento misurato)</th></tr>
                     <tr><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Allerta in corso</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Si sceglie un'altra Velocità</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Si sceglie Velocità 0</th></tr>
                     <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Congelamento (con un comando del Calendario in sospeso a fine allerta riparte quel comando, vedere Black-Out)</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Viene riportata subito a Velocità 0; a fine allerta va alla Velocità scelta</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">La VMC è già ferma: nessun effetto; a fine allerta torna alla Velocità di prima</td></tr>
@@ -13428,15 +13443,15 @@ cards:
                     <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Umidità, con la VMC già in moto all'inizio</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Memorizzata dopo 4 Secondi e mantenuta a fine Umidità (se l'Umidità finisce prima che sia memorizzata, resta la Velocità scelta)</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">La VMC si ferma e resta a Velocità 0, anche a fine Umidità</td></tr>
                     <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Umidità, con la VMC avviata da Velocità 0</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Una Velocità diversa da quella di avvio viene memorizzata dopo 4 Secondi e mantenuta a fine Umidità (se l'Umidità finisce prima che sia memorizzata, resta la Velocità scelta); la stessa Velocità di avvio non cambia nulla</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Dopo 4 Secondi riparte alla [Set Velocità Umidità di Avvio]; a fine Umidità torna a Velocità 0. Per fermarla si spegne l'interruttore dell'Umidità. Se invece prima si è scelta una Velocità diversa da quella di avvio e la si è tenuta almeno 4 Secondi, la Velocità 0 viene memorizzata e la VMC resta ferma anche a fine Umidità. Con la Free Cool./Heat. sospesa nessun cambio: la VMC resta a Velocità 0</td></tr>
                     </table>
-                    <table><tr><td align="justify">
+                    </details><details><summary>Esempi</summary><table><tr><td align="justify">
                     Esempio: la VMC è a Velocità 2 e la CO₂ sale; si sceglie Velocità 0: dopo circa 8 Secondi la VMC riparte a Velocità 1 e, quando la CO₂ rientra, torna a Velocità 0. Se la CO₂ rientra subito dopo la scelta, alla fine la VMC resta a Velocità 0.<br>
                     Esempio: la VMC è a Velocità 0 e l'Umidità la avvia in Notturna; si sceglie Velocità 0: dopo 4 Secondi la VMC torna in Notturna e, quando l'umidità rientra, torna a Velocità 0.<br>
                     Esempio: la VMC è a Velocità 0, l'Umidità la avvia a Velocità 2 e poi sale la CO₂; quando l'umidità rientra la VMC scende a Velocità 1 e, quando rientra anche la CO₂, torna a Velocità 0.<br>
                     <br>
-                    <b>CALENDARIO:</b> 3 Secondi per l'Ingresso e per l'Uscita dalla Fascia oraria; all'Ingresso il comando alla VMC parte dopo ulteriori 5 Secondi (attesa della procedura della Fascia). L'Ingresso e l'Uscita aspettano la fine di un'allerta Congelamento o Δ Temp. e il ritorno ON-Line della VMC; dopo un riavvio di Home Assistant aspettano il 3° gruppo del riallineamento (140 Secondi dall'avvio).<br>
+                    </td></tr></table></details><details><summary>Calendario</summary><table><tr><td align="justify"><b>CALENDARIO:</b> 3 Secondi per l'Ingresso e per l'Uscita dalla Fascia oraria; all'Ingresso il comando alla VMC parte dopo ulteriori 5 Secondi (attesa della procedura della Fascia). L'Ingresso e l'Uscita aspettano la fine di un'allerta Congelamento o Δ Temp. e il ritorno ON-Line della VMC; dopo un riavvio di Home Assistant aspettano il 3° gruppo del riallineamento (140 Secondi dall'avvio).<br>
                     All'interno della Fascia, a VMC avviata, hanno effetto Congelamento, Δ Temp., Inquinanti, Lim. Δ Punto di Rugiada e Free Cooling / Free Heating; l'Umidità non ha effetto e la rilevazione del Black-Out non è attiva: al ritorno della corrente (VMC OFF-Line almeno 32 Secondi) la VMC riparte con la Velocità della Fascia in corso 32 Secondi dopo che è di nuovo ON-Line con la velocità leggibile (+5 Secondi della procedura della Fascia) (una Velocità scelta nel frattempo resta e la Fascia non riparte); le allerte in corso aspettano il ritorno della Fascia e poi ripartono dalla sua Velocità (con un'allerta Congelamento o Δ Temp. in corso invece la Fascia riparte alla fine dell'allerta). All'uscita dalla Fascia la VMC si arresta: con Inquinanti presenti la logica Inquinanti riparte dalla VMC ferma (Velocità 1 fino al rientro, poi Velocità 0); se la 2° Fascia dello stesso giorno è già in corso, la fine della 1° Fascia non ferma la VMC (la comanda la 2° Fascia). Le Fasce non possono attraversare la mezzanotte (lo Spegnimento deve seguire l'Accensione nello stesso giorno); la 1° Fascia deve precedere la 2° (almeno 1 minuto tra il 1° Spegnimento e la 2° Accensione) e tutti gli orari devono essere diversi: se una regola non è rispettata il giorno risulta «Disabilitata» e nessuna delle due Fasce parte.<br>
                     <br>
-                    <b>COSA SUCCEDE SE SI SPEGNE UN INTERRUTTORE (CO₂/VOC, Punto di Rugiada, Free Cooling, Free Heating, Umidità, Calendario):</b><br>
+                    </td></tr></table></details><details><summary>Cosa succede se si spegne un interruttore</summary><table><tr><td align="justify"><b>COSA SUCCEDE SE SI SPEGNE UN INTERRUTTORE (CO₂/VOC, Punto di Rugiada, Free Cooling, Free Heating, Umidità, Calendario):</b><br>
                     - se in quel momento la sua funzione sta comandando la VMC (allerta in corso, anche appena iniziata, o Velocità impostata da quell'allerta), la VMC si ferma subito (Velocità 0, in 0 Secondi), anche durante una fascia del Calendario. Esempio: durante una fascia del Calendario sale la CO₂; spegnendo l'interruttore degli Inquinanti la VMC si ferma;<br>
                     - se però c'è anche un'allerta Congelamento o Δ Temp., l'interruttore non si può spegnere finché quell'allerta non è finita. Esempio: il Punto di Rugiada ha fermato la VMC e poi arriva l'allerta Δ Temp.; finché dura il Δ Temp., l'interruttore del Punto di Rugiada non si può spegnere;<br>
                     - l'interruttore dell'Umidità, mentre è in corso un'allerta Umidità, non si può spegnere se c'è anche un'altra allerta qualsiasi (Congelamento, Δ Temp., Inquinanti, Punto di Rugiada, Free Cooling/Heating), finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7] e il suo interruttore non si spegne fino alla ripresa o all'annullamento della Free; con la [Set Velocità Umidità di Avvio] su Velocità 0 la VMC resta ferma). Esempio: l'Umidità ha avviato la VMC e poi sale la CO₂; finché dura l'allerta CO₂, l'interruttore dell'Umidità non si può spegnere;<br>
@@ -13445,14 +13460,14 @@ cards:
                     - se la VMC è OFF-Line, la sua velocità non è disponibile o è in corso il ripristino dopo un Black-Out, l'interruttore del Punto di Rugiada o dell'Umidità spento durante l'allerta resta spento (salvo, per l'Umidità, i casi qui sopra in cui il suo interruttore non si può spegnere) e si azzerano solo le memorie della sua allerta, senza comandi alla VMC: al ritorno la VMC resta alla velocità letta (o a quella ripristinata dopo il Black-Out);<br>
                     - se invece la sua funzione non sta comandando la VMC, spegnendo l'interruttore la VMC non cambia Velocità: la funzione semplicemente non interverrà più finché l'interruttore resta spento. Esempio: la VMC gira a Velocità 2 scelta dall'utente e il Punto di Rugiada non è intervenuto; spegnendo il suo interruttore la VMC resta a Velocità 2.<br>
                     </td></tr></table>
-                    <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/18_priorita_allarmi.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/18_priorita_allarmi.png?v=20261107" alt="Priorità degli allarmi" width="100%"></a>
+                    </details><details><summary>Schemi</summary><a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/18_priorita_allarmi.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/18_priorita_allarmi.png?v=20261107" alt="Priorità degli allarmi" width="100%"></a>
                     <br>
                     <p>&nbsp;&nbsp;&nbsp;&nbsp;
                       <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/Logiche%20di%20Funzionamento.png">
                         <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/Logiche%20di%20Funzionamento.png" alt="Logiche di Funzionamento" width="80%">
                       </a> 
                     </p> 
-                  </details>
+                  </details></blockquote></details>
 
 
 
@@ -13463,18 +13478,18 @@ cards:
                   <summary><strong>18 Indice di Benessere&nbsp;(Punto di
                   Rugiada)</strong></summary>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> Un giudizio su come viene percepita l'aria di casa (afosa, accettabile,
                   confortevole), mostrato dal sensore [Indice di Benessere Int.]. L'integrazione lo ricava dal
                   <b>Punto di Rugiada Interno</b> (voce 6), che dipende insieme dalla temperatura e dall'umidità
                   relativa interne.
                   <br><br>
-                  <b>Perché il Punto di Rugiada.</b> L'umidità relativa da sola non basta: il 60 % a 20 °C e il
+                  </td></tr></table></details><details><summary>Perché il Punto di Rugiada</summary><table><tr><td align="justify"><b>Perché il Punto di Rugiada.</b> L'umidità relativa da sola non basta: il 60 % a 20 °C e il
                   60 % a 26 °C danno sensazioni molto diverse. Il Punto di Rugiada indica invece quanto vapore
                   acqueo c'è davvero nell'aria: più è alto, più il corpo fatica a smaltire il sudore e l'aria
                   sembra afosa.
                   <br><br>
-                  <b>Come si legge.</b> L'integrazione confronta il Punto di Rugiada Interno con le fasce seguenti
+                  </td></tr></table></details><details><summary>Come si legge</summary><table><tr><td align="justify"><b>Come si legge.</b> L'integrazione confronta il Punto di Rugiada Interno con le fasce seguenti
                   (ogni fascia comprende il valore minore ed esclude il maggiore):
                   </td></tr></table>
                   <table>
@@ -13490,22 +13505,22 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">&lt; 7 °C</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#9e9d96">■</font> «–» (fuori scala, non classificato)</td></tr>
                   </table>
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/19_indice_benessere.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/19_indice_benessere.png?v=20261107" alt="Indice di Benessere: come si ricava" width="100%"></a>
-                  <table><tr><td align="justify">
+                  </details><details><summary>Esempi</summary><table><tr><td align="justify">
                   <b>Esempi.</b> A 20 °C con umidità al 60 % il Punto di Rugiada è 12,0 °C: Confortevole, Liv. 1.
                   A 26 °C con umidità al 70 % sale a 20,1 °C: Fastidioso.
                   <br><br>
-                  <b>Altri valori.</b> «Non disponibile» se i sensori della VMC non sono disponibili;
+                  </td></tr></table></details><details><summary>Altri valori</summary><table><tr><td align="justify"><b>Altri valori.</b> «Non disponibile» se i sensori della VMC non sono disponibili;
                   [Non Calcolabile] se il Punto di Rugiada Interno non si può calcolare (voce 6).
                   <br><br>
-                  <b>Solo informativo.</b> L'Indice di Benessere non genera allerte e non comanda la VMC.
+                  </td></tr></table></details><details><summary>Solo informativo</summary><table><tr><td align="justify"><b>Solo informativo.</b> L'Indice di Benessere non genera allerte e non comanda la VMC.
                   <br><br>
-                  <b>Tabella di consultazione.</b> Nel grafico seguente ogni riga è una temperatura interna
+                  </td></tr></table></details><details><summary>Tabella di consultazione</summary><table><tr><td align="justify"><b>Tabella di consultazione.</b> Nel grafico seguente ogni riga è una temperatura interna
                   [°C] e ogni colonna un'umidità relativa [%]: la cella riporta il Punto di Rugiada che ne
                   risulta e il colore la fascia dell'Indice di Benessere. Tocca l'immagine per ingrandirla.
                   </td></tr></table>
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/Indice%20di%20Benessere.png?v=2" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/Indice%20di%20Benessere.png?v=2" alt="Indice di Benessere – tabella" width="100%"></a>
 
-                  </details>
+                  </details></blockquote></details>
 
 
 
@@ -13516,13 +13531,16 @@ cards:
                   <summary><strong>19 Andamento Rischio
                   Muffa&nbsp;</strong></summary>
 
-                  <p align="center">
+                  <blockquote><details><summary>Grafico Muffa</summary><p align="center">
                     <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/Logiche%20Rischio%20Crescita%20Muffa%20Modello%20di%20Hukka%20e%20Viitanen%20(1999).png" target="_blank">
                       <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/Logiche%20Rischio%20Crescita%20Muffa%20Modello%20di%20Hukka%20e%20Viitanen%20(1999).png"
                            alt="Grafico Muffa – Modello di Hukka & Viitanen (1999)"
                            style="max-width:90%;height:auto;">
                     </a>
                   </p>
+
+
+                  </details><details><summary>Che cos'è</summary>
 
 
                   <table><tr><td align="justify">
@@ -13535,10 +13553,10 @@ cards:
                   dell'indice di crescita originale, ma offre una soluzione pratica, immediata e facilmente
                   integrabile per il monitoraggio qualitativo del rischio muffa.
                   <br><br>
-                  <b>Fonte.</b> Modello di Hukka e Viitanen (1999): limiti critici di temperatura e umidità
+                  </td></tr></table></details><details><summary>Fonte</summary><table><tr><td align="justify"><b>Fonte.</b> Modello di Hukka e Viitanen (1999): limiti critici di temperatura e umidità
                   per il rischio di crescita della muffa.
                   <br><br>
-                  <b>Come si calcolano le medie.</b> La temperatura e l'umidità interne (quelle delle schede
+                  </td></tr></table></details><details><summary>Come si calcolano le medie</summary><table><tr><td align="justify"><b>Come si calcolano le medie.</b> La temperatura e l'umidità interne (quelle delle schede
                   «Sensori - Selezionati», con i loro Offset, o la sonda della VMC se l'entità scelta non è
                   disponibile) sono registrate nel database: Home Assistant ne conserva le statistiche orarie a
                   lungo termine, che non vengono cancellate dalla pulizia periodica del database (10 giorni) né
@@ -13546,13 +13564,16 @@ cards:
                   medie orarie degli ultimi 28, 56 e 84 giorni (4, 8 e 12 Settimane): ogni ora pesa allo stesso
                   modo, qualunque sia la frequenza di aggiornamento del sensore.
                   <br><br>
-                  <b>Periodo di avvio.</b> Le statistiche esistono solo da quando i sensori sono registrati
+                  </td></tr></table></details><details><summary>Periodo di avvio</summary><table><tr><td align="justify"><b>Periodo di avvio.</b> Le statistiche esistono solo da quando i sensori sono registrati
                   nel database: finché non sono trascorsi 28, 56 e 84 giorni, le medie di 4, 8 e 12
                   Settimane sono calcolate sui soli giorni disponibili (nei primi giorni le tre medie coincidono
                   e l'Andamento risulta Stabile). Sotto la scheda «Sensori - Extra» il riquadro «Rischio Muffa: Status
                   Medie» mostra i giorni di dati disponibili per ciascuna media (es. 12 / 28 giorni) e resta sempre
                   visibile: quando una media raggiunge i suoi giorni accanto compare «(completa)».
                   </td></tr></table>
+
+
+                  </details><details><summary>Tabella Livelli</summary>
 
 
                   ---
@@ -13587,6 +13608,9 @@ cards:
                       </table>
 
                    
+                  </details><details><summary>Logica dell'Andamento</summary>
+
+
                   ---
 
 
@@ -13645,6 +13669,9 @@ cards:
 
 
 
+                  </details><details><summary>Soglie di Rischio</summary>
+
+
                   ---
 
 
@@ -13699,6 +13726,9 @@ cards:
 
 
 
+                  </details></blockquote>
+
+
                   ---
 
 
@@ -13715,11 +13745,11 @@ cards:
 
                   <br>
 
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> Il calcolo automatico dell'aria scambiata dalla VMC e del numero di
                   ricambi d'aria dell'ambiente nella giornata.
                   <br><br>
-                  <b>Come funziona.</b> Ogni secondo, se la VMC è in funzione (velocità diversa da 0), viene
+                  </td></tr></table></details><details><summary>Come funziona</summary><table><tr><td align="justify"><b>Come funziona.</b> Ogni secondo, se la VMC è in funzione (velocità diversa da 0), viene
                   sommata la portata della velocità in uso:
                   </td></tr></table>
 
@@ -13734,18 +13764,18 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Free Cool./Heat.</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">26 *</td></tr>
                   </table>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Da dove vengono le portate</summary><table><tr><td align="justify">
                   <b>Da dove vengono le portate.</b> Le portate di Velocità 1, 2, 3, 4 e Iperventilazione (10, 17,
                   26, 37 e 42 m³/h) sono quelle della scheda tecnica Helty Flow Plus («Dati tecnici sistemi di VMC a
                   parete», voce Portata aria). * Le portate di Notturna (10 m³/h, come Velocità 1) e di Free Cool./Heat.
                   (26 m³/h, come Velocità 3) non sono indicate nel manuale e sono state dedotte dall'autore.
                   <br><br>
-                  <b>Quanto dura un ricambio.</b> Un ricambio è il cambio completo dell'aria della stanza: la VMC
+                  </td></tr></table></details><details><summary>Quanto dura un ricambio</summary><table><tr><td align="justify"><b>Quanto dura un ricambio.</b> Un ricambio è il cambio completo dell'aria della stanza: la VMC
                   deve far passare tanta aria quanto è il volume della stanza. Il tempo si ottiene dividendo il
                   volume della stanza per la portata della velocità in uso:
                   </td></tr></table>
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_tempo_ricambio.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_tempo_ricambio.png?v=20261107" alt="Tempo per un ricambio completo" width="70%"></a>
-                  <table><tr><td align="justify">
+                  </details><details><summary>Esempio</summary><table><tr><td align="justify">
                   <b>Esempio.</b> A Velocità 1 in una stanza da 50 m³ (20 m² con soffitto a 2,5 m), il tempo per
                   cambiare tutta l'aria è pari a 50 m³ : 10 m³/h, ovvero a 5 ore. Più alta è la portata, più breve è
                   il tempo; con una stanza grande il doppio il tempo raddoppia.
@@ -13755,23 +13785,23 @@ cards:
                   </td></tr></table>
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/21_ricambi_aria.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/21_ricambi_aria.png?v=20261107" alt="Tempo per un ricambio d'aria completo" width="100%"></a>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Ricambio in corso</summary><table><tr><td align="justify">
                   <b>Ricambio in corso.</b> Quando l'aria scambiata raggiunge il [Volume ambiente Int.]
                   impostato, il ricambio è completato e il conteggio parziale riparte da zero. Il conteggio
                   parziale riparte da zero anche quando cambia la velocità e al riavvio di Home Assistant.
                   <br><br>
-                  <b>Totali del giorno.</b> Totale Aria Scambiata [m³] e Totale N° Ricambi Aria si azzerano a mezzanotte.
+                  </td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align="justify"><b>Totali del giorno.</b> Totale Aria Scambiata [m³] e Totale N° Ricambi Aria si azzerano a mezzanotte.
                   </td></tr></table>
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_numero_ricambi.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_numero_ricambi.png?v=20261107" alt="Numero di ricambi d'aria del giorno" width="75%"></a>
 
                   <br>
 
-                  <table><tr><td align="justify">
+                  </details><details><summary>Valori impostabili</summary><table><tr><td align="justify">
                   <b>Valori impostabili.</b> [Volume ambiente Int.] da 0 a 1000 m³ (passo 0,5 m³). Con volume
                   0 le righe Tempo ricambio, Tempo mancante e N° Ricambi Aria non vengono mostrate, mentre
                   l'Aria Scambiata si conta comunque. Le portate per velocità sono fisse.
                   </td></tr></table>
-                  </details>
+                  </details></blockquote></details>
 
 
                   <details>
@@ -13816,7 +13846,7 @@ cards:
 
                   <details>
                   <summary><b>22 Intestazione Animata e Scritte Alert</b></summary>
-                  <table><tr><td align="justify">
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> L'immagine in cima alla scheda mostra lo stato della VMC. Quando la velocità è diversa da
                   0 l'aria esterna entra da sinistra, con la polvere, ed esce pulita a destra: il flusso in entrata ha il
                   colore dell'allerta in corso (verde senza allerte), quello in uscita è sempre verde. A Velocità 0 e con
@@ -13824,7 +13854,7 @@ cards:
                   lentamente, come un respiro, e allo stesso modo respira il LED giallo quando sono presenti Avvisi che non
                   hanno fermato la VMC; il LED giallo (allerta che blocca la VMC) e il LED grigio (OFF-Line) lampeggiano.
                   <br><br>
-                  <b>Colore del LED e del flusso.</b>
+                  </td></tr></table></details><details><summary>Colore del LED e del flusso</summary><table><tr><td align="justify"><b>Colore del LED e del flusso.</b>
                   </td></tr></table>
                   <table>
                   <tr><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Colore</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Immagine</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Quando</th></tr>
@@ -13838,7 +13868,7 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#d45b5b">■</font> Rosso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC in funzione per allarme Inquinanti, anche insieme all'Umidità o con Punto di Rugiada / Free sfavorevoli</td></tr>
                   </table>
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/23_intestazione.png?v=20261107b" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/23_intestazione.png?v=20261107b" alt="Colore del LED e del flusso" width="100%"></a>
-                  <table><tr><td align="justify">
+                  </details><details><summary>Scritte Alert sotto i tasti</summary><table><tr><td align="justify">
                   <b>Scritte Alert sotto i tasti.</b> Sotto un tasto di velocità compare la scritta Alert quando, premendolo,
                   la VMC viene subito bloccata o ridotta da un'allerta già presente. Il tasto Velocità 0 non mostra mai
                   Alert, perché arresta la VMC. Il tasto della velocità attiva e quello della velocità da ripristinare
@@ -13850,13 +13880,13 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Alert Δ Temp.</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Velocità 2, 3, 4, Notturna, Iperventilazione, Free</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Diff. Temp. > 23 °C</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">La VMC viene portata a Velocità 1</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Alert Free</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Free</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Mese programmato Free Heating / Free Cooling in condizioni sfavorevoli (voce 14)</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">La VMC viene arrestata (Velocità 0); con Inquinanti presenti o allarme Umidità in corso viene portata a Velocità 1 (con la sola Umidità e la [Set Velocità Umidità di Avvio] su Velocità 0 resta ferma)</td></tr>
                   </table>
-                  <table><tr><td align="justify">
+                  </details><details><summary>Come funziona</summary><table><tr><td align="justify">
                   <b>Come funziona.</b> Colore e scritte sono calcolati dai sensori [Stato LED Interfaccia] e [Alert Avvio
                   Interfaccia], che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia:
                   non comandano la VMC. Dopo il Panic Button o il Profilo Inizializzazione si
                   ricalcolano da soli.
                   </td></tr></table>
-                  </details>
+                  </details></blockquote></details>
 
         - type: conditional
           conditions:
