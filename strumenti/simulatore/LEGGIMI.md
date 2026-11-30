@@ -91,7 +91,10 @@ l'aiutante ha, timer e valori interni come voci `MS`/`MR` («nel motore»), coma
 cambia) si contano per tipo, lato e motivo e il rapporto le elenca con i numeri esatti in cima; nessuna
 tolleranza oltre a quelle scritte in `mappa.py`. Dalla b46 il campo «Cambia IP VMC» non c'è più nella
 versione nativa: la mappa toglie dal lato A le sue voci (motivo `tolta`) e gli scenari `IP` della
-famiglia M provano solo il lato A. Esempio (giro completo, A riusato da un giro finito):
+famiglia M provano solo il lato A. Dalla 10.1 la mappa toglie dal lato B le voci di «Seleziona Voce
+Notifiche Audio» (`select.vmc_master_selected_tts_engine`, motivo `voce_notifiche`): un'entità nuova,
+oggi non c'è; la chiamata delle Notifiche Audio resta `tts.google_translate_say` come oggi (la voce
+predefinita, con il servizio finto di `simlib`). Esempio (giro completo, A riusato da un giro finito):
 
     VMC_RADICE=<repository> python differenziale.py <uscita> '@<uscita>/scenari.ids' 0 3 \
         --variante varianti.nativa4 --cfg <cfg_base> --coda 60 \

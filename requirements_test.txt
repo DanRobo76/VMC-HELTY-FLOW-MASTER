@@ -11,3 +11,8 @@
 pytest-homeassistant-custom-component==0.13.375
 # stessa versione fissata dal plugin 0.13.375
 pytest-cov==7.1.0
+# 10.1 (tests/test_v101_voce_notifiche.py): requisiti dell'integrazione tts di Home Assistant
+# e della sua dipendenza ffmpeg (i test di Home Assistant non installano i requisiti delle
+# integrazioni), versioni dei loro manifest in HA 2026.11.2
+mutagen==1.48.1
+ha-ffmpeg==3.2.2

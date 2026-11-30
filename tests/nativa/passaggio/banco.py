@@ -121,16 +121,19 @@ def _da_json(dati: Any) -> Any:
 def entity_id_attesi(nome: str) -> set[str]:
     """Gli entity_id delle entità native di una VMC, come devono essere (niente «_2»): i
     136 sensori con l'entity_id di oggi; impostazioni, sensori dei timer e pulsanti con
-    l'oggetto di oggi e il dominio di domani."""
+    l'oggetto di oggi e il dominio di domani; dalla 10.1 la scelta della voce delle
+    Notifiche Audio, che prima non c'era."""
     from custom_components.vmc_master.nativa.tabelle import (
         DOMANI,
         SENSORI,
     )
+    from custom_components.vmc_master.nativa.voce import entity_id_scelta
 
     attesi = {f"{k.split('.', 1)[0]}.vmc_{nome}_{k.split('.', 1)[1]}" for k in SENSORI}
     for chiave, dominio in DOMANI.items():
         if dominio not in ("interna", "tolta"):
             attesi.add(f"{dominio}.vmc_{nome}_{chiave.split('.', 1)[1]}")
+    attesi.add(entity_id_scelta(nome))
     return attesi
 
 
@@ -178,7 +181,7 @@ def logiche_spente() -> Iterator[None]:
 
 
 def voci_attese(nome: str) -> set[str]:
-    """Le voci del registro legate alla voce della VMC: le 367 entità native (le
+    """Le voci del registro legate alla voce della VMC: le 368 entità native (le
     automazioni del motore sono logiche senza entità)."""
     return entity_id_attesi(nome)
 

@@ -29,6 +29,9 @@ Voci di A (oggi):
 
 Voci di B (domani):
 - S/R/I/F dei 25 pulsanti e dei 34 sensori dei timer: tolte (entita' nuove, senza una di oggi);
+- S/R/I/F di «Seleziona Voce Notifiche Audio» (10.1, SOLO_DOMANI): tolte (entita' nuova, senza
+  una di oggi); la chiamata delle Notifiche Audio resta tts.google_translate_say come oggi (la
+  voce predefinita, con il servizio finto di simlib), senza tolleranza;
 - C/E di un servizio di un dominio nativo su sole entita' della VMC (l'utente degli scenari che
   preme un pulsante o cambia un'impostazione): tolte, perche' oggi la stessa azione e' una
   chiamata a un aiutante, che la traccia non registra (tracce.DOMINI_INTERNI).
@@ -67,7 +70,10 @@ MOTIVI = {
     'tolta': "voce tolta (b46: campo «Cambia IP VMC» della scheda e chi lo serve): domani non c'e'",
     'esegui_azioni': ("«Esegui azioni» di un'automazione dall'interfaccia (automation.trigger): dalla b46 la logica "
                       "non ha entita' e l'utente non lo puo' fare; il lato B la fa scattare come il servizio"),
+    'voce_notifiche': "scelta della voce delle Notifiche Audio (10.1): entita' nuova, oggi non c'e'",
 }
+# Le entita' che ci sono solo domani, senza una di oggi (10.1: la scelta della voce delle Notifiche Audio).
+SOLO_DOMANI = frozenset({'select.vmc_master_selected_tts_engine'})
 # Le voci tolte che non sono nella fase 1 (tabelle.TOLTE): il sensore e l'automazione del campo.
 TOLTE_FUORI_DALLA_FASE_1 = frozenset({'sensor.vmc_master_verifica_ip_inserito',
                                       'automation.vmc_master_cambio_ip_vmc_riavvio_di_h_a'})
@@ -179,6 +185,8 @@ class Mappa:
                 return self._togli(lato, 'pulsante', k)
             if lato == 'B' and e in self.sensori_timer:
                 return self._togli(lato, 'sensore_timer', k)
+            if lato == 'B' and e in SOLO_DOMANI:
+                return self._togli(lato, 'voce_notifiche', k)
             if e in self.interni or e in self.timer:
                 if k in 'IF':
                     return self._togli(lato, 'interno_avvio' if e in self.interni else 'timer_avvio', k)

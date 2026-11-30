@@ -128,18 +128,7 @@ actions:
 <summary><strong>Installazione</strong></summary>
 
 1. **Installare**: cercare il pulsante **Installa** in alto a destra, premerlo e seguire le indicazioni a schermo.
-2. **Notifiche Audio**: si suggerisce di verificare che `configuration.yaml` contenga la stringa `tts:` (una volta sola):
-   - installare l'app **File editor**: *Impostazioni → Applicazioni → Installa app → File editor → Installa*;
-   - premere **Avvia**, poi **Apri l'interfaccia web**;
-   - premere l'icona della **cartella** in alto a sinistra e scegliere `configuration.yaml`;
-   - se sono già presenti le righe seguenti, chiudere il file senza modificarlo:
-
-     ```yaml
-     tts:
-       - platform: google_translate
-     ```
-   - in caso di assenza, per le Notifiche Audio aggiungerle in fondo al file e salvare con l'icona del **dischetto**.
-3. **Aggiungere la scheda**:
+2. **Aggiungere la scheda**:
    - premere **Ctrl+F5**;
    - nella plancia (va bene anche **Panoramica**) premere **matita → Aggiungi scheda → Sfoglia tutte le schede**;
    - nel campo **Cerca schede** digitare `vmc`;
@@ -157,6 +146,8 @@ actions:
 Per ogni VMC nel pannello **Opzioni** della scheda:
 - premere **Sensori Opzionati** (icona chip di memoria);
 - scegliere i sensori.
+
+**Voce delle Notifiche Audio**: nel riquadro **Opzioni - Audio** della scheda, **Seleziona Voce Notifiche Audio** mostra le voci installate in Home Assistant (per esempio Google Translate o Home Assistant Cloud). Se l'elenco è vuoto, aggiungerne una da *Impostazioni → Dispositivi e servizi → Aggiungi integrazione* (per esempio «Google Translate text-to-speech»). Le righe `tts:` già presenti in `configuration.yaml` possono restare.
 
 </details>
 
@@ -333,18 +324,7 @@ actions:
 <summary><strong>Installation</strong></summary>
 
 1. **Install**: look for the **Install** button at the top right, press it and follow the on-screen instructions.
-2. **Audio notifications**: it is recommended to check that `configuration.yaml` contains the `tts:` string (once):
-   - install the **File editor** app: *Settings → Apps → Install app → File editor → Install*;
-   - press **Start**, then **Open web UI**;
-   - press the **folder** icon at the top left and choose `configuration.yaml`;
-   - if the following lines are already present, close the file without changing it:
-
-     ```yaml
-     tts:
-       - platform: google_translate
-     ```
-   - if they are missing, add them at the end of the file for audio notifications and save with the **disk** icon.
-3. **Add the card**:
+2. **Add the card**:
    - press **Ctrl+F5**;
    - on the dashboard (**Overview** is fine too) press **pencil → Add card → Browse all cards**;
    - in the **Search cards** field type `vmc`;
@@ -362,6 +342,8 @@ actions:
 For each unit in the card's **Opzioni** panel:
 - press **Sensori Opzionati** (memory chip icon);
 - pick the sensors.
+
+**Audio notification voice**: in the card's **Opzioni - Audio** panel, **Seleziona Voce Notifiche Audio** lists the voices installed in Home Assistant (for example Google Translate or Home Assistant Cloud). If the list is empty, add one from *Settings → Devices & services → Add integration* (for example «Google Translate text-to-speech»). Existing `tts:` lines in `configuration.yaml` can stay.
 
 </details>
 

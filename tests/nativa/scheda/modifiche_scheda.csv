@@ -2083,6 +2083,7 @@ riga;colonna;tipo;posto;prima;dopo
 11494;29;nome;condizione;input_boolean.vmc_master_opzione_finestra_audio;switch.vmc_master_opzione_finestra_audio
 11501;35;nome;entity;input_boolean.vmc_master_notifica_audio;switch.vmc_master_notifica_audio
 11503;35;nome;entity;input_select.vmc_master_selected_media_player_entity;select.vmc_master_selected_media_player_entity
+11505;1;riga nuova;entity;;select.vmc_master_selected_tts_engine
 11505;35;nome;entity;input_number.vmc_master_audio_volume;number.vmc_master_audio_volume
 11507;35;nome;entity;input_datetime.vmc_master_audio_start_time;time.vmc_master_audio_start_time
 11509;35;nome;entity;input_datetime.vmc_master_audio_end_time;time.vmc_master_audio_end_time
@@ -2244,6 +2245,7 @@ riga;colonna;tipo;posto;prima;dopo
 Non ha un pulsante nella scheda: i Tempi di Attesa sono fissi e non vanno modificati.
 Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso nel Profilo Inizializzazione e parte da solo a ogni avvio di Home Assistant.";(10 s). Non riavvia Home Assistant.
 12877;19;sottomenu;voce 15;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+12879;74;testo;modello markdown;I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli.;I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant (i Profili non la cambiano).
 12882;19;sottomenu;voce 15;;</details></blockquote>
 12887;19;testo;modello markdown;<summary><b>16 Booleans ON</b></summary>;<summary><b>16 Spie e Interruttori ON</b></summary>
 12889;19;sottomenu;voce 16;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>

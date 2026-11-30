@@ -16,6 +16,7 @@ from .genera_elenco_nomi import (
     pagina,
     riepiloghi_nel_testo,
     voci,
+    voci_nuove,
     voci_tolte,
 )
 
@@ -45,10 +46,11 @@ def test_conteggi() -> None:
     25 pulsanti (13 script e 12 comandi), 108 interne (67 valori e 38 script, cioè le 105
     del solo elenco «Pulisci cronologia», più 3 comandi di shell), 3 tolte; con le tolte
     anche un sensore e un'automazione, che non sono fra le 342 (b46: il campo «Cambia IP
-    VMC» e chi lo serve)."""
+    VMC» e chi lo serve); 1 nuova, che prima non c'era (10.1: «Seleziona Voce Notifiche
+    Audio»)."""
     tutte = voci()
     assert len(tutte) == 342
-    impostazioni, timer, pulsanti, interne, tolte = (g.voci for g in gruppi(tutte))
+    impostazioni, timer, pulsanti, interne, tolte, nuove = (g.voci for g in gruppi(tutte))
     assert Counter((v.dominio, v.domani) for v in impostazioni) == {
         ("input_boolean", "switch"): 37,
         ("input_boolean", "binary_sensor"): 77,
@@ -87,6 +89,21 @@ def test_conteggi() -> None:
         "shell_command.vmc_zeta_aggiorna_indirizzo_ip",
     ]
     assert all(v.domani == TOLTA and v.domani_per_vmc("zeta") is None for v in tolte)
+    assert [(v.domani_per_vmc("zeta"), v.nome, v.nuova) for v in nuove] == [
+        ("select.vmc_zeta_selected_tts_engine", "Seleziona Voce Notifiche Audio", True)
+    ]
+    assert not any(v.nuova for v in tutte) and not set(nuove) & set(tutte)
+
+
+def test_voce_nuova_nella_pagina() -> None:
+    """La voce nuova non ha un nome di oggi: «–» al suo posto."""
+    righe = pagina().split("\n")
+    assert "| Voci nuove (prima non c'erano) / New items (not there before) | 1 |" in righe
+    assert "### – → `select` (1)" in righe
+    assert (
+        "| – | `select.vmc_‹nome›_selected_tts_engine` | Seleziona Voce Notifiche Audio |"
+        in righe
+    )
 
 
 def test_voci_tolte_tutte_in_tabelle() -> None:
@@ -102,7 +119,11 @@ def test_ogni_voce_in_un_solo_gruppo() -> None:
     """I gruppi coprono tutte le voci, ognuna una volta sola (con le tolte che non sono
     nella fase 1)."""
     chiavi = [v.chiave for g in gruppi() for v in g.voci]
-    tutte = {v.chiave for v in voci()} | {v.chiave for v in voci_tolte()}
+    tutte = (
+        {v.chiave for v in voci()}
+        | {v.chiave for v in voci_tolte()}
+        | {v.chiave for v in voci_nuove()}
+    )
     assert sorted(chiavi) == sorted(tutte)
 
 

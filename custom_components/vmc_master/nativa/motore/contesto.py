@@ -46,6 +46,7 @@ from jinja2.runtime import new_context
 from jinja2.utils import _PassArg
 
 from ...trasforma import rinomina
+from ..voce import SERVIZIO_DI_OGGI
 from . import jinja as J
 from .esecuzione import ErroreCondizione, Modello
 from .memoria_interna import HassConMemoria, MemoriaInterna, StatiConMemoria
@@ -55,6 +56,7 @@ from .timer import DOMINIO_SERVIZI, DOMINIO_TIMER
 
 if TYPE_CHECKING:
     from ..comandi import ScritturaComandi
+    from ..voce import VoceNotifiche
     from .esecuzione import Esecuzione
     from .interni import ComandiVMC, ScriptInterni
     from .timer import TimerDelMotore
@@ -289,6 +291,10 @@ class Contesto:
         # mette assemblaggio.py): i servizi degli aiutanti di oggi (input_boolean.turn_on...)
         # vanno alle entità native; None: sono quelli degli aiutanti di Home Assistant
         self.scrittura: ScritturaComandi | None = None
+        # 10.1: la voce delle Notifiche Audio della VMC (voce.VoceNotifiche, la mette
+        # assemblaggio.py): ogni tts.google_translate_say va alla voce scelta; None: la
+        # chiamata resta quella del package (simulatore, prove)
+        self.voce: VoceNotifiche | None = None
 
     def _funzioni_dei_modelli(self, hass: Any) -> None:
         """Le funzioni dei modelli che leggono Home Assistant: quelle del motore dei
@@ -379,7 +385,8 @@ class Contesto:
         script e i comandi dentro il motore, ``script.*`` e ``shell_command.*`` del
         package vanno a loro, con lo stesso nome (anche reso da un modello). Con le
         impostazioni native (fase 4, ``scrittura``) i servizi degli aiutanti di oggi
-        vanno a ``ScritturaComandi``.
+        vanno a ``ScritturaComandi``. Con la voce delle Notifiche Audio (10.1, ``voce``)
+        ``tts.google_translate_say`` va alla voce scelta per la VMC.
         """
         dominio, _, servizio = dominio_servizio.partition(".")
         if self.timer is not None and dominio.lower() in (
@@ -452,6 +459,11 @@ class Contesto:
                 f"{dominio.lower()}.{servizio.lower()}", dati, r.contesto, bersaglio
             )
             return None
+        if self.voce is not None and dominio_servizio == SERVIZIO_DI_OGGI:
+            # 10.1: la Notifica Audio con la voce scelta per la VMC (con un servizio
+            # tts.*_say la stessa chiamata di oggi, con un'entità tts.speak)
+            dominio_servizio, dati, bersaglio = self.voce.chiamata(dati, bersaglio)
+            dominio, _, servizio = dominio_servizio.partition(".")
         servizi = self.hass.services
         if servizi.has_service(dominio, servizio):
             supporto = servizi.supports_response(dominio, servizio)
