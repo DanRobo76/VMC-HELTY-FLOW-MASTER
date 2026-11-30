@@ -7,7 +7,8 @@ Scrive, da ``tabelle.DOMANI`` e dalla colonna «Domani» della fase 1
   della VMC): impostazioni che cambiano dominio, timer che diventano sensori con l'ora di
   fine, script e comandi che diventano pulsanti, voci che diventano interne
   all'integrazione, voci tolte (dalla b46: il campo «Cambia IP VMC» della scheda e chi lo
-  serve, ``tabelle.TOLTE``);
+  serve, ``tabelle.TOLTE``), voci nuove che prima non c'erano (dalla 10.1: «Seleziona Voce
+  Notifiche Audio», ``nativa/voce.py``);
 - dalla 9.0.0b45 i due README non hanno più il riepilogo (la sezione «Passaggio dalla beta»
   è stata tolta): l'elenco resta solo in questa pagina, aperta da «Ulteriori informazioni»
   della riparazione del passaggio dalla beta.
@@ -27,6 +28,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
+from custom_components.vmc_master.nativa import voce as voce_notifiche
 from custom_components.vmc_master.nativa.tabelle import (
     DOMANI,
     IMPOSTAZIONI,
@@ -63,11 +65,13 @@ class Voce:
     """Una voce del package di oggi: ``chiave`` come in tabelle.py (es.
     «input_boolean.opzioni_vmc»), ``domani`` il dominio della versione nativa, «interna» o
     «tolta»,
-    ``nome`` il nome visibile con {nome}/{Nome}/{NOME} al posto del nome della VMC."""
+    ``nome`` il nome visibile con {nome}/{Nome}/{NOME} al posto del nome della VMC;
+    ``nuova``: una voce che c'è solo nella versione nativa (oggi non c'è)."""
 
     chiave: str
     domani: str
     nome: str
+    nuova: bool = False
 
     @property
     def dominio(self) -> str:
@@ -172,6 +176,15 @@ def voci() -> list[Voce]:
     return uscita
 
 
+def voci_nuove() -> list[Voce]:
+    """Le voci che ci sono solo nella versione nativa: dalla 10.1 «Seleziona Voce
+    Notifiche Audio» (``nativa/voce.py``)."""
+    oggetto = voce_notifiche.OGGETTO
+    if voce_notifiche.entity_id_scelta("{nome}") != f"select.vmc_{{nome}}_{oggetto}":
+        raise ValueError("la voce delle Notifiche Audio ha cambiato forma")
+    return [Voce(f"select.{oggetto}", "select", voce_notifiche.NOME, nuova=True)]
+
+
 def voci_tolte(tutte: list[Voce] | None = None) -> list[Voce]:
     """Le 5 voci tolte (``tabelle.TOLTE``): le 3 della fase 1 e il sensore e l'automazione
     che non sono nella fase 1, con il nome di ``TOLTE``."""
@@ -194,7 +207,8 @@ class Gruppo:
 
 
 def gruppi(tutte: list[Voce] | None = None) -> list[Gruppo]:
-    """I 5 gruppi dell'elenco: impostazioni, timer, pulsanti, voci interne, voci tolte."""
+    """I 6 gruppi dell'elenco: impostazioni, timer, pulsanti, voci interne, voci tolte,
+    voci nuove."""
     tutte = voci() if tutte is None else tutte
     tolte = voci_tolte(tutte)
     con_tolte = [v for v in tutte if not v.tolta] + tolte
@@ -241,6 +255,15 @@ def gruppi(tutte: list[Voce] | None = None) -> list[Gruppo]:
                     "🇺🇸 Change the unit's IP from *Settings → Devices & services → VMC"
                     " Master → ⚙️ → Change the unit's IP*."
                 ),
+            ),
+        ),
+        Gruppo(
+            "Voci nuove (prima non c'erano)",
+            "New items (not there before)",
+            tuple(voci_nuove()),
+            (
+                "🇮🇹 La versione nativa le crea da sola, per ogni VMC.",
+                "🇺🇸 The native version creates them by itself, for every unit.",
             ),
         ),
     ]
@@ -292,7 +315,8 @@ def pagina() -> str:
             righe += ["", frase]
         for (dominio, domani), voci_coppia in _coppie(gruppo):
             arrivo = "–" if interne else f"`{domani}`"
-            righe += ["", f"### `{dominio}` → {arrivo} ({len(voci_coppia)})", ""]
+            partenza = "–" if gruppo.voci[0].nuova else f"`{dominio}`"
+            righe += ["", f"### {partenza} → {arrivo} ({len(voci_coppia)})", ""]
             if interne:
                 righe += ["| Oggi / Today | Nome / Name |", "|---|---|"]
                 righe += [
@@ -304,7 +328,8 @@ def pagina() -> str:
                     "|---|---|---|",
                 ]
                 righe += [
-                    f"| `{v.oggi}` | `{v.nativa}` | {_cella(v.nome_visibile)} |"
+                    f"| {'–' if v.nuova else f'`{v.oggi}`'} | `{v.nativa}` |"
+                    f" {_cella(v.nome_visibile)} |"
                     for v in voci_coppia
                 ]
     return "\n".join(righe) + "\n"
