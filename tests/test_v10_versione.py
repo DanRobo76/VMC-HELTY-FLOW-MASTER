@@ -17,7 +17,7 @@ RADICE = Path(__file__).resolve().parents[1] / "custom_components" / "vmc_master
 
 def test_manifest_10_0_0_senza_b() -> None:
     manifest = json.loads((RADICE / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["version"] == "10.0.0"
+    assert almeno(manifest["version"], "10.0.0")
     assert "b" not in manifest["version"]
 
 

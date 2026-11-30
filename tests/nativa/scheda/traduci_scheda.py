@@ -459,10 +459,11 @@ COMMENTI = (
         "(https://github.com/DanRobo76/VMC-HELTY-FLOW-MARKETPLACE)",
         "(https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER)",
     ),
-    # la scheda nativa è cambiata con la 9.0.0b46 (campo «Cambia IP VMC» tolto) e con la
-    # 9.0.0b47 (testi più chiari: Ping e Note): la sua
+    # la scheda nativa è cambiata con la 9.0.0b46 (campo «Cambia IP VMC» tolto), con la
+    # 9.0.0b47 (testi più chiari: Ping e Note) e con la 10.1.0 (voce delle Notifiche Audio,
+    # sottomenu del pannello Informazioni): la sua
     # versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 9.0.0b47]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.1.0]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
