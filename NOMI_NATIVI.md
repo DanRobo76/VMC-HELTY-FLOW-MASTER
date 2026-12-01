@@ -13,7 +13,7 @@
 | Script e comandi che diventano pulsanti / Scripts and commands that become buttons | 25 |
 | Voci che diventano interne all'integrazione (non più entità) / Items that become internal to the integration (no longer entities) | 108 |
 | Voci tolte (non ci sono più) / Removed items (no longer exist) | 5 |
-| Voci nuove (prima non c'erano) / New items (not there before) | 2 |
+| Voci nuove (prima non c'erano) / New items (not there before) | 12 |
 
 ## 1. Impostazioni che cambiano dominio / Settings that change domain (172)
 
@@ -478,15 +478,50 @@
 |---|---|
 | `shell_command.vmc_‹nome›_aggiorna_indirizzo_ip` | – |
 
-## 6. Voci nuove (prima non c'erano) / New items (not there before) (2)
+## 6. Voci nuove (prima non c'erano) / New items (not there before) (12)
 
 🇮🇹 La versione nativa le crea da sola, per ogni VMC.
 
 🇺🇸 The native version creates them by itself, for every unit.
 
-### – → `select` (2)
+### – → `select` (4)
 
 | Oggi / Today | Versione nativa / Native | Nome / Name |
 |---|---|---|
 | – | `select.vmc_‹nome›_selected_tts_engine` | Seleziona Voce Notifiche Audio |
 | – | `select.vmc_‹nome›_selected_tts_voice` | Seleziona Nome Voce |
+| – | `select.vmc_‹nome›_selected_light_entity` | Seleziona Lampadina Segnale Luminoso |
+| – | `select.vmc_‹nome›_segnale_luminoso_stati` | Segnale Luminoso - Stati Segnalati |
+
+### – → `switch` (2)
+
+| Oggi / Today | Versione nativa / Native | Nome / Name |
+|---|---|---|
+| – | `switch.vmc_‹nome›_opzione_finestra_segnale_luminoso` | Finestra Segnale Luminoso |
+| – | `switch.vmc_‹nome›_segnale_luminoso` | Invio Segnale Luminoso |
+
+### – → `number` (1)
+
+| Oggi / Today | Versione nativa / Native | Nome / Name |
+|---|---|---|
+| – | `number.vmc_‹nome›_segnale_luminoso_luminosita` | Luminosità Lampadina |
+
+### – → `time` (2)
+
+| Oggi / Today | Versione nativa / Native | Nome / Name |
+|---|---|---|
+| – | `time.vmc_‹nome›_segnale_luminoso_start_time` | Segnale Luminoso - Ora Inizio |
+| – | `time.vmc_‹nome›_segnale_luminoso_end_time` | Segnale Luminoso - Ora Fine |
+
+### – → `sensor` (1)
+
+| Oggi / Today | Versione nativa / Native | Nome / Name |
+|---|---|---|
+| – | `sensor.vmc_‹nome›_segnale_luminoso_in_corso` | Segnale Luminoso in Corso |
+
+### – → `button` (2)
+
+| Oggi / Today | Versione nativa / Native | Nome / Name |
+|---|---|---|
+| – | `button.vmc_‹nome›_segnale_luminoso_prova` | VMC ‹nome› - Prova Segnale Luminoso |
+| – | `button.vmc_‹nome›_segnale_luminoso_profilo` | VMC ‹nome› - Profilo Segnale Luminoso |
