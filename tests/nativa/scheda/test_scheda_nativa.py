@@ -823,8 +823,8 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     # 39 righe «color:» delle righe dei timer, per i 23 comandi 23 «target:» e 23
     # «entity_id:», le 4 righe nuove, 2 di «Seleziona Voce Notifiche Audio» (10.1) e 2 di
     # «Seleziona Nome Voce» (10.2) e, per il Segnale Luminoso (10.3), le 10 voci nuove
-    # dell'elenco, le 47 righe dei blocchi nuovi (1 del pulsante, 46 della finestra) e le 51
-    # righe aggiunte (12 del riquadro del 7° Profilo dalla 10.3.1, 40 della voce 23)
+    # dell'elenco, le 47 righe dei blocchi nuovi (1 del pulsante, 46 della finestra) e le 53
+    # righe aggiunte (12 del riquadro del 7° Profilo e 41 della voce 23 dalla 10.3.1)
     assert len(elenco) == 122 and len(esclusioni) == 20 and len(righe_tolte) == 27
     assert Counter(m.posto for m in righe_tolte) == {"riga": 3, "riga condizionale": 24}
     assert not righe_toccate & set(range(556, 635))
@@ -836,7 +836,7 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
         r.strip() for r in tolte.elements()
     )
     assert tolte[next(r for r in tolte if r.strip() == "target: {}")] == 17
-    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 4 + 10 + 47 + 52
+    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 4 + 10 + 47 + 53
     nuove = Counter(r.strip() for r in aggiunte.elements())
     assert nuove[f"type: {RIGA_CONTO}"] == 39 and nuove["target:"] >= 23
     assert nuove["color: state"] == 30 and nuove["color: none"] == 9
@@ -845,12 +845,12 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     assert nuove["- entity: select.vmc_master_selected_tts_engine"] == 1
     assert nuove["- entity: select.vmc_master_selected_tts_voice"] == 1
     assert [len(b.righe) for b in BLOCCHI_NUOVI] == [1, 46]
-    assert sorted(len(a.righe) for a in AGGIUNTE if a.righe) == [12, 40]
+    assert sorted(len(a.righe) for a in AGGIUNTE if a.righe) == [12, 41]
     assert nuove[f"- entity: {SEGNALE[segnale.OGGETTO_FINESTRA]}"] == 1
     assert nuove["title: Opzioni - Segnale Luminoso"] == 1
     assert nuove["<summary><b>23 Segnale Luminoso</b></summary>"] == 1
     assert [nuove[f"'{e}',"] for e in ENTITA_SEGNALE] == [1] * 10
-    assert len(dopo) == len(prima) - 122 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 10 + 47 + 52
+    assert len(dopo) == len(prima) - 122 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 10 + 47 + 53
 
 
 def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
@@ -911,8 +911,9 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # riga in più; +2 righe, +1 gruppo, il N.b. della voce 16 con il Segnale Luminoso e il
     # Panic Button)
     assert (len(coperte), len(gruppi)) == (124, 57)
-    # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29)
-    assert len(righe_con) == len(righe_senza) - 28
+    # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: il
+    # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più: -27)
+    assert len(righe_con) == len(righe_senza) - 27
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani

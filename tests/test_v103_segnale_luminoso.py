@@ -525,7 +525,7 @@ async def test_situazioni_fisse(
 async def test_cambi_di_situazione_e_luminosita(hass: HomeAssistant, banco, freezer) -> None:
     """Un cambio di situazione cambia il colore (la fotografia resta quella di prima del
     segnale); la luminosità cambiata si vede subito; lo stesso stato non richiama la
-    lampadina; Invio spento rimette la lampadina com'era."""
+    lampadina; Invio spento spegne la lampadina (10.3.1: prima la rimetteva com'era)."""
     segnale, chiamate = await _segnale_acceso(hass, banco, freezer)
     _vmc(hass, "rosso")
     await hass.async_block_till_done()
@@ -540,7 +540,8 @@ async def test_cambi_di_situazione_e_luminosita(hass: HomeAssistant, banco, free
     assert hass.states.get(LUMINOSITA).state == "35.0"
     assert segnale.fotografia["brightness"] == 128
     await _servizio(hass, "switch", "turn_off", INVIO)
-    assert _dati(chiamate)[-1] == RIMETTI_SALOTTO
+    assert _dati(chiamate)[-1] == ("turn_off", {"entity_id": SALOTTO})
+    assert hass.states.get(SALOTTO).state == STATE_OFF
     assert _testo(hass) == SPENTO and segnale.fotografia is None
     # ancora spento: nulla da rimettere
     await _servizio(hass, "number", "set_value", LUMINOSITA, value=40)
@@ -659,14 +660,16 @@ async def test_lampadina_che_manca(hass: HomeAssistant, banco, freezer) -> None:
     await hass.async_block_till_done()
     assert _testo(hass) == "Rosso fisso" and len(chiamate) == 3
     assert segnale.fotografia["hs_color"] == [30.0, 50.0]
-    # spento mentre manca: la lampadina torna com'era quando c'è di nuovo
+    # spento mentre manca: la lampadina si spegne quando c'è di nuovo (10.3.1: Invio su OFF
+    # spegne la lampadina)
     hass.states.async_remove(SALOTTO)
     await _servizio(hass, "switch", "turn_off", INVIO)
-    assert segnale.fotografia is not None and len(chiamate) == 3
+    assert segnale.fotografia == {"entity_id": SALOTTO, "acceso": False}
+    assert len(chiamate) == 3
     _lampadina(hass)
     await hass.async_block_till_done()
-    assert _dati(chiamate)[-1] == RIMETTI_SALOTTO
-    assert _testo(hass) == SPENTO
+    assert _dati(chiamate)[-1] == ("turn_off", {"entity_id": SALOTTO})
+    assert _testo(hass) == SPENTO and segnale.fotografia is None
 
 
 async def test_cambio_di_lampadina(hass: HomeAssistant, banco, freezer) -> None:
@@ -753,7 +756,7 @@ async def test_prova_con_invio_spento(hass: HomeAssistant, banco, freezer) -> No
         prime.append(
             _colore(
                 situazione.colore,
-                luminosita_alta(60, situazione),
+                luminosita_alta(60),
                 2.0 if situazione.ritmo == "respiro" else None,
             )
         )
@@ -886,7 +889,7 @@ async def test_impostazioni_ripristinate(hass: HomeAssistant, banco, freezer) ->
     """Dopo un riavvio ogni impostazione torna com'era (la lampadina anche prima che ci
     sia); la fotografia salvata dal sensore torna: con il segnale da riprendere si usa
     quella (la lampadina mostra ancora i colori del segnale), e alla fine la lampadina
-    torna com'era prima del riavvio."""
+    si spegne con Invio su OFF (10.3.1)."""
     freezer.move_to(_ora(10))
     chiamate = _servizi_luce(hass)
     _ricorda_impostazioni(hass)
@@ -909,11 +912,11 @@ async def test_impostazioni_ripristinate(hass: HomeAssistant, banco, freezer) ->
     assert _dati(chiamate) == [_colore((255, 0, 0), 35)]
     # quello che Home Assistant salva per il prossimo riavvio
     salvati = {s.state.entity_id: s for s in rs.async_get(hass).async_get_stored_states()}
-    assert salvati[IN_CORSO].extra_data.as_dict() == {"fotografia": foto}
+    assert salvati[IN_CORSO].extra_data.as_dict() == {"fotografia": foto, "pausa": None}
     await _servizio(hass, "switch", "turn_off", INVIO)
-    assert _dati(chiamate)[-1] == RIMETTI_SALOTTO
+    assert _dati(chiamate)[-1] == ("turn_off", {"entity_id": SALOTTO})
     salvati = {s.state.entity_id: s for s in rs.async_get(hass).async_get_stored_states()}
-    assert salvati[IN_CORSO].extra_data.as_dict() == {"fotografia": None}
+    assert salvati[IN_CORSO].extra_data.as_dict() == {"fotografia": None, "pausa": None}
 
 
 async def test_dopo_il_riavvio_la_lampadina_torna_com_era(
@@ -1130,12 +1133,13 @@ async def test_profilo_inizializzazione_e_agg_sensori(hass: HomeAssistant) -> No
 
 @TIMER_RIMASTI
 async def test_panic_button(hass: HomeAssistant, freezer) -> None:
-    """Il Panic Button spegne Invio Segnale Luminoso (come Invio Notifica Audio) e la
-    lampadina torna com'era; la lampadina scelta resta."""
+    """Il Panic Button spegne Invio Segnale Luminoso (come Invio Notifica Audio) e con lui
+    la lampadina (10.3.1), anche se prima del segnale era accesa; la lampadina scelta
+    resta."""
     freezer.move_to(_ora(10))
     (vmc,) = await _avvia(hass)
     chiamate = _servizi_luce(hass)
-    _lampadina(hass, stato=STATE_OFF)
+    _lampadina(hass, **SALOTTO_ACCESO)
     await hass.async_block_till_done()
     invio = "switch.vmc_master_segnale_luminoso"
     await _scegli(hass, "select.vmc_master_selected_light_entity", SALOTTO)

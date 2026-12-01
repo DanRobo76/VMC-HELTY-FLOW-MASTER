@@ -254,7 +254,8 @@ class VMCAssemblata:
                 interni.script[f"vmc_{self.nome}_{chiave}"].aggancia(aggancio)
             )
         self.segnale.avvia()
-        self._annulla.append(self.segnale.ferma)
+        # 10.3.1: VMC tolta (eliminata, disattivata o ricaricata): la lampadina torna com'era
+        self._annulla.append(self.segnale.lascia)
 
     async def ferma(self) -> None:
         """Ferma letture, motore (logiche, script e timer) e collegamenti."""

@@ -229,6 +229,23 @@ segnala «Verificare Filtro»).
 Risultati (3 processi, `--coda 60`): `identica` contro `identica` 132 / 132 identici (sez. 6);
 `identica` contro `nativa` 132 / 132 identici con il motore del ramo di lavoro a 82f8633 e a 43015bb.
 
+## 3ter. Prova da capo a fondo del Segnale Luminoso (10.3.1)
+
+    VMC_RADICE=<repository> PYTHONHASHSEED=0 python segnale_e2e.py <uscita.json> <cfg_base> [regex dei casi]
+
+Avvia Home Assistant con la VMC nativa (`varianti.nativa4`, configurazione preparata in
+`<uscita.json>.cfg`: cancellarla se cambia il codice dell'integrazione) e la VMC finta con il
+Black-Out vero, aggiunge una lampadina a colori finta (`light.sim_lampadina`: colore, luminosità,
+spenta, «non risponde» quando non è raggiungibile) e prova un caso per processo figlio: base,
+Black-Out della sola VMC, Black-Out della casa con la lampadina che torna spenta o accesa con il suo
+colore di partenza, lampadina che non risponde per 25 s al ritorno, Invio su OFF (anche con la
+lampadina che non risponde), Panic Button, Profilo Inizializzazione con la notifica, luminosità 30 e
+100 %, «Solo Allerte», inizio e fine della fascia oraria. Stampa PASSA/NON PASSA per ogni controllo
+(testo del sensore «Segnale Luminoso in Corso», chiamate alla lampadina, com'è la lampadina) e scrive
+il dettaglio in `<uscita.json>`. Il 01-12-2026: 10.3.1 37 controlli su 37; 10.3.0 (128ea13) 22 su 37,
+i 15 che non passano sono i difetti trovati dal proprietario (luce persa dopo il Black-Out, bianco
+dal 2 % al 24 %, Profilo che non accende Invio, Invio su OFF che non spegne la lampadina).
+
 ## 4. Cosa contiene la traccia
 
 Campo `trz` di ogni risultato (JSON compresso, `tracce.decomprimi`), un'unica lista nell'ordine in cui
