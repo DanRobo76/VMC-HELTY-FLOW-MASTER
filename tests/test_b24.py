@@ -42,8 +42,13 @@ def test_id_notifiche_unici():
         # Conta solo gli id delle create: un dismiss riusa apposta lo stesso id
         testo = re.sub(r"- action: persistent_notification\.dismiss\s+data:\s+notification_id: \"?\w+", "", (PKG / nome).read_text(encoding="utf-8"))
         ids += re.findall(r"notification_id: \"?(vmc_master_\w+)", testo)
-    # b30: la notifica del Dispositivo di Notifica ha due testi (con e senza cellulari) sullo stesso id
-    duplicati = {i for i in ids if ids.count(i) > 1} - {"vmc_master_installa_vmc_esito", "vmc_master_aggiorna_entita_dispositivo_notifica"}
+    # b30: la notifica del Dispositivo di Notifica ha due testi (con e senza cellulari) sullo stesso id;
+    # 10.3.1: anche quella del Media Player (con e senza media player)
+    duplicati = {i for i in ids if ids.count(i) > 1} - {
+        "vmc_master_installa_vmc_esito",
+        "vmc_master_aggiorna_entita_dispositivo_notifica",
+        "vmc_master_aggiorna_entita_media_player",
+    }
     assert not duplicati
 
 
@@ -55,6 +60,13 @@ SCRIPT_AGGIORNA_ELENCO = {
     "co2_interna": ("input_select.vmc_master_selected_co2_internal_entity", "Aggiorna Elenco Entità CO₂ Interna", "vmc_master_aggiorna_entita_co2_interna"),
     "notifica_dispositivo": ("input_select.vmc_master_selected_notification_device", "Aggiorna Elenco Dispositivi per Invio Notifica", "vmc_master_aggiorna_entita_dispositivo_notifica"),
     "media_player": ("input_select.vmc_master_selected_media_player_entity", "Aggiorna Elenco Media Player", "vmc_master_aggiorna_entita_media_player"),
+}
+
+
+# Il testo della notifica quando l'elenco non ha entita' da scegliere (stesso id dell'altra)
+TESTI_SENZA_ENTITA = {
+    "notifica_dispositivo": "Nessun cellulare con l'app Home Assistant: ",
+    "media_player": "Nessun media player in Home Assistant: ",
 }
 
 
@@ -87,16 +99,11 @@ def test_notifiche_aggiorna_elenco_condizionate_e_chiuse_da_sole():
     for nome, (select, voce, nid) in SCRIPT_AGGIORNA_ELENCO.items():
         passi = script[f"vmc_master_aggiorna_elenco_entita_{nome}"]["sequence"]
         create = _trova(passi, "persistent_notification.create")
-        if nome == "media_player":
-            # Nessuna notifica per il Media Player: restano i due dismiss (tolgono quella delle versioni precedenti)
-            assert not create, nome
-            dismiss = _trova(passi, "persistent_notification.dismiss")
-            assert len(dismiss) == 2 and all(d["data"]["notification_id"] == nid for d, _ in dismiss), nome
-            continue
-        if nome == "notifica_dispositivo":
-            # b30: secondo testo (nessun cellulare) nel ramo else, stesso id
+        if nome in TESTI_SENZA_ENTITA:
+            # b30: secondo testo (nessun cellulare) nel ramo else, stesso id; 10.3.1: il Media Player come il
+            # Dispositivo di Notifica (tolta nella b29, torna con un solo id che si sovrascrive)
             assert len(create) == 2 and create[1][0]["data"]["notification_id"] == nid, nome
-            assert create[1][0]["data"]["message"].startswith("Nessun cellulare"), nome
+            assert create[1][0]["data"]["message"].startswith(TESTI_SENZA_ENTITA[nome]), nome
             create = create[:1]
         assert len(create) == 1, nome
         nodo, antenati = create[0]
@@ -151,3 +158,65 @@ def test_verifica_entita_ripetuta_con_vmc_di_nuovo_on_line():
     assert all(i in ramo["conditions"][0]["id"] for i in ids_aggiuntivi)
     assert ramo["sequence"][0]["action"] == "script.turn_on"
     assert len(ramo["sequence"][0]["target"]["entity_id"]) == 7
+
+
+def test_notifica_media_player_come_quella_del_cellulare():
+    """10.3.1 (richiesta del proprietario: «uguale ma deve uscire solo 1 volta!»): la notifica del Media Player
+    torna, come quella del Dispositivo di Notifica, con Invio Notifica Audio al posto di Invio Notifica: VMC
+    ON-Line, Invio Notifica Audio acceso, nessuna scelta valida -> la voce «Aggiorna Elenco Media Player» e,
+    salvo aprendo la finestra Opzioni (senza_avvisi), una notifica con un solo id; si ripete accendendo Invio
+    Notifica Audio (trigger dell'automazione che riesegue lo script del Media Player)."""
+    import yaml
+
+    class Loader(yaml.SafeLoader):
+        pass
+
+    Loader.add_multi_constructor("!", lambda loader, suffix, node: None)
+    script = yaml.load((PKG / "vmc_master.yaml").read_text(encoding="utf-8"), Loader=Loader)["script"]
+    passi = script["vmc_master_aggiorna_elenco_entita_media_player"]["sequence"]
+    create = _trova(passi, "persistent_notification.create")
+    assert [c["data"]["notification_id"] for c, _ in create] == ["vmc_master_aggiorna_entita_media_player"] * 2
+    assert [c["data"]["message"] for c, _ in create] == [
+        "Aggiornare Manualmente l'Entità Media Player",
+        "Nessun media player in Home Assistant: aggiungere il media player (per esempio un altoparlante smart) a"
+        " Home Assistant e poi sceglierlo in Opzioni, «Seleziona Media Player»",
+    ]
+    assert all(c["data"]["title"] == 'VMC "{{ states(\'sensor.vmc_master_nome_status\') }}"' for c, _ in create)
+    # le due create stanno nell'if di senza_avvisi, nel ramo che sceglie «Aggiorna Elenco Media Player» solo con la
+    # VMC ON-Line e Invio Notifica Audio acceso (non piu' Invio Notifica)
+    for _nodo, antenati in create:
+        assert any(
+            "if" in a and "not (senza_avvisi | default(false))" in a["if"][0]["value_template"] for a in antenati
+        )
+        ramo = next(a for a in reversed(antenati) if "conditions" in a and "sequence" in a)
+        condizione = ramo["conditions"][0]["value_template"]
+        assert "states('input_boolean.vmc_master_notifica_audio')=='on'" in condizione
+        assert "states('sensor.vmc_master_status_ip_interfaccia')=='ON-Line'" in condizione
+        assert "vmc_master_notifica_status_vmc" not in condizione
+        assert ramo["sequence"][0]["data"]["option"] == "Aggiorna Elenco Media Player"
+    corpo = yaml.dump(script["vmc_master_aggiorna_elenco_entita_media_player"], allow_unicode=True)
+    assert "vmc_master_notifica_status_vmc" not in corpo
+
+    automazione = yaml.load((PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8"), Loader=Loader)
+    per_id = {str(t.get("id")): t for t in automazione["triggers"]}
+    audio = per_id["VMC Master Elenco Entità con Invio Notifica Audio acceso"]
+    assert (audio["trigger"], audio["entity_id"], audio["from"], audio["to"]) == (
+        "state", "input_boolean.vmc_master_notifica_audio", "off", "on"
+    )
+    rami = [
+        r for r in next(b for b in automazione["actions"] if "choose" in b)["choose"]
+        if "VMC Master Elenco Entità con Invio Notifica Audio acceso" in r["conditions"][0].get("id", [])
+    ]
+    assert len(rami) == 1
+    assert rami[0]["conditions"][0]["id"] == [
+        "VMC Master Save Selected Media Player Interna Entity",
+        "VMC Master Elenco Entità con Invio Notifica Audio acceso",
+    ]
+    assert rami[0]["sequence"] == [
+        {
+            "action": "script.turn_on",
+            "metadata": {},
+            "data": {},
+            "target": {"entity_id": "script.vmc_master_aggiorna_elenco_entita_media_player"},
+        }
+    ]

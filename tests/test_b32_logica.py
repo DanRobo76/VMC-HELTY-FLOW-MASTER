@@ -8,6 +8,8 @@ from pathlib import Path
 
 from homeassistant.util import yaml as hay
 
+from tests.versioni import almeno
+
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 
 
@@ -18,8 +20,9 @@ def _automazione() -> str:
 def test_automazione_valida_e_versione() -> None:
     dati = hay.load_yaml(str(PKG / "vmc_master_automazione.txt"))
     assert dati
-    versione = re.search(r"AUTOMAZIONE VMC HELTY FLOW PLUS RELEASE \[VER\. 9\.0\.0b(\d+)\]", _automazione()[:1000])
-    assert versione and int(versione.group(1)) >= 32
+    # dalla 10.3.1 l'automazione puo' avere la VER. di una versione stabile (senza «b»)
+    versione = re.search(r"AUTOMAZIONE VMC HELTY FLOW PLUS RELEASE \[VER\. ([0-9][0-9.b]*)\]", _automazione()[:1000])
+    assert versione and almeno(versione.group(1), "9.0.0b32")
 
 
 def test_delta_temp_non_cancella_il_ritorno_a_velocita_0_degli_inquinanti() -> None:
