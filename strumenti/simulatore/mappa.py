@@ -33,6 +33,10 @@ Voci di B (domani):
   tolte (entita' nuove, senza una di oggi; anche quando il Profilo Audio rimette Google Translate
   con il nome «Predefinita»); la chiamata delle Notifiche Audio resta tts.google_translate_say
   come oggi (la voce predefinita, con il servizio finto di simlib), senza tolleranza;
+- S/R/I/F delle 10 entita' del Segnale Luminoso (10.3, nativa/segnale.py ENTITA; SEGNALE_LUMINOSO
+  dentro SOLO_DOMANI): tolte (entita' nuove, senza una di oggi; anche quando il Profilo
+  Inizializzazione rimette i valori del Profilo Segnale Luminoso); l'opzione e' spenta di partenza
+  e negli scenari non c'e' una lampadina, quindi nessuna chiamata light.*, senza tolleranza;
 - C/E di un servizio di un dominio nativo su sole entita' della VMC (l'utente degli scenari che
   preme un pulsante o cambia un'impostazione): tolte, perche' oggi la stessa azione e' una
   chiamata a un aiutante, che la traccia non registra (tracce.DOMINI_INTERNI).
@@ -73,10 +77,20 @@ MOTIVI = {
                       "non ha entita' e l'utente non lo puo' fare; il lato B la fa scattare come il servizio"),
     'voce_notifiche': ("scelta della voce delle Notifiche Audio (10.1) o del suo nome (10.2): entita' nuova, "
                        "oggi non c'e'"),
+    'segnale_luminoso': "entita' del Segnale Luminoso (10.3): entita' nuova, oggi non c'e'",
 }
+# Le 10 entita' del Segnale Luminoso (10.3, nativa/segnale.py ENTITA), solo domani.
+SEGNALE_LUMINOSO = frozenset({
+    'switch.vmc_master_opzione_finestra_segnale_luminoso', 'switch.vmc_master_segnale_luminoso',
+    'select.vmc_master_selected_light_entity', 'select.vmc_master_segnale_luminoso_stati',
+    'number.vmc_master_segnale_luminoso_luminosita', 'time.vmc_master_segnale_luminoso_start_time',
+    'time.vmc_master_segnale_luminoso_end_time', 'sensor.vmc_master_segnale_luminoso_in_corso',
+    'button.vmc_master_segnale_luminoso_prova', 'button.vmc_master_segnale_luminoso_profilo',
+})
 # Le entita' che ci sono solo domani, senza una di oggi (10.1: la scelta della voce delle Notifiche Audio;
-# 10.2: la scelta del suo nome).
-SOLO_DOMANI = frozenset({'select.vmc_master_selected_tts_engine', 'select.vmc_master_selected_tts_voice'})
+# 10.2: la scelta del suo nome; 10.3: il Segnale Luminoso).
+SOLO_DOMANI = frozenset({'select.vmc_master_selected_tts_engine',
+                         'select.vmc_master_selected_tts_voice'}) | SEGNALE_LUMINOSO
 # Le voci tolte che non sono nella fase 1 (tabelle.TOLTE): il sensore e l'automazione del campo.
 TOLTE_FUORI_DALLA_FASE_1 = frozenset({'sensor.vmc_master_verifica_ip_inserito',
                                       'automation.vmc_master_cambio_ip_vmc_riavvio_di_h_a'})
@@ -189,7 +203,7 @@ class Mappa:
             if lato == 'B' and e in self.sensori_timer:
                 return self._togli(lato, 'sensore_timer', k)
             if lato == 'B' and e in SOLO_DOMANI:
-                return self._togli(lato, 'voce_notifiche', k)
+                return self._togli(lato, 'segnale_luminoso' if e in SEGNALE_LUMINOSO else 'voce_notifiche', k)
             if e in self.interni or e in self.timer:
                 if k in 'IF':
                     return self._togli(lato, 'interno_avvio' if e in self.interni else 'timer_avvio', k)

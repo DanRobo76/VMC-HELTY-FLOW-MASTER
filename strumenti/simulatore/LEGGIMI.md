@@ -96,7 +96,17 @@ Notifiche Audio» (`select.vmc_master_selected_tts_engine`, motivo `voce_notific
 di «Seleziona Nome Voce» (`select.vmc_master_selected_tts_voice`, stesso motivo; `SOLO_DOMANI`):
 entità nuove, oggi non ci sono, anche quando il Profilo Audio rimette Google Translate con il nome
 «Predefinita»; la chiamata delle Notifiche Audio resta `tts.google_translate_say` come oggi (la voce
-predefinita, con il servizio finto di `simlib`). Esempio (giro completo, A riusato da un giro finito):
+predefinita, con il servizio finto di `simlib`). Dalla 10.3 toglie dal lato B anche le voci delle 10
+entità del Segnale Luminoso (`nativa/segnale.py`, motivo `segnale_luminoso`; `SEGNALE_LUMINOSO` dentro
+`SOLO_DOMANI`): `switch.vmc_master_opzione_finestra_segnale_luminoso`,
+`switch.vmc_master_segnale_luminoso`, `select.vmc_master_selected_light_entity`,
+`select.vmc_master_segnale_luminoso_stati`, `number.vmc_master_segnale_luminoso_luminosita`,
+`time.vmc_master_segnale_luminoso_start_time`, `time.vmc_master_segnale_luminoso_end_time`,
+`sensor.vmc_master_segnale_luminoso_in_corso`, `button.vmc_master_segnale_luminoso_prova` e
+`button.vmc_master_segnale_luminoso_profilo`: entità nuove, oggi non ci sono, anche quando il Profilo
+Inizializzazione rimette i valori del Profilo Segnale Luminoso; l'opzione è spenta di partenza e negli
+scenari non c'è una lampadina, quindi nessuna chiamata `light.*`. Esempio (giro completo, A riusato da
+un giro finito):
 
     VMC_RADICE=<repository> python differenziale.py <uscita> '@<uscita>/scenari.ids' 0 3 \
         --variante varianti.nativa4 --cfg <cfg_base> --coda 60 \
