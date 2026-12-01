@@ -2327,6 +2327,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 12896;19;sottomenu;voce 16;<b>A cosa serve.</b>;"</td></tr></table></details><details><summary>A cosa serve</summary><table><tr><td align=""justify"">"
 12906;19;sottomenu;voce 16;<b>N.b.</b>;"</td></tr></table></details><details><summary>N.b.</summary><table><tr><td align=""justify"">"
 12906;31;testo;modello markdown;Le spie sono gestite solo dalle automazioni e non vanno modificate a mano.;Le spie sono gestite solo dall'integrazione e non si possono modificare a mano.
+12908;27;testo;modello markdown;mentre gli interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF e arresta la VMC.;mentre gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale Luminoso restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF, [Invio Notifica Audio] e [Invio Segnale Luminoso] e arresta la VMC.
 12914;19;sottomenu;voce 16;{% if is_state('switch.vmc_master_opzioni_vmc', 'on') or;</details></blockquote>
 12914;35;nome;modello markdown;input_boolean.vmc_master_opzioni_vmc;switch.vmc_master_opzioni_vmc
 12916;29;nome;modello markdown;input_boolean.vmc_master_opzioni_monitoraggio_sensori;switch.vmc_master_opzioni_monitoraggio_sensori
@@ -2632,7 +2633,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 ritmo del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa, spenta di partenza.
 Ogni VMC ha la sua lampadina.
 <br><br>
-<b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia.
+<b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.
 </td></tr></table>
 <table width=""100%"">
 <tr><th style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Colore e ritmo</th><th style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Quando</th></tr>

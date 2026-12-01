@@ -247,7 +247,7 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "riga conto alla rovescia": 39,
         "colore riga conto alla rovescia": 39,
         "comando": 23,
-        "testo": 70,
+        "testo": 71,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -258,7 +258,7 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "riga nuova": 2,
         "blocco nuovo": 2,
     }
-    assert sum(per_tipo.values()) == 2429
+    assert sum(per_tipo.values()) == 2430
 
 
 # ------------------------------------------------------------------------ i testi
@@ -908,9 +908,11 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # Profilo Audio, con la riga nuova di Google Translate dopo; 10.3: +2 righe, la riga dei
     # 6 Profili del Panic Button, unita al gruppo della riga che segue, e la prima riga dei
     # Valori impostabili della voce 15, che con quelli del Segnale Luminoso va a capo su 1
-    # riga in più)
-    assert (len(coperte), len(gruppi)) == (122, 56)
-    assert len(righe_con) == len(righe_senza) - 29
+    # riga in più; +2 righe, +1 gruppo, il N.b. della voce 16 con il Segnale Luminoso e il
+    # Panic Button)
+    assert (len(coperte), len(gruppi)) == (124, 57)
+    # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29)
+    assert len(righe_con) == len(righe_senza) - 28
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani

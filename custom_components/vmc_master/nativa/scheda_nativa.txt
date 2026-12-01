@@ -12768,8 +12768,9 @@ cards:
                   <br><br>
                   </td></tr></table></details><details><summary>N.b.</summary><table><tr><td align="justify"><b>N.b.</b> Le spie sono gestite solo dall'integrazione e non si possono modificare a mano. Alla fine
                   di ogni Fascia del Calendario le spie (e le schede aperte dell'interfaccia) vengono riportate
-                  su OFF, mentre gli interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il Panic
-                  Button spegne anche gli interruttori VMC ON/OFF e arresta la VMC.
+                  su OFF, mentre gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale
+                  Luminoso restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF, [Invio
+                  Notifica Audio] e [Invio Segnale Luminoso] e arresta la VMC.
                   </td></tr></table>
 
                   <br>
@@ -13973,7 +13974,7 @@ cards:
                   ritmo del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa, spenta di partenza.
                   Ogni VMC ha la sua lampadina.
                   <br><br>
-                  </td></tr></table></details><details><summary>Colori</summary><table><tr><td align="justify"><b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia.
+                  </td></tr></table></details><details><summary>Colori</summary><table><tr><td align="justify"><b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.
                   </td></tr></table>
                   <table width="100%">
                   <tr><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Colore e ritmo</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Quando</th></tr>

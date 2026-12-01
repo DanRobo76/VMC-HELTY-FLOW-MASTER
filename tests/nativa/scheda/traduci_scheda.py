@@ -447,6 +447,17 @@ TESTI = (
         f"Attiva i 7 Profili sopra Esposti ({PROFILI_ELENCO}),",
     ),
     Testo("Disattiva i 6 Profili sopra Esposti,", "Disattiva i 7 Profili sopra Esposti,"),
+    # 10.3: a fine Fascia il Segnale Luminoso resta com'è (Booleans Off con
+    # mantieni_pannelli), il Panic Button spegne Invio Notifica Audio (come nel package) e
+    # Invio Segnale Luminoso
+    Testo(
+        "mentre gli interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il"
+        " Panic Button spegne anche gli interruttori VMC ON/OFF e arresta la VMC.",
+        "mentre gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale"
+        " Luminoso restano invariati. Il Panic"
+        " Button spegne anche gli interruttori VMC ON/OFF, [Invio Notifica Audio] e [Invio"
+        " Segnale Luminoso] e arresta la VMC.",
+    ),
     # lo script non è nella scheda nativa: la sua nota non serve (prova del proprietario del
     # 27-11-2026); il testo parte dalla fine della nota di prima, che resta con il suo «<br>»
     Testo(
@@ -715,7 +726,7 @@ def _voce_segnale() -> tuple[str, ...]:
         "Ogni VMC ha la sua lampadina.",
         "<br><br>",
         "<b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira»"
-        " (sale e scende piano) o lampeggia.",
+        " (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.",
         "</td></tr></table>",
         '<table width="100%">',
         f"<tr><th {_CELLA}>Colore e ritmo</th><th {_CELLA}>Quando</th></tr>",
