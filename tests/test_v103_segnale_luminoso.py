@@ -912,11 +912,19 @@ async def test_impostazioni_ripristinate(hass: HomeAssistant, banco, freezer) ->
     assert _dati(chiamate) == [_colore((255, 0, 0), 35)]
     # quello che Home Assistant salva per il prossimo riavvio
     salvati = {s.state.entity_id: s for s in rs.async_get(hass).async_get_stored_states()}
-    assert salvati[IN_CORSO].extra_data.as_dict() == {"fotografia": foto, "pausa": None}
+    assert salvati[IN_CORSO].extra_data.as_dict() == {
+        "fotografia": foto,
+        "pausa": None,
+        "in_attesa": [],
+    }
     await _servizio(hass, "switch", "turn_off", INVIO)
     assert _dati(chiamate)[-1] == ("turn_off", {"entity_id": SALOTTO})
     salvati = {s.state.entity_id: s for s in rs.async_get(hass).async_get_stored_states()}
-    assert salvati[IN_CORSO].extra_data.as_dict() == {"fotografia": None, "pausa": None}
+    assert salvati[IN_CORSO].extra_data.as_dict() == {
+        "fotografia": None,
+        "pausa": None,
+        "in_attesa": [],
+    }
 
 
 async def test_dopo_il_riavvio_la_lampadina_torna_com_era(
