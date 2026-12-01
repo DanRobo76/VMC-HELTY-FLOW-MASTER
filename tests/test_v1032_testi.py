@@ -763,3 +763,17 @@ def test_anteprima_del_video_come_nei_readme() -> None:
         SCHEDA: 1, SCHEDA_PACKAGE: 1, README[0]: 2, README[1]: 2
     }
     assert {v for t in trovate.values() for _lingua, v in t} == {"20261201"}
+
+
+# ------------------------------------------------------------------- versione 10.3.2
+def test_versione_10_3_2() -> None:
+    """Manifest e intestazione della scheda nativa (riga 3, «RELEASE [VER. …]») dicono
+    10.3.2."""
+    import json
+
+    manifest = json.loads(
+        (RADICE / "custom_components/vmc_master/manifest.json").read_text(encoding="utf-8")
+    )
+    assert manifest["version"] == "10.3.2"
+    terza = SCHEDA.read_text(encoding="utf-8").splitlines()[2]
+    assert "SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.2]" in terza
