@@ -515,12 +515,41 @@ TESTI = (
         "che leggono le spie e le allerte dell'integrazione. Servono solo"
         " all'interfaccia: non comandano la VMC.",
     ),
-    # 9.0.0b47 (testi più chiari, il comportamento non cambia): la durata del Ping ...
+    # 9.0.0b47 (testi più chiari, il comportamento non cambia): la durata del Ping; 10.3.1:
+    # la durata vera senza risposta (circa 5 s con icmplib, non 4) e quando compare OFF-Line ...
     Testo(
         "Home Assistant la controlla ogni 10 secondi.",
         "Home Assistant la controlla ogni 10 secondi: ogni controllo invia 3 ping, uno al"
-        " secondo, e dura al massimo 4 secondi; basta una risposta perché la VMC risulti"
-        " ON-Line.",
+        " secondo, e per ognuno aspetta la risposta al massimo 1 secondo; basta una risposta"
+        " perché la VMC risulti ON-Line. Con la VMC accesa il controllo dura circa 2"
+        " secondi. Con la VMC spenta nessun ping riceve risposta: OFF-Line compare quando"
+        " anche il terzo resta senza risposta, circa 5 secondi dopo l'inizio del controllo,"
+        " quindi da circa 5 a circa 15 secondi dopo lo spegnimento (dipende da quando parte"
+        " il controllo). OFF-Line compare già al primo controllo senza risposta; i 32"
+        " secondi di «Rilevazione Black-Out tra» servono solo a considerare la VMC in"
+        " Black-Out.",
+    ),
+    # ... e (10.3.1) la finestra «Timer Lettura Dati VMC»: come si legge il tempo, che cosa
+    # legge ogni voce, che cosa è la riga sotto ogni voce (l'ultima volta che è cambiato
+    # l'istante di fine del conto, non sempre l'ultima lettura) e che cosa segna il conto del Ping
+    Testo(
+        "calcolato dall'ultima lettura registrata, e sotto ogni voce da quanto tempo è"
+        " avvenuta l'ultima lettura.",
+        "calcolato dall'ultima lettura registrata. Il tempo si legge come un timer: «9»"
+        " sono 9 secondi, «13:38» sono 13 minuti e 38 secondi, «15:33:25» sono 15 ore, 33"
+        " minuti e 25 secondi. Sensori Ventilazione (comando VMGH?) legge velocità, LED del"
+        " pannello, sensori accesi o spenti e portata; Sensori Ambientali (comando VMGI?)"
+        " legge temperature, umidità, CO₂ e VOC delle sonde della VMC; Sensori Lan (VMSL?)"
+        " legge i dati di rete e Sensore Nome (VMNM?) il nome della VMC. Sotto ogni voce c'è"
+        " da quanto tempo quel conto è ripartito: per Ping e Sensori Ventilazione è l'ultima"
+        " lettura, per le altre può essere anche un riallineamento del conto o l'apertura"
+        " della finestra; l'ultima lettura vera è l'intervallo meno il tempo che manca (es."
+        " Sensori Ambientali a 13:38: 20:27 meno 13:38, cioè 6 minuti e 49 secondi fa). Per"
+        " il Ping l'ultima lettura registrata è la fine del controllo precedente: il"
+        " controllo successivo parte di solito quando il conto segna circa 2-3 secondi e,"
+        " con la VMC spenta, OFF-Line compare circa 5 secondi dopo, quando il conto è già"
+        " ripartito. Il conto è solo un'indicazione, riallineata una volta al minuto se è"
+        " spostata di più di 2 secondi: non è lui a far partire le letture.",
     ),
     # ... e la [Nota 3] (Nota 3 dello schema «Logiche di Funzionamento»), spiegata nelle
     # Note della voce 7; la voce 17 e le scritte delle allerte dicono dove leggerla
@@ -809,10 +838,11 @@ COMMENTI = (
     # la scheda nativa è cambiata con la 9.0.0b46 (campo «Cambia IP VMC» tolto), con la
     # 9.0.0b47 (testi più chiari: Ping e Note), con la 10.1.0 (voce delle Notifiche Audio,
     # sottomenu del pannello Informazioni), con la 10.2.0 (nome della voce, Profilo Audio
-    # che rimette Google Translate) e con la 10.3.0 (Segnale Luminoso: finestra, Pulisci
-    # cronologia, spie, 7° Profilo e voce 23 del pannello Informazioni): la sua
+    # che rimette Google Translate), con la 10.3.0 (Segnale Luminoso: finestra, Pulisci
+    # cronologia, spie, 7° Profilo e voce 23 del pannello Informazioni) e con la 10.3.1
+    # (testi del Ping: durata del controllo e conto alla rovescia): la sua
     # versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.0]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.1]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
