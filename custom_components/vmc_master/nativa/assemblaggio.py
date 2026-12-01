@@ -25,7 +25,10 @@ template, tcp, ping e rest):
 - la voce delle Notifiche Audio (10.1, voce.py): la scelta «Seleziona Voce Notifiche
   Audio», impostazione solo della versione nativa, e la chiamata che il motore fa per ogni
   Notifica Audio (``Contesto.voce``); dalla 10.2 anche «Seleziona Nome Voce», e il Profilo
-  Audio rimette Google Translate (``ScriptInterno.alla_partenza``).
+  Audio rimette Google Translate (``ScriptInterno.alla_partenza``);
+- il Segnale Luminoso (10.3, segnale.py): le sue 10 entità, solo della versione nativa, e
+  il suo motore (una lampadina a colori mostra lo stato della VMC), agganciato agli script
+  del motore (``ScriptInterno.aggancia``).
 
 Il collegamento con la voce di configurazione dell'integrazione è della fase 5:
 ``VMCAssemblata.avvia`` riceve chi aggiunge le entità a Home Assistant (``aggiungi``),
@@ -53,6 +56,7 @@ from .entita import crea_entita, nome_visibile
 from .motore.ha import Motore
 from .motore.memoria_interna import MemoriaInterna
 from .pulsanti import PulsanteVMC, crea_pulsanti
+from .segnale import SegnaleLuminoso
 from .sensori_template import (
     AnnunciDeiTimer,
     a_gruppi,
@@ -162,6 +166,9 @@ class VMCAssemblata:
             [voce for gruppo in self.comandi.values() for voce in gruppo],
             memoria=self.memoria,
         )
+        # il Segnale Luminoso (10.3): chiude le altre finestre di Opzioni con le
+        # scritture delle impostazioni native
+        self.segnale = SegnaleLuminoso(hass, nome, self.scrittura)
         self.pulsanti: list[PulsanteVMC] = []
         self.sensori_timer: list[SensoreTimer] = []
         self.annunci_timer: AnnunciDeiTimer | None = None
@@ -186,6 +193,8 @@ class VMCAssemblata:
             uscita[dominio].extend(gruppo)
         uscita["sensor"].extend(self.sensori_timer)
         uscita.setdefault("button", []).extend(self.pulsanti)
+        for dominio, gruppo in self.segnale.entita().items():
+            uscita[dominio].extend(gruppo)
         return uscita
 
     async def avvia(self, aggiungi: Aggiungi) -> None:
@@ -236,6 +245,16 @@ class VMCAssemblata:
         self.pulsanti = crea_pulsanti(self.c)
         await aggiungi("sensor", list(self.sensori_timer))
         await aggiungi("button", list(self.pulsanti))
+        # 10.3: il Segnale Luminoso per ultimo (impostazioni e fotografia ripristinate),
+        # agganciato agli script del motore, poi il suo motore
+        for dominio, gruppo in self.segnale.entita().items():
+            await aggiungi(dominio, gruppo)
+        for chiave, aggancio in self.segnale.agganci().items():
+            self._annulla.append(
+                interni.script[f"vmc_{self.nome}_{chiave}"].aggancia(aggancio)
+            )
+        self.segnale.avvia()
+        self._annulla.append(self.segnale.ferma)
 
     async def ferma(self) -> None:
         """Ferma letture, motore (logiche, script e timer) e collegamenti."""

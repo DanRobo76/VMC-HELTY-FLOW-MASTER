@@ -122,5 +122,6 @@ async def test_cronologia_dei_sensori_continua(
     # nessuna riga nuova «..._2»: le righe nuove sono solo entità native con il loro nome
     nuove = set(righe_c) - set(righe_b)
     assert nuove <= entity_id_attesi("master")
-    # 10.1 e 10.2: con la voce delle Notifiche Audio e il suo nome
-    assert len(nuove) == 369 - 136
+    # 10.1 e 10.2: con la voce delle Notifiche Audio e il suo nome; 10.3: con le 10 entità
+    # del Segnale Luminoso
+    assert len(nuove) == 379 - 136
