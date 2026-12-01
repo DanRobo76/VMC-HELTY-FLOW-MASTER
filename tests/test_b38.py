@@ -73,8 +73,9 @@ def test_versioni_b38() -> None:
     .sh no."""
     for nome, titolo in (("vmc_master_automazione.txt", "AUTOMAZIONE"),
                          ("vmc_master_scheda_manuale_interfaccia.txt", "SCHEDA MANUALE INTERFACCIA")):
-        trovata = re.search(titolo + r" VMC HELTY FLOW PLUS RELEASE \[VER\. 9\.0\.0b(\d+)\]", _testo(nome)[:2000])
-        assert trovata and int(trovata.group(1)) >= 38, nome
+        # dalla 10.3.1 l'automazione puo' avere la VER. di una versione stabile (senza «b»)
+        trovata = re.search(titolo + r" VMC HELTY FLOW PLUS RELEASE \[VER\. ([0-9][0-9.b]*)\]", _testo(nome)[:2000])
+        assert trovata and almeno(trovata.group(1), "9.0.0b38"), nome
     manifest = json.loads((PKG.parent / "manifest.json").read_text(encoding="utf-8"))
     assert almeno(manifest["version"], "9.0.0b38")
     assert "RELEASE [VER. 9.0.0b31]" in _testo("vmc_master_script_cambio_ip.sh")[:1000]

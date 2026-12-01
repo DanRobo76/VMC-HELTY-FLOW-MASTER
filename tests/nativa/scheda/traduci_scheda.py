@@ -456,7 +456,7 @@ TESTI = (
         "mentre gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale"
         " Luminoso restano invariati. Il Panic"
         " Button spegne anche gli interruttori VMC ON/OFF, [Invio Notifica Audio] e [Invio"
-        " Segnale Luminoso] e arresta la VMC.",
+        " Segnale Luminoso] (con la sua lampadina, dalla 10.3.1) e arresta la VMC.",
     ),
     # lo script non è nella scheda nativa: la sua nota non serve (prova del proprietario del
     # 27-11-2026); il testo parte dalla fine della nota di prima, che resta con il suo «<br>»
@@ -688,6 +688,8 @@ def _riquadro_profilo() -> tuple[str, ...]:
         f"<strong>7° VMC Master - Profilo {PROFILI[6]}</strong>",
         "",
         "Imposta:",
+        # 10.3.1: come il 6° Profilo con l'Invio delle Notifiche Audio
+        " - On, l'Invio del Segnale Luminoso",
         f" - la fascia oraria del Segnale Luminoso dalle {s.PROFILO_INIZIO[:5]} alle"
         f" {s.PROFILO_FINE[:5]}",
         f" - la {s.NOME_LUMINOSITA} al {s.PROFILO_LUMINOSITA} %",
@@ -695,8 +697,8 @@ def _riquadro_profilo() -> tuple[str, ...]:
         # subito dopo l'elenco, senza la riga vuota: letta dal YAML una riga vuota dopo le
         # righe più rientrate resta e farebbe di questa frase un capoverso del markdown, fuori
         # dal blocco HTML del «<pre>»
-        f"Non accende e non spegne [{s.NOME_INVIO}] e non cambia",
-        "la lampadina scelta.",
+        "Non cambia la lampadina scelta; se manca, una sola notifica",
+        "chiede di sceglierla.",
         "",
         "<br>",
     )
@@ -752,7 +754,8 @@ def _voce_segnale() -> tuple[str, ...]:
         " colore e lo stesso",
         "ritmo del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa,"
         " spenta di partenza.",
-        "Ogni VMC ha la sua lampadina.",
+        # 10.3.1: la stessa lampadina scelta in più VMC è di quella che la prende per prima
+        "Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella.",
         "<br><br>",
         "<b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira»"
         " (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.",
@@ -777,13 +780,19 @@ def _voce_segnale() -> tuple[str, ...]:
         f"<br>4. in [{_breve(s.NOME_STATI)}] scegliere «{s.TUTTI_GLI_STATI}» o"
         f" «{s.SOLO_ALLERTE}»: con «{s.SOLO_ALLERTE}» la lampadina cambia colore solo",
         "con un'allerta;",
-        f"<br>5. in [{s.NOME_LUMINOSITA}] regolare la luminosità.",
+        f"<br>5. in [{s.NOME_LUMINOSITA}] regolare la luminosità: è quella della luce fissa e il"
+        " punto più alto del respiro e del lampeggio, anche del bianco della VMC OFF-Line.",
         "<br><br>",
         "<b>Note.</b>",
-        f"<br>• A fine fascia, con [{s.NOME_INVIO}] su OFF e dopo la Prova la lampadina torna"
-        " com'era.",
+        # 10.3.1: anche togliendo la VMC (prima la lampadina restava con il segnale)
+        "<br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era;"
+        f" con [{s.NOME_INVIO}] su OFF (anche dal Panic Button) si spegne.",
+        # 10.3.1: dopo un Black-Out la lampadina riprende il segnale
+        "<br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde,"
+        f" il segnale riprende appena torna: riprova ogni {s.RIPROVA_SECONDI} s e rimette il"
+        " colore se la lampadina si riaccende con il suo.",
         "<br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo"
-        " cambio di stato della VMC.",
+        " cambio di stato della VMC, anche dopo un riavvio.",
         f"<br>• [{s.NOME_IN_CORSO}] dice che cosa sta facendo la lampadina.",
         "<br>• Senza una lampadina scelta compare una sola notifica, che sparisce appena la si"
         " sceglie.",
@@ -839,9 +848,9 @@ COMMENTI = (
     # 9.0.0b47 (testi più chiari: Ping e Note), con la 10.1.0 (voce delle Notifiche Audio,
     # sottomenu del pannello Informazioni), con la 10.2.0 (nome della voce, Profilo Audio
     # che rimette Google Translate), con la 10.3.0 (Segnale Luminoso: finestra, Pulisci
-    # cronologia, spie, 7° Profilo e voce 23 del pannello Informazioni) e con la 10.3.1
-    # (testi del Ping: durata del controllo e conto alla rovescia): la sua
-    # versione (la scheda del package resta quella della 9.0.0b44)
+    # cronologia, spie, 7° Profilo e voce 23 del pannello Informazioni) e con la 10.3.1 (il
+    # 7° Profilo accende Invio Segnale Luminoso; testi del Ping: durata del controllo e conto
+    # alla rovescia): la sua versione (la scheda del package resta quella della 9.0.0b44)
     Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.1]"),
 )
 _CORNICE = re.compile(r"( +)#")

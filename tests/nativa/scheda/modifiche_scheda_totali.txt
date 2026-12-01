@@ -1,6 +1,6 @@
 SCHEDA «VMC MASTER» TRADOTTA AI NOMI DELLE ENTITÀ NATIVE (fase 4) - totali delle modifiche
 
-Righe della scheda master: 14208 -> 14056
+Righe della scheda master: 14208 -> 14059
 Modifiche: 2590
 
   1922  nome

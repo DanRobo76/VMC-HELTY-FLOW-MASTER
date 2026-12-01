@@ -20,9 +20,10 @@ def test_versioni_b36() -> None:
     scheda = re.search(r"SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE \[VER\. 9\.0\.0b(\d+)\]",
                        _testo("vmc_master_scheda_manuale_interfaccia.txt")[:2000])
     assert scheda and int(scheda.group(1)) >= 36
-    automazione = re.search(r"AUTOMAZIONE VMC HELTY FLOW PLUS RELEASE \[VER\. 9\.0\.0b(\d+)\]",
+    # dalla 10.3.1 l'automazione puo' avere la VER. di una versione stabile (senza «b»)
+    automazione = re.search(r"AUTOMAZIONE VMC HELTY FLOW PLUS RELEASE \[VER\. ([0-9][0-9.b]*)\]",
                             _testo("vmc_master_automazione.txt")[:1000])
-    assert automazione and int(automazione.group(1)) >= 36
+    assert automazione and almeno(automazione.group(1), "9.0.0b36")
     manifest = json.loads((PKG.parent / "manifest.json").read_text(encoding="utf-8"))
     assert almeno(manifest["version"], "9.0.0b36")
 

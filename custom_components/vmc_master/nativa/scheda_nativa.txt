@@ -12455,11 +12455,12 @@ cards:
                   </pre></details><details><summary>7° VMC Master - Profilo Segnale Luminoso</summary><pre style="font-size: smaller;"><strong>7° VMC Master - Profilo Segnale Luminoso</strong>
 
                   Imposta:
+                   - On, l'Invio del Segnale Luminoso
                    - la fascia oraria del Segnale Luminoso dalle 08:00 alle 21:00
                    - la Luminosità Lampadina al 60 %
                    - gli Stati Segnalati su «Tutti gli Stati»
-                  Non accende e non spegne [Invio Segnale Luminoso] e non cambia
-                  la lampadina scelta.
+                  Non cambia la lampadina scelta; se manca, una sola notifica
+                  chiede di sceglierla.
 
                   <br>
 
@@ -12776,7 +12777,8 @@ cards:
                   di ogni Fascia del Calendario le spie (e le schede aperte dell'interfaccia) vengono riportate
                   su OFF, mentre gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale
                   Luminoso restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF, [Invio
-                  Notifica Audio] e [Invio Segnale Luminoso] e arresta la VMC.
+                  Notifica Audio] e [Invio Segnale Luminoso] (con la sua lampadina, dalla 10.3.1) e arresta la
+                  VMC.
                   </td></tr></table>
 
                   <br>
@@ -13978,7 +13980,7 @@ cards:
                   <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con lo stesso colore e lo stesso
                   ritmo del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa, spenta di partenza.
-                  Ogni VMC ha la sua lampadina.
+                  Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella.
                   <br><br>
                   </td></tr></table></details><details><summary>Colori</summary><table><tr><td align="justify"><b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.
                   </td></tr></table>
@@ -13991,7 +13993,7 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo fisso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Congelamento o Δ Temp. con la VMC in funzione</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo, lampeggio veloce (1 s)</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo, respiro lento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC ferma con un'altra allerta</td></tr>
-                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Bianco tenue, lampeggio veloce</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Bianco, lampeggio veloce</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out</td></tr>
                   </table>
                   </details><details><summary>Come si imposta</summary><table><tr><td align="justify">
                   <b>Come si imposta.</b> Nella finestra «Opzioni - Segnale Luminoso», che si apre con il pulsante <ha-icon icon="mdi:lightbulb-on"></ha-icon>
@@ -14002,11 +14004,12 @@ cards:
                   il segnale resta attivo tutto il giorno;
                   <br>4. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina cambia colore solo
                   con un'allerta;
-                  <br>5. in [Luminosità Lampadina] regolare la luminosità.
+                  <br>5. in [Luminosità Lampadina] regolare la luminosità: è quella della luce fissa e il punto più alto del respiro e del lampeggio, anche del bianco della VMC OFF-Line.
                   <br><br>
                   </td></tr></table></details><details><summary>Note</summary><table><tr><td align="justify"><b>Note.</b>
-                  <br>• A fine fascia, con [Invio Segnale Luminoso] su OFF e dopo la Prova la lampadina torna com'era.
-                  <br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC.
+                  <br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era; con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) si spegne.
+                  <br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde, il segnale riprende appena torna: riprova ogni 10 s e rimette il colore se la lampadina si riaccende con il suo.
+                  <br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC, anche dopo un riavvio.
                   <br>• [Segnale Luminoso in Corso] dice che cosa sta facendo la lampadina.
                   <br>• Senza una lampadina scelta compare una sola notifica, che sparisce appena la si sceglie.
                   <br>• [Prova Segnale Luminoso] mostra in fila tutti i colori, 3 s ciascuno.

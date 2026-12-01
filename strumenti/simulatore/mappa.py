@@ -35,8 +35,8 @@ Voci di B (domani):
   come oggi (la voce predefinita, con il servizio finto di simlib), senza tolleranza;
 - S/R/I/F delle 10 entita' del Segnale Luminoso (10.3, nativa/segnale.py ENTITA; SEGNALE_LUMINOSO
   dentro SOLO_DOMANI): tolte (entita' nuove, senza una di oggi; anche quando il Profilo
-  Inizializzazione rimette i valori del Profilo Segnale Luminoso); l'opzione e' spenta di partenza
-  e negli scenari non c'e' una lampadina, quindi nessuna chiamata light.*, senza tolleranza;
+  Inizializzazione esegue il Profilo Segnale Luminoso, che dalla 10.3.1 accende anche Invio);
+  negli scenari non c'e' una lampadina scelta, quindi nessuna chiamata light.*, senza tolleranza;
 - C/E di un servizio di un dominio nativo su sole entita' della VMC (l'utente degli scenari che
   preme un pulsante o cambia un'impostazione): tolte, perche' oggi la stessa azione e' una
   chiamata a un aiutante, che la traccia non registra (tracce.DOMINI_INTERNI).

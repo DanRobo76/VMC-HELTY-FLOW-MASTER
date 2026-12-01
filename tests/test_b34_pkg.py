@@ -77,7 +77,8 @@ async def test_aggiorna_elenco_condizione_della_scrittura(hass) -> None:
 def test_aggiorna_elenco_notifica_invariata() -> None:
     """B2-1: la notifica «Aggiornare Manualmente…» e il ripristino dell'ultima scelta restano com'erano."""
     testo = _testo("vmc_master.yaml")
-    assert testo.count("message: \"Aggiornare Manualmente l'Entità") == 6  # 6 script su 7: il Media Player non notifica
+    # 7 script su 7: la notifica del Media Player, tolta nella b29, torna con la 10.3.1
+    assert testo.count("message: \"Aggiornare Manualmente l'Entità") == 7
     for nome in SCRIPT_ELENCO:
         passi, _ = _rami_aggiorna_elenco(nome)
         assert len(passi) == 3 and "choose" in passi[0] and "choose" in passi[1], nome

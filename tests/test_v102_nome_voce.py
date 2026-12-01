@@ -30,6 +30,7 @@ from homeassistant.core import Context, HomeAssistant, State
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import restore_state as rs
 from homeassistant.helpers.entity_platform import EntityPlatform
+from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import async_capture_events
 
 import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
@@ -360,6 +361,13 @@ async def test_voce_google(hass: HomeAssistant) -> None:
 
 
 # ------------------------------------------------------------------ il Profilo Audio
+async def _servizi_di_home_assistant(hass: HomeAssistant) -> None:
+    """I servizi «homeassistant.*», come in una casa: dalla 10.3.1 il Profilo Audio accende
+    Invio Notifica Audio e l'automazione riesegue lo script dell'elenco dei Media Player,
+    che finisce con ``homeassistant.update_entity``."""
+    assert await async_setup_component(hass, "homeassistant", {})
+
+
 @pytest.mark.parametrize(
     ("google", "attesa"),
     [("servizio", SERVIZIO_DI_OGGI), ("entita", GOOGLE), (None, CLOUD)],
@@ -370,6 +378,7 @@ async def test_profilo_audio_rimette_google(
 ) -> None:
     """Il pulsante Profilo Audio rimette Google Translate con il nome «Predefinita»; senza
     Google Translate la voce predefinita di Home Assistant (nessuna scelta salvata)."""
+    await _servizi_di_home_assistant(hass)
     (vmc,) = await _avvia(hass)
     await _voci(
         hass,
@@ -402,6 +411,7 @@ async def test_profilo_audio_dal_motore(hass: HomeAssistant) -> None:
     """Lo script del Profilo Audio chiamato dal motore (come fa il Profilo
     Inizializzazione) rimette la voce anche lui; il nome si riscrive anche se la voce
     resta la stessa."""
+    await _servizi_di_home_assistant(hass)
     (vmc,) = await _avvia(hass)
     await _voci(
         hass, "google_translate", (GOOGLE, "it", ["it"], {"it": [_voce("it", "Gina")]})
