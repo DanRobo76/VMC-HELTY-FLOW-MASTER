@@ -37,9 +37,9 @@ Il traduttore parte dalla scheda della VMC Master senza le due sezioni
   cambia dall'ingranaggio della VMC;
 - ``chiave tipi``: nel modello che conta le voci dell'elenco per tipo, le chiavi dei
   domini di oggi diventano quelle di domani;
-- ``riga nuova`` (10.1): dopo la riga di un'entità di oggi entra la riga di un'entità che
-  c'è solo domani (``RIGHE_NUOVE``): in «Opzioni - Audio», dopo il Media Player,
-  «Seleziona Voce Notifiche Audio»;
+- ``riga nuova`` (10.1): dopo la riga di un'entità di oggi entrano le righe delle entità che
+  ci sono solo domani (``RIGHE_NUOVE``): in «Opzioni - Audio», dopo il Media Player,
+  «Seleziona Voce Notifiche Audio» e (10.2) «Seleziona Nome Voce»;
 - ``esclusioni``: dal modello di «Pulisci cronologia» esce il ramo per le entità escluse dal
   Recorder (da ``{%- set escluse = ...`` a ``{%- else -%}``, e il suo ``{%- endif -%}``):
   domani nessuna entità è esclusa (un'integrazione del catalogo non può escludere entità dal
@@ -47,7 +47,9 @@ Il traduttore parte dalla scheda della VMC Master senza le due sezioni
   entità e il loro numero vero, qualunque cosa scriva il sensore delle entità escluse;
 - ``testo``: i testi che domani non sono più veri (il package e i suoi file, i domini degli
   aiutanti, le automazioni e gli script, le esclusioni dal Recorder, i tempi di attesa
-  modificabili) diventano quelli di ``TESTI``, ognuno trovato esattamente le volte previste;
+  modificabili) e quelli che domani dicono di più (10.1: dove si sceglie la voce delle
+  Notifiche Audio; 10.2: il suo nome, e il Profilo Audio che rimette Google Translate)
+  diventano quelli di ``TESTI``, ognuno trovato esattamente le volte previste;
 - ``intestazione``: nelle righe di commento prima della scheda il link al repository di
   prima diventa quello nuovo (``COMMENTI``), con la cornice di «#» allineata.
 
@@ -108,9 +110,12 @@ PREMI = "button.press"
 # oggi (stesso rientro, con l'ora dell'ultimo cambio come la riga di prima).
 RIGHE_NUOVE = {
     "input_select.vmc_master_selected_media_player_entity": (
-        "select.vmc_master_selected_tts_engine"
+        "select.vmc_master_selected_tts_engine",
+        "select.vmc_master_selected_tts_voice",
     ),
 }
+ENTITA_NUOVE = tuple(e for nuove in RIGHE_NUOVE.values() for e in nuove)
+"""Le entità che ci sono solo domani, nell'ordine delle loro righe."""
 
 # Chiavi del modello «tipi» di «Pulisci cronologia» (dominio di oggi -> dominio di domani).
 CHIAVI_TIPI = {
@@ -130,7 +135,10 @@ class Testo:
     """Un testo della scheda che domani non è più vero: ``prima`` (parole separate da uno
     spazio; nel file ogni spazio può essere anche un a capo con il rientro; un ``\\n`` è la
     fine di un capoverso, cioè nel file una riga vuota) diventa ``dopo``, esattamente
-    ``volte`` volte."""
+    ``volte`` volte. In ``dopo`` un ``\\n`` comincia una riga nuova più rientrata del testo
+    (come le voci degli elenchi nei ``<pre>``): solo in un testo ripiegato (``>``), alla
+    fine della riga di ``prima`` e prima di uno spazio; nel file è un a capo con il rientro
+    del testo (vedi ``_Traduttore._testo_nuovo``)."""
 
     prima: str
     dopo: str
@@ -400,14 +408,25 @@ TESTI = (
         "VELOCITÀ 1 PER L'ALLERTA UMIDITÀ [NOTA 3, PANNELLO INFORMAZIONI, VOCE 7]:",
         2,
     ),
-    # 10.1: la voce 15 dice dove si sceglie la voce che legge le Notifiche Audio
+    # 10.1: la voce 15 dice dove si sceglie la voce che legge le Notifiche Audio; 10.2: e
+    # il suo nome, che il Profilo Audio rimette a Google Translate con «Predefinita»
     Testo(
         "I valori impostati dai Profili si possono poi modificare liberamente entro i"
         " rispettivi intervalli.",
         "I valori impostati dai Profili si possono poi modificare liberamente entro i"
         " rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in"
-        " [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant (i"
-        " Profili non la cambiano).",
+        " [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant, e il"
+        " suo nome in [Seleziona Nome Voce] («Predefinita» o uno dei nomi italiani della"
+        " voce, per esempio Elsa o Diego di Home Assistant Cloud). Il Profilo Audio rimette"
+        " Google Translate (se è installato) con il nome «Predefinita».",
+    ),
+    # 10.2: il Profilo Audio rimette Google Translate come voce delle Notifiche Audio (una
+    # voce in più nell'elenco del «<pre>», dopo l'ultima riga dell'elenco)
+    Testo(
+        "Inquinanti, PdR, Free Cool./Heat., Umidità, Black-Out, Status Velocità, Riepilogo)",
+        "Inquinanti, PdR, Free Cool./Heat., Umidità, Black-Out, Status Velocità, Riepilogo)"
+        "\n - Google Translate come voce delle Notifiche Audio (se è installato), con il"
+        " nome «Predefinita»",
     ),
     # i richiami alle Note della voce 15 dicono dove sono
     Testo(
@@ -460,10 +479,11 @@ COMMENTI = (
         "(https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER)",
     ),
     # la scheda nativa è cambiata con la 9.0.0b46 (campo «Cambia IP VMC» tolto), con la
-    # 9.0.0b47 (testi più chiari: Ping e Note) e con la 10.1.0 (voce delle Notifiche Audio,
-    # sottomenu del pannello Informazioni): la sua
+    # 9.0.0b47 (testi più chiari: Ping e Note), con la 10.1.0 (voce delle Notifiche Audio,
+    # sottomenu del pannello Informazioni) e con la 10.2.0 (nome della voce, Profilo Audio
+    # che rimette Google Translate): la sua
     # versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.1.0]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.2.0]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
@@ -1392,9 +1412,9 @@ class _Traduttore:
         self._taglio(inizio, fine, "", (inizio, "riga tolta", posto, voce, ""))
 
     def _riga_nuova(self, elenco: yaml.SequenceNode, i: int) -> None:
-        """Se la voce ``i`` di ``elenco`` è la riga di un'entità di ``RIGHE_NUOVE``, la
-        riga della sua entità nuova entra subito dopo: all'inizio della riga della voce che
-        segue, con lo stesso rientro."""
+        """Se la voce ``i`` di ``elenco`` è la riga di un'entità di ``RIGHE_NUOVE``, le
+        righe delle sue entità nuove entrano subito dopo: all'inizio della riga della voce
+        che segue, con lo stesso rientro, una modifica per riga."""
         nodo = elenco.value[i]
         if not isinstance(nodo, yaml.MappingNode):
             return
@@ -1416,10 +1436,18 @@ class _Traduttore:
         if self.testo[dove:seguente].strip() != "-":
             raise NonTraducibile(f"riga {riga}: riga dopo non prevista")
         rientro, a_capo = " " * trattino.index("-"), self.a_capo
-        nuova = RIGHE_NUOVE[entita.value]
-        righe = f"{rientro}- entity: {nuova}{a_capo}{rientro}  secondary_info: last-updated"
+        nuove = RIGHE_NUOVE[entita.value]
+        righe = "".join(
+            f"{rientro}- entity: {nuova}{a_capo}{rientro}  secondary_info: last-updated{a_capo}"
+            for nuova in nuove
+        )
         self.tagli.append(
-            _Taglio(dove, dove, righe + a_capo, [(dove, "riga nuova", "entity", "", nuova)])
+            _Taglio(
+                dove,
+                dove,
+                righe,
+                [(dove, "riga nuova", "entity", "", nuova) for nuova in nuove],
+            )
         )
         self.nuove[entita.value] += 1
 
@@ -1760,18 +1788,34 @@ class _Traduttore:
         """Dove finisce il pezzo da sostituire (da ``a``) e il testo nuovo come va scritto
         nel file al suo posto.
 
-        Su una riga sola il pezzo è [a, b) e il testo nuovo resta su una riga. Su più righe
-        si può solo in un testo ripiegato (``>``) e su righe con il rientro del testo: lì un
-        a capo vale uno spazio, così il testo nuovo, con il resto della sua ultima riga, va
-        a capo con lo stesso rientro senza superare la riga più lunga di prima (le righe più
-        rientrate, invece, tengono i loro a capo)."""
+        Su una riga sola il pezzo è [a, b) e il testo nuovo resta su una riga, tranne le
+        righe nuove più rientrate (``\\n`` in ``dopo``, vedi ``Testo``), che in un testo
+        ripiegato (``>``) cominciano con un a capo e il rientro del testo. Su più righe si
+        può solo in un testo ripiegato e su righe con il rientro del testo: lì un a capo vale
+        uno spazio, così il testo nuovo, con il resto della sua ultima riga, va a capo con
+        lo stesso rientro senza superare la riga più lunga di prima (le righe più rientrate,
+        invece, tengono i loro a capo)."""
         riga = self._riga_colonna(a)[0]
         if nodo.style == "'" or (nodo.style == '"' and ('"' in dopo or "\\" in dopo)):
             raise NonTraducibile(f"riga {riga}: testo nuovo da scrivere con escape")
         if "\n" not in self.testo[a:b]:
-            return b, dopo
+            if "\n" not in dopo:
+                return b, dopo
+            # una riga nuova più rientrata del testo (nel testo letto un a capo e i suoi
+            # spazi): nel file un a capo con il rientro del testo, dopo la fine della riga
+            fine_riga = self.testo.find("\n", b)
+            if (
+                nodo.style != ">"
+                or self.testo[b:fine_riga].strip()
+                or any(not r.startswith(" ") for r in dopo.split("\n")[1:])
+            ):
+                raise NonTraducibile(f"riga {riga}: a capo nel testo nuovo non previsto")
+            rientro = " " * _rientro_del_blocco(self.testo, nodo)
+            return b, dopo.replace("\n", f"{self.a_capo}{rientro}")
         if nodo.style != ">":
             raise NonTraducibile(f"riga {riga}: testo su più righe fuori da un «>»")
+        if "\n" in dopo:
+            raise NonTraducibile(f"riga {riga}: a capo nel testo nuovo non previsto")
         inizio_riga = self.testo.rfind("\n", 0, a) + 1
         fine_riga = self.testo.find("\n", b)
         righe = [r.rstrip("\r") for r in self.testo[inizio_riga:fine_riga].split("\n")]

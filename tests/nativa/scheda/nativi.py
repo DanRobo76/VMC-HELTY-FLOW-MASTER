@@ -4,7 +4,7 @@
   e i comandi di shell che restano visibili (colonna «Domani» di ``aiutanti_fase1.csv``, non
   «interna» né «tolta»), i sensori e sensori binari nativi della fase 2
   (``tabelle.SENSORI``) e le entità che ci sono solo domani, con una riga nella scheda
-  (10.1, ``RIGHE_NUOVE``: «Seleziona Voce Notifiche Audio»);
+  (``ENTITA_NUOVE``: 10.1 «Seleziona Voce Notifiche Audio», 10.2 «Seleziona Nome Voce»);
 - ``stati_nativi``: dagli stati di oggi (aiutanti del package) gli stati che avranno le entità
   native nella stessa situazione, con gli attributi che Home Assistant scrive per il loro
   dominio (``NumberEntity``: min, max, step, mode; ``SelectEntity``: options; ``TextEntity``:
@@ -25,7 +25,7 @@ from typing import Any
 
 from custom_components.vmc_master.nativa.tabelle import SENSORI
 
-from .traduci_scheda import FASE_1, RIGHE_NUOVE, TOLTA, _leggi_csv, mappa_fase_1
+from .traduci_scheda import ENTITA_NUOVE, FASE_1, TOLTA, _leggi_csv, mappa_fase_1
 
 STATI_PACKAGE = Path(__file__).with_name("stati_package.json")
 NOME = "master"
@@ -45,7 +45,7 @@ def insieme_nativo(nome: str = NOME) -> set[str]:
         f"{chiave.split('.', 1)[0]}.vmc_{nome}_{chiave.split('.', 1)[1]}"
         for chiave in SENSORI
     }
-    nuove = {e.replace("vmc_master_", f"vmc_{nome}_", 1) for e in RIGHE_NUOVE.values()}
+    nuove = {e.replace("vmc_master_", f"vmc_{nome}_", 1) for e in ENTITA_NUOVE}
     return domani | sensori | nuove
 
 

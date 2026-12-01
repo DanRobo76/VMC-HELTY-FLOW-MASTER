@@ -8,7 +8,7 @@ Scrive, da ``tabelle.DOMANI`` e dalla colonna «Domani» della fase 1
   fine, script e comandi che diventano pulsanti, voci che diventano interne
   all'integrazione, voci tolte (dalla b46: il campo «Cambia IP VMC» della scheda e chi lo
   serve, ``tabelle.TOLTE``), voci nuove che prima non c'erano (dalla 10.1: «Seleziona Voce
-  Notifiche Audio», ``nativa/voce.py``);
+  Notifiche Audio», dalla 10.2: «Seleziona Nome Voce», ``nativa/voce.py``);
 - dalla 9.0.0b45 i due README non hanno più il riepilogo (la sezione «Passaggio dalla beta»
   è stata tolta): l'elenco resta solo in questa pagina, aperta da «Ulteriori informazioni»
   della riparazione del passaggio dalla beta.
@@ -178,11 +178,20 @@ def voci() -> list[Voce]:
 
 def voci_nuove() -> list[Voce]:
     """Le voci che ci sono solo nella versione nativa: dalla 10.1 «Seleziona Voce
-    Notifiche Audio» (``nativa/voce.py``)."""
-    oggetto = voce_notifiche.OGGETTO
-    if voce_notifiche.entity_id_scelta("{nome}") != f"select.vmc_{{nome}}_{oggetto}":
-        raise ValueError("la voce delle Notifiche Audio ha cambiato forma")
-    return [Voce(f"select.{oggetto}", "select", voce_notifiche.NOME, nuova=True)]
+    Notifiche Audio», dalla 10.2 «Seleziona Nome Voce» (``nativa/voce.py``)."""
+    uscita: list[Voce] = []
+    for oggetto, nome, entity_id in (
+        (voce_notifiche.OGGETTO, voce_notifiche.NOME, voce_notifiche.entity_id_scelta),
+        (
+            voce_notifiche.OGGETTO_NOME,
+            voce_notifiche.NOME_DEL_NOME,
+            voce_notifiche.entity_id_nome,
+        ),
+    ):
+        if entity_id("{nome}") != f"select.vmc_{{nome}}_{oggetto}":
+            raise ValueError(f"«{nome}» ha cambiato forma")
+        uscita.append(Voce(f"select.{oggetto}", "select", nome, nuova=True))
+    return uscita
 
 
 def voci_tolte(tutte: list[Voce] | None = None) -> list[Voce]:

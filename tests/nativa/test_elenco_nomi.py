@@ -46,8 +46,8 @@ def test_conteggi() -> None:
     25 pulsanti (13 script e 12 comandi), 108 interne (67 valori e 38 script, cioè le 105
     del solo elenco «Pulisci cronologia», più 3 comandi di shell), 3 tolte; con le tolte
     anche un sensore e un'automazione, che non sono fra le 342 (b46: il campo «Cambia IP
-    VMC» e chi lo serve); 1 nuova, che prima non c'era (10.1: «Seleziona Voce Notifiche
-    Audio»)."""
+    VMC» e chi lo serve); 2 nuove, che prima non c'erano (10.1: «Seleziona Voce Notifiche
+    Audio»; 10.2: «Seleziona Nome Voce»)."""
     tutte = voci()
     assert len(tutte) == 342
     impostazioni, timer, pulsanti, interne, tolte, nuove = (g.voci for g in gruppi(tutte))
@@ -90,19 +90,23 @@ def test_conteggi() -> None:
     ]
     assert all(v.domani == TOLTA and v.domani_per_vmc("zeta") is None for v in tolte)
     assert [(v.domani_per_vmc("zeta"), v.nome, v.nuova) for v in nuove] == [
-        ("select.vmc_zeta_selected_tts_engine", "Seleziona Voce Notifiche Audio", True)
+        ("select.vmc_zeta_selected_tts_engine", "Seleziona Voce Notifiche Audio", True),
+        ("select.vmc_zeta_selected_tts_voice", "Seleziona Nome Voce", True),
     ]
     assert not any(v.nuova for v in tutte) and not set(nuove) & set(tutte)
 
 
 def test_voce_nuova_nella_pagina() -> None:
-    """La voce nuova non ha un nome di oggi: «–» al suo posto."""
+    """Le voci nuove non hanno un nome di oggi: «–» al suo posto; il nome della voce
+    (10.2) subito dopo la voce (10.1)."""
     righe = pagina().split("\n")
-    assert "| Voci nuove (prima non c'erano) / New items (not there before) | 1 |" in righe
-    assert "### – → `select` (1)" in righe
-    assert (
+    assert "| Voci nuove (prima non c'erano) / New items (not there before) | 2 |" in righe
+    assert "### – → `select` (2)" in righe
+    voce = righe.index(
         "| – | `select.vmc_‹nome›_selected_tts_engine` | Seleziona Voce Notifiche Audio |"
-        in righe
+    )
+    assert righe[voce + 1] == (
+        "| – | `select.vmc_‹nome›_selected_tts_voice` | Seleziona Nome Voce |"
     )
 
 

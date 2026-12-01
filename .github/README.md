@@ -246,7 +246,7 @@ Dopo l'installazione tutto si regola dall'interfaccia, senza modificare lo YAML.
 - interruttori ON/OFF di ogni funzione: inquinanti, punto di rugiada, Free Cooling, Free Heating, umidità, calendario;
 - Notifiche Audio: Media Player, voce, volume, orari e categorie di allerta.
 
-**Voce delle Notifiche Audio**: nel riquadro **Opzioni - Audio** della scheda, **Seleziona Voce Notifiche Audio** mostra le voci installate in Home Assistant (per esempio Google Translate o Home Assistant Cloud). Se l'elenco è vuoto, aggiungerne una da *Impostazioni → Dispositivi e servizi → Aggiungi integrazione* (per esempio «Google Translate text-to-speech»). Le righe `tts:` già presenti in `configuration.yaml` possono restare.
+**Voce delle Notifiche Audio**: nel riquadro **Opzioni - Audio** della scheda, **Seleziona Voce Notifiche Audio** mostra le voci installate in Home Assistant (per esempio Google Translate o Home Assistant Cloud) e **Seleziona Nome Voce** i nomi italiani della voce scelta (per esempio Elsa o Diego di Home Assistant Cloud; «Predefinita» è il nome che la voce usa da sola). Il pulsante **Profilo Audio** rimette Google Translate (se è installato) con il nome «Predefinita». Se l'elenco è vuoto, aggiungerne una da *Impostazioni → Dispositivi e servizi → Aggiungi integrazione* (per esempio «Google Translate text-to-speech»). Le righe `tts:` già presenti in `configuration.yaml` possono restare.
 
 Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli aprire il **Pannello Informazioni** della scheda, con 22 voci illustrate.
 
@@ -570,7 +570,7 @@ After installation everything is set from the interface, without editing YAML.
 - ON/OFF switches for each function: pollutants, dew point, Free Cooling, Free Heating, humidity, calendar;
 - audio notifications («Notifiche Audio»): Media Player, voice, volume, time window and alert categories.
 
-**Audio notification voice**: in the card's **Opzioni - Audio** panel, **Seleziona Voce Notifiche Audio** lists the voices installed in Home Assistant (for example Google Translate or Home Assistant Cloud). If the list is empty, add one from *Settings → Devices & services → Add integration* (for example «Google Translate text-to-speech»). Existing `tts:` lines in `configuration.yaml` can stay.
+**Audio notification voice**: in the card's **Opzioni - Audio** panel, **Seleziona Voce Notifiche Audio** lists the voices installed in Home Assistant (for example Google Translate or Home Assistant Cloud) and **Seleziona Nome Voce** the Italian names of the chosen voice (for example Elsa or Diego of Home Assistant Cloud; «Predefinita» is the voice's own default name). The **Profilo Audio** button sets Google Translate back (if installed) with the name «Predefinita». If the list is empty, add one from *Settings → Devices & services → Add integration* (for example «Google Translate text-to-speech»). Existing `tts:` lines in `configuration.yaml` can stay.
 
 Every button asks for confirmation with the «Vuoi Procedere?» popup. For details open the card's **Pannello Informazioni**, with 22 illustrated items.
 
