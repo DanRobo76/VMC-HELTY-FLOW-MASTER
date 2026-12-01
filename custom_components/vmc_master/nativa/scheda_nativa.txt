@@ -1,6 +1,6 @@
 ###########################################################################################################################################################################################################################
 #                                                                                                                                                                                                                         #
-#                                                          SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.1]                                                                                           #
+#                                                          SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.2]                                                                                           #
 #                                                                                                                                                                                                                         #
 # SVILUPPATO DA ING. DANILO ROBOTTI, ALLE PRIME ARMI CON HOME ASSISTANT :)                                                                                                                                                #
 #                                                                                                                                                                                                                         #
@@ -11394,7 +11394,7 @@ cards:
                             target:
                               entity_id: button.vmc_master_segnale_luminoso_prova
                             confirmation:
-                              text: "Vuoi Procedere? La lampadina mostra in fila i colori del Segnale Luminoso (3 s ciascuno) e poi torna com'era."
+                              text: "Vuoi Procedere? La lampadina mostra in fila gli 8 segnali del Segnale Luminoso (3 s ciascuno, 24 s in tutto) e poi torna com'era."
                         - type: button
                           entity: button.vmc_master_segnale_luminoso_profilo
                           action_name: Esegui
@@ -11543,7 +11543,7 @@ cards:
             cards:
               - type: markdown
                 content: >-
-                  <table align="center" width="100%"><tr><td width="45%"><a href="/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&category=integration"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/Video/anteprima_scene_IT.webp?v=20261114" width="100%" alt="Apri la pagina del Marketplace"></a></td><td>
+                  <table align="center" width="100%"><tr><td width="45%"><a href="/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&category=integration"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/Video/anteprima_scene_IT.webp?v=20261201" width="100%" alt="Apri la pagina del Marketplace"></a></td><td>
                   <b>VMC HELTY FLOW Plus/Elite</b><br>
                   Release installata: <b>{{ states('sensor.vmc_master_versione_corrente') }}</b><br>
                   {% set _i = states('sensor.vmc_master_versione_corrente') | trim | regex_replace('^[^0-9]*', '') %}{% set _rr = states('sensor.vmc_master_versione_repository') | trim %}{% set _r = _rr | regex_replace('^[^0-9]*', '') %}{% if not (_i is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$') and _r is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$')) %}<ha-icon icon="mdi:cloud-alert-outline"></ha-icon> {% if _i is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$') and _rr in ['Errore Connessione', 'unavailable'] %}Controllo aggiornamenti non riuscito (nessuna connessione a GitHub){% else %}Controllo aggiornamenti non riuscito{% endif %}{% else %}{% set _nr = (_r.split('b'))[0].split('.') | map('int') | list %}{% set _ni = (_i.split('b'))[0].split('.') | map('int') | list %}{% if _nr + [0] * (3 - _nr | length) + ([0, (_r.split('b'))[1] | int] if 'b' in _r else [1, 0]) > _ni + [0] * (3 - _ni | length) + ([0, (_i.split('b'))[1] | int] if 'b' in _i else [1, 0]) %}<ha-icon icon="mdi:arrow-up-bold-circle-outline"></ha-icon> <b>Aggiornamento disponibile: {{ states('sensor.vmc_master_versione_repository') }}</b>{% else %}<ha-icon icon="mdi:check-circle-outline"></ha-icon> Nessun aggiornamento{% endif %}{% endif %}<br>
@@ -11598,7 +11598,7 @@ cards:
                   il dato grezzo inviato dalla VMC. Se la VMC è OFF-Line viene mostrato «Non disponibile».
                   <br><br>
                   </td></tr></table></details><details><summary>Verifica On-Line (Ping)</summary><table><tr><td align="justify"><b>Verifica On-Line (Ping).</b> Il riquadro «Verifica On-Line (Ping)» mostra se la VMC risponde in rete (ON-Line /
-                  OFF-Line); Home Assistant la controlla ogni 10 secondi: ogni controllo invia 3 ping, uno al secondo, e per ognuno aspetta la risposta al massimo 1 secondo; basta una risposta perché la VMC risulti ON-Line. Con la VMC accesa il controllo dura circa 2 secondi. Con la VMC spenta nessun ping riceve risposta: OFF-Line compare quando anche il terzo resta senza risposta, circa 5 secondi dopo l'inizio del controllo, quindi da circa 5 a circa 15 secondi dopo lo spegnimento (dipende da quando parte il controllo). OFF-Line compare già al primo controllo senza risposta; i 32 secondi di «Rilevazione Black-Out tra» servono solo a considerare la VMC in Black-Out.
+                  OFF-Line); Home Assistant la controlla ogni 10 secondi. Ogni controllo invia 3 ping uno dopo l'altro: per ognuno aspetta la risposta al massimo 1 secondo, poi fa 1 secondo di pausa; basta una risposta perché la VMC risulti ON-Line. Con la VMC accesa il controllo dura circa 2 secondi. Con la VMC spenta nessun ping riceve risposta: OFF-Line compare quando anche il terzo resta senza risposta, circa 5 secondi dopo l'inizio del controllo, quindi da circa 5 a circa 15 secondi dopo lo spegnimento (dipende da quando parte il controllo). OFF-Line compare già al primo controllo senza risposta; i 32 secondi di «Rilevazione Black-Out tra» servono solo a considerare la VMC in Black-Out.
                   <br><br>
                   </td></tr></table></details><details><summary>Timer Lettura Dati VMC</summary><table><tr><td align="justify"><b>Timer Lettura Dati VMC.</b> Nella scheda «Sensori - Selezionati» il pulsantino ⏱ dopo quello degli Offset apre la
                   finestra «Timer Lettura Dati VMC»: per Ping (ogni 10 s), Sensori Ventilazione (ogni 5 s), Sensori Ambientali (ogni
@@ -11606,13 +11606,13 @@ cards:
                   che Home Assistant fa da solo, calcolato dall'ultima lettura registrata. Il tempo si legge come un timer: «9» sono 9 secondi, «13:38» sono 13 minuti e 38 secondi, «15:33:25» sono 15 ore,
                   33 minuti e 25 secondi. Sensori Ventilazione (comando VMGH?) legge velocità, LED del pannello, sensori accesi o spenti e portata; Sensori Ambientali (comando VMGI?) legge temperature,
                   umidità, CO₂ e VOC delle sonde della VMC; Sensori Lan (VMSL?) legge i dati di rete e Sensore Nome (VMNM?) il nome della VMC. Sotto ogni voce c'è da quanto tempo quel conto è ripartito:
-                  per Ping e Sensori Ventilazione è l'ultima lettura, per le altre può essere anche un riallineamento del conto o l'apertura della finestra; l'ultima lettura vera è l'intervallo meno il
-                  tempo che manca (es. Sensori Ambientali a 13:38: 20:27 meno 13:38, cioè 6 minuti e 49 secondi fa). Per il Ping l'ultima lettura registrata è la fine del controllo precedente: il
-                  controllo successivo parte di solito quando il conto segna circa 2-3 secondi e, con la VMC spenta, OFF-Line compare circa 5 secondi dopo, quando il conto è già ripartito. Il conto è solo
-                  un'indicazione, riallineata una volta al minuto se è spostata di più di 2 secondi: non è lui a far partire le letture. Come le finestre Extra (<ha-icon icon="mdi:memory"></ha-icon>), VMC
-                  Interni (<ha-icon icon="mdi:chip"></ha-icon>) e Offset, aprendola si chiudono le altre e si
-                  chiude con la scheda «Sensori - Selezionati» e alla fine di ogni Fascia del Calendario. Gli intervalli sono
-                  fissati dall'integrazione e non si modificano dalla scheda.
+                  per Ping e Sensori Ventilazione è l'ultima lettura (appena aperta la finestra, l'apertura), per le altre può essere anche un riallineamento del conto o l'apertura della finestra;
+                  l'ultima lettura vera è l'intervallo meno il tempo che manca (es. Sensori Ambientali a 13:38: 20:27 meno 13:38, cioè 6 minuti e 49 secondi fa). Per il Ping l'ultima lettura registrata è
+                  la fine del controllo precedente: il controllo successivo parte di solito quando il conto segna circa 2-3 secondi e, con la VMC spenta, OFF-Line compare circa 5 secondi dopo, quando il
+                  conto è già ripartito. Il conto è solo un'indicazione, riallineata una volta al minuto se è spostata di più di 2 secondi: non è lui a far partire le letture. Come le finestre Extra
+                  (<ha-icon icon="mdi:memory"></ha-icon>), VMC Interni (<ha-icon icon="mdi:chip"></ha-icon>) e Offset, aprendola si chiudono le altre e si
+                  chiude con la scheda «Sensori - Selezionati». Gli intervalli sono fissati dall'integrazione e non si modificano
+                  dalla scheda.
                   </td></tr></table>
 
                   </details></blockquote><strong>- Verifica On-Line (Ping)</strong> <pre style="font-size:6px; background-color: #d9ffcc;">{{ states('sensor.vmc_master_status_ip') }}</pre>
@@ -12459,8 +12459,8 @@ cards:
                    - la fascia oraria del Segnale Luminoso dalle 08:00 alle 21:00
                    - la Luminosità Lampadina al 60 %
                    - gli Stati Segnalati su «Tutti gli Stati»
-                  Non cambia la lampadina scelta; se manca, una sola notifica
-                  chiede di sceglierla.
+                  Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento,
+                  una notifica chiede di sceglierla.
 
                   <br>
 
@@ -12774,11 +12774,11 @@ cards:
                   l'interruttore [VMC ON/OFF, in Funzione dell'Umidità Interna] è acceso.
                   <br><br>
                   </td></tr></table></details><details><summary>N.b.</summary><table><tr><td align="justify"><b>N.b.</b> Le spie sono gestite solo dall'integrazione e non si possono modificare a mano. Alla fine
-                  di ogni Fascia del Calendario le spie (e le schede aperte dell'interfaccia) vengono riportate
-                  su OFF, mentre gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale
-                  Luminoso restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF, [Invio
-                  Notifica Audio] e [Invio Segnale Luminoso] (con la sua lampadina, dalla 10.3.1) e arresta la
-                  VMC.
+                  di ogni Fascia del Calendario le spie vengono riportate su OFF, mentre le schede e le finestre
+                  aperte dell'interfaccia, gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del
+                  Segnale Luminoso restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF,
+                  [Invio Notifica Audio] e [Invio Segnale Luminoso] (dalla 10.3.1 anche la sua lampadina, se
+                  mostra il segnale) e arresta la VMC.
                   </td></tr></table>
 
                   <br>
@@ -13978,9 +13978,9 @@ cards:
                   <details>
                   <summary><b>23 Segnale Luminoso</b></summary>
                   <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
-                  <b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con lo stesso colore e lo stesso
-                  ritmo del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa, spenta di partenza.
-                  Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella.
+                  <b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore dell'allerta (verde senza allerte, bianco con la VMC OFF-Line) e il ritmo
+                  del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico accende [Invio Segnale Luminoso]: chi non lo usa lo spegne.
+                  Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 s dopo che quella la lascia.
                   <br><br>
                   </td></tr></table></details><details><summary>Colori</summary><table><tr><td align="justify"><b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.
                   </td></tr></table>
@@ -13993,26 +13993,26 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo fisso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Congelamento o Δ Temp. con la VMC in funzione</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo, lampeggio veloce (1 s)</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo, respiro lento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC ferma con un'altra allerta</td></tr>
-                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Bianco, lampeggio veloce</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Bianco, lampeggio veloce</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out</td></tr>
                   </table>
                   </details><details><summary>Come si imposta</summary><table><tr><td align="justify">
-                  <b>Come si imposta.</b> Nella finestra «Opzioni - Segnale Luminoso», che si apre con il pulsante <ha-icon icon="mdi:lightbulb-on"></ha-icon>
-                  in fondo alla scheda Opzioni:
-                  <br>1. [Invio Segnale Luminoso] su ON;
+                  <b>Come si imposta.</b>
+                  <br>1. premere il pulsante <ha-icon icon="mdi:lightbulb-on"></ha-icon> [Finestra Segnale Luminoso] in fondo alla scheda Opzioni: si apre la finestra «Opzioni - Segnale Luminoso»;
                   <br>2. in [Seleziona Lampadina Segnale Luminoso] scegliere la lampadina (l'elenco mostra solo le lampadine a colori);
-                  <br>3. in [Ora Inizio] e [Ora Fine] impostare la fascia oraria, anche oltre la mezzanotte; con Inizio uguale a Fine
-                  il segnale resta attivo tutto il giorno;
-                  <br>4. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina cambia colore solo
-                  con un'allerta;
-                  <br>5. in [Luminosità Lampadina] regolare la luminosità: è quella della luce fissa e il punto più alto del respiro e del lampeggio, anche del bianco della VMC OFF-Line.
+                  <br>3. impostare [Ora Inizio];
+                  <br>4. impostare [Ora Fine]: la fascia oraria può andare oltre la mezzanotte; con Inizio uguale a Fine il segnale resta attivo tutto il giorno;
+                  <br>5. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il bianco lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);
+                  <br>6. regolare [Luminosità Lampadina]: è la luminosità della luce fissa e il punto più alto del respiro e del lampeggio, anche del bianco della VMC OFF-Line;
+                  <br>7. [Invio Segnale Luminoso] su ON.
                   <br><br>
                   </td></tr></table></details><details><summary>Note</summary><table><tr><td align="justify"><b>Note.</b>
-                  <br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era; con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) si spegne.
+                  <br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era; scegliendo un'altra lampadina, quella di prima torna com'era (se non è disponibile, appena torna).
+                  <br>• Con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) la lampadina si spegne se in quel momento mostra il segnale o la Prova; altrimenti resta com'è.
                   <br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde, il segnale riprende appena torna: riprova ogni 10 s e rimette il colore se la lampadina si riaccende con il suo.
                   <br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC, anche dopo un riavvio.
                   <br>• [Segnale Luminoso in Corso] dice che cosa sta facendo la lampadina.
-                  <br>• Senza una lampadina scelta compare una sola notifica, che sparisce appena la si sceglie.
-                  <br>• [Prova Segnale Luminoso] mostra in fila tutti i colori, 3 s ciascuno.
+                  <br>• Con [Invio Segnale Luminoso] su ON e nessuna lampadina scelta compare una sola notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale Luminoso].
+                  <br>• [Prova Segnale Luminoso] mostra in fila gli 8 segnali della tabella, 3 s ciascuno (24 s in tutto).
                   </td></tr></table>
                   </details></blockquote></details>
 

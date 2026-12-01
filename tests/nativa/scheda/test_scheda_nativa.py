@@ -358,7 +358,7 @@ def test_link_al_repository_nuovo(traduzione) -> None:
         2,
         10,
     ]
-    assert "RELEASE [VER. 10.3.1]" in righe_domani[2]
+    assert "RELEASE [VER. 10.3.2]" in righe_domani[2]
     assert righe_domani[10].startswith(
         f"# Copyright © 2023-2026 Ing. Danilo Robotti {COMMENTI[0].dopo} "
     )
@@ -910,8 +910,10 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # Valori impostabili della voce 15, che con quelli del Segnale Luminoso va a capo su 1
     # riga in più; +2 righe, +1 gruppo, il N.b. della voce 16 con il Segnale Luminoso e il
     # Panic Button; 10.3.1: +2 righe, la frase della finestra «Timer Lettura Dati VMC» con
-    # la riga sotto ogni voce, nel gruppo del Ping che la precede)
-    assert (len(coperte), len(gruppi)) == (126, 57)
+    # la riga sotto ogni voce, nel gruppo del Ping che la precede; 10.3.2: +1 riga, -1
+    # gruppo, il N.b. della voce 16 che comincia dalle spie della fine Fascia, sulla riga che
+    # unisce il gruppo della sua prima frase a quello del Panic Button)
+    assert (len(coperte), len(gruppi)) == (127, 56)
     # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: il
     # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più, e la
     # frase della finestra «Timer Lettura Dati VMC», 6 righe in più: -21)
@@ -1739,9 +1741,10 @@ def test_finestra_segnale_luminoso(schede) -> None:
         r for r in scheda_audio["entities"] if r.get("entity") == "button.vmc_master_audio_profilo"
     )
     conferme = {
+        # 10.3.2: le 8 situazioni della Prova, 24 s in tutto (tests/test_v1032_testi.py)
         SEGNALE[s.OGGETTO_PROVA]: (
-            "Vuoi Procedere? La lampadina mostra in fila i colori del Segnale Luminoso (3 s"
-            " ciascuno) e poi torna com'era."
+            "Vuoi Procedere? La lampadina mostra in fila gli 8 segnali del Segnale Luminoso (3 s"
+            " ciascuno, 24 s in tutto) e poi torna com'era."
         ),
         SEGNALE[s.OGGETTO_PROFILO]: "Vuoi Procedere?",
     }
@@ -1757,7 +1760,10 @@ def test_finestra_segnale_luminoso(schede) -> None:
                 "confirmation": {"text": conferme[entita]},
             },
         }
-    assert f"({s.PROVA_SECONDI} s ciascuno)" in conferme[SEGNALE[s.OGGETTO_PROVA]]
+    assert (
+        f"{len(s.SITUAZIONI)} segnali del Segnale Luminoso ({s.PROVA_SECONDI} s ciascuno,"
+        f" {len(s.SITUAZIONI) * s.PROVA_SECONDI} s in tutto)"
+    ) in conferme[SEGNALE[s.OGGETTO_PROVA]]
     # la finestra si vede solo con il suo interruttore su ON
     (condizioni,) = [e for e in nativi.condizioni(domani) if any(_nuova(c) for c in e)]
     for stato, visibile in (("on", True), ("off", False)):
@@ -1856,9 +1862,10 @@ async def test_spie_del_segnale_luminoso(hass: HomeAssistant, schede) -> None:
 
 def test_sette_profili(schede) -> None:
     """Voce 15: i 7 Profili in fila, il 7° (Segnale Luminoso) con i valori di
-    ``nativa/segnale.py``, che non accende né spegne l'Invio e non cambia la lampadina; i
-    Valori impostabili del Segnale Luminoso; nessun «6 Profili» resta (Panic Button e Profilo
-    Inizializzazione dicono 7, il Profilo Inizializzazione con l'elenco dei Profili)."""
+    ``nativa/segnale.py``, che dalla 10.3.1 accende l'Invio e non cambia la lampadina (la
+    notifica per sceglierla, 10.3.2, solo se l'Invio era spento); i Valori impostabili del
+    Segnale Luminoso; nessun «6 Profili» resta (Panic Button e Profilo Inizializzazione dicono
+    7, il Profilo Inizializzazione con l'elenco dei Profili)."""
     _oggi, domani = schede
     voce = " ".join(_voci_del_pannello(_pannello(domani))[15].split())
     posti = [voce.index(f"<strong>{n}° VMC Master - Profilo {p}") for n, p in enumerate(PROFILI, 1)]
@@ -1871,8 +1878,8 @@ def test_sette_profili(schede) -> None:
         f"la {s.NOME_LUMINOSITA} al {s.PROFILO_LUMINOSITA} %",
         f"gli Stati Segnalati su «{s.PROFILO_STATI}»",
         "On, l'Invio del Segnale Luminoso",
-        "Non cambia la lampadina scelta; se manca, una sola notifica",
-        "chiede di sceglierla.",
+        "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento,",
+        "una notifica chiede di sceglierla.",
     ):
         assert parte in riquadro, parte
     assert (s.PROFILO_INIZIO, s.PROFILO_FINE, s.PROFILO_LUMINOSITA) == ("08:00:00", "21:00:00", 60)
@@ -1902,7 +1909,12 @@ COLORI_APPROVATI = [
         "VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato",
     ),
     ("Giallo, respiro lento", "VMC ferma con un'altra allerta"),
-    ("Bianco, lampeggio veloce", "VMC OFF-Line o Non disponibile, anche durante un Black-Out"),
+    # 10.3.2: anche durante il ripristino della velocità dopo un Black-Out, come la gif
+    (
+        "Bianco, lampeggio veloce",
+        "VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della"
+        " velocità in uso prima del Black-Out",
+    ),
 ]
 
 
@@ -1927,10 +1939,11 @@ def test_voce_23_segnale_luminoso(schede) -> None:
     celle = re.findall(r"<tr><td[^>]*>([^<]+)</td><td[^>]*>([^<]+)</td></tr>", voce)
     assert celle == COLORI_APPROVATI
     s = segnale
-    nomi = {s.NOME_INVIO, s.NOME_LAMPADINA, s.NOME_STATI, s.NOME_LUMINOSITA, s.NOME_INIZIO,
-            s.NOME_FINE, s.NOME_IN_CORSO, s.NOME_PROVA}
+    nomi = {s.NOME_FINESTRA, s.NOME_INVIO, s.NOME_LAMPADINA, s.NOME_STATI, s.NOME_LUMINOSITA,
+            s.NOME_INIZIO, s.NOME_FINE, s.NOME_IN_CORSO, s.NOME_PROVA}
     tra_quadre = set(re.findall(r"\[([^\]]+)\]", voce))
     assert tra_quadre == {
+        "Finestra Segnale Luminoso",
         "Invio Segnale Luminoso", "Seleziona Lampadina Segnale Luminoso", "Ora Inizio",
         "Ora Fine", "Stati Segnalati", "Luminosità Lampadina", "Segnale Luminoso in Corso",
         "Prova Segnale Luminoso",
@@ -1939,12 +1952,17 @@ def test_voce_23_segnale_luminoso(schede) -> None:
     assert not _nomi(voce, DOMINI_DI_DOMANI + SOLO_DI_OGGI) and "vmc_" not in voce
     assert "Velocità 1" not in voce
     for parte in (
-        "voce 22", "spenta di partenza", "Ogni VMC ha la sua lampadina",
+        # decisione 1 (in attesa): non «spenta di partenza» (tests/test_v1032_testi.py)
+        "voce 22", "in una VMC nuova il Profilo Inizializzazione automatico accende [Invio"
+        " Segnale Luminoso]", "Ogni VMC ha la sua lampadina",
         "in funzione la luce è fissa; con la VMC ferma «respira»", "solo le lampadine a"
-        " colori", "anche oltre la mezzanotte", f"«{s.TUTTI_GLI_STATI}» o «{s.SOLO_ALLERTE}»",
+        " colori", "può andare oltre la mezzanotte",
+        f"«{s.TUTTI_GLI_STATI}» o «{s.SOLO_ALLERTE}»",
         "torna com'era", "va in pausa fino al prossimo cambio di stato della VMC",
-        "compare una sola notifica, che sparisce appena la si sceglie",
+        # 10.3.2: la notifica solo con l'Invio acceso, la Prova con le 8 situazioni
+        "compare una sola notifica, che sparisce scegliendo la lampadina o spegnendo",
         f"{s.PROVA_SECONDI} s ciascuno", f'<ha-icon icon="{s.ICONA_FINESTRA}"></ha-icon>',
+        f"gli {len(s.SITUAZIONI)} segnali della tabella",
     ):
         assert parte in " ".join(voce.split()), parte
 

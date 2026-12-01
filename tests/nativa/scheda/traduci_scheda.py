@@ -158,6 +158,11 @@ class BloccoNuovo:
     righe: tuple[str, ...]
 
 
+def durata_prova() -> int:
+    """I secondi della Prova del Segnale Luminoso: ogni situazione per ``PROVA_SECONDI``."""
+    return len(segnale.SITUAZIONI) * segnale.PROVA_SECONDI
+
+
 def _pulsante_segnale(entita: str, conferma: str) -> tuple[str, ...]:
     """La riga di un pulsante del Segnale Luminoso, come quelle della finestra Audio."""
     return (
@@ -205,9 +210,12 @@ def _finestra_segnale() -> tuple[str, ...]:
         righe.append(f"          - entity: {SEGNALE[oggetto]}")
         if informazione:
             righe.append(f"            secondary_info: {informazione}")
+    # 10.3.2: la Prova mostra le 8 situazioni (colore e ritmo) della tabella della voce 23,
+    # non «i colori» (5)
     prova = (
-        "Vuoi Procedere? La lampadina mostra in fila i colori del Segnale Luminoso"
-        f" ({s.PROVA_SECONDI} s ciascuno) e poi torna com'era."
+        f"Vuoi Procedere? La lampadina mostra in fila gli {len(s.SITUAZIONI)} segnali del"
+        f" Segnale Luminoso ({s.PROVA_SECONDI} s ciascuno, {durata_prova()} s in tutto) e poi"
+        " torna com'era."
     )
     for oggetto, conferma in ((s.OGGETTO_PROVA, prova), (s.OGGETTO_PROFILO, "Vuoi Procedere?")):
         righe += (f"          {riga}" for riga in _pulsante_segnale(SEGNALE[oggetto], conferma))
@@ -317,10 +325,14 @@ TESTI = (
         "Sono i dati da cui il Package ricava",
         "Sono i dati da cui l'integrazione ricava",
     ),
+    # 10.3.2: a fine Fascia la finestra «Timer Lettura Dati VMC» resta aperta (Booleans Off
+    # con mantieni_pannelli, come le altre schede e finestre)
     Testo(
-        "Gli intervalli sono gli scan_interval del file vmc_master.yaml e non si"
+        "chiude con la scheda «Sensori - Selezionati» e alla fine di ogni Fascia del"
+        " Calendario. Gli intervalli sono gli scan_interval del file vmc_master.yaml e non si"
         " modificano dalla scheda.",
-        "Gli intervalli sono fissati dall'integrazione e non si modificano dalla scheda.",
+        "chiude con la scheda «Sensori - Selezionati». Gli intervalli sono fissati"
+        " dall'integrazione e non si modificano dalla scheda.",
     ),
     Testo(
         "si sovrappongono ai comandi dell'automazione VMC Master:",
@@ -449,14 +461,17 @@ TESTI = (
     Testo("Disattiva i 6 Profili sopra Esposti,", "Disattiva i 7 Profili sopra Esposti,"),
     # 10.3: a fine Fascia il Segnale Luminoso resta com'è (Booleans Off con
     # mantieni_pannelli), il Panic Button spegne Invio Notifica Audio (come nel package) e
-    # Invio Segnale Luminoso
+    # Invio Segnale Luminoso; 10.3.2: a fine Fascia anche le schede e le finestre aperte
+    # restano aperte (mantieni_pannelli) e la lampadina si spegne solo se mostra il segnale
     Testo(
-        "mentre gli interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il"
+        "le spie (e le schede aperte dell'interfaccia) vengono riportate su OFF, mentre gli"
+        " interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il"
         " Panic Button spegne anche gli interruttori VMC ON/OFF e arresta la VMC.",
-        "mentre gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale"
-        " Luminoso restano invariati. Il Panic"
-        " Button spegne anche gli interruttori VMC ON/OFF, [Invio Notifica Audio] e [Invio"
-        " Segnale Luminoso] (con la sua lampadina, dalla 10.3.1) e arresta la VMC.",
+        "le spie vengono riportate su OFF, mentre le schede e le finestre aperte"
+        " dell'interfaccia, gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del"
+        " Segnale Luminoso restano invariati. Il Panic Button spegne anche gli interruttori"
+        " VMC ON/OFF, [Invio Notifica Audio] e [Invio Segnale Luminoso] (dalla 10.3.1 anche"
+        " la sua lampadina, se mostra il segnale) e arresta la VMC.",
     ),
     # lo script non è nella scheda nativa: la sua nota non serve (prova del proprietario del
     # 27-11-2026); il testo parte dalla fine della nota di prima, che resta con il suo «<br>»
@@ -516,13 +531,16 @@ TESTI = (
         " all'interfaccia: non comandano la VMC.",
     ),
     # 9.0.0b47 (testi più chiari, il comportamento non cambia): la durata del Ping; 10.3.1:
-    # la durata vera senza risposta (circa 5 s con icmplib, non 4) e quando compare OFF-Line ...
+    # la durata vera senza risposta (circa 5 s con icmplib, non 4) e quando compare OFF-Line;
+    # 10.3.2: i ping non partono «uno al secondo» (senza risposta a 0, 2 e 4 s: 1 s di attesa
+    # più 1 s di pausa; con la risposta a 0, 1 e 2 s) ...
     Testo(
         "Home Assistant la controlla ogni 10 secondi.",
-        "Home Assistant la controlla ogni 10 secondi: ogni controllo invia 3 ping, uno al"
-        " secondo, e per ognuno aspetta la risposta al massimo 1 secondo; basta una risposta"
-        " perché la VMC risulti ON-Line. Con la VMC accesa il controllo dura circa 2"
-        " secondi. Con la VMC spenta nessun ping riceve risposta: OFF-Line compare quando"
+        "Home Assistant la controlla ogni 10 secondi. Ogni controllo invia 3 ping uno dopo"
+        " l'altro: per ognuno aspetta la risposta al massimo 1 secondo, poi fa 1 secondo di"
+        " pausa; basta una risposta perché la VMC risulti ON-Line. Con la VMC accesa il"
+        " controllo dura circa 2 secondi. Con la VMC spenta nessun ping riceve risposta:"
+        " OFF-Line compare quando"
         " anche il terzo resta senza risposta, circa 5 secondi dopo l'inizio del controllo,"
         " quindi da circa 5 a circa 15 secondi dopo lo spegnimento (dipende da quando parte"
         " il controllo). OFF-Line compare già al primo controllo senza risposta; i 32"
@@ -531,7 +549,9 @@ TESTI = (
     ),
     # ... e (10.3.1) la finestra «Timer Lettura Dati VMC»: come si legge il tempo, che cosa
     # legge ogni voce, che cosa è la riga sotto ogni voce (l'ultima volta che è cambiato
-    # l'istante di fine del conto, non sempre l'ultima lettura) e che cosa segna il conto del Ping
+    # l'istante di fine del conto, non sempre l'ultima lettura; 10.3.2: anche per Ping e
+    # Sensori Ventilazione, appena aperta la finestra, è l'apertura) e che cosa segna il conto
+    # del Ping
     Testo(
         "calcolato dall'ultima lettura registrata, e sotto ogni voce da quanto tempo è"
         " avvenuta l'ultima lettura.",
@@ -542,8 +562,9 @@ TESTI = (
         " legge temperature, umidità, CO₂ e VOC delle sonde della VMC; Sensori Lan (VMSL?)"
         " legge i dati di rete e Sensore Nome (VMNM?) il nome della VMC. Sotto ogni voce c'è"
         " da quanto tempo quel conto è ripartito: per Ping e Sensori Ventilazione è l'ultima"
-        " lettura, per le altre può essere anche un riallineamento del conto o l'apertura"
-        " della finestra; l'ultima lettura vera è l'intervallo meno il tempo che manca (es."
+        " lettura (appena aperta la finestra, l'apertura), per le altre può essere anche un"
+        " riallineamento del conto o l'apertura della finestra; l'ultima lettura vera è"
+        " l'intervallo meno il tempo che manca (es."
         " Sensori Ambientali a 13:38: 20:27 meno 13:38, cioè 6 minuti e 49 secondi fa). Per"
         " il Ping l'ultima lettura registrata è la fine del controllo precedente: il"
         " controllo successivo parte di solito quando il conto segna circa 2-3 secondi e,"
@@ -697,8 +718,9 @@ def _riquadro_profilo() -> tuple[str, ...]:
         # subito dopo l'elenco, senza la riga vuota: letta dal YAML una riga vuota dopo le
         # righe più rientrate resta e farebbe di questa frase un capoverso del markdown, fuori
         # dal blocco HTML del «<pre>»
-        "Non cambia la lampadina scelta; se manca, una sola notifica",
-        "chiede di sceglierla.",
+        # 10.3.2: la notifica la fa comparire solo l'Invio che passa da spento ad acceso
+        "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento,",
+        "una notifica chiede di sceglierla.",
         "",
         "<br>",
     )
@@ -720,7 +742,9 @@ QUANDO_SEGNALE = {
     "giallo": "Congelamento o Δ Temp. con la VMC in funzione",
     "giallo_ferma": "VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato",
     "giallo lento": "VMC ferma con un'altra allerta",
-    "grigio": "VMC OFF-Line o Non disponibile, anche durante un Black-Out",
+    # 10.3.2: anche durante il ripristino della velocità dopo un Black-Out, come la gif
+    "grigio": "VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino"
+    " della velocità in uso prima del Black-Out",
 }
 _CELLA = 'style="padding: 4px 8px; border: 1px solid #c3c2b7;"'
 
@@ -742,20 +766,29 @@ def colori_segnale() -> list[tuple[str, str]]:
 def _voce_segnale() -> tuple[str, ...]:
     """La voce 23 «Segnale Luminoso» del Pannello Informazioni, scritta come la voce 22 (un
     riquadro per argomento, la tabella dei colori fra due riquadri): i sottomenu li inserisce
-    poi il passo dei sottomenu (``SOTTOMENU``)."""
+    poi il passo dei sottomenu (``SOTTOMENU``). 10.3.2: i passi di «Come si imposta» sono
+    quelli dei README, nello stesso ordine (Invio su ON per ultimo), una azione per riga."""
     s = segnale
-    inizio, fine = _breve(s.NOME_INIZIO), _breve(s.NOME_FINE)
+    invio, stati = s.NOME_INVIO, _breve(s.NOME_STATI)
     return (
         "",
         "<details>",
         "<summary><b>23 Segnale Luminoso</b></summary>",
         '<table><tr><td align="justify">',
-        "<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con lo stesso"
-        " colore e lo stesso",
-        "ritmo del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa,"
-        " spenta di partenza.",
-        # 10.3.1: la stessa lampadina scelta in più VMC è di quella che la prende per prima
-        "Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella.",
+        # 10.3.2: il colore è quello dell'allerta (senza allerte la lampadina è verde e con la
+        # VMC OFF-Line bianca, mentre il LED della gif è bianco e grigio), il ritmo quello del
+        # LED della gif
+        "<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore"
+        " dell'allerta (verde senza allerte, bianco con la VMC OFF-Line) e il ritmo",
+        # decisione 1 (in attesa): una VMC nuova ha il Profilo Inizializzazione automatico,
+        # che dalla 10.3.1 accende Invio Segnale Luminoso
+        "del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una"
+        f" VMC nuova il Profilo Inizializzazione automatico accende [{s.NOME_INVIO}]: chi non lo"
+        " usa lo spegne.",
+        # 10.3.1: la stessa lampadina scelta in più VMC è di quella che la prende per prima;
+        # 10.3.2: quando la lascia, passa all'altra dopo RILASCIO_SECONDI in tutti i casi
+        "Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella"
+        f" e passa a questa {s.RILASCIO_SECONDI:g} s dopo che quella la lascia.",
         "<br><br>",
         "<b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira»"
         " (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.",
@@ -768,25 +801,33 @@ def _voce_segnale() -> tuple[str, ...]:
         ),
         "</table>",
         '<table><tr><td align="justify">',
-        "<b>Come si imposta.</b> Nella finestra «Opzioni - Segnale Luminoso», che si apre con il"
-        f' pulsante <ha-icon icon="{s.ICONA_FINESTRA}"></ha-icon>',
-        "in fondo alla scheda Opzioni:",
-        f"<br>1. [{s.NOME_INVIO}] su ON;",
+        "<b>Come si imposta.</b>",
+        f'<br>1. premere il pulsante <ha-icon icon="{s.ICONA_FINESTRA}"></ha-icon>'
+        f" [{s.NOME_FINESTRA}] in fondo alla scheda Opzioni: si apre la finestra «Opzioni -"
+        " Segnale Luminoso»;",
         f"<br>2. in [{s.NOME_LAMPADINA}] scegliere la lampadina (l'elenco mostra solo le"
         " lampadine a colori);",
-        f"<br>3. in [{inizio}] e [{fine}] impostare la fascia oraria, anche oltre la"
-        " mezzanotte; con Inizio uguale a Fine",
-        "il segnale resta attivo tutto il giorno;",
-        f"<br>4. in [{_breve(s.NOME_STATI)}] scegliere «{s.TUTTI_GLI_STATI}» o"
-        f" «{s.SOLO_ALLERTE}»: con «{s.SOLO_ALLERTE}» la lampadina cambia colore solo",
-        "con un'allerta;",
-        f"<br>5. in [{s.NOME_LUMINOSITA}] regolare la luminosità: è quella della luce fissa e il"
-        " punto più alto del respiro e del lampeggio, anche del bianco della VMC OFF-Line.",
+        f"<br>3. impostare [{_breve(s.NOME_INIZIO)}];",
+        f"<br>4. impostare [{_breve(s.NOME_FINE)}]: la fascia oraria può andare oltre la"
+        " mezzanotte; con Inizio uguale a Fine il segnale resta attivo tutto il giorno;",
+        # 10.3.2: con «Solo Allerte» la lampadina mostra anche il bianco lampeggiante (la
+        # situazione «grigio» conta come un'allerta)
+        f"<br>5. in [{stati}] scegliere «{s.TUTTI_GLI_STATI}» o «{s.SOLO_ALLERTE}»: con"
+        f" «{s.SOLO_ALLERTE}» la lampadina mostra il segnale solo con un'allerta o con il bianco"
+        " lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);",
+        f"<br>6. regolare [{s.NOME_LUMINOSITA}]: è la luminosità della luce fissa e il punto"
+        " più alto del respiro e del lampeggio, anche del bianco della VMC OFF-Line;",
+        f"<br>7. [{invio}] su ON.",
         "<br><br>",
         "<b>Note.</b>",
-        # 10.3.1: anche togliendo la VMC (prima la lampadina restava con il segnale)
+        # 10.3.1: anche togliendo la VMC (prima la lampadina restava con il segnale); 10.3.2:
+        # la lampadina lasciata mentre non è disponibile torna com'era quando torna
         "<br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era;"
-        f" con [{s.NOME_INVIO}] su OFF (anche dal Panic Button) si spegne.",
+        " scegliendo un'altra lampadina, quella di prima torna com'era (se non è disponibile,"
+        " appena torna).",
+        # 10.3.2: Invio su OFF spegne la lampadina solo se in quel momento è del segnale
+        f"<br>• Con [{invio}] su OFF (anche dal Panic Button) la lampadina si spegne se in quel"
+        " momento mostra il segnale o la Prova; altrimenti resta com'è.",
         # 10.3.1: dopo un Black-Out la lampadina riprende il segnale
         "<br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde,"
         f" il segnale riprende appena torna: riprova ogni {s.RIPROVA_SECONDI} s e rimette il"
@@ -794,10 +835,12 @@ def _voce_segnale() -> tuple[str, ...]:
         "<br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo"
         " cambio di stato della VMC, anche dopo un riavvio.",
         f"<br>• [{s.NOME_IN_CORSO}] dice che cosa sta facendo la lampadina.",
-        "<br>• Senza una lampadina scelta compare una sola notifica, che sparisce appena la si"
-        " sceglie.",
-        f"<br>• [{_breve(s.NOME_PROVA)}] mostra in fila tutti i colori, {s.PROVA_SECONDI} s"
-        " ciascuno.",
+        # 10.3.2: la notifica c'è solo con l'Invio acceso
+        f"<br>• Con [{invio}] su ON e nessuna lampadina scelta compare una sola notifica, che"
+        f" sparisce scegliendo la lampadina o spegnendo [{invio}].",
+        # 10.3.2: le 8 situazioni della tabella, 24 s in tutto
+        f"<br>• [{_breve(s.NOME_PROVA)}] mostra in fila gli {len(s.SITUAZIONI)} segnali della"
+        f" tabella, {s.PROVA_SECONDI} s ciascuno ({durata_prova()} s in tutto).",
         "</td></tr></table>",
         "</details>",
     )
@@ -848,10 +891,12 @@ COMMENTI = (
     # 9.0.0b47 (testi più chiari: Ping e Note), con la 10.1.0 (voce delle Notifiche Audio,
     # sottomenu del pannello Informazioni), con la 10.2.0 (nome della voce, Profilo Audio
     # che rimette Google Translate), con la 10.3.0 (Segnale Luminoso: finestra, Pulisci
-    # cronologia, spie, 7° Profilo e voce 23 del pannello Informazioni) e con la 10.3.1 (il
+    # cronologia, spie, 7° Profilo e voce 23 del pannello Informazioni), con la 10.3.1 (il
     # 7° Profilo accende Invio Segnale Luminoso; testi del Ping: durata del controllo e conto
-    # alla rovescia): la sua versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.1]"),
+    # alla rovescia) e con la 10.3.2 (testi più precisi del Ping, della fine Fascia e del
+    # Segnale Luminoso, anteprima del video): la sua versione (la scheda del package resta
+    # quella della 9.0.0b44)
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.2]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
