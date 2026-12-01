@@ -929,8 +929,10 @@ async def test_modelli_come_home_assistant(
     assert sorted(jinja.funzioni) == sorgenti
     # b42: 22 modelli nuovi (21 expand dei turn_off, la guardia dell'Esclusività); b44:
     # 1 nuovo (nessun avviso dei cellulari aprendo la finestra Opzioni); 10.3.1: 1 nuovo (la
-    # notifica del Media Player: almeno un media player nell'elenco)
-    assert len(sorgenti) == 1034
+    # notifica del Media Player: almeno un media player nell'elenco); 10.3.2: 1 nuovo
+    # (``senza_avvisi`` dei 7 rilanci «Save Selected … Entity», lo stesso testo) e 1 nuovo
+    # (``{{ repeat.item }}``, le notifiche tolte spegnendo Invio Notifica)
+    assert len(sorgenti) == 1036
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

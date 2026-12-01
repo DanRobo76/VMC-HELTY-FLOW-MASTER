@@ -48,9 +48,9 @@ from .motore_01 import (
     k0548, k0549, k0550, k0553, k0556, k0557, k0558, k0559, k0560, k0561,
     k0562, k0563, k0564, k0565, k0566, k0567, k0568, k0569, k0570, k0571,
     k0572, k0573, k0574, k0575, k0576, k0577, k0578, k0579, k0580, k0581,
-    k0582, k0583, k0584, k0585, k0586, k0589, k0590, k0591, k0592, k0593,
-    k0594, k0595, k0596, k0597, k0616, k0618, k0644, k0648, k0652, k0653,
-    k0654, k0655, k0656, k0657, k0659, k0688, k0700,
+    k0582, k0583, k0584, k0585, k0586, k0587, k0588, k0591, k0592, k0593,
+    k0594, k0595, k0596, k0597, k0598, k0599, k0618, k0620, k0646, k0650,
+    k0654, k0655, k0656, k0657, k0658, k0659, k0661, k0690, k0702,
 )
 from .motore_03 import (
     s0359, s0360, s0361, s0362, s0363, s0364, s0365, s0372, s0376, s0383,
@@ -68,10 +68,11 @@ from .motore_04 import (
 )
 from .motore_05 import (
     s1002, s1061, s1064, s1068, s1072, s1081, s1090, s1091, s1092, s1093,
-    s1094, s1095, s1096, s1097, s1098, s1099, s1100, s1101, s1102, s1103,
-    s1104, s1105, s1106, s1107, s1108, s1109, s1110, s1111, s1112, s1113,
-    s1114, s1115, s1116, s1117, s1118, s1119, s1120, s1121, s1158, s1161,
-    s1197, s1202, s1208, s1212, s1216, s1220, s1224, s1228, s1232, s1268,
+    s1094, s1095, s1096, s1097, s1098, s1099, s1101, s1102, s1103, s1104,
+    s1105, s1106, s1107, s1108, s1109, s1110, s1111, s1112, s1113, s1114,
+    s1115, s1116, s1117, s1118, s1119, s1120, s1121, s1122, s1123, s1124,
+    s1161, s1164, s1200, s1205, s1211, s1215, s1219, s1223, s1227, s1231,
+    s1235, s1271,
 )
 
 
@@ -1044,78 +1045,82 @@ async def s0077(r):
         await r.sotto(s1096)
     elif r.prova((k0564, )):
         await r.sotto(s1097)
-    elif r.prova((k0565, k0566, )):
+    elif r.prova((k0565, )):
         await r.sotto(s1098)
-    elif r.prova((k0567, k0568, )):
+    elif r.prova((k0566, )):
         await r.sotto(s1099)
-    elif r.prova((k0569, k0570, )):
-        await r.sotto(s1100)
-    elif r.prova((k0571, k0572, )):
+    elif r.prova((k0567, k0568, )):
         await r.sotto(s1101)
-    elif r.prova((k0573, k0574, )):
+    elif r.prova((k0569, k0570, )):
         await r.sotto(s1102)
-    elif r.prova((k0575, k0576, )):
+    elif r.prova((k0571, k0572, )):
         await r.sotto(s1103)
-    elif r.prova((k0577, k0578, )):
+    elif r.prova((k0573, k0574, )):
         await r.sotto(s1104)
-    elif r.prova((k0579, )):
+    elif r.prova((k0575, k0576, )):
         await r.sotto(s1105)
-    elif r.prova((k0580, )):
+    elif r.prova((k0577, k0578, )):
         await r.sotto(s1106)
-    elif r.prova((k0581, )):
+    elif r.prova((k0579, k0580, )):
         await r.sotto(s1107)
-    elif r.prova((k0582, )):
+    elif r.prova((k0581, )):
         await r.sotto(s1108)
-    elif r.prova((k0583, )):
+    elif r.prova((k0582, )):
         await r.sotto(s1109)
-    elif r.prova((k0584, )):
+    elif r.prova((k0583, )):
         await r.sotto(s1110)
-    elif r.prova((k0585, k0586, )):
+    elif r.prova((k0584, )):
         await r.sotto(s1111)
-    elif r.prova((k0589, )):
+    elif r.prova((k0585, )):
         await r.sotto(s1112)
-    elif r.prova((k0590, )):
+    elif r.prova((k0586, )):
         await r.sotto(s1113)
-    elif r.prova((k0591, )):
+    elif r.prova((k0587, k0588, )):
         await r.sotto(s1114)
-    elif r.prova((k0592, )):
+    elif r.prova((k0591, )):
         await r.sotto(s1115)
-    elif r.prova((k0593, )):
+    elif r.prova((k0592, )):
         await r.sotto(s1116)
-    elif r.prova((k0594, )):
+    elif r.prova((k0593, )):
         await r.sotto(s1117)
-    elif r.prova((k0595, )):
+    elif r.prova((k0594, )):
         await r.sotto(s1118)
-    elif r.prova((k0596, )):
+    elif r.prova((k0595, )):
         await r.sotto(s1119)
-    elif r.prova((k0597, )):
+    elif r.prova((k0596, )):
         await r.sotto(s1120)
-    elif r.prova((k0616, )):
+    elif r.prova((k0597, )):
         await r.sotto(s1121)
+    elif r.prova((k0598, )):
+        await r.sotto(s1122)
+    elif r.prova((k0599, )):
+        await r.sotto(s1123)
     elif r.prova((k0618, )):
-        await r.sotto(s1158)
-    elif r.prova((k0644, )):
+        await r.sotto(s1124)
+    elif r.prova((k0620, )):
         await r.sotto(s1161)
-    elif r.prova((k0648, )):
-        await r.sotto(s1197)
-    elif r.prova((k0652, )):
-        await r.sotto(s1202)
-    elif r.prova((k0653, )):
-        await r.sotto(s1208)
+    elif r.prova((k0646, )):
+        await r.sotto(s1164)
+    elif r.prova((k0650, )):
+        await r.sotto(s1200)
     elif r.prova((k0654, )):
-        await r.sotto(s1212)
+        await r.sotto(s1205)
     elif r.prova((k0655, )):
-        await r.sotto(s1216)
+        await r.sotto(s1211)
     elif r.prova((k0656, )):
-        await r.sotto(s1220)
+        await r.sotto(s1215)
     elif r.prova((k0657, )):
-        await r.sotto(s1224)
+        await r.sotto(s1219)
+    elif r.prova((k0658, )):
+        await r.sotto(s1223)
     elif r.prova((k0659, )):
-        await r.sotto(s1228)
-    elif r.prova((k0688, )):
-        await r.sotto(s1232)
-    elif r.prova((k0700, )):
-        await r.sotto(s1268)
+        await r.sotto(s1227)
+    elif r.prova((k0661, )):
+        await r.sotto(s1231)
+    elif r.prova((k0690, )):
+        await r.sotto(s1235)
+    elif r.prova((k0702, )):
+        await r.sotto(s1271)
 
 
 async def s0078(r):
@@ -1217,7 +1222,7 @@ async def s0092(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_offset_sensori')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0410)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
-    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': True}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_esterna'), c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_interna'), c.N('script.vmc_master_aggiorna_elenco_entita_umidita_esterna'), c.N('script.vmc_master_aggiorna_elenco_entita_umidita_interna'), c.N('script.vmc_master_aggiorna_elenco_entita_co2_interna'), c.N('script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo'), c.N('script.vmc_master_aggiorna_elenco_entita_media_player')]}, alias="Aggiorna gli elenchi delle Entità selezionabili (Temperatura, Umidità, Anidride Carbonica, Dispositivo Mobile, Media Player) senza avvisi: gli avvisi «Aggiornare Manualmente l'Entità…», «Nessun cellulare…» e «Nessun media player…» compaiono all'avvio di Home Assistant, con la VMC di nuovo ON-Line, accendendo Invio Notifica (per il Media Player anche Invio Notifica Audio) e con Agg. Sensori, non a ogni apertura della finestra Opzioni")
+    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': True}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_esterna'), c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_interna'), c.N('script.vmc_master_aggiorna_elenco_entita_umidita_esterna'), c.N('script.vmc_master_aggiorna_elenco_entita_umidita_interna'), c.N('script.vmc_master_aggiorna_elenco_entita_co2_interna'), c.N('script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo'), c.N('script.vmc_master_aggiorna_elenco_entita_media_player')]}, alias="Aggiorna gli elenchi delle Entità selezionabili (Temperatura, Umidità, Anidride Carbonica, Dispositivo Mobile, Media Player) senza avvisi: gli avvisi «Aggiornare Manualmente l'Entità…», «Nessun cellulare…» e «Nessun media player…» compaiono solo con la VMC ON-Line e Invio Notifica acceso (quelli del Media Player con Invio Notifica Audio acceso), all'avvio di Home Assistant, con la VMC di nuovo ON-Line, accendendo Invio Notifica (per il Media Player anche Invio Notifica Audio), con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…»; mai aprendo la finestra Opzioni, anche quando un elenco cambia")
 
 
 async def s0093(r):

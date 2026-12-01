@@ -1,6 +1,6 @@
 ###########################################################################################################################################################################################################################
 #                                                                                                                                                                                                                         #
-#                                                          AUTOMAZIONE VMC HELTY FLOW PLUS RELEASE [VER. 10.3.1]                                                                                                          #
+#                                                          AUTOMAZIONE VMC HELTY FLOW PLUS RELEASE [VER. 10.3.2]                                                                                                          #
 #                                                                                                                                                                                                                         #
 # SVILUPPATO DA ING. DANILO ROBOTTI, ALLE PRIME ARMI CON HOME ASSISTANT :)                                                                                                                                                #
 #                                                                                                                                                                                                                         #
@@ -5096,6 +5096,22 @@ triggers:
       Invio Notifica Audio acceso (per esempio con il Profilo Audio o con il
       Profilo Inizializzazione di una VMC appena aggiunta): ripete la Verifica
       dell'Entità Media Player, diversamente avvisa
+  - trigger: state
+    entity_id: input_boolean.vmc_master_notifica_status_vmc
+    from: 'on'
+    to: 'off'
+    id: VMC Master Elenco Entità con Invio Notifica spento
+    alias: >-
+      Invio Notifica spento (anche con il Panic Button): toglie le notifiche
+      che compaiono solo con Invio Notifica acceso
+  - trigger: state
+    entity_id: input_boolean.vmc_master_notifica_audio
+    from: 'on'
+    to: 'off'
+    id: VMC Master Elenco Entità con Invio Notifica Audio spento
+    alias: >-
+      Invio Notifica Audio spento (anche con il Panic Button): toglie la
+      notifica del Media Player
   - alias: Trigger Attivazione Sotto Finestra Opzioni - Finestra Sensori Opzionati
     entity_id:
       - input_boolean.vmc_master_opzioni_scelta_sensori
@@ -11630,10 +11646,13 @@ actions:
               Aggiorna gli elenchi delle Entità selezionabili (Temperatura,
               Umidità, Anidride Carbonica, Dispositivo Mobile, Media Player)
               senza avvisi: gli avvisi «Aggiornare Manualmente l'Entità…», «Nessun
-              cellulare…» e «Nessun media player…» compaiono all'avvio di Home
-              Assistant, con la VMC di nuovo ON-Line, accendendo Invio Notifica
-              (per il Media Player anche Invio Notifica Audio) e con Agg. Sensori,
-              non a ogni apertura della finestra Opzioni
+              cellulare…» e «Nessun media player…» compaiono solo con la VMC
+              ON-Line e Invio Notifica acceso (quelli del Media Player con Invio
+              Notifica Audio acceso), all'avvio di Home Assistant, con la VMC di
+              nuovo ON-Line, accendendo Invio Notifica (per il Media Player anche
+              Invio Notifica Audio), con Agg. Sensori e scegliendo la voce «Aggiorna
+              Elenco…»; mai aprendo la finestra Opzioni, anche quando un elenco
+              cambia
             action: script.turn_on
             data:
               variables:
@@ -36511,9 +36530,18 @@ actions:
             id:
               - VMC Master Save Selected Temperatura Esterna Entity
         sequence:
-          - action: script.turn_on
+          - alias: >-
+              Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
+              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
+              così anche il rilancio resta senza avvisi
+            action: script.turn_on
             metadata: {}
-            data: {}
+            data:
+              variables:
+                senza_avvisi: >-
+                  {{ trigger.from_state is not none and trigger.to_state is not none
+                  and trigger.from_state.attributes.options != trigger.to_state.attributes.options
+                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_temperatura_esterna
         alias: >-
@@ -36524,9 +36552,18 @@ actions:
             id:
               - VMC Master Save Selected Temperatura Interna Entity
         sequence:
-          - action: script.turn_on
+          - alias: >-
+              Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
+              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
+              così anche il rilancio resta senza avvisi
+            action: script.turn_on
             metadata: {}
-            data: {}
+            data:
+              variables:
+                senza_avvisi: >-
+                  {{ trigger.from_state is not none and trigger.to_state is not none
+                  and trigger.from_state.attributes.options != trigger.to_state.attributes.options
+                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_temperatura_interna
         alias: >-
@@ -36537,9 +36574,18 @@ actions:
             id:
               - VMC Master Save Selected Umidità Esterna Entity
         sequence:
-          - action: script.turn_on
+          - alias: >-
+              Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
+              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
+              così anche il rilancio resta senza avvisi
+            action: script.turn_on
             metadata: {}
-            data: {}
+            data:
+              variables:
+                senza_avvisi: >-
+                  {{ trigger.from_state is not none and trigger.to_state is not none
+                  and trigger.from_state.attributes.options != trigger.to_state.attributes.options
+                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_umidita_esterna
         alias: >-
@@ -36550,9 +36596,18 @@ actions:
             id:
               - VMC Master Save Selected Umidità Interna Entity
         sequence:
-          - action: script.turn_on
+          - alias: >-
+              Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
+              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
+              così anche il rilancio resta senza avvisi
+            action: script.turn_on
             metadata: {}
-            data: {}
+            data:
+              variables:
+                senza_avvisi: >-
+                  {{ trigger.from_state is not none and trigger.to_state is not none
+                  and trigger.from_state.attributes.options != trigger.to_state.attributes.options
+                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_umidita_interna
         alias: >-
@@ -36563,9 +36618,18 @@ actions:
             id:
               - VMC Master Save Selected CO2 Interna Entity
         sequence:
-          - action: script.turn_on
+          - alias: >-
+              Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
+              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
+              così anche il rilancio resta senza avvisi
+            action: script.turn_on
             metadata: {}
-            data: {}
+            data:
+              variables:
+                senza_avvisi: >-
+                  {{ trigger.from_state is not none and trigger.to_state is not none
+                  and trigger.from_state.attributes.options != trigger.to_state.attributes.options
+                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_co2_interna
         alias: >-
@@ -36576,9 +36640,18 @@ actions:
             id:
               - VMC Master Save Selected Dispositivo Interna Entity
         sequence:
-          - action: script.turn_on
+          - alias: >-
+              Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
+              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
+              così anche il rilancio resta senza avvisi
+            action: script.turn_on
             metadata: {}
-            data: {}
+            data:
+              variables:
+                senza_avvisi: >-
+                  {{ trigger.from_state is not none and trigger.to_state is not none
+                  and trigger.from_state.attributes.options != trigger.to_state.attributes.options
+                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo
         alias: >-
@@ -36590,15 +36663,68 @@ actions:
               - VMC Master Save Selected Media Player Interna Entity
               - VMC Master Elenco Entità con Invio Notifica Audio acceso
         sequence:
-          - action: script.turn_on
+          - alias: >-
+              Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
+              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
+              così anche il rilancio resta senza avvisi
+            action: script.turn_on
             metadata: {}
-            data: {}
+            data:
+              variables:
+                senza_avvisi: >-
+                  {{ trigger.from_state is not none and trigger.to_state is not none
+                  and trigger.from_state.attributes.options != trigger.to_state.attributes.options
+                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_media_player
         alias: >-
           Quando Seleziona Entità Media Player Interna installata in H.A. cambia
           stato o qualsiasi attributo, e quando si accende Invio Notifica Audio
           (Verifica dell'Entità Media Player, diversamente avvisa)
+      - conditions:
+          - condition: trigger
+            id:
+              - VMC Master Elenco Entità con Invio Notifica Audio spento
+        sequence:
+          - action: persistent_notification.dismiss
+            metadata: {}
+            data:
+              notification_id: vmc_master_aggiorna_entita_media_player
+        alias: >-
+          Quando si spegne Invio Notifica Audio (anche con il Panic Button) toglie
+          la notifica del Media Player, che compare solo con Invio Notifica Audio
+          acceso; riaccendendolo ricompare con la VMC ON-Line (con la VMC OFF-Line
+          al ritorno ON-Line), se manca ancora la scelta
+      - conditions:
+          - condition: trigger
+            id:
+              - VMC Master Elenco Entità con Invio Notifica spento
+        sequence:
+          - repeat:
+              for_each:
+                - vmc_master_aggiorna_entita_temperatura_esterna
+                - vmc_master_aggiorna_entita_temperatura_interna
+                - vmc_master_aggiorna_entita_umidita_esterna
+                - vmc_master_aggiorna_entita_umidita_interna
+                - vmc_master_aggiorna_entita_co2_interna
+                - vmc_master_aggiorna_entita_dispositivo_notifica
+                - vmc_master_entita_non_disponibile_temperatura_esterna
+                - vmc_master_entita_non_disponibile_temperatura_interna
+                - vmc_master_entita_non_disponibile_umidita_esterna
+                - vmc_master_entita_non_disponibile_umidita_interna
+                - vmc_master_entita_non_disponibile_co2_interna
+                - vmc_master_entita_non_disponibile_dispositivo_notifica
+              sequence:
+                - action: persistent_notification.dismiss
+                  metadata: {}
+                  data:
+                    notification_id: "{{ repeat.item }}"
+        alias: >-
+          Quando si spegne Invio Notifica (anche con il Panic Button) toglie le
+          notifiche che compaiono solo con Invio Notifica acceso: «Aggiornare
+          Manualmente l'Entità…» e «Nessun cellulare…» degli elenchi e «Non
+          Disponibile» delle entità scelte; riaccendendolo ricompaiono alle
+          condizioni di sempre, se la causa resta
       - conditions:
           - condition: trigger
             id:

@@ -7,9 +7,10 @@ successiva sovrascrive la precedente, mai due notifiche): «Aggiornare Manualmen
 Media Player» se in Home Assistant c'è almeno un media player, altrimenti il testo «Nessun
 media player in Home Assistant: …». Con [Invio Notifica Audio] spento nessuna notifica;
 aprendo la finestra Opzioni l'elenco si aggiorna senza avvisi; la notifica torna accendendo
-[Invio Notifica Audio] e con la VMC di nuovo ON-Line; sparisce scegliendo un Media Player.
-Esce una volta sola: ogni comparsa è un solo «added» delle notifiche persistenti di Home
-Assistant (riaccendendo con la notifica ancora presente, un solo «updated» dello stesso id).
+[Invio Notifica Audio] e con la VMC di nuovo ON-Line; sparisce scegliendo un Media Player
+e (10.3.2, decisione 2) spegnendo [Invio Notifica Audio]. Esce una volta sola: ogni comparsa
+è un solo «added» delle notifiche persistenti di Home Assistant (riscritta con la notifica
+ancora presente, un solo «updated» dello stesso id).
 
 VMC nativa vera (motore tradotto dal package, script interni, automazione in coda), VMC finta
 che non risponde alle letture, ping finto che si può mettere OFF-Line e di nuovo ON-Line.
@@ -36,8 +37,8 @@ ID_NOTIFICA = "vmc_master_aggiorna_entita_media_player"
 DA_SCEGLIERE = "Aggiornare Manualmente l'Entità Media Player"
 NESSUNO = (
     "Nessun media player in Home Assistant: aggiungere il media player (per esempio un"
-    " altoparlante smart) a Home Assistant e poi sceglierlo in Opzioni, «Seleziona Media"
-    " Player»"
+    " altoparlante smart) a Home Assistant e poi sceglierlo nella finestra «Opzioni - Audio»,"
+    " «Seleziona Media Player»"
 )
 INVIO_AUDIO = "switch.vmc_master_notifica_audio"
 INVIO_CELLULARE = "switch.vmc_master_notifica_status_vmc"
@@ -196,10 +197,12 @@ async def test_notifica_media_player_come_quella_del_cellulare(
     assert (notifica["notification_id"], notifica["message"]) == (ID_NOTIFICA, DA_SCEGLIERE)
     assert eventi == [("added", ID_NOTIFICA)]
     eventi.clear()
-    # ancora acceso e di nuovo, senza toglierla: la stessa notifica riscritta, non una seconda
+    # spento e riacceso, senza toglierla a mano: spegnendo Invio Notifica Audio la notifica si
+    # toglie (10.3.2, decisione 2; nella 10.3.1 restava e si riscriveva, «updated»), riaccendendolo
+    # torna: sempre una sola, con lo stesso id
     await _riaccendi(hass, freezer, INVIO_AUDIO)
     assert [n["notification_id"] for n in _del_media_player(hass)] == [ID_NOTIFICA]
-    assert eventi == [("updated", ID_NOTIFICA)]
+    assert eventi == [("removed", ID_NOTIFICA), ("added", ID_NOTIFICA)]
 
     # tolta a mano, torna con la VMC di nuovo ON-Line (una sola, stesso id)
     pn.async_dismiss(hass, ID_NOTIFICA)
@@ -208,6 +211,11 @@ async def test_notifica_media_player_come_quella_del_cellulare(
     (notifica,) = _del_media_player(hass)
     assert (notifica["notification_id"], notifica["message"]) == (ID_NOTIFICA, DA_SCEGLIERE)
     assert eventi == [("added", ID_NOTIFICA)]
+    eventi.clear()
+    # ancora presente, con la VMC di nuovo ON-Line: la stessa notifica riscritta, non una seconda
+    await _di_nuovo_on_line(hass, freezer, ping)
+    assert [n["notification_id"] for n in _del_media_player(hass)] == [ID_NOTIFICA]
+    assert eventi == [("updated", ID_NOTIFICA)]
     eventi.clear()
 
     # aprendo la finestra Opzioni la notifica già comparsa resta (non si toglie da sola)

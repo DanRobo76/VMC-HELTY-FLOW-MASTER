@@ -32,8 +32,11 @@ from .traduci_jinja import NonTraducibile
 # prima); i 22 modelli nuovi della b42 spostano di 22 i numeri dopo di lei (m0775 e m0942
 # della b41). Il modello nuovo della b44 (nessun avviso dei cellulari aprendo la finestra
 # Opzioni) sposta di 1 l'ultimo (m0964 della b43); quello della 10.3.1 (la notifica del
-# Media Player: almeno un media player nell'elenco) di un altro (m0965 della 10.3.0).
-INSTRADATI = ["m0011", "m0015", "m0347", "m0350", "m0396", "m0797", "m0966"]
+# Media Player: almeno un media player nell'elenco) di un altro (m0965 della 10.3.0). Quello
+# della 10.3.2 (senza_avvisi del rilancio degli script degli elenchi, m0717) sposta di 1 gli
+# ultimi due (m0797 e m0966 della 10.3.1), quello di Invio Notifica spento (``{{ repeat.item }}``,
+# m0718) di un altro.
+INSTRADATI = ["m0011", "m0015", "m0347", "m0350", "m0396", "m0799", "m0968"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
