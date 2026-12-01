@@ -32,8 +32,9 @@ from .banco import (
 )
 
 # 172 impostazioni + 136 sensori + 34 sensori dei timer + 25 pulsanti + 2 (nativa/voce.py:
-# 10.1 «Seleziona Voce Notifiche Audio», 10.2 «Seleziona Nome Voce»)
-ENTITA_PER_VMC = 369
+# 10.1 «Seleziona Voce Notifiche Audio», 10.2 «Seleziona Nome Voce») + 10 (nativa/segnale.py:
+# 10.3 il Segnale Luminoso)
+ENTITA_PER_VMC = 379
 AUTOMAZIONI_PER_VMC = 13
 # voci del registro legate alla voce della VMC: le entità native (le automazioni del
 # motore sono logiche dell'integrazione, senza entità)
@@ -144,7 +145,7 @@ async def test_una_vmc_si_avvia_si_ricarica_si_scarica_e_si_elimina(
 
 
 async def test_tre_vmc(hass: HomeAssistant, tmp_path: Path) -> None:
-    """Tre VMC: ognuna con le sue 369 entità, le sue 13 automazioni e il suo client.
+    """Tre VMC: ognuna con le sue 379 entità, le sue 13 automazioni e il suo client.
     Nella versione nativa non ci sono parti solo del master (nessuna voce ``solo_master``
     in tabelle.py; le sezioni Clona VMC e Installa VMC non sono nella scheda nativa)."""
     voci = [voce("master", 0), voce("cucina", 1), voce("bagno", 2)]

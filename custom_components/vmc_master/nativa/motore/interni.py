@@ -18,6 +18,10 @@ dell'entità si vede fuori: lo stato ``script.<chiave>`` e i suoi ``state_change
 l'evento ``script_started``, la traccia, ``this`` (nessun modello del package lo legge) e
 ``last_triggered`` ripreso dopo un riavvio (nessuno lo legge).
 
+Alla partenza di uno script, prima dei suoi passi, ``alla_partenza`` (10.2, il Profilo
+Audio) e gli agganci di ``ScriptInterno.aggancia`` (10.3, il Segnale Luminoso), con le
+variabili dello script: le parti della versione nativa che non sono aiutanti del package.
+
 Comandi
 -------
 Ogni ``shell_command`` del package è un ``Comando`` di ``ComandiVMC``. Chi lo chiama non
@@ -103,6 +107,9 @@ AGGANCIO = "aggancio_comandi"
 _NOME_VALIDO = re.compile(r"[A-Za-z0-9_-]{1,10}")
 
 Invia = Callable[[str], Awaitable[Any]]
+Aggancio = Callable[[Mapping[str, Any]], Awaitable[Any] | None]
+"""Un aggancio alla partenza di uno script (``ScriptInterno.aggancia``): riceve le
+variabili dello script; se rende un'attesa, lo script parte dopo."""
 
 
 # --- script ----------------------------------------------------------------------------
@@ -122,6 +129,10 @@ class ScriptInterno:
         # chiamato a ogni partenza dello script, prima dei suoi passi (10.2: il Profilo
         # Audio rimette la voce delle Notifiche Audio, che non è un aiutante del package)
         self.alla_partenza: Callable[[], None] | None = None
+        # 10.3: gli altri agganci alla partenza, più d'uno per script, con le variabili
+        # dello script (il Segnale Luminoso: Booleans Off, Profilo Inizializzazione,
+        # Pulisci Cronologia, Agg. Sensori); un aggancio che rende un'attesa si aspetta
+        self._agganci: list[Aggancio] = []
 
     @callback
     def _al_cambio(self) -> None:
@@ -132,12 +143,23 @@ class ScriptInterno:
     def in_corso(self) -> bool:
         return self.script.is_running
 
+    @callback
+    def aggancia(self, aggancio: Aggancio) -> CALLBACK_TYPE:
+        """``aggancio`` è chiamato a ogni partenza dello script, prima dei suoi passi e
+        dopo ``alla_partenza``, con le variabili dello script; ritorna la funzione che lo
+        stacca."""
+        self._agganci.append(aggancio)
+        return lambda: self._agganci.remove(aggancio)
+
     async def _esegui(
         self, variabili: Mapping[str, Any] | None, contesto: Context
     ) -> None:
         """Come ScriptEntity._async_run, senza traccia, ``script_started`` e ``this``."""
         if self.alla_partenza is not None:
             self.alla_partenza()
+        for aggancio in list(self._agganci):
+            if (attesa := aggancio(variabili or {})) is not None:
+                await attesa
         await self.script.async_run({**(variabili or {})}, contesto)
 
     async def esegui(
