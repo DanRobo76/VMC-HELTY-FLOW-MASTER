@@ -5,6 +5,12 @@
 # plugin, tramite respx). Per questo pytest.ini disattiva il caricamento automatico
 # del plugin (-p no:homeassistant) e il plugin viene caricato qui, dopo HA.
 import homeassistant  # noqa: F401  # isort:skip
+
+# 10.3.2: il pacchetto dell'integrazione si importa qui, prima delle fixture: le fixture
+# automatiche qui sotto (nessun_apparecchio_agli_ip) lo cercano come attributo di
+# «custom_components» e un file di prova che non lo importa da sé, lanciato da solo,
+# fallirebbe nella preparazione («module 'custom_components' has no attribute 'vmc_master'»).
+import custom_components.vmc_master  # noqa: F401  # isort:skip
 from homeassistant.components import logger as _logger  # isort:skip
 
 # Il plugin 0.13.375 (l'ultimo, per HA 2026.10) importa _clear_logger_overwrites dal
