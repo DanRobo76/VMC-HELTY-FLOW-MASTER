@@ -8,7 +8,8 @@ Scrive, da ``tabelle.DOMANI`` e dalla colonna «Domani» della fase 1
   fine, script e comandi che diventano pulsanti, voci che diventano interne
   all'integrazione, voci tolte (dalla b46: il campo «Cambia IP VMC» della scheda e chi lo
   serve, ``tabelle.TOLTE``), voci nuove che prima non c'erano (dalla 10.1: «Seleziona Voce
-  Notifiche Audio», dalla 10.2: «Seleziona Nome Voce», ``nativa/voce.py``);
+  Notifiche Audio», dalla 10.2: «Seleziona Nome Voce», ``nativa/voce.py``; dalla 10.3: le 10
+  entità del Segnale Luminoso, ``nativa/segnale.py``);
 - dalla 9.0.0b45 i due README non hanno più il riepilogo (la sezione «Passaggio dalla beta»
   è stata tolta): l'elenco resta solo in questa pagina, aperta da «Ulteriori informazioni»
   della riparazione del passaggio dalla beta.
@@ -28,6 +29,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
+from custom_components.vmc_master.nativa import segnale as segnale_luminoso
 from custom_components.vmc_master.nativa import voce as voce_notifiche
 from custom_components.vmc_master.nativa.tabelle import (
     DOMANI,
@@ -176,9 +178,37 @@ def voci() -> list[Voce]:
     return uscita
 
 
+def voci_segnale_luminoso() -> list[Voce]:
+    """Le 10 entità del Segnale Luminoso (10.3, ``nativa/segnale.py``), nell'ordine di
+    ``segnale.ENTITA``: il nome dell'entità ``OGGETTO_X`` è ``NOME_X``.
+
+    Ferma con ValueError se ``ENTITA`` e le costanti ``OGGETTO_*`` non hanno le stesse
+    entità o se ``segnale.entity_id`` cambia forma."""
+    nomi = {
+        getattr(segnale_luminoso, costante): getattr(
+            segnale_luminoso, "NOME_" + costante.removeprefix("OGGETTO_")
+        )
+        for costante in vars(segnale_luminoso)
+        if costante.startswith("OGGETTO_")
+    }
+    oggetti = [oggetto for _dominio, oggetto in segnale_luminoso.ENTITA]
+    if len(set(oggetti)) != len(oggetti) or set(oggetti) != set(nomi):
+        raise ValueError("Segnale Luminoso: ENTITA e le costanti OGGETTO_* non coincidono")
+    uscita: list[Voce] = []
+    for dominio, oggetto in segnale_luminoso.ENTITA:
+        nome = nomi[oggetto]
+        if segnale_luminoso.entity_id(dominio, oggetto, "{nome}") != (
+            f"{dominio}.vmc_{{nome}}_{oggetto}"
+        ):
+            raise ValueError(f"«{nome}» ha cambiato forma")
+        uscita.append(Voce(f"{dominio}.{oggetto}", dominio, nome, nuova=True))
+    return uscita
+
+
 def voci_nuove() -> list[Voce]:
     """Le voci che ci sono solo nella versione nativa: dalla 10.1 «Seleziona Voce
-    Notifiche Audio», dalla 10.2 «Seleziona Nome Voce» (``nativa/voce.py``)."""
+    Notifiche Audio», dalla 10.2 «Seleziona Nome Voce» (``nativa/voce.py``), dalla 10.3 le
+    10 entità del Segnale Luminoso (``voci_segnale_luminoso``)."""
     uscita: list[Voce] = []
     for oggetto, nome, entity_id in (
         (voce_notifiche.OGGETTO, voce_notifiche.NOME, voce_notifiche.entity_id_scelta),
@@ -191,7 +221,7 @@ def voci_nuove() -> list[Voce]:
         if entity_id("{nome}") != f"select.vmc_{{nome}}_{oggetto}":
             raise ValueError(f"«{nome}» ha cambiato forma")
         uscita.append(Voce(f"select.{oggetto}", "select", nome, nuova=True))
-    return uscita
+    return uscita + voci_segnale_luminoso()
 
 
 def voci_tolte(tutte: list[Voce] | None = None) -> list[Voce]:

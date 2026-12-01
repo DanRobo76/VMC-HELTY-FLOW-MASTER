@@ -77,6 +77,7 @@
 - <sub>Elenca tutte le VMC installate in una tabella, una colonna per VMC [Pannello Informazioni → voce 21].</sub>
 - <sub>Toccando un sensore delle schede «Sensori - Selezionati», «Sensori - Extra» e «Sensori VMC Interni» si apre il grafico della sua cronologia; quando il dato non è disponibile il grafico mostra un buco e non 0. Brevi picchi verso il valore della sonda della VMC a ogni avvio di Home Assistant e dopo un aggiornamento sono normali: l'entità scelta non è ancora pronta e per pochi secondi si usa la sonda della VMC [Pannello Informazioni → voce 15, Nota Entità Scelte non Disponibili].</sub>
 - <sub>Avvisa l'utente tramite notifica sul Dispositivo Mobile in caso di Avvio, Arresto, Errori o cambio filtro della VMC.</sub>
+- <sub>Segnale Luminoso (facoltativo): una lampadina smart a colori mostra lo stato della VMC con il colore e il ritmo del LED della gif di intestazione (verde: nessuna allerta; azzurro: Umidità; rosso: CO₂/VOC; giallo: Congelamento, Δ Temp. o P. di Rugiada; bianco tenue lampeggiante: VMC OFF-Line). A fine fascia oraria la lampadina torna come era.</sub>
 - <sub>Permette lo spegnimento automatico in funzione della Temperatura Esterna ≤ -18 °C e successiva ripresa in funzione degli offset impostati.</sub>
   > <sub>**Nota:** per impostazione firmware, la priorità è assegnata al sensore interno della VMC rispetto al valore rilevato dal sensore esterno dell'entità selezionata.</sub>
 - <sub>Permette l'avvio automatico a Velocità 1 in funzione della Differenza Temperatura Interna - Temperatura Esterna se > 23 °C e successiva ripresa.</sub>
@@ -248,6 +249,17 @@ Dopo l'installazione tutto si regola dall'interfaccia, senza modificare lo YAML.
 
 **Voce delle Notifiche Audio**: nel riquadro **Opzioni - Audio** della scheda, **Seleziona Voce Notifiche Audio** mostra le voci installate in Home Assistant (per esempio Google Translate o Home Assistant Cloud) e **Seleziona Nome Voce** i nomi italiani della voce scelta (per esempio Elsa o Diego di Home Assistant Cloud; «Predefinita» è il nome che la voce usa da sola). Il pulsante **Profilo Audio** rimette Google Translate (se è installato) con il nome «Predefinita». Se l'elenco è vuoto, aggiungerne una da *Impostazioni → Dispositivi e servizi → Aggiungi integrazione* (per esempio «Google Translate text-to-speech»). Le righe `tts:` già presenti in `configuration.yaml` possono restare.
 
+**Segnale Luminoso** (spento di partenza), nel pannello **Opzioni** della scheda:
+1. premere **Finestra Segnale Luminoso** (icona lampadina, accanto a quella dell'audio): si apre **Opzioni - Segnale Luminoso**;
+2. in **Seleziona Lampadina Segnale Luminoso** scegliere la lampadina;
+3. impostare **Segnale Luminoso - Ora Inizio**;
+4. impostare **Segnale Luminoso - Ora Fine**;
+5. in **Segnale Luminoso - Stati Segnalati** scegliere «Tutti gli Stati» o «Solo Allerte»;
+6. regolare **Luminosità Lampadina**;
+7. accendere **Invio Segnale Luminoso**.
+
+L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assistant. Il pulsante **Prova Segnale Luminoso** mostra tutti i segnali, 3 secondi ciascuno, poi la lampadina torna come era. Il pulsante **Profilo Segnale Luminoso** rimette i valori di partenza: 08:00-21:00, «Tutti gli Stati» e luminosità 60%.
+
 Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli aprire il **Pannello Informazioni** della scheda, con 22 voci illustrate.
 
 **Da *Impostazioni → Dispositivi e servizi → VMC Master*:**
@@ -402,6 +414,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 - <sub>Lists all installed units in a table, one column per unit [Pannello Informazioni → item 21].</sub>
 - <sub>Tapping a sensor on the «Sensori - Selezionati», «Sensori - Extra» and «Sensori VMC Interni» cards opens its history graph; when the value is not available the graph shows a gap, not 0. Short spikes towards the value of the unit's probe at every Home Assistant start and after an update are normal: the chosen entity is not ready yet and for a few seconds the unit's probe is used [Pannello Informazioni → item 15, Nota Entità Scelte non Disponibili].</sub>
 - <sub>Sends a notification to the Mobile Device when the unit starts, stops, has errors or needs a filter change.</sub>
+- <sub>Light signal («Segnale Luminoso», optional): a colour smart bulb shows the unit's state with the colour and rhythm of the LED in the header gif (green: no alert; light blue: humidity; red: CO₂/VOC; yellow: freezing, Δ Temp. or dew point; dim white blinking: unit OFF-Line). At the end of the time window the bulb goes back to how it was.</sub>
 - <sub>Automatic stop when the outdoor temperature is ≤ -18 °C and later restart based on the set offsets.</sub>
   > <sub>**Note:** by firmware design, priority goes to the unit's internal sensor over the value read by the selected outdoor entity.</sub>
 - <sub>Automatic start at Speed 1 when indoor temperature minus outdoor temperature is > 23 °C, and later recovery.</sub>
@@ -571,6 +584,17 @@ After installation everything is set from the interface, without editing YAML.
 - audio notifications («Notifiche Audio»): Media Player, voice, volume, time window and alert categories.
 
 **Audio notification voice**: in the card's **Opzioni - Audio** panel, **Seleziona Voce Notifiche Audio** lists the voices installed in Home Assistant (for example Google Translate or Home Assistant Cloud) and **Seleziona Nome Voce** the Italian names of the chosen voice (for example Elsa or Diego of Home Assistant Cloud; «Predefinita» is the voice's own default name). The **Profilo Audio** button sets Google Translate back (if installed) with the name «Predefinita». If the list is empty, add one from *Settings → Devices & services → Add integration* (for example «Google Translate text-to-speech»). Existing `tts:` lines in `configuration.yaml` can stay.
+
+**Light signal** («Segnale Luminoso», off at first), in the card's **Opzioni** panel:
+1. press **Finestra Segnale Luminoso** (bulb icon, next to the audio one): **Opzioni - Segnale Luminoso** opens;
+2. in **Seleziona Lampadina Segnale Luminoso** pick the bulb;
+3. set **Segnale Luminoso - Ora Inizio** (start time);
+4. set **Segnale Luminoso - Ora Fine** (end time);
+5. in **Segnale Luminoso - Stati Segnalati** pick «Tutti gli Stati» (all states) or «Solo Allerte» (alerts only);
+6. set **Luminosità Lampadina** (bulb brightness);
+7. turn on **Invio Segnale Luminoso**.
+
+The bulb list shows only the colour bulbs already in Home Assistant. The **Prova Segnale Luminoso** button shows all the signals, 3 seconds each, then the bulb goes back to how it was. The **Profilo Segnale Luminoso** button sets back the starting values: 08:00-21:00, «Tutti gli Stati» and brightness 60%.
 
 Every button asks for confirmation with the «Vuoi Procedere?» popup. For details open the card's **Pannello Informazioni**, with 22 illustrated items.
 
