@@ -180,13 +180,16 @@ def test_readme_tempi_delle_letture(percorso: Path) -> None:
     # 10.3.1: la riga sotto ogni voce e le durate del Ping in tests/test_v1031_testi_ping.py
     assert testo.count(f"da parte di Home Assistant: {it} [Sensori - Selezionati → Timer Lettura Dati VMC].") == 1
     assert testo.count(f"next reads the unit: {en} [Sensori - Selezionati → Timer Lettura Dati VMC].") == 1
+    # 10.3.2: i ping partono uno dopo l'altro, non «uno al secondo» (tests/test_v1032_testi.py)
     assert testo.count(
-        f"Ogni controllo Ping invia {tentativi} ping, uno al secondo: basta una risposta"
-        " perché la VMC risulti ON-Line"
+        f"Ogni controllo Ping invia {tentativi} ping uno dopo l'altro: per ognuno aspetta la"
+        " risposta al massimo 1 secondo, poi fa 1 secondo di pausa. Basta una risposta perché"
+        " la VMC risulti ON-Line"
     ) == 1
     assert testo.count(
-        f"Each Ping check sends {tentativi} pings, one per second: one reply is enough for"
-        " the unit to be ON-Line"
+        f"Each Ping check sends {tentativi} pings one after the other: for each it waits at"
+        " most 1 second for the reply, then pauses 1 second. One reply is enough for the unit"
+        " to be ON-Line"
     ) == 1
 
 
@@ -200,7 +203,8 @@ def test_scheda_tempi_delle_letture(scheda: str) -> None:
     # 10.3.1: le durate del Ping (circa 2 s con risposta, 5 s senza) in
     # tests/test_v1031_testi_ping.py
     assert testo.count(
-        f"Home Assistant la controlla ogni {intervalli['Ping']} secondi: ogni controllo invia"
-        f" {tentativi} ping, uno al secondo, e per ognuno aspetta la risposta al massimo 1"
-        " secondo; basta una risposta perché la VMC risulti ON-Line."
+        f"Home Assistant la controlla ogni {intervalli['Ping']} secondi. Ogni controllo invia"
+        f" {tentativi} ping uno dopo l'altro: per ognuno aspetta la risposta al massimo 1"
+        " secondo, poi fa 1 secondo di pausa; basta una risposta perché la VMC risulti"
+        " ON-Line."
     ) == 1

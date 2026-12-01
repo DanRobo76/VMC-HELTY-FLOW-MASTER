@@ -119,10 +119,13 @@ def test_scheda_controllo_ping() -> None:
     testo = _testo(SCHEDA)
     tentativi, acceso, spento, durata = _durate()
     assert f"al massimo {durata} secondi" not in testo
+    # 10.3.2: i ping partono uno dopo l'altro (1 s di attesa al massimo, poi 1 s di pausa),
+    # non «uno al secondo» (tests/test_v1032_testi.py)
     assert testo.count(
-        f"Home Assistant la controlla ogni 10 secondi: ogni controllo invia {tentativi} ping,"
-        " uno al secondo, e per ognuno aspetta la risposta al massimo 1 secondo; basta una"
-        " risposta perché la VMC risulti ON-Line. Con la VMC accesa il controllo dura circa"
+        f"Home Assistant la controlla ogni 10 secondi. Ogni controllo invia {tentativi} ping"
+        " uno dopo l'altro: per ognuno aspetta la risposta al massimo 1 secondo, poi fa 1"
+        " secondo di pausa; basta una risposta perché la VMC risulti ON-Line. Con la VMC"
+        " accesa il controllo dura circa"
         f" {acceso} secondi. Con la VMC spenta nessun ping riceve risposta: OFF-Line compare"
         f" quando anche il terzo resta senza risposta, circa {spento} secondi dopo l'inizio"
         f" del controllo, quindi da circa {spento} a circa {spento + 10} secondi dopo lo"
@@ -147,8 +150,9 @@ def test_scheda_finestra_timer() -> None:
         " umidità, CO₂ e VOC delle sonde della VMC; Sensori Lan (VMSL?) legge i dati di rete"
         " e Sensore Nome (VMNM?) il nome della VMC.",
         "Sotto ogni voce c'è da quanto tempo quel conto è ripartito: per Ping e Sensori"
-        " Ventilazione è l'ultima lettura, per le altre può essere anche un riallineamento"
-        " del conto o l'apertura della finestra; l'ultima lettura vera è l'intervallo meno"
+        " Ventilazione è l'ultima lettura (appena aperta la finestra, l'apertura), per le"
+        " altre può essere anche un riallineamento del conto o l'apertura della finestra;"
+        " l'ultima lettura vera è l'intervallo meno"
         " il tempo che manca (es. Sensori Ambientali a 13:38: 20:27 meno 13:38, cioè 6"
         " minuti e 49 secondi fa).",
         "Per il Ping l'ultima lettura registrata è la fine del controllo precedente: il"
@@ -191,9 +195,11 @@ def test_readme_ping_e_timer(percorso: Path) -> None:
         " velocità, LED del pannello, sensori accesi o spenti e portata; Sensori Ambientali"
         " legge temperature, umidità, CO₂ e VOC delle sonde della VMC. Il tempo si legge come"
         " un timer: «13:38» sono 13 minuti e 38 secondi. Sotto ogni voce c'è da quanto tempo"
-        " quel conto è ripartito: per Ping e Sensori Ventilazione è l'ultima lettura, per le"
-        " altre può essere anche un riallineamento del conto o l'apertura della finestra."
-        f" Ogni controllo Ping invia {tentativi} ping, uno al secondo: basta una risposta"
+        " quel conto è ripartito: per Ping e Sensori Ventilazione è l'ultima lettura (appena"
+        " aperta la finestra, l'apertura), per le altre può essere anche un riallineamento del"
+        " conto o l'apertura della finestra. Ogni controllo Ping invia"
+        f" {tentativi} ping uno dopo l'altro: per ognuno aspetta la risposta al massimo 1"
+        " secondo, poi fa 1 secondo di pausa. Basta una risposta"
         f" perché la VMC risulti ON-Line, e il controllo dura circa {acceso} secondi; se"
         f" nessun ping riceve risposta, OFF-Line compare circa {spento} secondi dopo l'inizio"
         " del controllo. Il conto alla rovescia del Ping parte dalla fine del controllo"
@@ -205,9 +211,11 @@ def test_readme_ping_e_timer(percorso: Path) -> None:
         " speed, panel LEDs, sensors on or off and airflow; Sensori Ambientali reads"
         " temperatures, humidity, CO₂ and VOC from the unit's probes. The time reads like a"
         " timer: «13:38» is 13 minutes and 38 seconds. Under each item is how long ago that"
-        " countdown restarted: for Ping and Sensori Ventilazione it is the last read, for the"
-        " others it can also be a realignment of the countdown or the opening of the window."
-        f" Each Ping check sends {tentativi} pings, one per second: one reply is enough for"
+        " countdown restarted: for Ping and Sensori Ventilazione it is the last read (right"
+        " after the window opens, the opening), for the others it can also be a realignment of"
+        " the countdown or the opening of the window. Each Ping check sends"
+        f" {tentativi} pings one after the other: for each it waits at most 1 second for the"
+        " reply, then pauses 1 second. One reply is enough for"
         f" the unit to be ON-Line, and the check takes about {acceso} seconds; if no ping gets"
         f" a reply, OFF-Line appears about {spento} seconds after the check starts. The Ping"
         " countdown starts from the end of the previous check: the next check usually begins"

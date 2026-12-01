@@ -516,13 +516,16 @@ TESTI = (
         " all'interfaccia: non comandano la VMC.",
     ),
     # 9.0.0b47 (testi più chiari, il comportamento non cambia): la durata del Ping; 10.3.1:
-    # la durata vera senza risposta (circa 5 s con icmplib, non 4) e quando compare OFF-Line ...
+    # la durata vera senza risposta (circa 5 s con icmplib, non 4) e quando compare OFF-Line;
+    # 10.3.2: i ping non partono «uno al secondo» (senza risposta a 0, 2 e 4 s: 1 s di attesa
+    # più 1 s di pausa; con la risposta a 0, 1 e 2 s) ...
     Testo(
         "Home Assistant la controlla ogni 10 secondi.",
-        "Home Assistant la controlla ogni 10 secondi: ogni controllo invia 3 ping, uno al"
-        " secondo, e per ognuno aspetta la risposta al massimo 1 secondo; basta una risposta"
-        " perché la VMC risulti ON-Line. Con la VMC accesa il controllo dura circa 2"
-        " secondi. Con la VMC spenta nessun ping riceve risposta: OFF-Line compare quando"
+        "Home Assistant la controlla ogni 10 secondi. Ogni controllo invia 3 ping uno dopo"
+        " l'altro: per ognuno aspetta la risposta al massimo 1 secondo, poi fa 1 secondo di"
+        " pausa; basta una risposta perché la VMC risulti ON-Line. Con la VMC accesa il"
+        " controllo dura circa 2 secondi. Con la VMC spenta nessun ping riceve risposta:"
+        " OFF-Line compare quando"
         " anche il terzo resta senza risposta, circa 5 secondi dopo l'inizio del controllo,"
         " quindi da circa 5 a circa 15 secondi dopo lo spegnimento (dipende da quando parte"
         " il controllo). OFF-Line compare già al primo controllo senza risposta; i 32"
@@ -531,7 +534,9 @@ TESTI = (
     ),
     # ... e (10.3.1) la finestra «Timer Lettura Dati VMC»: come si legge il tempo, che cosa
     # legge ogni voce, che cosa è la riga sotto ogni voce (l'ultima volta che è cambiato
-    # l'istante di fine del conto, non sempre l'ultima lettura) e che cosa segna il conto del Ping
+    # l'istante di fine del conto, non sempre l'ultima lettura; 10.3.2: anche per Ping e
+    # Sensori Ventilazione, appena aperta la finestra, è l'apertura) e che cosa segna il conto
+    # del Ping
     Testo(
         "calcolato dall'ultima lettura registrata, e sotto ogni voce da quanto tempo è"
         " avvenuta l'ultima lettura.",
@@ -542,8 +547,9 @@ TESTI = (
         " legge temperature, umidità, CO₂ e VOC delle sonde della VMC; Sensori Lan (VMSL?)"
         " legge i dati di rete e Sensore Nome (VMNM?) il nome della VMC. Sotto ogni voce c'è"
         " da quanto tempo quel conto è ripartito: per Ping e Sensori Ventilazione è l'ultima"
-        " lettura, per le altre può essere anche un riallineamento del conto o l'apertura"
-        " della finestra; l'ultima lettura vera è l'intervallo meno il tempo che manca (es."
+        " lettura (appena aperta la finestra, l'apertura), per le altre può essere anche un"
+        " riallineamento del conto o l'apertura della finestra; l'ultima lettura vera è"
+        " l'intervallo meno il tempo che manca (es."
         " Sensori Ambientali a 13:38: 20:27 meno 13:38, cioè 6 minuti e 49 secondi fa). Per"
         " il Ping l'ultima lettura registrata è la fine del controllo precedente: il"
         " controllo successivo parte di solito quando il conto segna circa 2-3 secondi e,"
