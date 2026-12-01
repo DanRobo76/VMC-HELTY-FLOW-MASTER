@@ -3,8 +3,10 @@
 1. Ripristino dopo un Black-Out (C1): con la VMC di nuovo ON-Line e una delle 8 spie velocità
    accesa la scheda mostra la gif ferma_off_line («VMC di nuovo ON-Line, ripristino della
    velocità in uso prima del Black-Out in corso...»): la lampadina il bianco lampeggiante
-   (prima il colore dello Stato LED Interfaccia, per 3-48 s). La gif attesa viene qui dalle
-   condizioni delle card della scheda nativa (``scheda_nativa.txt``), non dal codice provato.
+   (prima il colore dello Stato LED Interfaccia, per 3-48 s); la stessa gif con lo Status VMC
+   OFF-Line anche nell'istante in cui il LED non è ancora «grigio». La gif attesa viene qui
+   dalle condizioni delle card della scheda nativa (``scheda_nativa.txt``), non dal codice
+   provato.
 2. Qualsiasi errore della lampadina (C2): non solo HomeAssistantError e dati non validi; anche
    TimeoutError o ConnectionError di un'integrazione si riprovano dopo ``RIPROVA_SECONDI`` e la
    chiamata che rimette la lampadina finisce sempre (prima la VMC la teneva per sempre).
@@ -14,14 +16,16 @@
    una chiamata (la prima tolta mentre è in pausa); prima aspettava il minuto dopo (40 s).
 4. Lampadina lasciata mentre non è disponibile (C4): la sua fotografia resta in attesa (anche
    nei dati di ripristino) e la lampadina torna com'era quando torna disponibile (prima Home
-   Assistant saltava la chiamata e la fotografia si perdeva).
+   Assistant saltava la chiamata e la fotografia si perdeva). Un segnale che riparte prima
+   che la chiamata che rimette la lampadina com'era arrivi usa la fotografia di quella
+   chiamata (prima fotografava il colore del segnale appena finito).
 5. Lampadina rinominata nel registro delle entità (C5): resta quella scelta, con la sua
    fotografia, la sua pausa e la sua fotografia in attesa.
 6. La notifica senza lampadine a colori dice la finestra esatta: «Opzioni - Segnale Luminoso».
 
-Ogni prova qui sotto non passa con il codice della 10.3.1 (tag v10.3.1) e passa con la 10.3.2,
-salvo il controllo di classe ``test_lampadina_come_la_gif_in_ogni_combinazione`` (che sulla
-10.3.1 non passa per le combinazioni con una spia accesa).
+Ogni prova qui sotto non passa con il codice della 10.3.1 (tag v10.3.1) e passa con la 10.3.2
+(il controllo di classe ``test_lampadina_come_la_gif_in_ogni_combinazione``, sulla 10.3.1, per
+le combinazioni con una spia accesa e con la VMC OFF-Line e il LED non «grigio»).
 """
 
 from __future__ import annotations
@@ -271,15 +275,16 @@ async def test_lampadina_come_la_gif_in_ogni_combinazione(
     hass: HomeAssistant, banco
 ) -> None:
     """Controllo di classe: per ogni Stato LED × velocità × spie velocità (tutte spente o una
-    accesa) con la VMC ON-Line, e con la VMC OFF-Line (LED «grigio»), dove la scheda mostra
-    UNA gif la situazione del motore è quella della gif. Le 16 combinazioni senza gif (VMC
-    ON-Line, spie spente) sono quelle che la regola del LED non produce. 10.3.1: 528
-    combinazioni diverse (le 66 di ogni spia accesa)."""
+    accesa) con la VMC ON-Line e OFF-Line (anche con il LED non ancora «grigio»: lo stesso
+    istante del Black-Out), dove la scheda mostra UNA gif la situazione del motore è quella
+    della gif. Le 16 combinazioni senza gif (VMC ON-Line, spie spente) sono quelle che la
+    regola del LED non produce. 10.3.1: 935 combinazioni diverse (440 con la VMC ON-Line e
+    una spia accesa, 495 con la VMC OFF-Line: i 5 LED diversi da «grigio» × 11 velocità)."""
     segnale = await banco()
     uguali, diverse, senza_gif = 0, [], 0
-    for ip, leds in (("ON-Line", LED_TUTTI), ("OFF-Line", ("grigio",))):
+    for ip in ("ON-Line", "OFF-Line"):
         for accesa in (None, *SPIE):
-            for led in leds:
+            for led in LED_TUTTI:
                 for velocita in VELOCITA_TUTTE:
                     hass.states.async_set(IP, ip)
                     _spie_spente(hass)
@@ -297,7 +302,23 @@ async def test_lampadina_come_la_gif_in_ogni_combinazione(
                     else:
                         diverse.append((ip, accesa, led, velocita, gif[0], motore))
     assert diverse == []
-    assert (uguali, senza_gif) == (50 + 8 * 66 + 9 * 11, 16)
+    assert (uguali, senza_gif) == (50 + 8 * 66 + 9 * 6 * 11, 16)
+
+
+async def test_vmc_off_line_prima_del_led(hass: HomeAssistant, banco, freezer) -> None:
+    """Status VMC OFF-Line con lo Stato LED Interfaccia ancora «bianco» (nello stesso istante
+    il LED diventa «grigio»): la scheda mostra già la gif ferma_off_line (prima card: Status
+    VMC OFF-Line) e la lampadina il bianco lampeggiante. Prima il colore del LED: con «Solo
+    Allerte», durante il ripristino dopo un Black-Out, la lampadina tornava com'era e subito
+    dopo si fotografava di nuovo (simulatore, scenari N|N3|s3|F|B e N|N3|s4|F|R)."""
+    hass.states.async_set(IP, "ON-Line")
+    _spie_spente(hass)
+    _segnale, chiamate = await _segnale_acceso(hass, banco, freezer, "bianco", "Velocità 4")
+    hass.states.async_set(IP, "OFF-Line")
+    await hass.async_block_till_done()
+    assert _gif(hass) == ["ferma_off_line"]
+    assert _testo(hass) == "Bianco, lampeggio veloce"
+    assert _dati(chiamate)[-1] == _colore(BIANCO, 60)
 
 
 # ---------------------------------------------------------------- 2. qualsiasi errore
@@ -660,6 +681,34 @@ async def test_fotografia_in_attesa_dopo_il_riavvio(
 
 
 # ------------------------------------------------------------ 5. lampadina rinominata
+async def test_fotografia_durante_la_rimessa(hass: HomeAssistant, banco, freezer) -> None:
+    """«Solo Allerte»: un'allerta finisce e un'altra parte nello stesso istante, prima che la
+    chiamata che rimette il salotto com'era arrivi alla lampadina: la fotografia nuova è
+    quella che si sta rimettendo (non il colore dell'allerta finita) e, finite le allerte, il
+    salotto torna com'era. Prima: la fotografia del rosso e il salotto rimesso rosso."""
+    freezer.move_to(_ora(10) + timedelta(seconds=5))
+    await _lampadine_vere(hass)
+    _vmc(hass, "bianco", "Velocità 1")
+    segnale = await banco()
+    await _scegli(hass, STATI, SOLO_ALLERTE)
+    await _scegli(hass, LAMPADINA, SALOTTO)
+    await _servizio(hass, "switch", "turn_on", INVIO)
+    assert _testo(hass) == IN_ATTESA
+    assert _com_era(hass) == COM_ERA
+    _vmc(hass, "rosso", "Velocità 1")
+    await hass.async_block_till_done()
+    assert _com_era(hass)[:2] == (STATE_ON, 153)  # il rosso al 60 %
+    _vmc(hass, "bianco", "Velocità 1")
+    _vmc(hass, "giallo", "Velocità 1")
+    await hass.async_block_till_done()
+    assert segnale.fotografia is not None
+    assert segnale.fotografia["brightness"] == 128
+    assert _testo(hass) == "Giallo fisso"
+    _vmc(hass, "bianco", "Velocità 1")
+    await hass.async_block_till_done()
+    assert _com_era(hass) == COM_ERA
+
+
 def _rinomina(hass: HomeAssistant, vecchio: str, nuovo: str) -> None:
     er.async_get(hass).async_update_entity(vecchio, new_entity_id=nuovo)
 

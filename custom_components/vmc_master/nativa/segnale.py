@@ -2,10 +2,10 @@
 
 Il colore è quello della gif di intestazione della scheda per la stessa situazione (stessa
 regola: il sensore «Stato LED Interfaccia», ``sensor.vmc_‹nome›_stato_led_interfaccia``, la
-velocità letta per l'interfaccia e, dalla 10.3.2, con la VMC di nuovo ON-Line dopo un
-Black-Out, le 8 spie velocità del ripristino della velocità in uso prima del Black-Out), il
-ritmo è quello del LED della gif: fisso con la VMC in funzione, «respiro» o lampeggio con la
-VMC ferma.
+velocità letta per l'interfaccia e, dalla 10.3.2, lo Status VMC e, con la VMC di nuovo
+ON-Line dopo un Black-Out, le 8 spie velocità del ripristino della velocità in uso prima del
+Black-Out), il ritmo è quello del LED della gif: fisso con la VMC in funzione, «respiro» o
+lampeggio con la VMC ferma.
 
 SPECIFICA (decisa con l'utente il 01-12-2026; le costanti qui sotto sono il riferimento per
 motore, scheda, testi e prove):
@@ -50,10 +50,12 @@ MOTORE (sotto le costanti):
   allerta, fine della Prova, altra lampadina) si rimette com'era. Dalla 10.3.1 Invio su OFF
   (anche dal Panic Button) la spegne: la fotografia diventa «spenta». La fotografia sta nei
   dati di ripristino del sensore «Segnale Luminoso in Corso» e sopravvive a un riavvio.
-  Dalla 10.3.2 la fotografia di una lampadina lasciata mentre non è disponibile (scelta
-  un'altra lampadina) resta in attesa (``in_attesa``, anche nei dati di ripristino) e la
-  lampadina torna com'era appena torna disponibile; una lampadina rinominata nel registro
-  delle entità resta scelta, con la sua fotografia e la sua pausa.
+  Dalla 10.3.2 un segnale che riparte mentre la lampadina si sta rimettendo com'era usa la
+  fotografia di quella chiamata (``_fotografa``); la fotografia di una lampadina lasciata
+  mentre non è disponibile (scelta un'altra lampadina) resta in attesa (``in_attesa``,
+  anche nei dati di ripristino) e la lampadina torna com'era appena torna disponibile; una
+  lampadina rinominata nel registro delle entità resta scelta, con la sua fotografia e la
+  sua pausa.
 - Pausa: la lampadina spenta da altri mentre era accesa ferma il segnale senza rimetterla
   com'era, fino al prossimo cambio di situazione (o di interruttore, lampadina, fascia
   oraria). Dalla 10.3.1 una lampadina che torna (da non disponibile o sconosciuta, per
@@ -345,6 +347,8 @@ TOLLERANZA_LUMINOSITA = 26
 DOMINIO_LUCE = "light"
 ONLINE = "ON-Line"
 """Lo Status VMC (``sensor.vmc_‹nome›_status_ip_interfaccia``) con la VMC in rete."""
+OFFLINE = "OFF-Line"
+"""10.3.2: lo Status VMC con la VMC fuori rete (la scheda mostra la gif ferma_off_line)."""
 VELOCITA_FERMA = "Velocità 0"
 """La velocità per l'interfaccia con la VMC ferma."""
 FERMA = "_ferma"
@@ -426,13 +430,22 @@ def in_ripristino(ip: str | None, spie: Iterable[str | None]) -> bool:
     return ip == ONLINE and any(spia == STATE_ON for spia in spie)
 
 
+def gif_ferma_off_line(ip: str | None, spie: Iterable[str | None]) -> bool:
+    """10.3.2: la scheda mostra la gif ferma_off_line (prima card dell'intestazione): Status
+    VMC «OFF-Line», anche nell'istante in cui lo Stato LED Interfaccia non è ancora «grigio»,
+    o il ripristino dopo un Black-Out (``in_ripristino``). La terza condizione della card
+    (spia «Comando non eseguito all'interno del Calendario» con la VMC ON-Line) non è
+    seguita."""
+    return ip == OFFLINE or in_ripristino(ip, spie)
+
+
 def chiave_situazione(
     led: str | None, velocita: str | None, ripristinando: bool = False
 ) -> str:
     """La chiave di ``SITUAZIONI`` per lo Stato LED Interfaccia ``led`` e la velocità per
     l'interfaccia ``velocita``: «_ferma» per bianco e giallo con «Velocità 0», «grigio» per
-    uno stato sconosciuto e (10.3.2) mentre la VMC ripristina la velocità dopo un Black-Out
-    (``ripristinando``, vedi ``in_ripristino``)."""
+    uno stato sconosciuto e (10.3.2) quando la scheda mostra la gif ferma_off_line
+    (``ripristinando``: VMC OFF-Line o ripristino dopo un Black-Out, ``gif_ferma_off_line``)."""
     if ripristinando:
         return GRIGIO
     if led in ("bianco", "giallo") and velocita == VELOCITA_FERMA:
@@ -613,6 +626,10 @@ class SegnaleLuminoso:
         """Per lampadina: le chiamate che la rimettono com'era non ancora finite (più
         ``RILASCIO_SECONDI``): fino ad allora la lampadina è ancora di questa VMC."""
         self._rilasci: set[CALLBACK_TYPE] = set()
+        self._in_volo: dict[str, Fotografia] = {}
+        """10.3.2: per lampadina, la fotografia della chiamata che la rimette com'era non
+        ancora arrivata alla lampadina: un segnale che riparte intanto la usa come sua
+        fotografia (la lampadina mostra ancora il colore del segnale finito)."""
         self._tenute: set[str] = set()
         """10.3.2: le lampadine che questa VMC teneva all'ultimo controllo
         (``_controlla_tenuta``; prima solo una)."""
@@ -969,7 +986,7 @@ class SegnaleLuminoso:
         return chiave_situazione(
             self._stato(self._led),
             self._stato(self._velocita),
-            in_ripristino(self._stato(self._ip), map(self._stato, self._spie)),
+            gif_ferma_off_line(self._stato(self._ip), map(self._stato, self._spie)),
         )
 
     def _disponibile(self, lampadina: str) -> bool:
@@ -1019,7 +1036,7 @@ class SegnaleLuminoso:
         voluto = self._da_mostrare(lampadina)
         if isinstance(voluto, Situazione):
             if self.fotografia is None:
-                self.fotografia = fotografia(lampadina, self.hass.states.get(lampadina))
+                self.fotografia = self._fotografa(lampadina)
             self._mostra(lampadina, voluto)
             self._scrivi_testo(voluto.nome, contesto)
             self._controlla_tenuta()
@@ -1174,6 +1191,15 @@ class SegnaleLuminoso:
         foto, self.fotografia = self.fotografia, None
         self._rimetti(foto)
 
+    def _fotografa(self, lampadina: str) -> Fotografia:
+        """La lampadina com'è adesso o, se una chiamata la sta rimettendo com'era (10.3.2),
+        com'era: prima la fotografia nuova prendeva il colore del segnale appena finito
+        (un'allerta che finisce e un'altra che parte nello stesso istante) e alla fine la
+        lampadina restava di quel colore."""
+        return self._in_volo.get(lampadina) or fotografia(
+            lampadina, self.hass.states.get(lampadina)
+        )
+
     @callback
     def _rimetti(self, foto: Fotografia) -> None:
         """La chiamata che rimette la lampadina della fotografia ``foto`` com'era: fino alla
@@ -1181,6 +1207,7 @@ class SegnaleLuminoso:
         servizio, dati = ripristino(foto)
         lampadina = foto[ATTR_ENTITY_ID]
         self._rimettendo[lampadina] = self._rimettendo.get(lampadina, 0) + 1
+        self._in_volo[lampadina] = foto
         self._luce(servizio, dati, foto)
 
     @callback
@@ -1252,12 +1279,15 @@ class SegnaleLuminoso:
                     err,
                     type(err).__name__,
                 )
+            if foto is not None:
+                self._in_volo.pop(lampadina, None)
             self._non_riuscita(dati, foto)
             if foto is not None:
                 self._rilascia(lampadina)
             return
         if foto is None:
             return
+        self._in_volo.pop(lampadina, None)
         if not (self._avviato or self._lasciata):
             self._rilascia(lampadina)  # la VMC si è fermata: la lascia subito
             return
@@ -1341,7 +1371,7 @@ class SegnaleLuminoso:
         self._ferma_prova()
         self._lascia_le_altre(lampadina)
         if self.fotografia is None:
-            self.fotografia = fotografia(lampadina, self.hass.states.get(lampadina))
+            self.fotografia = self._fotografa(lampadina)
         self._lampadina_prova = lampadina
         self._prova = self.hass.async_create_background_task(
             self._esegui_prova(lampadina),
