@@ -16,11 +16,15 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from homeassistant.core import HomeAssistant
+from homeassistant.const import STATE_OFF, STATE_ON
+from homeassistant.core import Context, HomeAssistant
 from homeassistant.setup import async_setup_component
 
 import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
+from custom_components.vmc_master.nativa.tabelle import DOMANI
 from tests.test_v101_voce_notifiche import (
+    TIMER_RIMASTI,
+    _avvia,
     rete_finta,  # noqa: F401  # la fixture automatica (VMC finta, nessuna rete)
 )
 from tests.test_v103_segnale_luminoso import _servizio
@@ -203,3 +207,63 @@ async def test_finestra_timer_appena_aperta(hass: HomeAssistant, freezer) -> Non
             "for Ping and Sensori Ventilazione it is the last read (right after the window"
             " opens, the opening), for the others"
         ) == 1
+
+
+# --------------------------------------- T2. fine Fascia: schede e finestre restano aperte
+def _pannelli_del_booleans_off() -> list[str]:
+    """Gli interruttori dei Pannelli e delle finestre che il Booleans Off chiude solo senza
+    ``mantieni_pannelli`` (il primo ramo dello script nel package), con il nome nativo."""
+    pacchetto = PACKAGE.read_text(encoding="utf-8")
+    inizio = pacchetto.index("# PANNELLI: CHIUSI SOLO SE NON SI CHIEDE DI MANTENERLI")
+    ramo = pacchetto[inizio : pacchetto.index("# SPIE E MEMORIE: SEMPRE", inizio)]
+    oggetti = re.findall(r"- input_boolean\.vmc_master_(\w+)", ramo)
+    assert len(oggetti) == 19
+    return [
+        f"{DOMANI[f'input_boolean.{o}']}.vmc_master_{o}"
+        for o in oggetti
+        if f"input_boolean.{o}" in DOMANI
+    ]
+
+
+@TIMER_RIMASTI
+async def test_fine_fascia_lascia_aperte_schede_e_finestre(hass: HomeAssistant) -> None:
+    """Voce 16 (N.b.) e voce 1 (Timer) della 10.3.1: a fine Fascia «le schede aperte
+    dell'interfaccia» tornano su OFF e la finestra Timer «si chiude». Il motore nativo a fine
+    Fascia (Calendario Fascia 1 o 2 Off → Booleans Off con mantieni_pannelli) lascia aperti
+    tutti i Pannelli e le finestre, anche la Finestra Segnale Luminoso; il Booleans Off
+    senza mantieni_pannelli (Panic Button, Profilo Inizializzazione) li chiude."""
+    assert await async_setup_component(hass, "homeassistant", {})
+    (vmc,) = await _avvia(hass)
+    pannelli = [
+        *(p for p in _pannelli_del_booleans_off() if hass.states.get(p) is not None),
+        "switch.vmc_master_opzione_finestra_segnale_luminoso",
+    ]
+    assert len(pannelli) == 19
+    rimasti, chiusi = [], []
+    # aprendo uno si chiudono le finestre esclusive: uno per volta
+    for pannello in pannelli:
+        await _servizio(hass, "switch", "turn_on", pannello)
+        assert hass.states.get(pannello).state == STATE_ON, pannello
+        await vmc.c.interni.chiama(
+            "vmc_master_calendario_fascia_1_o_2_off", {}, {}, Context()
+        )
+        await hass.async_block_till_done()
+        rimasti.append(hass.states.get(pannello).state == STATE_ON)
+        await vmc.c.interni.chiama("vmc_master_azzera_booleans", {}, {}, Context())
+        await hass.async_block_till_done()
+        chiusi.append(hass.states.get(pannello).state == STATE_OFF)
+    assert all(rimasti) and all(chiusi)
+    voce_16, voce_1 = _voce(16), _voce(1)
+    assert "le spie (e le schede aperte dell'interfaccia) vengono riportate su OFF" not in (
+        voce_16
+    )
+    assert voce_16.count(
+        "Alla fine di ogni Fascia del Calendario le spie vengono riportate su OFF, mentre le"
+        " schede e le finestre aperte dell'interfaccia, gli interruttori VMC ON/OFF, le"
+        " impostazioni Audio e quelle del Segnale Luminoso restano invariati."
+    ) == 1
+    assert "alla fine di ogni Fascia del Calendario" not in voce_1
+    assert voce_1.count(
+        "aprendola si chiudono le altre e si chiude con la scheda «Sensori - Selezionati»."
+        " Gli intervalli sono fissati dall'integrazione"
+    ) == 1

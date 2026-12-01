@@ -317,10 +317,14 @@ TESTI = (
         "Sono i dati da cui il Package ricava",
         "Sono i dati da cui l'integrazione ricava",
     ),
+    # 10.3.2: a fine Fascia la finestra «Timer Lettura Dati VMC» resta aperta (Booleans Off
+    # con mantieni_pannelli, come le altre schede e finestre)
     Testo(
-        "Gli intervalli sono gli scan_interval del file vmc_master.yaml e non si"
+        "chiude con la scheda «Sensori - Selezionati» e alla fine di ogni Fascia del"
+        " Calendario. Gli intervalli sono gli scan_interval del file vmc_master.yaml e non si"
         " modificano dalla scheda.",
-        "Gli intervalli sono fissati dall'integrazione e non si modificano dalla scheda.",
+        "chiude con la scheda «Sensori - Selezionati». Gli intervalli sono fissati"
+        " dall'integrazione e non si modificano dalla scheda.",
     ),
     Testo(
         "si sovrappongono ai comandi dell'automazione VMC Master:",
@@ -449,14 +453,17 @@ TESTI = (
     Testo("Disattiva i 6 Profili sopra Esposti,", "Disattiva i 7 Profili sopra Esposti,"),
     # 10.3: a fine Fascia il Segnale Luminoso resta com'è (Booleans Off con
     # mantieni_pannelli), il Panic Button spegne Invio Notifica Audio (come nel package) e
-    # Invio Segnale Luminoso
+    # Invio Segnale Luminoso; 10.3.2: a fine Fascia anche le schede e le finestre aperte
+    # restano aperte (mantieni_pannelli) e la lampadina si spegne solo se mostra il segnale
     Testo(
-        "mentre gli interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il"
+        "le spie (e le schede aperte dell'interfaccia) vengono riportate su OFF, mentre gli"
+        " interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il"
         " Panic Button spegne anche gli interruttori VMC ON/OFF e arresta la VMC.",
-        "mentre gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale"
-        " Luminoso restano invariati. Il Panic"
-        " Button spegne anche gli interruttori VMC ON/OFF, [Invio Notifica Audio] e [Invio"
-        " Segnale Luminoso] (con la sua lampadina, dalla 10.3.1) e arresta la VMC.",
+        "le spie vengono riportate su OFF, mentre le schede e le finestre aperte"
+        " dell'interfaccia, gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del"
+        " Segnale Luminoso restano invariati. Il Panic Button spegne anche gli interruttori"
+        " VMC ON/OFF, [Invio Notifica Audio] e [Invio Segnale Luminoso] (dalla 10.3.1 anche"
+        " la sua lampadina, se mostra il segnale) e arresta la VMC.",
     ),
     # lo script non è nella scheda nativa: la sua nota non serve (prova del proprietario del
     # 27-11-2026); il testo parte dalla fine della nota di prima, che resta con il suo «<br>»

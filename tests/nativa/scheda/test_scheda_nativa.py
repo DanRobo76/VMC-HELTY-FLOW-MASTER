@@ -910,8 +910,10 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # Valori impostabili della voce 15, che con quelli del Segnale Luminoso va a capo su 1
     # riga in più; +2 righe, +1 gruppo, il N.b. della voce 16 con il Segnale Luminoso e il
     # Panic Button; 10.3.1: +2 righe, la frase della finestra «Timer Lettura Dati VMC» con
-    # la riga sotto ogni voce, nel gruppo del Ping che la precede)
-    assert (len(coperte), len(gruppi)) == (126, 57)
+    # la riga sotto ogni voce, nel gruppo del Ping che la precede; 10.3.2: +1 riga, -1
+    # gruppo, il N.b. della voce 16 che comincia dalle spie della fine Fascia, sulla riga che
+    # unisce il gruppo della sua prima frase a quello del Panic Button)
+    assert (len(coperte), len(gruppi)) == (127, 56)
     # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: il
     # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più, e la
     # frase della finestra «Timer Lettura Dati VMC», 6 righe in più: -21)

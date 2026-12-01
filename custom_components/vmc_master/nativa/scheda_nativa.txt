@@ -11611,8 +11611,8 @@ cards:
                   la fine del controllo precedente: il controllo successivo parte di solito quando il conto segna circa 2-3 secondi e, con la VMC spenta, OFF-Line compare circa 5 secondi dopo, quando il
                   conto è già ripartito. Il conto è solo un'indicazione, riallineata una volta al minuto se è spostata di più di 2 secondi: non è lui a far partire le letture. Come le finestre Extra
                   (<ha-icon icon="mdi:memory"></ha-icon>), VMC Interni (<ha-icon icon="mdi:chip"></ha-icon>) e Offset, aprendola si chiudono le altre e si
-                  chiude con la scheda «Sensori - Selezionati» e alla fine di ogni Fascia del Calendario. Gli intervalli sono
-                  fissati dall'integrazione e non si modificano dalla scheda.
+                  chiude con la scheda «Sensori - Selezionati». Gli intervalli sono fissati dall'integrazione e non si modificano
+                  dalla scheda.
                   </td></tr></table>
 
                   </details></blockquote><strong>- Verifica On-Line (Ping)</strong> <pre style="font-size:6px; background-color: #d9ffcc;">{{ states('sensor.vmc_master_status_ip') }}</pre>
@@ -12774,11 +12774,11 @@ cards:
                   l'interruttore [VMC ON/OFF, in Funzione dell'Umidità Interna] è acceso.
                   <br><br>
                   </td></tr></table></details><details><summary>N.b.</summary><table><tr><td align="justify"><b>N.b.</b> Le spie sono gestite solo dall'integrazione e non si possono modificare a mano. Alla fine
-                  di ogni Fascia del Calendario le spie (e le schede aperte dell'interfaccia) vengono riportate
-                  su OFF, mentre gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale
-                  Luminoso restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF, [Invio
-                  Notifica Audio] e [Invio Segnale Luminoso] (con la sua lampadina, dalla 10.3.1) e arresta la
-                  VMC.
+                  di ogni Fascia del Calendario le spie vengono riportate su OFF, mentre le schede e le finestre
+                  aperte dell'interfaccia, gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del
+                  Segnale Luminoso restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF,
+                  [Invio Notifica Audio] e [Invio Segnale Luminoso] (dalla 10.3.1 anche la sua lampadina, se
+                  mostra il segnale) e arresta la VMC.
                   </td></tr></table>
 
                   <br>
