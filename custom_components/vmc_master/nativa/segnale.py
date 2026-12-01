@@ -16,7 +16,8 @@ unique_id ``vmc_‹nome›_<oggetto>``):
 - switch ``opzione_finestra_segnale_luminoso`` «Finestra Segnale Luminoso» (mdi:lightbulb-on):
   apre la finestra «Opzioni - Segnale Luminoso» (piè di pagina di Opzioni, dopo l'audio);
 - switch ``segnale_luminoso`` «Invio Segnale Luminoso» (mdi:light-switch-off): l'opzione, spenta
-  di partenza (la attiva solo chi la vuole);
+  di partenza (la accendono il Profilo Segnale Luminoso e il Profilo Inizializzazione,
+  anche quello automatico di una VMC nuova);
 - select ``selected_light_entity`` «Seleziona Lampadina Segnale Luminoso» (mdi:form-textbox):
   «Aggiorna Elenco Lampadine» e gli entity_id delle sole lampadine a colori;
 - select ``segnale_luminoso_stati`` «Segnale Luminoso - Stati Segnalati»

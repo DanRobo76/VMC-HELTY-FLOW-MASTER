@@ -10,7 +10,7 @@ sensor.status_ventola        5 s            VMGH? (stato di ventilazione)
 sensor.sensori               1227 s         VMGI? (sensori della VMC)
 sensor.nome                  43227 s        VMNM? (nome della VMC)
 sensor.lan                   57641 s        VMSL? (dati di rete, password coperta)
-sensor.status_ip             10 s           ping: 3 tentativi a 1 s, 2 s (5 s a vuoto)
+sensor.status_ip             10 s           ping: 3 ping (1 s + 1 s), 2 s (5 s a vuoto)
 sensor.versione_repository   86400 s        ultima release su GitHub
 ==========================  =============  ===========================================
 
