@@ -22,6 +22,8 @@
 5. Lampadina rinominata nel registro delle entità (C5): resta quella scelta, con la sua
    fotografia, la sua pausa e la sua fotografia in attesa.
 6. La notifica senza lampadine a colori dice la finestra esatta: «Opzioni - Segnale Luminoso».
+7. La prova da capo a fondo del simulatore (``segnale_e2e.py``) non prende l'atteso dal
+   codice provato.
 
 Ogni prova qui sotto non passa con il codice della 10.3.1 (tag v10.3.1) e passa con la 10.3.2
 (il controllo di classe ``test_lampadina_come_la_gif_in_ogni_combinazione``, sulla 10.3.1, per
@@ -777,3 +779,19 @@ def test_testo_della_notifica_senza_lampadine() -> None:
     assert f"title: {finestra}\n" in SCHEDA.read_text(encoding="utf-8")
     assert riga == NOME_LAMPADINA
 
+
+# ------------------------------------------------- 7. prova da capo a fondo indipendente
+E2E = RADICE / "strumenti" / "simulatore" / "segnale_e2e.py"
+
+
+def test_prova_da_capo_a_fondo_indipendente_dal_codice() -> None:
+    """``strumenti/simulatore/segnale_e2e.py`` ricava l'atteso dalla gif della scheda, non dal
+    codice provato: non legge ``SITUAZIONI``, ``chiave_situazione`` né il modulo
+    ``nativa.segnale`` (la 10.3.1 sì, e dava ragione al codice anche durante il ripristino
+    dopo il Black-Out), e la sua tabella gif -> testo è quella di queste prove."""
+    sorgente = E2E.read_text(encoding="utf-8")
+    assert re.findall(r"SITUAZIONI|chiave_situazione|nativa\.segnale", sorgente) == []
+    tabella = dict(re.findall(r"^    '(\w+)': \('\w+', '\w+', '([^']+)'\),$", sorgente, re.MULTILINE))
+    assert tabella == GIF_SITUAZIONE
+    assert "PASSO = 0.25 " in sorgente
+    assert "SOGLIA = 1.0 " in sorgente
