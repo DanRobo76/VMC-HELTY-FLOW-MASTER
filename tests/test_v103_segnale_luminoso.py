@@ -1118,6 +1118,28 @@ async def test_profilo_inizializzazione_e_agg_sensori(hass: HomeAssistant) -> No
 
 
 @TIMER_RIMASTI
+async def test_panic_button(hass: HomeAssistant, freezer) -> None:
+    """Il Panic Button spegne Invio Segnale Luminoso (come Invio Notifica Audio) e la
+    lampadina torna com'era; la lampadina scelta resta."""
+    freezer.move_to(_ora(10))
+    (vmc,) = await _avvia(hass)
+    chiamate = _servizi_luce(hass)
+    _lampadina(hass, stato=STATE_OFF)
+    await hass.async_block_till_done()
+    invio = "switch.vmc_master_segnale_luminoso"
+    await _scegli(hass, "select.vmc_master_selected_light_entity", SALOTTO)
+    await _servizio(hass, "switch", "turn_on", invio)
+    assert hass.states.get("sensor.vmc_master_segnale_luminoso_in_corso").state != "Spento"
+    await _parte_e_si_ferma(vmc, "bottone_panico")
+    assert hass.states.get(invio).state == STATE_OFF
+    assert hass.states.get("sensor.vmc_master_segnale_luminoso_in_corso").state == "Spento"
+    assert hass.states.get("select.vmc_master_selected_light_entity").state == SALOTTO
+    assert vmc.segnale.fotografia is None
+    assert chiamate[-1].service == "turn_off"
+    assert chiamate[-1].data == {"entity_id": SALOTTO}
+
+
+@TIMER_RIMASTI
 async def test_pulisci_cronologia(hass: HomeAssistant) -> None:
     """Pulisci Cronologia Entità pulisce anche le 10 entità del segnale (keep_days 0), solo
     con il recorder caricato."""

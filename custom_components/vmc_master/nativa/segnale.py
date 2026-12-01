@@ -526,6 +526,7 @@ class SegnaleLuminoso:
             "profilo_inizializzazione": self._profilo_inizializzazione,
             "pulisci_cronologia_entita": self._pulisci_cronologia,
             "upgrade_sensors": self._agg_sensori,
+            "bottone_panico": self._panico,
         }
 
     @callback
@@ -621,6 +622,12 @@ class SegnaleLuminoso:
     @callback
     def _profilo_inizializzazione(self, _variabili: Mapping[str, Any]) -> None:
         self.profilo()
+
+    @callback
+    def _panico(self, _variabili: Mapping[str, Any]) -> None:
+        """Panic Button: spegne Invio Segnale Luminoso (come Invio Notifica Audio) e la
+        lampadina torna com'era; la finestra la chiude il suo Booleans Off."""
+        self.imposta({OGGETTO_INVIO: False})
 
     def _pulisci_cronologia(self, _variabili: Mapping[str, Any]) -> Awaitable[Any] | None:
         """Pulisci Cronologia Entità: anche le 10 entità del segnale, se c'è il recorder."""
