@@ -15,12 +15,19 @@
   attesa modificabili; i link vanno al repository nuovo (VMC-HELTY-FLOW-MASTER);
 - con gli stati di oggi e quelli delle entità native nella stessa situazione ogni condizione
   della scheda dà lo stesso risultato e ogni modello Jinja lo stesso testo, a parte i testi
-  aggiornati (tranne l'elenco di «Pulisci cronologia», che perde le voci interne).
+  aggiornati e i sottomenu (tranne l'elenco di «Pulisci cronologia», che perde le voci
+  interne);
+- i sottomenu del Pannello Informazioni (10.1.0, ultimo passo, ``SOTTOMENU``) sono soltanto
+  inseriti: tolti i pezzi inseriti (righe di titolo, fine dei sottomenu e del gruppo, chiusura
+  e riapertura dei riquadri) resta, byte per byte, la scheda tradotta senza sottomenu; ogni
+  voce resta HTML ben annidato, ogni titolo viene dal testo della sua voce.
 """
 
 from __future__ import annotations
 
 import difflib
+import html
+import html.parser
 import json
 import os
 import re
@@ -48,19 +55,25 @@ from .traduci_scheda import (
     COMANDO,
     COMMENTI,
     CONTO_ALLA_ROVESCIA,
+    PEZZO_SOTTOMENU,
     PREMI,
     RAMO_ESCLUSE,
     RIGA_CONTO,
+    RIGHE_NUOVE,
     SERVIZI,
+    SOTTOMENU,
     TESTI,
     Commento,
     Mappa,
     NonTraducibile,
+    Sottomenu,
     Testo,
     file_generati,
+    inserisci_sottomenu,
     mappa_fase_1,
     modello_testo,
     scheda_master,
+    togli_sottomenu,
     tolte_fase_1,
     traduci,
 )
@@ -108,6 +121,12 @@ SERVIZI_DI_DOMANI = {*SERVIZI.values(), PREMI}
 @pytest.fixture(scope="module")
 def traduzione():
     return traduci()
+
+
+@pytest.fixture(scope="module")
+def senza_sottomenu():
+    """La scheda tradotta senza il passo dei sottomenu del Pannello Informazioni."""
+    return traduci(sottomenu=())
 
 
 @pytest.fixture(scope="module")
@@ -187,8 +206,9 @@ def test_scheda_tradotta_per_ogni_vmc(traduzione) -> None:
 
 
 def test_conteggi_delle_modifiche(traduzione) -> None:
-    """Numero esatto di modifiche per tipo (vedi modifiche_scheda_totali.txt)."""
-    per_tipo = Counter(m.tipo for m in traduzione.modifiche)
+    """Numero esatto di modifiche per tipo (vedi modifiche_scheda_totali.txt); i sottomenu a
+    parte (test_sottomenu_per_voce)."""
+    per_tipo = Counter(m.tipo for m in traduzione.modifiche if m.tipo != "sottomenu")
     assert per_tipo == {
         "nome": 1922,
         "elenco": 122,
@@ -197,14 +217,15 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "riga conto alla rovescia": 39,
         "colore riga conto alla rovescia": 39,
         "comando": 23,
-        "testo": 67,
+        "testo": 68,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
         "chiave tipi": 5,
         "intestazione": 2,
+        "riga nuova": 1,
     }
-    assert sum(per_tipo.values()) == 2406
+    assert sum(per_tipo.values()) == 2408
 
 
 # ------------------------------------------------------------------------ i testi
@@ -304,7 +325,7 @@ def test_link_al_repository_nuovo(traduzione) -> None:
         2,
         10,
     ]
-    assert "RELEASE [VER. 9.0.0b47]" in righe_domani[2]
+    assert "RELEASE [VER. 10.1.0]" in righe_domani[2]
     assert righe_domani[10].startswith(
         f"# Copyright © 2023-2026 Ing. Danilo Robotti {COMMENTI[0].dopo} "
     )
@@ -377,9 +398,11 @@ def test_entita_della_scheda_tradotta_esistono(schede) -> None:
         "sensor.vmc_",
         "sensor.vmc_master_",
     }
-    # 366 entità native diverse: 136 sensori della fase 2 e 230 di aiutanti, script e comandi
-    # (non il sensore delle entità escluse dal Recorder, che la scheda non legge più)
-    assert len(interi) == 366
+    # 367 entità native diverse: 136 sensori della fase 2, 230 di aiutanti, script e comandi
+    # (non il sensore delle entità escluse dal Recorder, che la scheda non legge più) e
+    # «Seleziona Voce Notifiche Audio», che c'è solo domani (10.1)
+    assert len(interi) == 367
+    assert set(RIGHE_NUOVE.values()) <= interi
     assert SENSORE_ESCLUSE in nativo and SENSORE_ESCLUSE not in interi
     assert Counter(e.split(".", 1)[0] for e in interi) == {
         "sensor": 157,
@@ -387,7 +410,7 @@ def test_entita_della_scheda_tradotta_esistono(schede) -> None:
         "switch": 37,
         "time": 30,
         "button": 25,
-        "select": 14,
+        "select": 15,
         "number": 10,
         "text": 1,
     }
@@ -396,7 +419,8 @@ def test_entita_della_scheda_tradotta_esistono(schede) -> None:
 def test_nessuna_entita_persa(schede) -> None:
     """Ogni entità che la scheda di oggi usa fuori dall'elenco di «Pulisci cronologia» è
     usata, con il nome di domani, dalla scheda tradotta, e viceversa; tranne il sensore delle
-    entità escluse dal Recorder, che leggeva solo il ramo tolto («esclusioni»)."""
+    entità escluse dal Recorder, che leggeva solo il ramo tolto («esclusioni»), e le entità
+    che ci sono solo domani (``RIGHE_NUOVE``)."""
     oggi, domani = schede
     mappa = mappa_fase_1()
     nomi_oggi = {
@@ -407,7 +431,7 @@ def test_nessuna_entita_persa(schede) -> None:
     trovati = {
         n for n in _nomi(domani, DOMINI_DI_DOMANI) if n in nativi.insieme_nativo()
     }
-    assert trovati == attesi
+    assert trovati == attesi | set(RIGHE_NUOVE.values())
     assert (
         len(nomi_oggi - set(SERVIZI)) == 489 - 0
     )  # come le righe di traduzione_scheda.csv
@@ -555,7 +579,13 @@ def _traduci_struttura(config: Any, mappa: Mappa) -> Any:
 
     def visita(nodo: Any, colore: str | None = None) -> Any:
         if isinstance(nodo, list):
-            return [visita(x, colore) for x in nodo if not _riga_tolta(x, mappa.tolte)]
+            uscita = []
+            for x in nodo:
+                if not _riga_tolta(x, mappa.tolte):
+                    uscita.append(visita(x, colore))
+                    if (nuova := _riga_nuova_dopo(x)) is not None:
+                        uscita.append({"entity": nuova, "secondary_info": "last-updated"})
+            return uscita
         if isinstance(nodo, str):
             return nome(nodo)
         if not isinstance(nodo, Mapping):
@@ -583,6 +613,38 @@ def _traduci_struttura(config: Any, mappa: Mappa) -> Any:
     tradotta = visita(config)
     assert trovati == {t.prima: t.volte for t in TESTI}
     return tradotta
+
+
+def _togli_sottomenu_dai_testi(config: Any) -> tuple[Any, int]:
+    """La configurazione con i sottomenu tolti da ogni testo e quanti testi cambiano."""
+    cambiati = 0
+
+    def visita(nodo: Any) -> Any:
+        nonlocal cambiati
+        if isinstance(nodo, list):
+            return [visita(x) for x in nodo]
+        if isinstance(nodo, Mapping):
+            return {k: visita(v) for k, v in nodo.items()}
+        if isinstance(nodo, str):
+            nuovo = togli_sottomenu(nodo)
+            cambiati += nuovo != nodo
+            return nuovo
+        return nodo
+
+    return visita(config), cambiati
+
+
+# I segni che nei modelli Jinja prendono il posto dei pezzi dei sottomenu (Unicode privato)
+_SEGNO = 0xF0000
+_SEGNI = re.compile("[\U000F0000-\U000FFFFD]")
+
+
+def _riga_nuova_dopo(riga: Any) -> str | None:
+    """L'entità che c'è solo domani la cui riga entra dopo ``riga`` (``RIGHE_NUOVE``)."""
+    if not isinstance(riga, Mapping) or "condition" in riga:
+        return None
+    entita = riga.get("entity")
+    return RIGHE_NUOVE.get(entita) if isinstance(entita, str) else None
 
 
 def _colore_della_scheda(scheda: Mapping[str, Any]) -> str:
@@ -615,6 +677,8 @@ def _righe_dei_timer(oggi: Any, domani: Any, colore: str | None = None):
                 yield from _righe_dei_timer(valore, domani[chiave], colore)
     elif isinstance(oggi, list):
         tenute = [a for a in oggi if not _riga_tolta(a, tolte_fase_1())]
+        nuove = set(RIGHE_NUOVE.values())
+        domani = [b for b in domani if not (isinstance(b, Mapping) and b.get("entity") in nuove)]
         for a, b in zip(tenute, domani, strict=True):
             yield from _righe_dei_timer(a, b, colore)
 
@@ -634,15 +698,18 @@ def test_colore_delle_righe_conto_alla_rovescia(schede) -> None:
 
 def test_solo_nomi_e_servizi_cambiati(schede) -> None:
     """La traduzione del testo è uguale alla traduzione fatta sulla struttura: testi,
-    disposizione e stili restano identici."""
+    disposizione e stili restano identici (i sottomenu tolti: cambiano solo il testo del
+    Pannello Informazioni)."""
     oggi, domani = schede
-    assert _traduci_struttura(oggi, Mappa(mappa_fase_1(), tolte_fase_1())) == domani
+    senza, cambiati = _togli_sottomenu_dai_testi(domani)
+    assert cambiati == 1
+    assert _traduci_struttura(oggi, Mappa(mappa_fase_1(), tolte_fase_1())) == senza
 
 
 def test_righe_cambiate_solo_dalle_modifiche() -> None:
     """Righe tolte, aggiunte e cambiate: esattamente quelle delle modifiche (i testi a
-    parte, vedi il test che segue)."""
-    traduzione = traduci(testi=())
+    parte, vedi il test che segue; i sottomenu a parte, vedi i loro test)."""
+    traduzione = traduci(testi=(), sottomenu=())
     prima = scheda_master().split("\r\n")
     dopo = traduzione.testo.split("\r\n")
     tolte, aggiunte = Counter(), Counter()
@@ -652,7 +719,11 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
         elif riga.startswith("+ "):
             aggiunte[riga[2:]] += 1
     tolte_intere = ("elenco", "esclusioni", "riga tolta")
-    righe_toccate = {m.riga for m in traduzione.modifiche if m.tipo not in tolte_intere}
+    # una riga nuova entra prima della riga della modifica e non la cambia
+    righe_toccate = {
+        m.riga for m in traduzione.modifiche if m.tipo not in (*tolte_intere, "riga nuova")
+    }
+    righe_nuove = [m for m in traduzione.modifiche if m.tipo == "riga nuova"]
     elenco = [m for m in traduzione.modifiche if m.tipo == "elenco"]
     esclusioni = [m for m in traduzione.modifiche if m.tipo == "esclusioni"]
     righe_tolte = [m for m in traduzione.modifiche if m.tipo == "riga tolta"]
@@ -660,8 +731,8 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     # dell'elenco, le 20 righe del ramo delle entità escluse dal Recorder, i 17
     # «target: {}» dei comandi e le 237 righe del campo «Cambia IP VMC» (3 volte 79: la riga
     # del campo e le 8 righe condizionali dei suoi esiti); aggiunte le 39 righe «type:» e le
-    # 39 righe «color:» delle righe dei timer e, per i 23 comandi, 23 «target:» e 23
-    # «entity_id:»
+    # 39 righe «color:» delle righe dei timer, per i 23 comandi 23 «target:» e 23
+    # «entity_id:» e le 2 righe di «Seleziona Voce Notifiche Audio» (10.1)
     assert len(elenco) == 122 and len(esclusioni) == 20 and len(righe_tolte) == 27
     assert Counter(m.posto for m in righe_tolte) == {"riga": 3, "riga condizionale": 24}
     assert not righe_toccate & set(range(556, 635))
@@ -673,19 +744,22 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
         r.strip() for r in tolte.elements()
     )
     assert tolte[next(r for r in tolte if r.strip() == "target: {}")] == 17
-    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23
+    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 2
     nuove = Counter(r.strip() for r in aggiunte.elements())
     assert nuove[f"type: {RIGA_CONTO}"] == 39 and nuove["target:"] >= 23
     assert nuove["color: state"] == 30 and nuove["color: none"] == 9
-    assert len(dopo) == len(prima) - 122 - 20 - 237 + 39 + 39 + 6 + 23
+    assert [m.dopo for m in righe_nuove] == list(RIGHE_NUOVE.values())
+    assert nuove["- entity: select.vmc_master_selected_tts_engine"] == 1
+    assert len(dopo) == len(prima) - 122 - 20 - 237 + 39 + 39 + 6 + 23 + 2
 
 
-def test_righe_cambiate_dai_testi(traduzione) -> None:
+def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     """I testi aggiornati cambiano solo le loro righe: ogni pezzo cambiato è fatto delle
-    righe di uno o più testi di oggi e, rimesse le righe in fila, è il testo nuovo."""
-    senza = traduci(testi=()).testo
+    righe di uno o più testi di oggi e, rimesse le righe in fila, è il testo nuovo (tutte e
+    due le schede senza i sottomenu)."""
+    senza = traduci(testi=(), sottomenu=()).testo
     righe_senza = senza.split("\r\n")
-    righe_con = traduzione.testo.split("\r\n")
+    righe_con = senza_sottomenu.testo.split("\r\n")
     inizi = [0] + [i + 2 for i in range(len(senza)) if senza.startswith("\r\n", i)]
     coperte: set[int] = set()
     for t in TESTI:
@@ -719,10 +793,11 @@ def test_righe_cambiate_dai_testi(traduzione) -> None:
         assert " ".join(_testi_nuovi(vecchio).split()) == " ".join(
             " ".join(righe_con[j1:j2]).split()
         )
-    # 104 righe con testi di oggi (55 testi, alcuni su più righe, su più capoversi o sulla
-    # stessa riga), in 44 gruppi di righe consecutive
-    assert (len(coperte), len(gruppi)) == (117, 54)
-    assert len(righe_con) == len(righe_senza) - 35
+    # 119 righe con testi di oggi (57 testi, alcuni su più righe, su più capoversi o sulla
+    # stessa riga), in 55 gruppi di righe consecutive (10.1: +2 righe, +1 gruppo, la voce
+    # delle Notifiche Audio nella voce 15, che va a capo su 2 righe in più)
+    assert (len(coperte), len(gruppi)) == (119, 55)
+    assert len(righe_con) == len(righe_senza) - 33
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani
@@ -802,8 +877,16 @@ async def _carica(hass: HomeAssistant, stati: nativi.Stati) -> None:
 
 async def test_modelli_uguali(hass: HomeAssistant, schede, freezer) -> None:
     """Ogni modello Jinja della scheda dà lo stesso testo con gli stati di oggi e con quelli
-    delle entità native, a parte i testi aggiornati (tutti tranne l'elenco di «Pulisci
-    cronologia»), in 4 situazioni."""
+    delle entità native, a parte i testi aggiornati e i sottomenu del Pannello Informazioni
+    (tutti tranne l'elenco di «Pulisci cronologia»), in 4 situazioni; il Pannello
+    Informazioni mostra tutti i pezzi dei sottomenu in ogni situazione, ognuno una volta,
+    al suo posto e intero (anche le righe vuote dopo il pezzo).
+
+    I pezzi si riconoscono nel modello (``PEZZO_SOTTOMENU``), non nel testo reso: lì un pezzo
+    nella riga seguito da righe vuote rese da Jinja sarebbe uguale a un pezzo a sé. Nel
+    modello ogni pezzo diventa un segno (un carattere Unicode privato) e il testo reso con i
+    segni, senza i segni, è quello di oggi; con i pezzi al posto dei segni, è quello reso dal
+    modello vero."""
     freezer.move_to(datetime.fromisoformat("2026-01-15T10:05:00+01:00"))
     oggi, domani = schede
     modelli_oggi, modelli_domani = (
@@ -827,6 +910,15 @@ async def test_modelli_uguali(hass: HomeAssistant, schede, freezer) -> None:
         "tutto": {**stati, **accesi, **attivi},
     }
     elenchi = 0
+    pezzi: list[str] = []
+
+    def segna(trovato: re.Match[str]) -> str:
+        pezzi.append(trovato.group(0))
+        return chr(_SEGNO + len(pezzi) - 1)
+
+    assert not any(_SEGNI.search(m) for m in modelli_domani)
+    modelli_segnati = [PEZZO_SOTTOMENU.sub(segna, m) for m in modelli_domani]
+    assert len(pezzi) == len(SOTTOMENU) + 16
     for nome, variante in situazioni.items():
         await _carica(hass, variante)
         testi_oggi = [
@@ -846,13 +938,21 @@ async def test_modelli_uguali(hass: HomeAssistant, schede, freezer) -> None:
         testi_domani = [
             Template(m, hass).async_render(parse_result=False) for m in modelli_domani
         ]
-        for modello, prima, dopo in zip(
-            modelli_oggi, testi_oggi, testi_domani, strict=True
+        testi_segnati = [
+            Template(m, hass).async_render(parse_result=False) for m in modelli_segnati
+        ]
+        segni_visti = []
+        for modello, prima, dopo, segnato in zip(
+            modelli_oggi, testi_oggi, testi_domani, testi_segnati, strict=True
         ):
+            segni_visti += _SEGNI.findall(segnato)
+            pezzi_al_posto = _SEGNI.sub(lambda t: pezzi[ord(t.group(0)) - _SEGNO], segnato)
+            assert pezzi_al_posto == dopo, (nome, modello[:200])
             if "{%- set elenco = [" in modello:
                 elenchi += 1
                 continue
-            assert _testi_nuovi(prima) == dopo, (nome, modello[:200])
+            assert _testi_nuovi(prima) == _SEGNI.sub("", segnato), (nome, modello[:200])
+        assert segni_visti == [chr(_SEGNO + i) for i in range(len(pezzi))], nome
     assert elenchi == 4
 
 
@@ -1129,3 +1229,268 @@ def test_testo_non_aggiornabile(scheda: str, testo: Testo, motivo: str) -> None:
     traduzione."""
     with pytest.raises(NonTraducibile, match=motivo):
         traduci(scheda, Mappa({}), (testo,), ())
+
+
+# ------------------------------------------------------------------ sottomenu del Pannello Informazioni
+
+# Quanti pezzi il passo inserisce in ogni voce (un pezzo per sottomenu e uno per la fine del
+# gruppo, se la fine non è scritta in ``SOTTOMENU``): le voci 3, 9 e 21 restano come sono
+_PEZZI_PER_VOCE = {
+    1: 5, 2: 6, 4: 6, 5: 6, 6: 4, 7: 5, 8: 8, 10: 7, 11: 5, 12: 9, 13: 5,
+    14: 12, 15: 22, 16: 4, 17: 18, 18: 8, 19: 9, 20: 9, 22: 5,
+}
+# Il titolo che non è scritto nel testo della sua voce (la voce 17 finisce con tre schemi
+# senza titolo)
+_TITOLI_NON_NEL_TESTO = {(17, "Schemi")}
+_INIZIO_VOCE = re.compile(r"<details[^>]*>\s*<summary><(?:b|strong)>(\d+)\s")
+_TAG_VUOTI = frozenset(
+    {
+        "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
+        "param", "source", "track", "wbr",
+    }
+)
+
+
+def _pannello(config: Any) -> str:
+    """Il testo della scheda markdown del Pannello Informazioni."""
+    (testo,) = [s for s in _stringhe(config) if "<strong>Indice:</strong>" in s]
+    return testo
+
+
+def _voci_del_pannello(testo: str) -> dict[int, str]:
+    """Il testo di ogni voce del menù principale, fino alla voce che segue."""
+    inizi = list(_INIZIO_VOCE.finditer(testo))
+    return {
+        int(a[1]): testo[a.start() : b.start() if b else len(testo)]
+        for a, b in zip(inizi, [*inizi[1:], None], strict=True)
+    }
+
+
+class _Annidamento(html.parser.HTMLParser):
+    """I tag HTML di un testo: aperture e chiusure contate, tag chiusi fuori posto (chiusura,
+    tag aperto in cima), tag aperti alla fine, genitore di ogni «blockquote» e «details»."""
+
+    def __init__(self, testo: str) -> None:
+        super().__init__(convert_charrefs=True)
+        self.aperti: list[str] = []
+        self.aperture: Counter[str] = Counter()
+        self.chiusure: Counter[str] = Counter()
+        self.fuori_posto: list[tuple[str, str | None]] = []
+        self.genitori: list[tuple[str, str | None]] = []
+        self.feed(testo)
+        self.close()
+
+    def handle_starttag(self, tag: str, attrs) -> None:
+        if tag in _TAG_VUOTI:
+            return
+        self.aperture[tag] += 1
+        if tag in ("blockquote", "details"):
+            self.genitori.append((tag, self.aperti[-1] if self.aperti else None))
+        self.aperti.append(tag)
+
+    def handle_startendtag(self, tag: str, attrs) -> None:
+        pass
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in _TAG_VUOTI:
+            return
+        self.chiusure[tag] += 1
+        if not self.aperti or self.aperti[-1] != tag:
+            self.fuori_posto.append((tag, self.aperti[-1] if self.aperti else None))
+        if tag in self.aperti:
+            del self.aperti[len(self.aperti) - 1 - self.aperti[::-1].index(tag) :]
+
+
+def test_sottomenu_soltanto_inseriti(traduzione, senza_sottomenu) -> None:
+    """Tolti i pezzi inseriti, nelle loro posizioni, resta la scheda tradotta senza sottomenu,
+    byte per byte; ogni pezzo è un pezzo dei sottomenu e l'espressione che li toglie dà la
+    stessa scheda (nella scheda senza sottomenu non trova niente)."""
+    assert traduzione.testo != senza_sottomenu.testo
+    pezzi = traduzione.sottomenu
+    assert len(pezzi) == len(SOTTOMENU) + 16 == 153
+    assert [p.posizione for p in pezzi] == sorted(p.posizione for p in pezzi)
+    tolto, spostamento, dove = [], 0, 0
+    for pezzo in pezzi:
+        a = pezzo.posizione + spostamento
+        assert traduzione.testo[a : a + len(pezzo.testo)] == pezzo.testo
+        assert PEZZO_SOTTOMENU.fullmatch(pezzo.testo), pezzo
+        tolto.append(traduzione.testo[dove:a])
+        dove = a + len(pezzo.testo)
+        spostamento += len(pezzo.testo)
+    tolto.append(traduzione.testo[dove:])
+    assert "".join(tolto) == senza_sottomenu.testo
+    assert togli_sottomenu(traduzione.testo) == senza_sottomenu.testo
+    assert len(PEZZO_SOTTOMENU.findall(traduzione.testo)) == len(pezzi)
+    assert not PEZZO_SOTTOMENU.search(senza_sottomenu.testo)
+    assert not PEZZO_SOTTOMENU.search(scheda_master())
+    # le modifiche dei sottomenu sono una per pezzo
+    assert sum(m.tipo == "sottomenu" for m in traduzione.modifiche) == len(pezzi)
+
+
+def test_sottomenu_nel_testo_letto(traduzione, senza_sottomenu) -> None:
+    """Letta la scheda, cambia soltanto il testo del Pannello Informazioni e, tolti i pezzi
+    dei sottomenu, è quello della scheda senza sottomenu (anche i blocchi del markdown)."""
+    con, cambiati = _togli_sottomenu_dai_testi(yaml.safe_load(traduzione.testo))
+    assert cambiati == 1
+    assert con == yaml.safe_load(senza_sottomenu.testo)
+
+
+def test_sottomenu_html_ben_annidato(traduzione, senza_sottomenu) -> None:
+    """Voce per voce i tag inseriti si aprono e si chiudono in ordine: nessun tag chiuso fuori
+    posto in più, gli stessi tag aperti alla fine, per ogni tag tante aperture in più quante
+    chiusure in più; un gruppo «blockquote» dentro la voce e ogni sottomenu dentro il
+    gruppo."""
+    prima = _voci_del_pannello(_pannello(yaml.safe_load(senza_sottomenu.testo)))
+    dopo = _voci_del_pannello(_pannello(yaml.safe_load(traduzione.testo)))
+    assert list(prima) == list(dopo) == list(range(1, 23))
+    titoli = Counter(s.voce for s in SOTTOMENU if s.titolo is not None)
+    for numero, testo in dopo.items():
+        a, b = _Annidamento(prima[numero]), _Annidamento(testo)
+        assert b.fuori_posto == a.fuori_posto, numero
+        assert b.aperti == a.aperti, numero
+        for tag in a.aperture | b.aperture | a.chiusure | b.chiusure:
+            assert (
+                b.aperture[tag] - a.aperture[tag] == b.chiusure[tag] - a.chiusure[tag]
+            ), (numero, tag)
+        gruppi = 1 if titoli[numero] else 0
+        assert b.aperture["blockquote"] - a.aperture["blockquote"] == gruppi, numero
+        assert b.aperture["details"] - a.aperture["details"] == titoli[numero], numero
+        assert b.aperture["summary"] - a.aperture["summary"] == titoli[numero], numero
+        nuovi = Counter(b.genitori) - Counter(a.genitori)
+        attesi = Counter(
+            {("blockquote", "details"): gruppi, ("details", "blockquote"): titoli[numero]}
+        )
+        assert nuovi == +attesi, numero
+    # fuori posto già prima: soltanto il riquadro «open» della voce 16, chiuso da «</pre>»
+    assert {n for n, t in prima.items() if _Annidamento(t).fuori_posto} == {16}
+
+
+def test_titoli_dei_sottomenu(traduzione, senza_sottomenu) -> None:
+    """Ogni titolo viene dal testo della sua voce come il passo lo trova (titolo della voce,
+    testo o testo alternativo di un'immagine; maiuscole e «A'» per «À» a parte), è unico
+    nella voce e non ha tag; i pezzi sono quelli attesi voce per voce, le voci 3, 9 e 21
+    restano senza."""
+    voci = _voci_del_pannello(_pannello(yaml.safe_load(senza_sottomenu.testo)))
+
+    def semplice(testo: str) -> str:
+        testo = html.unescape(re.sub(r"<[^>]*?alt=\"([^\"]*)\"[^>]*>|<[^>]+>", r" \1 ", testo))
+        return " ".join(testo.casefold().replace("a'", "à").split())
+
+    for numero in {s.voce for s in SOTTOMENU}:
+        elenco = [s.titolo for s in SOTTOMENU if s.voce == numero and s.titolo]
+        assert len(set(elenco)) == len(elenco), numero
+        for titolo in elenco:
+            assert re.fullmatch(r"[^<\r\n\[!][^<\r\n]*", titolo), titolo
+            if (numero, titolo) not in _TITOLI_NON_NEL_TESTO:
+                assert semplice(titolo) in semplice(voci[numero]), (numero, titolo)
+    assert Counter(p.voce for p in traduzione.sottomenu) == _PEZZI_PER_VOCE
+    assert set(range(1, 23)) - set(_PEZZI_PER_VOCE) == {3, 9, 21}
+    assert [(p.voce, p.titolo) for p in traduzione.sottomenu if p.titolo] == [
+        (s.voce, s.titolo) for s in SOTTOMENU if s.titolo
+    ]
+
+
+# Un Pannello Informazioni piccolo: due righe vuote nel file fanno una riga vuota nel testo
+# letto, cioè un blocco nuovo del markdown
+_PANNELLO = (
+    "a:\r\n"
+    "  content: >-\r\n"
+    "    <strong>Indice:</strong>\r\n"
+    "\r\n"
+    "    <details><summary><b>1 Uno</b></summary>\r\n"
+    '    <table><tr><td align="justify"> <b>Che cos\'è.</b> Testo uno.\r\n'
+    "    <br><br> <b>Come.</b> Testo due {% if is_state('x', 'on') %}Acceso{% endif %}\r\n"
+    '    <font color="red">Molto rosso</font> </td></tr></table>\r\n'
+    "\r\n"
+    "\r\n"
+    "    <b>Fuori.</b> Un capoverso\r\n"
+    "    markdown.\r\n"
+    "\r\n"
+    "\r\n"
+    "    </details>\r\n"
+    "\r\n"
+    "\r\n"
+    "    <details><summary><b>2 Due</b></summary> Solo testo. </details>\r\n"
+    "b: 1\r\n"
+)
+_SOTTOMENU_PICCOLI = (
+    Sottomenu(1, "<b>Che cos'è.</b>", "Che cos'è"),
+    Sottomenu(1, "<b>Come.</b>", "Come"),
+    Sottomenu(1, "<b>Fuori.</b>", "Fuori"),
+)
+
+
+def test_sottomenu_inseriti() -> None:
+    """Nel riquadro subito aperto il sottomenu comincia prima del riquadro; dentro il
+    riquadro il passo lo chiude e lo riapre con gli stessi tag; all'inizio di un blocco del
+    markdown il pezzo è un blocco a sé; la fine del gruppo va prima della fine della voce."""
+    nuovo, pezzi = inserisci_sottomenu(_PANNELLO, _SOTTOMENU_PICCOLI)
+    assert nuovo == (
+        "a:\r\n"
+        "  content: >-\r\n"
+        "    <strong>Indice:</strong>\r\n"
+        "\r\n"
+        "    <details><summary><b>1 Uno</b></summary>\r\n"
+        "    <blockquote><details><summary>Che cos'è</summary>"
+        '<table><tr><td align="justify"> <b>Che cos\'è.</b> Testo uno.\r\n'
+        "    <br><br> </td></tr></table></details><details><summary>Come</summary>"
+        '<table><tr><td align="justify"><b>Come.</b> Testo due'
+        " {% if is_state('x', 'on') %}Acceso{% endif %}\r\n"
+        '    <font color="red">Molto rosso</font> </td></tr></table>\r\n'
+        "\r\n"
+        "\r\n"
+        "    </details><details><summary>Fuori</summary>\r\n"
+        "\r\n"
+        "\r\n"
+        "    <b>Fuori.</b> Un capoverso\r\n"
+        "    markdown.\r\n"
+        "\r\n"
+        "\r\n"
+        "    </details></blockquote>\r\n"
+        "\r\n"
+        "\r\n"
+        "    </details>\r\n"
+        "\r\n"
+        "\r\n"
+        "    <details><summary><b>2 Due</b></summary> Solo testo. </details>\r\n"
+        "b: 1\r\n"
+    )
+    assert [(p.voce, p.titolo) for p in pezzi] == [
+        (1, "Che cos'è"), (1, "Come"), (1, "Fuori"), (1, None)
+    ]
+    assert togli_sottomenu(nuovo) == _PANNELLO
+    letto = yaml.safe_load(nuovo)["a"]["content"]
+    assert togli_sottomenu(letto) == yaml.safe_load(_PANNELLO)["a"]["content"]
+    assert "</summary>\n\n<b>Fuori.</b>" in letto
+    # la fine scritta: niente fine del gruppo in fondo alla voce
+    fine = (*_SOTTOMENU_PICCOLI[:2], Sottomenu(1, "<b>Fuori.</b>", None))
+    nuovo, pezzi = inserisci_sottomenu(_PANNELLO, fine)
+    assert [p.titolo for p in pezzi] == ["Che cos'è", "Come", None]
+    assert "</details></blockquote>\r\n\r\n\r\n    <b>Fuori.</b>" in nuovo
+    assert inserisci_sottomenu(_PANNELLO, ()) == (_PANNELLO, [])
+
+
+@pytest.mark.parametrize(
+    ("sottomenu", "motivo"),
+    [
+        ((Sottomenu(3, "Testo", "T"),), "voce 3 del Pannello Informazioni non trovata"),
+        ((Sottomenu(1, "Assente", "A"),), "trovato 0 volte"),
+        ((Sottomenu(1, "Testo", "T"),), "trovato 2 volte"),
+        (_SOTTOMENU_PICCOLI[1::-1], "fuori ordine"),
+        ((Sottomenu(1, "<b>Come.</b>", None),), "la fine dei sottomenu non è l'ultima"),
+        (
+            (Sottomenu(1, "<b>Come.</b>", None), Sottomenu(1, "<b>Fuori.</b>", "F")),
+            "la fine dei sottomenu non è l'ultima",
+        ),
+        ((Sottomenu(1, "Acceso", "A"),), "dentro un tag, un modello o un blocco Jinja"),
+        ((Sottomenu(1, "justify", "J"),), "dentro un tag, un modello o un blocco Jinja"),
+        ((Sottomenu(1, "rosso", "R"),), "dentro '<table><tr><td align=\"justify\"><font"),
+        ((Sottomenu(1, "markdown.", "M"),), "dentro un blocco markdown che non è HTML"),
+    ],
+)
+def test_sottomenu_non_inseribile(sottomenu: tuple[Sottomenu, ...], motivo: str) -> None:
+    """Un inizio che non è nella sua voce una volta sola, fuori ordine, dentro un tag, un
+    modello o un blocco Jinja, dentro un contenitore diverso da quelli previsti o dentro un
+    capoverso del markdown, o la fine del gruppo non per ultima, fermano la traduzione."""
+    with pytest.raises(NonTraducibile, match=re.escape(motivo)):
+        inserisci_sottomenu(_PANNELLO, sottomenu)

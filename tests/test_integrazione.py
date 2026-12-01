@@ -573,7 +573,9 @@ def test_link_del_readme() -> None:
 def test_readme_marketplace_e_github() -> None:
     """Il Marketplace mostra README.md, GitHub .github/README.md: chi è nel Marketplace
     è già nella pagina dell'integrazione. b48: VMC Master è nel catalogo del Marketplace,
-    nessun README ha più il passo «Aggiungere il repository» (repository personalizzato)."""
+    nessun README ha più il passo «Aggiungere il repository» (repository personalizzato).
+    10.1: nessun README ha più il passo delle righe ``tts:`` di configuration.yaml (la voce
+    delle Notifiche Audio si sceglie dalla scheda)."""
     marketplace = (RADICE / "README.md").read_text(encoding="utf-8")
     github = (RADICE / ".github" / "README.md").read_text(encoding="utf-8")
     for testo in ("Aggiungere il repository", "Add the repository", "Repository personalizzate",
@@ -581,24 +583,44 @@ def test_readme_marketplace_e_github() -> None:
         assert testo not in github and testo not in marketplace, testo
     for testo in ("1. **Installare**: cercare **VMC Master** nel Marketplace e premere **Installa**.",
                   "1. **Install**: search for **VMC Master** in the Marketplace and press **Install**.",
-                  "5. **Una volta per ogni VMC**, nel pannello **Opzioni** della scheda:",
-                  "5. **Once per unit**, in the card's **Opzioni** panel:",
-                  "**Altre VMC**: ripetere il punto 3.", "**More units**: repeat step 3.",
+                  "2. **Aggiungere la VMC**: *Impostazioni → Dispositivi e servizi",
+                  "2. **Add the unit**: *Settings → Devices & services",
+                  "4. **Una volta per ogni VMC**, nel pannello **Opzioni** della scheda:",
+                  "4. **Once per unit**, in the card's **Opzioni** panel:",
+                  "**Altre VMC**: ripetere il punto 2.", "**More units**: repeat step 2.",
+                  "2. al punto 2 dell'Installazione", "2. at step 2 of the Installation",
+                  "15. continuare dal punto 3 dell'Installazione.",
+                  "15. continue from step 3 of the Installation.",
+                  "- Notifiche Audio: Media Player, voce, volume, orari e categorie di allerta.",
+                  "- audio notifications («Notifiche Audio»): Media Player, voice, volume, time window and alert categories.",
                   "**VMC nuova** (senza l'App Air Guard", "**New unit** (without the Air Guard app",
                   "Dopo l'installazione tutto si regola", "After installation everything is set"):
         assert testo in github and testo not in marketplace, testo
-    # versione nativa: configuration.yaml serve solo per le Notifiche Audio (righe tts); b45:
-    # prima Installare, poi le Notifiche Audio, dove si suggerisce di verificare se la
-    # stringa tts c'è e di aggiungere le righe solo se mancano (punto 2, dopo «Installare»)
-    for testo in ("**Notifiche Audio**: si suggerisce di verificare che `configuration.yaml` contenga la stringa `tts:` (una volta sola):",
-                  "**Audio notifications**: it is recommended to check that `configuration.yaml` contains the `tts:` string (once):"):
-        assert f"\n2. {testo}" in marketplace and f"\n2. {testo}" in github, testo
-    for testo in ("   - se sono già presenti le righe seguenti, chiudere il file senza modificarlo:",
-                  "   - in caso di assenza, per le Notifiche Audio aggiungerle in fondo al file e salvare con l'icona del **dischetto**.",
-                  "   - if the following lines are already present, close the file without changing it:",
-                  "   - if they are missing, add them at the end of the file for audio notifications and save with the **disk** icon."):
-        assert marketplace.count(testo) == 1 and github.count(testo) == 1, testo
-    for testo in ("aggiungere in fondo:", "add at the end:", "modificare `configuration.yaml`",
+    # 10.1: niente più righe da aggiungere a configuration.yaml (fino alla 10.0 le righe
+    # «tts: - platform: google_translate» per le Notifiche Audio, al punto 2): la voce si
+    # sceglie dalla scheda, fra quelle installate in Home Assistant; una riga lo dice
+    for testo in (
+        "**Voce delle Notifiche Audio**: nel riquadro **Opzioni - Audio** della scheda,"
+        " **Seleziona Voce Notifiche Audio** mostra le voci installate in Home Assistant"
+        " (per esempio Google Translate o Home Assistant Cloud). Se l'elenco è vuoto,"
+        " aggiungerne una da *Impostazioni → Dispositivi e servizi → Aggiungi integrazione*"
+        " (per esempio «Google Translate text-to-speech»). Le righe `tts:` già presenti in"
+        " `configuration.yaml` possono restare.",
+        "**Audio notification voice**: in the card's **Opzioni - Audio** panel,"
+        " **Seleziona Voce Notifiche Audio** lists the voices installed in Home Assistant"
+        " (for example Google Translate or Home Assistant Cloud). If the list is empty, add"
+        " one from *Settings → Devices & services → Add integration* (for example «Google"
+        " Translate text-to-speech»). Existing `tts:` lines in `configuration.yaml` can"
+        " stay.",
+    ):
+        assert marketplace.count(f"\n{testo}\n") == 1 and github.count(f"\n{testo}\n") == 1, testo
+    for testo in ("2. **Aggiungere la scheda**:", "2. **Add the card**:"):
+        assert f"\n{testo}\n" in marketplace, testo
+    for testo in ("platform: google_translate", "File editor", "**Notifiche Audio**:",
+                  "**Audio notifications**:", "stringa `tts:`", "`tts:` string",
+                  "solo due per le Notifiche Audio", "only two for audio notifications",
+                  "3. **Aggiungere la VMC**", "3. **Add the unit**", "5. **",
+                  "aggiungere in fondo:", "add at the end:", "modificare `configuration.yaml`",
                   "edit `configuration.yaml`", "Solo per le Notifiche Audio",
                   "Only for audio notifications", "verificare se sono già presenti",
                   "check whether these lines"):

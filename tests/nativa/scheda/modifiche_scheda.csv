@@ -1,5 +1,5 @@
 riga;colonna;tipo;posto;prima;dopo
-3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 9.0.0b47]
+3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.1.0]
 11;45;intestazione;commento;(https://github.com/DanRobo76/VMC-HELTY-FLOW-MARKETPLACE);(https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER)
 47;21;nome;condizione;timer.vmc_master_countdown_riattivazione_allerte;sensor.vmc_master_countdown_riattivazione_allerte
 48;13;condizione timer;condizione;state: active;state_not: [unknown, unavailable]
@@ -2083,6 +2083,7 @@ riga;colonna;tipo;posto;prima;dopo
 11494;29;nome;condizione;input_boolean.vmc_master_opzione_finestra_audio;switch.vmc_master_opzione_finestra_audio
 11501;35;nome;entity;input_boolean.vmc_master_notifica_audio;switch.vmc_master_notifica_audio
 11503;35;nome;entity;input_select.vmc_master_selected_media_player_entity;select.vmc_master_selected_media_player_entity
+11505;1;riga nuova;entity;;select.vmc_master_selected_tts_engine
 11505;35;nome;entity;input_number.vmc_master_audio_volume;number.vmc_master_audio_volume
 11507;35;nome;entity;input_datetime.vmc_master_audio_start_time;time.vmc_master_audio_start_time
 11509;35;nome;entity;input_datetime.vmc_master_audio_end_time;time.vmc_master_audio_end_time
@@ -2108,35 +2109,133 @@ riga;colonna;tipo;posto;prima;dopo
 11680;83;testo;modello markdown;/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MARKETPLACE&;/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&
 11684;157;testo;modello markdown;"<a href=""https://github.com/DanRobo76/VMC-HELTY-FLOW"">GitHub</a>";"<a href=""https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER"">GitHub</a>"
 11707;54;testo;modello markdown;Se il Package ti è utile;Se l'integrazione ti è utile
+11725;19;sottomenu;voce 1;<b>Che cosa mostra.</b>;<blockquote><details><summary>Che cosa mostra</summary>
 11728;61;testo;modello markdown;Sono i dati da cui il Package ricava;Sono i dati da cui l'integrazione ricava
+11731;19;sottomenu;voce 1;<b>A cosa serve.</b>;"</td></tr></table></details><details><summary>A cosa serve</summary><table><tr><td align=""justify"">"
+11734;19;sottomenu;voce 1;<b>Verifica On-Line (Ping).</b>;"</td></tr></table></details><details><summary>Verifica On-Line (Ping)</summary><table><tr><td align=""justify"">"
 11735;30;testo;modello markdown;Home Assistant la controlla ogni 10 secondi.;"Home Assistant la controlla ogni 10 secondi: ogni controllo invia 3 ping, uno al secondo, e dura al massimo 4 secondi; basta una risposta perché la VMC risulti ON-Line."
+11737;19;sottomenu;voce 1;<b>Timer Lettura Dati VMC.</b>;"</td></tr></table></details><details><summary>Timer Lettura Dati VMC</summary><table><tr><td align=""justify"">"
 11742;107;testo;modello markdown;Gli intervalli sono gli scan_interval del file vmc_master.yaml e non si modificano dalla scheda.;Gli intervalli sono fissati dall'integrazione e non si modificano dalla scheda.
+11746;19;sottomenu;voce 1;<strong>- Verifica On-Line (Ping)</strong>;</details></blockquote>
+11774;19;sottomenu;voce 2;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+11778;19;sottomenu;voce 2;<b>Impostazione consigliata: Off.</b>;"</td></tr></table></details><details><summary>Impostazione consigliata: Off</summary><table><tr><td align=""justify"">"
 11780;64;testo;modello markdown;si sovrappongono ai comandi dell'automazione VMC Master:;si sovrappongono ai comandi dell'integrazione VMC Master:
 11783;55;testo;modello markdown;le decisioni restano solo all'automazione,;le decisioni restano solo all'integrazione,
+11786;19;sottomenu;voce 2;<b>Con le routine spente</b>;"</td></tr></table></details><details><summary>Con le routine spente</summary><table><tr><td align=""justify"">"
+11789;19;sottomenu;voce 2;<b>Telecomando.</b>;"</td></tr></table></details><details><summary>Telecomando</summary><table><tr><td align=""justify"">"
+11792;19;sottomenu;voce 2;<b>N.b.</b>;"</td></tr></table></details><details><summary>N.b.</summary><table><tr><td align=""justify"">"
+11795;19;sottomenu;voce 2;;</details></blockquote>
+11823;19;sottomenu;voce 4;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+11826;19;sottomenu;voce 4;<b>Come interviene.</b>;"</td></tr></table></details><details><summary>Come interviene</summary><table><tr><td align=""justify"">"
+11833;19;sottomenu;voce 4;<b>Priorità sulle impostazioni.</b>;</details><details><summary>Priorità sulle impostazioni</summary>
+11837;19;sottomenu;voce 4;<b>N.b.</b>;"</td></tr></table></details><details><summary>N.b.</summary><table><tr><td align=""justify"">"
 11838;41;testo;modello markdown;influenzano il comportamento del Package;influenzano il comportamento dell'integrazione
 11840;80;testo;modello markdown;bypassando il presente Package.;bypassando l'integrazione.
+11843;19;sottomenu;voce 4;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+11848;19;sottomenu;voce 4;;</details></blockquote>
+11856;19;sottomenu;voce 5;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+11861;19;sottomenu;voce 5;<b>Come interviene.</b>;"</td></tr></table></details><details><summary>Come interviene</summary><table><tr><td align=""justify"">"
+11868;19;sottomenu;voce 5;<b>Priorità sulle impostazioni.</b>;</details><details><summary>Priorità sulle impostazioni</summary>
+11872;19;sottomenu;voce 5;<b>N.b.</b>;"</td></tr></table></details><details><summary>N.b.</summary><table><tr><td align=""justify"">"
 11873;41;testo;modello markdown;influenzano il comportamento del Package;influenzano il comportamento dell'integrazione
+11878;19;sottomenu;voce 5;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+11882;19;sottomenu;voce 5;;</details></blockquote>
+11890;19;sottomenu;voce 6;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+11895;19;sottomenu;voce 6;<b>Formazione di condensa.</b>;"</td></tr></table></details><details><summary>Formazione di condensa</summary><table><tr><td align=""justify"">"
+11902;19;sottomenu;voce 6;<b>Calcolo.</b>;</details><details><summary>Calcolo</summary>
+11912;19;sottomenu;voce 6;;</details></blockquote>
+11920;19;sottomenu;voce 7;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+11928;19;sottomenu;voce 7;"<table width=""100%"">";</details><details><summary>Fasce, Avvio e Arresto</summary>
 11937;83;nome;modello markdown;input_number.vmc_master_umidita_avvio;number.vmc_master_umidita_avvio
+11945;19;sottomenu;voce 7;<b>Note.</b>;</details><details><summary>Note</summary>
 11948;19;testo;modello markdown;• L'avvio e l'arresto non hanno effetto durante le Fasce del Calendario.;"• <b>[Nota 3] Velocità 1 dell'Umidità con la Free Cool./Heat. sospesa</b> (è la Nota 3 dello schema «Logiche di Funzionamento» in fondo alla voce 17). Con l'interruttore della Free Cooling o della Free Heating su ON, nel mese programmato, se la temperatura esterna non è favorevole la Free è sospesa e la VMC resta ferma in attesa. Se in questa attesa è in corso un'allerta Umidità, la VMC va a Velocità 1, qualunque sia la [Set Velocità Umidità di Avvio] (con Velocità 0 resta ferma), e a fine Umidità torna a Velocità 0; con gli Inquinanti va a Velocità 1 fino al loro rientro. Quando la temperatura esterna torna favorevole la VMC riprende da sola la Free Cooling o la Free Heating, dopo 24 secondi (20 secondi con gli Inquinanti). <br><br> • L'avvio e l'arresto non hanno effetto durante le Fasce del Calendario."
+11992;19;sottomenu;voce 7;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+12000;19;sottomenu;voce 7;;</details></blockquote>
+12010;19;sottomenu;voce 8;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+12015;19;sottomenu;voce 8;<b>Δ P. di Rugiada</b> =;"</td></tr></table></details><details><summary>Δ P. di Rugiada</summary><table><tr><td align=""justify"">"
 12015;102;testo;modello markdown;Il Package confronta il Δ solo con il Set;L'integrazione confronta il Δ solo con il Set
+12018;19;sottomenu;voce 8;<b>Se il Δ raggiunge o supera il Set</b>;"</td></tr></table></details><details><summary>Se il Δ raggiunge o supera il Set</summary><table><tr><td align=""justify"">"
+12024;19;sottomenu;voce 8;<b>Tabella di Attivazione della VMC in Base al Punto di Rugiada:</b>;</details><details><summary>Tabella di Attivazione della VMC in Base al Punto di Rugiada</summary>
+12100;19;sottomenu;voce 8;### Spiegazione;</details><details><summary>Spiegazione</summary>
+12136;19;sottomenu;voce 8;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_delta_pdr.png";</details><details><summary>Confronto del Δ Punto di Rugiada con il Set</summary>
+12147;19;sottomenu;voce 8;Suggerimenti di impostazione del [Set Lim. Δ P. di Rugiada]:;</details><details><summary>Suggerimenti di impostazione del [Set Lim. Δ P. di Rugiada]</summary>
+12152;19;sottomenu;voce 8;;</details></blockquote>
+12187;19;sottomenu;voce 10;<b>Che cosa indica.</b>;<blockquote><details><summary>Che cosa indica</summary>
+12193;19;sottomenu;voce 10;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/11_co2.png";</details><details><summary>Fasce di concentrazione</summary>
+12208;19;sottomenu;voce 10;<b>Riquadro di avviso Inquinanti.</b>;</details><details><summary>Riquadro di avviso Inquinanti</summary>
+12214;19;sottomenu;voce 10;<b>Con l'interruttore [VMC ON/OFF, in Funzione del Lim. CO₂ e/o VOC] su ON:</b>;"</td></tr></table></details><details><summary>Con l'interruttore [VMC ON/OFF, in Funzione del Lim. CO₂ e/o VOC] su ON</summary><table><tr><td align=""justify"">"
+12223;19;sottomenu;voce 10;<b>Con l'interruttore su OFF:</b>;"</td></tr></table></details><details><summary>Con l'interruttore su OFF</summary><table><tr><td align=""justify"">"
+12226;19;sottomenu;voce 10;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+12231;19;sottomenu;voce 10;;</details></blockquote>
+12238;19;sottomenu;voce 11;<b>Che cosa indica.</b>;<blockquote><details><summary>Che cosa indica</summary>
+12244;19;sottomenu;voce 11;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/12_voc.png";</details><details><summary>Fasce di concentrazione</summary>
+12258;19;sottomenu;voce 11;<b>Riquadro di avviso Inquinanti.</b>;</details><details><summary>Riquadro di avviso Inquinanti</summary>
+12261;19;sottomenu;voce 11;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+12266;19;sottomenu;voce 11;;</details></blockquote>
+12275;19;sottomenu;voce 12;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+12280;19;sottomenu;voce 12;<b>Come interviene.</b>;"</td></tr></table></details><details><summary>Come interviene</summary><table><tr><td align=""justify"">"
 12281;91;testo;modello markdown;dello script della Fascia;della procedura della Fascia
+12291;19;sottomenu;voce 12;<b>Giorno non valido.</b>;"</td></tr></table></details><details><summary>Giorno non valido</summary><table><tr><td align=""justify"">"
+12295;19;sottomenu;voce 12;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/13_calendario.png";</details><details><summary>Esempio di programmazione del Calendario</summary>
+12296;19;sottomenu;voce 12;"<pre style=""font-size: smaller;"">";</details><details><summary>Regole</summary>
+12345;19;sottomenu;voce 12;<strong>Es. Programmazione 1° e 2° Fascia contigue,;</details><details><summary>Es. Programmazione 1° e 2° Fascia contigue</summary>
+12363;19;sottomenu;voce 12;<strong>Es. Programmazione 1° e 2° Fascia non contigue,;</details><details><summary>Es. Programmazione 1° e 2° Fascia non contigue</summary>
+12374;19;sottomenu;voce 12;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+12381;19;sottomenu;voce 12;;</details></blockquote>
+12390;19;sottomenu;voce 13;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+12396;19;sottomenu;voce 13;<b>Come si imposta.</b>;"</td></tr></table></details><details><summary>Come si imposta</summary><table><tr><td align=""justify"">"
+12400;19;sottomenu;voce 13;"<pre style=""font-size: smaller;"">";</details><details><summary>Regole</summary>
+12423;19;sottomenu;voce 13;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+12428;19;sottomenu;voce 13;;</details></blockquote>
+12435;19;sottomenu;voce 14;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
 12436;37;testo;modello markdown;Il controllo che il Package esegue;Il controllo che l'integrazione esegue
+12445;19;sottomenu;voce 14;<b>Come interviene.</b>;</details><details><summary>Come interviene</summary>
+12455;19;sottomenu;voce 14;<b>Cambio di velocità durante l'avviso.</b>;"</td></tr></table></details><details><summary>Cambio di velocità durante l'avviso</summary><table><tr><td align=""justify"">"
+12465;19;sottomenu;voce 14;<b>Cambio del mese programmato.</b>;"</td></tr></table></details><details><summary>Cambio del mese programmato</summary><table><tr><td align=""justify"">"
+12471;19;sottomenu;voce 14;<b>Mesi non programmati.</b>;"</td></tr></table></details><details><summary>Mesi non programmati</summary><table><tr><td align=""justify"">"
+12475;19;sottomenu;voce 14;<b>Prima dell'avvio.</b>;"</td></tr></table></details><details><summary>Prima dell'avvio</summary><table><tr><td align=""justify"">"
+12479;19;sottomenu;voce 14;<b>Perché conviene.</b>;"</td></tr></table></details><details><summary>Perché conviene</summary><table><tr><td align=""justify"">"
+12485;19;sottomenu;voce 14;<b>Esempio di programmazione.</b>;</details><details><summary>Esempio di programmazione</summary>
+12491;19;sottomenu;voce 14;<b>Consigli.</b>;"</td></tr></table></details><details><summary>Consigli</summary><table><tr><td align=""justify"">"
+12496;19;sottomenu;voce 14;<b>Programmazione Giornaliera / Mensile.</b>;"</td></tr></table></details><details><summary>Programmazione Giornaliera / Mensile</summary><table><tr><td align=""justify"">"
+12500;19;sottomenu;voce 14;<b>Valori impostabili.</b>;"</td></tr></table></details><details><summary>Valori impostabili</summary><table><tr><td align=""justify"">"
+12504;19;sottomenu;voce 14;;</details></blockquote>
+12515;19;sottomenu;voce 15;<strong>1° VMC Master - Profilo Elementi Chimici;<blockquote><details><summary>1° VMC Master - Profilo Elementi Chimici</summary>
+12523;19;sottomenu;voce 15;<strong>2° VMC Master - Profilo Umidità Interna di Avvio</strong>;"</pre></details><details><summary>2° VMC Master - Profilo Umidità Interna di Avvio</summary><pre style=""font-size: smaller;"">"
+12530;19;sottomenu;voce 15;<strong>3° VMC Master - Profilo Lim. Δ P. di Rugiada</strong>;"</pre></details><details><summary>3° VMC Master - Profilo Lim. Δ P. di Rugiada</summary><pre style=""font-size: smaller;"">"
+12537;19;sottomenu;voce 15;<strong>4° VMC Master - Profilo Calendario</strong>;"</pre></details><details><summary>4° VMC Master - Profilo Calendario</summary><pre style=""font-size: smaller;"">"
+12547;19;sottomenu;voce 15;<strong>5° VMC Master - Profilo Free Heating/Cooling</strong>;"</pre></details><details><summary>5° VMC Master - Profilo Free Heating/Cooling</summary><pre style=""font-size: smaller;"">"
+12556;19;sottomenu;voce 15;<strong>6° VMC Master - Profilo Audio</strong>;"</pre></details><details><summary>6° VMC Master - Profilo Audio</summary><pre style=""font-size: smaller;"">"
+12567;19;sottomenu;voce 15;<strong>Nota VMC Master - Pulisci cronologia Audio</strong>;"</pre></details><details><summary>Nota VMC Master - Pulisci cronologia Audio</summary><pre style=""font-size: smaller;"">"
+12574;19;sottomenu;voce 15;<strong>Nota VMC Master - Pulisci cronologia Entità</strong>;"</pre></details><details><summary>Nota VMC Master - Pulisci cronologia Entità</summary><pre style=""font-size: smaller;"">"
 12576;19;testo;modello markdown;"Cancella dal database lo storico (grafici e registro) delle entità del Package; entità e impostazioni restano invariate. Prima di procedere mostra un riquadro con il numero e l'elenco delle sole entità registrate nel database e chiede conferma con «Sì» o «No». Le entità registrate e quelle escluse sono indicate nell'unico elenco della sezione «recorder» del file vmc_master.yaml (riga commentata con # = registrata). Il file è scritto dall'integrazione e non va modificato: se viene modificato a mano, all'avvio di Home Assistant la sua copia viene salvata nella cartella vmc_master_backup, il file torna quello dell'integrazione e compare una notifica.";"Cancella dal database lo storico (grafici e registro) delle entità della VMC; entità e impostazioni restano invariate. Prima di procedere mostra un riquadro con il numero e l'elenco delle entità e chiede conferma con «Sì» o «No»."
+12591;19;sottomenu;voce 15;<strong>Nota Entità Scelte non Disponibili</strong>;"</pre></details><details><summary>Nota Entità Scelte non Disponibili</summary><pre style=""font-size: smaller;"">"
 12621;19;testo;modello markdown;<b>Quando i sensori della VMC vengono ricaricati</b>: dopo un aggiornamento dell'integrazione, 20-60 secondi dopo l'avvio, oppure con Impostazioni → Strumenti → YAML → Ricarica.;<b>Quando i sensori della VMC vengono ricaricati</b>: dopo un aggiornamento dell'integrazione oppure con «Ricarica» nel menu dell'integrazione (Impostazioni → Dispositivi e servizi).
+12650;19;sottomenu;voce 15;<strong>Nota VMC Master - Agg. Sensori</strong>;"</pre></details><details><summary>Nota VMC Master - Agg. Sensori</summary><pre style=""font-size: smaller;"">"
+12658;19;sottomenu;voce 15;<strong>Nota Grafici dei Sensori</strong>;"</pre></details><details><summary>Nota Grafici dei Sensori</summary><pre style=""font-size: smaller;"">"
 12665;48;testo;modello markdown;sono spiegati nella Nota Entità Scelte non Disponibili.;sono spiegati nella Nota Entità Scelte non Disponibili, qui sopra.
+12699;19;sottomenu;voce 15;<strong>Nota Conferma dei Pulsanti</strong>;"</pre></details><details><summary>Nota Conferma dei Pulsanti</summary><pre style=""font-size: smaller;"">"
 12699;19;testo;modello markdown;<strong>Nota Conferma degli Script</strong>;<strong>Nota Conferma dei Pulsanti</strong>
 12701;19;testo;modello markdown;Ogni script chiede conferma;Ogni pulsante chiede conferma
+12708;19;sottomenu;voce 15;<strong>Nota Countdown dei Pulsanti</strong>;"</pre></details><details><summary>Nota Countdown dei Pulsanti</summary><pre style=""font-size: smaller;"">"
 12708;19;testo;modello markdown;<strong>Nota Countdown degli Script</strong>;<strong>Nota Countdown dei Pulsanti</strong>
 12710;19;testo;modello markdown;Mentre gira uno script che dura qualche secondo,;Mentre è in corso un'operazione che dura qualche secondo,
 12713;32;testo;modello markdown;se l'automazione finisce prima gli eventi in coda), Profilo Inizializzazione 10 s, Reset Filtro 5 s. Alla fine dello script la riga scompare. Gli altri script durano al massimo pochi secondi;se l'integrazione finisce prima gli eventi in coda), Profilo Inizializzazione 10 s, Reset Filtro 5 s. Alla fine dell'operazione la riga scompare. Le altre operazioni durano al massimo pochi secondi
+12721;19;sottomenu;voce 15;<strong>Nota VMC OFF-Line</strong>;"</pre></details><details><summary>Nota VMC OFF-Line</summary><pre style=""font-size: smaller;"">"
 12734;25;testo;modello markdown;(vedere la Nota Avvio di Home Assistant).;(vedere la Nota Avvio di Home Assistant, qui sotto).
+12738;19;sottomenu;voce 15;<strong>Nota VMC di nuovo ON-Line</strong>;"</pre></details><details><summary>Nota VMC di nuovo ON-Line</summary><pre style=""font-size: smaller;"">"
 12755;19;testo;modello markdown;si è appena avviato (per esempio dopo Cambia IP VMC), prima;si è appena avviato, prima
 12758;19;testo;modello markdown;(vedere la Nota Avvio di Home Assistant).;(vedere la Nota Avvio di Home Assistant, qui sotto).
+12778;19;sottomenu;voce 15;<strong>Nota Avvio di Home Assistant</strong>;"</pre></details><details><summary>Nota Avvio di Home Assistant</summary><pre style=""font-size: smaller;"">"
+12803;19;sottomenu;voce 15;<strong>Nota Cambia IP VMC</strong>;"</pre></details><details><summary>Nota Cambia IP VMC</summary><pre style=""font-size: smaller;"">"
 12803;19;testo;modello markdown;<strong>Nota Cambia IP VMC (Riavvio di H.A.)</strong>;<strong>Nota Cambia IP VMC</strong>
 12805;19;testo;modello markdown;Il campo cambia l'IP con cui Home Assistant comunica con la VMC sulla porta 5001. Sono ammessi quattro numeri da 0 a 255 separati da punti, senza zeri iniziali. Non sono ammessi 0.x.x.x, 127.x.x.x, 169.254.x.x e gli indirizzi da 224.x.x.x in su. L'IP non deve essere già usato da un'altra VMC. Questo controllo vede solo le VMC già attive: una VMC appena aggiunta, in attesa del riavvio di Home Assistant, non viene vista. In quel caso, dopo il riavvio l'integrazione rimette l'IP di prima e lo segnala. Poi l'integrazione controlla che a quell'IP risponda la VMC con il suo nome. Se il nome della VMC non è ancora stato letto, basta che risponda una VMC. Se un controllo non va bene, non cambia nulla e sotto il campo compare il motivo. Altrimenti l'IP viene aggiornato in tutti i file del Package e dopo 2 secondi Home Assistant si riavvia. Il riavvio parte anche se l'Automazione VMC Master sta eseguendo altri eventi. Il campo non chiede conferma: verificare l'IP prima di scriverlo. Per salvare un IP a cui la VMC non risponde: Impostazioni → Dispositivi e servizi, nella pagina dell'integrazione, icona ingranaggio sulla riga della VMC → «Cambia l'IP della VMC».;L'IP della VMC si cambia da *Impostazioni → Dispositivi e servizi → VMC Master → ⚙️ → Cambia l'IP della VMC*.
+12828;19;sottomenu;voce 15;<strong>Nota Cambia Nome VMC</strong>;"</pre></details><details><summary>Nota Cambia Nome VMC</summary><pre style=""font-size: smaller;"">"
+12835;19;sottomenu;voce 15;<strong>VMC Master - Panic Button</strong>;"</pre></details><details><summary>VMC Master - Panic Button</summary><pre style=""font-size: smaller;"">"
 12838;19;testo;modello markdown;correttamente alle automazioni e/o comandi.;correttamente alle logiche automatiche e/o ai comandi.
 12841;19;testo;modello markdown;attende che l'automazione termini l'azione in corso;attende che l'integrazione termini l'azione in corso
 12842;49;testo;modello markdown;Inizializza tutte le Variabili Booleane su [False];Inizializza tutte le Spie e tutti gli Interruttori su Off
+12848;19;sottomenu;voce 15;<strong>VMC Master - Profilo Inizializzazione</strong>;"</pre></details><details><summary>VMC Master - Profilo Inizializzazione</summary><pre style=""font-size: smaller;"">"
 12850;19;testo;modello markdown;Da impiegare solo la prima volta appena installato il Package.;"Parte da solo una volta, 140 s dopo l'aggiunta di una VMC nuova (se la VMC è spenta, quando si accende); non parte per una VMC riaggiunta o passata dalla versione Marketplace. Il pulsante serve per rifarlo."
 12852;19;testo;modello markdown;Attiva i 6 Profili sopra Esposti, Riporta i Tempi di Attesa ai Valori Originali,;Attiva i 6 Profili sopra Esposti,
 12856;19;testo;modello markdown;Inizializza tutte le Variabili Booleane su [False];Inizializza tutte le Spie e tutti gli Interruttori su Off
@@ -2145,9 +2244,16 @@ riga;colonna;tipo;posto;prima;dopo
 <strong>VMC Master - Ripristina Tempi di Attesa Originali</strong>
 Non ha un pulsante nella scheda: i Tempi di Attesa sono fissi e non vanno modificati.
 Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso nel Profilo Inizializzazione e parte da solo a ogni avvio di Home Assistant.";(10 s). Non riavvia Home Assistant.
+12877;19;sottomenu;voce 15;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+12879;74;testo;modello markdown;I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli.;I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant (i Profili non la cambiano).
+12882;19;sottomenu;voce 15;;</details></blockquote>
 12887;19;testo;modello markdown;<summary><b>16 Booleans ON</b></summary>;<summary><b>16 Spie e Interruttori ON</b></summary>
+12889;19;sottomenu;voce 16;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
 12890;89;testo;modello markdown;"le variabili booleane (input_boolean) del Package che in questo momento sono su ON. Sono le «spie» con cui le automazioni ricordano quale logica sta comandando la VMC e a quale velocità tornare. Le variabili sono raggruppate per funzione: un riquadro compare solo se almeno una sua variabile è ON; se nessuna è ON la voce resta vuota.";"le spie e gli interruttori dell'integrazione che in questo momento sono su ON. Con le «spie» l'integrazione ricorda quale logica sta comandando la VMC e a quale velocità tornare. Spie e interruttori sono raggruppati per funzione: un riquadro compare solo se almeno uno dei suoi è ON; se nessuno è ON la voce resta vuota."
+12896;19;sottomenu;voce 16;<b>A cosa serve.</b>;"</td></tr></table></details><details><summary>A cosa serve</summary><table><tr><td align=""justify"">"
+12906;19;sottomenu;voce 16;<b>N.b.</b>;"</td></tr></table></details><details><summary>N.b.</summary><table><tr><td align=""justify"">"
 12906;31;testo;modello markdown;Le spie sono gestite solo dalle automazioni e non vanno modificate a mano.;Le spie sono gestite solo dall'integrazione e non si possono modificare a mano.
+12914;19;sottomenu;voce 16;{% if is_state('switch.vmc_master_opzioni_vmc', 'on') or;</details></blockquote>
 12914;35;nome;modello markdown;input_boolean.vmc_master_opzioni_vmc;switch.vmc_master_opzioni_vmc
 12916;29;nome;modello markdown;input_boolean.vmc_master_opzioni_monitoraggio_sensori;switch.vmc_master_opzioni_monitoraggio_sensori
 12918;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_offset_sensori;switch.vmc_master_opzioni_interruttore_offset_sensori
@@ -2372,25 +2478,74 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13588;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_riepilogo;switch.vmc_master_notifica_allerta_riepilogo
 13598;29;nome;modello markdown;input_boolean.vmc_master_popup_versione_corrente_vs_repository;binary_sensor.vmc_master_popup_versione_corrente_vs_repository
 13603;29;nome;modello markdown;input_boolean.vmc_master_popup_versione_corrente_vs_repository;binary_sensor.vmc_master_popup_versione_corrente_vs_repository
+13615;21;sottomenu;voce 17;<b>PRIORITA' DI ATTIVAZIONE DEGLI ALLARMI;<blockquote><details><summary>Priorità di attivazione degli allarmi</summary>
 13617;24;testo;modello markdown;I Secondi indicati sono fissi e non vanno modificati: il Profilo Inizializzazione li riporta comunque ai valori;I Secondi indicati sono fissi e non si possono modificare.
 13618;21;testo;modello markdown;originali. Mentre l'automazione;Mentre l'integrazione
+13625;21;sottomenu;voce 17;- Congelamento ≤ -18 [°C];"</td></tr></table></details><details><summary>- Congelamento</summary><table><tr><td align=""justify"">"
+13626;21;sottomenu;voce 17;- VMC Sensori Int. Δ Temp. > 23 [°C]:;"</td></tr></table></details><details><summary>- VMC Sensori Int. Δ Temp. > 23 [°C]</summary><table><tr><td align=""justify"">"
+13627;21;sottomenu;voce 17;- Inquinanti (CO₂ e VOC):;"</td></tr></table></details><details><summary>- Inquinanti (CO₂ e VOC)</summary><table><tr><td align=""justify"">"
+13628;21;sottomenu;voce 17;- Sup. Lim. Δ PdR con Inquinanti:;"</td></tr></table></details><details><summary>- Sup. Lim. Δ PdR con Inquinanti</summary><table><tr><td align=""justify"">"
+13629;21;sottomenu;voce 17;- Sup. Lim. Δ PdR:;"</td></tr></table></details><details><summary>- Sup. Lim. Δ PdR</summary><table><tr><td align=""justify"">"
+13630;21;sottomenu;voce 17;- Free Cool./Heat. con Inquinanti:;"</td></tr></table></details><details><summary>- Free Cool./Heat. con Inquinanti</summary><table><tr><td align=""justify"">"
+13631;21;sottomenu;voce 17;- Free Cool./Heat.:;"</td></tr></table></details><details><summary>- Free Cool./Heat.</summary><table><tr><td align=""justify"">"
+13632;21;sottomenu;voce 17;- Umidità: 28 Secondi;"</td></tr></table></details><details><summary>- Umidità</summary><table><tr><td align=""justify"">"
 13632;337;testo;modello markdown;un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3];un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3, voce 7]
+13633;21;sottomenu;voce 17;- Black-Out:;"</td></tr></table></details><details><summary>- Black-Out</summary><table><tr><td align=""justify"">"
 13633;284;testo;modello markdown;l'automazione non la distingue;l'integrazione non la distingue
 13633;1089;testo;modello markdown;"(automazione «VMC Master - Ripartenza della VMC»;";"(logica «Ripartenza della VMC» dell'integrazione;"
 13633;1534;testo;modello markdown;dello script della Fascia;della procedura della Fascia
+13634;21;sottomenu;voce 17;- Avvisi (riquadro degli Avvisi;"</td></tr></table></details><details><summary>- Avvisi</summary><table><tr><td align=""justify"">"
 13634;55;testo;modello markdown;avviso di aggiornamento del Package;avviso di aggiornamento dell'integrazione
+13636;21;sottomenu;voce 17;<b>CAMBIO MANUALE DELLA VELOCITÀ:</b>;"</td></tr></table></details><details><summary>Cambio manuale della velocità</summary><table><tr><td align=""justify"">"
 13636;64;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13645;111;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13646;137;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13648;99;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13650;21;sottomenu;voce 17;"<table width=""100%"">";</details><details><summary>Cambio di velocità durante un'allerta (comportamento misurato)</summary>
 13657;735;testo;modello markdown;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3], si ferma;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3, voce 7], si ferma
+13661;21;sottomenu;voce 17;"Esempio: la VMC è a Velocità 2 e la CO₂ sale;";</details><details><summary>Esempi</summary>
+13666;21;sottomenu;voce 17;<b>CALENDARIO:</b>;"</td></tr></table></details><details><summary>Calendario</summary><table><tr><td align=""justify"">"
 13666;173;testo;modello markdown;dello script della Fascia;della procedura della Fascia
 13667;425;testo;modello markdown;dello script della Fascia;della procedura della Fascia
+13669;21;sottomenu;voce 17;<b>COSA SUCCEDE SE SI SPEGNE UN INTERRUTTORE;"</td></tr></table></details><details><summary>Cosa succede se si spegne un interruttore</summary><table><tr><td align=""justify"">"
 13672;227;testo;modello markdown;finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3];finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7]
 13673;492;testo;modello markdown;Se invece si entra prima nel Calendario, oppure è già in corso un'altra allerta, e poi sale l'umidità, l'allerta Umidità non scatta e l'interruttore si spegne normalmente (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3];Se invece si entra prima nel Calendario, oppure è già in corso un'altra allerta, e poi sale l'umidità, l'allerta Umidità non scatta e l'interruttore si spegne normalmente (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7]
+13678;21;sottomenu;voce 17;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/18_priorita_allarmi.png";</details><details><summary>Schemi</summary>
+13685;19;sottomenu;voce 17;;</details></blockquote>
+13696;19;sottomenu;voce 18;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
 13698;83;testo;modello markdown;Il Package lo ricava dal;L'integrazione lo ricava dal
+13702;19;sottomenu;voce 18;<b>Perché il Punto di Rugiada.</b>;"</td></tr></table></details><details><summary>Perché il Punto di Rugiada</summary><table><tr><td align=""justify"">"
+13707;19;sottomenu;voce 18;<b>Come si legge.</b>;"</td></tr></table></details><details><summary>Come si legge</summary><table><tr><td align=""justify"">"
 13707;41;testo;modello markdown;Il Package confronta il Punto di Rugiada Interno;L'integrazione confronta il Punto di Rugiada Interno
+13723;19;sottomenu;voce 18;<b>Esempi.</b>;</details><details><summary>Esempi</summary>
+13727;19;sottomenu;voce 18;<b>Altri valori.</b>;"</td></tr></table></details><details><summary>Altri valori</summary><table><tr><td align=""justify"">"
+13730;19;sottomenu;voce 18;<b>Solo informativo.</b>;"</td></tr></table></details><details><summary>Solo informativo</summary><table><tr><td align=""justify"">"
+13732;19;sottomenu;voce 18;<b>Tabella di consultazione.</b>;"</td></tr></table></details><details><summary>Tabella di consultazione</summary><table><tr><td align=""justify"">"
+13738;19;sottomenu;voce 18;;</details></blockquote>
+13749;19;sottomenu;voce 19;"<p align=""center"">";<blockquote><details><summary>Grafico Muffa</summary>
+13758;19;sottomenu;voce 19;<b>Che cos'è.</b>;</details><details><summary>Che cos'è</summary>
+13768;19;sottomenu;voce 19;<b>Fonte.</b>;"</td></tr></table></details><details><summary>Fonte</summary><table><tr><td align=""justify"">"
+13771;19;sottomenu;voce 19;<b>Come si calcolano le medie.</b>;"</td></tr></table></details><details><summary>Come si calcolano le medie</summary><table><tr><td align=""justify"">"
+13779;19;sottomenu;voce 19;<b>Periodo di avvio.</b>;"</td></tr></table></details><details><summary>Periodo di avvio</summary><table><tr><td align=""justify"">"
+13788;19;sottomenu;voce 19;--- ### Tabella Livelli;</details><details><summary>Tabella Livelli</summary>
+13820;19;sottomenu;voce 19;--- ### Logica dell'Andamento;</details><details><summary>Logica dell'Andamento</summary>
+13878;19;sottomenu;voce 19;--- ### Soglie di Rischio;</details><details><summary>Soglie di Rischio</summary>
+13932;19;sottomenu;voce 19;--- *Mantieni l’ambiente sotto controllo:;</details></blockquote>
+13948;19;sottomenu;voce 20;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+13952;19;sottomenu;voce 20;<b>Come funziona.</b>;"</td></tr></table></details><details><summary>Come funziona</summary><table><tr><td align=""justify"">"
+13967;19;sottomenu;voce 20;<b>Da dove vengono le portate.</b>;</details><details><summary>Da dove vengono le portate</summary>
+13973;19;sottomenu;voce 20;<b>Quanto dura un ricambio.</b>;"</td></tr></table></details><details><summary>Quanto dura un ricambio</summary><table><tr><td align=""justify"">"
+13978;19;sottomenu;voce 20;<b>Esempio.</b>;</details><details><summary>Esempio</summary>
+13988;19;sottomenu;voce 20;<b>Ricambio in corso.</b>;</details><details><summary>Ricambio in corso</summary>
+13993;19;sottomenu;voce 20;<b>Totali del giorno.</b>;"</td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align=""justify"">"
+13999;19;sottomenu;voce 20;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+14004;19;sottomenu;voce 20;;</details></blockquote>
+14049;19;sottomenu;voce 22;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+14057;19;sottomenu;voce 22;<b>Colore del LED e del flusso.</b>;"</td></tr></table></details><details><summary>Colore del LED e del flusso</summary><table><tr><td align=""justify"">"
+14071;19;sottomenu;voce 22;<b>Scritte Alert sotto i tasti.</b>;</details><details><summary>Scritte Alert sotto i tasti</summary>
+14083;19;sottomenu;voce 22;<b>Come funziona.</b>;</details><details><summary>Come funziona</summary>
 14085;33;testo;modello markdown;che leggono le spie e le allerte dell'automazione. Servono solo all'interfaccia: non comandano la VMC e non registrano storico.;che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia: non comandano la VMC.
+14089;19;sottomenu;voce 22;;</details></blockquote>
 14096;27;nome;condizione;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 14108;1;riga tolta;riga;input_text.vmc_master_ip_insert;
 14110;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;

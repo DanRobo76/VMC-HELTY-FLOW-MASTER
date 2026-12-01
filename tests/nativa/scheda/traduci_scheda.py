@@ -37,6 +37,9 @@ Il traduttore parte dalla scheda della VMC Master senza le due sezioni
   cambia dall'ingranaggio della VMC;
 - ``chiave tipi``: nel modello che conta le voci dell'elenco per tipo, le chiavi dei
   domini di oggi diventano quelle di domani;
+- ``riga nuova`` (10.1): dopo la riga di un'entità di oggi entra la riga di un'entità che
+  c'è solo domani (``RIGHE_NUOVE``): in «Opzioni - Audio», dopo il Media Player,
+  «Seleziona Voce Notifiche Audio»;
 - ``esclusioni``: dal modello di «Pulisci cronologia» esce il ramo per le entità escluse dal
   Recorder (da ``{%- set escluse = ...`` a ``{%- else -%}``, e il suo ``{%- endif -%}``):
   domani nessuna entità è esclusa (un'integrazione del catalogo non può escludere entità dal
@@ -100,6 +103,14 @@ SERVIZI = {
 }
 COMANDO = "shell_command"
 PREMI = "button.press"
+
+# 10.1: le righe delle entità che ci sono solo domani, ognuna dopo la riga di un'entità di
+# oggi (stesso rientro, con l'ora dell'ultimo cambio come la riga di prima).
+RIGHE_NUOVE = {
+    "input_select.vmc_master_selected_media_player_entity": (
+        "select.vmc_master_selected_tts_engine"
+    ),
+}
 
 # Chiavi del modello «tipi» di «Pulisci cronologia» (dominio di oggi -> dominio di domani).
 CHIAVI_TIPI = {
@@ -389,6 +400,15 @@ TESTI = (
         "VELOCITÀ 1 PER L'ALLERTA UMIDITÀ [NOTA 3, PANNELLO INFORMAZIONI, VOCE 7]:",
         2,
     ),
+    # 10.1: la voce 15 dice dove si sceglie la voce che legge le Notifiche Audio
+    Testo(
+        "I valori impostati dai Profili si possono poi modificare liberamente entro i"
+        " rispettivi intervalli.",
+        "I valori impostati dai Profili si possono poi modificare liberamente entro i"
+        " rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in"
+        " [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant (i"
+        " Profili non la cambiano).",
+    ),
     # i richiami alle Note della voce 15 dicono dove sono
     Testo(
         "Vedere Pannello Informazioni, Nota Entità Scelte non Disponibili.",
@@ -439,10 +459,11 @@ COMMENTI = (
         "(https://github.com/DanRobo76/VMC-HELTY-FLOW-MARKETPLACE)",
         "(https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER)",
     ),
-    # la scheda nativa è cambiata con la 9.0.0b46 (campo «Cambia IP VMC» tolto) e con la
-    # 9.0.0b47 (testi più chiari: Ping e Note): la sua
+    # la scheda nativa è cambiata con la 9.0.0b46 (campo «Cambia IP VMC» tolto), con la
+    # 9.0.0b47 (testi più chiari: Ping e Note) e con la 10.1.0 (voce delle Notifiche Audio,
+    # sottomenu del pannello Informazioni): la sua
     # versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 9.0.0b47]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.1.0]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
@@ -458,6 +479,630 @@ RAMO_ESCLUSE = (
 )
 _ALTRIMENTI = "{%- else -%}"
 _FINE_SE = "{%- endif -%}"
+
+
+# ------------------------------------------------------------------ sottomenu
+@dataclass(frozen=True)
+class Sottomenu:
+    """Un sottomenu di una voce del Pannello Informazioni (richiesta del proprietario per la
+    10.1.0: le voci lunghe divise per argomento in sottomenu cliccabili come il menù
+    principale, senza cambiare il testo).
+
+    Comincia dove comincia il testo ``inizio`` (parole separate da uno spazio; nel file fra due
+    parole qualsiasi spazio, a capo o riga vuota), trovato una volta sola nella voce numero
+    ``voce``, e finisce dove comincia il sottomenu che segue nella stessa voce o alla fine della
+    voce. ``titolo`` è la riga cliccabile, presa dal testo (le intestazioni in grassetto senza il
+    punto finale, i nomi delle voci di un elenco, delle Note, delle immagini); ``None``: da
+    ``inizio`` alla fine la voce resta visibile, fuori dai sottomenu (letture in tempo reale,
+    motto finale)."""
+
+    voce: int
+    inizio: str
+    titolo: str | None
+
+
+def _paragrafi(voce: int, *titoli: str) -> tuple[Sottomenu, ...]:
+    """I sottomenu che cominciano dalle intestazioni ``<b>Titolo.</b>`` della voce."""
+    return tuple(Sottomenu(voce, f"<b>{t}.</b>", t) for t in titoli)
+
+
+# Le voci lunghe (più di due capoversi o più di circa 600 caratteri di testo); restano come
+# sono le voci corte: 3 Status Pannello Led, 9 Umidità Assoluta, 21 Elenco VMC Installate.
+# Le immagini restano nel sottomenu che illustrano (quello che finisce con loro), quelle a sé
+# hanno un sottomenu con il loro testo alternativo («alt») come titolo.
+SOTTOMENU = (
+    # 1 Info Lettura Dati nella VMC: le letture in tempo reale restano visibili
+    *_paragrafi(
+        1,
+        "Che cosa mostra",
+        "A cosa serve",
+        "Verifica On-Line (Ping)",
+        "Timer Lettura Dati VMC",
+    ),
+    Sottomenu(1, "<strong>- Verifica On-Line (Ping)</strong>", None),
+    # 2 Status Routine Sensori
+    *_paragrafi(2, "Che cos'è", "Impostazione consigliata: Off"),
+    Sottomenu(2, "<b>Con le routine spente</b>", "Con le routine spente"),
+    *_paragrafi(2, "Telecomando"),
+    Sottomenu(2, "<b>N.b.</b>", "N.b."),
+    # 4 Congelamento, 5 Diff. Temp.
+    *(
+        sottomenu
+        for voce in (4, 5)
+        for sottomenu in (
+            *_paragrafi(voce, "Che cos'è", "Come interviene", "Priorità sulle impostazioni"),
+            Sottomenu(voce, "<b>N.b.</b>", "N.b."),
+            *_paragrafi(voce, "Valori impostabili"),
+        )
+    ),
+    # 6 Punto di Rugiada
+    *_paragrafi(6, "Che cos'è", "Formazione di condensa", "Calcolo"),
+    # 7 Umidità Interna: la tabella delle fasce, il Limite e l'immagine con il titolo della voce
+    *_paragrafi(7, "Che cos'è"),
+    Sottomenu(7, '<table width="100%">', "Fasce, Avvio e Arresto"),
+    *_paragrafi(7, "Note", "Valori impostabili"),
+    # 8 Verifica Superamento del [Lim. Δ P. di Rugiada]
+    *_paragrafi(8, "Che cos'è"),
+    Sottomenu(8, "<b>Δ P. di Rugiada</b> =", "Δ P. di Rugiada"),
+    Sottomenu(
+        8, "<b>Se il Δ raggiunge o supera il Set</b>", "Se il Δ raggiunge o supera il Set"
+    ),
+    Sottomenu(
+        8,
+        "<b>Tabella di Attivazione della VMC in Base al Punto di Rugiada:</b>",
+        "Tabella di Attivazione della VMC in Base al Punto di Rugiada",
+    ),
+    Sottomenu(8, "### Spiegazione", "Spiegazione"),
+    Sottomenu(
+        8,
+        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        'Informazioni/formula_delta_pdr.png',
+        "Confronto del Δ Punto di Rugiada con il Set",
+    ),
+    Sottomenu(
+        8,
+        "Suggerimenti di impostazione del [Set Lim. Δ P. di Rugiada]:",
+        "Suggerimenti di impostazione del [Set Lim. Δ P. di Rugiada]",
+    ),
+    # 10 Range Sensore CO₂, 11 Range Sensore VOC: l'immagine e la tabella delle fasce insieme
+    *_paragrafi(10, "Che cosa indica"),
+    Sottomenu(
+        10,
+        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        'Informazioni/11_co2.png',
+        "Fasce di concentrazione",
+    ),
+    *_paragrafi(10, "Riquadro di avviso Inquinanti"),
+    Sottomenu(
+        10,
+        "<b>Con l'interruttore [VMC ON/OFF, in Funzione del Lim. CO₂ e/o VOC] su ON:</b>",
+        "Con l'interruttore [VMC ON/OFF, in Funzione del Lim. CO₂ e/o VOC] su ON",
+    ),
+    Sottomenu(10, "<b>Con l'interruttore su OFF:</b>", "Con l'interruttore su OFF"),
+    *_paragrafi(10, "Valori impostabili"),
+    *_paragrafi(11, "Che cosa indica"),
+    Sottomenu(
+        11,
+        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        'Informazioni/12_voc.png',
+        "Fasce di concentrazione",
+    ),
+    *_paragrafi(11, "Riquadro di avviso Inquinanti", "Valori impostabili"),
+    # 12 Calendario
+    *_paragrafi(12, "Che cos'è", "Come interviene", "Giorno non valido"),
+    Sottomenu(
+        12,
+        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        'Informazioni/13_calendario.png',
+        "Esempio di programmazione del Calendario",
+    ),
+    Sottomenu(12, '<pre style="font-size: smaller;">', "Regole"),
+    Sottomenu(
+        12,
+        "<strong>Es. Programmazione 1° e 2° Fascia contigue,",
+        "Es. Programmazione 1° e 2° Fascia contigue",
+    ),
+    Sottomenu(
+        12,
+        "<strong>Es. Programmazione 1° e 2° Fascia non contigue,",
+        "Es. Programmazione 1° e 2° Fascia non contigue",
+    ),
+    *_paragrafi(12, "Valori impostabili"),
+    # 13 Free Heating / Free Cooling
+    *_paragrafi(13, "Che cos'è", "Come si imposta"),
+    Sottomenu(13, '<pre style="font-size: smaller;">', "Regole"),
+    *_paragrafi(13, "Valori impostabili"),
+    # 14 Riscaldamento / Raffrescamento
+    *_paragrafi(
+        14,
+        "Che cos'è",
+        "Come interviene",
+        "Cambio di velocità durante l'avviso",
+        "Cambio del mese programmato",
+        "Mesi non programmati",
+        "Prima dell'avvio",
+        "Perché conviene",
+        "Esempio di programmazione",
+        "Consigli",
+        "Programmazione Giornaliera / Mensile",
+        "Valori impostabili",
+    ),
+    # 15 Profili: ogni Profilo, ogni Nota e ogni pulsante (il titolo è la sua intestazione)
+    Sottomenu(
+        15,
+        "<strong>1° VMC Master - Profilo Elementi Chimici",
+        "1° VMC Master - Profilo Elementi Chimici",
+    ),
+    *(
+        Sottomenu(15, f"<strong>{titolo}</strong>", titolo)
+        for titolo in (
+            "2° VMC Master - Profilo Umidità Interna di Avvio",
+            "3° VMC Master - Profilo Lim. Δ P. di Rugiada",
+            "4° VMC Master - Profilo Calendario",
+            "5° VMC Master - Profilo Free Heating/Cooling",
+            "6° VMC Master - Profilo Audio",
+            "Nota VMC Master - Pulisci cronologia Audio",
+            "Nota VMC Master - Pulisci cronologia Entità",
+            "Nota Entità Scelte non Disponibili",
+            "Nota VMC Master - Agg. Sensori",
+            "Nota Grafici dei Sensori",
+            "Nota Conferma dei Pulsanti",
+            "Nota Countdown dei Pulsanti",
+            "Nota VMC OFF-Line",
+            "Nota VMC di nuovo ON-Line",
+            "Nota Avvio di Home Assistant",
+            "Nota Cambia IP VMC",
+            "Nota Cambia Nome VMC",
+            "VMC Master - Panic Button",
+            "VMC Master - Profilo Inizializzazione",
+        )
+    ),
+    *_paragrafi(15, "Valori impostabili"),
+    # 16 Spie e Interruttori ON: il pannello delle spie in tempo reale resta visibile
+    *_paragrafi(16, "Che cos'è", "A cosa serve"),
+    Sottomenu(16, "<b>N.b.</b>", "N.b."),
+    Sottomenu(16, "{% if is_state('switch.vmc_master_opzioni_vmc', 'on') or", None),
+    # 17 Logiche di Funzionamento: le voci dell'elenco delle priorità come nell'esempio del
+    # proprietario («- Congelamento», «- VMC Sensori Int. Δ Temp. > 23 [°C]»), poi i titoli
+    # dei capoversi in maiuscolo, la tabella, gli esempi e gli schemi
+    Sottomenu(
+        17,
+        "<b>PRIORITA' DI ATTIVAZIONE DEGLI ALLARMI",
+        "Priorità di attivazione degli allarmi",
+    ),
+    *(
+        Sottomenu(17, f"- {inizio}", f"- {titolo}")
+        for inizio, titolo in (
+            ("Congelamento ≤ -18 [°C]", "Congelamento"),
+            ("VMC Sensori Int. Δ Temp. > 23 [°C]:", "VMC Sensori Int. Δ Temp. > 23 [°C]"),
+            ("Inquinanti (CO₂ e VOC):", "Inquinanti (CO₂ e VOC)"),
+            ("Sup. Lim. Δ PdR con Inquinanti:", "Sup. Lim. Δ PdR con Inquinanti"),
+            ("Sup. Lim. Δ PdR:", "Sup. Lim. Δ PdR"),
+            ("Free Cool./Heat. con Inquinanti:", "Free Cool./Heat. con Inquinanti"),
+            ("Free Cool./Heat.:", "Free Cool./Heat."),
+            ("Umidità: 28 Secondi", "Umidità"),
+            ("Black-Out:", "Black-Out"),
+            ("Avvisi (riquadro degli Avvisi", "Avvisi"),
+        )
+    ),
+    Sottomenu(17, "<b>CAMBIO MANUALE DELLA VELOCITÀ:</b>", "Cambio manuale della velocità"),
+    Sottomenu(
+        17,
+        '<table width="100%">',
+        "Cambio di velocità durante un'allerta (comportamento misurato)",
+    ),
+    Sottomenu(17, "Esempio: la VMC è a Velocità 2 e la CO₂ sale;", "Esempi"),
+    Sottomenu(17, "<b>CALENDARIO:</b>", "Calendario"),
+    Sottomenu(
+        17,
+        "<b>COSA SUCCEDE SE SI SPEGNE UN INTERRUTTORE",
+        "Cosa succede se si spegne un interruttore",
+    ),
+    Sottomenu(
+        17,
+        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        'Informazioni/18_priorita_allarmi.png',
+        "Schemi",
+    ),
+    # 18 Indice di Benessere
+    *_paragrafi(
+        18,
+        "Che cos'è",
+        "Perché il Punto di Rugiada",
+        "Come si legge",
+        "Esempi",
+        "Altri valori",
+        "Solo informativo",
+        "Tabella di consultazione",
+    ),
+    # 19 Andamento Rischio Muffa: il grafico in cima, i capoversi e le tre tabelle (ognuna con
+    # la sua riga di separazione); il motto finale resta visibile
+    Sottomenu(19, '<p align="center">', "Grafico Muffa"),
+    *_paragrafi(
+        19, "Che cos'è", "Fonte", "Come si calcolano le medie", "Periodo di avvio"
+    ),
+    Sottomenu(19, "--- ### Tabella Livelli", "Tabella Livelli"),
+    Sottomenu(19, "--- ### Logica dell'Andamento", "Logica dell'Andamento"),
+    Sottomenu(19, "--- ### Soglie di Rischio", "Soglie di Rischio"),
+    Sottomenu(19, "--- *Mantieni l’ambiente sotto controllo:", None),
+    # 20 Ricambi Aria al Giorno
+    *_paragrafi(
+        20,
+        "Che cos'è",
+        "Come funziona",
+        "Da dove vengono le portate",
+        "Quanto dura un ricambio",
+        "Esempio",
+        "Ricambio in corso",
+        "Totali del giorno",
+        "Valori impostabili",
+    ),
+    # 22 Intestazione Animata e Scritte Alert
+    *_paragrafi(
+        22,
+        "Che cos'è",
+        "Colore del LED e del flusso",
+        "Scritte Alert sotto i tasti",
+        "Come funziona",
+    ),
+)
+
+# Il marcatore dei sottomenu: le voci con sottomenu li hanno tutti dentro un «blockquote» (il
+# frontend lo disegna rientrato, con la riga verticale a sinistra: un livello sotto le voci
+# del menù principale); ogni sottomenu è un «details» con il titolo nel «summary», senza
+# grassetto (le voci del menù principale sono in grassetto). Tag e attributi sono quelli che
+# ha-markdown tiene (filterXSS di markdown-worker: blockquote, details, summary, table, tr,
+# td con align, pre senza attributi utili).
+GRUPPO_APERTO, GRUPPO_CHIUSO = "<blockquote>", "</blockquote>"
+SOTTOMENU_CHIUSO = "</details>"
+
+
+def sottomenu_aperto(titolo: str) -> str:
+    """La riga cliccabile di un sottomenu."""
+    return f"<details><summary>{titolo}</summary>"
+
+
+# I contenitori aperti dove comincia un sottomenu, che il passo chiude prima del sottomenu e
+# riapre subito dopo il titolo con gli stessi tag (nomi dei tag aperti -> tag di apertura
+# come sono scritti nel testo, tag di chiusura): il testo dentro resta lo stesso.
+CONTENITORI = {
+    (): ("", ""),
+    ("table", "tr", "td"): ('<table><tr><td align="justify">', "</td></tr></table>"),
+    ("pre",): ('<pre style="font-size: smaller;">', "</pre>"),
+}
+# Un pezzo inserito dal passo: la chiusura di un contenitore, l'inizio del gruppo o la fine
+# del sottomenu di prima, la riga del titolo (o la fine del gruppo), la riapertura dello
+# stesso contenitore; poi, se il pezzo è un blocco a sé del markdown, le righe vuote (nel file
+# due righe vuote e il rientro, nel testo letto una riga vuota). Nessun pezzo così c'è nella
+# scheda senza sottomenu: le sue righe di titolo hanno il grassetto e «</details></blockquote>»
+# non c'è.
+_CENTRO = (
+    rf"(?:(?:{re.escape(GRUPPO_APERTO)}|{re.escape(SOTTOMENU_CHIUSO)})"
+    r"<details><summary>[^<\r\n]+</summary>"
+    rf"|{re.escape(SOTTOMENU_CHIUSO + GRUPPO_CHIUSO)})"
+)
+PEZZO_SOTTOMENU = re.compile(
+    "(?:"
+    + "|".join(
+        f"{re.escape(chiudi)}{_CENTRO}{re.escape(apri)}"
+        for apri, chiudi in sorted(CONTENITORI.values(), reverse=True)
+    )
+    + r")(?:(?:\r?\n){3}[ ]*|\n\n)?"
+)
+
+
+def togli_sottomenu(testo: str) -> str:
+    """Il testo (file della scheda, testo letto dal YAML o reso dal modello Jinja) senza i
+    pezzi inseriti dal passo dei sottomenu."""
+    return PEZZO_SOTTOMENU.sub("", testo)
+
+
+@dataclass(frozen=True)
+class Inserimento:
+    """Un pezzo inserito dal passo dei sottomenu, a ``posizione`` del testo prima del passo
+    (``inizio``: il testo dove comincia il sottomenu, vuoto alla fine della voce)."""
+
+    posizione: int
+    testo: str
+    voce: int
+    inizio: str
+    titolo: str | None
+
+
+# Dove comincia un sottomenu: un tag HTML, un modello Jinja o un commento
+_TOKEN_HTML = re.compile(
+    r"(?P<jinja>\{%.*?%\}|\{\{.*?\}\}|\{#.*?#\})"
+    r"|<!--.*?-->"
+    r"|<(?P<chiude>/?)(?P<nome>[A-Za-z][A-Za-z0-9-]*)(?:\s[^<>]*)?/?>",
+    re.DOTALL,
+)
+_JINJA_APRE = re.compile(r"\{%-?\s*(?:if|for|macro|call|filter|raw|with|block)\b")
+_JINJA_CHIUDE = re.compile(r"\{%-?\s*end(?:if|for|macro|call|filter|raw|with|block)\b")
+_VUOTI = frozenset(
+    {
+        "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
+        "param", "source", "track", "wbr",
+    }
+)
+_VOCE_INFORMAZIONI = re.compile(r"\s*<summary><(?:b|strong)>(\d+)\s")
+# Le righe che cominciano un blocco HTML del markdown (marked, come CommonMark: tipo 1 fino al
+# tag di chiusura, tipo 6 e 7 fino alla riga vuota; i tipi 1 e 6 interrompono un capoverso)
+_TAG_BLOCCO = (
+    "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|"
+    "details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|"
+    "h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|"
+    "ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|"
+    "tr|track|ul"
+)
+_HTML_1 = re.compile(r" {0,3}<(script|pre|style|textarea)(?:[\s>]|$)", re.IGNORECASE)
+_HTML_6 = re.compile(rf" {{0,3}}</?(?:{_TAG_BLOCCO})(?:[ \t>]|/>|$)", re.IGNORECASE)
+_HTML_7 = re.compile(
+    r" {0,3}(?:<(?!(?:script|pre|style|textarea)\b)[A-Za-z][\w-]*(?:\s[^<>]*)?/?>"
+    r"|</(?!(?:script|pre|style|textarea)\b)[A-Za-z][\w-]*\s*>)[ \t]*$",
+    re.IGNORECASE,
+)
+
+
+def _blocchi_markdown(testo: str) -> list[tuple[int, int, bool]]:
+    """I blocchi del markdown del testo letto: (inizio, fine, blocco HTML)."""
+    righe, inizi, a = testo.split("\n"), [], 0
+    for riga in righe:
+        inizi.append(a)
+        a += len(riga) + 1
+    vuota = [not r.strip(" \t") for r in righe]
+    blocchi, i = [], 0
+    while i < len(righe):
+        if vuota[i]:
+            i += 1
+            continue
+        j, html = i, True
+        if tipo_1 := _HTML_1.match(righe[i]):
+            fine = re.compile(rf"</{tipo_1[1]}>", re.IGNORECASE)
+            while j + 1 < len(righe) and not fine.search(righe[j]):
+                j += 1
+        elif _HTML_6.match(righe[i]) or _HTML_7.match(righe[i]):
+            while j + 1 < len(righe) and not vuota[j + 1]:
+                j += 1
+        else:
+            html = False
+            while (
+                j + 1 < len(righe)
+                and not vuota[j + 1]
+                and not _HTML_1.match(righe[j + 1])
+                and not _HTML_6.match(righe[j + 1])
+            ):
+                j += 1
+        blocchi.append((inizi[i], inizi[j] + len(righe[j]), html))
+        i = j + 1
+    return blocchi
+
+
+@dataclass
+class _Aperto:
+    """Un tag HTML aperto: nome, testo del tag, inizio e fine del tag nel testo."""
+
+    nome: str
+    tag: str
+    inizio: int
+    fine: int
+    voce: int | None = None
+
+
+@dataclass
+class _Voce:
+    numero: int
+    elemento: _Aperto
+    corpo: int  # dopo «</summary>»
+    fine: int = -1  # inizio del «</details>» che la chiude
+
+
+def _scansiona(
+    testo: str, inizio: int, fine: int, posti: list[int]
+) -> tuple[dict[int, _Voce], dict[int, tuple[list[_Aperto], int, bool]]]:
+    """Le voci del Pannello Informazioni in [inizio, fine) e, per ogni posizione di ``posti``,
+    i tag HTML aperti, la profondità dei blocchi Jinja e se la posizione cade dentro un tag o
+    un modello."""
+    voci: dict[int, _Voce] = {}
+    aperti: list[_Aperto] = []
+    profondita = 0
+    stati: dict[int, tuple[list[_Aperto], int, bool]] = {}
+    attesi = sorted(set(posti))
+    k = 0
+    for token in _TOKEN_HTML.finditer(testo, inizio, fine):
+        a, b = token.span()
+        while k < len(attesi) and attesi[k] < b:
+            dentro = a < attesi[k]
+            stati[attesi[k]] = (list(aperti), profondita, dentro)
+            k += 1
+        if token["jinja"]:
+            if _JINJA_APRE.match(token["jinja"]):
+                profondita += 1
+            elif _JINJA_CHIUDE.match(token["jinja"]):
+                profondita -= 1
+            continue
+        nome = (token["nome"] or "").lower()
+        if not nome:
+            continue
+        if token["chiude"]:
+            trovati = [i for i, e in enumerate(aperti) if e.nome == nome]
+            if not trovati:
+                continue
+            chiusi, aperti = aperti[trovati[-1] :], aperti[: trovati[-1]]
+            for elemento in chiusi:
+                if elemento.voce is not None:
+                    if elemento is not chiusi[0]:
+                        raise NonTraducibile(
+                            f"voce {elemento.voce}: chiusa da un «</{nome}>»"
+                        )
+                    voci[elemento.voce].fine = a
+        elif nome not in _VUOTI and not token.group(0).endswith("/>"):
+            elemento = _Aperto(nome, token.group(0), a, b)
+            numero = nome == "details" and _VOCE_INFORMAZIONI.match(testo, b)
+            if numero:
+                elemento.voce = int(numero[1])
+                if elemento.voce in voci:
+                    raise NonTraducibile(f"voce {elemento.voce} del Pannello due volte")
+                corpo = testo.index("</summary>", b) + len("</summary>")
+                voci[elemento.voce] = _Voce(elemento.voce, elemento, corpo)
+            aperti.append(elemento)
+    for posto in attesi[k:]:
+        stati[posto] = (list(aperti), profondita, False)
+    return voci, stati
+
+
+_CARICATORE = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def _modello_inizio(inizio: str) -> re.Pattern[str]:
+    """Il testo ``inizio`` come espressione regolare: fra due parole qualsiasi spazio, a capo
+    o riga vuota."""
+    return re.compile(r"\s+".join(re.escape(p) for p in inizio.split()))
+
+
+def _scalare_informazioni(testo: str) -> tuple[int, int, int]:
+    """Il testo della scheda markdown del Pannello Informazioni (``content: >-``): posizione
+    dell'indicatore «>-», fine del testo, rientro delle sue righe."""
+    if testo.count("<strong>Indice:</strong>") != 1:
+        raise NonTraducibile("Pannello Informazioni: «Indice:» non trovato una volta")
+    indice = testo.index("<strong>Indice:</strong>")
+    chiave = testo.rfind("content: >-", 0, indice)
+    if chiave < 0:
+        raise NonTraducibile("Pannello Informazioni: «content: >-» non trovato")
+    riga = testo.find("\n", chiave) + 1
+    prima = re.compile(r"[ ]*\S").search(testo, riga)
+    rientro = len(re.match(r"[ ]*", testo[testo.rfind("\n", 0, prima.start()) + 1 :])[0])
+    for trovata in re.finditer(r"^([ ]*)\S", testo[riga:], re.MULTILINE):
+        if len(trovata[1]) < rientro:
+            fine = riga + trovata.start()
+            break
+    else:
+        fine = len(testo)
+    if not chiave < indice < fine:
+        raise NonTraducibile("Pannello Informazioni: «Indice:» fuori dal suo testo")
+    return chiave + len("content: "), fine, rientro
+
+
+def inserisci_sottomenu(
+    testo: str, sottomenu: tuple[Sottomenu, ...], a_capo: str = "\r\n"
+) -> tuple[str, list[Inserimento]]:
+    """Il testo della scheda con i sottomenu e i pezzi inseriti (le posizioni sono quelle del
+    testo prima del passo). Il passo inserisce soltanto: le righe di titolo, la fine dei
+    sottomenu e del gruppo e, dove un sottomenu comincia dentro un riquadro
+    ``<table><tr><td align="justify">`` o un ``<pre>``, la loro chiusura e riapertura con gli
+    stessi tag; tutto il resto resta identico, byte per byte.
+
+    Un sottomenu che comincia subito dopo l'apertura di un riquadro (solo spazi in mezzo)
+    comincia prima del riquadro, per non lasciare un riquadro vuoto. Dentro un blocco HTML del
+    markdown il pezzo va nella riga; all'inizio di un blocco è un blocco a sé (con le righe
+    vuote), così il blocco che segue resta lo stesso markdown. Ferma la traduzione
+    (``NonTraducibile``) un inizio non trovato una volta nella sua voce, o dentro un tag, un
+    modello Jinja, un blocco Jinja, un blocco markdown che non è HTML, un contenitore diverso
+    da quelli di ``CONTENITORI``."""
+    if not sottomenu:
+        return testo, []
+    indicatore, fine_scalare, rientro = _scalare_informazioni(testo)
+    voci, _stati = _scansiona(testo, indicatore, fine_scalare, [])
+    # gli inizi, voce per voce, nell'ordine dei sottomenu
+    punti: list[tuple[int, Sottomenu | None, int]] = []  # (posizione, sottomenu, voce)
+    per_voce: dict[int, list[Sottomenu]] = {}
+    for s in sottomenu:
+        per_voce.setdefault(s.voce, []).append(s)
+    for numero, elenco in per_voce.items():
+        voce = voci.get(numero)
+        if voce is None or voce.fine < 0:
+            raise NonTraducibile(f"voce {numero} del Pannello Informazioni non trovata")
+        if [s.titolo for s in elenco[:-1]].count(None) or elenco[0].titolo is None:
+            raise NonTraducibile(f"voce {numero}: la fine dei sottomenu non è l'ultima")
+        ultimo = voce.corpo
+        for s in elenco:
+            trovati = list(_modello_inizio(s.inizio).finditer(testo, voce.corpo, voce.fine))
+            if len(trovati) != 1:
+                raise NonTraducibile(
+                    f"voce {numero}: inizio {s.inizio!r} trovato {len(trovati)} volte"
+                )
+            if trovati[0].start() <= ultimo:
+                raise NonTraducibile(f"voce {numero}: inizio {s.inizio!r} fuori ordine")
+            ultimo = trovati[0].start()
+            punti.append((ultimo, s, numero))
+        if elenco[-1].titolo is not None:
+            punti.append((voce.fine, None, numero))
+    _voci, stati = _scansiona(testo, indicatore, fine_scalare, [p for p, _s, _v in punti])
+    # i contenitori aperti in ogni punto (dentro la voce), spostando il punto prima di un
+    # contenitore appena aperto
+    tagli: list[tuple[int, Sottomenu | None, int, tuple[str, ...]]] = []
+    for posizione, s, numero in punti:
+        aperti, profondita, dentro = stati[posizione]
+        dove = f"voce {numero}, inizio {s.inizio if s else '(fine della voce)'!r}"
+        if dentro or profondita:
+            raise NonTraducibile(f"{dove}: dentro un tag, un modello o un blocco Jinja")
+        voce = voci[numero]
+        if voce.elemento not in aperti:
+            raise NonTraducibile(f"{dove}: fuori dalla voce")
+        aperti = aperti[aperti.index(voce.elemento) + 1 :]
+        while aperti and not testo[aperti[-1].fine : posizione].strip():
+            posizione = aperti.pop().inizio
+        nomi = tuple(e.nome for e in aperti)
+        tag = re.sub(r"\s+", " ", "".join(e.tag for e in aperti))
+        if CONTENITORI.get(nomi, ("?",))[0] != tag:
+            raise NonTraducibile(f"{dove}: dentro {tag!r}")
+        tagli.append((posizione, s, numero, nomi))
+    # dove cade ogni punto nel markdown: si legge il testo con un segno in ogni punto
+    segni = {p: chr(0xE000 + i) for i, (p, *_resto) in enumerate(tagli)}
+    if len(segni) != len(tagli) or any(segno in testo for segno in segni.values()):
+        raise NonTraducibile("segni dei sottomenu non unici")
+    pezzi, dove = [], indicatore
+    for p in sorted(segni):
+        pezzi += [testo[dove:p], segni[p]]
+        dove = p
+    pezzi.append(testo[dove:fine_scalare])
+    letto = yaml.load("x: " + "".join(pezzi), Loader=_CARICATORE)["x"]
+    posti_letti: dict[str, int] = {}
+    for c in segni.values():
+        posti_letti[c] = letto.index(c) - len(posti_letti)
+    pulito = letto
+    for c in segni.values():
+        pulito = pulito.replace(c, "")
+    blocchi = _blocchi_markdown(pulito)
+    inserimenti: list[Inserimento] = []
+    gruppo_aperto: set[int] = set()
+    for posizione, s, numero, nomi in tagli:
+        o = posti_letti[segni[posizione]]
+        blocco = next((b for b in blocchi if b[0] <= o < b[1]), None)
+        dove = f"voce {numero}, inizio {s.inizio if s else '(fine della voce)'!r}"
+        if blocco is None:
+            raise NonTraducibile(f"{dove}: fuori dai blocchi del markdown")
+        riga = pulito[blocco[0] : blocco[1]].split("\n", 1)[0]
+        a_inizio = o == blocco[0] + len(riga) - len(riga.lstrip(" "))
+        apri, chiudi = CONTENITORI[nomi]
+        if s is None or s.titolo is None:
+            centro = SOTTOMENU_CHIUSO + GRUPPO_CHIUSO
+            gruppo_aperto.discard(numero)
+        elif numero in gruppo_aperto:
+            centro = SOTTOMENU_CHIUSO + sottomenu_aperto(s.titolo)
+        else:
+            centro = GRUPPO_APERTO + sottomenu_aperto(s.titolo)
+            gruppo_aperto.add(numero)
+        pezzo = f"{chiudi}{centro}{apri}"
+        if a_inizio:
+            inizio_riga = testo.rfind("\n", 0, posizione) + 1
+            if nomi or testo[inizio_riga:posizione] != " " * rientro:
+                raise NonTraducibile(f"{dove}: blocco del markdown non a inizio riga")
+            pezzo += a_capo * 3 + " " * rientro
+        elif not blocco[2]:
+            raise NonTraducibile(f"{dove}: dentro un blocco markdown che non è HTML")
+        inserimenti.append(
+            Inserimento(posizione, pezzo, numero, s.inizio if s else "", s and s.titolo)
+        )
+    inserimenti.sort(key=lambda i: i.posizione)
+    pezzi, dove = [], 0
+    for inserimento in inserimenti:
+        pezzi += [testo[dove : inserimento.posizione], inserimento.testo]
+        dove = inserimento.posizione
+    pezzi.append(testo[dove:])
+    nuovo = "".join(pezzi)
+    if togli_sottomenu(nuovo) != testo:
+        raise NonTraducibile("i pezzi dei sottomenu non si tolgono senza ambiguità")
+    return nuovo, inserimenti
 
 
 DOMINI_DI_OGGI = frozenset(
@@ -577,6 +1222,8 @@ class Traduzione:
 
     testo: str
     modifiche: list[Modifica]
+    # i pezzi inseriti dal passo dei sottomenu (posizioni nel testo prima del passo)
+    sottomenu: list[Inserimento] = field(default_factory=list)
 
     def totali(self) -> Counter[tuple[str, str]]:
         """Numero di modifiche per tipo e per «cosa» (domini, servizio...)."""
@@ -615,14 +1262,21 @@ class _Traduttore:
         mappa: Mappa,
         testi: tuple[Testo, ...],
         commenti: tuple[Commento, ...] = (),
+        sottomenu: tuple[Sottomenu, ...] = (),
     ) -> None:
         self.testo = testo
         self.mappa = mappa
         self.testi = testi
         self.commenti = commenti
+        self.sottomenu = sottomenu
+        # i pezzi del testo tradotto: (inizio e fine nel testo tradotto, inizio e fine nel
+        # testo di prima) di ogni taglio
+        self._uscita: list[tuple[int, int, int, int]] = []
         self._modelli = [modello_testo(t.prima) for t in testi]
         # quante volte è stato trovato ogni testo di ``testi``
         self.trovati: Counter[int] = Counter()
+        # quante righe nuove dopo ogni entità di ``RIGHE_NUOVE``
+        self.nuove: Counter[str] = Counter()
         self.a_capo = "\r\n" if "\r\n" in testo else "\n"
         self.tagli: list[_Taglio] = []
         # pezzi di testo coperti da un taglio: lì i nomi li cambia il taglio
@@ -661,8 +1315,14 @@ class _Traduttore:
                     f"testo {testo.prima!r}: trovato {self.trovati[i]} volte invece di"
                     f" {testo.volte}"
                 )
+        # una volta ogni entità della mappa (le schede di prova senza mappa non le hanno)
+        for entita in RIGHE_NUOVE.keys() & self.mappa.entita.keys():
+            if self.nuove[entita] != 1:
+                raise NonTraducibile(
+                    f"riga nuova dopo {entita}: {self.nuove[entita]} volte invece di 1"
+                )
         self._nomi(radice, None, None)
-        return self._applica()
+        return self._sottomenu(self._applica())
 
     def _visita(
         self, nodo: yaml.Node, chiave: str | None, padre: yaml.MappingNode | None
@@ -686,6 +1346,7 @@ class _Traduttore:
                     self._togli_riga(nodo, i, *tolta)
                 else:
                     self._visita(v, chiave, padre)
+                    self._riga_nuova(nodo, i)
         elif isinstance(nodo, yaml.ScalarNode) and isinstance(nodo.value, str):
             self._testi(nodo, _posto(chiave, padre))
             if _INIZIO_ELENCO in nodo.value:
@@ -729,6 +1390,38 @@ class _Traduttore:
         if self.testo[fine:seguente].strip() != "-":
             raise NonTraducibile(f"riga {nodo.start_mark.line + 1}: riga dopo non prevista")
         self._taglio(inizio, fine, "", (inizio, "riga tolta", posto, voce, ""))
+
+    def _riga_nuova(self, elenco: yaml.SequenceNode, i: int) -> None:
+        """Se la voce ``i`` di ``elenco`` è la riga di un'entità di ``RIGHE_NUOVE``, la
+        riga della sua entità nuova entra subito dopo: all'inizio della riga della voce che
+        segue, con lo stesso rientro."""
+        nodo = elenco.value[i]
+        if not isinstance(nodo, yaml.MappingNode):
+            return
+        coppie = {k.value: v for k, v in nodo.value if isinstance(k, yaml.ScalarNode)}
+        entita = coppie.get("entity")
+        if (
+            not isinstance(entita, yaml.ScalarNode)
+            or entita.value not in RIGHE_NUOVE
+            or coppie.keys() & {"condition", "state", "state_not"}
+        ):
+            return
+        riga = nodo.start_mark.line + 1
+        inizio = self.testo.rfind("\n", 0, nodo.start_mark.index) + 1
+        trattino = self.testo[inizio : nodo.start_mark.index]
+        if trattino.strip() != "-" or i + 1 == len(elenco.value):
+            raise NonTraducibile(f"riga {riga}: riga nuova non dopo una voce di un elenco")
+        seguente = elenco.value[i + 1].start_mark.index
+        dove = self.testo.rfind("\n", 0, seguente) + 1
+        if self.testo[dove:seguente].strip() != "-":
+            raise NonTraducibile(f"riga {riga}: riga dopo non prevista")
+        rientro, a_capo = " " * trattino.index("-"), self.a_capo
+        nuova = RIGHE_NUOVE[entita.value]
+        righe = f"{rientro}- entity: {nuova}{a_capo}{rientro}  secondary_info: last-updated"
+        self.tagli.append(
+            _Taglio(dove, dove, righe + a_capo, [(dove, "riga nuova", "entity", "", nuova)])
+        )
+        self.nuove[entita.value] += 1
 
     def _azione(self, coppie: dict[str, tuple[yaml.Node, yaml.Node]]) -> None:
         if "perform_action" not in coppie:
@@ -1153,13 +1846,19 @@ class _Traduttore:
         pezzi: list[str] = []
         modifiche: list[Modifica] = []
         dove = 0
+        lunghezza = 0
         for taglio in tagli:
             if taglio.inizio < dove:
                 raise NonTraducibile(
                     f"tagli sovrapposti a {self._riga_colonna(taglio.inizio)}"
                 )
             pezzi.append(self.testo[dove : taglio.inizio])
+            lunghezza += taglio.inizio - dove
+            self._uscita.append(
+                (lunghezza, lunghezza + len(taglio.nuovo), taglio.inizio, taglio.fine)
+            )
             pezzi.append(taglio.nuovo)
+            lunghezza += len(taglio.nuovo)
             dove = taglio.fine
             for indice, tipo, posto, prima, dopo in taglio.modifiche:
                 riga, colonna = self._riga_colonna(indice)
@@ -1167,6 +1866,38 @@ class _Traduttore:
         pezzi.append(self.testo[dove:])
         modifiche.sort(key=lambda m: (m.riga, m.colonna, m.tipo))
         return Traduzione("".join(pezzi), modifiche)
+
+    def _di_prima(self, posizione: int) -> int:
+        """La posizione nel testo di prima di una posizione del testo tradotto (dentro un
+        pezzo cambiato: l'inizio del pezzo)."""
+        i = bisect.bisect_right(self._uscita, (posizione, float("inf"))) - 1
+        if i < 0:
+            return posizione
+        _inizio, fine, prima, dopo = self._uscita[i]
+        return prima if posizione < fine else dopo + posizione - fine
+
+    def _sottomenu(self, traduzione: Traduzione) -> Traduzione:
+        """Ultimo passo, sul testo già tradotto (con i testi aggiornati): i sottomenu del
+        Pannello Informazioni (``inserisci_sottomenu``). Ogni pezzo inserito è una modifica
+        «sottomenu», alla riga e colonna della scheda master dove comincia il sottomenu."""
+        testo, inserimenti = inserisci_sottomenu(
+            traduzione.testo, self.sottomenu, self.a_capo
+        )
+        modifiche = list(traduzione.modifiche)
+        for inserimento in inserimenti:
+            riga, colonna = self._riga_colonna(self._di_prima(inserimento.posizione))
+            modifiche.append(
+                Modifica(
+                    riga,
+                    colonna,
+                    "sottomenu",
+                    f"voce {inserimento.voce}",
+                    inserimento.inizio,
+                    inserimento.testo.rstrip(),
+                )
+            )
+        modifiche.sort(key=lambda m: (m.riga, m.colonna, m.tipo))
+        return Traduzione(testo, modifiche, inserimenti)
 
 
 def _rientro_del_blocco(testo: str, nodo: yaml.ScalarNode) -> int:
@@ -1205,14 +1936,20 @@ def traduci(
     mappa: Mappa | None = None,
     testi: tuple[Testo, ...] = TESTI,
     commenti: tuple[Commento, ...] = COMMENTI,
+    sottomenu: tuple[Sottomenu, ...] | None = None,
 ) -> Traduzione:
     """La scheda master tradotta ai nomi delle entità native (con ``testi=()`` senza
-    aggiornare i testi, con ``commenti=()`` senza toccare l'intestazione)."""
+    aggiornare i testi, con ``commenti=()`` senza toccare l'intestazione, con
+    ``sottomenu=()`` senza i sottomenu del Pannello Informazioni; ``None``: ``SOTTOMENU``
+    per la scheda master, nessuno per un altro ``testo``)."""
+    if sottomenu is None:
+        sottomenu = SOTTOMENU if testo is None else ()
     return _Traduttore(
         scheda_master() if testo is None else testo,
         mappa or Mappa(mappa_fase_1(), tolte_fase_1()),
         testi,
         commenti,
+        sottomenu,
     ).traduci()
 
 

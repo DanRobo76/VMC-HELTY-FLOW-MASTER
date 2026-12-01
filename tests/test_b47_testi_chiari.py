@@ -104,10 +104,18 @@ def test_ogni_nota_richiamata_esiste(scheda: str) -> None:
     assert all(
         inizio_15 <= m.start() < fine_15 for m in _NOTA_DEFINITA.finditer(testo)
     )
-    richiami = 0
+    richiami = titoli = 0
     for trovato in _NOTA_RICHIAMATA.finditer(testo):
         a = trovato.start()
         if testo[a - len("<strong>") : a] == "<strong>":
+            continue
+        if testo[a - len("<summary>") : a] == "<summary>":
+            # il titolo del sottomenu di una Nota (10.1.0): il suo nome, subito prima della Nota
+            nome = testo[a : testo.index("</summary>", a)]
+            assert nome in definite, nome
+            assert inizio_15 <= a < fine_15
+            assert testo.find("<strong>", a) == testo.find(f"<strong>{nome}</strong>", a)
+            titoli += 1
             continue
         nome = next((n for n in definite if testo.startswith(n, a)), None)
         assert nome, f"richiamo a una Nota che non c'è: {testo[a : a + 60]!r}"
@@ -115,6 +123,7 @@ def test_ogni_nota_richiamata_esiste(scheda: str) -> None:
         if not inizio_15 <= a < fine_15:
             assert "voce 15, " in testo[a - 40 : a], testo[a - 80 : a + 40]
     assert richiami == 5
+    assert titoli == 12
 
 
 @pytest.mark.parametrize("percorso", README, ids=lambda p: p.parent.name or "radice")
