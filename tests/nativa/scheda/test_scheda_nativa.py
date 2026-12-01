@@ -1952,7 +1952,9 @@ def test_voce_23_segnale_luminoso(schede) -> None:
     assert not _nomi(voce, DOMINI_DI_DOMANI + SOLO_DI_OGGI) and "vmc_" not in voce
     assert "Velocità 1" not in voce
     for parte in (
-        "voce 22", "spenta di partenza", "Ogni VMC ha la sua lampadina",
+        # decisione 1 (in attesa): non «spenta di partenza» (tests/test_v1032_testi.py)
+        "voce 22", "in una VMC nuova il Profilo Inizializzazione automatico accende [Invio"
+        " Segnale Luminoso]", "Ogni VMC ha la sua lampadina",
         "in funzione la luce è fissa; con la VMC ferma «respira»", "solo le lampadine a"
         " colori", "può andare oltre la mezzanotte",
         f"«{s.TUTTI_GLI_STATI}» o «{s.SOLO_ALLERTE}»",

@@ -780,8 +780,11 @@ def _voce_segnale() -> tuple[str, ...]:
         # LED della gif
         "<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore"
         " dell'allerta (verde senza allerte, bianco con la VMC OFF-Line) e il ritmo",
-        "del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa,"
-        " spenta di partenza.",
+        # decisione 1 (in attesa): una VMC nuova ha il Profilo Inizializzazione automatico,
+        # che dalla 10.3.1 accende Invio Segnale Luminoso
+        "del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una"
+        f" VMC nuova il Profilo Inizializzazione automatico accende [{s.NOME_INVIO}]: chi non lo"
+        " usa lo spegne.",
         # 10.3.1: la stessa lampadina scelta in più VMC è di quella che la prende per prima;
         # 10.3.2: quando la lascia, passa all'altra dopo RILASCIO_SECONDI in tutti i casi
         "Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella"

@@ -777,3 +777,50 @@ def test_versione_10_3_2() -> None:
     assert manifest["version"] == "10.3.2"
     terza = SCHEDA.read_text(encoding="utf-8").splitlines()[2]
     assert "SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.2]" in terza
+
+
+# ---------------- decisione 1: una VMC nuova trova Invio Segnale Luminoso acceso dopo 140 s
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_vmc_nuova_invio_acceso_dal_profilo_inizializzazione(
+    hass: HomeAssistant, freezer
+) -> None:
+    """Voce 23 e README (10.3.1): il Segnale Luminoso è «spento di partenza» / «off at
+    first». Una VMC nuova (Aggiungi integrazione) ha il Profilo Inizializzazione automatico
+    dopo 140 s, che dalla 10.3.1 esegue il Profilo Segnale Luminoso: Invio Segnale Luminoso
+    si accende e, senza lampadina, compare la notifica per sceglierla. I testi lo dicono."""
+    from custom_components.vmc_master.nativa.letture import LetturaPing
+    from tests.nativa.passaggio.banco import ClientFinto, aggiungi_e_avvia, voce
+    from tests.test_v1031_notifica_media_player import _avanza as avanza
+
+    invio = "switch.vmc_master_segnale_luminoso"
+    ClientFinto.istanze.clear()
+    with patch.object(LetturaPing, "_async_update_data", AsyncMock(return_value="ON-Line")):
+        for componente in ("homeassistant", "persistent_notification"):
+            assert await async_setup_component(hass, componente, {})
+        await aggiungi_e_avvia(hass, [voce("master", da_inizializzare=True)])
+        assert hass.states.get(invio).state == STATE_OFF
+        await avanza(hass, freezer, 130, 10)
+        assert hass.states.get(invio).state == STATE_OFF
+        await avanza(hass, freezer, 70, 10)
+        assert hass.states.get(invio).state == STATE_ON
+        notifiche = _async_get_or_create_notifications(hass)
+        assert "vmc_master_aggiorna_entita_lampadina_segnale_luminoso" in notifiche
+    voce_23 = _voce(23)
+    assert "spenta di partenza" not in voce_23
+    assert voce_23.count(
+        "È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico"
+        " accende [Invio Segnale Luminoso]: chi non lo usa lo spegne."
+    ) == 1
+    for percorso in README:
+        it, en = _italiano(percorso), _inglese(percorso)
+        assert "spento di partenza" not in it and "off at first" not in en
+        assert it.count(
+            "**Segnale Luminoso** (facoltativo; in una VMC nuova il Profilo Inizializzazione"
+            " automatico accende **Invio Segnale Luminoso**: chi non lo usa lo spegne), nel"
+            " pannello **Opzioni** della scheda:"
+        ) == 1
+        assert en.count(
+            "**Light signal** («Segnale Luminoso», optional; on a new unit the automatic"
+            " Profilo Inizializzazione turns on **Invio Segnale Luminoso**: if you do not use"
+            " it, turn it off), in the card's **Opzioni** panel:"
+        ) == 1
