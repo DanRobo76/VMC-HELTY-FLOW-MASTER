@@ -94,8 +94,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     inv = await _inventario(hass)
     assert {k: v for k, v in inv.trigger.items() if " " not in k} == {
         "template": 433,
-        # 10.3.1: +1, Invio Notifica Audio acceso riverifica il Media Player
-        "state": 80,
+        # 10.3.1: +1, Invio Notifica Audio acceso riverifica il Media Player; 10.3.2: +2, Invio
+        # Notifica e Invio Notifica Audio spenti tolgono le loro notifiche
+        "state": 82,
         "event": 18,
         "homeassistant": 6,
         "time": 3,
@@ -107,11 +108,12 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
         "timer.finished": 1,
     }
     # 10.3.1: +4, le due condizioni e i due titoli della notifica del Media Player; 10.3.2: +7,
-    # ``senza_avvisi`` dei 7 rilanci «Save Selected … Entity»
-    assert sum(inv.modelli.values()) == 3252
+    # ``senza_avvisi`` dei 7 rilanci «Save Selected … Entity», +1 il notification_id
+    # ``{{ repeat.item }}`` delle notifiche tolte spegnendo Invio Notifica
+    assert sum(inv.modelli.values()) == 3253
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
-    # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami)
-    assert len(inv.posti) == 1035
+    # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``
+    assert len(inv.posti) == 1036
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

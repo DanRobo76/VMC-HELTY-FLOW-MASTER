@@ -22,6 +22,11 @@ scheda dove sta la scelta; le descrizioni degli script degli elenchi, del Profil
 dell'azione della finestra Opzioni dicono quando compare la notifica (VMC ON-Line, il suo
 Invio acceso; il Profilo Audio la crea solo se Invio Notifica Audio era spento).
 
+Invio spento (decisione 2, in attesa della conferma del proprietario): spegnendo Invio Notifica
+Audio si toglie la notifica del Media Player, spegnendo Invio Notifica le 12 notifiche che
+compaiono solo con Invio Notifica acceso (classe ricavata dal package), anche dal Panic Button,
+come la notifica della lampadina del Segnale Luminoso.
+
 VMC nativa vera (motore tradotto dal package) e package YAML con Home Assistant vero
 (aiutanti, script e Automazione VMC Master).
 """
@@ -608,3 +613,171 @@ async def test_scegliendo_aggiorna_elenco_avvisa_se_l_ultima_scelta_non_c_e_piu(
     await _avanza(hass, freezer, 20)
     assert nuova not in _opzioni_di(hass, select)
     assert pn._async_get_or_create_notifications(hass)[nid]["message"] == NESSUN_MEDIA_PLAYER
+
+
+# --- Invio spento (decisione 2, in attesa della conferma del proprietario) -----------------
+
+# le notifiche che compaiono solo con Invio Notifica acceso (classe ricavata dal package nella
+# prova strutturale qui sotto) e quella che compare solo con Invio Notifica Audio acceso
+DI_INVIO_NOTIFICA = [
+    "vmc_master_aggiorna_entita_temperatura_esterna",
+    "vmc_master_aggiorna_entita_temperatura_interna",
+    "vmc_master_aggiorna_entita_umidita_esterna",
+    "vmc_master_aggiorna_entita_umidita_interna",
+    "vmc_master_aggiorna_entita_co2_interna",
+    "vmc_master_aggiorna_entita_dispositivo_notifica",
+    "vmc_master_entita_non_disponibile_temperatura_esterna",
+    "vmc_master_entita_non_disponibile_temperatura_interna",
+    "vmc_master_entita_non_disponibile_umidita_esterna",
+    "vmc_master_entita_non_disponibile_umidita_interna",
+    "vmc_master_entita_non_disponibile_co2_interna",
+    "vmc_master_entita_non_disponibile_dispositivo_notifica",
+]
+DI_INVIO_AUDIO = ["vmc_master_aggiorna_entita_media_player"]
+# notifiche senza condizioni sugli Invio: restano
+SENZA_INVIO = [
+    "vmc_master_verifica_filtro",
+    "vmc_master_installa_vmc_esito",
+    "vmc_master_clona_cancella_vmc",
+    "vmc_master_clona_file_obsoleti",
+]
+LAMPADINA = "vmc_master_aggiorna_entita_lampadina_segnale_luminoso"
+
+
+def _crea_tutte(hass: HomeAssistant, ids: list[str]) -> None:
+    for nid in ids:
+        pn.async_create(hass, "prova", "VMC", nid)
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_spegnendo_gli_invio_si_tolgono_le_loro_notifiche_nativa(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, ping
+) -> None:
+    """Spegnendo Invio Notifica Audio si toglie la notifica del Media Player; spegnendo Invio
+    Notifica le 12 che compaiono solo con Invio Notifica acceso; le altre restano (10.3.1:
+    restavano tutte)."""
+    await _nativa(hass, freezer)
+    # le notifiche vere: Media Player e cellulare (nessuno dei due in Home Assistant)
+    for invio in (INVIO_AUDIO, INVIO_NOTIFICA):
+        await _interruttore(hass, invio, "turn_off")
+    await _avanza(hass, freezer, 10)
+    for invio in (INVIO_AUDIO, INVIO_NOTIFICA):
+        await _interruttore(hass, invio, "turn_on")
+    await _avanza(hass, freezer, 20)
+    assert {DI_INVIO_AUDIO[0], "vmc_master_aggiorna_entita_dispositivo_notifica"} <= _notifiche(hass)
+    _crea_tutte(hass, DI_INVIO_NOTIFICA + SENZA_INVIO)
+    await _interruttore(hass, INVIO_AUDIO, "turn_off")
+    await _avanza(hass, freezer, 10)
+    assert _notifiche(hass) == set(DI_INVIO_NOTIFICA + SENZA_INVIO)
+    await _interruttore(hass, INVIO_NOTIFICA, "turn_off")
+    await _avanza(hass, freezer, 10)
+    assert _notifiche(hass) == set(SENZA_INVIO)
+    # riaccendendoli tornano le notifiche degli elenchi (la scelta manca ancora)
+    for invio in (INVIO_AUDIO, INVIO_NOTIFICA):
+        await _interruttore(hass, invio, "turn_on")
+    await _avanza(hass, freezer, 20)
+    assert {DI_INVIO_AUDIO[0], "vmc_master_aggiorna_entita_dispositivo_notifica"} <= _notifiche(hass)
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_il_panic_button_toglie_le_notifiche_degli_invio_che_spegne(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, ping
+) -> None:
+    """Il Panic Button spegne Invio Notifica, Invio Notifica Audio e Invio Segnale Luminoso:
+    si tolgono tutte le notifiche che compaiono solo con quegli Invio accesi (come quella della
+    lampadina), restano le altre."""
+    await _nativa(hass, freezer)
+    await _interruttore(hass, "switch.vmc_master_segnale_luminoso", "turn_on")
+    await _avanza(hass, freezer, 10)
+    _crea_tutte(hass, DI_INVIO_NOTIFICA + DI_INVIO_AUDIO + SENZA_INVIO + [LAMPADINA])
+    await hass.services.async_call("button", "press", {"entity_id": "button.vmc_master_bottone_panico"})
+    await _lascia_girare()
+    await _avanza(hass, freezer, 90, 5)
+    for invio in (INVIO_AUDIO, INVIO_NOTIFICA, "switch.vmc_master_segnale_luminoso"):
+        assert hass.states.get(invio).state == "off", invio
+    assert _notifiche(hass) == set(SENZA_INVIO)
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_spegnendo_gli_invio_si_tolgono_le_loro_notifiche_package(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory
+) -> None:
+    """La stessa prova con il package YAML (Home Assistant vero)."""
+    await _package(hass, freezer)
+    _crea_tutte(hass, DI_INVIO_NOTIFICA + DI_INVIO_AUDIO + SENZA_INVIO)
+    for invio, restano in (
+        ("notifica_audio", DI_INVIO_NOTIFICA + SENZA_INVIO),
+        ("notifica_status_vmc", SENZA_INVIO),
+    ):
+        await hass.services.async_call(
+            "input_boolean", "turn_off", {"entity_id": f"input_boolean.vmc_master_{invio}"}, blocking=True
+        )
+        await _avanza(hass, freezer, 10, 1)
+        assert _notifiche(hass) == set(restano), invio
+
+
+def _condizionate(nodo: Any, condizioni: tuple[str, ...], trovate: dict[str, set[str]], modelli: dict[str, str]) -> None:
+    """notification_id di ogni create sotto ``nodo`` -> testi delle condizioni (if, conditions,
+    trigger template dei rami dell'automazione) che la precedono."""
+    if isinstance(nodo, list):
+        for v in nodo:
+            _condizionate(v, condizioni, trovate, modelli)
+        return
+    if not isinstance(nodo, dict):
+        return
+    proprie = []
+    for chiave in ("if", "conditions"):
+        valore = nodo.get(chiave) or []
+        for condizione in [valore] if isinstance(valore, str) else valore:
+            if isinstance(condizione, dict):
+                proprie.append(str(condizione.get("value_template", "")))
+                ids = condizione.get("id") if condizione.get("condition") == "trigger" else None
+                for i in [ids] if isinstance(ids, str) else ids or []:
+                    proprie.append(modelli.get(i, ""))
+            else:
+                proprie.append(str(condizione))
+    if nodo.get("action") == "persistent_notification.create":
+        trovate.setdefault(str(nodo["data"]["notification_id"]), set()).update(condizioni)
+    for chiave, v in nodo.items():
+        # le condizioni valgono per la sequenza del ramo (then/sequence), non per l'else
+        _condizionate(v, condizioni + tuple(proprie) if chiave in ("then", "sequence") else condizioni, trovate, modelli)
+
+
+def _acceso(invio: str, testi: set[str]) -> bool:
+    return any(
+        re.search(rf"states\(\s*'input_boolean\.vmc_master_{invio}'\s*\)\s*==\s*'on'", testo) for testo in testi
+    )
+
+
+def test_spegnendo_gli_invio_si_toglie_tutta_la_classe() -> None:
+    """Classe della decisione 2, ricavata dal package: ogni notifica che compare solo con Invio
+    Notifica acceso (una condizione «Invio Notifica == on» prima della create, nello script o
+    nel trigger template del ramo) si toglie spegnendo Invio Notifica; quella che compare solo
+    con Invio Notifica Audio acceso spegnendo Invio Notifica Audio; nessun'altra."""
+    automazione = _automazione()
+    modelli = {str(t["id"]): str(t.get("value_template", "")) for t in automazione["triggers"] if "id" in t}
+    trovate: dict[str, set[str]] = {}
+    _condizionate(_pacchetto(), (), trovate, modelli)
+    _condizionate(automazione, (), trovate, modelli)
+    assert sorted(trovate) == sorted(DI_INVIO_NOTIFICA + DI_INVIO_AUDIO + SENZA_INVIO)
+    assert sorted(n for n, t in trovate.items() if _acceso("notifica_status_vmc", t)) == sorted(DI_INVIO_NOTIFICA)
+    assert sorted(n for n, t in trovate.items() if _acceso("notifica_audio", t)) == DI_INVIO_AUDIO
+    per_id = {str(t.get("id")): t for t in automazione["triggers"]}
+    tolte = {}
+    for invio, nome in (("notifica_status_vmc", "Invio Notifica"), ("notifica_audio", "Invio Notifica Audio")):
+        trigger_id = f"VMC Master Elenco Entità con {nome} spento"
+        trigger = per_id[trigger_id]
+        assert (trigger["trigger"], trigger["entity_id"], trigger["from"], trigger["to"]) == (
+            "state", f"input_boolean.vmc_master_{invio}", "on", "off"
+        )
+        (ramo,) = [r for r in _rami(automazione) if r["conditions"][0].get("id") == [trigger_id]]
+        (passo,) = ramo["sequence"]
+        if "repeat" in passo:
+            assert passo["repeat"]["sequence"] == [
+                {"action": "persistent_notification.dismiss", "metadata": {}, "data": {"notification_id": "{{ repeat.item }}"}}
+            ]
+            tolte[invio] = passo["repeat"]["for_each"]
+        else:
+            assert passo["action"] == "persistent_notification.dismiss"
+            tolte[invio] = [passo["data"]["notification_id"]]
+    assert tolte == {"notifica_status_vmc": DI_INVIO_NOTIFICA, "notifica_audio": DI_INVIO_AUDIO}

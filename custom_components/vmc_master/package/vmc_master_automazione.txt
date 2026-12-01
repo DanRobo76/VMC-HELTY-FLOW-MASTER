@@ -5096,6 +5096,22 @@ triggers:
       Invio Notifica Audio acceso (per esempio con il Profilo Audio o con il
       Profilo Inizializzazione di una VMC appena aggiunta): ripete la Verifica
       dell'Entità Media Player, diversamente avvisa
+  - trigger: state
+    entity_id: input_boolean.vmc_master_notifica_status_vmc
+    from: 'on'
+    to: 'off'
+    id: VMC Master Elenco Entità con Invio Notifica spento
+    alias: >-
+      Invio Notifica spento (anche con il Panic Button): toglie le notifiche
+      che compaiono solo con Invio Notifica acceso
+  - trigger: state
+    entity_id: input_boolean.vmc_master_notifica_audio
+    from: 'on'
+    to: 'off'
+    id: VMC Master Elenco Entità con Invio Notifica Audio spento
+    alias: >-
+      Invio Notifica Audio spento (anche con il Panic Button): toglie la
+      notifica del Media Player
   - alias: Trigger Attivazione Sotto Finestra Opzioni - Finestra Sensori Opzionati
     entity_id:
       - input_boolean.vmc_master_opzioni_scelta_sensori
@@ -36665,6 +36681,50 @@ actions:
           Quando Seleziona Entità Media Player Interna installata in H.A. cambia
           stato o qualsiasi attributo, e quando si accende Invio Notifica Audio
           (Verifica dell'Entità Media Player, diversamente avvisa)
+      - conditions:
+          - condition: trigger
+            id:
+              - VMC Master Elenco Entità con Invio Notifica Audio spento
+        sequence:
+          - action: persistent_notification.dismiss
+            metadata: {}
+            data:
+              notification_id: vmc_master_aggiorna_entita_media_player
+        alias: >-
+          Quando si spegne Invio Notifica Audio (anche con il Panic Button) toglie
+          la notifica del Media Player, che compare solo con Invio Notifica Audio
+          acceso; riaccendendolo ricompare con la VMC ON-Line (con la VMC OFF-Line
+          al ritorno ON-Line), se manca ancora la scelta
+      - conditions:
+          - condition: trigger
+            id:
+              - VMC Master Elenco Entità con Invio Notifica spento
+        sequence:
+          - repeat:
+              for_each:
+                - vmc_master_aggiorna_entita_temperatura_esterna
+                - vmc_master_aggiorna_entita_temperatura_interna
+                - vmc_master_aggiorna_entita_umidita_esterna
+                - vmc_master_aggiorna_entita_umidita_interna
+                - vmc_master_aggiorna_entita_co2_interna
+                - vmc_master_aggiorna_entita_dispositivo_notifica
+                - vmc_master_entita_non_disponibile_temperatura_esterna
+                - vmc_master_entita_non_disponibile_temperatura_interna
+                - vmc_master_entita_non_disponibile_umidita_esterna
+                - vmc_master_entita_non_disponibile_umidita_interna
+                - vmc_master_entita_non_disponibile_co2_interna
+                - vmc_master_entita_non_disponibile_dispositivo_notifica
+              sequence:
+                - action: persistent_notification.dismiss
+                  metadata: {}
+                  data:
+                    notification_id: "{{ repeat.item }}"
+        alias: >-
+          Quando si spegne Invio Notifica (anche con il Panic Button) toglie le
+          notifiche che compaiono solo con Invio Notifica acceso: «Aggiornare
+          Manualmente l'Entità…» e «Nessun cellulare…» degli elenchi e «Non
+          Disponibile» delle entità scelte; riaccendendolo ricompaiono alle
+          condizioni di sempre, se la causa resta
       - conditions:
           - condition: trigger
             id:

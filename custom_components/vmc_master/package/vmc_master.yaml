@@ -5519,7 +5519,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleano impiegato nell'Automazione, per invio Notifica al Dispositivio ############################
 
-  vmc_master_notifica_status_vmc:                                               # [CONFIGURAZIONE, 10 RICHIAMI] [INTERFACCIA, 5 RICHIAMI] [AUTOMAZIONE, 28 RICHIAMI] SENSORE TRACCIAMENTO NOTIFICA
+  vmc_master_notifica_status_vmc:                                               # [CONFIGURAZIONE, 10 RICHIAMI] [INTERFACCIA, 5 RICHIAMI] [AUTOMAZIONE, 29 RICHIAMI] SENSORE TRACCIAMENTO NOTIFICA
     name: "Invio Notifica"
     icon: mdi:light-switch-off
 
@@ -5536,7 +5536,7 @@ input_boolean:
     name: "Finestra Audio"
     icon: mdi:volume-high
 
-  vmc_master_notifica_audio:                                                    # [CONFIGURAZIONE, 23 RICHIAMI] [INTERFACCIA, 4 RICHIAMI] [AUTOMAZIONE, 1 RICHIAMO] SENSORE TRACCIAMENTO AUDIO
+  vmc_master_notifica_audio:                                                    # [CONFIGURAZIONE, 23 RICHIAMI] [INTERFACCIA, 4 RICHIAMI] [AUTOMAZIONE, 2 RICHIAMI] SENSORE TRACCIAMENTO AUDIO
     name: "Invio Notifica Audio"
     icon: mdi:light-switch-off
 
@@ -6358,7 +6358,7 @@ script:
             - input_text.vmc_master_last_temp_external_entity
     mode: restart
     icon: mdi:fingerprint-off
-    description: Permette di selezionare l'entità temperatura preferita tra tutte quelle installate in Home Assistant, inclusi i sensori meteo. Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s) e, se manca la scelta, ripristina l'ultima entità scelta se è ancora nell'elenco. Altrimenti, solo con la VMC ON-Line e Invio Notifica acceso, avvisa con una notifica (se nell'elenco c'è almeno un'entità) all'avvio di Home Assistant, accendendo Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…»; con la VMC OFF-Line la notifica arriva al ritorno ON-Line. La notifica sparisce appena si sceglie l'entità. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
+    description: Permette di selezionare l'entità temperatura preferita tra tutte quelle installate in Home Assistant, inclusi i sensori meteo. Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s) e, se manca la scelta, ripristina l'ultima entità scelta se è ancora nell'elenco. Altrimenti, solo con la VMC ON-Line e Invio Notifica acceso, avvisa con una notifica (se nell'elenco c'è almeno un'entità) all'avvio di Home Assistant, accendendo Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…»; con la VMC OFF-Line la notifica arriva al ritorno ON-Line. La notifica sparisce appena si sceglie l'entità o si spegne Invio Notifica. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
 
   vmc_master_aggiorna_elenco_entita_temperatura_interna:                        # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 3 RICHIAMI]
     alias: VMC Master - Aggiorna Elenco Entità Temperatura Interna
@@ -6482,7 +6482,7 @@ script:
             - input_text.vmc_master_last_temp_internal_entity
     mode: restart
     icon: mdi:fingerprint-off
-    description: Permette di selezionare l'entità temperatura preferita tra tutte quelle installate in Home Assistant. Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s) e, se manca la scelta, ripristina l'ultima entità scelta se è ancora nell'elenco. Altrimenti, solo con la VMC ON-Line e Invio Notifica acceso, avvisa con una notifica (se nell'elenco c'è almeno un'entità) all'avvio di Home Assistant, accendendo Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…»; con la VMC OFF-Line la notifica arriva al ritorno ON-Line. La notifica sparisce appena si sceglie l'entità. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
+    description: Permette di selezionare l'entità temperatura preferita tra tutte quelle installate in Home Assistant. Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s) e, se manca la scelta, ripristina l'ultima entità scelta se è ancora nell'elenco. Altrimenti, solo con la VMC ON-Line e Invio Notifica acceso, avvisa con una notifica (se nell'elenco c'è almeno un'entità) all'avvio di Home Assistant, accendendo Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…»; con la VMC OFF-Line la notifica arriva al ritorno ON-Line. La notifica sparisce appena si sceglie l'entità o si spegne Invio Notifica. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
 
   vmc_master_aggiorna_elenco_entita_umidita_esterna:                            # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 3 RICHIAMI]
     alias: VMC Master - Aggiorna Elenco Entità Umidità Esterna
@@ -6612,7 +6612,7 @@ script:
             - input_text.vmc_master_last_humidity_external_entity
     mode: restart
     icon: mdi:fingerprint-off
-    description: Permette di selezionare l'entità umidità preferita tra tutte quelle installate in Home Assistant, inclusi i sensori meteo. Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s) e, se manca la scelta, ripristina l'ultima entità scelta se è ancora nell'elenco. Altrimenti, solo con la VMC ON-Line e Invio Notifica acceso, avvisa con una notifica (se nell'elenco c'è almeno un'entità) all'avvio di Home Assistant, accendendo Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…»; con la VMC OFF-Line la notifica arriva al ritorno ON-Line. La notifica sparisce appena si sceglie l'entità. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
+    description: Permette di selezionare l'entità umidità preferita tra tutte quelle installate in Home Assistant, inclusi i sensori meteo. Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s) e, se manca la scelta, ripristina l'ultima entità scelta se è ancora nell'elenco. Altrimenti, solo con la VMC ON-Line e Invio Notifica acceso, avvisa con una notifica (se nell'elenco c'è almeno un'entità) all'avvio di Home Assistant, accendendo Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…»; con la VMC OFF-Line la notifica arriva al ritorno ON-Line. La notifica sparisce appena si sceglie l'entità o si spegne Invio Notifica. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
 
   vmc_master_aggiorna_elenco_entita_umidita_interna:                            # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 3 RICHIAMI]
     alias: VMC Master - Aggiorna Elenco Entità Umidità Interna
@@ -6736,7 +6736,7 @@ script:
             - input_text.vmc_master_last_humidity_internal_entity
     mode: restart
     icon: mdi:fingerprint-off
-    description: Permette di selezionare l'entità umidità preferita tra tutte quelle installate in Home Assistant. Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s) e, se manca la scelta, ripristina l'ultima entità scelta se è ancora nell'elenco. Altrimenti, solo con la VMC ON-Line e Invio Notifica acceso, avvisa con una notifica (se nell'elenco c'è almeno un'entità) all'avvio di Home Assistant, accendendo Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…»; con la VMC OFF-Line la notifica arriva al ritorno ON-Line. La notifica sparisce appena si sceglie l'entità. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
+    description: Permette di selezionare l'entità umidità preferita tra tutte quelle installate in Home Assistant. Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s) e, se manca la scelta, ripristina l'ultima entità scelta se è ancora nell'elenco. Altrimenti, solo con la VMC ON-Line e Invio Notifica acceso, avvisa con una notifica (se nell'elenco c'è almeno un'entità) all'avvio di Home Assistant, accendendo Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…»; con la VMC OFF-Line la notifica arriva al ritorno ON-Line. La notifica sparisce appena si sceglie l'entità o si spegne Invio Notifica. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
 
   vmc_master_aggiorna_elenco_entita_co2_interna:                                # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 3 RICHIAMI]
     alias: VMC Master - Aggiorna Elenco Entità Anidride Carbonica Interna
@@ -6851,7 +6851,7 @@ script:
             - input_text.vmc_master_last_co2_internal_entity
     mode: restart
     icon: mdi:fingerprint-off
-    description: Permette di selezionare l'entità anidride carbonica preferita tra tutte quelle installate in Home Assistant. Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s) e, se manca la scelta, ripristina l'ultima entità scelta se è ancora nell'elenco. Altrimenti, solo con la VMC ON-Line e Invio Notifica acceso, avvisa con una notifica (se nell'elenco c'è almeno un'entità) all'avvio di Home Assistant, accendendo Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…»; con la VMC OFF-Line la notifica arriva al ritorno ON-Line. La notifica sparisce appena si sceglie l'entità. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
+    description: Permette di selezionare l'entità anidride carbonica preferita tra tutte quelle installate in Home Assistant. Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s) e, se manca la scelta, ripristina l'ultima entità scelta se è ancora nell'elenco. Altrimenti, solo con la VMC ON-Line e Invio Notifica acceso, avvisa con una notifica (se nell'elenco c'è almeno un'entità) all'avvio di Home Assistant, accendendo Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…»; con la VMC OFF-Line la notifica arriva al ritorno ON-Line. La notifica sparisce appena si sceglie l'entità o si spegne Invio Notifica. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
 
   vmc_master_aggiorna_elenco_entita_notifica_dispositivo:                       # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 3 RICHIAMI]
     alias: VMC Master - Aggiorna Elenco Entità Notifica Dispositivo
@@ -6976,7 +6976,7 @@ script:
             - input_text.vmc_master_last_notification_device
     mode: restart
     icon: mdi:fingerprint-off
-    description: Permette di selezionare l'entità dispositivo di notifica preferita tra tutte quelle disponibili tramite l'integrazione Mobile App. Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s) e, se manca la scelta, ripristina l'ultimo cellulare scelto se è ancora nell'elenco. Altrimenti, solo con la VMC ON-Line e Invio Notifica acceso, avvisa con una notifica all'avvio di Home Assistant, accendendo Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…» (senza cellulari nell'elenco la notifica spiega come aggiungerne uno); con la VMC OFF-Line la notifica arriva al ritorno ON-Line. La notifica sparisce appena si sceglie il cellulare. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
+    description: Permette di selezionare l'entità dispositivo di notifica preferita tra tutte quelle disponibili tramite l'integrazione Mobile App. Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s) e, se manca la scelta, ripristina l'ultimo cellulare scelto se è ancora nell'elenco. Altrimenti, solo con la VMC ON-Line e Invio Notifica acceso, avvisa con una notifica all'avvio di Home Assistant, accendendo Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…» (senza cellulari nell'elenco la notifica spiega come aggiungerne uno); con la VMC OFF-Line la notifica arriva al ritorno ON-Line. La notifica sparisce appena si sceglie il cellulare o si spegne Invio Notifica. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
 
   vmc_master_aggiorna_elenco_entita_media_player:                               # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 3 RICHIAMI]
     alias: VMC Master - Aggiorna Elenco Entità Media Player
@@ -7107,8 +7107,9 @@ script:
       acceso, avvisa con una sola notifica all'avvio di Home Assistant, accendendo Invio Notifica Audio o
       Invio Notifica, con Agg. Sensori e scegliendo la voce «Aggiorna Elenco Media Player» (senza media
       player in Home Assistant la notifica spiega come aggiungerne uno); con la VMC OFF-Line la notifica
-      arriva al ritorno ON-Line. La notifica sparisce appena si sceglie il Media Player. Aprendo la finestra
-      Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia.
+      arriva al ritorno ON-Line. La notifica sparisce appena si sceglie il Media Player o si spegne Invio
+      Notifica Audio. Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco
+      cambia.
 ################### Fine Creazione Scripts SELEZIONA ENTITA' installate su Home Assistant #####################
 
 ################### Inzio Creazione Scripts Invio Notifiche su Mobile installate su Home Assistant ###################
