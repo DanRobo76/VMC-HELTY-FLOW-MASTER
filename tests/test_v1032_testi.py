@@ -13,21 +13,50 @@ import re
 import time
 from datetime import timedelta
 from pathlib import Path
+from typing import Any
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from homeassistant.components import persistent_notification
+from homeassistant.components.persistent_notification.helpers import (
+    _async_get_or_create_notifications,
+)
 from homeassistant.const import STATE_OFF, STATE_ON
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.setup import async_setup_component
 
 import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
+from custom_components.vmc_master.nativa import segnale as modulo
 from custom_components.vmc_master.nativa.tabelle import DOMANI
+from tests.nativa.scheda.traduci_scheda import QUANDO_SEGNALE, _breve
 from tests.test_v101_voce_notifiche import (
     TIMER_RIMASTI,
     _avvia,
     rete_finta,  # noqa: F401  # la fixture automatica (VMC finta, nessuna rete)
 )
-from tests.test_v103_segnale_luminoso import _servizio
+from tests.test_v103_segnale_luminoso import (  # noqa: F401  (banco è una fixture)
+    FINE,
+    FINESTRA,
+    IN_CORSO,
+    INIZIO,
+    INVIO,
+    IP,
+    LAMPADINA,
+    LUMINOSITA,
+    NOME_STATUS,
+    NOTIFICA,
+    SALOTTO,
+    STATI,
+    _avanza,
+    _lampadina,
+    _ora,
+    _scegli,
+    _servizi_luce,
+    _servizio,
+    _vmc,
+    banco,
+)
+from tests.test_v1031_segnale_correzioni import _della, _due_vmc_sul_salotto
 from tests.test_v1031_testi_ping import _Presa
 
 RADICE = Path(__file__).resolve().parents[1]
@@ -267,3 +296,448 @@ async def test_fine_fascia_lascia_aperte_schede_e_finestre(hass: HomeAssistant) 
         "aprendola si chiudono le altre e si chiude con la scheda «Sensori - Selezionati»."
         " Gli intervalli sono fissati dall'integrazione"
     ) == 1
+
+
+# ------------------------------- T8. notifica della lampadina: solo con Invio acceso
+async def test_notifica_lampadina_solo_con_invio(hass: HomeAssistant, banco) -> None:
+    """Voce 23 (10.3.1): «Senza una lampadina scelta compare una sola notifica, che sparisce
+    appena la si sceglie.» Con Invio spento e nessuna lampadina la notifica non compare (VMC
+    ON-Line, di nuovo ON-Line, Agg. Sensori); compare accendendo Invio e sparisce scegliendo
+    la lampadina o spegnendo Invio."""
+    notifiche = _async_get_or_create_notifications(hass)
+    hass.states.async_set(NOME_STATUS, "Nome")
+    hass.states.async_set(IP, "OFF-Line")
+    _lampadina(hass)
+    segnale = await banco()
+    hass.states.async_set(IP, "ON-Line")
+    await hass.async_block_till_done()
+    segnale._agg_sensori({})
+    await hass.async_block_till_done()
+    assert hass.states.get(INVIO).state == STATE_OFF and NOTIFICA not in notifiche
+    await _servizio(hass, "switch", "turn_on", INVIO)
+    assert list(notifiche).count(NOTIFICA) == 1
+    await _scegli(hass, LAMPADINA, SALOTTO)
+    assert NOTIFICA not in notifiche
+    segnale._ferma_ritmo()
+    await _scegli(hass, LAMPADINA, modulo.AGGIORNA_ELENCO)
+    await _servizio(hass, "switch", "turn_off", INVIO)
+    await _servizio(hass, "switch", "turn_on", INVIO)
+    assert NOTIFICA in notifiche
+    await _servizio(hass, "switch", "turn_off", INVIO)
+    assert NOTIFICA not in notifiche
+    voce = _voce(23)
+    assert "Senza una lampadina scelta compare una sola notifica" not in voce
+    assert voce.count(
+        "Con [Invio Segnale Luminoso] su ON e nessuna lampadina scelta compare una sola"
+        " notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale"
+        " Luminoso]."
+    ) == 1
+
+
+# ------------------------------ T9. 7° Profilo: la notifica solo se Invio era spento
+async def test_profilo_notifica_solo_se_invio_era_spento(hass: HomeAssistant, banco) -> None:
+    """Voce 15 (10.3.1), 7° Profilo: «se manca, una sola notifica chiede di sceglierla».
+    Senza lampadina il Profilo fa comparire la notifica solo se Invio era spento: con Invio
+    già acceso (notifica tolta a mano) non la rimette."""
+    notifiche = _async_get_or_create_notifications(hass)
+    hass.states.async_set(NOME_STATUS, "Nome")
+    hass.states.async_set(IP, "ON-Line")
+    segnale = await banco()
+    assert hass.states.get(INVIO).state == STATE_OFF
+    segnale.profilo()
+    await hass.async_block_till_done()
+    assert NOTIFICA in notifiche and hass.states.get(INVIO).state == STATE_ON
+    persistent_notification.async_dismiss(hass, NOTIFICA)
+    segnale.profilo()
+    await hass.async_block_till_done()
+    assert NOTIFICA not in notifiche
+    voce = _voce(15)
+    assert "se manca, una sola notifica chiede di sceglierla" not in voce
+    assert voce.count(
+        "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento, una"
+        " notifica chiede di sceglierla."
+    ) == 1
+
+
+# ------------------------------------------ T5. Invio su OFF: si spegne solo se segnala
+async def test_invio_off_spegne_solo_la_lampadina_del_segnale(
+    hass: HomeAssistant, banco, freezer
+) -> None:
+    """README e voce 23 (10.3.1): spegnendo Invio Segnale Luminoso «la lampadina si spegne».
+    Fuori dalla fascia oraria (lampadina accesa dall'utente) nessuna chiamata: resta accesa;
+    nella fascia, mentre mostra il segnale, si spegne."""
+    freezer.move_to(_ora(22))  # fuori dalla fascia 08:00-21:00 di partenza
+    chiamate = _servizi_luce(hass)
+    _lampadina(hass)
+    _vmc(hass, "bianco")
+    segnale = await banco()
+    await _scegli(hass, LAMPADINA, SALOTTO)
+    await _servizio(hass, "switch", "turn_on", INVIO)
+    await _servizio(hass, "switch", "turn_off", INVIO)
+    await _avanza(hass, freezer, 1)
+    assert chiamate == [] and hass.states.get(SALOTTO).state == STATE_ON
+    freezer.move_to(_ora(10))
+    await _servizio(hass, "switch", "turn_on", INVIO)
+    await _avanza(hass, freezer, 1)
+    assert hass.states.get(IN_CORSO).state == "Verde fisso"
+    await _servizio(hass, "switch", "turn_off", INVIO)
+    assert chiamate[-1].service == "turn_off" and hass.states.get(SALOTTO).state == STATE_OFF
+    segnale._ferma_ritmo()
+    voce = _voce(23)
+    assert "su OFF (anche dal Panic Button) si spegne." not in voce
+    assert voce.count(
+        "Con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) la lampadina si spegne"
+        " se in quel momento mostra il segnale o la Prova; altrimenti resta com'è."
+    ) == 1
+    assert _voce(16).count(
+        "[Invio Segnale Luminoso] (dalla 10.3.1 anche la sua lampadina, se mostra il segnale)"
+    ) == 1
+    for percorso in README:
+        it, en = _italiano(percorso), _inglese(percorso)
+        assert "Spegnendo **Invio Segnale Luminoso** la lampadina si spegne" not in it
+        assert "spegnendo **Invio Segnale Luminoso** si spegne" not in it
+        assert "Turning off **Invio Segnale Luminoso** turns the bulb off" not in en
+        assert "turning off **Invio Segnale Luminoso** turns it off" not in en
+        assert it.count(
+            "Spegnendo **Invio Segnale Luminoso** mentre la lampadina mostra il segnale, la"
+            " lampadina si spegne."
+        ) == 1
+        assert it.count(
+            "spegnendo **Invio Segnale Luminoso** mentre mostra il segnale si spegne"
+        ) == 1
+        assert en.count(
+            "Turning off **Invio Segnale Luminoso** while the bulb shows the signal turns the"
+            " bulb off."
+        ) == 1
+        assert en.count(
+            "turning off **Invio Segnale Luminoso** while it shows the signal turns it off"
+        ) == 1
+
+
+# ------------------------------------------- T3. Prova: 8 segnali, 3 s ciascuno, 24 s
+async def test_prova_otto_segnali(hass: HomeAssistant, banco, freezer) -> None:
+    """Voce 23 e conferma del pulsante (10.3.1): «tutti i colori, 3 s ciascuno» / «i colori
+    del Segnale Luminoso (3 s ciascuno)». La Prova mostra le 8 situazioni della tabella
+    (colore e ritmo, con 5 colori diversi) per 3 s ciascuna: 24 s."""
+    freezer.move_to(_ora(10))
+    _servizi_luce(hass)
+    _lampadina(hass)
+    _vmc(hass, "bianco")
+    segnale = await banco()
+    await _scegli(hass, LAMPADINA, SALOTTO)
+    mostrate: list[Any] = []
+    pause: list[float] = []
+    originale = segnale._mostra
+
+    def annota(lampadina, situazione):
+        mostrate.append(situazione)
+        return originale(lampadina, situazione)
+
+    async def pausa(secondi):
+        pause.append(secondi)
+
+    with (
+        patch.object(segnale, "_mostra", annota),
+        patch.object(modulo.asyncio, "sleep", pausa),
+    ):
+        segnale.prova()
+        await hass.async_block_till_done(wait_background_tasks=True)
+    segnale._ferma_ritmo()
+    # le pause della Prova (le altre sono di 0 s)
+    pause = [p for p in pause if p]
+    quante, secondi = len(mostrate), sum(pause)
+    assert [s.nome for s in mostrate] == [s.nome for s in modulo.SITUAZIONI.values()]
+    assert (quante, pause, secondi, len({s.colore for s in mostrate})) == (8, [3] * 8, 24, 5)
+    assert len(modulo.SITUAZIONI) * modulo.PROVA_SECONDI == secondi
+    voce, scheda = _voce(23), _testo(SCHEDA)
+    assert "tutti i colori" not in voce and "i colori del Segnale Luminoso" not in scheda
+    assert voce.count(
+        f"[Prova Segnale Luminoso] mostra in fila gli {quante} segnali della tabella, 3 s"
+        f" ciascuno ({secondi} s in tutto)."
+    ) == 1
+    assert scheda.count(
+        f'text: "Vuoi Procedere? La lampadina mostra in fila gli {quante} segnali del Segnale'
+        f" Luminoso (3 s ciascuno, {secondi} s in tutto) e poi torna com'era.\""
+    ) == 1
+    # la tabella ha una riga per segnale
+    assert len(re.findall(r"<tr><td[^>]*>[^<]+</td><td[^>]*>[^<]+</td></tr>", voce)) == quante
+
+
+# ------------------------------------- T4. voce 23: i passi dei README, Invio per ultimo
+def _passi_voce_23() -> list[str]:
+    """I passi numerati di «Come si imposta» della voce 23, nel loro ordine."""
+    voce = _voce(23)
+    imposta = voce[voce.index("<b>Come si imposta.</b>") : voce.index("<b>Note.</b>")]
+    passi = [p for p in imposta.split("<br>") if re.match(r"\d+\. ", p)]
+    assert [int(p.split(".", 1)[0]) for p in passi] == list(range(1, len(passi) + 1))
+    return [p.split(". ", 1)[1] for p in passi]
+
+
+def _passi_readme(testo: str, inizio: str) -> list[str]:
+    """I passi numerati della Configurazione del Segnale Luminoso di un README."""
+    blocco = testo[testo.index(inizio) :]
+    blocco = blocco[: blocco.index("\n\n", blocco.index("\n1. "))]
+    return re.findall(r"\n\d+\. (.*)", blocco)
+
+
+NOMI_DEI_PASSI = (
+    modulo.NOME_FINESTRA,
+    modulo.NOME_LAMPADINA,
+    modulo.NOME_INIZIO,
+    modulo.NOME_FINE,
+    modulo.NOME_STATI,
+    modulo.NOME_LUMINOSITA,
+    modulo.NOME_INVIO,
+)
+
+
+def _nome_del_passo(passo: str) -> str:
+    """Il nome dell'entità di un passo ([Nome] nella scheda, **Nome** nei README): una sola
+    per passo (una azione per riga)."""
+    nomi = [
+        n
+        for coppia in re.findall(r"\[([^\]]+)\]|\*\*([^*]+)\*\*", passo)
+        for n in coppia
+        if n and n != "Opzioni - Segnale Luminoso"
+    ]
+    assert len(nomi) == 1, passo
+    (completo,) = [n for n in NOMI_DEI_PASSI if n == nomi[0] or _breve(n) == nomi[0]]
+    return completo
+
+
+def test_passi_voce_23_come_nei_readme() -> None:
+    """Voce 23 (10.3.1): 1. Invio su ON, 2. lampadina, ...; README IT/EN: 1. finestra, ...,
+    7. Invio. Le tre guide danno gli stessi 7 passi, nello stesso ordine, una entità per
+    passo, l'Invio per ultimo."""
+    scheda = [_nome_del_passo(p) for p in _passi_voce_23()]
+    assert scheda == list(NOMI_DEI_PASSI)
+    for percorso in README:
+        testo = percorso.read_text(encoding="utf-8")
+        for inizio in ("**Segnale Luminoso** (", "**Light signal** ("):
+            passi = [_nome_del_passo(p) for p in _passi_readme(testo, inizio)]
+            assert passi == scheda, (percorso, inizio)
+
+
+async def test_passi_voce_23_senza_notifica(hass: HomeAssistant, banco, freezer) -> None:
+    """Seguendo i passi della voce 23 nel loro ordine non compare la notifica «Aggiornare
+    Manualmente l'Entità Lampadina Segnale Luminoso» (con l'ordine della 10.3.1, Invio per
+    primo, compariva subito) e alla fine la lampadina mostra il segnale."""
+    notifiche = _async_get_or_create_notifications(hass)
+    freezer.move_to(_ora(10))
+    _servizi_luce(hass)
+    _lampadina(hass)
+    _vmc(hass, "bianco")
+    hass.states.async_set(NOME_STATUS, "Nome")
+    hass.states.async_set(IP, "ON-Line")
+    segnale = await banco()
+    azioni = {
+        modulo.NOME_FINESTRA: ("switch", "turn_on", FINESTRA, {}),
+        modulo.NOME_LAMPADINA: ("select", "select_option", LAMPADINA, {"option": SALOTTO}),
+        modulo.NOME_INIZIO: ("time", "set_value", INIZIO, {"time": "08:00:00"}),
+        modulo.NOME_FINE: ("time", "set_value", FINE, {"time": "21:00:00"}),
+        modulo.NOME_STATI: ("select", "select_option", STATI, {"option": "Tutti gli Stati"}),
+        modulo.NOME_LUMINOSITA: ("number", "set_value", LUMINOSITA, {"value": 60}),
+        modulo.NOME_INVIO: ("switch", "turn_on", INVIO, {}),
+    }
+    comparse = []
+    for passo in _passi_voce_23():
+        dominio, servizio, entita, dati = azioni[_nome_del_passo(passo)]
+        await _servizio(hass, dominio, servizio, entita, **dati)
+        comparse.append(NOTIFICA in notifiche)
+    await _avanza(hass, freezer, 1)
+    assert hass.states.get(IN_CORSO).state == "Verde fisso"
+    segnale._ferma_ritmo()
+    assert comparse == [False] * 7
+
+
+# ------------------------------- T6. README: giallo anche con la Free arrestata (codice)
+def test_readme_giallo_anche_free_arrestato() -> None:
+    """Lo Stato LED Interfaccia è «giallo» anche con la Free arrestata (``free_bloccata``),
+    come dice la voce 23; i README IT/EN lo dicono (prima: «Congelamento, Δ Temp. o P. di
+    Rugiada»)."""
+    pacchetto = PACKAGE.read_text(encoding="utf-8")
+    assert "{%- if congelamento or delta or pdr or free_bloccata -%} giallo" in pacchetto
+    assert QUANDO_SEGNALE["giallo_ferma"].endswith("P. di Rugiada o Free arrestato")
+    for percorso in README:
+        it, en = _italiano(percorso), _inglese(percorso)
+        assert "giallo: Congelamento, Δ Temp. o P. di Rugiada;" not in it
+        assert "yellow: freezing, Δ Temp. or dew point;" not in en
+        assert it.count("giallo: Congelamento, Δ Temp., P. di Rugiada o Free arrestato;") == 1
+        assert en.count("yellow: freezing, Δ Temp., dew point or Free stopped;") == 1
+
+
+# ------------------------- colore della lampadina: quello dell'allerta, non del LED della gif
+def test_colore_dell_allerta_non_del_led() -> None:
+    """Voce 23 e README (10.3.1): la lampadina ha «lo stesso colore del LED» della gif. La
+    voce 22 chiama il LED «Bianco» (nessuna allerta) e «Grigio» (OFF-Line); la lampadina in
+    quelle situazioni è verde e bianca: il colore è quello dell'allerta (il flusso della
+    gif), il ritmo quello del LED."""
+    voce_22 = _voce(22)
+    assert "</font> Bianco</td>" in voce_22 and "</font> Grigio</td>" in voce_22
+    colore = {k: s.nome.split(",")[0].split(" ")[0].lower() for k, s in modulo.SITUAZIONI.items()}
+    assert (colore["bianco"], colore["bianco_ferma"], colore["grigio"]) == (
+        "verde", "verde", "bianco"
+    )
+    voce = _voce(23)
+    assert "stesso colore" not in voce
+    assert voce.count(
+        f"con il colore dell'allerta ({colore['bianco']} senza allerte, {colore['grigio']} con"
+        " la VMC OFF-Line) e il ritmo del LED dell'immagine in cima alla scheda (voce 22)."
+    ) == 1
+    for percorso in README:
+        it, en = _italiano(percorso), _inglese(percorso)
+        assert "con il colore e il ritmo del LED" not in it
+        assert "with the colour and rhythm of the LED" not in en
+        assert it.count("con il colore dell'allerta e il ritmo del LED della gif") == 1
+        assert en.count("with the colour of the alert and the rhythm of the LED") == 1
+        assert it.count("(verde: nessuna allerta;") == 1 and en.count("(green: no alert;") == 1
+
+
+# ------------------------------ «Solo Allerte»: anche la VMC OFF-Line accende la lampadina
+async def test_solo_allerte_anche_off_line(hass: HomeAssistant, banco, freezer) -> None:
+    """Voce 23 (10.3.1): «con «Solo Allerte» la lampadina cambia colore solo con un'allerta».
+    Con «Solo Allerte» anche la VMC OFF-Line (Stato LED «grigio») accende la lampadina:
+    bianco, lampeggio veloce."""
+    freezer.move_to(_ora(10))
+    _servizi_luce(hass)
+    _lampadina(hass)
+    _vmc(hass, "bianco")
+    segnale = await banco()
+    await _scegli(hass, LAMPADINA, SALOTTO)
+    await _scegli(hass, STATI, modulo.SOLO_ALLERTE)
+    await _servizio(hass, "switch", "turn_on", INVIO)
+    assert segnale.testo == modulo.IN_ATTESA
+    _vmc(hass, "grigio")
+    await hass.async_block_till_done()
+    assert segnale.testo == modulo.SITUAZIONI["grigio"].nome == "Bianco, lampeggio veloce"
+    segnale._ferma_ritmo()
+    voce = _voce(23)
+    assert "con «Solo Allerte» la lampadina cambia colore solo con un'allerta;" not in voce
+    assert voce.count(
+        "con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il bianco"
+        " lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);"
+    ) == 1
+    assert "Velocità 1" not in voce
+
+
+# ------------------------- passaggio a un'altra VMC: 1 s dopo che la prima la lascia
+async def test_passaggio_dopo_un_secondo(hass: HomeAssistant, banco, freezer) -> None:
+    """Voce 23 e README: la lampadina usata da un'altra VMC «passa a questa 1 s dopo che
+    quella la lascia» (``RILASCIO_SECONDI``): qui la prima la lascia a fine fascia."""
+    await _due_vmc_sul_salotto(hass, banco, freezer)
+    await _avanza(hass, freezer, 3)
+    altra = _della("sensor", modulo.OGGETTO_IN_CORSO)
+    assert hass.states.get(altra).state == modulo.USATA
+    await _servizio(hass, "time", "set_value", FINE, time="10:00:00")
+    assert hass.states.get(altra).state == modulo.USATA
+    await _avanza(hass, freezer, modulo.RILASCIO_SECONDI)
+    await hass.async_block_till_done()
+    assert hass.states.get(altra).state == "Giallo, lampeggio veloce"
+    secondi = f"{modulo.RILASCIO_SECONDI:g}"
+    assert _voce(23).count(
+        "Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella"
+        f" e passa a questa {secondi} s dopo che quella la lascia."
+    ) == 1
+    for percorso in README:
+        assert _italiano(percorso).count(
+            f"resta a quella e passa a questa {secondi} secondo dopo che quella la lascia."
+        ) == 1
+        assert _inglese(percorso).count(
+            f"stays with that unit and passes to this one {secondi} second after that unit"
+            " releases it."
+        ) == 1
+
+
+# ------------------------------------------- controlli di classe: IT = EN, guide gemelle
+def _sezione(testo: str, inizio: str, fine: str = "</details>") -> str:
+    i = testo.index(inizio)
+    return testo[i : testo.index(fine, i)]
+
+
+def _numeri(testo: str) -> list[str]:
+    return re.findall(r"\d+(?:[:.,]\d+)?", testo)
+
+
+@pytest.mark.parametrize("percorso", README, ids=lambda p: p.parent.name or "radice")
+def test_readme_numeri_it_uguali_en(percorso: Path) -> None:
+    """Nella guida del Segnale Luminoso (Configurazione) e nella riga breve le due lingue
+    hanno gli stessi numeri (orari, secondi, percentuali, passi numerati); il controllo vede
+    un numero cambiato in una lingua sola."""
+    testo = _testo(percorso)
+    it = _sezione(testo, "**Segnale Luminoso** (")
+    en = _sezione(testo, "**Light signal** (")
+    assert _numeri(it) == _numeri(en)
+    assert _numeri(it.replace("3 secondi", "4 secondi")) != _numeri(en)
+    breve_it = _sezione(testo, "Segnale Luminoso (facoltativo)", "</sub>")
+    breve_en = _sezione(testo, "Light signal («Segnale Luminoso», optional)", "</sub>")
+    assert _numeri(breve_it) == _numeri(breve_en)
+
+
+def _blocco(testo: str, inizio: str) -> str:
+    """Il blocco della Configurazione che parte da ``inizio``: i passi numerati e il
+    paragrafo che li segue."""
+    i = testo.index(inizio)
+    fine = testo.index("\n\n", testo.index("\n\n", i) + 2)
+    return testo[i:fine]
+
+
+GEMELLI = ("**Segnale Luminoso** (", "**Light signal** (")
+
+
+def test_configurazione_segnale_uguale_nelle_due_guide() -> None:
+    """test_b36 confronta solo le righe «- <sub>»: la Configurazione del Segnale Luminoso
+    (7 passi + paragrafo, IT ed EN) è uguale in README.md e .github/README.md; il controllo
+    vede una copia cambiata da una parte sola."""
+    breve, completo = (p.read_text(encoding="utf-8") for p in README)
+
+    def diversi(a: str, b: str) -> list[str]:
+        return [i for i in GEMELLI if _blocco(a, i) != _blocco(b, i)]
+
+    assert all(t.count(i) == 1 for t in (breve, completo) for i in GEMELLI)
+    assert diversi(breve, completo) == []
+    assert diversi(breve.replace("luminosità 60%", "luminosità 50%", 1), completo) == [
+        GEMELLI[0]
+    ]
+
+
+# le frasi che solo il traduttore scriveva (nella sorgente non devono più esserci)
+VECCHIE_DEL_TRADUTTORE = (
+    "uno al secondo",
+    "mostra in fila tutti i colori",
+    "in fila i colori del Segnale Luminoso",
+    "con lo stesso colore e lo stesso",
+    "Senza una lampadina scelta compare",
+    "se manca, una sola notifica",
+    "la lampadina cambia colore solo",
+    "(con la sua lampadina, dalla 10.3.1)",
+    "su OFF (anche dal Panic Button) si spegne.",
+)
+# le frasi vecchie della scheda del package, che il traduttore cambia (restano solo nel
+# «prima» dei suoi testi) e quelle dei README
+VECCHIE = (
+    *VECCHIE_DEL_TRADUTTORE,
+    "one per second",
+    "e le schede aperte dell'interfaccia",
+    "e alla fine di ogni Fascia del Calendario",
+    "con il colore e il ritmo del LED",
+    "with the colour and rhythm of the LED",
+    "o P. di Rugiada;",
+    "or dew point;",
+    "Invio Segnale Luminoso** si spegne",
+    "Invio Segnale Luminoso** la lampadina si spegne",
+    "Invio Segnale Luminoso** turns",
+)
+
+
+def test_frasi_vecchie_sparite_ovunque() -> None:
+    """Controllo di classe: nessuna delle frasi vecchie corrette nella 10.3.2 resta nella
+    scheda nativa o nei README (le copie gemelle, IT ed EN), né, per quelle che scriveva
+    solo lui, nel traduttore."""
+    for percorso, vecchie in (
+        (SCHEDA, VECCHIE),
+        *((p, VECCHIE) for p in README),
+        (TRADUTTORE, VECCHIE_DEL_TRADUTTORE),
+    ):
+        testo = _testo(percorso)
+        rimaste = [v for v in vecchie if v in testo]
+        assert rimaste == [], (percorso.name, rimaste)

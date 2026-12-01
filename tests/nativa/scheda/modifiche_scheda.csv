@@ -2146,7 +2146,7 @@ riga;colonna;tipo;posto;prima;dopo
               target:
                 entity_id: button.vmc_master_segnale_luminoso_prova
               confirmation:
-                text: ""Vuoi Procedere? La lampadina mostra in fila i colori del Segnale Luminoso (3 s ciascuno) e poi torna com'era.""
+                text: ""Vuoi Procedere? La lampadina mostra in fila gli 8 segnali del Segnale Luminoso (3 s ciascuno, 24 s in tutto) e poi torna com'era.""
           - type: button
             entity: button.vmc_master_segnale_luminoso_profilo
             action_name: Esegui
@@ -2276,8 +2276,8 @@ Imposta:
  - la fascia oraria del Segnale Luminoso dalle 08:00 alle 21:00
  - la Luminosità Lampadina al 60 %
  - gli Stati Segnalati su «Tutti gli Stati»
-Non cambia la lampadina scelta; se manca, una sola notifica
-chiede di sceglierla.
+Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento,
+una notifica chiede di sceglierla.
 
 <br>"
 12566;1;sottomenu;voce 15;<strong>7° VMC Master - Profilo Segnale Luminoso</strong>;"</pre></details><details><summary>7° VMC Master - Profilo Segnale Luminoso</summary><pre style=""font-size: smaller;"">"
@@ -2631,9 +2631,9 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 <details>
 <summary><b>23 Segnale Luminoso</b></summary>
 <table><tr><td align=""justify"">
-<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con lo stesso colore e lo stesso
-ritmo del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa, spenta di partenza.
-Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella.
+<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore dell'allerta (verde senza allerte, bianco con la VMC OFF-Line) e il ritmo
+del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa, spenta di partenza.
+Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 s dopo che quella la lascia.
 <br><br>
 <b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.
 </td></tr></table>
@@ -2646,26 +2646,26 @@ Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a q
 <tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Giallo fisso</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Congelamento o Δ Temp. con la VMC in funzione</td></tr>
 <tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Giallo, lampeggio veloce (1 s)</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato</td></tr>
 <tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Giallo, respiro lento</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC ferma con un'altra allerta</td></tr>
-<tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Bianco, lampeggio veloce</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile, anche durante un Black-Out</td></tr>
+<tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Bianco, lampeggio veloce</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out</td></tr>
 </table>
 <table><tr><td align=""justify"">
-<b>Come si imposta.</b> Nella finestra «Opzioni - Segnale Luminoso», che si apre con il pulsante <ha-icon icon=""mdi:lightbulb-on""></ha-icon>
-in fondo alla scheda Opzioni:
-<br>1. [Invio Segnale Luminoso] su ON;
+<b>Come si imposta.</b>
+<br>1. premere il pulsante <ha-icon icon=""mdi:lightbulb-on""></ha-icon> [Finestra Segnale Luminoso] in fondo alla scheda Opzioni: si apre la finestra «Opzioni - Segnale Luminoso»;
 <br>2. in [Seleziona Lampadina Segnale Luminoso] scegliere la lampadina (l'elenco mostra solo le lampadine a colori);
-<br>3. in [Ora Inizio] e [Ora Fine] impostare la fascia oraria, anche oltre la mezzanotte; con Inizio uguale a Fine
-il segnale resta attivo tutto il giorno;
-<br>4. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina cambia colore solo
-con un'allerta;
-<br>5. in [Luminosità Lampadina] regolare la luminosità: è quella della luce fissa e il punto più alto del respiro e del lampeggio, anche del bianco della VMC OFF-Line.
+<br>3. impostare [Ora Inizio];
+<br>4. impostare [Ora Fine]: la fascia oraria può andare oltre la mezzanotte; con Inizio uguale a Fine il segnale resta attivo tutto il giorno;
+<br>5. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il bianco lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);
+<br>6. regolare [Luminosità Lampadina]: è la luminosità della luce fissa e il punto più alto del respiro e del lampeggio, anche del bianco della VMC OFF-Line;
+<br>7. [Invio Segnale Luminoso] su ON.
 <br><br>
 <b>Note.</b>
-<br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era; con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) si spegne.
+<br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era; scegliendo un'altra lampadina, quella di prima torna com'era (se non è disponibile, appena torna).
+<br>• Con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) la lampadina si spegne se in quel momento mostra il segnale o la Prova; altrimenti resta com'è.
 <br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde, il segnale riprende appena torna: riprova ogni 10 s e rimette il colore se la lampadina si riaccende con il suo.
 <br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC, anche dopo un riavvio.
 <br>• [Segnale Luminoso in Corso] dice che cosa sta facendo la lampadina.
-<br>• Senza una lampadina scelta compare una sola notifica, che sparisce appena la si sceglie.
-<br>• [Prova Segnale Luminoso] mostra in fila tutti i colori, 3 s ciascuno.
+<br>• Con [Invio Segnale Luminoso] su ON e nessuna lampadina scelta compare una sola notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale Luminoso].
+<br>• [Prova Segnale Luminoso] mostra in fila gli 8 segnali della tabella, 3 s ciascuno (24 s in tutto).
 </td></tr></table>
 </details>"
 14090;1;sottomenu;voce 23;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>

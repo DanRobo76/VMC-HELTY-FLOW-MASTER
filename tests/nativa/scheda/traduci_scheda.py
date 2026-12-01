@@ -158,6 +158,11 @@ class BloccoNuovo:
     righe: tuple[str, ...]
 
 
+def durata_prova() -> int:
+    """I secondi della Prova del Segnale Luminoso: ogni situazione per ``PROVA_SECONDI``."""
+    return len(segnale.SITUAZIONI) * segnale.PROVA_SECONDI
+
+
 def _pulsante_segnale(entita: str, conferma: str) -> tuple[str, ...]:
     """La riga di un pulsante del Segnale Luminoso, come quelle della finestra Audio."""
     return (
@@ -205,9 +210,12 @@ def _finestra_segnale() -> tuple[str, ...]:
         righe.append(f"          - entity: {SEGNALE[oggetto]}")
         if informazione:
             righe.append(f"            secondary_info: {informazione}")
+    # 10.3.2: la Prova mostra le 8 situazioni (colore e ritmo) della tabella della voce 23,
+    # non «i colori» (5)
     prova = (
-        "Vuoi Procedere? La lampadina mostra in fila i colori del Segnale Luminoso"
-        f" ({s.PROVA_SECONDI} s ciascuno) e poi torna com'era."
+        f"Vuoi Procedere? La lampadina mostra in fila gli {len(s.SITUAZIONI)} segnali del"
+        f" Segnale Luminoso ({s.PROVA_SECONDI} s ciascuno, {durata_prova()} s in tutto) e poi"
+        " torna com'era."
     )
     for oggetto, conferma in ((s.OGGETTO_PROVA, prova), (s.OGGETTO_PROFILO, "Vuoi Procedere?")):
         righe += (f"          {riga}" for riga in _pulsante_segnale(SEGNALE[oggetto], conferma))
@@ -710,8 +718,9 @@ def _riquadro_profilo() -> tuple[str, ...]:
         # subito dopo l'elenco, senza la riga vuota: letta dal YAML una riga vuota dopo le
         # righe più rientrate resta e farebbe di questa frase un capoverso del markdown, fuori
         # dal blocco HTML del «<pre>»
-        "Non cambia la lampadina scelta; se manca, una sola notifica",
-        "chiede di sceglierla.",
+        # 10.3.2: la notifica la fa comparire solo l'Invio che passa da spento ad acceso
+        "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento,",
+        "una notifica chiede di sceglierla.",
         "",
         "<br>",
     )
@@ -733,7 +742,9 @@ QUANDO_SEGNALE = {
     "giallo": "Congelamento o Δ Temp. con la VMC in funzione",
     "giallo_ferma": "VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato",
     "giallo lento": "VMC ferma con un'altra allerta",
-    "grigio": "VMC OFF-Line o Non disponibile, anche durante un Black-Out",
+    # 10.3.2: anche durante il ripristino della velocità dopo un Black-Out, come la gif
+    "grigio": "VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino"
+    " della velocità in uso prima del Black-Out",
 }
 _CELLA = 'style="padding: 4px 8px; border: 1px solid #c3c2b7;"'
 
@@ -755,20 +766,26 @@ def colori_segnale() -> list[tuple[str, str]]:
 def _voce_segnale() -> tuple[str, ...]:
     """La voce 23 «Segnale Luminoso» del Pannello Informazioni, scritta come la voce 22 (un
     riquadro per argomento, la tabella dei colori fra due riquadri): i sottomenu li inserisce
-    poi il passo dei sottomenu (``SOTTOMENU``)."""
+    poi il passo dei sottomenu (``SOTTOMENU``). 10.3.2: i passi di «Come si imposta» sono
+    quelli dei README, nello stesso ordine (Invio su ON per ultimo), una azione per riga."""
     s = segnale
-    inizio, fine = _breve(s.NOME_INIZIO), _breve(s.NOME_FINE)
+    invio, stati = s.NOME_INVIO, _breve(s.NOME_STATI)
     return (
         "",
         "<details>",
         "<summary><b>23 Segnale Luminoso</b></summary>",
         '<table><tr><td align="justify">',
-        "<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con lo stesso"
-        " colore e lo stesso",
-        "ritmo del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa,"
+        # 10.3.2: il colore è quello dell'allerta (senza allerte la lampadina è verde e con la
+        # VMC OFF-Line bianca, mentre il LED della gif è bianco e grigio), il ritmo quello del
+        # LED della gif
+        "<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore"
+        " dell'allerta (verde senza allerte, bianco con la VMC OFF-Line) e il ritmo",
+        "del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa,"
         " spenta di partenza.",
-        # 10.3.1: la stessa lampadina scelta in più VMC è di quella che la prende per prima
-        "Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella.",
+        # 10.3.1: la stessa lampadina scelta in più VMC è di quella che la prende per prima;
+        # 10.3.2: quando la lascia, passa all'altra dopo RILASCIO_SECONDI in tutti i casi
+        "Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella"
+        f" e passa a questa {s.RILASCIO_SECONDI:g} s dopo che quella la lascia.",
         "<br><br>",
         "<b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira»"
         " (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.",
@@ -781,25 +798,33 @@ def _voce_segnale() -> tuple[str, ...]:
         ),
         "</table>",
         '<table><tr><td align="justify">',
-        "<b>Come si imposta.</b> Nella finestra «Opzioni - Segnale Luminoso», che si apre con il"
-        f' pulsante <ha-icon icon="{s.ICONA_FINESTRA}"></ha-icon>',
-        "in fondo alla scheda Opzioni:",
-        f"<br>1. [{s.NOME_INVIO}] su ON;",
+        "<b>Come si imposta.</b>",
+        f'<br>1. premere il pulsante <ha-icon icon="{s.ICONA_FINESTRA}"></ha-icon>'
+        f" [{s.NOME_FINESTRA}] in fondo alla scheda Opzioni: si apre la finestra «Opzioni -"
+        " Segnale Luminoso»;",
         f"<br>2. in [{s.NOME_LAMPADINA}] scegliere la lampadina (l'elenco mostra solo le"
         " lampadine a colori);",
-        f"<br>3. in [{inizio}] e [{fine}] impostare la fascia oraria, anche oltre la"
-        " mezzanotte; con Inizio uguale a Fine",
-        "il segnale resta attivo tutto il giorno;",
-        f"<br>4. in [{_breve(s.NOME_STATI)}] scegliere «{s.TUTTI_GLI_STATI}» o"
-        f" «{s.SOLO_ALLERTE}»: con «{s.SOLO_ALLERTE}» la lampadina cambia colore solo",
-        "con un'allerta;",
-        f"<br>5. in [{s.NOME_LUMINOSITA}] regolare la luminosità: è quella della luce fissa e il"
-        " punto più alto del respiro e del lampeggio, anche del bianco della VMC OFF-Line.",
+        f"<br>3. impostare [{_breve(s.NOME_INIZIO)}];",
+        f"<br>4. impostare [{_breve(s.NOME_FINE)}]: la fascia oraria può andare oltre la"
+        " mezzanotte; con Inizio uguale a Fine il segnale resta attivo tutto il giorno;",
+        # 10.3.2: con «Solo Allerte» la lampadina mostra anche il bianco lampeggiante (la
+        # situazione «grigio» conta come un'allerta)
+        f"<br>5. in [{stati}] scegliere «{s.TUTTI_GLI_STATI}» o «{s.SOLO_ALLERTE}»: con"
+        f" «{s.SOLO_ALLERTE}» la lampadina mostra il segnale solo con un'allerta o con il bianco"
+        " lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);",
+        f"<br>6. regolare [{s.NOME_LUMINOSITA}]: è la luminosità della luce fissa e il punto"
+        " più alto del respiro e del lampeggio, anche del bianco della VMC OFF-Line;",
+        f"<br>7. [{invio}] su ON.",
         "<br><br>",
         "<b>Note.</b>",
-        # 10.3.1: anche togliendo la VMC (prima la lampadina restava con il segnale)
+        # 10.3.1: anche togliendo la VMC (prima la lampadina restava con il segnale); 10.3.2:
+        # la lampadina lasciata mentre non è disponibile torna com'era quando torna
         "<br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era;"
-        f" con [{s.NOME_INVIO}] su OFF (anche dal Panic Button) si spegne.",
+        " scegliendo un'altra lampadina, quella di prima torna com'era (se non è disponibile,"
+        " appena torna).",
+        # 10.3.2: Invio su OFF spegne la lampadina solo se in quel momento è del segnale
+        f"<br>• Con [{invio}] su OFF (anche dal Panic Button) la lampadina si spegne se in quel"
+        " momento mostra il segnale o la Prova; altrimenti resta com'è.",
         # 10.3.1: dopo un Black-Out la lampadina riprende il segnale
         "<br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde,"
         f" il segnale riprende appena torna: riprova ogni {s.RIPROVA_SECONDI} s e rimette il"
@@ -807,10 +832,12 @@ def _voce_segnale() -> tuple[str, ...]:
         "<br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo"
         " cambio di stato della VMC, anche dopo un riavvio.",
         f"<br>• [{s.NOME_IN_CORSO}] dice che cosa sta facendo la lampadina.",
-        "<br>• Senza una lampadina scelta compare una sola notifica, che sparisce appena la si"
-        " sceglie.",
-        f"<br>• [{_breve(s.NOME_PROVA)}] mostra in fila tutti i colori, {s.PROVA_SECONDI} s"
-        " ciascuno.",
+        # 10.3.2: la notifica c'è solo con l'Invio acceso
+        f"<br>• Con [{invio}] su ON e nessuna lampadina scelta compare una sola notifica, che"
+        f" sparisce scegliendo la lampadina o spegnendo [{invio}].",
+        # 10.3.2: le 8 situazioni della tabella, 24 s in tutto
+        f"<br>• [{_breve(s.NOME_PROVA)}] mostra in fila gli {len(s.SITUAZIONI)} segnali della"
+        f" tabella, {s.PROVA_SECONDI} s ciascuno ({durata_prova()} s in tutto).",
         "</td></tr></table>",
         "</details>",
     )
