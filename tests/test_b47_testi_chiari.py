@@ -50,7 +50,8 @@ def scheda() -> str:
 
 def test_voci_del_pannello(scheda: str) -> None:
     voci = _voci(scheda)
-    assert sorted(voci) == list(range(1, 23))
+    # 10.3: la voce 23 «Segnale Luminoso»
+    assert sorted(voci) == list(range(1, 24))
     assert "7 Umidità Interna" in scheda[slice(*voci[7])]
     assert "17 Logiche di Funzionamento" in scheda[slice(*voci[17])]
     assert "Logiche%20di%20Funzionamento.png" in scheda[slice(*voci[17])]
