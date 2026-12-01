@@ -657,6 +657,24 @@ TESTI = (
         "(vedere la Nota Avvio di Home Assistant, qui sotto).",
         2,
     ),
+    # 10.3.2: le notifiche della Nota Entità Scelte non Disponibili compaiono solo con Invio
+    # Notifica acceso e la VMC ON-Line (trigger «… Errore [Interfaccia]» e script degli
+    # elenchi, come dicono le loro descrizioni)
+    Testo(
+        "Selezionati» e dalla notifica «Non Disponibile» (con il valore della VMC in uso);",
+        "Selezionati» e, con [Invio Notifica] acceso e la VMC ON-Line, dalla notifica «Non"
+        " Disponibile» (con il valore della VMC in uso);",
+    ),
+    Testo(
+        "è più nell'elenco compare la notifica «Aggiornare Manualmente…»: va scelta di nuovo.",
+        "è più nell'elenco va scelta di nuovo: con [Invio Notifica] acceso e la VMC ON-Line lo"
+        " ricorda la notifica «Aggiornare Manualmente…».",
+    ),
+    Testo(
+        "nell'app, compare la notifica «Non Disponibile», solo in Home Assistant:",
+        "nell'app, con [Invio Notifica] acceso e la VMC ON-Line compare la notifica «Non"
+        " Disponibile», solo in Home Assistant:",
+    ),
 )
 # Fra due parole del testo: uno spazio, oppure un a capo con il rientro (mai una riga vuota)
 _SPAZIO = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*)"

@@ -12492,8 +12492,9 @@ cards:
                   Tutte le logiche (allerte, Free, Punto di Rugiada, Rischio
                   Muffa, grafici) continuano così a funzionare. Il cambio è
                   segnalato da un riquadro arancione sotto la scheda «Sensori -
-                  Selezionati» e dalla notifica «Non Disponibile» (con il valore
-                  della VMC in uso); al ripristino dell'entità scelta si torna
+                  Selezionati» e, con [Invio Notifica] acceso e la VMC ON-Line,
+                  dalla notifica «Non Disponibile» (con il valore della VMC in
+                  uso); al ripristino dell'entità scelta si torna
                   automaticamente al suo valore con l'Offset. Congelamento e
                   Δ Temp. leggono sempre entrambe le fonti e, se ne manca una,
                   usano quella disponibile.
@@ -12529,13 +12530,15 @@ cards:
                   Selezionare, l'elenco si aggiorna e torna l'entità di prima,
                   senza la notifica «Non Disponibile»; per circa 2 secondi i
                   grafici mostrano la sonda della VMC. Se l'entità di prima non
-                  è più nell'elenco compare la notifica «Aggiornare
-                  Manualmente…»: va scelta di nuovo.
+                  è più nell'elenco va scelta di nuovo: con [Invio
+                  Notifica] acceso e la VMC ON-Line lo ricorda la
+                  notifica «Aggiornare Manualmente…».
 
                   <b>Dispositivo per Invio Notifica</b>: se il telefono scelto
                   viene tolto dall'integrazione Mobile App o rinominato
-                  nell'app, compare la notifica «Non Disponibile», solo in
-                  Home Assistant: le notifiche sul cellulare non partono finché
+                  nell'app, con [Invio Notifica] acceso e la VMC ON-Line
+                  compare la notifica «Non Disponibile», solo in Home
+                  Assistant: le notifiche sul cellulare non partono finché
                   non lo si sceglie di nuovo.
 
                   <br>

@@ -564,6 +564,130 @@ async def test_profilo_audio_avvisa_solo_se_invio_notifica_audio_era_spento(
     assert nid in _notifiche(hass)
 
 
+# --- Nota Entità Scelte non Disponibili della scheda: le sue 3 notifiche ---------------------
+# «Non Disponibile» (entità scelta e cellulare) e «Aggiornare Manualmente…» compaiono solo con
+# Invio Notifica acceso e la VMC ON-Line, come dice la scheda dalla 10.3.2
+
+TEMPERATURA = "select.vmc_master_selected_temp_external_entity"
+AGGIORNA_TEMPERATURA = "Aggiorna Elenco Entità Temperatura Esterna"
+NON_DISPONIBILE = "vmc_master_entita_non_disponibile_temperatura_esterna"
+
+
+async def _scegli_termometro(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> str:
+    """Un termometro nuovo in Home Assistant, scelto come Temperatura Esterna (finestra Opzioni
+    aperta: l'elenco lo mostra)."""
+    _scelta, _nid, nuova, attributi = ELENCHI["temperatura_esterna"]
+    hass.states.async_set(nuova, "20", attributi)
+    await _interruttore(hass, OPZIONI, "turn_off")
+    await _avanza(hass, freezer, 10)
+    await _interruttore(hass, OPZIONI, "turn_on")
+    await _avanza(hass, freezer, 20)
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": TEMPERATURA, "option": nuova}, blocking=True
+    )
+    await _avanza(hass, freezer, 20)
+    assert hass.states.get(TEMPERATURA).state == nuova
+    return nuova
+
+
+async def _vmc(hass: HomeAssistant, freezer: FrozenDateTimeFactory, ping, stato: str) -> None:
+    ping.return_value = stato
+    await _avanza(hass, freezer, 30, 5)
+    assert hass.states.get(STATUS).state == stato
+    await _avanza(hass, freezer, 20)
+
+
+async def _scelto_tolto_e_aggiorna_elenco(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> str:
+    """Il termometro scelto viene tolto da Home Assistant, poi si sceglie «Aggiorna Elenco…»
+    (dalla scelta del termometro, perché la scelta cambi davvero)."""
+    nuova = await _scegli_termometro(hass, freezer)
+    hass.states.async_remove(nuova)
+    await _avanza(hass, freezer, 10)
+    _togli_tutte(hass)
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": TEMPERATURA, "option": AGGIORNA_TEMPERATURA}, blocking=True
+    )
+    await _avanza(hass, freezer, 20)
+    assert nuova not in _opzioni_di(hass, TEMPERATURA)
+    assert hass.states.get(TEMPERATURA).state == AGGIORNA_TEMPERATURA
+    return nuova
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_scheda_aggiornare_manualmente_solo_con_invio_notifica_e_vmc_on_line(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, ping
+) -> None:
+    """«Scegliendo «Aggiorna Elenco…»…: se l'entità di prima non è più nell'elenco va scelta
+    di nuovo: con [Invio Notifica] acceso e la VMC ON-Line lo ricorda la notifica «Aggiornare
+    Manualmente…»» (10.3.1: «compare la notifica», senza condizioni)."""
+    nid = ELENCHI["temperatura_esterna"][1]
+    await _nativa(hass, freezer)
+    # Invio Notifica spento, VMC ON-Line: nessuna notifica
+    await _interruttore(hass, INVIO_NOTIFICA, "turn_off")
+    await _avanza(hass, freezer, 10)
+    await _scelto_tolto_e_aggiorna_elenco(hass, freezer)
+    assert nid not in _notifiche(hass)
+    # Invio Notifica acceso, VMC OFF-Line: nessuna notifica
+    await _vmc(hass, freezer, ping, "OFF-Line")
+    await _interruttore(hass, INVIO_NOTIFICA, "turn_on")
+    await _avanza(hass, freezer, 20)
+    await _scelto_tolto_e_aggiorna_elenco(hass, freezer)
+    assert nid not in _notifiche(hass)
+    # Invio Notifica acceso, VMC ON-Line: la notifica
+    await _vmc(hass, freezer, ping, "ON-Line")
+    await _scelto_tolto_e_aggiorna_elenco(hass, freezer)
+    assert pn._async_get_or_create_notifications(hass)[nid]["message"] == (
+        "Aggiornare Manualmente l'Entità Temperatura Esterna"
+    )
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_scheda_non_disponibile_solo_con_invio_notifica_e_vmc_on_line(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, ping
+) -> None:
+    """«Il cambio è segnalato da un riquadro arancione… e, con [Invio Notifica] acceso e la VMC
+    ON-Line, dalla notifica «Non Disponibile»» (10.3.1: senza condizioni)."""
+    await _nativa(hass, freezer)
+    nuova = await _scegli_termometro(hass, freezer)
+    await _interruttore(hass, INVIO_NOTIFICA, "turn_off")
+    await _avanza(hass, freezer, 10)
+    _togli_tutte(hass)
+    # l'entità scelta non disponibile con Invio Notifica spento: nessuna notifica
+    hass.states.async_set(nuova, "unavailable", ELENCHI["temperatura_esterna"][3])
+    await _avanza(hass, freezer, 20)
+    assert hass.states.get("sensor.vmc_master_temperatura_esterna_selezionata").state == "-100"
+    assert NON_DISPONIBILE not in _notifiche(hass)
+    # Invio Notifica acceso con la VMC OFF-Line: nessuna notifica
+    await _vmc(hass, freezer, ping, "OFF-Line")
+    await _interruttore(hass, INVIO_NOTIFICA, "turn_on")
+    await _avanza(hass, freezer, 20)
+    assert NON_DISPONIBILE not in _notifiche(hass)
+    # la VMC di nuovo ON-Line: la notifica
+    await _vmc(hass, freezer, ping, "ON-Line")
+    assert NON_DISPONIBILE in _notifiche(hass)
+    assert pn._async_get_or_create_notifications(hass)[NON_DISPONIBILE]["message"].startswith(
+        f"Non Disponibile: {nuova}"
+    )
+
+
+def test_scheda_le_notifiche_della_nota_con_invio_notifica_e_vmc_on_line() -> None:
+    """La Nota Entità Scelte non Disponibili della scheda nativa: ogni sua notifica con la
+    condizione (Invio Notifica acceso e VMC ON-Line), nessuna frase senza."""
+    scheda = (PKG.parent / "nativa" / "scheda_nativa.txt").read_text(encoding="utf-8")
+    inizio = scheda.index("<strong>Nota Entità Scelte non Disponibili</strong>")
+    nota = " ".join(scheda[inizio : scheda.index("</pre>", inizio)].split())
+    condizione = "con [Invio Notifica] acceso e la VMC ON-Line"
+    for frase in (
+        f"«Sensori - Selezionati» e, {condizione}, dalla notifica «Non Disponibile»",
+        f"va scelta di nuovo: {condizione} lo ricorda la notifica «Aggiornare Manualmente…»",
+        f"nell'app, {condizione} compare la notifica «Non Disponibile», solo in Home Assistant",
+    ):
+        assert frase in nota, frase
+    assert nota.count("notifica «") == 4  # le 3 qui sopra e «senza la notifica «Non Disponibile»»
+    assert "compare la notifica «Aggiornare" not in nota
+    assert "e dalla notifica «Non Disponibile»" not in nota
+
+
 @pytest.mark.parametrize("expected_lingering_timers", [True])
 async def test_con_la_vmc_off_line_la_notifica_arriva_al_ritorno_on_line(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, ping
