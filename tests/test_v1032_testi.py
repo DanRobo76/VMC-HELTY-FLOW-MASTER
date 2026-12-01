@@ -741,3 +741,25 @@ def test_frasi_vecchie_sparite_ovunque() -> None:
         testo = _testo(percorso)
         rimaste = [v for v in vecchie if v in testo]
         assert rimaste == [], (percorso.name, rimaste)
+
+
+# ------------------------------------------------- 9. anteprima del video come nei README
+SCHEDA_PACKAGE = (
+    RADICE / "custom_components/vmc_master/package/vmc_master_scheda_manuale_interfaccia.txt"
+)
+
+
+def test_anteprima_del_video_come_nei_readme() -> None:
+    """L'anteprima del video in Informazioni (scheda nativa e scheda del package) ha lo stesso
+    «?v=» dei README (il video v10 del 01-12-2026): con quello di prima (20261114) il browser
+    può mostrare l'anteprima vecchia dalla sua cache."""
+    trovate = {
+        percorso: re.findall(
+            r"anteprima_scene_(IT|EN)\.webp\?v=(\w+)", percorso.read_text(encoding="utf-8")
+        )
+        for percorso in (SCHEDA, SCHEDA_PACKAGE, *README)
+    }
+    assert {p: len(t) for p, t in trovate.items()} == {
+        SCHEDA: 1, SCHEDA_PACKAGE: 1, README[0]: 2, README[1]: 2
+    }
+    assert {v for t in trovate.values() for _lingua, v in t} == {"20261201"}
