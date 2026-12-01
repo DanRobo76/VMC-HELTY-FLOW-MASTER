@@ -1,5 +1,5 @@
 riga;colonna;tipo;posto;prima;dopo
-3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.2.0]
+3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.3.0]
 11;45;intestazione;commento;(https://github.com/DanRobo76/VMC-HELTY-FLOW-MARKETPLACE);(https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER)
 47;21;nome;condizione;timer.vmc_master_countdown_riattivazione_allerte;sensor.vmc_master_countdown_riattivazione_allerte
 48;13;condizione timer;condizione;state: active;state_not: [unknown, unavailable]
@@ -1638,6 +1638,7 @@ riga;colonna;tipo;posto;prima;dopo
 10730;31;nome;entity;input_boolean.vmc_master_opzioni_calendario_main;switch.vmc_master_opzioni_calendario_main
 10732;25;nome;entity;input_boolean.vmc_master_opzioni_free_heating_o_free_cooling;switch.vmc_master_opzioni_free_heating_o_free_cooling
 10733;31;nome;entity;input_boolean.vmc_master_opzione_finestra_audio;switch.vmc_master_opzione_finestra_audio
+10734;1;blocco nuovo;entities;{entity: input_boolean.vmc_master_opzione_finestra_audio};- entity: switch.vmc_master_opzione_finestra_segnale_luminoso
 10738;29;nome;condizione;input_boolean.vmc_master_conferma_pulizia_cronologia;switch.vmc_master_conferma_pulizia_cronologia
 10746;1;elenco;elenco;automation.vmc_master_aggiorna_aria_scambiata_e_gestisci_countdown;
 10747;1;elenco;elenco;automation.automazione_vmc_master;
@@ -1833,6 +1834,16 @@ riga;colonna;tipo;posto;prima;dopo
 11057;28;nome;elenco;input_boolean.vmc_master_notifica_allerta_status_velocita;switch.vmc_master_notifica_allerta_status_velocita
 11058;28;nome;elenco;input_boolean.vmc_master_notifica_allerta_riepilogo;switch.vmc_master_notifica_allerta_riepilogo
 11059;1;elenco;elenco;script.vmc_master_aggiorna_elenco_entita_temperatura_esterna;
+11059;1;voce nuova;elenco;input_boolean.vmc_master_notifica_allerta_riepilogo;switch.vmc_master_opzione_finestra_segnale_luminoso
+11059;1;voce nuova;elenco;input_boolean.vmc_master_notifica_allerta_riepilogo;switch.vmc_master_segnale_luminoso
+11059;1;voce nuova;elenco;input_boolean.vmc_master_notifica_allerta_riepilogo;select.vmc_master_selected_light_entity
+11059;1;voce nuova;elenco;input_boolean.vmc_master_notifica_allerta_riepilogo;select.vmc_master_segnale_luminoso_stati
+11059;1;voce nuova;elenco;input_boolean.vmc_master_notifica_allerta_riepilogo;number.vmc_master_segnale_luminoso_luminosita
+11059;1;voce nuova;elenco;input_boolean.vmc_master_notifica_allerta_riepilogo;time.vmc_master_segnale_luminoso_start_time
+11059;1;voce nuova;elenco;input_boolean.vmc_master_notifica_allerta_riepilogo;time.vmc_master_segnale_luminoso_end_time
+11059;1;voce nuova;elenco;input_boolean.vmc_master_notifica_allerta_riepilogo;sensor.vmc_master_segnale_luminoso_in_corso
+11059;1;voce nuova;elenco;input_boolean.vmc_master_notifica_allerta_riepilogo;button.vmc_master_segnale_luminoso_prova
+11059;1;voce nuova;elenco;input_boolean.vmc_master_notifica_allerta_riepilogo;button.vmc_master_segnale_luminoso_profilo
 11060;1;elenco;elenco;script.vmc_master_aggiorna_elenco_entita_temperatura_interna;
 11061;1;elenco;elenco;script.vmc_master_aggiorna_elenco_entita_umidita_esterna;
 11062;1;elenco;elenco;script.vmc_master_aggiorna_elenco_entita_umidita_interna;
@@ -2103,6 +2114,52 @@ riga;colonna;tipo;posto;prima;dopo
 11533;35;nome;entity;script.vmc_master_audio_profilo;button.vmc_master_audio_profilo
 11537;45;servizio;perform_action;script.turn_on;button.press
 11539;42;nome;entity_id;script.vmc_master_audio_profilo;button.vmc_master_audio_profilo
+11545;1;blocco nuovo;cards;{conditions: [{condition: state, entity: input_boolean.vmc_master_opzione_finestra_audio, state: 'on'}], type: conditional};"- type: conditional
+  conditions:
+    - condition: state
+      entity: switch.vmc_master_opzione_finestra_segnale_luminoso
+      state: 'on'
+  card:
+    type: vertical-stack
+    cards:
+      - type: entities
+        entities:
+          - entity: switch.vmc_master_segnale_luminoso
+            secondary_info: last-updated
+          - entity: select.vmc_master_selected_light_entity
+            secondary_info: last-updated
+          - entity: select.vmc_master_segnale_luminoso_stati
+            secondary_info: last-updated
+          - entity: number.vmc_master_segnale_luminoso_luminosita
+            secondary_info: last-updated
+          - entity: time.vmc_master_segnale_luminoso_start_time
+            secondary_info: last-updated
+          - entity: time.vmc_master_segnale_luminoso_end_time
+          - entity: sensor.vmc_master_segnale_luminoso_in_corso
+            secondary_info: last-changed
+          - type: button
+            entity: button.vmc_master_segnale_luminoso_prova
+            action_name: Esegui
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.vmc_master_segnale_luminoso_prova
+              confirmation:
+                text: ""Vuoi Procedere? La lampadina mostra in fila i colori del Segnale Luminoso (3 s ciascuno) e poi torna com'era.""
+          - type: button
+            entity: button.vmc_master_segnale_luminoso_profilo
+            action_name: Esegui
+            tap_action:
+              action: perform-action
+              perform_action: button.press
+              target:
+                entity_id: button.vmc_master_segnale_luminoso_profilo
+              confirmation:
+                text: ""Vuoi Procedere?""
+        title: Opzioni - Segnale Luminoso
+        state_color: true
+        show_header_toggle: false"
 11550;27;nome;condizione;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 11586;35;nome;entity;input_boolean.vmc_master_opzioni_avvisi_grafici;switch.vmc_master_opzioni_avvisi_grafici
 11590;29;nome;condizione;input_boolean.vmc_master_opzioni_avvisi_grafici;switch.vmc_master_opzioni_avvisi_grafici
@@ -2209,6 +2266,19 @@ riga;colonna;tipo;posto;prima;dopo
 12556;19;sottomenu;voce 15;<strong>6° VMC Master - Profilo Audio</strong>;"</pre></details><details><summary>6° VMC Master - Profilo Audio</summary><pre style=""font-size: smaller;"">"
 12563;22;testo;modello markdown;Inquinanti, PdR, Free Cool./Heat., Umidità, Black-Out, Status Velocità, Riepilogo);"Inquinanti, PdR, Free Cool./Heat., Umidità, Black-Out, Status Velocità, Riepilogo)
  - Google Translate come voce delle Notifiche Audio (se è installato), con il nome «Predefinita»"
+12566;1;aggiunta;modello markdown;"Status Velocità, Riepilogo)
+<br>";"
+<strong>7° VMC Master - Profilo Segnale Luminoso</strong>
+
+Imposta:
+ - la fascia oraria del Segnale Luminoso dalle 08:00 alle 21:00
+ - la Luminosità Lampadina al 60 %
+ - gli Stati Segnalati su «Tutti gli Stati»
+Non accende e non spegne [Invio Segnale Luminoso] e non cambia
+la lampadina scelta.
+
+<br>"
+12566;1;sottomenu;voce 15;<strong>7° VMC Master - Profilo Segnale Luminoso</strong>;"</pre></details><details><summary>7° VMC Master - Profilo Segnale Luminoso</summary><pre style=""font-size: smaller;"">"
 12567;19;sottomenu;voce 15;<strong>Nota VMC Master - Pulisci cronologia Audio</strong>;"</pre></details><details><summary>Nota VMC Master - Pulisci cronologia Audio</summary><pre style=""font-size: smaller;"">"
 12574;19;sottomenu;voce 15;<strong>Nota VMC Master - Pulisci cronologia Entità</strong>;"</pre></details><details><summary>Nota VMC Master - Pulisci cronologia Entità</summary><pre style=""font-size: smaller;"">"
 12576;19;testo;modello markdown;"Cancella dal database lo storico (grafici e registro) delle entità del Package; entità e impostazioni restano invariate. Prima di procedere mostra un riquadro con il numero e l'elenco delle sole entità registrate nel database e chiede conferma con «Sì» o «No». Le entità registrate e quelle escluse sono indicate nell'unico elenco della sezione «recorder» del file vmc_master.yaml (riga commentata con # = registrata). Il file è scritto dall'integrazione e non va modificato: se viene modificato a mano, all'avvio di Home Assistant la sua copia viene salvata nella cartella vmc_master_backup, il file torna quello dell'integrazione e compare una notifica.";"Cancella dal database lo storico (grafici e registro) delle entità della VMC; entità e impostazioni restano invariate. Prima di procedere mostra un riquadro con il numero e l'elenco delle entità e chiede conferma con «Sì» o «No»."
@@ -2236,11 +2306,12 @@ riga;colonna;tipo;posto;prima;dopo
 12828;19;sottomenu;voce 15;<strong>Nota Cambia Nome VMC</strong>;"</pre></details><details><summary>Nota Cambia Nome VMC</summary><pre style=""font-size: smaller;"">"
 12835;19;sottomenu;voce 15;<strong>VMC Master - Panic Button</strong>;"</pre></details><details><summary>VMC Master - Panic Button</summary><pre style=""font-size: smaller;"">"
 12838;19;testo;modello markdown;correttamente alle automazioni e/o comandi.;correttamente alle logiche automatiche e/o ai comandi.
+12840;19;testo;modello markdown;Disattiva i 6 Profili sopra Esposti,;Disattiva i 7 Profili sopra Esposti,
 12841;19;testo;modello markdown;attende che l'automazione termini l'azione in corso;attende che l'integrazione termini l'azione in corso
 12842;49;testo;modello markdown;Inizializza tutte le Variabili Booleane su [False];Inizializza tutte le Spie e tutti gli Interruttori su Off
 12848;19;sottomenu;voce 15;<strong>VMC Master - Profilo Inizializzazione</strong>;"</pre></details><details><summary>VMC Master - Profilo Inizializzazione</summary><pre style=""font-size: smaller;"">"
 12850;19;testo;modello markdown;Da impiegare solo la prima volta appena installato il Package.;"Parte da solo una volta, 140 s dopo l'aggiunta di una VMC nuova (se la VMC è spenta, quando si accende); non parte per una VMC riaggiunta o passata dalla versione Marketplace. Il pulsante serve per rifarlo."
-12852;19;testo;modello markdown;Attiva i 6 Profili sopra Esposti, Riporta i Tempi di Attesa ai Valori Originali,;Attiva i 6 Profili sopra Esposti,
+12852;19;testo;modello markdown;Attiva i 6 Profili sopra Esposti, Riporta i Tempi di Attesa ai Valori Originali,;Attiva i 7 Profili sopra Esposti (Elementi Chimici, Umidità Interna di Avvio, Lim. Δ P. di Rugiada, Calendario, Free Heating/Cooling, Audio e Segnale Luminoso),
 12856;19;testo;modello markdown;Inizializza tutte le Variabili Booleane su [False];Inizializza tutte le Spie e tutti gli Interruttori su Off
 12858;19;testo;modello markdown;"(10 s). Non riavvia Home Assistant.
 <br>
@@ -2248,7 +2319,7 @@ riga;colonna;tipo;posto;prima;dopo
 Non ha un pulsante nella scheda: i Tempi di Attesa sono fissi e non vanno modificati.
 Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso nel Profilo Inizializzazione e parte da solo a ogni avvio di Home Assistant.";(10 s). Non riavvia Home Assistant.
 12877;19;sottomenu;voce 15;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
-12879;74;testo;modello markdown;I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli.;I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant, e il suo nome in [Seleziona Nome Voce] («Predefinita» o uno dei nomi italiani della voce, per esempio Elsa o Diego di Home Assistant Cloud). Il Profilo Audio rimette Google Translate (se è installato) con il nome «Predefinita».
+12878;46;testo;modello markdown;"[Volume Media Player] da 0 a 1 (passo 0,05; 0,30 = 30 %); orari di inizio e fine della Notifica Audio in ore e minuti. I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli.";"[Volume Media Player] da 0 a 1 (passo 0,05; 0,30 = 30 %); orari di inizio e fine della Notifica Audio in ore e minuti; [Luminosità Lampadina] da 5 a 100 % (passo 5); orari di inizio e fine del Segnale Luminoso in ore e minuti. I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant, e il suo nome in [Seleziona Nome Voce] («Predefinita» o uno dei nomi italiani della voce, per esempio Elsa o Diego di Home Assistant Cloud). Il Profilo Audio rimette Google Translate (se è installato) con il nome «Predefinita»."
 12882;19;sottomenu;voce 15;;</details></blockquote>
 12887;19;testo;modello markdown;<summary><b>16 Booleans ON</b></summary>;<summary><b>16 Spie e Interruttori ON</b></summary>
 12889;19;sottomenu;voce 16;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
@@ -2256,6 +2327,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 12896;19;sottomenu;voce 16;<b>A cosa serve.</b>;"</td></tr></table></details><details><summary>A cosa serve</summary><table><tr><td align=""justify"">"
 12906;19;sottomenu;voce 16;<b>N.b.</b>;"</td></tr></table></details><details><summary>N.b.</summary><table><tr><td align=""justify"">"
 12906;31;testo;modello markdown;Le spie sono gestite solo dalle automazioni e non vanno modificate a mano.;Le spie sono gestite solo dall'integrazione e non si possono modificare a mano.
+12908;27;testo;modello markdown;mentre gli interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF e arresta la VMC.;mentre gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale Luminoso restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF, [Invio Notifica Audio] e [Invio Segnale Luminoso] e arresta la VMC.
 12914;19;sottomenu;voce 16;{% if is_state('switch.vmc_master_opzioni_vmc', 'on') or;</details></blockquote>
 12914;35;nome;modello markdown;input_boolean.vmc_master_opzioni_vmc;switch.vmc_master_opzioni_vmc
 12916;29;nome;modello markdown;input_boolean.vmc_master_opzioni_monitoraggio_sensori;switch.vmc_master_opzioni_monitoraggio_sensori
@@ -2274,6 +2346,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 12941;29;nome;modello markdown;input_boolean.vmc_master_opzioni_scelta_sensori;switch.vmc_master_opzioni_scelta_sensori
 12943;29;nome;modello markdown;input_boolean.vmc_master_opzioni_elementi_chimici;switch.vmc_master_opzioni_elementi_chimici
 12944;38;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_audio;switch.vmc_master_opzione_finestra_audio
+12945;24;aggiunta;modello markdown;or is_state('input_boolean.vmc_master_opzione_finestra_audio', 'on'); or is_state('switch.vmc_master_opzione_finestra_segnale_luminoso', 'on')
 12946;32;nome;modello markdown;input_boolean.vmc_master_conferma_pulizia_cronologia;switch.vmc_master_conferma_pulizia_cronologia
 12947;32;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_prossime_letture;switch.vmc_master_opzione_finestra_prossime_letture
 12948;32;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_tempi_attesa;binary_sensor.vmc_master_opzione_finestra_tempi_attesa
@@ -2295,6 +2368,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 12998;29;nome;modello markdown;input_boolean.vmc_master_opzioni_scelta_sensori;switch.vmc_master_opzioni_scelta_sensori
 13001;29;nome;modello markdown;input_boolean.vmc_master_opzioni_elementi_chimici;switch.vmc_master_opzioni_elementi_chimici
 13003;37;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_audio;switch.vmc_master_opzione_finestra_audio
+13004;80;aggiunta;modello markdown;%}vmc_master_opzione_finestra_audio: On <br>{% endif %};{% if is_state('switch.vmc_master_opzione_finestra_segnale_luminoso', 'on') %}vmc_master_opzione_finestra_segnale_luminoso: On <br>{% endif %}
 13005;35;nome;modello markdown;input_boolean.vmc_master_conferma_pulizia_cronologia;switch.vmc_master_conferma_pulizia_cronologia
 13006;35;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_prossime_letture;switch.vmc_master_opzione_finestra_prossime_letture
 13007;35;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_tempi_attesa;binary_sensor.vmc_master_opzione_finestra_tempi_attesa
@@ -2306,6 +2380,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13026;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
 13028;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita
 13029;38;nome;modello markdown;input_boolean.vmc_master_notifica_audio;switch.vmc_master_notifica_audio
+13030;24;aggiunta;modello markdown;or is_state('input_boolean.vmc_master_notifica_audio', 'on'); or is_state('switch.vmc_master_segnale_luminoso', 'on')
 13036;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita
 13039;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
 13042;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario
@@ -2313,6 +2388,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13048;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling
 13051;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
 13054;29;nome;modello markdown;input_boolean.vmc_master_notifica_audio;switch.vmc_master_notifica_audio
+13055;66;aggiunta;modello markdown;%}vmc_master_notifica_audio: On <br>{% endif %};{% if is_state('switch.vmc_master_segnale_luminoso', 'on') %}vmc_master_segnale_luminoso: On <br>{% endif %}
 13064;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 13066;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi_spia;binary_sensor.vmc_master_opzioni_accendi_spegni_avvisi_spia
 13068;29;nome;modello markdown;input_boolean.vmc_master_notifica_status_vmc;switch.vmc_master_notifica_status_vmc
@@ -2549,6 +2625,51 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 14083;19;sottomenu;voce 22;<b>Come funziona.</b>;</details><details><summary>Come funziona</summary>
 14085;33;testo;modello markdown;che leggono le spie e le allerte dell'automazione. Servono solo all'interfaccia: non comandano la VMC e non registrano storico.;che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia: non comandano la VMC.
 14089;19;sottomenu;voce 22;;</details></blockquote>
+14090;1;aggiunta;modello markdown;Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. </td></tr></table> </details>;"
+<details>
+<summary><b>23 Segnale Luminoso</b></summary>
+<table><tr><td align=""justify"">
+<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con lo stesso colore e lo stesso
+ritmo del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa, spenta di partenza.
+Ogni VMC ha la sua lampadina.
+<br><br>
+<b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.
+</td></tr></table>
+<table width=""100%"">
+<tr><th style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Colore e ritmo</th><th style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Quando</th></tr>
+<tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Verde fisso</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC in funzione senza allerte</td></tr>
+<tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Verde, respiro lento (4 s)</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Velocità 0 senza allerte</td></tr>
+<tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Azzurro fisso</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Allerta Umidità</td></tr>
+<tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Rosso fisso</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Allerta CO₂/VOC</td></tr>
+<tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Giallo fisso</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Congelamento o Δ Temp. con la VMC in funzione</td></tr>
+<tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Giallo, lampeggio veloce (1 s)</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato</td></tr>
+<tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Giallo, respiro lento</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC ferma con un'altra allerta</td></tr>
+<tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Bianco tenue, lampeggio veloce</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile, anche durante un Black-Out</td></tr>
+</table>
+<table><tr><td align=""justify"">
+<b>Come si imposta.</b> Nella finestra «Opzioni - Segnale Luminoso», che si apre con il pulsante <ha-icon icon=""mdi:lightbulb-on""></ha-icon>
+in fondo alla scheda Opzioni:
+<br>1. [Invio Segnale Luminoso] su ON;
+<br>2. in [Seleziona Lampadina Segnale Luminoso] scegliere la lampadina (l'elenco mostra solo le lampadine a colori);
+<br>3. in [Ora Inizio] e [Ora Fine] impostare la fascia oraria, anche oltre la mezzanotte; con Inizio uguale a Fine
+il segnale resta attivo tutto il giorno;
+<br>4. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina cambia colore solo
+con un'allerta;
+<br>5. in [Luminosità Lampadina] regolare la luminosità.
+<br><br>
+<b>Note.</b>
+<br>• A fine fascia, con [Invio Segnale Luminoso] su OFF e dopo la Prova la lampadina torna com'era.
+<br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC.
+<br>• [Segnale Luminoso in Corso] dice che cosa sta facendo la lampadina.
+<br>• Senza una lampadina scelta compare una sola notifica, che sparisce appena la si sceglie.
+<br>• [Prova Segnale Luminoso] mostra in fila tutti i colori, 3 s ciascuno.
+</td></tr></table>
+</details>"
+14090;1;sottomenu;voce 23;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+14090;1;sottomenu;voce 23;<b>Colori.</b>;"</td></tr></table></details><details><summary>Colori</summary><table><tr><td align=""justify"">"
+14090;1;sottomenu;voce 23;<b>Come si imposta.</b>;</details><details><summary>Come si imposta</summary>
+14090;1;sottomenu;voce 23;<b>Note.</b>;"</td></tr></table></details><details><summary>Note</summary><table><tr><td align=""justify"">"
+14090;1;sottomenu;voce 23;;</details></blockquote>
 14096;27;nome;condizione;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 14108;1;riga tolta;riga;input_text.vmc_master_ip_insert;
 14110;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;

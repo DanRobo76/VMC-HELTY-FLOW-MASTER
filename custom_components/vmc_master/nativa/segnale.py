@@ -1,0 +1,1230 @@
+"""Il Segnale Luminoso (10.3): una lampadina smart a colori mostra lo stato della VMC.
+
+Il colore è quello della gif di intestazione della scheda per la stessa situazione (stessa
+regola: il sensore «Stato LED Interfaccia», ``sensor.vmc_‹nome›_stato_led_interfaccia``, e la
+velocità letta per l'interfaccia), il ritmo è quello del LED della gif: fisso con la VMC in
+funzione, «respiro» o lampeggio con la VMC ferma.
+
+SPECIFICA (decisa con l'utente il 01-12-2026; le costanti qui sotto sono il riferimento per
+motore, scheda, testi e prove):
+
+Entità nuove, solo della versione nativa, 10 per VMC (entity_id ``<dominio>.vmc_‹nome›_<oggetto>``,
+unique_id ``vmc_‹nome›_<oggetto>``):
+
+- switch ``opzione_finestra_segnale_luminoso`` «Finestra Segnale Luminoso» (mdi:lightbulb-on):
+  apre la finestra «Opzioni - Segnale Luminoso» (piè di pagina di Opzioni, dopo l'audio);
+- switch ``segnale_luminoso`` «Invio Segnale Luminoso» (mdi:light-switch-off): l'opzione, spenta
+  di partenza (la attiva solo chi la vuole);
+- select ``selected_light_entity`` «Seleziona Lampadina Segnale Luminoso» (mdi:form-textbox):
+  «Aggiorna Elenco Lampadine» e gli entity_id delle sole lampadine a colori;
+- select ``segnale_luminoso_stati`` «Segnale Luminoso - Stati Segnalati»
+  (mdi:format-list-checks): «Tutti gli Stati» (predefinito) o «Solo Allerte»;
+- number ``segnale_luminoso_luminosita`` «Luminosità Lampadina» (mdi:brightness-6): 5-100 %,
+  passo 5, cursore, predefinito 60;
+- time ``segnale_luminoso_start_time`` «Segnale Luminoso - Ora Inizio» (predefinito 08:00);
+- time ``segnale_luminoso_end_time`` «Segnale Luminoso - Ora Fine» (predefinito 21:00);
+- sensor ``segnale_luminoso_in_corso`` «Segnale Luminoso in Corso»
+  (mdi:lightbulb-on-outline): che cosa sta facendo la lampadina (``STATI_SENSORE`` e i nomi
+  degli effetti di ``SITUAZIONI``);
+- button ``segnale_luminoso_prova`` «VMC ‹Nome› - Prova Segnale Luminoso» (mdi:cursor-pointer);
+- button ``segnale_luminoso_profilo`` «VMC ‹Nome› - Profilo Segnale Luminoso»
+  (mdi:cursor-pointer).
+
+MOTORE (sotto le costanti):
+
+- ``SegnaleLuminoso``: il motore di una VMC. Tiene le impostazioni (``valori``, scritte
+  dalle sue entità), segue lo Stato LED Interfaccia, la velocità per l'interfaccia, lo Status
+  VMC, le lampadine (dominio ``light``) e le finestre di Opzioni, ricontrolla la fascia
+  oraria a ogni minuto e decide che cosa mostra la lampadina (``SITUAZIONI``) o perché non
+  mostra nulla (``STATI_SENSORE``). Il ritmo è un task per VMC (``FISSO``: una sola
+  chiamata ``light.turn_on``; ``RESPIRO`` e ``LAMPEGGIO``: punto alto e punto basso
+  ripetuti), cancellato a ogni cambio; ogni chiamata alla lampadina ha un ``Context``
+  suo, così un cambio della lampadina fatto da altri si riconosce.
+- Fotografia: quando il segnale parte la lampadina si fotografa (acceso/spento, luminosità,
+  modo e colore del modo, effetto) e quando finisce si rimette com'era. La fotografia sta
+  nei dati di ripristino del sensore «Segnale Luminoso in Corso» e sopravvive a un riavvio.
+- Pausa: la lampadina spenta da altri durante il segnale lo ferma senza rimetterla com'era,
+  fino al prossimo cambio di situazione (o di interruttore, lampadina, fascia oraria).
+- Prova (pulsante): le 8 situazioni in ordine, ``PROVA_SECONDI`` ciascuna; Profilo
+  (pulsante e Profilo Inizializzazione): fascia, luminosità e stati di ``PROFILO``.
+- Notifica persistente «Aggiornare Manualmente l'Entità Lampadina...» negli stessi momenti
+  dell'avviso del cellulare (accendendo Invio, all'avvio e con la VMC di nuovo ON-Line,
+  con Agg. Sensori), tolta appena la lampadina è scelta o l'interruttore si spegne.
+- Agganci agli script del motore (``SegnaleLuminoso.agganci``, ``ScriptInterno.aggancia``):
+  Booleans Off chiude la finestra (salvo ``mantieni_pannelli``; non spegne Invio, come il
+  package non spegne le notifiche audio e di stato), il Profilo Inizializzazione esegue il
+  Profilo Segnale Luminoso, Pulisci Cronologia pulisce anche le 10 entità, Agg. Sensori
+  controlla la notifica.
+- Esclusività della finestra con le altre finestre di Opzioni (regola b42: resta aperta
+  l'ultima toccata, ogni evento si esegue solo se la finestra è ancora nello stato che lo ha
+  fatto scattare, in coda come ``mode: queued``).
+- Le entità: ``InterruttoreSegnale``, ``SceltaLampadina``, ``SceltaStati``,
+  ``LuminositaSegnale``, ``OraSegnale``, ``SensoreSegnale``, ``PulsanteSegnale``.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import datetime as dt
+import logging
+from collections import deque
+from collections.abc import Awaitable, Callable, Mapping
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+import probatio
+from homeassistant.components import persistent_notification
+from homeassistant.components.button import ButtonEntity
+from homeassistant.components.light import (
+    ATTR_BRIGHTNESS,
+    ATTR_BRIGHTNESS_PCT,
+    ATTR_COLOR_MODE,
+    ATTR_COLOR_TEMP_KELVIN,
+    ATTR_EFFECT,
+    ATTR_EFFECT_LIST,
+    ATTR_HS_COLOR,
+    ATTR_RGB_COLOR,
+    ATTR_RGBW_COLOR,
+    ATTR_RGBWW_COLOR,
+    ATTR_SUPPORTED_COLOR_MODES,
+    ATTR_TRANSITION,
+    ATTR_XY_COLOR,
+    ColorMode,
+)
+from homeassistant.components.number import NumberMode, RestoreNumber
+from homeassistant.components.select import SelectEntity
+from homeassistant.components.sensor import SensorEntity
+from homeassistant.components.switch import SwitchEntity
+from homeassistant.components.time import TimeEntity
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    PERCENTAGE,
+    STATE_OFF,
+    STATE_ON,
+    STATE_UNAVAILABLE,
+)
+from homeassistant.core import (
+    CALLBACK_TYPE,
+    Context,
+    Event,
+    EventStateChangedData,
+    HomeAssistant,
+    State,
+    callback,
+)
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.event import (
+    TrackStates,
+    async_track_state_change_filtered,
+    async_track_time_change,
+)
+from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
+from homeassistant.helpers.start import async_at_started
+from homeassistant.util import dt as dt_util
+
+from .entita import nome_visibile
+from .tabelle import DOMANI
+
+if TYPE_CHECKING:
+    from .comandi import ScritturaComandi
+    from .motore.interni import Aggancio
+
+_LOGGER = logging.getLogger(__name__)
+
+# --- entità -----------------------------------------------------------------------------
+
+OGGETTO_FINESTRA = "opzione_finestra_segnale_luminoso"
+OGGETTO_INVIO = "segnale_luminoso"
+OGGETTO_LAMPADINA = "selected_light_entity"
+OGGETTO_STATI = "segnale_luminoso_stati"
+OGGETTO_LUMINOSITA = "segnale_luminoso_luminosita"
+OGGETTO_INIZIO = "segnale_luminoso_start_time"
+OGGETTO_FINE = "segnale_luminoso_end_time"
+OGGETTO_IN_CORSO = "segnale_luminoso_in_corso"
+OGGETTO_PROVA = "segnale_luminoso_prova"
+OGGETTO_PROFILO = "segnale_luminoso_profilo"
+
+NOME_FINESTRA = "Finestra Segnale Luminoso"
+NOME_INVIO = "Invio Segnale Luminoso"
+NOME_LAMPADINA = "Seleziona Lampadina Segnale Luminoso"
+NOME_STATI = "Segnale Luminoso - Stati Segnalati"
+NOME_LUMINOSITA = "Luminosità Lampadina"
+NOME_INIZIO = "Segnale Luminoso - Ora Inizio"
+NOME_FINE = "Segnale Luminoso - Ora Fine"
+NOME_IN_CORSO = "Segnale Luminoso in Corso"
+NOME_PROVA = "VMC {Nome} - Prova Segnale Luminoso"
+NOME_PROFILO = "VMC {Nome} - Profilo Segnale Luminoso"
+
+ICONA_FINESTRA = "mdi:lightbulb-on"
+ICONA_INVIO = "mdi:light-switch-off"
+ICONA_LAMPADINA = "mdi:form-textbox"
+ICONA_STATI = "mdi:format-list-checks"
+ICONA_LUMINOSITA = "mdi:brightness-6"
+ICONA_IN_CORSO = "mdi:lightbulb-on-outline"
+ICONA_PULSANTE = "mdi:cursor-pointer"
+
+ENTITA: tuple[tuple[str, str], ...] = (
+    ("switch", OGGETTO_FINESTRA),
+    ("switch", OGGETTO_INVIO),
+    ("select", OGGETTO_LAMPADINA),
+    ("select", OGGETTO_STATI),
+    ("number", OGGETTO_LUMINOSITA),
+    ("time", OGGETTO_INIZIO),
+    ("time", OGGETTO_FINE),
+    ("sensor", OGGETTO_IN_CORSO),
+    ("button", OGGETTO_PROVA),
+    ("button", OGGETTO_PROFILO),
+)
+"""Le 10 entità nuove (dominio, oggetto), nell'ordine delle righe della finestra (la
+finestra per ultima nel piè di pagina di Opzioni)."""
+
+
+def entity_id(dominio: str, oggetto: str, nome: str) -> str:
+    """L'entity_id di un'entità del Segnale Luminoso della VMC ``nome``."""
+    return f"{dominio}.vmc_{nome}_{oggetto}"
+
+
+def entita_della_vmc(nome: str) -> list[str]:
+    """Gli entity_id delle 10 entità del Segnale Luminoso della VMC ``nome``."""
+    return [entity_id(dominio, oggetto, nome) for dominio, oggetto in ENTITA]
+
+
+# --- valori ----------------------------------------------------------------------------
+
+AGGIORNA_ELENCO = "Aggiorna Elenco Lampadine"
+"""La voce della scelta della lampadina senza una lampadina scelta (come «Aggiorna Elenco
+Media Player»)."""
+TUTTI_GLI_STATI = "Tutti gli Stati"
+SOLO_ALLERTE = "Solo Allerte"
+OPZIONI_STATI = (TUTTI_GLI_STATI, SOLO_ALLERTE)
+LUMINOSITA_MIN, LUMINOSITA_MAX, LUMINOSITA_PASSO = 5, 100, 5
+
+# Il Profilo Segnale Luminoso (anche dentro il Profilo Inizializzazione): non accende e non
+# spegne «Invio Segnale Luminoso» e non cambia la lampadina scelta
+PROFILO_INIZIO = "08:00:00"
+PROFILO_FINE = "21:00:00"
+PROFILO_LUMINOSITA = 60
+PROFILO_STATI = TUTTI_GLI_STATI
+
+PROVA_SECONDI = 3
+"""La Prova mostra ogni situazione di ``SITUAZIONI`` per 3 s, poi la lampadina torna com'era."""
+
+NOTIFICA_ID = "vmc_{nome}_aggiorna_entita_lampadina_segnale_luminoso"
+NOTIFICA_DA_SCEGLIERE = "Aggiornare Manualmente l'Entità Lampadina Segnale Luminoso"
+NOTIFICA_NESSUNA = (
+    "Nessuna lampadina a colori in Home Assistant: aggiungere la lampadina smart a Home"
+    " Assistant e poi sceglierla in Opzioni, «Seleziona Lampadina Segnale Luminoso»"
+)
+
+# I testi del sensore «Segnale Luminoso in Corso» quando la lampadina non mostra uno stato
+SPENTO = "Spento"
+DA_SCEGLIERE = "Lampadina da scegliere"
+NON_DISPONIBILE = "Lampadina non disponibile"
+FUORI_FASCIA = "Fuori fascia oraria"
+IN_ATTESA = "In attesa di un'allerta"
+IN_PAUSA = "In pausa: lampadina spenta a mano"
+PROVA_IN_CORSO = "Prova in corso"
+STATI_SENSORE = (SPENTO, DA_SCEGLIERE, NON_DISPONIBILE, FUORI_FASCIA, IN_ATTESA, IN_PAUSA,
+                 PROVA_IN_CORSO)
+
+# --- colori e ritmi ---------------------------------------------------------------------
+
+VERDE = (40, 255, 0)
+AZZURRO = (0, 230, 255)
+ROSSO = (255, 0, 0)
+GIALLO = (255, 220, 0)
+BIANCO = (255, 255, 255)
+
+FISSO = "fisso"
+RESPIRO = "respiro"
+"""Respiro lento: 4 s (2 s a salire, 2 s a scendere), come il LED delle gif ferma_normale e
+ferma_allerta_lenta."""
+LAMPEGGIO = "lampeggio"
+"""Lampeggio veloce: 1 s (0,5 s acceso, 0,5 s basso), come il LED delle gif ferma_allerta e
+ferma_off_line."""
+PERIODO = {RESPIRO: 4.0, LAMPEGGIO: 1.0}
+
+
+@dataclass(frozen=True)
+class Situazione:
+    """Che cosa mostra la lampadina: colore, ritmo, luminosità (frazione della «Luminosità
+    Lampadina»), se è un'allerta (per «Solo Allerte») e il testo del sensore."""
+
+    nome: str
+    colore: tuple[int, int, int]
+    ritmo: str
+    allerta: bool
+    frazione: float = 1.0
+
+
+SITUAZIONI = {
+    # Stato LED Interfaccia «bianco»: VMC in funzione senza allerte / ferma senza allerte
+    "bianco": Situazione("Verde fisso", VERDE, FISSO, False),
+    "bianco_ferma": Situazione("Verde, respiro lento", VERDE, RESPIRO, False),
+    # «blu»: Umidità
+    "blu": Situazione("Azzurro fisso", AZZURRO, FISSO, True),
+    # «rosso»: Inquinanti (CO₂/VOC)
+    "rosso": Situazione("Rosso fisso", ROSSO, FISSO, True),
+    # «giallo»: Congelamento o Δ Temp. con la VMC in funzione; con la VMC ferma anche P. di
+    # Rugiada e Free arrestato
+    "giallo": Situazione("Giallo fisso", GIALLO, FISSO, True),
+    "giallo_ferma": Situazione("Giallo, lampeggio veloce", GIALLO, LAMPEGGIO, True),
+    # «giallo lento»: VMC ferma con un'altra allerta in corso
+    "giallo lento": Situazione("Giallo, respiro lento", GIALLO, RESPIRO, True),
+    # «grigio»: VMC OFF-Line o Non disponibile (anche durante un Black-Out)
+    "grigio": Situazione("Bianco tenue, lampeggio veloce", BIANCO, LAMPEGGIO, True, 0.4),
+}
+"""Le 8 situazioni, nell'ordine della Prova. Chiave: lo Stato LED Interfaccia, con «_ferma»
+quando la velocità per l'interfaccia è «Velocità 0» (solo «bianco» e «giallo» cambiano)."""
+
+FRAZIONE_BASSA = 0.1
+"""Nel respiro e nel lampeggio il punto basso è il 10 % del punto alto (almeno 1 %)."""
+
+
+# --- le regole ---------------------------------------------------------------------------
+
+DOMINIO_LUCE = "light"
+ONLINE = "ON-Line"
+"""Lo Status VMC (``sensor.vmc_‹nome›_status_ip_interfaccia``) con la VMC in rete."""
+VELOCITA_FERMA = "Velocità 0"
+"""La velocità per l'interfaccia con la VMC ferma."""
+FERMA = "_ferma"
+SITUAZIONE_SCONOSCIUTA = "grigio"
+"""Uno Stato LED Interfaccia sconosciuto o non disponibile vale come «grigio»."""
+
+MODI_A_COLORI = frozenset(
+    {ColorMode.HS, ColorMode.RGB, ColorMode.RGBW, ColorMode.RGBWW, ColorMode.XY}
+)
+"""Una lampadina è a colori se fra i suoi ``supported_color_modes`` c'è uno di questi."""
+
+COLORE_DEL_MODO = {
+    ColorMode.HS: ATTR_HS_COLOR,
+    ColorMode.XY: ATTR_XY_COLOR,
+    ColorMode.RGB: ATTR_RGB_COLOR,
+    ColorMode.RGBW: ATTR_RGBW_COLOR,
+    ColorMode.RGBWW: ATTR_RGBWW_COLOR,
+    ColorMode.COLOR_TEMP: ATTR_COLOR_TEMP_KELVIN,
+}
+"""Il colore che la fotografia prende dal modo (``color_mode``) della lampadina."""
+CHIAVI_RIPRISTINO = (ATTR_BRIGHTNESS, *COLORE_DEL_MODO.values(), ATTR_EFFECT)
+"""Quello che della fotografia torna a ``light.turn_on`` per rimettere la lampadina."""
+ACCESA = "acceso"
+
+PROFILO: dict[str, Any] = {
+    OGGETTO_INIZIO: dt_util.parse_time(PROFILO_INIZIO),
+    OGGETTO_FINE: dt_util.parse_time(PROFILO_FINE),
+    OGGETTO_LUMINOSITA: float(PROFILO_LUMINOSITA),
+    OGGETTO_STATI: PROFILO_STATI,
+}
+"""Il Profilo Segnale Luminoso: le impostazioni che rimette."""
+PREDEFINITI: dict[str, Any] = {
+    OGGETTO_FINESTRA: False,
+    OGGETTO_INVIO: False,
+    OGGETTO_LAMPADINA: AGGIORNA_ELENCO,
+    **PROFILO,
+}
+"""Le impostazioni senza un valore salvato: interruttori spenti, nessuna lampadina e i
+valori del Profilo."""
+
+FINESTRE_OPZIONI = (
+    "opzioni_calendario_main",
+    "opzioni_free_heating_o_free_cooling",
+    "opzioni_calendario",
+    "opzioni_punto_di_rugiada",
+    "opzioni_scelta_sensori",
+    "opzioni_elementi_chimici",
+    "opzione_finestra_audio",
+    "conferma_pulizia_cronologia",
+    "opzione_finestra_tempi_attesa",
+)
+"""Le finestre di Opzioni che la Finestra Segnale Luminoso chiude e che la chiudono (come
+nell'automazione «Esclusività Finestre Opzioni» del package)."""
+PANNELLO_OPZIONI = "opzioni_offset_sensori"
+"""Il pannello Opzioni: aprendolo o chiudendolo si chiude la Finestra Segnale Luminoso."""
+
+Fotografia = dict[str, Any]
+
+
+def entity_id_nativo(oggetto: str, nome: str) -> str:
+    """L'entity_id nativo di un aiutante ``input_boolean`` del package (dominio di domani
+    dalla tabella ``DOMANI``: le finestre sono switch, Tempi di Attesa un binary_sensor)."""
+    return f"{DOMANI[f'input_boolean.{oggetto}']}.vmc_{nome}_{oggetto}"
+
+
+def chiave_situazione(led: str | None, velocita: str | None) -> str:
+    """La chiave di ``SITUAZIONI`` per lo Stato LED Interfaccia ``led`` e la velocità per
+    l'interfaccia ``velocita``: «_ferma» per bianco e giallo con «Velocità 0», «grigio» per
+    uno stato sconosciuto."""
+    if led in ("bianco", "giallo") and velocita == VELOCITA_FERMA:
+        return f"{led}{FERMA}"
+    return led if led in SITUAZIONI else SITUAZIONE_SCONOSCIUTA
+
+
+def in_fascia(ora: dt.time, inizio: dt.time, fine: dt.time) -> bool:
+    """Se ``ora`` è nella fascia: Inizio <= ora < Fine; oltre la mezzanotte se Inizio viene
+    dopo Fine; con Inizio uguale a Fine tutto il giorno."""
+    if inizio == fine:
+        return True
+    if inizio < fine:
+        return inizio <= ora < fine
+    return ora >= inizio or ora < fine
+
+
+def a_colori(stato: State) -> bool:
+    """Se la lampadina sa fare i colori (``supported_color_modes``)."""
+    modi = stato.attributes.get(ATTR_SUPPORTED_COLOR_MODES) or ()
+    return any(modo in MODI_A_COLORI for modo in modi)
+
+
+def lampadine_a_colori(hass: HomeAssistant) -> list[str]:
+    """Gli entity_id delle lampadine a colori di Home Assistant, in ordine."""
+    return sorted(
+        stato.entity_id for stato in hass.states.async_all(DOMINIO_LUCE) if a_colori(stato)
+    )
+
+
+def luminosita_alta(luminosita: float, situazione: Situazione) -> int:
+    """Il punto alto (%): la «Luminosità Lampadina» per la frazione della situazione,
+    almeno 1."""
+    return max(1, round(luminosita * situazione.frazione))
+
+
+def luminosita_bassa(alta: int) -> int:
+    """Il punto basso (%) del respiro e del lampeggio, almeno 1."""
+    return max(1, round(alta * FRAZIONE_BASSA))
+
+
+def fotografia(entity_id: str, stato: State | None) -> Fotografia:
+    """Com'è la lampadina adesso: accesa o spenta e, accesa, luminosità, modo e colore del
+    modo, effetto (se è fra i suoi effetti)."""
+    foto: Fotografia = {ATTR_ENTITY_ID: entity_id, ACCESA: False}
+    if stato is None or stato.state != STATE_ON:
+        return foto
+    foto[ACCESA] = True
+    attributi = stato.attributes
+    if (luminosita := attributi.get(ATTR_BRIGHTNESS)) is not None:
+        foto[ATTR_BRIGHTNESS] = luminosita
+    if (modo := attributi.get(ATTR_COLOR_MODE)) is not None:
+        foto[ATTR_COLOR_MODE] = str(modo)
+    chiave = COLORE_DEL_MODO.get(modo)  # type: ignore[call-overload]
+    if chiave is not None and (colore := attributi.get(chiave)) is not None:
+        foto[chiave] = list(colore) if isinstance(colore, list | tuple) else colore
+    effetto = attributi.get(ATTR_EFFECT)
+    if effetto is not None and effetto in (attributi.get(ATTR_EFFECT_LIST) or ()):
+        foto[ATTR_EFFECT] = effetto
+    return foto
+
+
+def fotografia_valida(dati: Any) -> Fotografia | None:
+    """La fotografia ripresa dopo un riavvio, solo se è valida (una lampadina, acceso o
+    spento) e solo con le sue chiavi; None altrimenti."""
+    if not isinstance(dati, Mapping):
+        return None
+    entity_id, acceso = dati.get(ATTR_ENTITY_ID), dati.get(ACCESA)
+    if not (
+        isinstance(entity_id, str)
+        and entity_id.startswith(f"{DOMINIO_LUCE}.")
+        and isinstance(acceso, bool)
+    ):
+        return None
+    foto: Fotografia = {ATTR_ENTITY_ID: entity_id, ACCESA: acceso}
+    foto.update(
+        (chiave, dati[chiave])
+        for chiave in (ATTR_COLOR_MODE, *CHIAVI_RIPRISTINO)
+        if chiave in dati
+    )
+    return foto
+
+
+def ripristino(foto: Fotografia) -> tuple[str, dict[str, Any]]:
+    """La chiamata (servizio, dati) che rimette la lampadina come nella fotografia."""
+    dati: dict[str, Any] = {ATTR_ENTITY_ID: foto[ATTR_ENTITY_ID]}
+    if not foto[ACCESA]:
+        return "turn_off", dati
+    dati.update((chiave, foto[chiave]) for chiave in CHIAVI_RIPRISTINO if chiave in foto)
+    return "turn_on", dati
+
+
+def _vero(valore: Any) -> bool:
+    """Una variabile di uno script letta come il filtro ``bool`` dei modelli (falso se non
+    è un booleano)."""
+    try:
+        return bool(cv.boolean(valore))
+    except probatio.Invalid:
+        return False
+
+
+# --- il motore -----------------------------------------------------------------------------
+
+
+class SegnaleLuminoso:
+    """Il Segnale Luminoso di una VMC: impostazioni, lampadina, ritmo, avvisi."""
+
+    def __init__(
+        self, hass: HomeAssistant, nome: str, scrittura: ScritturaComandi
+    ) -> None:
+        """Il segnale della VMC ``nome``; ``scrittura`` chiude le altre finestre di Opzioni
+        (le impostazioni native, con le scritture del motore)."""
+        self.hass = hass
+        self.nome = nome
+        self.scrittura = scrittura
+        self.valori: dict[str, Any] = dict(PREDEFINITI)
+        self.testo = SPENTO
+        """Il testo del sensore «Segnale Luminoso in Corso»."""
+        self.fotografia: Fotografia | None = None
+        """La lampadina com'era prima del segnale (None: non è del segnale)."""
+        self._led = f"sensor.vmc_{nome}_stato_led_interfaccia"
+        self._velocita = (
+            f"sensor.vmc_{nome}_status_ventola_lettura_codice_interpretato_interfaccia"
+        )
+        self._ip = f"sensor.vmc_{nome}_status_ip_interfaccia"
+        self._nome_status = f"sensor.vmc_{nome}_nome_status"
+        self._finestra = entity_id("switch", OGGETTO_FINESTRA, nome)
+        self._pannello = entity_id_nativo(PANNELLO_OPZIONI, nome)
+        self._finestre = [entity_id_nativo(oggetto, nome) for oggetto in FINESTRE_OPZIONI]
+        self._id_notifica = NOTIFICA_ID.format(nome=nome)
+        self._avviato = False
+        self._mostrata: tuple[str, Situazione, int] | None = None
+        self._ritmo: asyncio.Task[None] | None = None
+        self._prova: asyncio.Task[None] | None = None
+        self._lampadina_prova: str | None = None
+        self._pausa: tuple[str, str] | None = None
+        # i Context delle ultime chiamate alla lampadina (i suoi cambi fatti dal segnale)
+        self._nostri: deque[str] = deque(maxlen=50)
+        self._coda = asyncio.Lock()
+        self._avvisi: set[tuple[str, ...]] = set()
+        self._ascoltatori: list[Callable[[Context | None], None]] = []
+        self._togli: list[CALLBACK_TYPE] = []
+        self._entita: list[Entity] = [
+            InterruttoreSegnale(self, OGGETTO_FINESTRA, NOME_FINESTRA, ICONA_FINESTRA),
+            InterruttoreSegnale(self, OGGETTO_INVIO, NOME_INVIO, ICONA_INVIO),
+            SceltaLampadina(self),
+            SceltaStati(self),
+            LuminositaSegnale(self),
+            OraSegnale(self, OGGETTO_INIZIO, NOME_INIZIO),
+            OraSegnale(self, OGGETTO_FINE, NOME_FINE),
+            SensoreSegnale(self),
+            PulsanteSegnale(self, OGGETTO_PROVA, NOME_PROVA, self.prova),
+            PulsanteSegnale(self, OGGETTO_PROFILO, NOME_PROFILO, self.profilo),
+        ]
+
+    # --- entità e agganci ----------------------------------------------------------------
+
+    def entita(self) -> dict[str, list[Entity]]:
+        """Le 10 entità per dominio, nell'ordine di ``ENTITA``."""
+        uscita: dict[str, list[Entity]] = {}
+        for entita in self._entita:
+            uscita.setdefault(entita.entity_id.partition(".")[0], []).append(entita)
+        return uscita
+
+    def agganci(self) -> dict[str, Aggancio]:
+        """Gli agganci agli script del motore (chiave dello script senza «vmc_‹nome›_»)."""
+        return {
+            "azzera_booleans": self._azzera_booleans,
+            "profilo_inizializzazione": self._profilo_inizializzazione,
+            "pulisci_cronologia_entita": self._pulisci_cronologia,
+            "upgrade_sensors": self._agg_sensori,
+            "bottone_panico": self._panico,
+        }
+
+    @callback
+    def ascolta(self, ascoltatore: Callable[[Context | None], None]) -> CALLBACK_TYPE:
+        """``ascoltatore`` è chiamato a ogni cambio (con il contesto del cambio, se c'è);
+        ritorna la funzione che lo stacca."""
+        self._ascoltatori.append(ascoltatore)
+        return lambda: self._ascoltatori.remove(ascoltatore)
+
+    @callback
+    def _avvisa_entita(self, contesto: Context | None = None) -> None:
+        for ascoltatore in list(self._ascoltatori):
+            ascoltatore(contesto)
+
+    # --- avvio e fermata -----------------------------------------------------------------
+
+    @callback
+    def avvia(self) -> None:
+        """Segue stati, lampadine e finestre, ricontrolla la fascia a ogni minuto; il primo
+        controllo (e quello della notifica) a Home Assistant avviato."""
+        seguiti = TrackStates(
+            all_states=False,
+            entities={
+                self._led,
+                self._velocita,
+                self._ip,
+                self._finestra,
+                self._pannello,
+                *self._finestre,
+            },
+            domains={DOMINIO_LUCE},
+        )
+        self._togli.append(
+            async_track_state_change_filtered(self.hass, seguiti, self._cambio).async_remove
+        )
+        self._togli.append(async_track_time_change(self.hass, self._minuto, second=0))
+        self._togli.append(async_at_started(self.hass, self._partito))
+
+    @callback
+    def _partito(self, _hass: HomeAssistant) -> None:
+        self._avviato = True
+        self._controlla_notifica(avvisa=True)
+        self._valuta()
+
+    @callback
+    def ferma(self) -> None:
+        """Niente più ritmo, prova e ascolti. La lampadina resta com'è e la fotografia nei
+        dati di ripristino: dopo un riavvio (o una ricarica) il segnale riprende o la
+        rimette com'era."""
+        for togli in self._togli:
+            togli()
+        self._togli.clear()
+        self._ferma_prova()
+        self._ferma_ritmo()
+        self._avviato = False
+
+    # --- impostazioni --------------------------------------------------------------------
+
+    @callback
+    def imposta(self, valori: Mapping[str, Any], contesto: Context | None = None) -> None:
+        """Nuovi valori delle impostazioni (dalle entità, dal Profilo, dagli agganci): le
+        entità si riscrivono, poi notifica e lampadina."""
+        accesa = valori.get(OGGETTO_INVIO) is True and not self.valori[OGGETTO_INVIO]
+        self.valori.update(valori)
+        self._avvisa_entita(contesto)
+        if OGGETTO_INVIO in valori or OGGETTO_LAMPADINA in valori:
+            self._controlla_notifica(avvisa=accesa)
+        self._valuta(contesto)
+
+    def opzioni_lampadina(self) -> list[str]:
+        """«Aggiorna Elenco Lampadine», poi le lampadine a colori (più quella scelta anche
+        se adesso manca: all'avvio la lampadina può arrivare dopo)."""
+        lampadine = set(lampadine_a_colori(self.hass))
+        if (scelta := self.valori[OGGETTO_LAMPADINA]) != AGGIORNA_ELENCO:
+            lampadine.add(scelta)
+        return [AGGIORNA_ELENCO, *sorted(lampadine)]
+
+    @callback
+    def profilo(self, contesto: Context | None = None) -> None:
+        """Il Profilo Segnale Luminoso: Ora Inizio 08:00, Ora Fine 21:00, Luminosità 60,
+        «Tutti gli Stati»; Invio e lampadina restano come sono."""
+        self.imposta(PROFILO, contesto)
+
+    # --- agganci agli script del motore ----------------------------------------------------
+
+    @callback
+    def _azzera_booleans(self, variabili: Mapping[str, Any]) -> None:
+        """Booleans Off: chiude la finestra, salvo ``mantieni_pannelli`` (fine Fascia del
+        Calendario); Invio Segnale Luminoso resta com'è."""
+        if not _vero(variabili.get("mantieni_pannelli", False)):
+            self.imposta({OGGETTO_FINESTRA: False})
+
+    @callback
+    def _profilo_inizializzazione(self, _variabili: Mapping[str, Any]) -> None:
+        self.profilo()
+
+    @callback
+    def _panico(self, _variabili: Mapping[str, Any]) -> None:
+        """Panic Button: spegne Invio Segnale Luminoso (come Invio Notifica Audio) e la
+        lampadina torna com'era; la finestra la chiude il suo Booleans Off."""
+        self.imposta({OGGETTO_INVIO: False})
+
+    def _pulisci_cronologia(self, _variabili: Mapping[str, Any]) -> Awaitable[Any] | None:
+        """Pulisci Cronologia Entità: anche le 10 entità del segnale, se c'è il recorder."""
+        if "recorder" not in self.hass.config.components:
+            return None
+        return self.hass.services.async_call(
+            "recorder",
+            "purge_entities",
+            {ATTR_ENTITY_ID: entita_della_vmc(self.nome), "keep_days": 0},
+            blocking=True,
+        )
+
+    @callback
+    def _agg_sensori(self, _variabili: Mapping[str, Any]) -> None:
+        self._controlla_notifica(avvisa=True)
+
+    # --- notifica --------------------------------------------------------------------------
+
+    def _stato(self, entity_id: str) -> str | None:
+        stato = self.hass.states.get(entity_id)
+        return None if stato is None else stato.state
+
+    @callback
+    def _controlla_notifica(self, *, avvisa: bool) -> None:
+        """Con Invio acceso e nessuna lampadina scelta, ``avvisa`` e la VMC ON-Line:
+        l'avviso di scegliere la lampadina (o che non ce n'è nessuna a colori); con la
+        lampadina scelta o Invio spento l'avviso si toglie."""
+        if (
+            not self.valori[OGGETTO_INVIO]
+            or self.valori[OGGETTO_LAMPADINA] != AGGIORNA_ELENCO
+        ):
+            persistent_notification.async_dismiss(self.hass, self._id_notifica)
+        elif avvisa and self._stato(self._ip) == ONLINE:
+            persistent_notification.async_create(
+                self.hass,
+                NOTIFICA_DA_SCEGLIERE
+                if lampadine_a_colori(self.hass)
+                else NOTIFICA_NESSUNA,
+                f'VMC "{self._stato(self._nome_status)}"',
+                self._id_notifica,
+            )
+
+    # --- cambi ----------------------------------------------------------------------------
+
+    @callback
+    def _cambio(self, evento: Event[EventStateChangedData]) -> None:
+        entity_id = evento.data["entity_id"]
+        vecchio, nuovo = evento.data["old_state"], evento.data["new_state"]
+        if entity_id == self._finestra or entity_id == self._pannello or (
+            entity_id in self._finestre
+        ):
+            self.hass.async_create_task(
+                self._esclusivita(entity_id, nuovo), eager_start=False
+            )
+            return
+        if (
+            entity_id == self._ip
+            and nuovo is not None
+            and nuovo.state == ONLINE
+            and (vecchio is None or vecchio.state != ONLINE)
+        ):
+            # la VMC di nuovo ON-Line (anche all'avvio, quando prima non era in rete)
+            self._controlla_notifica(avvisa=True)
+        if entity_id.startswith(f"{DOMINIO_LUCE}."):
+            self._luce_cambiata(entity_id, vecchio, nuovo)
+            self._avvisa_entita(evento.context)  # l'elenco delle lampadine
+        self._valuta(evento.context)
+
+    @callback
+    def _minuto(self, _adesso: dt.datetime) -> None:
+        self._valuta()
+
+    @callback
+    def _luce_cambiata(
+        self, entity_id: str, vecchio: State | None, nuovo: State | None
+    ) -> None:
+        """La lampadina del segnale spenta da altri (non da una chiamata del segnale): il
+        segnale va in pausa e la lampadina resta come la vuole chi l'ha spenta. Una
+        lampadina che arriva spenta (all'avvio, senza uno stato di prima) non è spenta a
+        mano."""
+        foto = self.fotografia
+        if (
+            foto is None
+            or entity_id != foto[ATTR_ENTITY_ID]
+            or vecchio is None
+            or vecchio.state == STATE_OFF
+            or nuovo is None
+            or nuovo.state != STATE_OFF
+            or nuovo.context.id in self._nostri
+        ):
+            return
+        self._ferma_prova()
+        self._ferma_ritmo()
+        self.fotografia = None
+        self._pausa = (entity_id, self._chiave())
+
+    # --- che cosa mostra la lampadina ------------------------------------------------------
+
+    def _chiave(self) -> str:
+        return chiave_situazione(self._stato(self._led), self._stato(self._velocita))
+
+    def _disponibile(self, lampadina: str) -> bool:
+        return self._stato(lampadina) not in (None, STATE_UNAVAILABLE)
+
+    def _da_mostrare(self, lampadina: str) -> Situazione | str:
+        """La situazione da mostrare, o il testo del sensore se la lampadina non mostra
+        nulla. Una pausa finisce con un'altra situazione o quando il segnale si ferma (non
+        con la lampadina che manca per un momento)."""
+        if not self.valori[OGGETTO_INVIO]:
+            esito: Situazione | str = SPENTO
+        elif lampadina == AGGIORNA_ELENCO:
+            esito = DA_SCEGLIERE
+        elif not self._disponibile(lampadina):
+            return NON_DISPONIBILE
+        elif not in_fascia(
+            dt_util.now().time(), self.valori[OGGETTO_INIZIO], self.valori[OGGETTO_FINE]
+        ):
+            esito = FUORI_FASCIA
+        else:
+            chiave = self._chiave()
+            situazione = SITUAZIONI[chiave]
+            if self.valori[OGGETTO_STATI] == SOLO_ALLERTE and not situazione.allerta:
+                esito = IN_ATTESA
+            elif self._pausa == (lampadina, chiave):
+                return IN_PAUSA
+            else:
+                esito = situazione
+        self._pausa = None
+        return esito
+
+    @callback
+    def _valuta(self, contesto: Context | None = None) -> None:
+        """Che cosa mostra la lampadina adesso: segnale (con la fotografia quando parte),
+        nulla (la lampadina torna com'era) o pausa. Il sensore cambia con ``contesto``, il
+        contesto del cambio che lo ha fatto cambiare."""
+        if not self._avviato:
+            return
+        lampadina = self.valori[OGGETTO_LAMPADINA]
+        if self._prova is not None:
+            if self._lampadina_prova == lampadina:
+                return
+            self._ferma_prova()
+        self._lascia_le_altre(lampadina)
+        voluto = self._da_mostrare(lampadina)
+        if isinstance(voluto, Situazione):
+            if self.fotografia is None:
+                self.fotografia = fotografia(lampadina, self.hass.states.get(lampadina))
+            self._mostra(lampadina, voluto)
+            self._scrivi_testo(voluto.nome, contesto)
+            return
+        self._ferma_ritmo()
+        # una lampadina che manca si rimette quando torna (la fotografia resta)
+        foto = self.fotografia
+        if foto is not None and self._disponibile(foto[ATTR_ENTITY_ID]):
+            self._ripristina()
+        self._scrivi_testo(voluto, contesto)
+
+    @callback
+    def _lascia_le_altre(self, lampadina: str) -> None:
+        """Una lampadina che non è più quella scelta torna com'era."""
+        if self.fotografia is not None and self.fotografia[ATTR_ENTITY_ID] != lampadina:
+            self._ripristina()
+
+    @callback
+    def _scrivi_testo(self, testo: str, contesto: Context | None = None) -> None:
+        self.testo = testo
+        self._avvisa_entita(contesto)
+
+    @callback
+    def _mostra(self, lampadina: str, situazione: Situazione) -> None:
+        """Colore e ritmo della situazione (solo se sono cambiati, o è cambiata la
+        luminosità): il ritmo di prima si ferma."""
+        alta = luminosita_alta(self.valori[OGGETTO_LUMINOSITA], situazione)
+        if (lampadina, situazione, alta) == self._mostrata:
+            return
+        self._ferma_ritmo()
+        self._mostrata = (lampadina, situazione, alta)
+        if situazione.ritmo == FISSO:
+            self._accendi(lampadina, situazione.colore, alta)
+            return
+        self._ritmo = self.hass.async_create_background_task(
+            self._ripeti(lampadina, situazione, alta),
+            f"vmc_{self.nome}_segnale_luminoso_ritmo",
+            eager_start=False,
+        )
+
+    async def _ripeti(self, lampadina: str, situazione: Situazione, alta: int) -> None:
+        """Respiro (con la transizione lenta) e lampeggio: punto alto, punto basso, ogni
+        mezzo periodo, finché il task non si cancella."""
+        bassa = luminosita_bassa(alta)
+        meta = PERIODO[situazione.ritmo] / 2
+        transizione = meta if situazione.ritmo == RESPIRO else None
+        while True:
+            for luminosita in (alta, bassa):
+                self._accendi(lampadina, situazione.colore, luminosita, transizione)
+                await asyncio.sleep(meta)
+
+    @callback
+    def _ferma_ritmo(self) -> None:
+        if self._ritmo is not None:
+            self._ritmo.cancel()
+            self._ritmo = None
+        self._mostrata = None
+
+    @callback
+    def _ripristina(self) -> None:
+        """La lampadina torna com'era nella fotografia, che si cancella."""
+        assert self.fotografia is not None
+        self._ferma_ritmo()
+        servizio, dati = ripristino(self.fotografia)
+        self.fotografia = None
+        self._luce(servizio, dati)
+
+    @callback
+    def _accendi(
+        self,
+        lampadina: str,
+        colore: tuple[int, int, int],
+        luminosita: int,
+        transizione: float | None = None,
+    ) -> None:
+        dati: dict[str, Any] = {
+            ATTR_ENTITY_ID: lampadina,
+            ATTR_RGB_COLOR: list(colore),
+            ATTR_BRIGHTNESS_PCT: luminosita,
+        }
+        if transizione is not None:
+            dati[ATTR_TRANSITION] = transizione
+        self._luce("turn_on", dati)
+
+    @callback
+    def _luce(self, servizio: str, dati: dict[str, Any]) -> None:
+        """Una chiamata alla lampadina, con un Context suo (i cambi che ne vengono sono
+        del segnale). Parte al prossimo giro del ciclo degli eventi, nell'ordine: i cambi
+        della lampadina arrivano dopo che il motore ha finito di decidere."""
+        contesto = Context()
+        self._nostri.append(contesto.id)
+        self.hass.async_create_task(
+            self._chiama(servizio, dati, contesto), eager_start=False
+        )
+
+    async def _chiama(
+        self, servizio: str, dati: dict[str, Any], contesto: Context
+    ) -> None:
+        """Senza attendere la lampadina (il ritmo resta puntuale); un errore si annota una
+        volta sola per lampadina e servizio."""
+        try:
+            await self.hass.services.async_call(
+                DOMINIO_LUCE, servizio, dati, context=contesto
+            )
+        except (HomeAssistantError, probatio.Invalid) as err:
+            chiave = (servizio, dati[ATTR_ENTITY_ID])
+            if chiave not in self._avvisi:
+                self._avvisi.add(chiave)
+                _LOGGER.warning(
+                    "VMC %s: Segnale Luminoso, light.%s su %s non riuscito: %s",
+                    self.nome,
+                    servizio,
+                    dati[ATTR_ENTITY_ID],
+                    err,
+                )
+
+    # --- prova -----------------------------------------------------------------------------
+
+    @callback
+    def prova(self, contesto: Context | None = None) -> None:
+        """Con una lampadina scelta e disponibile le 8 situazioni in ordine, anche con Invio
+        spento o fuori fascia; poi il segnale normale o la lampadina com'era."""
+        lampadina = self.valori[OGGETTO_LAMPADINA]
+        if lampadina == AGGIORNA_ELENCO or not self._disponibile(lampadina):
+            return
+        self._ferma_prova()
+        self._lascia_le_altre(lampadina)
+        if self.fotografia is None:
+            self.fotografia = fotografia(lampadina, self.hass.states.get(lampadina))
+        self._lampadina_prova = lampadina
+        self._prova = self.hass.async_create_background_task(
+            self._esegui_prova(lampadina),
+            f"vmc_{self.nome}_segnale_luminoso_prova",
+            eager_start=False,
+        )
+        self._scrivi_testo(PROVA_IN_CORSO, contesto)
+
+    async def _esegui_prova(self, lampadina: str) -> None:
+        for situazione in SITUAZIONI.values():
+            self._mostra(lampadina, situazione)
+            await asyncio.sleep(PROVA_SECONDI)
+        self._prova = None
+        self._valuta()
+
+    @callback
+    def _ferma_prova(self) -> None:
+        if self._prova is not None:
+            self._prova.cancel()
+            self._prova = None
+
+    # --- esclusività delle finestre --------------------------------------------------------
+
+    async def _esclusivita(self, entity_id: str, nuovo: State | None) -> None:
+        """Come l'automazione «Esclusività Finestre Opzioni» (in coda, regola b42): la
+        Finestra Segnale Luminoso aperta chiude le finestre di Opzioni aperte prima di lei;
+        una di loro aperta, o il pannello Opzioni aperto, chiude la finestra se aperta
+        prima; il pannello chiuso la chiude sempre. Un evento vecchio (la finestra già
+        cambiata di nuovo) non fa nulla."""
+        async with self._coda:
+            if nuovo is None or self._stato(entity_id) != nuovo.state:
+                return
+            if entity_id == self._finestra:
+                if nuovo.state == STATE_ON:
+                    await self._chiudi_opzioni(nuovo)
+                return
+            mia = self.hass.states.get(self._finestra)
+            if mia is None or mia.state != STATE_ON:
+                return
+            if (nuovo.state == STATE_ON and mia.last_changed <= nuovo.last_changed) or (
+                entity_id == self._pannello and nuovo.state == STATE_OFF
+            ):
+                self.imposta({OGGETTO_FINESTRA: False})
+
+    async def _chiudi_opzioni(self, finestra: State) -> None:
+        aperte = [
+            entity_id
+            for entity_id in self._finestre
+            if (stato := self.hass.states.get(entity_id)) is not None
+            and stato.state == STATE_ON
+            and stato.last_changed <= finestra.last_changed
+        ]
+        if aperte:
+            await self.scrittura.chiama(
+                "input_boolean.turn_off", None, Context(), {ATTR_ENTITY_ID: aperte}
+            )
+
+
+# --- le entità -----------------------------------------------------------------------------
+
+
+class _ImpostazioneSegnale(RestoreEntity):
+    """Parte comune delle entità del segnale: identità dalla specifica, valore nel motore,
+    stato riscritto solo quando cambia."""
+
+    _attr_should_poll = False
+
+    def __init__(
+        self,
+        segnale: SegnaleLuminoso,
+        dominio: str,
+        oggetto: str,
+        nome: str,
+        icona: str | None = None,
+    ) -> None:
+        """L'entità ``<dominio>.vmc_‹nome›_<oggetto>`` del segnale ``segnale``."""
+        self.segnale = segnale
+        self._oggetto = oggetto
+        self.entity_id = entity_id(dominio, oggetto, segnale.nome)
+        self._attr_unique_id = f"vmc_{segnale.nome}_{oggetto}"
+        self._attr_name = nome_visibile(nome, segnale.nome)
+        self._attr_icon = icona
+        self._scritto: Any = None
+
+    def _impronta(self) -> Any:
+        return self.segnale.valori.get(self._oggetto)
+
+    def _dal_testo(self, testo: str) -> Any: ...  # ogni impostazione la sua regola
+
+    async def _valore_salvato(self) -> Any:
+        """Il valore di prima del riavvio (None: quello predefinito)."""
+        stato = await self.async_get_last_state()
+        return None if stato is None else self._dal_testo(stato.state)
+
+    async def async_added_to_hass(self) -> None:
+        """Riprende il valore salvato e segue i cambi del motore."""
+        await super().async_added_to_hass()
+        if (valore := await self._valore_salvato()) is not None:
+            self.segnale.valori[self._oggetto] = valore
+        self.async_on_remove(self.segnale.ascolta(self._aggiorna))
+        # Home Assistant scrive lo stato subito dopo
+        self._scritto = self._impronta()
+
+    @callback
+    def _aggiorna(self, contesto: Context | None = None) -> None:
+        if (impronta := self._impronta()) != self._scritto:
+            self._scritto = impronta
+            if contesto is not None:
+                self.async_set_context(contesto)
+            self.async_write_ha_state()
+
+    @callback
+    def _imposta(self, valore: Any) -> None:
+        """Il valore scelto dall'utente, con il contesto della sua chiamata."""
+        self.segnale.imposta({self._oggetto: valore}, self._context)
+
+
+class InterruttoreSegnale(_ImpostazioneSegnale, SwitchEntity):
+    """«Finestra Segnale Luminoso» e «Invio Segnale Luminoso»: spenti di partenza."""
+
+    def __init__(
+        self, segnale: SegnaleLuminoso, oggetto: str, nome: str, icona: str
+    ) -> None:
+        """L'interruttore ``oggetto``."""
+        super().__init__(segnale, "switch", oggetto, nome, icona)
+
+    def _dal_testo(self, testo: str) -> bool:
+        return testo == STATE_ON
+
+    @property
+    def is_on(self) -> bool:
+        """Acceso o spento, nel motore."""
+        return bool(self.segnale.valori[self._oggetto])
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Accende."""
+        self._imposta(True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Spegne."""
+        self._imposta(False)
+
+
+class SceltaLampadina(_ImpostazioneSegnale, SelectEntity):
+    """«Seleziona Lampadina Segnale Luminoso»: «Aggiorna Elenco Lampadine» e le lampadine a
+    colori, aggiornate da sole; la scelta resta fra le opzioni anche se la sua lampadina
+    manca per un momento."""
+
+    def __init__(self, segnale: SegnaleLuminoso) -> None:
+        """La scelta della lampadina del segnale."""
+        super().__init__(
+            segnale, "select", OGGETTO_LAMPADINA, NOME_LAMPADINA, ICONA_LAMPADINA
+        )
+
+    def _dal_testo(self, testo: str) -> str | None:
+        return testo if testo.startswith(f"{DOMINIO_LUCE}.") else None
+
+    def _impronta(self) -> tuple[tuple[str, ...], str]:
+        return tuple(self.options), self.current_option
+
+    @property
+    def options(self) -> list[str]:
+        """«Aggiorna Elenco Lampadine» e le lampadine a colori."""
+        return self.segnale.opzioni_lampadina()
+
+    @property
+    def current_option(self) -> str:
+        """La lampadina scelta o «Aggiorna Elenco Lampadine»."""
+        return str(self.segnale.valori[OGGETTO_LAMPADINA])
+
+    async def async_select_option(self, option: str) -> None:
+        """La lampadina scelta (Home Assistant controlla che sia fra le opzioni)."""
+        self._imposta(option)
+
+
+class SceltaStati(_ImpostazioneSegnale, SelectEntity):
+    """«Segnale Luminoso - Stati Segnalati»: «Tutti gli Stati» o «Solo Allerte»."""
+
+    _attr_options = list(OPZIONI_STATI)
+
+    def __init__(self, segnale: SegnaleLuminoso) -> None:
+        """La scelta degli stati segnalati."""
+        super().__init__(segnale, "select", OGGETTO_STATI, NOME_STATI, ICONA_STATI)
+
+    def _dal_testo(self, testo: str) -> str | None:
+        return testo if testo in OPZIONI_STATI else None
+
+    @property
+    def current_option(self) -> str:
+        """Gli stati scelti."""
+        return str(self.segnale.valori[OGGETTO_STATI])
+
+    async def async_select_option(self, option: str) -> None:
+        """Gli stati scelti dall'utente."""
+        self._imposta(option)
+
+
+class LuminositaSegnale(_ImpostazioneSegnale, RestoreNumber):
+    """«Luminosità Lampadina»: 5-100 %, passo 5, cursore."""
+
+    _attr_native_min_value = LUMINOSITA_MIN
+    _attr_native_max_value = LUMINOSITA_MAX
+    _attr_native_step = LUMINOSITA_PASSO
+    _attr_mode = NumberMode.SLIDER
+    _attr_native_unit_of_measurement = PERCENTAGE
+
+    def __init__(self, segnale: SegnaleLuminoso) -> None:
+        """La luminosità del segnale."""
+        super().__init__(
+            segnale, "number", OGGETTO_LUMINOSITA, NOME_LUMINOSITA, ICONA_LUMINOSITA
+        )
+
+    async def _valore_salvato(self) -> float | None:
+        dati = await self.async_get_last_number_data()
+        valore = None if dati is None else dati.native_value
+        if valore is None or not LUMINOSITA_MIN <= valore <= LUMINOSITA_MAX:
+            return None
+        return float(valore)
+
+    @property
+    def native_value(self) -> float:
+        """La luminosità (%)."""
+        return float(self.segnale.valori[OGGETTO_LUMINOSITA])
+
+    async def async_set_native_value(self, value: float) -> None:
+        """La luminosità scelta dall'utente."""
+        self._imposta(float(value))
+
+
+class OraSegnale(_ImpostazioneSegnale, TimeEntity):
+    """«Segnale Luminoso - Ora Inizio» e «Ora Fine»."""
+
+    def __init__(self, segnale: SegnaleLuminoso, oggetto: str, nome: str) -> None:
+        """L'ora ``oggetto``."""
+        super().__init__(segnale, "time", oggetto, nome)
+
+    def _dal_testo(self, testo: str) -> dt.time | None:
+        return dt_util.parse_time(testo)
+
+    @property
+    def native_value(self) -> dt.time:
+        """L'ora, nel motore."""
+        ora: dt.time = self.segnale.valori[self._oggetto]
+        return ora
+
+    async def async_set_value(self, value: dt.time) -> None:
+        """L'ora scelta dall'utente."""
+        self._imposta(value)
+
+
+@dataclass
+class DatiSegnale(ExtraStoredData):
+    """La fotografia della lampadina (None: nessuna lampadina da rimettere)."""
+
+    fotografia: Fotografia | None
+
+    def as_dict(self) -> dict[str, Any]:
+        """Per l'archivio degli stati da ripristinare."""
+        return {"fotografia": self.fotografia}
+
+
+class SensoreSegnale(SensorEntity, RestoreEntity):
+    """«Segnale Luminoso in Corso»: che cosa sta facendo la lampadina. Nei suoi dati di
+    ripristino c'è la fotografia della lampadina, che sopravvive a un riavvio."""
+
+    _attr_should_poll = False
+
+    def __init__(self, segnale: SegnaleLuminoso) -> None:
+        """Il sensore del segnale ``segnale``."""
+        self.segnale = segnale
+        self.entity_id = entity_id("sensor", OGGETTO_IN_CORSO, segnale.nome)
+        self._attr_unique_id = f"vmc_{segnale.nome}_{OGGETTO_IN_CORSO}"
+        self._attr_name = NOME_IN_CORSO
+        self._attr_icon = ICONA_IN_CORSO
+        self._scritto: str | None = None
+
+    @property
+    def native_value(self) -> str:
+        """Il testo del motore."""
+        return self.segnale.testo
+
+    @property
+    def extra_restore_state_data(self) -> DatiSegnale:
+        """La fotografia della lampadina."""
+        return DatiSegnale(self.segnale.fotografia)
+
+    async def async_added_to_hass(self) -> None:
+        """Riprende la fotografia salvata e segue il motore."""
+        await super().async_added_to_hass()
+        if (dati := await self.async_get_last_extra_data()) is not None:
+            self.segnale.fotografia = fotografia_valida(dati.as_dict().get("fotografia"))
+        self.async_on_remove(self.segnale.ascolta(self._aggiorna))
+        self._scritto = self.segnale.testo
+
+    @callback
+    def _aggiorna(self, contesto: Context | None = None) -> None:
+        if self.segnale.testo != self._scritto:
+            self._scritto = self.segnale.testo
+            if contesto is not None:
+                self.async_set_context(contesto)
+            self.async_write_ha_state()
+
+
+class PulsanteSegnale(ButtonEntity):
+    """«Prova Segnale Luminoso» e «Profilo Segnale Luminoso»."""
+
+    _attr_should_poll = False
+
+    def __init__(
+        self,
+        segnale: SegnaleLuminoso,
+        oggetto: str,
+        nome: str,
+        azione: Callable[[Context | None], None],
+    ) -> None:
+        """Il pulsante ``oggetto``, che chiama ``azione``."""
+        self._azione = azione
+        self.entity_id = entity_id("button", oggetto, segnale.nome)
+        self._attr_unique_id = f"vmc_{segnale.nome}_{oggetto}"
+        self._attr_name = nome_visibile(nome, segnale.nome)
+        self._attr_icon = ICONA_PULSANTE
+
+    async def async_press(self) -> None:
+        """L'azione, con il contesto della pressione."""
+        self._azione(self._context)

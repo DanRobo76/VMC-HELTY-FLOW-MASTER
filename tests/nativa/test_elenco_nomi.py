@@ -6,6 +6,8 @@ from collections import Counter
 
 import pytest
 
+from custom_components.vmc_master.nativa import segnale
+
 from .genera_elenco_nomi import (
     INTERNA,
     PAGINA,
@@ -17,6 +19,7 @@ from .genera_elenco_nomi import (
     riepiloghi_nel_testo,
     voci,
     voci_nuove,
+    voci_segnale_luminoso,
     voci_tolte,
 )
 
@@ -46,8 +49,8 @@ def test_conteggi() -> None:
     25 pulsanti (13 script e 12 comandi), 108 interne (67 valori e 38 script, cioè le 105
     del solo elenco «Pulisci cronologia», più 3 comandi di shell), 3 tolte; con le tolte
     anche un sensore e un'automazione, che non sono fra le 342 (b46: il campo «Cambia IP
-    VMC» e chi lo serve); 2 nuove, che prima non c'erano (10.1: «Seleziona Voce Notifiche
-    Audio»; 10.2: «Seleziona Nome Voce»)."""
+    VMC» e chi lo serve); 12 nuove, che prima non c'erano (10.1: «Seleziona Voce Notifiche
+    Audio»; 10.2: «Seleziona Nome Voce»; 10.3: le 10 entità del Segnale Luminoso)."""
     tutte = voci()
     assert len(tutte) == 342
     impostazioni, timer, pulsanti, interne, tolte, nuove = (g.voci for g in gruppi(tutte))
@@ -92,22 +95,81 @@ def test_conteggi() -> None:
     assert [(v.domani_per_vmc("zeta"), v.nome, v.nuova) for v in nuove] == [
         ("select.vmc_zeta_selected_tts_engine", "Seleziona Voce Notifiche Audio", True),
         ("select.vmc_zeta_selected_tts_voice", "Seleziona Nome Voce", True),
+        *((v.domani_per_vmc("zeta"), v.nome, True) for v in voci_segnale_luminoso()),
     ]
     assert not any(v.nuova for v in tutte) and not set(nuove) & set(tutte)
+    # nessuna voce nuova ha l'entity_id nativo di una voce di oggi
+    native = {v.domani_per_vmc("zeta") for v in tutte} - {None}
+    assert not native & {v.domani_per_vmc("zeta") for v in nuove}
 
 
 def test_voce_nuova_nella_pagina() -> None:
     """Le voci nuove non hanno un nome di oggi: «–» al suo posto; il nome della voce
     (10.2) subito dopo la voce (10.1)."""
     righe = pagina().split("\n")
-    assert "| Voci nuove (prima non c'erano) / New items (not there before) | 2 |" in righe
-    assert "### – → `select` (2)" in righe
+    assert "| Voci nuove (prima non c'erano) / New items (not there before) | 12 |" in righe
+    assert "### – → `select` (4)" in righe
     voce = righe.index(
         "| – | `select.vmc_‹nome›_selected_tts_engine` | Seleziona Voce Notifiche Audio |"
     )
     assert righe[voce + 1] == (
         "| – | `select.vmc_‹nome›_selected_tts_voice` | Seleziona Nome Voce |"
     )
+
+
+def test_segnale_luminoso() -> None:
+    """10.3: le 10 entità del Segnale Luminoso vengono da ``nativa/segnale.py`` (ENTITA,
+    NOME_*, entity_id), nell'ordine di ENTITA, con i nomi della specifica."""
+    nuove = voci_segnale_luminoso()
+    assert [v.domani_per_vmc("zeta") for v in nuove] == segnale.entita_della_vmc("zeta")
+    assert [(v.domani_per_vmc("zeta"), v.nome) for v in nuove] == [
+        ("switch.vmc_zeta_opzione_finestra_segnale_luminoso", "Finestra Segnale Luminoso"),
+        ("switch.vmc_zeta_segnale_luminoso", "Invio Segnale Luminoso"),
+        ("select.vmc_zeta_selected_light_entity", "Seleziona Lampadina Segnale Luminoso"),
+        ("select.vmc_zeta_segnale_luminoso_stati", "Segnale Luminoso - Stati Segnalati"),
+        ("number.vmc_zeta_segnale_luminoso_luminosita", "Luminosità Lampadina"),
+        ("time.vmc_zeta_segnale_luminoso_start_time", "Segnale Luminoso - Ora Inizio"),
+        ("time.vmc_zeta_segnale_luminoso_end_time", "Segnale Luminoso - Ora Fine"),
+        ("sensor.vmc_zeta_segnale_luminoso_in_corso", "Segnale Luminoso in Corso"),
+        ("button.vmc_zeta_segnale_luminoso_prova", "VMC {Nome} - Prova Segnale Luminoso"),
+        ("button.vmc_zeta_segnale_luminoso_profilo", "VMC {Nome} - Profilo Segnale Luminoso"),
+    ]
+    assert all(v.nuova and v.dominio == v.domani for v in nuove)
+
+
+def test_segnale_luminoso_nella_pagina() -> None:
+    """Nella pagina le entità del Segnale Luminoso sono divise per dominio, con «–» al posto
+    del nome di oggi e ‹nome› al posto del nome della VMC; i due select dopo quelli della
+    voce delle Notifiche Audio."""
+    righe = pagina().split("\n")
+    for titolo in ("### – → `switch` (2)", "### – → `number` (1)", "### – → `time` (2)",
+                   "### – → `sensor` (1)", "### – → `button` (2)"):
+        assert righe.count(titolo) == 1, titolo
+    voce = righe.index(
+        "| – | `select.vmc_‹nome›_selected_tts_voice` | Seleziona Nome Voce |"
+    )
+    assert righe[voce + 1 : voce + 3] == [
+        "| – | `select.vmc_‹nome›_selected_light_entity` | Seleziona Lampadina Segnale Luminoso |",
+        "| – | `select.vmc_‹nome›_segnale_luminoso_stati` | Segnale Luminoso - Stati Segnalati |",
+    ]
+    for riga in (
+        "| – | `switch.vmc_‹nome›_segnale_luminoso` | Invio Segnale Luminoso |",
+        "| – | `sensor.vmc_‹nome›_segnale_luminoso_in_corso` | Segnale Luminoso in Corso |",
+        "| – | `button.vmc_‹nome›_segnale_luminoso_prova` | VMC ‹nome› - Prova Segnale Luminoso |",
+    ):
+        assert righe.count(riga) == 1, riga
+
+
+def test_segnale_luminoso_cambiato_ferma_il_generatore(monkeypatch) -> None:
+    """Un'entità di ENTITA senza la sua costante OGGETTO_* (o il contrario), o un entity_id
+    di un'altra forma, ferma il generatore."""
+    monkeypatch.setattr(segnale, "ENTITA", segnale.ENTITA[:-1])
+    with pytest.raises(ValueError, match="non coincidono"):
+        voci_segnale_luminoso()
+    monkeypatch.undo()
+    monkeypatch.setattr(segnale, "entity_id", lambda d, o, n: f"{d}.{n}_{o}")
+    with pytest.raises(ValueError, match="cambiato forma"):
+        voci_segnale_luminoso()
 
 
 def test_voci_tolte_tutte_in_tabelle() -> None:

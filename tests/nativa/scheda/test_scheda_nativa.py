@@ -20,7 +20,12 @@
 - i sottomenu del Pannello Informazioni (10.1.0, ultimo passo, ``SOTTOMENU``) sono soltanto
   inseriti: tolti i pezzi inseriti (righe di titolo, fine dei sottomenu e del gruppo, chiusura
   e riapertura dei riquadri) resta, byte per byte, la scheda tradotta senza sottomenu; ogni
-  voce resta HTML ben annidato, ogni titolo viene dal testo della sua voce.
+  voce resta HTML ben annidato, ogni titolo viene dal testo della sua voce;
+- il Segnale Luminoso (10.3.0): il settimo pulsante del piè di pagina di Opzioni e la finestra
+  «Opzioni - Segnale Luminoso» dopo quella dell'audio (``BLOCCHI_NUOVI``), le 10 entità
+  nell'elenco di «Pulisci cronologia» (``ELENCO_NUOVE``), le spie della voce 16, il riquadro
+  del 7° Profilo e la voce 23 del Pannello Informazioni (``AGGIUNTE``, soltanto inseriti),
+  con nomi, valori e colori di ``nativa/segnale.py``.
 """
 
 from __future__ import annotations
@@ -45,30 +50,44 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.template import Template
 from homeassistant.setup import async_setup_component
 
+from custom_components.vmc_master.nativa import segnale
 from custom_components.vmc_master.nativa.entita import nome_visibile
 from custom_components.vmc_master.nativa.tabelle import IMPOSTAZIONI
 from custom_components.vmc_master.trasforma import adatta_link_repository, per_vmc
 
 from . import nativi
 from .traduci_scheda import (
+    AGGIUNTE,
+    BLOCCHI_NUOVI,
     CHIAVI_TIPI,
     COMANDO,
     COMMENTI,
     CONTO_ALLA_ROVESCIA,
+    ELENCO_NUOVE,
     ENTITA_NUOVE,
+    ENTITA_RIGHE_NUOVE,
+    ENTITA_SEGNALE,
     PEZZO_SOTTOMENU,
     PREMI,
+    PROFILI,
+    QUANDO_SEGNALE,
     RAMO_ESCLUSE,
     RIGA_CONTO,
     RIGHE_NUOVE,
+    SEGNALE,
     SERVIZI,
     SOTTOMENU,
+    SOTTOMENU_NUOVI,
     TESTI,
+    Aggiunta,
+    BloccoNuovo,
     Commento,
     Mappa,
+    Modifica,
     NonTraducibile,
     Sottomenu,
     Testo,
+    colori_segnale,
     file_generati,
     inserisci_sottomenu,
     mappa_fase_1,
@@ -134,6 +153,16 @@ def senza_sottomenu():
 def schede(traduzione):
     """(scheda di oggi, scheda tradotta) come configurazioni."""
     return yaml.safe_load(scheda_master()), yaml.safe_load(traduzione.testo)
+
+
+# I sottomenu dei testi di prima (senza quelli dei testi aggiunti, 10.3)
+SOTTOMENU_DI_PRIMA = tuple(s for s in SOTTOMENU if s not in SOTTOMENU_NUOVI)
+
+
+@pytest.fixture(scope="module")
+def senza_aggiunte():
+    """La scheda tradotta senza i testi aggiunti (10.3) né i loro sottomenu."""
+    return traduci(aggiunte=(), sottomenu=SOTTOMENU_DI_PRIMA)
 
 
 def _stringhe(config: Any):
@@ -218,15 +247,18 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "riga conto alla rovescia": 39,
         "colore riga conto alla rovescia": 39,
         "comando": 23,
-        "testo": 69,
+        "testo": 71,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
+        "voce nuova": 10,
+        "aggiunta": 6,
         "chiave tipi": 5,
         "intestazione": 2,
         "riga nuova": 2,
+        "blocco nuovo": 2,
     }
-    assert sum(per_tipo.values()) == 2410
+    assert sum(per_tipo.values()) == 2430
 
 
 # ------------------------------------------------------------------------ i testi
@@ -326,7 +358,7 @@ def test_link_al_repository_nuovo(traduzione) -> None:
         2,
         10,
     ]
-    assert "RELEASE [VER. 10.2.0]" in righe_domani[2]
+    assert "RELEASE [VER. 10.3.0]" in righe_domani[2]
     assert righe_domani[10].startswith(
         f"# Copyright © 2023-2026 Ing. Danilo Robotti {COMMENTI[0].dopo} "
     )
@@ -399,21 +431,22 @@ def test_entita_della_scheda_tradotta_esistono(schede) -> None:
         "sensor.vmc_",
         "sensor.vmc_master_",
     }
-    # 368 entità native diverse: 136 sensori della fase 2, 230 di aiutanti, script e comandi
+    # 378 entità native diverse: 136 sensori della fase 2, 230 di aiutanti, script e comandi
     # (non il sensore delle entità escluse dal Recorder, che la scheda non legge più),
-    # «Seleziona Voce Notifiche Audio» (10.1) e «Seleziona Nome Voce» (10.2), che ci sono
-    # solo domani
-    assert len(interi) == 368
+    # «Seleziona Voce Notifiche Audio» (10.1), «Seleziona Nome Voce» (10.2) e le 10 entità
+    # del Segnale Luminoso (10.3), che ci sono solo domani
+    assert len(interi) == 378
     assert set(ENTITA_NUOVE) <= interi
+    assert len(ENTITA_SEGNALE) == len(set(ENTITA_SEGNALE)) == 10
     assert SENSORE_ESCLUSE in nativo and SENSORE_ESCLUSE not in interi
     assert Counter(e.split(".", 1)[0] for e in interi) == {
-        "sensor": 157,
+        "sensor": 158,
         "binary_sensor": 92,
-        "switch": 37,
-        "time": 30,
-        "button": 25,
-        "select": 16,
-        "number": 10,
+        "switch": 39,
+        "time": 32,
+        "button": 27,
+        "select": 18,
+        "number": 11,
         "text": 1,
     }
 
@@ -483,9 +516,10 @@ async def test_servizi_delle_azioni_esistono(hass: HomeAssistant, schede) -> Non
         schema = hass.services.async_services_for_domain(dominio)[servizio].schema
         schema({**(azione.get("data") or {}), **(azione.get("target") or {})})
         conteggio[azione["perform_action"]] += 1
+    # 10.3: 2 «button.press» in più, Prova e Profilo del Segnale Luminoso
     assert conteggio == {
         "switch.toggle": 48,
-        "button.press": 39,
+        "button.press": 41,
         "switch.turn_on": 1,
         "switch.turn_off": 1,
     }
@@ -510,10 +544,13 @@ def _senza_azione(config: Any, dentro_pulsanti: bool = False):
 
 def test_tocco_predefinito_uguale(schede) -> None:
     """Pulsanti senza tap_action: il tocco predefinito (accendi/spegni o informazioni) dipende
-    dal dominio; ogni entità di domani fa la stessa cosa di quella di oggi."""
+    dal dominio; ogni entità di domani fa la stessa cosa di quella di oggi. Il pulsante nuovo
+    della finestra del Segnale Luminoso (10.3) è un interruttore, come quello dell'audio."""
     oggi, domani = schede
     mappa = mappa_fase_1()
-    prima, dopo = list(_senza_azione(oggi)), list(_senza_azione(domani))
+    prima, tutti = list(_senza_azione(oggi)), list(_senza_azione(domani))
+    dopo = [e for e in tutti if e not in ENTITA_NUOVE]
+    assert [e for e in tutti if e in ENTITA_NUOVE] == [SEGNALE[segnale.OGGETTO_FINESTRA]]
     assert [mappa.get(e, e) for e in prima] == dopo
     # 156 pulsanti, tutti di input_boolean che domani sono switch (tocco: accendi/spegni)
     assert Counter(e.split(".", 1)[0] for e in dopo) == {"switch": 156}
@@ -537,7 +574,8 @@ def _riga_tolta(config: Any, tolte: frozenset[str]) -> bool:
 
 
 def _traduci_struttura(config: Any, mappa: Mappa) -> Any:
-    """La stessa traduzione fatta sulla configurazione (non sul testo)."""
+    """La stessa traduzione fatta sulla configurazione (non sul testo), senza i testi aggiunti
+    (``AGGIUNTE``, vedi test_aggiunte_soltanto_inserite)."""
     removibili = {n for n, d in mappa.entita.items() if d is None}
     trovati: Counter[str] = Counter()
 
@@ -553,7 +591,8 @@ def _traduci_struttura(config: Any, mappa: Mappa) -> Any:
                 return mappa.entita[n] or n
             return mappa.frammento(n)
 
-        if "{%- set elenco = [" in testo:
+        elenco = "{%- set elenco = [" in testo
+        if elenco:
             righe = testo.split("\n")
             testo = "\n".join(
                 r
@@ -577,9 +616,20 @@ def _traduci_struttura(config: Any, mappa: Mappa) -> Any:
             )
             testo, chiusi = re.subn(r"\s*\{%- endif -%\}\Z", "", testo)
             assert (tolti, chiusi) == (1, 1)
-        return _NOME.sub(sostituisci, _testi_nuovi(testo, trovati))
+        testo = _NOME.sub(sostituisci, _testi_nuovi(testo, trovati))
+        if elenco:
+            # le voci nuove (10.3), dopo la voce della loro entità (già col nome di domani)
+            righe = []
+            for riga in testo.split("\n"):
+                righe.append(riga)
+                voce = re.fullmatch(r"(\s*)'([a-z_.0-9]+)',", riga)
+                for oggi, nuove in ELENCO_NUOVE.items():
+                    if voce and voce[2] == mappa.entita[oggi]:
+                        righe += (f"{voce[1]}'{e}'," for e in nuove)
+            testo = "\n".join(righe)
+        return testo
 
-    def visita(nodo: Any, colore: str | None = None) -> Any:
+    def visita(nodo: Any, colore: str | None = None, chiave: str | None = None) -> Any:
         if isinstance(nodo, list):
             uscita = []
             for x in nodo:
@@ -589,6 +639,11 @@ def _traduci_struttura(config: Any, mappa: Mappa) -> Any:
                         {"entity": nuova, "secondary_info": "last-updated"}
                         for nuova in _righe_nuove_dopo(x)
                     )
+                    uscita += (
+                        yaml.safe_load("\n".join(b.righe))[0]
+                        for b in BLOCCHI_NUOVI
+                        if b.elenco == chiave and _contiene(x, b.dopo)
+                    )
             return uscita
         if isinstance(nodo, str):
             return nome(nodo)
@@ -596,7 +651,7 @@ def _traduci_struttura(config: Any, mappa: Mappa) -> Any:
             return nodo
         if nodo.get("type") == "entities":
             colore = _colore_della_scheda(nodo)
-        nuovo = {k: visita(v, colore) for k, v in nodo.items()}
+        nuovo = {k: visita(v, colore, k) for k, v in nodo.items()}
         entita = nodo.get("entity")
         if isinstance(entita, str) and entita.startswith("timer."):
             if "condition" in nodo:
@@ -643,6 +698,22 @@ _SEGNO = 0xF0000
 _SEGNI = re.compile("[\U000F0000-\U000FFFFD]")
 
 
+def _contiene(voce: Any, dopo: Mapping[str, Any]) -> bool:
+    """Se la voce è una mappa con le chiavi e i valori di ``dopo`` (``BloccoNuovo``)."""
+    return isinstance(voce, Mapping) and all(voce.get(k) == v for k, v in dopo.items())
+
+
+def _nuova(voce: Any) -> bool:
+    """Una voce che c'è solo domani: la riga o il pulsante di un'entità nuova, o una scheda
+    ``conditional`` con una condizione su un'entità nuova (10.3)."""
+    if not isinstance(voce, Mapping):
+        return False
+    condizioni = [c for c in voce.get("conditions") or [] if isinstance(c, Mapping)]
+    return voce.get("entity") in ENTITA_NUOVE or any(
+        c.get("entity") in ENTITA_NUOVE for c in condizioni
+    )
+
+
 def _righe_nuove_dopo(riga: Any) -> tuple[str, ...]:
     """Le entità che ci sono solo domani le cui righe entrano dopo ``riga``, nell'ordine
     (``RIGHE_NUOVE``)."""
@@ -682,8 +753,7 @@ def _righe_dei_timer(oggi: Any, domani: Any, colore: str | None = None):
                 yield from _righe_dei_timer(valore, domani[chiave], colore)
     elif isinstance(oggi, list):
         tenute = [a for a in oggi if not _riga_tolta(a, tolte_fase_1())]
-        nuove = set(ENTITA_NUOVE)
-        domani = [b for b in domani if not (isinstance(b, Mapping) and b.get("entity") in nuove)]
+        domani = [b for b in domani if not _nuova(b)]
         for a, b in zip(tenute, domani, strict=True):
             yield from _righe_dei_timer(a, b, colore)
 
@@ -703,12 +773,15 @@ def test_colore_delle_righe_conto_alla_rovescia(schede) -> None:
 
 def test_solo_nomi_e_servizi_cambiati(schede) -> None:
     """La traduzione del testo è uguale alla traduzione fatta sulla struttura: testi,
-    disposizione e stili restano identici (i sottomenu tolti: cambiano solo il testo del
-    Pannello Informazioni)."""
+    disposizione e stili restano identici (senza i sottomenu e i testi aggiunti, che cambiano
+    solo il testo del Pannello Informazioni: vedi i loro test)."""
     oggi, domani = schede
-    senza, cambiati = _togli_sottomenu_dai_testi(domani)
-    assert cambiati == 1
+    senza = yaml.safe_load(traduci(aggiunte=(), sottomenu=()).testo)
     assert _traduci_struttura(oggi, Mappa(mappa_fase_1(), tolte_fase_1())) == senza
+    # i sottomenu e i testi aggiunti cambiano un testo solo, quello del Pannello Informazioni
+    assert [a for a, b in zip(_stringhe(senza), _stringhe(domani), strict=True) if a != b] == [
+        _pannello(senza)
+    ]
 
 
 def test_righe_cambiate_solo_dalle_modifiche() -> None:
@@ -724,9 +797,20 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
         elif riga.startswith("+ "):
             aggiunte[riga[2:]] += 1
     tolte_intere = ("elenco", "esclusioni", "riga tolta")
-    # una riga nuova entra prima della riga della modifica e non la cambia
+    # una riga nuova, le voci nuove dell'elenco, un blocco nuovo e le righe aggiunte (10.3)
+    # entrano prima della riga della modifica e non la cambiano; un'aggiunta nel rigo la
+    # cambia
+    righe_aggiunte = {a.dopo for a in AGGIUNTE if a.righe}
+
+    def aggiunge_righe(m) -> bool:
+        return m.tipo in ("riga nuova", "voce nuova", "blocco nuovo") or (
+            m.tipo == "aggiunta" and m.prima in righe_aggiunte
+        )
+
     righe_toccate = {
-        m.riga for m in traduzione.modifiche if m.tipo not in (*tolte_intere, "riga nuova")
+        m.riga
+        for m in traduzione.modifiche
+        if m.tipo not in tolte_intere and not aggiunge_righe(m)
     }
     righe_nuove = [m for m in traduzione.modifiche if m.tipo == "riga nuova"]
     elenco = [m for m in traduzione.modifiche if m.tipo == "elenco"]
@@ -737,8 +821,10 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     # «target: {}» dei comandi e le 237 righe del campo «Cambia IP VMC» (3 volte 79: la riga
     # del campo e le 8 righe condizionali dei suoi esiti); aggiunte le 39 righe «type:» e le
     # 39 righe «color:» delle righe dei timer, per i 23 comandi 23 «target:» e 23
-    # «entity_id:» e le 4 righe nuove, 2 di «Seleziona Voce Notifiche Audio» (10.1) e 2 di
-    # «Seleziona Nome Voce» (10.2)
+    # «entity_id:», le 4 righe nuove, 2 di «Seleziona Voce Notifiche Audio» (10.1) e 2 di
+    # «Seleziona Nome Voce» (10.2) e, per il Segnale Luminoso (10.3), le 10 voci nuove
+    # dell'elenco, le 47 righe dei blocchi nuovi (1 del pulsante, 46 della finestra) e le 51
+    # righe aggiunte (11 del riquadro del 7° Profilo, 40 della voce 23)
     assert len(elenco) == 122 and len(esclusioni) == 20 and len(righe_tolte) == 27
     assert Counter(m.posto for m in righe_tolte) == {"riga": 3, "riga condizionale": 24}
     assert not righe_toccate & set(range(556, 635))
@@ -750,15 +836,21 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
         r.strip() for r in tolte.elements()
     )
     assert tolte[next(r for r in tolte if r.strip() == "target: {}")] == 17
-    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 4
+    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 4 + 10 + 47 + 51
     nuove = Counter(r.strip() for r in aggiunte.elements())
     assert nuove[f"type: {RIGA_CONTO}"] == 39 and nuove["target:"] >= 23
     assert nuove["color: state"] == 30 and nuove["color: none"] == 9
-    assert [m.dopo for m in righe_nuove] == list(ENTITA_NUOVE)
+    assert [m.dopo for m in righe_nuove] == list(ENTITA_RIGHE_NUOVE)
     assert len({m.riga for m in righe_nuove}) == 1
     assert nuove["- entity: select.vmc_master_selected_tts_engine"] == 1
     assert nuove["- entity: select.vmc_master_selected_tts_voice"] == 1
-    assert len(dopo) == len(prima) - 122 - 20 - 237 + 39 + 39 + 6 + 23 + 4
+    assert [len(b.righe) for b in BLOCCHI_NUOVI] == [1, 46]
+    assert sorted(len(a.righe) for a in AGGIUNTE if a.righe) == [11, 40]
+    assert nuove[f"- entity: {SEGNALE[segnale.OGGETTO_FINESTRA]}"] == 1
+    assert nuove["title: Opzioni - Segnale Luminoso"] == 1
+    assert nuove["<summary><b>23 Segnale Luminoso</b></summary>"] == 1
+    assert [nuove[f"'{e}',"] for e in ENTITA_SEGNALE] == [1] * 10
+    assert len(dopo) == len(prima) - 122 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 10 + 47 + 51
 
 
 def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
@@ -809,13 +901,18 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
         assert " ".join(_testi_nuovi(vecchio).split()) == " ".join(
             " ".join(righe_con[j1:j2]).split()
         )
-    # 120 righe con testi di oggi (58 testi, alcuni su più righe, su più capoversi o sulla
+    # 122 righe con testi di oggi (59 testi, alcuni su più righe, su più capoversi o sulla
     # stessa riga), in 56 gruppi di righe consecutive (10.1: +2 righe, +1 gruppo, la voce
     # delle Notifiche Audio nella voce 15, che va a capo su 2 righe in più; 10.2: il suo
     # nome, su altre 2 righe in più, e +1 riga, +1 gruppo, l'ultima riga dell'elenco del
-    # Profilo Audio, con la riga nuova di Google Translate dopo)
-    assert (len(coperte), len(gruppi)) == (120, 56)
-    assert len(righe_con) == len(righe_senza) - 30
+    # Profilo Audio, con la riga nuova di Google Translate dopo; 10.3: +2 righe, la riga dei
+    # 6 Profili del Panic Button, unita al gruppo della riga che segue, e la prima riga dei
+    # Valori impostabili della voce 15, che con quelli del Segnale Luminoso va a capo su 1
+    # riga in più; +2 righe, +1 gruppo, il N.b. della voce 16 con il Segnale Luminoso e il
+    # Panic Button)
+    assert (len(coperte), len(gruppi)) == (124, 57)
+    # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29)
+    assert len(righe_con) == len(righe_senza) - 28
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani
@@ -855,13 +952,16 @@ def _varianti(stati: nativi.Stati):
 def test_condizioni_uguali(schede) -> None:
     """Ogni condizione della scheda (schede e righe conditional, visibility) dà lo stesso
     risultato con gli stati di oggi e con quelli delle entità native, in 155 situazioni
-    (tranne le 24 righe condizionali del campo «Cambia IP VMC», che escono)."""
+    (tranne le 24 righe condizionali del campo «Cambia IP VMC», che escono, e la condizione
+    nuova della finestra del Segnale Luminoso, 10.3: vedi test_finestra_segnale_luminoso)."""
     oggi, domani = schede
     tolte = tolte_fase_1()
     tutte_oggi = list(nativi.condizioni(oggi))
     elenchi_oggi = [e for e in tutte_oggi if not any(_riga_tolta(c, tolte) for c in e)]
-    elenchi_domani = list(nativi.condizioni(domani))
+    tutte_domani = list(nativi.condizioni(domani))
+    elenchi_domani = [e for e in tutte_domani if not any(_nuova(c) for c in e)]
     assert len(tutte_oggi) == 162
+    assert len(tutte_domani) == 139
     assert len(elenchi_oggi) == len(elenchi_domani) == 138
     stati = nativi.leggi_stati()
     situazioni = 0
@@ -893,10 +993,14 @@ async def _carica(hass: HomeAssistant, stati: nativi.Stati) -> None:
     await hass.async_block_till_done()
 
 
-async def test_modelli_uguali(hass: HomeAssistant, schede, freezer) -> None:
+async def test_modelli_uguali(
+    hass: HomeAssistant, schede, senza_aggiunte, freezer
+) -> None:
     """Ogni modello Jinja della scheda dà lo stesso testo con gli stati di oggi e con quelli
     delle entità native, a parte i testi aggiornati e i sottomenu del Pannello Informazioni
-    (tutti tranne l'elenco di «Pulisci cronologia»), in 4 situazioni; il Pannello
+    (tutti tranne l'elenco di «Pulisci cronologia»; senza i testi aggiunti, 10.3: vedi
+    test_aggiunte_soltanto_inserite e test_spie_del_segnale_luminoso), in 4 situazioni; il
+    Pannello
     Informazioni mostra tutti i pezzi dei sottomenu in ogni situazione, ognuno una volta,
     al suo posto e intero (anche le righe vuote dopo il pezzo).
 
@@ -906,7 +1010,7 @@ async def test_modelli_uguali(hass: HomeAssistant, schede, freezer) -> None:
     segni, senza i segni, è quello di oggi; con i pezzi al posto dei segni, è quello reso dal
     modello vero."""
     freezer.move_to(datetime.fromisoformat("2026-01-15T10:05:00+01:00"))
-    oggi, domani = schede
+    oggi, domani = schede[0], yaml.safe_load(senza_aggiunte.testo)
     modelli_oggi, modelli_domani = (
         list(nativi.modelli(oggi)),
         list(nativi.modelli(domani)),
@@ -936,7 +1040,7 @@ async def test_modelli_uguali(hass: HomeAssistant, schede, freezer) -> None:
 
     assert not any(_SEGNI.search(m) for m in modelli_domani)
     modelli_segnati = [PEZZO_SOTTOMENU.sub(segna, m) for m in modelli_domani]
-    assert len(pezzi) == len(SOTTOMENU) + 16
+    assert len(pezzi) == len(SOTTOMENU_DI_PRIMA) + 16
     for nome, variante in situazioni.items():
         await _carica(hass, variante)
         testi_oggi = [
@@ -975,8 +1079,9 @@ async def test_modelli_uguali(hass: HomeAssistant, schede, freezer) -> None:
 
 
 async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
-    """L'elenco di «Pulisci cronologia» tradotto: 353 voci (475 di oggi meno le 122 interne,
-    del motore o tolte). Il riquadro mostra sempre il ramo senza esclusioni (domani tutte le entità
+    """L'elenco di «Pulisci cronologia» tradotto: 363 voci (475 di oggi meno le 122 interne,
+    del motore o tolte, più le 10 entità del Segnale Luminoso, 10.3, dopo le Notifiche Audio).
+    Il riquadro mostra sempre il ramo senza esclusioni (domani tutte le entità
     sono registrate: un'integrazione del catalogo non può escluderne dal Recorder), anche se
     il sensore delle entità escluse ha l'attributo «options» con l'elenco del package, come
     lo scrive oggi ``comandi.SensoreSceltaVMC`` (con quel ramo il riquadro direbbe 267
@@ -986,9 +1091,17 @@ async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
     elenco_oggi = next(m for m in nativi.modelli(oggi) if "{%- set elenco = [" in m)
     voci = re.findall(r"^\s*'([a-z_]+\.[a-z0-9_]+)',?$", elenco, re.MULTILINE)
     voci_oggi = re.findall(r"^\s*'([a-z_]+\.[a-z0-9_]+)',?$", elenco_oggi, re.MULTILINE)
-    assert (len(voci_oggi), len(voci)) == (475, 353)
+    assert (len(voci_oggi), len(voci)) == (475, 363)
     mappa = mappa_fase_1()
-    assert voci == [mappa[v] for v in voci_oggi if mappa[v] is not None]
+    attese = []
+    for v in voci_oggi:
+        if mappa[v] is not None:
+            attese.append(mappa[v])
+        attese += ELENCO_NUOVE.get(v, ())
+    assert voci == attese
+    assert list(ELENCO_NUOVE.values()) == [ENTITA_SEGNALE]
+    dopo = voci.index("switch.vmc_master_notifica_allerta_riepilogo") + 1
+    assert voci[dopo : dopo + 10] == list(ENTITA_SEGNALE)
     stati = nativi.leggi_stati()
     await _carica(
         hass,
@@ -1002,9 +1115,9 @@ async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
         },
     )
     testo = Template(elenco, hass).async_render(parse_result=False)
-    assert "Vuoi cancellare la cronologia di 353 entità della VMC «Master»?" in testo
+    assert "Vuoi cancellare la cronologia di 363 entità della VMC «Master»?" in testo
     assert "escluse" not in testo and "registrate" not in testo
-    assert "Elenco completo delle 353 entità" in testo
+    assert "Elenco completo delle 363 entità" in testo
     assert SENSORE_ESCLUSE not in elenco
     # il sensore nativo con l'attributo «options» (l'elenco del package, coi nomi di oggi)
     opzioni = [
@@ -1026,16 +1139,21 @@ async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
     righe = dict(
         re.findall(r"<tr><td[^>]*>([^<]+)</td><td[^>]*>(\d+)</td></tr>", testo)
     )
+    # 10.3: 2 interruttori, 2 selettori, 1 valore numerico, 2 orari, 1 sensore e 2 pulsanti
+    # del Segnale Luminoso in più
     assert righe == {
         "Sensori binari": "92",
-        "Pulsanti": "12",
-        "Interruttori": "37",
-        "Orari": "30",
-        "Valori numerici": "10",
-        "Selettori": "14",
+        "Pulsanti": "14",
+        "Interruttori": "39",
+        "Orari": "32",
+        "Valori numerici": "11",
+        "Selettori": "16",
         "Testi": "1",
-        "Sensori": "157",
+        "Sensori": "158",
     }
+    assert sum(int(n) for n in righe.values()) == 363
+    # le entità del Segnale Luminoso, una riga ciascuna nell'elenco completo
+    assert [testo.count(f"<small>{e}</small>") for e in ENTITA_SEGNALE] == [1] * 10
 
 
 # ------------------------------------------------------------- riga conto alla rovescia
@@ -1255,7 +1373,7 @@ def test_testo_non_aggiornabile(scheda: str, testo: Testo, motivo: str) -> None:
 # gruppo, se la fine non è scritta in ``SOTTOMENU``): le voci 3, 9 e 21 restano come sono
 _PEZZI_PER_VOCE = {
     1: 5, 2: 6, 4: 6, 5: 6, 6: 4, 7: 5, 8: 8, 10: 7, 11: 5, 12: 9, 13: 5,
-    14: 12, 15: 22, 16: 4, 17: 18, 18: 8, 19: 9, 20: 9, 22: 5,
+    14: 12, 15: 23, 16: 4, 17: 18, 18: 8, 19: 9, 20: 9, 22: 5, 23: 5,
 }
 # Il titolo che non è scritto nel testo della sua voce (la voce 17 finisce con tre schemi
 # senza titolo)
@@ -1325,7 +1443,7 @@ def test_sottomenu_soltanto_inseriti(traduzione, senza_sottomenu) -> None:
     stessa scheda (nella scheda senza sottomenu non trova niente)."""
     assert traduzione.testo != senza_sottomenu.testo
     pezzi = traduzione.sottomenu
-    assert len(pezzi) == len(SOTTOMENU) + 16 == 153
+    assert len(pezzi) == len(SOTTOMENU) + 17 == 159
     assert [p.posizione for p in pezzi] == sorted(p.posizione for p in pezzi)
     tolto, spostamento, dove = [], 0, 0
     for pezzo in pezzi:
@@ -1360,7 +1478,7 @@ def test_sottomenu_html_ben_annidato(traduzione, senza_sottomenu) -> None:
     gruppo."""
     prima = _voci_del_pannello(_pannello(yaml.safe_load(senza_sottomenu.testo)))
     dopo = _voci_del_pannello(_pannello(yaml.safe_load(traduzione.testo)))
-    assert list(prima) == list(dopo) == list(range(1, 23))
+    assert list(prima) == list(dopo) == list(range(1, 24))
     titoli = Counter(s.voce for s in SOTTOMENU if s.titolo is not None)
     for numero, testo in dopo.items():
         a, b = _Annidamento(prima[numero]), _Annidamento(testo)
@@ -1402,7 +1520,7 @@ def test_titoli_dei_sottomenu(traduzione, senza_sottomenu) -> None:
             if (numero, titolo) not in _TITOLI_NON_NEL_TESTO:
                 assert semplice(titolo) in semplice(voci[numero]), (numero, titolo)
     assert Counter(p.voce for p in traduzione.sottomenu) == _PEZZI_PER_VOCE
-    assert set(range(1, 23)) - set(_PEZZI_PER_VOCE) == {3, 9, 21}
+    assert set(range(1, 24)) - set(_PEZZI_PER_VOCE) == {3, 9, 21}
     assert [(p.voce, p.titolo) for p in traduzione.sottomenu if p.titolo] == [
         (s.voce, s.titolo) for s in SOTTOMENU if s.titolo
     ]
@@ -1512,3 +1630,473 @@ def test_sottomenu_non_inseribile(sottomenu: tuple[Sottomenu, ...], motivo: str)
     capoverso del markdown, o la fine del gruppo non per ultima, fermano la traduzione."""
     with pytest.raises(NonTraducibile, match=re.escape(motivo)):
         inserisci_sottomenu(_PANNELLO, sottomenu)
+
+
+# ------------------------------------------------------------- Segnale Luminoso (10.3)
+FINESTRA_SEGNALE = SEGNALE[segnale.OGGETTO_FINESTRA]
+INVIO_SEGNALE = SEGNALE[segnale.OGGETTO_INVIO]
+
+
+def _schede_con(config: Any, condizione) -> list[Mapping[str, Any]]:
+    """Le schede e righe (mappe) della configurazione per cui ``condizione`` è vera."""
+    trovate = []
+    if isinstance(config, Mapping):
+        if condizione(config):
+            trovate.append(config)
+        for valore in config.values():
+            trovate += _schede_con(valore, condizione)
+    elif isinstance(config, list):
+        for valore in config:
+            trovate += _schede_con(valore, condizione)
+    return trovate
+
+
+def _finestra(config: Any, entita: str) -> tuple[list[Any], int]:
+    """(elenco, posizione) della finestra di Opzioni che si apre con l'interruttore
+    ``entita``: la scheda ``conditional`` con la sola condizione su di lui."""
+    trovate = []
+
+    def visita(nodo: Any) -> None:
+        if isinstance(nodo, list):
+            for i, voce in enumerate(nodo):
+                if isinstance(voce, Mapping) and voce.get("conditions") == [
+                    {"condition": "state", "entity": entita, "state": "on"}
+                ]:
+                    trovate.append((nodo, i))
+                visita(voce)
+        elif isinstance(nodo, Mapping):
+            for valore in nodo.values():
+                visita(valore)
+
+    visita(config)
+    (trovata,) = trovate
+    return trovata
+
+
+def test_pulsante_della_finestra_nel_pie_di_pagina(schede) -> None:
+    """Il piè di pagina di Opzioni (uno solo, l'unico con il pulsante della finestra Audio) ha
+    un settimo pulsante, l'ultimo, subito dopo quello dell'audio: la Finestra Segnale
+    Luminoso, un interruttore senza tap_action come gli altri."""
+    oggi, domani = schede
+    audio = "switch.vmc_master_opzione_finestra_audio"
+    (opzioni,) = _schede_con(
+        domani,
+        lambda c: c.get("type") == "buttons"
+        and {"entity": audio} in (c.get("entities") or []),
+    )
+    assert opzioni["entities"][-2:] == [{"entity": audio}, {"entity": FINESTRA_SEGNALE}]
+    assert len(opzioni["entities"]) == 7
+    (scheda,) = _schede_con(domani, lambda c: c.get("footer") is opzioni)
+    assert scheda["title"] == "Opzioni"
+    (di_oggi,) = _schede_con(
+        oggi,
+        lambda c: c.get("type") == "buttons"
+        and {"entity": "input_boolean.vmc_master_opzione_finestra_audio"}
+        in (c.get("entities") or []),
+    )
+    assert len(di_oggi["entities"]) == 6
+
+
+def test_finestra_segnale_luminoso(schede) -> None:
+    """La finestra «Opzioni - Segnale Luminoso» viene subito dopo la finestra Audio, fatta
+    come lei (vertical-stack con una scheda entities, state_color, senza interruttore
+    generale): le righe nell'ordine di ``segnale.ENTITA``, con l'ora dell'ultimo cambio
+    (l'Ora Fine senza, il Segnale Luminoso in Corso con l'ora dell'ultimo cambio di stato), poi
+    Prova e Profilo, pulsanti con conferma come quelli dell'audio. Si vede solo con la Finestra
+    Segnale Luminoso su ON."""
+    _oggi, domani = schede
+    elenco, i = _finestra(domani, "switch.vmc_master_opzione_finestra_audio")
+    assert _finestra(domani, FINESTRA_SEGNALE) == (elenco, i + 1)
+    assert i + 2 == len(elenco)
+    audio, nuova = elenco[i]["card"], elenco[i + 1]["card"]
+    assert set(nuova) == set(audio) == {"type", "cards"}
+    assert nuova["type"] == audio["type"] == "vertical-stack"
+    ((scheda,), (scheda_audio,)) = nuova["cards"], audio["cards"]
+    assert {k: v for k, v in scheda.items() if k != "entities"} == {
+        "type": "entities",
+        "title": "Opzioni - Segnale Luminoso",
+        "state_color": True,
+        "show_header_toggle": False,
+    }
+    assert set(scheda) == set(scheda_audio)
+    righe = scheda["entities"]
+    assert [r["entity"] for r in righe] == list(ENTITA_SEGNALE[1:])
+    s = segnale
+    assert {r["entity"]: r.get("secondary_info") for r in righe[:7]} == {
+        SEGNALE[s.OGGETTO_INVIO]: "last-updated",
+        SEGNALE[s.OGGETTO_LAMPADINA]: "last-updated",
+        SEGNALE[s.OGGETTO_STATI]: "last-updated",
+        SEGNALE[s.OGGETTO_LUMINOSITA]: "last-updated",
+        SEGNALE[s.OGGETTO_INIZIO]: "last-updated",
+        SEGNALE[s.OGGETTO_FINE]: None,
+        SEGNALE[s.OGGETTO_IN_CORSO]: "last-changed",
+    }
+    assert all(set(r) <= {"entity", "secondary_info"} for r in righe[:7])
+    profilo_audio = next(
+        r for r in scheda_audio["entities"] if r.get("entity") == "button.vmc_master_audio_profilo"
+    )
+    conferme = {
+        SEGNALE[s.OGGETTO_PROVA]: (
+            "Vuoi Procedere? La lampadina mostra in fila i colori del Segnale Luminoso (3 s"
+            " ciascuno) e poi torna com'era."
+        ),
+        SEGNALE[s.OGGETTO_PROFILO]: "Vuoi Procedere?",
+    }
+    for riga in righe[7:]:
+        entita = riga["entity"]
+        assert riga == {
+            **profilo_audio,
+            "entity": entita,
+            "tap_action": {
+                "action": "perform-action",
+                "perform_action": "button.press",
+                "target": {"entity_id": entita},
+                "confirmation": {"text": conferme[entita]},
+            },
+        }
+    assert f"({s.PROVA_SECONDI} s ciascuno)" in conferme[SEGNALE[s.OGGETTO_PROVA]]
+    # la finestra si vede solo con il suo interruttore su ON
+    (condizioni,) = [e for e in nativi.condizioni(domani) if any(_nuova(c) for c in e)]
+    for stato, visibile in (("on", True), ("off", False)):
+        stati = {FINESTRA_SEGNALE: (stato, {})}
+        assert all(nativi.vero(c, stati) for c in condizioni) is visibile
+    assert not all(nativi.vero(c, {}) for c in condizioni)
+
+
+def test_blocchi_nuovi_dichiarati() -> None:
+    """I blocchi nuovi: ognuno una voce di un elenco, con soli nomi di domani di entità
+    native; dopo voci con nomi di oggi."""
+    for blocco in BLOCCHI_NUOVI:
+        (voce,) = yaml.safe_load("\n".join(blocco.righe))
+        assert isinstance(voce, Mapping)
+        nomi = set(_nomi(voce, DOMINI_DI_DOMANI + SOLO_DI_OGGI)) - SERVIZI_DI_DOMANI
+        assert nomi and nomi <= set(ENTITA_SEGNALE), nomi
+        assert set(_nomi(blocco.dopo, SOLO_DI_OGGI)) <= set(mappa_fase_1())
+
+
+def test_aggiunte_soltanto_inserite(senza_sottomenu) -> None:
+    """I testi aggiunti sono soltanto inseriti: confrontate riga per riga con la scheda senza
+    testi aggiunti (tutte e due senza sottomenu), le righe nuove sono le righe intere di
+    ``AGGIUNTE`` (con il rientro del testo) e ogni riga cambiata è la riga di prima con il
+    testo aggiunto nel rigo; nient'altro cambia."""
+    senza = traduci(aggiunte=(), sottomenu=()).testo.split("\r\n")
+    con = senza_sottomenu.testo.split("\r\n")
+    (indice,) = [r for r in con if "<strong>Indice:</strong>" in r]
+    rientro = " " * (len(indice) - len(indice.lstrip(" ")))
+    # le righe intere, ognuna una volta sola, con il rientro del Pannello Informazioni
+    resto = list(con)
+    for aggiunta in (a for a in AGGIUNTE if a.righe):
+        blocco = [f"{rientro}{r}" if r else "" for r in aggiunta.righe]
+        posti = [k for k in range(len(resto)) if resto[k : k + len(blocco)] == blocco]
+        assert len(posti) == 1, aggiunta.dopo
+        del resto[posti[0] : posti[0] + len(blocco)]
+    # le altre righe: quelle di prima, 4 con un testo aggiunto nel rigo
+    assert len(resto) == len(senza)
+    nel_rigo = [a.nuovo for a in AGGIUNTE if a.nuovo]
+    cambiate = []
+    for vecchia, nuova in zip(senza, resto, strict=True):
+        if vecchia != nuova:
+            (aggiunto,) = [
+                n
+                for n in nel_rigo
+                if any(nuova == vecchia[:k] + n + vecchia[k:] for k in range(len(vecchia) + 1))
+            ]
+            cambiate.append(aggiunto)
+    assert sorted(cambiate) == sorted(nel_rigo) and len(nel_rigo) == 4
+
+
+async def test_spie_del_segnale_luminoso(hass: HomeAssistant, schede) -> None:
+    """Voce 16 «Spie e Interruttori ON»: con la Finestra Segnale Luminoso su ON compare la sua
+    riga nel riquadro SCHEDE (anche se è l'unica accesa), con l'Invio Segnale Luminoso su ON
+    la sua riga nel riquadro AUTOMAZIONI, accanto a quelle dell'audio; spenti, il Pannello
+    Informazioni è quello senza le due righe."""
+    _oggi, domani = schede
+    pannello = _pannello(domani)
+    stati = nativi.leggi_stati()
+    nativi_ = {
+        **{e: v for e, v in stati.items() if e.split(".", 1)[0] in ("sensor", "binary_sensor")},
+        **nativi.stati_nativi(stati),
+    }
+    spenti = {
+        e: ("off", a) if e.split(".", 1)[0] in ("switch", "binary_sensor") else (s, a)
+        for e, (s, a) in nativi_.items()
+    }
+    riga_finestra = "vmc_master_opzione_finestra_segnale_luminoso: On <br>"
+    riga_invio = "vmc_master_segnale_luminoso: On <br>"
+    resi = {}
+    for nome, accesi in (
+        ("spenti", {}),
+        ("finestra", {FINESTRA_SEGNALE: ("on", {})}),
+        ("invio", {INVIO_SEGNALE: ("on", {})}),
+    ):
+        await _carica(hass, {**spenti, **accesi})
+        resi[nome] = Template(pannello, hass).async_render(parse_result=False)
+    assert "<b>SCHEDE</b>" not in resi["spenti"]
+    assert "<b>AUTOMAZIONI" not in resi["spenti"]
+    assert riga_finestra not in resi["spenti"] and riga_invio not in resi["spenti"]
+    schede_ = resi["finestra"].split("<b>SCHEDE</b></summary>", 1)[1].split("</pre>", 1)[0]
+    assert schede_.strip() == riga_finestra
+    automazioni = resi["invio"].split("[Interruttori]</b></summary>", 1)[1]
+    assert automazioni.split("</pre>", 1)[0].strip() == riga_invio
+    for nome, riga in (("finestra", riga_finestra), ("invio", riga_invio)):
+        assert resi[nome].count(riga) == 1
+        assert "<b>AUTOMAZIONI" in resi[nome] or nome == "finestra"
+    # accanto alle righe dell'audio, nello stesso ordine della finestra
+    tutto = {**nativi_, FINESTRA_SEGNALE: ("on", {}), INVIO_SEGNALE: ("on", {})}
+    tutto["switch.vmc_master_opzione_finestra_audio"] = ("on", {})
+    tutto["switch.vmc_master_notifica_audio"] = ("on", {})
+    await _carica(hass, tutto)
+    reso = Template(pannello, hass).async_render(parse_result=False)
+    assert f"vmc_master_opzione_finestra_audio: On <br>{riga_finestra}" in reso
+    assert f"vmc_master_notifica_audio: On <br>{riga_invio}</pre>" in reso
+
+
+def test_sette_profili(schede) -> None:
+    """Voce 15: i 7 Profili in fila, il 7° (Segnale Luminoso) con i valori di
+    ``nativa/segnale.py``, che non accende né spegne l'Invio e non cambia la lampadina; i
+    Valori impostabili del Segnale Luminoso; nessun «6 Profili» resta (Panic Button e Profilo
+    Inizializzazione dicono 7, il Profilo Inizializzazione con l'elenco dei Profili)."""
+    _oggi, domani = schede
+    voce = " ".join(_voci_del_pannello(_pannello(domani))[15].split())
+    posti = [voce.index(f"<strong>{n}° VMC Master - Profilo {p}") for n, p in enumerate(PROFILI, 1)]
+    assert posti == sorted(posti)
+    s = segnale
+    riquadro = voce[posti[6] : voce.index("<strong>Nota VMC Master - Pulisci cronologia Audio")]
+    for parte in (
+        f"la fascia oraria del Segnale Luminoso dalle {s.PROFILO_INIZIO[:5]} alle"
+        f" {s.PROFILO_FINE[:5]}",
+        f"la {s.NOME_LUMINOSITA} al {s.PROFILO_LUMINOSITA} %",
+        f"gli Stati Segnalati su «{s.PROFILO_STATI}»",
+        f"Non accende e non spegne [{s.NOME_INVIO}] e non cambia la lampadina scelta.",
+    ):
+        assert parte in riquadro, parte
+    assert (s.PROFILO_INIZIO, s.PROFILO_FINE, s.PROFILO_LUMINOSITA) == ("08:00:00", "21:00:00", 60)
+    assert f"[{s.NOME_LUMINOSITA}] da 5 a 100 % (passo 5)" in voce
+    assert "orari di inizio e fine del Segnale Luminoso in ore e minuti" in voce
+    assert (s.LUMINOSITA_MIN, s.LUMINOSITA_MAX, s.LUMINOSITA_PASSO) == (5, 100, 5)
+    testi = [" ".join(t.split()) for t in _stringhe(domani)]
+    assert not any("6 Profili" in t for t in testi)
+    assert sum(t.count("7 Profili sopra Esposti") for t in testi) == 2
+    assert (
+        "Attiva i 7 Profili sopra Esposti (Elementi Chimici, Umidità Interna di Avvio, Lim. Δ P."
+        " di Rugiada, Calendario, Free Heating/Cooling, Audio e Segnale Luminoso), Azzera"
+        in voce
+    )
+    assert "Disattiva i 7 Profili sopra Esposti, Arresta subito la VMC" in voce
+
+
+# Le situazioni del Segnale Luminoso come le ha approvate il proprietario (01-12-2026)
+COLORI_APPROVATI = [
+    ("Verde fisso", "VMC in funzione senza allerte"),
+    ("Verde, respiro lento (4 s)", "Velocità 0 senza allerte"),
+    ("Azzurro fisso", "Allerta Umidità"),
+    ("Rosso fisso", "Allerta CO₂/VOC"),
+    ("Giallo fisso", "Congelamento o Δ Temp. con la VMC in funzione"),
+    (
+        "Giallo, lampeggio veloce (1 s)",
+        "VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato",
+    ),
+    ("Giallo, respiro lento", "VMC ferma con un'altra allerta"),
+    ("Bianco tenue, lampeggio veloce", "VMC OFF-Line o Non disponibile, anche durante un Black-Out"),
+]
+
+
+def test_voce_23_segnale_luminoso(schede) -> None:
+    """La voce 23 «Segnale Luminoso», in fondo al Pannello Informazioni: quattro sottomenu
+    (Che cos'è, Colori, Come si imposta, Note), la tabella dei colori di
+    ``segnale.SITUAZIONI``, i nomi delle entità fra parentesi quadre (quelli di
+    ``nativa/segnale.py``, anche senza la parte prima del trattino), nessun entity_id e
+    nessuna Velocità 1 (il Black-Out dice solo il colore)."""
+    _oggi, domani = schede
+    voci = _voci_del_pannello(_pannello(domani))
+    assert list(voci)[-1] == 23
+    voce = voci[23]
+    assert " ".join(voce.split()).startswith(
+        "<details> <summary><b>23 Segnale Luminoso</b></summary>"
+    )
+    assert [s.titolo for s in SOTTOMENU if s.voce == 23] == [
+        "Che cos'è", "Colori", "Come si imposta", "Note"
+    ]
+    assert QUANDO_SEGNALE.keys() == segnale.SITUAZIONI.keys()
+    assert colori_segnale() == COLORI_APPROVATI
+    celle = re.findall(r"<tr><td[^>]*>([^<]+)</td><td[^>]*>([^<]+)</td></tr>", voce)
+    assert celle == COLORI_APPROVATI
+    s = segnale
+    nomi = {s.NOME_INVIO, s.NOME_LAMPADINA, s.NOME_STATI, s.NOME_LUMINOSITA, s.NOME_INIZIO,
+            s.NOME_FINE, s.NOME_IN_CORSO, s.NOME_PROVA}
+    tra_quadre = set(re.findall(r"\[([^\]]+)\]", voce))
+    assert tra_quadre == {
+        "Invio Segnale Luminoso", "Seleziona Lampadina Segnale Luminoso", "Ora Inizio",
+        "Ora Fine", "Stati Segnalati", "Luminosità Lampadina", "Segnale Luminoso in Corso",
+        "Prova Segnale Luminoso",
+    }
+    assert all(any(n == q or n.endswith(f" - {q}") for n in nomi) for q in tra_quadre)
+    assert not _nomi(voce, DOMINI_DI_DOMANI + SOLO_DI_OGGI) and "vmc_" not in voce
+    assert "Velocità 1" not in voce
+    for parte in (
+        "voce 22", "spenta di partenza", "Ogni VMC ha la sua lampadina",
+        "in funzione la luce è fissa; con la VMC ferma «respira»", "solo le lampadine a"
+        " colori", "anche oltre la mezzanotte", f"«{s.TUTTI_GLI_STATI}» o «{s.SOLO_ALLERTE}»",
+        "torna com'era", "va in pausa fino al prossimo cambio di stato della VMC",
+        "compare una sola notifica, che sparisce appena la si sceglie",
+        f"{s.PROVA_SECONDI} s ciascuno", f'<ha-icon icon="{s.ICONA_FINESTRA}"></ha-icon>',
+    ):
+        assert parte in " ".join(voce.split()), parte
+
+
+# ------------------------------------------------------------------ passi della 10.3
+_ELENCO_YAML = (
+    "a:\r\n"
+    "  entities:\r\n"
+    "    - entity: input_boolean.x\r\n"
+    "    - entity: input_boolean.y\r\n"
+    "  b: 1\r\n"
+)
+_MAPPA_XY = Mappa({"input_boolean.x": "switch.x", "input_boolean.y": "switch.y"})
+_BLOCCO_Z = ("- entity: switch.z", "  name: Z")
+
+
+def test_blocco_nuovo() -> None:
+    """Un blocco nuovo entra dopo la sua voce, con il suo rientro: dopo l'ultima voce
+    dell'elenco, dopo la sua ultima riga; dopo un'altra voce, prima della voce che segue."""
+    dopo_y = BloccoNuovo("entities", {"entity": "input_boolean.y"}, _BLOCCO_Z)
+    tradotta = traduci(_ELENCO_YAML, _MAPPA_XY, (), (), blocchi=(dopo_y,))
+    assert tradotta.testo == (
+        "a:\r\n"
+        "  entities:\r\n"
+        "    - entity: switch.x\r\n"
+        "    - entity: switch.y\r\n"
+        "    - entity: switch.z\r\n"
+        "      name: Z\r\n"
+        "  b: 1\r\n"
+    )
+    assert [m for m in tradotta.modifiche if m.tipo == "blocco nuovo"] == [
+        Modifica(5, 1, "blocco nuovo", "entities", "{entity: input_boolean.y}", "- entity:"
+                 " switch.z\n  name: Z")
+    ]
+    dopo_x = BloccoNuovo("entities", {"entity": "input_boolean.x"}, _BLOCCO_Z)
+    tradotta = traduci(_ELENCO_YAML, _MAPPA_XY, (), (), blocchi=(dopo_x,))
+    assert yaml.safe_load(tradotta.testo)["a"]["entities"] == [
+        {"entity": "switch.x"}, {"entity": "switch.z", "name": "Z"}, {"entity": "switch.y"}
+    ]
+    # senza blocchi nuovi la scheda di prova non cambia
+    assert "switch.z" not in traduci(_ELENCO_YAML, _MAPPA_XY, (), ()).testo
+
+
+@pytest.mark.parametrize(
+    ("scheda", "blocco", "motivo"),
+    [
+        (_ELENCO_YAML, BloccoNuovo("entities", {"entity": "input_boolean.w"}, _BLOCCO_Z),
+         "trovata 0 volte"),
+        (_ELENCO_YAML, BloccoNuovo("cards", {"entity": "input_boolean.y"}, _BLOCCO_Z),
+         "trovata 0 volte"),
+        (_ELENCO_YAML + "c:\r\n  entities:\r\n    - entity: input_boolean.y\r\n  d: 1\r\n",
+         BloccoNuovo("entities", {"entity": "input_boolean.y"}, _BLOCCO_Z), "trovata 2 volte"),
+        (_ELENCO_YAML, BloccoNuovo("entities", {"entity": "input_boolean.y"}, ("entity: z",)),
+         "non è una voce di un elenco"),
+        ("a:\r\n  entities: [{entity: input_boolean.y}]\r\n",
+         BloccoNuovo("entities", {"entity": "input_boolean.y"}, _BLOCCO_Z),
+         "non dopo una voce di un elenco"),
+        (_ELENCO_YAML.replace("input_boolean.y\r\n", "input_boolean.y  # y\r\n"),
+         BloccoNuovo("entities", {"entity": "input_boolean.y"}, _BLOCCO_Z),
+         "non finisce a fine riga"),
+        ("entities:\r\n- entity: input_boolean.y\r\nb: 1\r\n",
+         BloccoNuovo("entities", {"entity": "input_boolean.y"}, _BLOCCO_Z),
+         "l'elenco non finisce dopo la voce"),
+    ],
+)
+def test_blocco_nuovo_non_inseribile(scheda: str, blocco: BloccoNuovo, motivo: str) -> None:
+    """Una voce di oggi non trovata una volta sola (anche in un elenco con un'altra chiave), un
+    blocco che non è una voce di un elenco, una voce di oggi fuori da un elenco a blocchi, che
+    non finisce a fine riga o dopo cui l'elenco non finisce fermano la traduzione."""
+    with pytest.raises(NonTraducibile, match=re.escape(motivo)):
+        traduci(scheda, _MAPPA_XY, (), (), blocchi=(blocco,))
+
+
+_TESTO_RIPIEGATO = "a: >-\r\n  uno due tre\r\n  quattro\r\nb: x\r\n"
+
+
+def test_aggiunta() -> None:
+    """Un testo aggiunto nel rigo entra subito dopo il suo testo di oggi; le righe intere
+    entrano dopo la sua riga, con il rientro del testo (una riga vuota senza)."""
+    tradotta = traduci(_TESTO_RIPIEGATO, Mappa({}), (), (), aggiunte=(Aggiunta("due", " 2"),))
+    assert tradotta.testo == "a: >-\r\n  uno due 2 tre\r\n  quattro\r\nb: x\r\n"
+    assert [(m.riga, m.colonna, m.tipo, m.posto, m.prima, m.dopo) for m in tradotta.modifiche] == [
+        (2, 10, "aggiunta", "a", "due", " 2")
+    ]
+    righe = Aggiunta("uno due tre", righe=("", "cinque"))
+    tradotta = traduci(_TESTO_RIPIEGATO, Mappa({}), (), (), aggiunte=(righe,))
+    assert tradotta.testo == "a: >-\r\n  uno due tre\r\n\r\n  cinque\r\n  quattro\r\nb: x\r\n"
+    assert yaml.safe_load(tradotta.testo) == {"a": "uno due tre\ncinque quattro", "b": "x"}
+    assert [(m.riga, m.colonna, m.tipo, m.dopo) for m in tradotta.modifiche] == [
+        (3, 1, "aggiunta", "\ncinque")
+    ]
+
+
+@pytest.mark.parametrize(
+    ("scheda", "aggiunta", "motivo"),
+    [
+        (_TESTO_RIPIEGATO, Aggiunta("sei", " 6"), "trovata 0 volte"),
+        (_TESTO_RIPIEGATO, Aggiunta("u", " 6"), "trovata 3 volte"),
+        (_TESTO_RIPIEGATO.replace(">-", "|-"), Aggiunta("due", " 2"), "fuori da un testo"),
+        (_TESTO_RIPIEGATO, Aggiunta("due", righe=("x",)), "righe aggiunte non a fine riga"),
+        (_TESTO_RIPIEGATO, Aggiunta("due", " 2", ("x",)), "una sola delle due"),
+        (_TESTO_RIPIEGATO, Aggiunta("due"), "una sola delle due"),
+        (_TESTO_RIPIEGATO, Aggiunta("due", " 2\r\n  3"), "a capo nel testo aggiunto"),
+        (_TESTO_RIPIEGATO, Aggiunta("tre", righe=("x\ny",)), "a capo nel testo aggiunto"),
+        ("a: >-\r\n  uno", Aggiunta("uno", righe=("x",)), "righe aggiunte non a fine riga"),
+    ],
+)
+def test_aggiunta_non_inseribile(scheda: str, aggiunta: Aggiunta, motivo: str) -> None:
+    """Un testo di oggi non trovato una volta sola o fuori da un testo ripiegato, righe intere
+    non a fine riga, un'aggiunta né nel rigo né in righe (o in tutti e due) e gli a capo nel
+    testo aggiunto fermano la traduzione."""
+    with pytest.raises(NonTraducibile, match=re.escape(motivo)):
+        traduci(scheda, Mappa({}), (), (), aggiunte=(aggiunta,))
+
+
+_ANCORA = next(iter(ELENCO_NUOVE))
+# il modello di «Pulisci cronologia» ha il ramo delle entità escluse (vedi «esclusioni»)
+_FINE_ELENCO = f"  ] -%}}\r\n{_RAMO}  A\r\n  {{%- else -%}}\r\n  B\r\n  {{%- endif -%}}\r\n"
+_ELENCO_CON_ANCORA = (
+    f"a: >-\r\n  {{%- set elenco = [\r\n    '{_ANCORA}',\r\n    'sensor.x'\r\n{_FINE_ELENCO}"
+)
+
+
+def test_voci_nuove_dell_elenco() -> None:
+    """Le voci nuove entrano subito dopo la voce della loro entità, con il suo rientro e la
+    virgola, una modifica per voce."""
+    mappa = Mappa({_ANCORA: "switch.vmc_master_notifica_allerta_riepilogo", "sensor.x": "sensor.x"})
+    tradotta = traduci(_ELENCO_CON_ANCORA, mappa, (), ())
+    voci = "".join(f"    '{e}',\r\n" for e in ENTITA_SEGNALE)
+    assert tradotta.testo == (
+        "a: >-\r\n  {%- set elenco = [\r\n    'switch.vmc_master_notifica_allerta_riepilogo',"
+        f"\r\n{voci}    'sensor.x'\r\n  ] -%}}\r\n  B\r\n"
+    )
+    nuove = [m for m in tradotta.modifiche if m.tipo == "voce nuova"]
+    assert [(m.riga, m.colonna, m.posto, m.prima, m.dopo) for m in nuove] == [
+        (4, 1, "elenco", _ANCORA, e) for e in ENTITA_SEGNALE
+    ]
+
+
+@pytest.mark.parametrize(
+    ("scheda", "domani", "motivo"),
+    [
+        (
+            f"a: >-\r\n  {{%- set elenco = [\r\n    'sensor.x',\r\n    '{_ANCORA}'\r\n{_FINE_ELENCO}",
+            "switch.x",
+            "voce tolta o ultima dell'elenco",
+        ),
+        (_ELENCO_CON_ANCORA, None, "voce tolta o ultima dell'elenco"),
+        (
+            f"a: >-\r\n  {{%- set elenco = [\r\n    'sensor.x'\r\n{_FINE_ELENCO}",
+            "switch.x",
+            "0 volte invece di 1",
+        ),
+    ],
+)
+def test_voci_nuove_non_inseribili(scheda: str, domani: str | None, motivo: str) -> None:
+    """La voce dell'entità ultima dell'elenco o tolta, o un elenco senza la sua voce (con
+    l'entità nella mappa) fermano la traduzione."""
+    with pytest.raises(NonTraducibile, match=re.escape(motivo)):
+        traduci(scheda, Mappa({_ANCORA: domani, "sensor.x": "sensor.x"}), (), ())

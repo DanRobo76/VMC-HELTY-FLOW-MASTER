@@ -40,6 +40,13 @@ Il traduttore parte dalla scheda della VMC Master senza le due sezioni
 - ``riga nuova`` (10.1): dopo la riga di un'entità di oggi entrano le righe delle entità che
   ci sono solo domani (``RIGHE_NUOVE``): in «Opzioni - Audio», dopo il Media Player,
   «Seleziona Voce Notifiche Audio» e (10.2) «Seleziona Nome Voce»;
+- ``blocco nuovo`` (10.3): dopo una voce di un elenco YAML di oggi entra una voce nuova, che
+  c'è solo domani, con lo stesso rientro (``BLOCCHI_NUOVI``): nel piè di pagina di Opzioni,
+  dopo il pulsante della finestra Audio, il pulsante della finestra del Segnale Luminoso e,
+  dopo la finestra «Opzioni - Audio», la finestra «Opzioni - Segnale Luminoso»;
+- ``voce nuova`` (10.3): nell'elenco di «Pulisci cronologia», dopo la voce di un'entità di
+  oggi, entrano le voci delle entità che ci sono solo domani (``ELENCO_NUOVE``: le 10
+  entità del Segnale Luminoso, dopo le Notifiche Audio);
 - ``esclusioni``: dal modello di «Pulisci cronologia» esce il ramo per le entità escluse dal
   Recorder (da ``{%- set escluse = ...`` a ``{%- else -%}``, e il suo ``{%- endif -%}``):
   domani nessuna entità è esclusa (un'integrazione del catalogo non può escludere entità dal
@@ -48,8 +55,14 @@ Il traduttore parte dalla scheda della VMC Master senza le due sezioni
 - ``testo``: i testi che domani non sono più veri (il package e i suoi file, i domini degli
   aiutanti, le automazioni e gli script, le esclusioni dal Recorder, i tempi di attesa
   modificabili) e quelli che domani dicono di più (10.1: dove si sceglie la voce delle
-  Notifiche Audio; 10.2: il suo nome, e il Profilo Audio che rimette Google Translate)
-  diventano quelli di ``TESTI``, ognuno trovato esattamente le volte previste;
+  Notifiche Audio; 10.2: il suo nome, e il Profilo Audio che rimette Google Translate;
+  10.3: i 7 Profili e i valori impostabili del Segnale Luminoso) diventano quelli di
+  ``TESTI``, ognuno trovato esattamente le volte previste;
+- ``aggiunta`` (10.3): i testi che ci sono solo domani entrano senza togliere niente, subito
+  dopo un testo di oggi trovato una volta (``AGGIUNTE``): nel rigo (le spie della Finestra e
+  dell'Invio del Segnale Luminoso nella voce 16 del Pannello Informazioni, accanto a quelle
+  dell'audio) o come righe intere dopo la sua riga (il riquadro del 7° Profilo nella voce 15
+  e la voce 23 «Segnale Luminoso» in fondo al Pannello);
 - ``intestazione``: nelle righe di commento prima della scheda il link al repository di
   prima diventa quello nuovo (``COMMENTI``), con la cornice di «#» allineata.
 
@@ -69,9 +82,11 @@ from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import yaml
 
+from custom_components.vmc_master.nativa import segnale
 from custom_components.vmc_master.trasforma import rimuovi_sezioni_solo_master
 
 RADICE = Path(__file__).resolve().parents[3]
@@ -114,8 +129,126 @@ RIGHE_NUOVE = {
         "select.vmc_master_selected_tts_voice",
     ),
 }
-ENTITA_NUOVE = tuple(e for nuove in RIGHE_NUOVE.values() for e in nuove)
-"""Le entità che ci sono solo domani, nell'ordine delle loro righe."""
+ENTITA_RIGHE_NUOVE = tuple(e for nuove in RIGHE_NUOVE.values() for e in nuove)
+"""Le entità delle righe nuove, nell'ordine delle loro righe."""
+
+# 10.3: le 10 entità del Segnale Luminoso (nativa/segnale.py, ``ENTITA``), nell'ordine delle
+# righe della loro finestra (la finestra per prima: il suo pulsante va nel piè di pagina)
+SEGNALE = {
+    oggetto: segnale.entity_id(dominio, oggetto, "master")
+    for dominio, oggetto in segnale.ENTITA
+}
+ENTITA_SEGNALE = tuple(SEGNALE.values())
+ENTITA_NUOVE = ENTITA_RIGHE_NUOVE + ENTITA_SEGNALE
+"""Le entità che ci sono solo domani: le righe nuove (10.1, 10.2) e il Segnale Luminoso
+(10.3)."""
+
+
+@dataclass(frozen=True)
+class BloccoNuovo:
+    """Una voce di un elenco YAML che c'è solo domani (10.3): entra subito dopo la voce di oggi
+    ``dopo`` dell'elenco con la chiave ``elenco``, con lo stesso rientro. La voce di oggi è la
+    sola, in tutta la scheda, che è una mappa con le chiavi e i valori di ``dopo`` (con i nomi
+    di oggi; può averne altre) in un elenco con quella chiave. ``righe``: le righe della voce
+    nuova, con i nomi di domani, scritte con il trattino della voce a colonna 0 (il passo le
+    sposta al rientro della voce di oggi)."""
+
+    elenco: str
+    dopo: dict[str, Any]
+    righe: tuple[str, ...]
+
+
+def _pulsante_segnale(entita: str, conferma: str) -> tuple[str, ...]:
+    """La riga di un pulsante del Segnale Luminoso, come quelle della finestra Audio."""
+    return (
+        "- type: button",
+        f"  entity: {entita}",
+        "  action_name: Esegui",
+        "  tap_action:",
+        "    action: perform-action",
+        f"    perform_action: {PREMI}",
+        "    target:",
+        f"      entity_id: {entita}",
+        "    confirmation:",
+        f'      text: "{conferma}"',
+    )
+
+
+def _finestra_segnale() -> tuple[str, ...]:
+    """La finestra «Opzioni - Segnale Luminoso», come la finestra «Opzioni - Audio»: le righe
+    nell'ordine di ``segnale.ENTITA``, con l'ora dell'ultimo cambio (l'Ora Fine senza, come
+    quella dell'audio; il Segnale Luminoso in Corso con l'ora dell'ultimo cambio di stato),
+    poi i pulsanti Prova e Profilo."""
+    s = segnale
+    righe = [
+        "- type: conditional",
+        "  conditions:",
+        "    - condition: state",
+        f"      entity: {SEGNALE[s.OGGETTO_FINESTRA]}",
+        "      state: 'on'",
+        "  card:",
+        "    type: vertical-stack",
+        "    cards:",
+        "      - type: entities",
+        "        entities:",
+    ]
+    informazioni = {
+        s.OGGETTO_INVIO: "last-updated",
+        s.OGGETTO_LAMPADINA: "last-updated",
+        s.OGGETTO_STATI: "last-updated",
+        s.OGGETTO_LUMINOSITA: "last-updated",
+        s.OGGETTO_INIZIO: "last-updated",
+        s.OGGETTO_FINE: None,
+        s.OGGETTO_IN_CORSO: "last-changed",
+    }
+    for oggetto, informazione in informazioni.items():
+        righe.append(f"          - entity: {SEGNALE[oggetto]}")
+        if informazione:
+            righe.append(f"            secondary_info: {informazione}")
+    prova = (
+        "Vuoi Procedere? La lampadina mostra in fila i colori del Segnale Luminoso"
+        f" ({s.PROVA_SECONDI} s ciascuno) e poi torna com'era."
+    )
+    for oggetto, conferma in ((s.OGGETTO_PROVA, prova), (s.OGGETTO_PROFILO, "Vuoi Procedere?")):
+        righe += (f"          {riga}" for riga in _pulsante_segnale(SEGNALE[oggetto], conferma))
+    righe += [
+        "        title: Opzioni - Segnale Luminoso",
+        "        state_color: true",
+        "        show_header_toggle: false",
+    ]
+    return tuple(righe)
+
+
+BLOCCHI_NUOVI = (
+    # il settimo pulsante del piè di pagina di Opzioni, dopo quello della finestra Audio
+    BloccoNuovo(
+        "entities",
+        {"entity": "input_boolean.vmc_master_opzione_finestra_audio"},
+        (f"- entity: {SEGNALE[segnale.OGGETTO_FINESTRA]}",),
+    ),
+    # la finestra del Segnale Luminoso, subito dopo la finestra Audio
+    BloccoNuovo(
+        "cards",
+        {
+            "type": "conditional",
+            "conditions": [
+                {
+                    "condition": "state",
+                    "entity": "input_boolean.vmc_master_opzione_finestra_audio",
+                    "state": "on",
+                }
+            ],
+        },
+        _finestra_segnale(),
+    ),
+)
+
+# 10.3: le voci nuove dell'elenco di «Pulisci cronologia» (entità di oggi -> entità nuove,
+# che entrano subito dopo la sua voce): le 10 entità del Segnale Luminoso dopo le Notifiche
+# Audio (il motore pulisce anche la loro cronologia)
+ELENCO_NUOVE = {
+    "input_boolean.vmc_master_notifica_allerta_riepilogo": ENTITA_SEGNALE,
+}
 
 # Chiavi del modello «tipi» di «Pulisci cronologia» (dominio di oggi -> dominio di domani).
 CHIAVI_TIPI = {
@@ -144,6 +277,19 @@ class Testo:
     dopo: str
     volte: int = 1
 
+
+# 10.3: i 7 Profili della voce 15 del Pannello Informazioni, nell'ordine dei riquadri (il
+# Profilo Inizializzazione li esegue tutti)
+PROFILI = (
+    "Elementi Chimici",
+    "Umidità Interna di Avvio",
+    "Lim. Δ P. di Rugiada",
+    "Calendario",
+    "Free Heating/Cooling",
+    "Audio",
+    "Segnale Luminoso",
+)
+PROFILI_ELENCO = f"{', '.join(PROFILI[:-1])} e {PROFILI[-1]}"
 
 # I testi da aggiornare (regola del progetto: quando il comportamento cambia, si aggiornano
 # tutte le descrizioni). Domani non ci sono il package né i suoi file (vmc_master.yaml, le
@@ -294,10 +440,23 @@ TESTI = (
     # I 24 Tempi di Attesa domani sono valori interni del motore (nessuna entità: nessuno li
     # può cambiare) e lo script che li ripristina è interno (nessun pulsante): riportarli ai
     # valori originali, nel Profilo Inizializzazione o a ogni avvio, non cambia niente di
-    # quello che l'utente vede.
+    # quello che l'utente vede. 10.3: i Profili sono 7 (il 7° è il Profilo Segnale Luminoso),
+    # e il Profilo Inizializzazione dice quali esegue
     Testo(
         "Attiva i 6 Profili sopra Esposti, Riporta i Tempi di Attesa ai Valori Originali,",
-        "Attiva i 6 Profili sopra Esposti,",
+        f"Attiva i 7 Profili sopra Esposti ({PROFILI_ELENCO}),",
+    ),
+    Testo("Disattiva i 6 Profili sopra Esposti,", "Disattiva i 7 Profili sopra Esposti,"),
+    # 10.3: a fine Fascia il Segnale Luminoso resta com'è (Booleans Off con
+    # mantieni_pannelli), il Panic Button spegne Invio Notifica Audio (come nel package) e
+    # Invio Segnale Luminoso
+    Testo(
+        "mentre gli interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il"
+        " Panic Button spegne anche gli interruttori VMC ON/OFF e arresta la VMC.",
+        "mentre gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale"
+        " Luminoso restano invariati. Il Panic"
+        " Button spegne anche gli interruttori VMC ON/OFF, [Invio Notifica Audio] e [Invio"
+        " Segnale Luminoso] e arresta la VMC.",
     ),
     # lo script non è nella scheda nativa: la sua nota non serve (prova del proprietario del
     # 27-11-2026); il testo parte dalla fine della nota di prima, che resta con il suo «<br>»
@@ -409,11 +568,17 @@ TESTI = (
         2,
     ),
     # 10.1: la voce 15 dice dove si sceglie la voce che legge le Notifiche Audio; 10.2: e
-    # il suo nome, che il Profilo Audio rimette a Google Translate con «Predefinita»
+    # il suo nome, che il Profilo Audio rimette a Google Translate con «Predefinita»; 10.3:
+    # i valori impostabili del Segnale Luminoso, dopo quelli dell'audio
     Testo(
-        "I valori impostati dai Profili si possono poi modificare liberamente entro i"
-        " rispettivi intervalli.",
-        "I valori impostati dai Profili si possono poi modificare liberamente entro i"
+        "[Volume Media Player] da 0 a 1 (passo 0,05; 0,30 = 30 %); orari di inizio e fine"
+        " della Notifica Audio in ore e minuti. I valori impostati dai Profili si possono poi"
+        " modificare liberamente entro i rispettivi intervalli.",
+        "[Volume Media Player] da 0 a 1 (passo 0,05; 0,30 = 30 %); orari di inizio e fine"
+        f" della Notifica Audio in ore e minuti; [{segnale.NOME_LUMINOSITA}] da"
+        f" {segnale.LUMINOSITA_MIN} a {segnale.LUMINOSITA_MAX} % (passo"
+        f" {segnale.LUMINOSITA_PASSO}); orari di inizio e fine del Segnale Luminoso in ore e"
+        " minuti. I valori impostati dai Profili si possono poi modificare liberamente entro i"
         " rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in"
         " [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant, e il"
         " suo nome in [Seleziona Nome Voce] («Predefinita» o uno dei nomi italiani della"
@@ -461,6 +626,169 @@ def modello_testo(prima: str) -> re.Pattern[str]:
 
 
 @dataclass(frozen=True)
+class Aggiunta:
+    """Un testo che c'è solo domani (10.3), aggiunto senza togliere niente: entra subito dopo
+    il testo di oggi ``dopo`` (come il ``prima`` di ``Testo``; può avere nomi di oggi, che il
+    passo «nome» traduce come sempre), trovato una volta sola in tutta la scheda, dentro un
+    testo ripiegato (``>``).
+
+    ``nuovo``: il testo che entra nel rigo, subito dopo ``dopo`` (con i nomi di domani, senza a
+    capo); ``righe``: le righe intere che entrano dopo la riga dove finisce ``dopo`` (che lì
+    deve finire), con il rientro del testo (``""``: una riga vuota). Uno solo dei due."""
+
+    dopo: str
+    nuovo: str = ""
+    righe: tuple[str, ...] = ()
+
+
+def _spia(entita: str) -> tuple[str, str]:
+    """Una spia nuova della voce 16 «Spie e Interruttori ON»: la condizione da aggiungere al
+    riquadro (``or is_state(...)``) e la riga del riquadro, come quelle dell'audio."""
+    oggetto = entita.split(".", 1)[1]
+    return (
+        f" or is_state('{entita}', 'on')",
+        f"{{% if is_state('{entita}', 'on') %}}{oggetto}: On <br>{{% endif %}}",
+    )
+
+
+def _riquadro_profilo() -> tuple[str, ...]:
+    """Il riquadro del 7° Profilo nella voce 15, come quello del 6° (Profilo Audio)."""
+    s = segnale
+    return (
+        "",
+        f"<strong>7° VMC Master - Profilo {PROFILI[6]}</strong>",
+        "",
+        "Imposta:",
+        f" - la fascia oraria del Segnale Luminoso dalle {s.PROFILO_INIZIO[:5]} alle"
+        f" {s.PROFILO_FINE[:5]}",
+        f" - la {s.NOME_LUMINOSITA} al {s.PROFILO_LUMINOSITA} %",
+        f" - gli {_breve(s.NOME_STATI)} su «{s.PROFILO_STATI}»",
+        # subito dopo l'elenco, senza la riga vuota: letta dal YAML una riga vuota dopo le
+        # righe più rientrate resta e farebbe di questa frase un capoverso del markdown, fuori
+        # dal blocco HTML del «<pre>»
+        f"Non accende e non spegne [{s.NOME_INVIO}] e non cambia",
+        "la lampadina scelta.",
+        "",
+        "<br>",
+    )
+
+
+def _breve(nome: str) -> str:
+    """Il nome di un'entità del Segnale Luminoso senza la parte prima del trattino («Segnale
+    Luminoso - Ora Inizio» -> «Ora Inizio»), come lo dice il Pannello Informazioni."""
+    return nome.rsplit(" - ", 1)[-1]
+
+
+# La voce 23 del Pannello Informazioni: che cosa dice la lampadina in ogni situazione del
+# Segnale Luminoso (nativa/segnale.py, ``SITUAZIONI``, nell'ordine della Prova)
+QUANDO_SEGNALE = {
+    "bianco": "VMC in funzione senza allerte",
+    "bianco_ferma": "Velocità 0 senza allerte",
+    "blu": "Allerta Umidità",
+    "rosso": "Allerta CO₂/VOC",
+    "giallo": "Congelamento o Δ Temp. con la VMC in funzione",
+    "giallo_ferma": "VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato",
+    "giallo lento": "VMC ferma con un'altra allerta",
+    "grigio": "VMC OFF-Line o Non disponibile, anche durante un Black-Out",
+}
+_CELLA = 'style="padding: 4px 8px; border: 1px solid #c3c2b7;"'
+
+
+def colori_segnale() -> list[tuple[str, str]]:
+    """(colore e ritmo, quando) per ogni situazione del Segnale Luminoso: il nome della
+    situazione, con la durata del ritmo la prima volta che compare (respiro 4 s, lampeggio
+    1 s)."""
+    righe, visti = [], set()
+    for chiave, situazione in segnale.SITUAZIONI.items():
+        colore = situazione.nome
+        if situazione.ritmo in segnale.PERIODO and situazione.ritmo not in visti:
+            visti.add(situazione.ritmo)
+            colore += f" ({segnale.PERIODO[situazione.ritmo]:g} s)"
+        righe.append((colore, QUANDO_SEGNALE[chiave]))
+    return righe
+
+
+def _voce_segnale() -> tuple[str, ...]:
+    """La voce 23 «Segnale Luminoso» del Pannello Informazioni, scritta come la voce 22 (un
+    riquadro per argomento, la tabella dei colori fra due riquadri): i sottomenu li inserisce
+    poi il passo dei sottomenu (``SOTTOMENU``)."""
+    s = segnale
+    inizio, fine = _breve(s.NOME_INIZIO), _breve(s.NOME_FINE)
+    return (
+        "",
+        "<details>",
+        "<summary><b>23 Segnale Luminoso</b></summary>",
+        '<table><tr><td align="justify">',
+        "<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con lo stesso"
+        " colore e lo stesso",
+        "ritmo del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa,"
+        " spenta di partenza.",
+        "Ogni VMC ha la sua lampadina.",
+        "<br><br>",
+        "<b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira»"
+        " (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.",
+        "</td></tr></table>",
+        '<table width="100%">',
+        f"<tr><th {_CELLA}>Colore e ritmo</th><th {_CELLA}>Quando</th></tr>",
+        *(
+            f"<tr><td {_CELLA}>{colore}</td><td {_CELLA}>{quando}</td></tr>"
+            for colore, quando in colori_segnale()
+        ),
+        "</table>",
+        '<table><tr><td align="justify">',
+        "<b>Come si imposta.</b> Nella finestra «Opzioni - Segnale Luminoso», che si apre con il"
+        f' pulsante <ha-icon icon="{s.ICONA_FINESTRA}"></ha-icon>',
+        "in fondo alla scheda Opzioni:",
+        f"<br>1. [{s.NOME_INVIO}] su ON;",
+        f"<br>2. in [{s.NOME_LAMPADINA}] scegliere la lampadina (l'elenco mostra solo le"
+        " lampadine a colori);",
+        f"<br>3. in [{inizio}] e [{fine}] impostare la fascia oraria, anche oltre la"
+        " mezzanotte; con Inizio uguale a Fine",
+        "il segnale resta attivo tutto il giorno;",
+        f"<br>4. in [{_breve(s.NOME_STATI)}] scegliere «{s.TUTTI_GLI_STATI}» o"
+        f" «{s.SOLO_ALLERTE}»: con «{s.SOLO_ALLERTE}» la lampadina cambia colore solo",
+        "con un'allerta;",
+        f"<br>5. in [{s.NOME_LUMINOSITA}] regolare la luminosità.",
+        "<br><br>",
+        "<b>Note.</b>",
+        f"<br>• A fine fascia, con [{s.NOME_INVIO}] su OFF e dopo la Prova la lampadina torna"
+        " com'era.",
+        "<br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo"
+        " cambio di stato della VMC.",
+        f"<br>• [{s.NOME_IN_CORSO}] dice che cosa sta facendo la lampadina.",
+        "<br>• Senza una lampadina scelta compare una sola notifica, che sparisce appena la si"
+        " sceglie.",
+        f"<br>• [{_breve(s.NOME_PROVA)}] mostra in fila tutti i colori, {s.PROVA_SECONDI} s"
+        " ciascuno.",
+        "</td></tr></table>",
+        "</details>",
+    )
+
+
+_FINESTRA_NUOVA, _RIGA_FINESTRA = _spia(SEGNALE[segnale.OGGETTO_FINESTRA])
+_INVIO_NUOVO, _RIGA_INVIO = _spia(SEGNALE[segnale.OGGETTO_INVIO])
+AGGIUNTE = (
+    # voce 15: il riquadro del 7° Profilo, dopo quello del 6° (Profilo Audio)
+    Aggiunta("Status Velocità, Riepilogo)\n<br>", righe=_riquadro_profilo()),
+    # voce 16: la Finestra Segnale Luminoso nel riquadro SCHEDE, dopo la Finestra Audio ...
+    Aggiunta(
+        "or is_state('input_boolean.vmc_master_opzione_finestra_audio', 'on')",
+        _FINESTRA_NUOVA,
+    ),
+    Aggiunta("%}vmc_master_opzione_finestra_audio: On <br>{% endif %}", _RIGA_FINESTRA),
+    # ... e l'Invio Segnale Luminoso nel riquadro AUTOMAZIONI, dopo l'Invio Notifica Audio
+    Aggiunta("or is_state('input_boolean.vmc_master_notifica_audio', 'on')", _INVIO_NUOVO),
+    Aggiunta("%}vmc_master_notifica_audio: On <br>{% endif %}", _RIGA_INVIO),
+    # la voce 23 «Segnale Luminoso», in fondo al Pannello Informazioni (dopo la voce 22)
+    Aggiunta(
+        "Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli."
+        " </td></tr></table> </details>",
+        righe=_voce_segnale(),
+    ),
+)
+
+
+@dataclass(frozen=True)
 class Commento:
     """Un testo dell'intestazione della scheda (le righe di commento «#» prima della scheda)
     che domani non è più vero: ``prima`` diventa ``dopo``, una volta. La riga resta lunga
@@ -480,10 +808,11 @@ COMMENTI = (
     ),
     # la scheda nativa è cambiata con la 9.0.0b46 (campo «Cambia IP VMC» tolto), con la
     # 9.0.0b47 (testi più chiari: Ping e Note), con la 10.1.0 (voce delle Notifiche Audio,
-    # sottomenu del pannello Informazioni) e con la 10.2.0 (nome della voce, Profilo Audio
-    # che rimette Google Translate): la sua
+    # sottomenu del pannello Informazioni), con la 10.2.0 (nome della voce, Profilo Audio
+    # che rimette Google Translate) e con la 10.3.0 (Segnale Luminoso: finestra, Pulisci
+    # cronologia, spie, 7° Profilo e voce 23 del pannello Informazioni): la sua
     # versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.2.0]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.0]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
@@ -661,6 +990,7 @@ SOTTOMENU = (
             "4° VMC Master - Profilo Calendario",
             "5° VMC Master - Profilo Free Heating/Cooling",
             "6° VMC Master - Profilo Audio",
+            "7° VMC Master - Profilo Segnale Luminoso",
             "Nota VMC Master - Pulisci cronologia Audio",
             "Nota VMC Master - Pulisci cronologia Entità",
             "Nota Entità Scelte non Disponibili",
@@ -765,7 +1095,19 @@ SOTTOMENU = (
         "Scritte Alert sotto i tasti",
         "Come funziona",
     ),
+    # 23 Segnale Luminoso (10.3, voce aggiunta: ``AGGIUNTE``)
+    *_paragrafi(23, "Che cos'è", "Colori", "Come si imposta", "Note"),
 )
+SOTTOMENU_NUOVI = (
+    Sottomenu(
+        15,
+        "<strong>7° VMC Master - Profilo Segnale Luminoso</strong>",
+        "7° VMC Master - Profilo Segnale Luminoso",
+    ),
+    *(s for s in SOTTOMENU if s.voce == 23),
+)
+"""I sottomenu dei testi aggiunti (10.3, ``AGGIUNTE``): il riquadro del 7° Profilo e la voce
+23."""
 
 # Il marcatore dei sottomenu: le voci con sottomenu li hanno tutti dentro un «blockquote» (il
 # frontend lo disegna rientrato, con la riga verticale a sinistra: un livello sotto le voci
@@ -1260,6 +1602,8 @@ def _cosa(m: Modifica) -> str:
         )
     if m.tipo == "condizione timer":
         return m.prima
+    if m.tipo == "voce nuova":
+        return f"{m.dopo.split('.', 1)[0]} [{m.posto}]"
     return m.posto
 
 
@@ -1283,12 +1627,16 @@ class _Traduttore:
         testi: tuple[Testo, ...],
         commenti: tuple[Commento, ...] = (),
         sottomenu: tuple[Sottomenu, ...] = (),
+        blocchi: tuple[BloccoNuovo, ...] = (),
+        aggiunte: tuple[Aggiunta, ...] = (),
     ) -> None:
         self.testo = testo
         self.mappa = mappa
         self.testi = testi
         self.commenti = commenti
         self.sottomenu = sottomenu
+        self.blocchi = blocchi
+        self.aggiunte = aggiunte
         # i pezzi del testo tradotto: (inizio e fine nel testo tradotto, inizio e fine nel
         # testo di prima) di ogni taglio
         self._uscita: list[tuple[int, int, int, int]] = []
@@ -1297,6 +1645,14 @@ class _Traduttore:
         self.trovati: Counter[int] = Counter()
         # quante righe nuove dopo ogni entità di ``RIGHE_NUOVE``
         self.nuove: Counter[str] = Counter()
+        # dove entra ogni voce di ``blocchi`` e ogni testo di ``aggiunte``
+        self.blocchi_trovati: dict[int, list[tuple[yaml.SequenceNode, int]]] = {
+            i: [] for i in range(len(blocchi))
+        }
+        self._modelli_aggiunte = [modello_testo(a.dopo) for a in aggiunte]
+        self.aggiunte_trovate: Counter[int] = Counter()
+        # quante volte ogni entità di ``ELENCO_NUOVE`` nell'elenco di «Pulisci cronologia»
+        self.voci_nuove: Counter[str] = Counter()
         self.a_capo = "\r\n" if "\r\n" in testo else "\n"
         self.tagli: list[_Taglio] = []
         # pezzi di testo coperti da un taglio: lì i nomi li cambia il taglio
@@ -1341,6 +1697,19 @@ class _Traduttore:
                 raise NonTraducibile(
                     f"riga nuova dopo {entita}: {self.nuove[entita]} volte invece di 1"
                 )
+        for entita in ELENCO_NUOVE.keys() & self.mappa.entita.keys():
+            if self.voci_nuove[entita] != 1:
+                raise NonTraducibile(
+                    f"voci nuove dopo {entita}: {self.voci_nuove[entita]} volte invece di 1"
+                )
+        for i, blocco in enumerate(self.blocchi):
+            self._blocco_nuovo(blocco, self.blocchi_trovati[i])
+        for i, aggiunta in enumerate(self.aggiunte):
+            if self.aggiunte_trovate[i] != 1:
+                raise NonTraducibile(
+                    f"aggiunta dopo {aggiunta.dopo!r}: trovata {self.aggiunte_trovate[i]}"
+                    " volte invece di 1"
+                )
         self._nomi(radice, None, None)
         return self._sottomenu(self._applica())
 
@@ -1367,8 +1736,10 @@ class _Traduttore:
                 else:
                     self._visita(v, chiave, padre)
                     self._riga_nuova(nodo, i)
+                    self._cerca_blocchi(nodo, i, chiave)
         elif isinstance(nodo, yaml.ScalarNode) and isinstance(nodo.value, str):
             self._testi(nodo, _posto(chiave, padre))
+            self._aggiunte(nodo, _posto(chiave, padre))
             if _INIZIO_ELENCO in nodo.value:
                 self._elenco(nodo)
                 self._esclusioni(nodo, _posto(chiave, padre))
@@ -1450,6 +1821,68 @@ class _Traduttore:
             )
         )
         self.nuove[entita.value] += 1
+
+    def _cerca_blocchi(self, elenco: yaml.SequenceNode, i: int, chiave: str | None) -> None:
+        """Se la voce ``i`` di ``elenco`` (con la chiave ``chiave``) è la voce di oggi di un
+        blocco nuovo, la annota (il blocco entra dopo la visita, quando si sa che è la sola)."""
+        valore = _valore(elenco.value[i])
+        for j, blocco in enumerate(self.blocchi):
+            if (
+                chiave == blocco.elenco
+                and isinstance(valore, dict)
+                and all(valore.get(k) == v for k, v in blocco.dopo.items())
+            ):
+                self.blocchi_trovati[j].append((elenco, i))
+
+    def _blocco_nuovo(
+        self, blocco: BloccoNuovo, trovati: list[tuple[yaml.SequenceNode, int]]
+    ) -> None:
+        """Il blocco nuovo entra subito dopo la sua voce di oggi, con il suo rientro: all'inizio
+        della riga della voce che segue o, se è l'ultima del suo elenco, dopo la sua ultima
+        riga (la riga che segue deve essere meno rientrata del trattino: l'elenco finisce
+        lì). Una modifica per blocco."""
+        prima = yaml.safe_dump(
+            blocco.dopo, default_flow_style=True, allow_unicode=True, width=1000
+        ).strip()
+        if len(trovati) != 1:
+            raise NonTraducibile(
+                f"blocco nuovo dopo {prima}: voce trovata {len(trovati)} volte invece di 1"
+            )
+        letto = yaml.safe_load("\n".join(blocco.righe))
+        if not isinstance(letto, list) or len(letto) != 1:
+            raise NonTraducibile(f"blocco nuovo dopo {prima}: non è una voce di un elenco")
+        elenco, i = trovati[0]
+        nodo = elenco.value[i]
+        riga = nodo.start_mark.line + 1
+        inizio = self.testo.rfind("\n", 0, nodo.start_mark.index) + 1
+        trattino = self.testo[inizio : nodo.start_mark.index]
+        if trattino.strip() != "-":
+            raise NonTraducibile(f"riga {riga}: blocco nuovo non dopo una voce di un elenco")
+        colonna = trattino.index("-")
+        if i + 1 < len(elenco.value):
+            seguente = elenco.value[i + 1].start_mark.index
+            dove = self.testo.rfind("\n", 0, seguente) + 1
+            if self.testo[dove:seguente].strip() != "-":
+                raise NonTraducibile(f"riga {riga}: riga dopo non prevista")
+        else:
+            fine = _fine_del_nodo(nodo)
+            fine_riga = self.testo.find("\n", fine)
+            if fine_riga < 0 or self.testo[fine:fine_riga].strip():
+                raise NonTraducibile(f"riga {riga}: la voce di oggi non finisce a fine riga")
+            dove = fine_riga + 1
+            seguente = re.compile(r"[ ]*\S").search(self.testo, dove)
+            if seguente is None or len(seguente[0]) - 1 >= colonna:
+                raise NonTraducibile(f"riga {riga}: l'elenco non finisce dopo la voce")
+        rientro, a_capo = " " * colonna, self.a_capo
+        righe = "".join(f"{rientro}{r}{a_capo}" for r in blocco.righe)
+        self.tagli.append(
+            _Taglio(
+                dove,
+                dove,
+                righe,
+                [(dove, "blocco nuovo", blocco.elenco, prima, "\n".join(blocco.righe))],
+            )
+        )
 
     def _azione(self, coppie: dict[str, tuple[yaml.Node, yaml.Node]]) -> None:
         if "perform_action" not in coppie:
@@ -1657,8 +2090,29 @@ class _Traduttore:
             else:
                 tenute.append(trovata)
             posizione += lunghezza
+            if nome in ELENCO_NUOVE:
+                self._voci_nuove(trovata, domani, posizione)
         if not tenute or tenute[-1]["virgola"] or righe[-1] != tenute[-1].string:
             raise NonTraducibile("l'ultima voce dell'elenco esce o ha la virgola")
+
+    def _voci_nuove(self, voce: re.Match[str], domani: str | None, dove: int) -> None:
+        """Dopo la voce ``voce`` dell'elenco entrano le voci di ``ELENCO_NUOVE`` (all'inizio
+        della riga che segue, ``dove``), con lo stesso rientro e la virgola: la voce di oggi
+        resta e non è l'ultima. Una modifica per voce."""
+        nome = voce["nome"]
+        if domani is None or not voce["virgola"]:
+            raise NonTraducibile(f"voci nuove dopo {nome}: voce tolta o ultima dell'elenco")
+        nuove = ELENCO_NUOVE[nome]
+        righe = "".join(f"{voce['rientro']}'{e}',{self.a_capo}" for e in nuove)
+        self.tagli.append(
+            _Taglio(
+                dove,
+                dove,
+                righe,
+                [(dove, "voce nuova", "elenco", nome, e) for e in nuove],
+            )
+        )
+        self.voci_nuove[nome] += 1
 
     def _righe(self, inizio: int, fine: int) -> list[tuple[int, str]]:
         """Le righe che cominciano in [inizio, fine): (inizio della riga, riga senza a capo)."""
@@ -1779,6 +2233,50 @@ class _Traduttore:
                 self.tagli.append(
                     _Taglio(
                         a, fine, nuovo, [(a, "testo", posto, testo.prima, testo.dopo)]
+                    )
+                )
+
+    def _aggiunte(self, nodo: yaml.ScalarNode, posto: str) -> None:
+        """I testi di ``aggiunte`` dentro questo testo della scheda: entrano subito dopo il
+        loro testo di oggi, nel rigo o come righe intere dopo la sua riga."""
+        for i, (aggiunta, modello) in enumerate(
+            zip(self.aggiunte, self._modelli_aggiunte, strict=True)
+        ):
+            for trovato in modello.finditer(
+                self.testo, nodo.start_mark.index, nodo.end_mark.index
+            ):
+                self.aggiunte_trovate[i] += 1
+                b = trovato.end()
+                riga = self._riga_colonna(b)[0]
+                if nodo.style != ">":
+                    raise NonTraducibile(f"riga {riga}: aggiunta fuori da un testo ripiegato")
+                if bool(aggiunta.nuovo) == bool(aggiunta.righe):
+                    raise NonTraducibile(
+                        f"riga {riga}: aggiunta nel rigo o in righe intere, una sola delle due"
+                    )
+                if any("\n" in r or "\r" in r for r in (aggiunta.nuovo, *aggiunta.righe)):
+                    raise NonTraducibile(f"riga {riga}: a capo nel testo aggiunto")
+                if aggiunta.nuovo:
+                    dove, nuovo, scritto = b, aggiunta.nuovo, aggiunta.nuovo
+                else:
+                    fine_riga = self.testo.find("\n", b)
+                    if fine_riga < 0 or self.testo[b:fine_riga].strip():
+                        raise NonTraducibile(f"riga {riga}: righe aggiunte non a fine riga")
+                    dove = fine_riga + 1
+                    if dove > nodo.end_mark.index:
+                        raise NonTraducibile(f"riga {riga}: righe aggiunte fuori dal testo")
+                    rientro = " " * _rientro_del_blocco(self.testo, nodo)
+                    nuovo = "".join(
+                        f"{rientro}{r}{self.a_capo}" if r else self.a_capo
+                        for r in aggiunta.righe
+                    )
+                    scritto = "\n".join(aggiunta.righe)
+                self.tagli.append(
+                    _Taglio(
+                        dove,
+                        dove,
+                        nuovo,
+                        [(dove, "aggiunta", posto, aggiunta.dopo, scritto)],
                     )
                 )
 
@@ -1944,6 +2442,24 @@ class _Traduttore:
         return Traduzione(testo, modifiche, inserimenti)
 
 
+def _valore(nodo: yaml.Node) -> Any:
+    """Il valore di un nodo YAML come dizionari, elenchi e testi (senza i tipi: ``'on'`` e
+    ``on`` sono lo stesso testo)."""
+    if isinstance(nodo, yaml.MappingNode):
+        return {_valore(k): _valore(v) for k, v in nodo.value}
+    if isinstance(nodo, yaml.SequenceNode):
+        return [_valore(v) for v in nodo.value]
+    return nodo.value
+
+
+def _fine_del_nodo(nodo: yaml.Node) -> int:
+    """Dove finisce il testo di un nodo: la fine del suo ultimo valore (la fine di una mappa
+    o di un elenco a blocchi, per YAML, è dove comincia il nodo che segue)."""
+    while isinstance(nodo, (yaml.MappingNode, yaml.SequenceNode)) and nodo.value:
+        nodo = nodo.value[-1][1] if isinstance(nodo, yaml.MappingNode) else nodo.value[-1]
+    return nodo.end_mark.index
+
+
 def _rientro_del_blocco(testo: str, nodo: yaml.ScalarNode) -> int:
     """Il rientro di un testo a blocco (``>`` o ``|``): quello della sua prima riga non
     vuota."""
@@ -1981,19 +2497,25 @@ def traduci(
     testi: tuple[Testo, ...] = TESTI,
     commenti: tuple[Commento, ...] = COMMENTI,
     sottomenu: tuple[Sottomenu, ...] | None = None,
+    blocchi: tuple[BloccoNuovo, ...] | None = None,
+    aggiunte: tuple[Aggiunta, ...] | None = None,
 ) -> Traduzione:
     """La scheda master tradotta ai nomi delle entità native (con ``testi=()`` senza
     aggiornare i testi, con ``commenti=()`` senza toccare l'intestazione, con
-    ``sottomenu=()`` senza i sottomenu del Pannello Informazioni; ``None``: ``SOTTOMENU``
-    per la scheda master, nessuno per un altro ``testo``)."""
-    if sottomenu is None:
-        sottomenu = SOTTOMENU if testo is None else ()
+    ``sottomenu=()`` senza i sottomenu del Pannello Informazioni, con ``blocchi=()`` senza
+    i blocchi nuovi, con ``aggiunte=()`` senza i testi aggiunti; ``None``: ``SOTTOMENU``,
+    ``BLOCCHI_NUOVI`` e ``AGGIUNTE`` per la scheda master, nessuno per un altro ``testo``).
+    Senza i testi aggiunti mancano i sottomenu della voce 23 e del 7° Profilo
+    (``SOTTOMENU_NUOVI``): vanno tolti anche loro."""
+    master = testo is None
     return _Traduttore(
-        scheda_master() if testo is None else testo,
+        scheda_master() if master else testo,
         mappa or Mappa(mappa_fase_1(), tolte_fase_1()),
         testi,
         commenti,
-        sottomenu,
+        (SOTTOMENU if master else ()) if sottomenu is None else sottomenu,
+        (BLOCCHI_NUOVI if master else ()) if blocchi is None else blocchi,
+        (AGGIUNTE if master else ()) if aggiunte is None else aggiunte,
     ).traduci()
 
 

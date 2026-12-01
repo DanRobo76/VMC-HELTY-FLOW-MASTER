@@ -122,7 +122,9 @@ def entity_id_attesi(nome: str) -> set[str]:
     """Gli entity_id delle entità native di una VMC, come devono essere (niente «_2»): i
     136 sensori con l'entity_id di oggi; impostazioni, sensori dei timer e pulsanti con
     l'oggetto di oggi e il dominio di domani; dalla 10.1 la scelta della voce delle
-    Notifiche Audio e dalla 10.2 quella del suo nome, che prima non c'erano."""
+    Notifiche Audio, dalla 10.2 quella del suo nome e dalla 10.3 le 10 entità del Segnale
+    Luminoso, che prima non c'erano."""
+    from custom_components.vmc_master.nativa.segnale import entita_della_vmc
     from custom_components.vmc_master.nativa.tabelle import (
         DOMANI,
         SENSORI,
@@ -138,6 +140,7 @@ def entity_id_attesi(nome: str) -> set[str]:
             attesi.add(f"{dominio}.vmc_{nome}_{chiave.split('.', 1)[1]}")
     attesi.add(entity_id_scelta(nome))
     attesi.add(entity_id_nome(nome))
+    attesi.update(entita_della_vmc(nome))
     return attesi
 
 
@@ -185,7 +188,7 @@ def logiche_spente() -> Iterator[None]:
 
 
 def voci_attese(nome: str) -> set[str]:
-    """Le voci del registro legate alla voce della VMC: le 369 entità native (le
+    """Le voci del registro legate alla voce della VMC: le 379 entità native (le
     automazioni del motore sono logiche senza entità)."""
     return entity_id_attesi(nome)
 
