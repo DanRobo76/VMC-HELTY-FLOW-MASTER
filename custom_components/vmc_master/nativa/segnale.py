@@ -139,6 +139,7 @@ from homeassistant.helpers.restore_state import ExtraStoredData, RestoreEntity
 from homeassistant.helpers.start import async_at_started
 from homeassistant.util import color as color_util
 from homeassistant.util import dt as dt_util
+from homeassistant.util.hass_dict import HassKey
 
 from .entita import nome_visibile
 from .tabelle import DOMANI
@@ -249,7 +250,7 @@ USATA = "Lampadina usata da un'altra VMC"
 ._altra_vmc``): ogni VMC ha la sua lampadina, i due segnali non si accavallano."""
 STATI_SENSORE = (SPENTO, DA_SCEGLIERE, NON_DISPONIBILE, FUORI_FASCIA, IN_ATTESA, IN_PAUSA,
                  PROVA_IN_CORSO, USATA)
-CHIAVE_SEGNALI = "vmc_master_segnali_luminosi"
+DATI_SEGNALI: HassKey[list[SegnaleLuminoso]] = HassKey("vmc_master_segnali_luminosi")
 """In ``hass.data``: i motori del Segnale Luminoso avviati, uno per VMC."""
 RILASCIO_SECONDI = 1.0
 """10.3.1: dopo aver rimesso la lampadina com'era, la VMC la tiene ancora 1 s (il tempo che
@@ -925,8 +926,7 @@ class SegnaleLuminoso:
     # --- una lampadina, una VMC (10.3.1) ---------------------------------------------------
 
     def _segnali(self) -> list[SegnaleLuminoso]:
-        segnali: list[SegnaleLuminoso] = self.hass.data.setdefault(CHIAVE_SEGNALI, [])
-        return segnali
+        return self.hass.data.setdefault(DATI_SEGNALI, [])
 
     def _tiene(self, lampadina: str) -> bool:
         """La lampadina è di questa VMC: c'è il suo segnale (o la fotografia da rimettere),
