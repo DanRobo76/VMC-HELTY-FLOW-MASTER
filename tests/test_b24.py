@@ -179,7 +179,7 @@ def test_notifica_media_player_come_quella_del_cellulare():
     assert [c["data"]["message"] for c, _ in create] == [
         "Aggiornare Manualmente l'Entità Media Player",
         "Nessun media player in Home Assistant: aggiungere il media player (per esempio un altoparlante smart) a"
-        " Home Assistant e poi sceglierlo in Opzioni, «Seleziona Media Player»",
+        " Home Assistant e poi sceglierlo nella finestra «Opzioni - Audio», «Seleziona Media Player»",
     ]
     assert all(c["data"]["title"] == 'VMC "{{ states(\'sensor.vmc_master_nome_status\') }}"' for c, _ in create)
     # le due create stanno nell'if di senza_avvisi, nel ramo che sceglie «Aggiorna Elenco Media Player» solo con la

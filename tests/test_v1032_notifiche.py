@@ -17,6 +17,11 @@ quando le crea il rilancio dopo un cambio dell'elenco: all'avvio di Home Assista
 partono dalla sola voce «Aggiorna Elenco…»), con la VMC di nuovo ON-Line, accendendo Invio
 Notifica o Invio Notifica Audio e con Agg. Sensori.
 
+Testi: i messaggi «Nessun cellulare…» e «Nessun media player…» nominano la finestra della
+scheda dove sta la scelta; le descrizioni degli script degli elenchi, del Profilo Audio e
+dell'azione della finestra Opzioni dicono quando compare la notifica (VMC ON-Line, il suo
+Invio acceso; il Profilo Audio la crea solo se Invio Notifica Audio era spento).
+
 VMC nativa vera (motore tradotto dal package) e package YAML con Home Assistant vero
 (aiutanti, script e Automazione VMC Master).
 """
@@ -24,6 +29,7 @@ VMC nativa vera (motore tradotto dal package) e package YAML con Home Assistant 
 from __future__ import annotations
 
 import asyncio
+import re
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -394,3 +400,211 @@ def test_ogni_rilancio_da_una_scelta_resta_senza_avvisi_come_la_finestra_opzioni
         assert variabili == sorted(
             ["None", "{'senza_avvisi': True}", str({"senza_avvisi": SENZA_AVVISI_DEL_RILANCIO})]
         ), nome
+
+
+# --- testi (10.3.2) -----------------------------------------------------------------------
+
+NESSUN_CELLULARE = (
+    "Nessun cellulare con l'app Home Assistant: installare l'app sul cellulare, accedere a Home"
+    " Assistant e poi scegliere il cellulare nella finestra «Opzioni - Sensori da Selezionare»,"
+    " «Seleziona Dispositivo per Invio Notifica»"
+)
+NESSUN_MEDIA_PLAYER = (
+    "Nessun media player in Home Assistant: aggiungere il media player (per esempio un"
+    " altoparlante smart) a Home Assistant e poi sceglierlo nella finestra «Opzioni - Audio»,"
+    " «Seleziona Media Player»"
+)
+
+
+def _pacchetto() -> dict[str, Any]:
+    return yaml.load((PKG / "vmc_master.yaml").read_text(encoding="utf-8"), Loader=_Caricatore)
+
+
+def _create(nodo: Any) -> list[dict[str, Any]]:
+    """I dati di ogni ``persistent_notification.create`` sotto ``nodo``."""
+    if isinstance(nodo, dict):
+        trovate = [nodo["data"]] if nodo.get("action") == "persistent_notification.create" else []
+        return trovate + [d for v in nodo.values() for d in _create(v)]
+    if isinstance(nodo, list):
+        return [d for v in nodo for d in _create(v)]
+    return []
+
+
+def _finestre() -> dict[str, set[str]]:
+    """Le finestre della scheda del package: titolo -> entità mostrate."""
+    scheda = yaml.load(
+        (PKG / "vmc_master_scheda_manuale_interfaccia.txt").read_text(encoding="utf-8"), Loader=_Caricatore
+    )
+    finestre: dict[str, set[str]] = {}
+
+    def visita(nodo: Any) -> None:
+        if isinstance(nodo, dict):
+            if isinstance(nodo.get("title"), str) and isinstance(nodo.get("entities"), list):
+                finestre.setdefault(nodo["title"], set()).update(
+                    e if isinstance(e, str) else e.get("entity") for e in nodo["entities"]
+                )
+            for v in nodo.values():
+                visita(v)
+        elif isinstance(nodo, list):
+            for v in nodo:
+                visita(v)
+
+    visita(scheda)
+    return finestre
+
+
+def test_le_notifiche_nessun_nominano_la_finestra_della_scelta() -> None:
+    """(d) «Nessun cellulare…» e «Nessun media player…» nominano la finestra dove sta la
+    scelta (10.3.1: solo «in Opzioni»)."""
+    script = _pacchetto()["script"]
+    for nome, testo in (
+        ("vmc_master_aggiorna_elenco_entita_notifica_dispositivo", NESSUN_CELLULARE),
+        ("vmc_master_aggiorna_elenco_entita_media_player", NESSUN_MEDIA_PLAYER),
+    ):
+        nessun = [d["message"] for d in _create(script[nome]) if d["message"].startswith("Nessun")]
+        assert nessun == [testo], nome
+
+
+def test_ogni_scelta_citata_in_una_notifica_con_la_sua_finestra() -> None:
+    """Classe di (d): ogni «Seleziona …» citato in un messaggio di notifica del package
+    (script e automazione) è il nome di una sola entità del package e il messaggio nomina una
+    finestra della scheda del package che mostra quell'entità."""
+    pacchetto = _pacchetto()
+    nomi = {
+        f"{dominio}.{oggetto}": configurazione.get("name")
+        for dominio in ("input_select", "input_boolean", "input_number", "input_text", "input_datetime")
+        for oggetto, configurazione in (pacchetto.get(dominio) or {}).items()
+        if isinstance(configurazione, dict)
+    }
+    finestre = _finestre()
+    citate = []
+    for dati in _create(pacchetto) + _create(_automazione()):
+        messaggio = " ".join(str(dati["message"]).split())
+        for etichetta in re.findall(r"«(Seleziona [^»]+)»", messaggio):
+            entita = [e for e, nome in nomi.items() if nome == etichetta]
+            assert len(entita) == 1, etichetta
+            titoli = sorted(t for t, mostrate in finestre.items() if entita[0] in mostrate)
+            assert titoli, entita
+            assert any(titolo in messaggio for titolo in titoli), (messaggio, titoli)
+            citate.append(dati["notification_id"])
+    # «Nessun cellulare…», «Nessun media player…» e la notifica «Non Disponibile» del cellulare
+    assert sorted(citate) == [
+        "vmc_master_aggiorna_entita_dispositivo_notifica",
+        "vmc_master_aggiorna_entita_media_player",
+        "vmc_master_entita_non_disponibile_dispositivo_notifica",
+    ]
+
+
+def _una_riga(testo: str) -> str:
+    return " ".join(testo.split())
+
+
+def test_descrizioni_degli_elenchi_del_profilo_audio_e_della_finestra_opzioni() -> None:
+    """(a) Profilo Audio: la notifica solo se Invio Notifica Audio era spento; (b) gli script
+    degli elenchi: la notifica solo con la VMC ON-Line (con la VMC OFF-Line al ritorno
+    ON-Line) e il suo Invio acceso; (c) la finestra Opzioni: per il Media Player serve Invio
+    Notifica Audio acceso."""
+    script = _pacchetto()["script"]
+    for nome in ELENCHI:
+        descrizione = _una_riga(script[f"vmc_master_aggiorna_elenco_entita_{nome}"]["description"])
+        invio = "Invio Notifica Audio" if nome == "media_player" else "Invio Notifica"
+        assert f"Altrimenti, solo con la VMC ON-Line e {invio} acceso, avvisa con una" in descrizione, nome
+        assert "con la VMC OFF-Line la notifica arriva al ritorno ON-Line." in descrizione, nome
+        assert descrizione.endswith(
+            "Aprendo la finestra Opzioni aggiorna l'elenco senza avvisi, anche quando l'elenco cambia."
+        ), nome
+        # le occasioni dell'avviso, una volta sola (la VMC di nuovo ON-Line è il «ritorno ON-Line»)
+        assert descrizione.count("all'avvio di Home Assistant") == 1, nome
+        assert descrizione.count("con Agg. Sensori e scegliendo la voce «Aggiorna Elenco") == 1, nome
+        assert "di nuovo ON-Line" not in descrizione, nome
+    assert _una_riga(script["vmc_master_audio_profilo"]["description"]).endswith(
+        "Non cambia il Media Player scelto; se manca e Invio Notifica Audio era spento, con la VMC"
+        " ON-Line una sola notifica chiede di sceglierlo."
+    )
+    opzioni = [
+        passo
+        for ramo in _rami(_automazione())
+        for passo in ramo["sequence"]
+        if (passo.get("data") or {}).get("variables") == {"senza_avvisi": True}
+    ]
+    assert len(opzioni) == 1
+    assert _una_riga(opzioni[0]["alias"]).endswith(
+        "compaiono solo con la VMC ON-Line e Invio Notifica acceso (quelli del Media Player con"
+        " Invio Notifica Audio acceso), all'avvio di Home Assistant, con la VMC di nuovo ON-Line,"
+        " accendendo Invio Notifica (per il Media Player anche Invio Notifica Audio), con Agg."
+        " Sensori e scegliendo la voce «Aggiorna Elenco…»; mai aprendo la finestra Opzioni, anche"
+        " quando un elenco cambia"
+    )
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_profilo_audio_avvisa_solo_se_invio_notifica_audio_era_spento(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, ping
+) -> None:
+    """(a) Nessun Media Player scelto: con Invio Notifica Audio già acceso il Profilo Audio
+    non crea la notifica; con Invio Notifica Audio spento la crea (VMC ON-Line)."""
+    nid = ELENCHI["media_player"][1]
+    await _nativa(hass, freezer)
+    profilo = {"entity_id": "button.vmc_master_audio_profilo"}
+    await hass.services.async_call("button", "press", profilo)
+    await _lascia_girare()
+    await _avanza(hass, freezer, 20)
+    assert nid not in _notifiche(hass)
+    await _interruttore(hass, INVIO_AUDIO, "turn_off")
+    await _avanza(hass, freezer, 10)
+    _togli_tutte(hass)
+    await hass.services.async_call("button", "press", profilo)
+    await _lascia_girare()
+    await _avanza(hass, freezer, 20)
+    assert nid in _notifiche(hass)
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_con_la_vmc_off_line_la_notifica_arriva_al_ritorno_on_line(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, ping
+) -> None:
+    """(b) Accendendo Invio Notifica e Invio Notifica Audio con la VMC OFF-Line nessuna
+    notifica degli elenchi; le notifiche del cellulare e del Media Player arrivano quando la
+    VMC torna ON-Line."""
+    await _nativa(hass, freezer)
+    for invio in (INVIO_AUDIO, INVIO_NOTIFICA):
+        await _interruttore(hass, invio, "turn_off")
+    ping.return_value = "OFF-Line"
+    await _avanza(hass, freezer, 30, 5)
+    assert hass.states.get(STATUS).state == "OFF-Line"
+    _togli_tutte(hass)
+    for invio in (INVIO_AUDIO, INVIO_NOTIFICA):
+        await _interruttore(hass, invio, "turn_on")
+    await _avanza(hass, freezer, 20)
+    assert not {nid for _s, nid, _n, _a in ELENCHI.values()} & _notifiche(hass)
+    ping.return_value = "ON-Line"
+    await _avanza(hass, freezer, 20, 5)
+    assert hass.states.get(STATUS).state == "ON-Line"
+    await _avanza(hass, freezer, 20)
+    assert {ELENCHI["notifica_dispositivo"][1], ELENCHI["media_player"][1]} <= _notifiche(hass)
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_scegliendo_aggiorna_elenco_avvisa_se_l_ultima_scelta_non_c_e_piu(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, ping
+) -> None:
+    """(b) Scegliendo la voce «Aggiorna Elenco Media Player» l'elenco si aggiorna e, se
+    l'ultimo Media Player scelto non è più in Home Assistant, compare la notifica (qui «Nessun
+    media player…»: non ce n'è nessuno)."""
+    scelta, nid, nuova, attributi = ELENCHI["media_player"]
+    select = f"select.vmc_master_{scelta}"
+    await _nativa(hass, freezer)
+    hass.states.async_set(nuova, "idle", attributi)
+    await _interruttore(hass, OPZIONI, "turn_on")
+    await _avanza(hass, freezer, 20)
+    await hass.services.async_call("select", "select_option", {"entity_id": select, "option": nuova}, blocking=True)
+    await _avanza(hass, freezer, 20)
+    assert hass.states.get(select).state == nuova
+    hass.states.async_remove(nuova)
+    _togli_tutte(hass)
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": select, "option": "Aggiorna Elenco Media Player"}, blocking=True
+    )
+    await _avanza(hass, freezer, 20)
+    assert nuova not in _opzioni_di(hass, select)
+    assert pn._async_get_or_create_notifications(hass)[nid]["message"] == NESSUN_MEDIA_PLAYER

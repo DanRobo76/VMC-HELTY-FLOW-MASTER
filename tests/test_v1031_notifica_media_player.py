@@ -36,8 +36,8 @@ ID_NOTIFICA = "vmc_master_aggiorna_entita_media_player"
 DA_SCEGLIERE = "Aggiornare Manualmente l'Entità Media Player"
 NESSUNO = (
     "Nessun media player in Home Assistant: aggiungere il media player (per esempio un"
-    " altoparlante smart) a Home Assistant e poi sceglierlo in Opzioni, «Seleziona Media"
-    " Player»"
+    " altoparlante smart) a Home Assistant e poi sceglierlo nella finestra «Opzioni - Audio»,"
+    " «Seleziona Media Player»"
 )
 INVIO_AUDIO = "switch.vmc_master_notifica_audio"
 INVIO_CELLULARE = "switch.vmc_master_notifica_status_vmc"
