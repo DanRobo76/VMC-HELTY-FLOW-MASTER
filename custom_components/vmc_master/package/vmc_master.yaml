@@ -994,7 +994,7 @@ template:
           {{ 'mdi:power-plug-off' if is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') else 'mdi:power-plug' }}
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_nome_status                        # [CONFIGURAZIONE, 36 RICHIAMI] [INTERFACCIA, 28 RICHIAMI] [AUTOMAZIONE, 8 RICHIAMI] SENSORE DI VERIFICA DI AVVENUTA LETTURA NOME MEMORIZZATA NELLA VMC
+      - default_entity_id: sensor.vmc_master_nome_status                        # [CONFIGURAZIONE, 38 RICHIAMI] [INTERFACCIA, 28 RICHIAMI] [AUTOMAZIONE, 8 RICHIAMI] SENSORE DI VERIFICA DI AVVENUTA LETTURA NOME MEMORIZZATA NELLA VMC
         name: "Nome"
         unique_id: vmc_master_nome_status
         state: >
@@ -4704,7 +4704,7 @@ input_select:
       - "Aggiorna Elenco Dispositivi per Invio Notifica"
     icon: mdi:form-textbox
 
-  vmc_master_selected_media_player_entity:                                      # [CONFIGURAZIONE, 69 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 1 RICHIAMO]
+  vmc_master_selected_media_player_entity:                                      # [CONFIGURAZIONE, 70 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 1 RICHIAMO]
     name: Seleziona Media Player
     options:
       - "Aggiorna Elenco Media Player"
@@ -5519,7 +5519,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleano impiegato nell'Automazione, per invio Notifica al Dispositivio ############################
 
-  vmc_master_notifica_status_vmc:                                               # [CONFIGURAZIONE, 11 RICHIAMI] [INTERFACCIA, 5 RICHIAMI] [AUTOMAZIONE, 28 RICHIAMI] SENSORE TRACCIAMENTO NOTIFICA
+  vmc_master_notifica_status_vmc:                                               # [CONFIGURAZIONE, 10 RICHIAMI] [INTERFACCIA, 5 RICHIAMI] [AUTOMAZIONE, 28 RICHIAMI] SENSORE TRACCIAMENTO NOTIFICA
     name: "Invio Notifica"
     icon: mdi:light-switch-off
 
@@ -5536,7 +5536,7 @@ input_boolean:
     name: "Finestra Audio"
     icon: mdi:volume-high
 
-  vmc_master_notifica_audio:                                                    # [CONFIGURAZIONE, 22 RICHIAMI] [INTERFACCIA, 4 RICHIAMI] [AUTOMAZIONE, 0 RICHIAMI] SENSORE TRACCIAMENTO AUDIO
+  vmc_master_notifica_audio:                                                    # [CONFIGURAZIONE, 23 RICHIAMI] [INTERFACCIA, 4 RICHIAMI] [AUTOMAZIONE, 1 RICHIAMO] SENSORE TRACCIAMENTO AUDIO
     name: "Invio Notifica Audio"
     icon: mdi:light-switch-off
 
@@ -7027,14 +7027,35 @@ script:
                           {% set last_mp = states('input_text.vmc_master_last_media_player_entity') %}
                           {% set valid_options = state_attr('input_select.vmc_master_selected_media_player_entity', 'options') 
                             | reject('equalto', 'Aggiorna Elenco Media Player') | list %}
-                          {{ (last_mp not in valid_options or last_mp in ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"]) and states('sensor.vmc_master_status_ip_interfaccia')=='ON-Line' and states('input_boolean.vmc_master_notifica_status_vmc')=='on'}}
+                          {{ (last_mp not in valid_options or last_mp in ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"]) and states('sensor.vmc_master_status_ip_interfaccia')=='ON-Line' and states('input_boolean.vmc_master_notifica_audio')=='on'}}
                     sequence:
                       - action: input_select.select_option
                         target:
                           entity_id: input_select.vmc_master_selected_media_player_entity
                         data:
                           option: "Aggiorna Elenco Media Player"
-                      # NESSUNA NOTIFICA PERSISTENTE PER IL MEDIA PLAYER: I persistent_notification.dismiss DI QUESTO SCRIPT TOLGONO SOLO QUELLA RIMASTA DALLE VERSIONI PRECEDENTI
+                      # 10.3.1: come il Dispositivo di Notifica, con Invio Notifica Audio acceso al posto di Invio Notifica; un solo notification_id, che la notifica successiva sovrascrive (mai due notifiche)
+                      # Con almeno un media player nell'elenco chiede di sceglierlo; senza media player in Home Assistant spiega cosa fare
+                      # Nessun avviso quando gli elenchi si aggiornano aprendo la finestra Opzioni (senza_avvisi)
+                      - if:
+                          - condition: template
+                            value_template: "{{ not (senza_avvisi | default(false)) }}"
+                        then:
+                          - if:
+                              - condition: template
+                                value_template: "{{ state_attr('input_select.vmc_master_selected_media_player_entity', 'options') | reject('equalto', 'Aggiorna Elenco Media Player') | list | count > 0 }}"
+                            then:
+                              - action: persistent_notification.create
+                                data:
+                                  notification_id: vmc_master_aggiorna_entita_media_player
+                                  title: VMC "{{ states('sensor.vmc_master_nome_status') }}"
+                                  message: "Aggiornare Manualmente l'Entità Media Player"
+                            else:
+                              - action: persistent_notification.create
+                                data:
+                                  notification_id: vmc_master_aggiorna_entita_media_player
+                                  title: VMC "{{ states('sensor.vmc_master_nome_status') }}"
+                                  message: "Nessun media player in Home Assistant: aggiungere il media player (per esempio un altoparlante smart) a Home Assistant e poi sceglierlo in Opzioni, «Seleziona Media Player»"
               # Solo un'entità vera: se l'entità scelta manca per un momento dall'elenco (per esempio non ancora presente in HA all'avvio) l'ultima scelta resta memorizzata e il prossimo aggiornamento dell'elenco la ripristina; un media player soltanto non disponibile resta invece nell'elenco e la scelta non si perde
               - if:
                   - condition: template
@@ -7081,7 +7102,10 @@ script:
     description: >
       Permette di selezionare l'entità Media Player preferita tra quelle installate.
       L'opzione "Aggiorna Elenco Media Player" serve per aggiornare manualmente la lista.
-      Non mostra notifiche persistenti (toglie solo quella delle versioni precedenti, se presente). Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s).
+      Aggiorna l'elenco in circa 5 s (pause di 2 s + 3 s). Se manca la scelta e Invio Notifica Audio è acceso
+      avvisa con una sola notifica (all'avvio di Home Assistant, con la VMC di nuovo ON-Line, accendendo
+      Invio Notifica Audio o Invio Notifica e con Agg. Sensori), che sparisce appena si sceglie il Media Player;
+      aprendo la finestra Opzioni aggiorna l'elenco senza avvisi.
 ################### Fine Creazione Scripts SELEZIONA ENTITA' installate su Home Assistant #####################
 
 ################### Inzio Creazione Scripts Invio Notifiche su Mobile installate su Home Assistant ###################
@@ -8104,7 +8128,8 @@ script:
       Audio, imposta il volume del Media Player a 0,30 (30 %), la fascia oraria degli avvisi audio dalle
       08:00 alle 21:00 e attiva le notifiche audio di tutte le categorie di allerta: Congelamento,
       Δ Temp. Int-Est, Inquinanti (CO₂/VOC), Punto di Rugiada, Free Cool./Heat., Umidità, Black-Out,
-      Status Velocità e Riepilogo.
+      Status Velocità e Riepilogo. Non cambia il Media Player scelto; se manca, una sola notifica chiede di
+      sceglierlo.
     sequence:
       - action: input_datetime.set_datetime
         data:

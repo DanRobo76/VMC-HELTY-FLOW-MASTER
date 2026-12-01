@@ -94,7 +94,8 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     inv = await _inventario(hass)
     assert {k: v for k, v in inv.trigger.items() if " " not in k} == {
         "template": 433,
-        "state": 79,
+        # 10.3.1: +1, Invio Notifica Audio acceso riverifica il Media Player
+        "state": 80,
         "event": 18,
         "homeassistant": 6,
         "time": 3,
@@ -105,8 +106,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
         "call_service": 17,
         "timer.finished": 1,
     }
-    assert sum(inv.modelli.values()) == 3241
-    assert len(inv.posti) == 1033
+    # 10.3.1: +4, le due condizioni e i due titoli della notifica del Media Player
+    assert sum(inv.modelli.values()) == 3245
+    # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica
+    assert len(inv.posti) == 1034
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

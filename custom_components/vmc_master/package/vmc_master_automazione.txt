@@ -1,6 +1,6 @@
 ###########################################################################################################################################################################################################################
 #                                                                                                                                                                                                                         #
-#                                                          AUTOMAZIONE VMC HELTY FLOW PLUS RELEASE [VER. 9.0.0b44]                                                                                                        #
+#                                                          AUTOMAZIONE VMC HELTY FLOW PLUS RELEASE [VER. 10.3.1]                                                                                                          #
 #                                                                                                                                                                                                                         #
 # SVILUPPATO DA ING. DANILO ROBOTTI, ALLE PRIME ARMI CON HOME ASSISTANT :)                                                                                                                                                #
 #                                                                                                                                                                                                                         #
@@ -5077,7 +5077,7 @@ triggers:
     alias: >-
       VMC di nuovo ON-Line (anche quando al Riavvio di Home Assistant non era
       ancora in rete): ripete la Verifica delle Entità Temperatura, Umidità,
-      Anidride Carbonica e Mobile, diversamente avvisa
+      Anidride Carbonica, Mobile e Media Player, diversamente avvisa
   - trigger: state
     entity_id: input_boolean.vmc_master_notifica_status_vmc
     from: 'off'
@@ -5086,7 +5086,16 @@ triggers:
     alias: >-
       Invio Notifica acceso (per esempio con il Profilo Inizializzazione di una
       VMC appena aggiunta): ripete la Verifica delle Entità Temperatura,
-      Umidità, Anidride Carbonica e Mobile, diversamente avvisa
+      Umidità, Anidride Carbonica, Mobile e Media Player, diversamente avvisa
+  - trigger: state
+    entity_id: input_boolean.vmc_master_notifica_audio
+    from: 'off'
+    to: 'on'
+    id: VMC Master Elenco Entità con Invio Notifica Audio acceso
+    alias: >-
+      Invio Notifica Audio acceso (per esempio con il Profilo Audio o con il
+      Profilo Inizializzazione di una VMC appena aggiunta): ripete la Verifica
+      dell'Entità Media Player, diversamente avvisa
   - alias: Trigger Attivazione Sotto Finestra Opzioni - Finestra Sensori Opzionati
     entity_id:
       - input_boolean.vmc_master_opzioni_scelta_sensori
@@ -11620,10 +11629,11 @@ actions:
           - alias: >-
               Aggiorna gli elenchi delle Entità selezionabili (Temperatura,
               Umidità, Anidride Carbonica, Dispositivo Mobile, Media Player)
-              senza avvisi: gli avvisi «Aggiornare Manualmente l'Entità…» e «Nessun
-              cellulare…» compaiono all'avvio di Home Assistant, con la VMC di nuovo
-              ON-Line, accendendo Invio Notifica e con Agg. Sensori, non a ogni
-              apertura della finestra Opzioni
+              senza avvisi: gli avvisi «Aggiornare Manualmente l'Entità…», «Nessun
+              cellulare…» e «Nessun media player…» compaiono all'avvio di Home
+              Assistant, con la VMC di nuovo ON-Line, accendendo Invio Notifica
+              (per il Media Player anche Invio Notifica Audio) e con Agg. Sensori,
+              non a ogni apertura della finestra Opzioni
             action: script.turn_on
             data:
               variables:
@@ -36578,6 +36588,7 @@ actions:
           - condition: trigger
             id:
               - VMC Master Save Selected Media Player Interna Entity
+              - VMC Master Elenco Entità con Invio Notifica Audio acceso
         sequence:
           - action: script.turn_on
             metadata: {}
@@ -36586,7 +36597,8 @@ actions:
               entity_id: script.vmc_master_aggiorna_elenco_entita_media_player
         alias: >-
           Quando Seleziona Entità Media Player Interna installata in H.A. cambia
-          stato o qualsiasi attributo
+          stato o qualsiasi attributo, e quando si accende Invio Notifica Audio
+          (Verifica dell'Entità Media Player, diversamente avvisa)
       - conditions:
           - condition: trigger
             id:
