@@ -1,6 +1,6 @@
 ###########################################################################################################################################################################################################################
 #                                                                                                                                                                                                                         #
-#                                                          SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.2.0]                                                                                           #
+#                                                          SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.0]                                                                                           #
 #                                                                                                                                                                                                                         #
 # SVILUPPATO DA ING. DANILO ROBOTTI, ALLE PRIME ARMI CON HOME ASSISTANT :)                                                                                                                                                #
 #                                                                                                                                                                                                                         #
@@ -10678,6 +10678,7 @@ cards:
                     - entity: >-
                         switch.vmc_master_opzioni_free_heating_o_free_cooling
                     - entity: switch.vmc_master_opzione_finestra_audio
+                    - entity: switch.vmc_master_opzione_finestra_segnale_luminoso
                 show_header_toggle: false
               - type: conditional
                 conditions:
@@ -10976,6 +10977,16 @@ cards:
                           'switch.vmc_master_notifica_allerta_black_out',
                           'switch.vmc_master_notifica_allerta_status_velocita',
                           'switch.vmc_master_notifica_allerta_riepilogo',
+                          'switch.vmc_master_opzione_finestra_segnale_luminoso',
+                          'switch.vmc_master_segnale_luminoso',
+                          'select.vmc_master_selected_light_entity',
+                          'select.vmc_master_segnale_luminoso_stati',
+                          'number.vmc_master_segnale_luminoso_luminosita',
+                          'time.vmc_master_segnale_luminoso_start_time',
+                          'time.vmc_master_segnale_luminoso_end_time',
+                          'sensor.vmc_master_segnale_luminoso_in_corso',
+                          'button.vmc_master_segnale_luminoso_prova',
+                          'button.vmc_master_segnale_luminoso_profilo',
                           'button.vmc_master_azzera_offset_sensors',
                           'button.vmc_master_upgrade_sensors',
                           'button.vmc_master_profilo_calendario',
@@ -11349,6 +11360,52 @@ cards:
                             confirmation:
                               text: "Vuoi Procedere?"
                       title: Opzioni - Audio
+                      state_color: true
+                      show_header_toggle: false
+              - type: conditional
+                conditions:
+                  - condition: state
+                    entity: switch.vmc_master_opzione_finestra_segnale_luminoso
+                    state: 'on'
+                card:
+                  type: vertical-stack
+                  cards:
+                    - type: entities
+                      entities:
+                        - entity: switch.vmc_master_segnale_luminoso
+                          secondary_info: last-updated
+                        - entity: select.vmc_master_selected_light_entity
+                          secondary_info: last-updated
+                        - entity: select.vmc_master_segnale_luminoso_stati
+                          secondary_info: last-updated
+                        - entity: number.vmc_master_segnale_luminoso_luminosita
+                          secondary_info: last-updated
+                        - entity: time.vmc_master_segnale_luminoso_start_time
+                          secondary_info: last-updated
+                        - entity: time.vmc_master_segnale_luminoso_end_time
+                        - entity: sensor.vmc_master_segnale_luminoso_in_corso
+                          secondary_info: last-changed
+                        - type: button
+                          entity: button.vmc_master_segnale_luminoso_prova
+                          action_name: Esegui
+                          tap_action:
+                            action: perform-action
+                            perform_action: button.press
+                            target:
+                              entity_id: button.vmc_master_segnale_luminoso_prova
+                            confirmation:
+                              text: "Vuoi Procedere? La lampadina mostra in fila i colori del Segnale Luminoso (3 s ciascuno) e poi torna com'era."
+                        - type: button
+                          entity: button.vmc_master_segnale_luminoso_profilo
+                          action_name: Esegui
+                          tap_action:
+                            action: perform-action
+                            perform_action: button.press
+                            target:
+                              entity_id: button.vmc_master_segnale_luminoso_profilo
+                            confirmation:
+                              text: "Vuoi Procedere?"
+                      title: Opzioni - Segnale Luminoso
                       state_color: true
                       show_header_toggle: false
         - type: conditional
@@ -12389,6 +12446,17 @@ cards:
 
                   <br>
 
+                  </pre></details><details><summary>7° VMC Master - Profilo Segnale Luminoso</summary><pre style="font-size: smaller;"><strong>7° VMC Master - Profilo Segnale Luminoso</strong>
+
+                  Imposta:
+                   - la fascia oraria del Segnale Luminoso dalle 08:00 alle 21:00
+                   - la Luminosità Lampadina al 60 %
+                   - gli Stati Segnalati su «Tutti gli Stati»
+                  Non accende e non spegne [Invio Segnale Luminoso] e non cambia
+                  la lampadina scelta.
+
+                  <br>
+
                   </pre></details><details><summary>Nota VMC Master - Pulisci cronologia Audio</summary><pre style="font-size: smaller;"><strong>Nota VMC Master - Pulisci cronologia Audio</strong>
 
                   Cancella tutti i Files (non solo correlati alla VMC) presenti
@@ -12637,7 +12705,7 @@ cards:
                   Da impiegare se il comportamento della VMC non risponde
                   correttamente alle logiche automatiche e/o ai comandi.
 
-                  Disattiva i 6 Profili sopra Esposti, Arresta subito la VMC,
+                  Disattiva i 7 Profili sopra Esposti, Arresta subito la VMC,
                   attende che l'integrazione termini l'azione in corso (al massimo
                   1 minuto), ripete l'arresto e Inizializza tutte le Spie e
                   tutti gli Interruttori su Off. Se è in corso un'allerta Δ
@@ -12650,7 +12718,7 @@ cards:
 
                   Parte da solo una volta, 140 s dopo l'aggiunta di una VMC nuova (se la VMC è spenta, quando si accende); non parte per una VMC riaggiunta o passata dalla versione Marketplace. Il pulsante serve per rifarlo.
 
-                  Attiva i 6 Profili sopra Esposti,
+                  Attiva i 7 Profili sopra Esposti (Elementi Chimici, Umidità Interna di Avvio, Lim. Δ P. di Rugiada, Calendario, Free Heating/Cooling, Audio e Segnale Luminoso),
                   Azzera gli Offset dei Sensori, Attiva gli Avvisi e la
                   Notifica Status VMC, Attiva lo Status Pannello
                   Led, Disattiva lo Status Routine Sensori, Arresta la VMC,
@@ -12666,12 +12734,13 @@ cards:
 
                   </details><details><summary>Valori impostabili</summary><table><tr><td align="justify">
                   <b>Valori impostabili.</b> [Volume Media Player] da 0 a 1 (passo 0,05; 0,30 = 30 %); orari
-                  di inizio e fine della Notifica Audio in ore e minuti. I valori impostati dai Profili si
-                  possono poi modificare liberamente entro i rispettivi intervalli. La voce che legge le
-                  Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle installate in
-                  Home Assistant, e il suo nome in [Seleziona Nome Voce] («Predefinita» o uno dei nomi
-                  italiani della voce, per esempio Elsa o Diego di Home Assistant Cloud). Il Profilo Audio
-                  rimette Google Translate (se è installato) con il nome «Predefinita».
+                  di inizio e fine della Notifica Audio in ore e minuti; [Luminosità Lampadina] da 5 a 100 %
+                  (passo 5); orari di inizio e fine del Segnale Luminoso in ore e minuti. I valori impostati
+                  dai Profili si possono poi modificare liberamente entro i rispettivi intervalli. La voce
+                  che legge le Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle
+                  installate in Home Assistant, e il suo nome in [Seleziona Nome Voce] («Predefinita» o uno
+                  dei nomi italiani della voce, per esempio Elsa o Diego di Home Assistant Cloud). Il
+                  Profilo Audio rimette Google Translate (se è installato) con il nome «Predefinita».
                   </td></tr></table>
                   </details></blockquote></details>
 
@@ -12736,7 +12805,7 @@ cards:
                   'on') or
                   is_state('switch.vmc_master_opzioni_elementi_chimici',
                   'on') or is_state('switch.vmc_master_opzione_finestra_audio',
-                  'on')
+                  'on') or is_state('switch.vmc_master_opzione_finestra_segnale_luminoso', 'on')
                   or is_state('switch.vmc_master_conferma_pulizia_cronologia', 'on')
                   or is_state('switch.vmc_master_opzione_finestra_prossime_letture', 'on')
                   or is_state('binary_sensor.vmc_master_opzione_finestra_tempi_attesa', 'on')
@@ -12795,7 +12864,7 @@ cards:
                   is_state('switch.vmc_master_opzioni_elementi_chimici',
                   'on') %}vmc_master_opzioni_elementi_chimici: On <br>{% endif
                   %}{% if is_state('switch.vmc_master_opzione_finestra_audio',
-                  'on') %}vmc_master_opzione_finestra_audio: On <br>{% endif %}
+                  'on') %}vmc_master_opzione_finestra_audio: On <br>{% endif %}{% if is_state('switch.vmc_master_opzione_finestra_segnale_luminoso', 'on') %}vmc_master_opzione_finestra_segnale_luminoso: On <br>{% endif %}
                   {% if is_state('switch.vmc_master_conferma_pulizia_cronologia', 'on') %}vmc_master_conferma_pulizia_cronologia: On <br>{% endif %}
                   {% if is_state('switch.vmc_master_opzione_finestra_prossime_letture', 'on') %}vmc_master_opzione_finestra_prossime_letture: On <br>{% endif %}
                   {% if is_state('binary_sensor.vmc_master_opzione_finestra_tempi_attesa', 'on') %}vmc_master_opzione_finestra_tempi_attesa: On <br>{% endif %}
@@ -12821,7 +12890,7 @@ cards:
                   'on') or
                   is_state('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita',
                   'on') or is_state('switch.vmc_master_notifica_audio',
-                  'on')%}
+                  'on') or is_state('switch.vmc_master_segnale_luminoso', 'on')%}
 
 
                   <pre style="font-size: 1px; background-color:
@@ -12846,7 +12915,7 @@ cards:
                   'on') %}vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc:
                   On<br>{% endif %}{% if
                   is_state('switch.vmc_master_notifica_audio', 'on')
-                  %}vmc_master_notifica_audio: On <br>{% endif %}</pre>
+                  %}vmc_master_notifica_audio: On <br>{% endif %}{% if is_state('switch.vmc_master_segnale_luminoso', 'on') %}vmc_master_segnale_luminoso: On <br>{% endif %}</pre>
 
                   {% endif %}
 
@@ -13894,6 +13963,46 @@ cards:
                   Interfaccia], che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia:
                   non comandano la VMC. Dopo il Panic Button o il Profilo Inizializzazione si
                   ricalcolano da soli.
+                  </td></tr></table>
+                  </details></blockquote></details>
+
+                  <details>
+                  <summary><b>23 Segnale Luminoso</b></summary>
+                  <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
+                  <b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con lo stesso colore e lo stesso
+                  ritmo del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa, spenta di partenza.
+                  Ogni VMC ha la sua lampadina.
+                  <br><br>
+                  </td></tr></table></details><details><summary>Colori</summary><table><tr><td align="justify"><b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia.
+                  </td></tr></table>
+                  <table width="100%">
+                  <tr><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Colore e ritmo</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Quando</th></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Verde fisso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC in funzione senza allerte</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Verde, respiro lento (4 s)</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Velocità 0 senza allerte</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Azzurro fisso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Allerta Umidità</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Rosso fisso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Allerta CO₂/VOC</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo fisso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Congelamento o Δ Temp. con la VMC in funzione</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo, lampeggio veloce (1 s)</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo, respiro lento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC ferma con un'altra allerta</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Bianco tenue, lampeggio veloce</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out</td></tr>
+                  </table>
+                  </details><details><summary>Come si imposta</summary><table><tr><td align="justify">
+                  <b>Come si imposta.</b> Nella finestra «Opzioni - Segnale Luminoso», che si apre con il pulsante <ha-icon icon="mdi:lightbulb-on"></ha-icon>
+                  in fondo alla scheda Opzioni:
+                  <br>1. [Invio Segnale Luminoso] su ON;
+                  <br>2. in [Seleziona Lampadina Segnale Luminoso] scegliere la lampadina (l'elenco mostra solo le lampadine a colori);
+                  <br>3. in [Ora Inizio] e [Ora Fine] impostare la fascia oraria, anche oltre la mezzanotte; con Inizio uguale a Fine
+                  il segnale resta attivo tutto il giorno;
+                  <br>4. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina cambia colore solo
+                  con un'allerta;
+                  <br>5. in [Luminosità Lampadina] regolare la luminosità.
+                  <br><br>
+                  </td></tr></table></details><details><summary>Note</summary><table><tr><td align="justify"><b>Note.</b>
+                  <br>• A fine fascia, con [Invio Segnale Luminoso] su OFF e dopo la Prova la lampadina torna com'era.
+                  <br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC.
+                  <br>• [Segnale Luminoso in Corso] dice che cosa sta facendo la lampadina.
+                  <br>• Senza una lampadina scelta compare una sola notifica, che sparisce appena la si sceglie.
+                  <br>• [Prova Segnale Luminoso] mostra in fila tutti i colori, 3 s ciascuno.
                   </td></tr></table>
                   </details></blockquote></details>
 

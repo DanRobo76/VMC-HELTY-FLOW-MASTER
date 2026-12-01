@@ -4,7 +4,8 @@
   e i comandi di shell che restano visibili (colonna «Domani» di ``aiutanti_fase1.csv``, non
   «interna» né «tolta»), i sensori e sensori binari nativi della fase 2
   (``tabelle.SENSORI``) e le entità che ci sono solo domani, con una riga nella scheda
-  (``ENTITA_NUOVE``: 10.1 «Seleziona Voce Notifiche Audio», 10.2 «Seleziona Nome Voce»);
+  (``ENTITA_NUOVE``: 10.1 «Seleziona Voce Notifiche Audio», 10.2 «Seleziona Nome Voce», 10.3
+  le 10 entità del Segnale Luminoso);
 - ``stati_nativi``: dagli stati di oggi (aiutanti del package) gli stati che avranno le entità
   native nella stessa situazione, con gli attributi che Home Assistant scrive per il loro
   dominio (``NumberEntity``: min, max, step, mode; ``SelectEntity``: options; ``TextEntity``:
