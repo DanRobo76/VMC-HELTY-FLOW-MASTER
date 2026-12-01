@@ -914,14 +914,16 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # Panic Button; 10.3.1: +2 righe, la frase della finestra «Timer Lettura Dati VMC» con
     # la riga sotto ogni voce, nel gruppo del Ping che la precede; 10.3.2: +1 riga, -1
     # gruppo, il N.b. della voce 16 che comincia dalle spie della fine Fascia, sulla riga che
-    # unisce il gruppo della sua prima frase a quello del Panic Button; +6 righe, +3 gruppi,
-    # le 3 notifiche della Nota Entità Scelte non Disponibili, 2 righe ciascuna)
-    assert (len(coperte), len(gruppi)) == (133, 59)
+    # unisce il gruppo della sua prima frase a quello del Panic Button; +7 righe, +3 gruppi,
+    # le 3 notifiche della Nota Entità Scelte non Disponibili, 2 righe ciascuna, e la riga
+    # che finisce la Nota, con le notifiche che si tolgono spegnendo Invio Notifica)
+    assert (len(coperte), len(gruppi)) == (134, 59)
     # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: il
     # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più, e la
     # frase della finestra «Timer Lettura Dati VMC», 6 righe in più: -21; 10.3.2: le 3
-    # notifiche della Nota Entità Scelte non Disponibili, 1 riga in più ciascuna: -18)
-    assert len(righe_con) == len(righe_senza) - 18
+    # notifiche della Nota Entità Scelte non Disponibili, 1 riga in più ciascuna, e la frase
+    # che finisce la Nota, 1 riga in più: -17)
+    assert len(righe_con) == len(righe_senza) - 17
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani

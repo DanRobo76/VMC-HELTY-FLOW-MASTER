@@ -670,10 +670,15 @@ TESTI = (
         "è più nell'elenco va scelta di nuovo: con [Invio Notifica] acceso e la VMC ON-Line lo"
         " ricorda la notifica «Aggiornare Manualmente…».",
     ),
+    # ... e (in attesa della decisione del proprietario) spegnendo Invio Notifica si tolgono
+    # (anche dal Panic Button)
     Testo(
-        "nell'app, compare la notifica «Non Disponibile», solo in Home Assistant:",
+        "nell'app, compare la notifica «Non Disponibile», solo in Home Assistant: le notifiche"
+        " sul cellulare non partono finché non lo si sceglie di nuovo.",
         "nell'app, con [Invio Notifica] acceso e la VMC ON-Line compare la notifica «Non"
-        " Disponibile», solo in Home Assistant:",
+        " Disponibile», solo in Home Assistant: le notifiche sul cellulare non partono finché"
+        " non lo si sceglie di nuovo. Le notifiche di questa Nota si tolgono anche spegnendo"
+        " [Invio Notifica].",
     ),
 )
 # Fra due parole del testo: uno spazio, oppure un a capo con il rientro (mai una riga vuota)

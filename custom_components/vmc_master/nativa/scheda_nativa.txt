@@ -12538,8 +12538,9 @@ cards:
                   viene tolto dall'integrazione Mobile App o rinominato
                   nell'app, con [Invio Notifica] acceso e la VMC ON-Line
                   compare la notifica «Non Disponibile», solo in Home
-                  Assistant: le notifiche sul cellulare non partono finché
-                  non lo si sceglie di nuovo.
+                  Assistant: le notifiche sul cellulare non partono finché non
+                  lo si sceglie di nuovo. Le notifiche di questa Nota si
+                  tolgono anche spegnendo [Invio Notifica].
 
                   <br>
 

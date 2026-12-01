@@ -684,6 +684,11 @@ def test_scheda_le_notifiche_della_nota_con_invio_notifica_e_vmc_on_line() -> No
     ):
         assert frase in nota, frase
     assert nota.count("notifica «") == 4  # le 3 qui sopra e «senza la notifica «Non Disponibile»»
+    # decisione 2 (in attesa della conferma del proprietario): si tolgono spegnendo l'Invio
+    assert nota.endswith(
+        "non lo si sceglie di nuovo. Le notifiche di questa Nota si tolgono anche spegnendo"
+        " [Invio Notifica]. <br>"
+    )
     assert "compare la notifica «Aggiornare" not in nota
     assert "e dalla notifica «Non Disponibile»" not in nota
 
