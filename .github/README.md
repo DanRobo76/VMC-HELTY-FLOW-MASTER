@@ -1,9 +1,9 @@
 <p align="center">
   <a href="https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER/raw/main/Video/VMC_MASTER_promo_IT.mp4">
-    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_IT.webp?v=20261129" alt="Video di presentazione di VMC MASTER (1 minuto e 54 secondi)" width="100%">
+    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_IT.webp?v=20261201" alt="Video di presentazione di VMC MASTER (2 minuti e 1 secondo)" width="100%">
   </a>
   <br>
-  <sub>Video di presentazione · 1 minuto e 54 secondi · clicca per scaricarlo</sub>
+  <sub>Video di presentazione · 2 minuti e 1 secondo · clicca per scaricarlo</sub>
 </p>
 
 ---
@@ -361,10 +361,10 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 
 <p align="center">
   <a href="https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER/raw/main/Video/VMC_MASTER_promo_EN.mp4">
-    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261129" alt="VMC MASTER presentation video (1 minute 54 seconds)" width="720">
+    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261201" alt="VMC MASTER presentation video (2 minutes 1 second)" width="720">
   </a>
   <br>
-  <sub>Presentation video · 1 minute 54 seconds · click to download</sub>
+  <sub>Presentation video · 2 minutes 1 second · click to download</sub>
 </p>
 
 <p align="center">
