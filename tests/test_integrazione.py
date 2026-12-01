@@ -598,20 +598,28 @@ def test_readme_marketplace_e_github() -> None:
         assert testo in github and testo not in marketplace, testo
     # 10.1: niente più righe da aggiungere a configuration.yaml (fino alla 10.0 le righe
     # «tts: - platform: google_translate» per le Notifiche Audio, al punto 2): la voce si
-    # sceglie dalla scheda, fra quelle installate in Home Assistant; una riga lo dice
+    # sceglie dalla scheda, fra quelle installate in Home Assistant; una riga lo dice.
+    # 10.2: la stessa riga dice anche dove si sceglie il nome della voce e che il Profilo
+    # Audio rimette Google Translate con il nome «Predefinita»
     for testo in (
         "**Voce delle Notifiche Audio**: nel riquadro **Opzioni - Audio** della scheda,"
         " **Seleziona Voce Notifiche Audio** mostra le voci installate in Home Assistant"
-        " (per esempio Google Translate o Home Assistant Cloud). Se l'elenco è vuoto,"
-        " aggiungerne una da *Impostazioni → Dispositivi e servizi → Aggiungi integrazione*"
-        " (per esempio «Google Translate text-to-speech»). Le righe `tts:` già presenti in"
-        " `configuration.yaml` possono restare.",
+        " (per esempio Google Translate o Home Assistant Cloud) e **Seleziona Nome Voce** i"
+        " nomi italiani della voce scelta (per esempio Elsa o Diego di Home Assistant Cloud;"
+        " «Predefinita» è il nome che la voce usa da sola). Il pulsante **Profilo Audio**"
+        " rimette Google Translate (se è installato) con il nome «Predefinita». Se l'elenco è"
+        " vuoto, aggiungerne una da *Impostazioni → Dispositivi e servizi → Aggiungi"
+        " integrazione* (per esempio «Google Translate text-to-speech»). Le righe `tts:` già"
+        " presenti in `configuration.yaml` possono restare.",
         "**Audio notification voice**: in the card's **Opzioni - Audio** panel,"
         " **Seleziona Voce Notifiche Audio** lists the voices installed in Home Assistant"
-        " (for example Google Translate or Home Assistant Cloud). If the list is empty, add"
-        " one from *Settings → Devices & services → Add integration* (for example «Google"
-        " Translate text-to-speech»). Existing `tts:` lines in `configuration.yaml` can"
-        " stay.",
+        " (for example Google Translate or Home Assistant Cloud) and **Seleziona Nome Voce**"
+        " the Italian names of the chosen voice (for example Elsa or Diego of Home Assistant"
+        " Cloud; «Predefinita» is the voice's own default name). The **Profilo Audio** button"
+        " sets Google Translate back (if installed) with the name «Predefinita». If the list"
+        " is empty, add one from *Settings → Devices & services → Add integration* (for"
+        " example «Google Translate text-to-speech»). Existing `tts:` lines in"
+        " `configuration.yaml` can stay.",
     ):
         assert marketplace.count(f"\n{testo}\n") == 1 and github.count(f"\n{testo}\n") == 1, testo
     for testo in ("2. **Aggiungere la scheda**:", "2. **Add the card**:"):

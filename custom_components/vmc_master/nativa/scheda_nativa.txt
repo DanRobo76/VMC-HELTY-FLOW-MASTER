@@ -1,6 +1,6 @@
 ###########################################################################################################################################################################################################################
 #                                                                                                                                                                                                                         #
-#                                                          SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.1.0]                                                                                           #
+#                                                          SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.2.0]                                                                                           #
 #                                                                                                                                                                                                                         #
 # SVILUPPATO DA ING. DANILO ROBOTTI, ALLE PRIME ARMI CON HOME ASSISTANT :)                                                                                                                                                #
 #                                                                                                                                                                                                                         #
@@ -11309,6 +11309,8 @@ cards:
                           secondary_info: last-updated
                         - entity: select.vmc_master_selected_tts_engine
                           secondary_info: last-updated
+                        - entity: select.vmc_master_selected_tts_voice
+                          secondary_info: last-updated
                         - entity: number.vmc_master_audio_volume
                           secondary_info: last-updated
                         - entity: time.vmc_master_audio_start_time
@@ -12383,6 +12385,7 @@ cards:
                    - la notifica Audio tra le 08:00 e le 21:00
                    - On, le Notifiche Audio di tutte le categorie di allerta (Congelamento, Δ Temp.,
                      Inquinanti, PdR, Free Cool./Heat., Umidità, Black-Out, Status Velocità, Riepilogo)
+                   - Google Translate come voce delle Notifiche Audio (se è installato), con il nome «Predefinita»
 
                   <br>
 
@@ -12666,7 +12669,9 @@ cards:
                   di inizio e fine della Notifica Audio in ore e minuti. I valori impostati dai Profili si
                   possono poi modificare liberamente entro i rispettivi intervalli. La voce che legge le
                   Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle installate in
-                  Home Assistant (i Profili non la cambiano).
+                  Home Assistant, e il suo nome in [Seleziona Nome Voce] («Predefinita» o uno dei nomi
+                  italiani della voce, per esempio Elsa o Diego di Home Assistant Cloud). Il Profilo Audio
+                  rimette Google Translate (se è installato) con il nome «Predefinita».
                   </td></tr></table>
                   </details></blockquote></details>
 

@@ -13,7 +13,7 @@
 | Script e comandi che diventano pulsanti / Scripts and commands that become buttons | 25 |
 | Voci che diventano interne all'integrazione (non più entità) / Items that become internal to the integration (no longer entities) | 108 |
 | Voci tolte (non ci sono più) / Removed items (no longer exist) | 5 |
-| Voci nuove (prima non c'erano) / New items (not there before) | 1 |
+| Voci nuove (prima non c'erano) / New items (not there before) | 2 |
 
 ## 1. Impostazioni che cambiano dominio / Settings that change domain (172)
 
@@ -478,14 +478,15 @@
 |---|---|
 | `shell_command.vmc_‹nome›_aggiorna_indirizzo_ip` | – |
 
-## 6. Voci nuove (prima non c'erano) / New items (not there before) (1)
+## 6. Voci nuove (prima non c'erano) / New items (not there before) (2)
 
 🇮🇹 La versione nativa le crea da sola, per ogni VMC.
 
 🇺🇸 The native version creates them by itself, for every unit.
 
-### – → `select` (1)
+### – → `select` (2)
 
 | Oggi / Today | Versione nativa / Native | Nome / Name |
 |---|---|---|
 | – | `select.vmc_‹nome›_selected_tts_engine` | Seleziona Voce Notifiche Audio |
+| – | `select.vmc_‹nome›_selected_tts_voice` | Seleziona Nome Voce |

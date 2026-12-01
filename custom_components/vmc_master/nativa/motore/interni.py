@@ -119,6 +119,9 @@ class ScriptInterno:
         # come ScriptEntity._changed: lo scrive ogni cambiamento dell'esecuzione
         self._cambiato = asyncio.Event()
         script.change_listener = self._al_cambio
+        # chiamato a ogni partenza dello script, prima dei suoi passi (10.2: il Profilo
+        # Audio rimette la voce delle Notifiche Audio, che non è un aiutante del package)
+        self.alla_partenza: Callable[[], None] | None = None
 
     @callback
     def _al_cambio(self) -> None:
@@ -133,6 +136,8 @@ class ScriptInterno:
         self, variabili: Mapping[str, Any] | None, contesto: Context
     ) -> None:
         """Come ScriptEntity._async_run, senza traccia, ``script_started`` e ``this``."""
+        if self.alla_partenza is not None:
+            self.alla_partenza()
         await self.script.async_run({**(variabili or {})}, contesto)
 
     async def esegui(

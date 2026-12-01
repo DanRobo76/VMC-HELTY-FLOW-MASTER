@@ -1,5 +1,5 @@
 riga;colonna;tipo;posto;prima;dopo
-3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.1.0]
+3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.2.0]
 11;45;intestazione;commento;(https://github.com/DanRobo76/VMC-HELTY-FLOW-MARKETPLACE);(https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER)
 47;21;nome;condizione;timer.vmc_master_countdown_riattivazione_allerte;sensor.vmc_master_countdown_riattivazione_allerte
 48;13;condizione timer;condizione;state: active;state_not: [unknown, unavailable]
@@ -2084,6 +2084,7 @@ riga;colonna;tipo;posto;prima;dopo
 11501;35;nome;entity;input_boolean.vmc_master_notifica_audio;switch.vmc_master_notifica_audio
 11503;35;nome;entity;input_select.vmc_master_selected_media_player_entity;select.vmc_master_selected_media_player_entity
 11505;1;riga nuova;entity;;select.vmc_master_selected_tts_engine
+11505;1;riga nuova;entity;;select.vmc_master_selected_tts_voice
 11505;35;nome;entity;input_number.vmc_master_audio_volume;number.vmc_master_audio_volume
 11507;35;nome;entity;input_datetime.vmc_master_audio_start_time;time.vmc_master_audio_start_time
 11509;35;nome;entity;input_datetime.vmc_master_audio_end_time;time.vmc_master_audio_end_time
@@ -2206,6 +2207,8 @@ riga;colonna;tipo;posto;prima;dopo
 12537;19;sottomenu;voce 15;<strong>4° VMC Master - Profilo Calendario</strong>;"</pre></details><details><summary>4° VMC Master - Profilo Calendario</summary><pre style=""font-size: smaller;"">"
 12547;19;sottomenu;voce 15;<strong>5° VMC Master - Profilo Free Heating/Cooling</strong>;"</pre></details><details><summary>5° VMC Master - Profilo Free Heating/Cooling</summary><pre style=""font-size: smaller;"">"
 12556;19;sottomenu;voce 15;<strong>6° VMC Master - Profilo Audio</strong>;"</pre></details><details><summary>6° VMC Master - Profilo Audio</summary><pre style=""font-size: smaller;"">"
+12563;22;testo;modello markdown;Inquinanti, PdR, Free Cool./Heat., Umidità, Black-Out, Status Velocità, Riepilogo);"Inquinanti, PdR, Free Cool./Heat., Umidità, Black-Out, Status Velocità, Riepilogo)
+ - Google Translate come voce delle Notifiche Audio (se è installato), con il nome «Predefinita»"
 12567;19;sottomenu;voce 15;<strong>Nota VMC Master - Pulisci cronologia Audio</strong>;"</pre></details><details><summary>Nota VMC Master - Pulisci cronologia Audio</summary><pre style=""font-size: smaller;"">"
 12574;19;sottomenu;voce 15;<strong>Nota VMC Master - Pulisci cronologia Entità</strong>;"</pre></details><details><summary>Nota VMC Master - Pulisci cronologia Entità</summary><pre style=""font-size: smaller;"">"
 12576;19;testo;modello markdown;"Cancella dal database lo storico (grafici e registro) delle entità del Package; entità e impostazioni restano invariate. Prima di procedere mostra un riquadro con il numero e l'elenco delle sole entità registrate nel database e chiede conferma con «Sì» o «No». Le entità registrate e quelle escluse sono indicate nell'unico elenco della sezione «recorder» del file vmc_master.yaml (riga commentata con # = registrata). Il file è scritto dall'integrazione e non va modificato: se viene modificato a mano, all'avvio di Home Assistant la sua copia viene salvata nella cartella vmc_master_backup, il file torna quello dell'integrazione e compare una notifica.";"Cancella dal database lo storico (grafici e registro) delle entità della VMC; entità e impostazioni restano invariate. Prima di procedere mostra un riquadro con il numero e l'elenco delle entità e chiede conferma con «Sì» o «No»."
@@ -2245,7 +2248,7 @@ riga;colonna;tipo;posto;prima;dopo
 Non ha un pulsante nella scheda: i Tempi di Attesa sono fissi e non vanno modificati.
 Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso nel Profilo Inizializzazione e parte da solo a ogni avvio di Home Assistant.";(10 s). Non riavvia Home Assistant.
 12877;19;sottomenu;voce 15;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
-12879;74;testo;modello markdown;I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli.;I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant (i Profili non la cambiano).
+12879;74;testo;modello markdown;I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli.;I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant, e il suo nome in [Seleziona Nome Voce] («Predefinita» o uno dei nomi italiani della voce, per esempio Elsa o Diego di Home Assistant Cloud). Il Profilo Audio rimette Google Translate (se è installato) con il nome «Predefinita».
 12882;19;sottomenu;voce 15;;</details></blockquote>
 12887;19;testo;modello markdown;<summary><b>16 Booleans ON</b></summary>;<summary><b>16 Spie e Interruttori ON</b></summary>
 12889;19;sottomenu;voce 16;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>

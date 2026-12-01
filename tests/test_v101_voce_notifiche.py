@@ -3,8 +3,9 @@
 - le opzioni sono le voci installate in Home Assistant (entità ``tts.*`` e servizi
   ``tts.<piattaforma>_say``) e si aggiornano da sole; la scelta salvata resta fra le opzioni
   anche quando la sua voce manca e si ripristina dopo un riavvio;
-- senza scelta: ``tts.google_translate_say`` se c'è (come fino alla 10.0), altrimenti la voce
-  predefinita di Home Assistant (Home Assistant Cloud per prima);
+- senza scelta: ``tts.google_translate_say`` se c'è (come fino alla 10.0), dalla 10.2 anche
+  l'entità di Google Translate, altrimenti la voce predefinita di Home Assistant (Home
+  Assistant Cloud per prima);
 - la chiamata del motore: con un servizio la stessa di oggi (stessi dati, bersaglio,
   contesto, attesa), con un'entità ``tts.speak`` con la lingua italiana della voce; se la voce
   scelta manca legge un'altra voce che risponde, e senza voci resta la chiamata di oggi;
@@ -195,9 +196,9 @@ async def test_opzioni_che_si_aggiornano_da_sole(hass: HomeAssistant) -> None:
     hass.services.async_remove("tts", "google_translate_say")
     await hass.async_block_till_done()
     assert _stato(hass) == (GOOGLE, [GOOGLE])
-    # Home Assistant Cloud: la voce predefinita di Home Assistant
+    # Home Assistant Cloud: con Google Translate la voce resta Google Translate (10.2)
     cloud, _ = await _voci(hass, "cloud", (CLOUD, "en-US", ["en-US", "it-IT"]))
-    assert _stato(hass) == (CLOUD, [GOOGLE, CLOUD])
+    assert _stato(hass) == (GOOGLE, [GOOGLE, CLOUD])
     prima = hass.states.get(SCELTA).last_reported
     hass.services.async_register("notify", "prova", lambda chiamata: None)
     hass.states.async_set("sensor.altro", "1")
@@ -277,9 +278,9 @@ async def test_scelta_ripristinata_dopo_il_riavvio(
 # -------------------------------------------------------------------- voce predefinita
 @TIMER_RIMASTI
 async def test_voce_predefinita(hass: HomeAssistant) -> None:
-    """Nessuna voce: None. Il servizio di oggi vince su tutto; senza, la voce predefinita
-    di Home Assistant (Cloud per prima, altrimenti la prima entità); senza entità il primo
-    servizio tts.*_say."""
+    """Nessuna voce: None. Il servizio di oggi vince su tutto; senza, l'entità di Google
+    Translate (10.2); senza, la voce predefinita di Home Assistant (Cloud per prima,
+    altrimenti la prima entità); senza entità il primo servizio tts.*_say."""
     assert voce_predefinita(hass) is None
     assert voci_installate(hass) == []
     _servizio_google(hass, "voicerss_say")
@@ -288,10 +289,11 @@ async def test_voce_predefinita(hass: HomeAssistant) -> None:
     await _tts(hass)  # tts senza entità: il nome della piattaforma non è una voce
     hass.data["tts_manager"].providers["voicerss"] = object()
     assert voce_predefinita(hass) == "tts.voicerss_say"
-    await _voci(hass, "google_translate", (GOOGLE, "en", ["en"]))
-    assert voce_predefinita(hass) == GOOGLE
     await _voci(hass, "cloud", (CLOUD, "en-US", ["en-US"]))
     assert voce_predefinita(hass) == CLOUD
+    # 10.2: Google Translate prima della voce predefinita di Home Assistant
+    await _voci(hass, "google_translate", (GOOGLE, "en", ["en"]))
+    assert voce_predefinita(hass) == GOOGLE
     _servizio_google(hass)
     assert voce_predefinita(hass) == SERVIZIO_DI_OGGI
     assert voci_installate(hass) == [
