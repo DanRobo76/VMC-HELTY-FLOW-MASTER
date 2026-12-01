@@ -247,7 +247,7 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "riga conto alla rovescia": 39,
         "colore riga conto alla rovescia": 39,
         "comando": 23,
-        "testo": 71,
+        "testo": 72,  # 10.3.1: + la finestra «Timer Lettura Dati VMC»
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -258,7 +258,7 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "riga nuova": 2,
         "blocco nuovo": 2,
     }
-    assert sum(per_tipo.values()) == 2430
+    assert sum(per_tipo.values()) == 2431
 
 
 # ------------------------------------------------------------------------ i testi
@@ -358,7 +358,7 @@ def test_link_al_repository_nuovo(traduzione) -> None:
         2,
         10,
     ]
-    assert "RELEASE [VER. 10.3.0]" in righe_domani[2]
+    assert "RELEASE [VER. 10.3.1]" in righe_domani[2]
     assert righe_domani[10].startswith(
         f"# Copyright © 2023-2026 Ing. Danilo Robotti {COMMENTI[0].dopo} "
     )
@@ -909,10 +909,12 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # 6 Profili del Panic Button, unita al gruppo della riga che segue, e la prima riga dei
     # Valori impostabili della voce 15, che con quelli del Segnale Luminoso va a capo su 1
     # riga in più; +2 righe, +1 gruppo, il N.b. della voce 16 con il Segnale Luminoso e il
-    # Panic Button)
-    assert (len(coperte), len(gruppi)) == (124, 57)
-    # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29)
-    assert len(righe_con) == len(righe_senza) - 28
+    # Panic Button; 10.3.1: +2 righe, la frase della finestra «Timer Lettura Dati VMC» con
+    # la riga sotto ogni voce, nel gruppo del Ping che la precede)
+    assert (len(coperte), len(gruppi)) == (126, 57)
+    # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: la
+    # frase della finestra «Timer Lettura Dati VMC» va a capo su 6 righe in più: -22)
+    assert len(righe_con) == len(righe_senza) - 22
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani

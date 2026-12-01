@@ -10,7 +10,7 @@ sensor.status_ventola        5 s            VMGH? (stato di ventilazione)
 sensor.sensori               1227 s         VMGI? (sensori della VMC)
 sensor.nome                  43227 s        VMNM? (nome della VMC)
 sensor.lan                   57641 s        VMSL? (dati di rete, password coperta)
-sensor.status_ip             10 s           ping: 3 tentativi a 1 s, al massimo 4 s
+sensor.status_ip             10 s           ping: 3 tentativi a 1 s, 2 s (5 s a vuoto)
 sensor.versione_repository   86400 s        ultima release su GitHub
 ==========================  =============  ===========================================
 
@@ -18,6 +18,13 @@ Come nel Package, una lettura TCP non riuscita rende il sensore «non disponibil
 il ping dà sempre ON-Line o OFF-Line, e la versione dà «Errore Connessione» quando
 GitHub risponde senza tag_name (non disponibile se GitHub non risponde affatto); un
 sensore non disponibile si riscrive a ogni lettura, come oggi.
+
+Il ping manda i 3 tentativi uno dopo l'altro: icmplib aspetta ogni risposta al massimo 1 s
+e fa 1 s di pausa prima del tentativo dopo. Con la VMC che risponde il ping finisce dopo
+circa 2 s (ON-Line); senza risposte dopo circa 5 s (OFF-Line, al tetto di PING_DURATA + 1),
+4 s con il comando ping di riserva (``-w 4``). OFF-Line arriva quindi circa 5 s dopo
+l'inizio del ping, e il conto alla rovescia della scheda (ultima lettura + 10 s) arriva a 0
+circa 2 s dopo l'inizio del ping successivo.
 
 Gli istanti sono quelli delle piattaforme di oggi, non quelli di ``DataUpdateCoordinator``
 (che riparte dalla fine di ogni lettura, al secondo intero più uno scarto a caso): il
