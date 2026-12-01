@@ -659,6 +659,8 @@ def _riquadro_profilo() -> tuple[str, ...]:
         f"<strong>7° VMC Master - Profilo {PROFILI[6]}</strong>",
         "",
         "Imposta:",
+        # 10.3.1: come il 6° Profilo con l'Invio delle Notifiche Audio
+        " - On, l'Invio del Segnale Luminoso",
         f" - la fascia oraria del Segnale Luminoso dalle {s.PROFILO_INIZIO[:5]} alle"
         f" {s.PROFILO_FINE[:5]}",
         f" - la {s.NOME_LUMINOSITA} al {s.PROFILO_LUMINOSITA} %",
@@ -666,8 +668,8 @@ def _riquadro_profilo() -> tuple[str, ...]:
         # subito dopo l'elenco, senza la riga vuota: letta dal YAML una riga vuota dopo le
         # righe più rientrate resta e farebbe di questa frase un capoverso del markdown, fuori
         # dal blocco HTML del «<pre>»
-        f"Non accende e non spegne [{s.NOME_INVIO}] e non cambia",
-        "la lampadina scelta.",
+        "Non cambia la lampadina scelta; se manca, una sola notifica",
+        "chiede di sceglierla.",
         "",
         "<br>",
     )
@@ -809,10 +811,11 @@ COMMENTI = (
     # la scheda nativa è cambiata con la 9.0.0b46 (campo «Cambia IP VMC» tolto), con la
     # 9.0.0b47 (testi più chiari: Ping e Note), con la 10.1.0 (voce delle Notifiche Audio,
     # sottomenu del pannello Informazioni), con la 10.2.0 (nome della voce, Profilo Audio
-    # che rimette Google Translate) e con la 10.3.0 (Segnale Luminoso: finestra, Pulisci
-    # cronologia, spie, 7° Profilo e voce 23 del pannello Informazioni): la sua
-    # versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.0]"),
+    # che rimette Google Translate), con la 10.3.0 (Segnale Luminoso: finestra, Pulisci
+    # cronologia, spie, 7° Profilo e voce 23 del pannello Informazioni) e con la 10.3.1 (il
+    # 7° Profilo accende Invio Segnale Luminoso): la sua versione (la scheda del package
+    # resta quella della 9.0.0b44)
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.1]"),
 )
 _CORNICE = re.compile(r"( +)#")
 

@@ -53,7 +53,7 @@
 - <sub>Elenca tutte le VMC installate in una tabella, una colonna per VMC [Pannello Informazioni → voce 21].</sub>
 - <sub>Toccando un sensore delle schede «Sensori - Selezionati», «Sensori - Extra» e «Sensori VMC Interni» si apre il grafico della sua cronologia; quando il dato non è disponibile il grafico mostra un buco e non 0. Brevi picchi verso il valore della sonda della VMC a ogni avvio di Home Assistant e dopo un aggiornamento sono normali: l'entità scelta non è ancora pronta e per pochi secondi si usa la sonda della VMC [Pannello Informazioni → voce 15, Nota Entità Scelte non Disponibili].</sub>
 - <sub>Avvisa l'utente tramite notifica sul Dispositivo Mobile in caso di Avvio, Arresto, Errori o cambio filtro della VMC.</sub>
-- <sub>Segnale Luminoso (facoltativo): una lampadina smart a colori mostra lo stato della VMC con il colore e il ritmo del LED della gif di intestazione (verde: nessuna allerta; azzurro: Umidità; rosso: CO₂/VOC; giallo: Congelamento, Δ Temp. o P. di Rugiada; bianco tenue lampeggiante: VMC OFF-Line). A fine fascia oraria la lampadina torna come era [Pannello Informazioni → voce 23].</sub>
+- <sub>Segnale Luminoso (facoltativo): una lampadina smart a colori mostra lo stato della VMC con il colore e il ritmo del LED della gif di intestazione (verde: nessuna allerta; azzurro: Umidità; rosso: CO₂/VOC; giallo: Congelamento, Δ Temp. o P. di Rugiada; bianco lampeggiante: VMC OFF-Line). A fine fascia oraria la lampadina torna come era [Pannello Informazioni → voce 23].</sub>
 - <sub>Permette lo spegnimento automatico in funzione della Temperatura Esterna ≤ -18 °C e successiva ripresa in funzione degli offset impostati.</sub>
   > <sub>**Nota:** per impostazione firmware, la priorità è assegnata al sensore interno della VMC rispetto al valore rilevato dal sensore esterno dell'entità selezionata.</sub>
 - <sub>Permette l'avvio automatico a Velocità 1 in funzione della Differenza Temperatura Interna - Temperatura Esterna se > 23 °C e successiva ripresa.</sub>
@@ -159,7 +159,7 @@ Per ogni VMC nel pannello **Opzioni** della scheda:
 6. regolare **Luminosità Lampadina**;
 7. accendere **Invio Segnale Luminoso**.
 
-L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assistant. Il pulsante **Prova Segnale Luminoso** mostra tutti i segnali, 3 secondi ciascuno, poi la lampadina torna come era. Il pulsante **Profilo Segnale Luminoso** rimette i valori di partenza: 08:00-21:00, «Tutti gli Stati» e luminosità 60%.
+L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assistant. Il pulsante **Prova Segnale Luminoso** mostra tutti i segnali, 3 secondi ciascuno, poi la lampadina torna come era. Il pulsante **Profilo Segnale Luminoso** accende **Invio Segnale Luminoso** e rimette i valori di partenza: 08:00-21:00, «Tutti gli Stati» e luminosità 60%.
 
 </details>
 
@@ -367,7 +367,7 @@ For each unit in the card's **Opzioni** panel:
 6. set **Luminosità Lampadina** (bulb brightness);
 7. turn on **Invio Segnale Luminoso**.
 
-The bulb list shows only the colour bulbs already in Home Assistant. The **Prova Segnale Luminoso** button shows all the signals, 3 seconds each, then the bulb goes back to how it was. The **Profilo Segnale Luminoso** button sets back the starting values: 08:00-21:00, «Tutti gli Stati» and brightness 60%.
+The bulb list shows only the colour bulbs already in Home Assistant. The **Prova Segnale Luminoso** button shows all the signals, 3 seconds each, then the bulb goes back to how it was. The **Profilo Segnale Luminoso** button turns on **Invio Segnale Luminoso** and sets back the starting values: 08:00-21:00, «Tutti gli Stati» and brightness 60%.
 
 </details>
 

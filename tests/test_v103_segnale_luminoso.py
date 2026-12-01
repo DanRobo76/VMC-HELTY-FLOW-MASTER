@@ -270,7 +270,7 @@ def test_chiave_della_situazione(led, velocita, chiave) -> None:
 
 
 def test_otto_situazioni() -> None:
-    """Le 8 situazioni della specifica: le verdi non sono allerte, il grigio è tenue."""
+    """Le 8 situazioni della specifica: le verdi non sono allerte."""
     assert len(SITUAZIONI) == 8
     assert [k for k, s in SITUAZIONI.items() if not s.allerta] == ["bianco", "bianco_ferma"]
     assert len(ENTITA) == len(entita_della_vmc("x")) == 10
@@ -297,12 +297,13 @@ def test_fascia_oraria(ora, inizio, fine, dentro) -> None:
 
 
 def test_luminosita() -> None:
-    """Punto alto: luminosità per frazione (almeno 1); punto basso: il 10 % (almeno 1)."""
-    grigio, verde = SITUAZIONI["grigio"], SITUAZIONI["bianco"]
-    assert luminosita_alta(60, verde) == 60 and luminosita_alta(60, grigio) == 24
-    assert luminosita_alta(5, grigio) == 2 and luminosita_alta(1, grigio) == 1
-    assert luminosita_bassa(60) == 6 and luminosita_bassa(24) == 2
-    assert luminosita_bassa(2) == 1
+    """Punto alto: la Luminosità Lampadina per tutte le situazioni (10.3.1: anche il bianco
+    della VMC OFF-Line, prima al 40 %; almeno 1); punto basso: il 10 % (almeno 1)."""
+    assert not hasattr(SITUAZIONI["grigio"], "frazione")
+    assert luminosita_alta(60) == 60 and luminosita_alta(5) == 5
+    assert luminosita_alta(62.4) == 62 and luminosita_alta(0.2) == 1
+    assert luminosita_bassa(60) == 6 and luminosita_bassa(5) == 1
+    assert luminosita_bassa(100) == 10 and luminosita_bassa(2) == 1
 
 
 @pytest.mark.parametrize(
@@ -561,16 +562,17 @@ async def test_respiro(hass: HomeAssistant, banco, freezer) -> None:
 
 
 async def test_lampeggio_e_cambio_di_ritmo(hass: HomeAssistant, banco, freezer) -> None:
-    """VMC fuori linea (stato sconosciuto): bianco tenue (40 %), lampeggio veloce (0,5 s
-    alto, 0,5 s basso); un cambio ferma il ritmo di prima."""
+    """VMC fuori linea (stato sconosciuto): bianco alla Luminosità Lampadina (10.3.1: 60 %
+    con il Profilo, non più il 40 % cioè 24 %), lampeggio veloce (0,5 s alto, 0,5 s basso al
+    10 %); un cambio ferma il ritmo di prima."""
     _segnale, chiamate = await _segnale_acceso(hass, banco, freezer, None, "Velocità 1")
-    assert _testo(hass) == "Bianco tenue, lampeggio veloce"
+    assert _testo(hass) == "Bianco, lampeggio veloce"
     await _avanza(hass, freezer, 0.5)
     await _avanza(hass, freezer, 0.5)
     assert _dati(chiamate) == [
-        _colore(BIANCO, 24),
-        _colore(BIANCO, 2),
-        _colore(BIANCO, 24),
+        _colore(BIANCO, 60),
+        _colore(BIANCO, 6),
+        _colore(BIANCO, 60),
     ]
     _vmc(hass, "giallo", "Velocità 0")
     await hass.async_block_till_done()
@@ -582,11 +584,11 @@ async def test_lampeggio_e_cambio_di_ritmo(hass: HomeAssistant, banco, freezer) 
         _colore(GIALLO, 60),
     ]
     assert _testo(hass) == "Giallo, lampeggio veloce"
-    # al minimo: punto alto 2 %, punto basso 1 %
+    # al minimo: punto alto 5 %, punto basso 1 %
     _vmc(hass, "grigio")
     await _servizio(hass, "number", "set_value", LUMINOSITA, value=5)
     await _avanza(hass, freezer, 0.5)
-    assert _dati(chiamate)[-2:] == [_colore(BIANCO, 2), _colore(BIANCO, 1)]
+    assert _dati(chiamate)[-2:] == [_colore(BIANCO, 5), _colore(BIANCO, 1)]
 
 
 async def test_solo_allerte(hass: HomeAssistant, banco, freezer) -> None:
@@ -826,10 +828,11 @@ async def test_prova_durante_la_pausa(hass: HomeAssistant, banco, freezer) -> No
 
 # ----------------------------------------------------------------------- il Profilo
 async def test_profilo(hass: HomeAssistant, banco) -> None:
-    """Il pulsante rimette fascia, luminosità e stati; Invio e lampadina restano."""
+    """Il pulsante accende Invio (10.3.1, come il Profilo Audio) e rimette fascia,
+    luminosità e stati; la lampadina scelta resta."""
     _lampadina(hass)
     await banco()
-    await _servizio(hass, "switch", "turn_on", INVIO)
+    assert hass.states.get(INVIO).state == STATE_OFF
     await _scegli(hass, LAMPADINA, SALOTTO)
     await _scegli(hass, STATI, SOLO_ALLERTE)
     await _servizio(hass, "number", "set_value", LUMINOSITA, value=25)
@@ -850,6 +853,7 @@ async def test_profilo(hass: HomeAssistant, banco) -> None:
         LAMPADINA: SALOTTO,
     }
     assert valori[STATI].context is contesto and valori[INIZIO].context is contesto
+    assert valori[INVIO].context is contesto
 
 
 # ----------------------------------------------------------------- dopo un riavvio
@@ -1027,14 +1031,14 @@ async def test_lampadina_che_non_risponde(
     assert avvisi[0].startswith(
         "VMC prova: Segnale Luminoso, light.turn_on su light.salotto non riuscito:"
     )
-    assert _testo(hass) == "Bianco tenue, lampeggio veloce"
+    assert _testo(hass) == "Bianco, lampeggio veloce"
 
 
 # ------------------------------------------------------- dentro una VMC nativa intera
 @TIMER_RIMASTI
 async def test_segnale_della_vmc_fuori_linea(hass: HomeAssistant, freezer) -> None:
-    """Nella VMC nativa (finta, fuori linea: Stato LED «grigio»): bianco tenue, lampeggio
-    veloce, alla luminosità del 40 %."""
+    """Nella VMC nativa (finta, fuori linea: Stato LED «grigio»): bianco, lampeggio veloce,
+    alla Luminosità Lampadina del Profilo (60 %, dalla 10.3.1; prima il 40 % cioè 24 %)."""
     freezer.move_to(_ora(10))
     (vmc,) = await _avvia(hass)
     chiamate = _servizi_luce(hass)
@@ -1044,10 +1048,10 @@ async def test_segnale_della_vmc_fuori_linea(hass: HomeAssistant, freezer) -> No
     await _servizio(hass, "switch", "turn_on", "switch.vmc_master_segnale_luminoso")
     assert hass.states.get("sensor.vmc_master_stato_led_interfaccia").state == "grigio"
     assert hass.states.get("sensor.vmc_master_segnale_luminoso_in_corso").state == (
-        "Bianco tenue, lampeggio veloce"
+        "Bianco, lampeggio veloce"
     )
     await _avanza(hass, freezer, 0.5)
-    assert _dati(chiamate)[:2] == [_colore(BIANCO, 24), _colore(BIANCO, 2)]
+    assert _dati(chiamate)[:2] == [_colore(BIANCO, 60), _colore(BIANCO, 6)]
     vmc.segnale.ferma()
     await hass.async_block_till_done()
 
@@ -1095,19 +1099,26 @@ async def test_booleans_off(hass: HomeAssistant) -> None:
 
 @TIMER_RIMASTI
 async def test_profilo_inizializzazione_e_agg_sensori(hass: HomeAssistant) -> None:
-    """Il Profilo Inizializzazione esegue il Profilo Segnale Luminoso (Invio resta); Agg.
-    Sensori controlla la notifica, come per il cellulare."""
+    """Il Profilo Inizializzazione esegue il Profilo Segnale Luminoso, che accende Invio
+    (10.3.1, come il Profilo Audio); senza lampadina, con la VMC ON-Line, la notifica per
+    sceglierla. Agg. Sensori controlla la notifica, come per il cellulare."""
     (vmc,) = await _avvia(hass)
     _aggiorna_entita(hass)
     numero = "number.vmc_master_segnale_luminoso_luminosita"
     invio = "switch.vmc_master_segnale_luminoso"
+    notifiche = _async_get_or_create_notifications(hass)
+    id_notifica = "vmc_master_aggiorna_entita_lampadina_segnale_luminoso"
     await _servizio(hass, "number", "set_value", numero, value=15)
-    await _servizio(hass, "switch", "turn_on", invio)
+    assert hass.states.get(invio).state == STATE_OFF
+    hass.states.async_set("sensor.vmc_master_status_ip_interfaccia", "ON-Line")
+    await hass.async_block_till_done()
+    assert id_notifica not in notifiche  # Invio spento: nessuna notifica
     await _parte_e_si_ferma(vmc, "profilo_inizializzazione")
     assert hass.states.get(numero).state == "60.0"
     assert hass.states.get(invio).state == STATE_ON
-    notifiche = _async_get_or_create_notifications(hass)
-    id_notifica = "vmc_master_aggiorna_entita_lampadina_segnale_luminoso"
+    assert notifiche.pop(id_notifica)["message"] == NOTIFICA_NESSUNA
+    # la VMC di nuovo ON-Line: la notifica torna (una sola, sempre con lo stesso id)
+    hass.states.async_set("sensor.vmc_master_status_ip_interfaccia", "OFF-Line")
     hass.states.async_set("sensor.vmc_master_status_ip_interfaccia", "ON-Line")
     await hass.async_block_till_done()
     assert notifiche.pop(id_notifica)["message"] == NOTIFICA_NESSUNA

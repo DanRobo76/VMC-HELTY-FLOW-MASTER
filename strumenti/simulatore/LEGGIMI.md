@@ -104,8 +104,8 @@ entità del Segnale Luminoso (`nativa/segnale.py`, motivo `segnale_luminoso`; `S
 `time.vmc_master_segnale_luminoso_start_time`, `time.vmc_master_segnale_luminoso_end_time`,
 `sensor.vmc_master_segnale_luminoso_in_corso`, `button.vmc_master_segnale_luminoso_prova` e
 `button.vmc_master_segnale_luminoso_profilo`: entità nuove, oggi non ci sono, anche quando il Profilo
-Inizializzazione rimette i valori del Profilo Segnale Luminoso; l'opzione è spenta di partenza e negli
-scenari non c'è una lampadina, quindi nessuna chiamata `light.*`. Esempio (giro completo, A riusato da
+Inizializzazione esegue il Profilo Segnale Luminoso (dalla 10.3.1 accende anche Invio Segnale Luminoso);
+negli scenari non c'è una lampadina scelta, quindi nessuna chiamata `light.*`. Esempio (giro completo, A riusato da
 un giro finito):
 
     VMC_RADICE=<repository> python differenziale.py <uscita> '@<uscita>/scenari.ids' 0 3 \

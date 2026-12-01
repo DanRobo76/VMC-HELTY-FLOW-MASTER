@@ -20,7 +20,9 @@ unique_id ``vmc_‹nome›_<oggetto>``):
 - select ``segnale_luminoso_stati`` «Segnale Luminoso - Stati Segnalati»
   (mdi:format-list-checks): «Tutti gli Stati» (predefinito) o «Solo Allerte»;
 - number ``segnale_luminoso_luminosita`` «Luminosità Lampadina» (mdi:brightness-6): 5-100 %,
-  passo 5, cursore, predefinito 60;
+  passo 5, cursore, predefinito 60: la luce fissa e il punto alto del respiro e del lampeggio
+  di tutte le situazioni (dalla 10.3.1 anche del bianco della VMC OFF-Line), il punto basso
+  è il 10 %;
 - time ``segnale_luminoso_start_time`` «Segnale Luminoso - Ora Inizio» (predefinito 08:00);
 - time ``segnale_luminoso_end_time`` «Segnale Luminoso - Ora Fine» (predefinito 21:00);
 - sensor ``segnale_luminoso_in_corso`` «Segnale Luminoso in Corso»
@@ -46,7 +48,8 @@ MOTORE (sotto le costanti):
 - Pausa: la lampadina spenta da altri durante il segnale lo ferma senza rimetterla com'era,
   fino al prossimo cambio di situazione (o di interruttore, lampadina, fascia oraria).
 - Prova (pulsante): le 8 situazioni in ordine, ``PROVA_SECONDI`` ciascuna; Profilo
-  (pulsante e Profilo Inizializzazione): fascia, luminosità e stati di ``PROFILO``.
+  (pulsante e Profilo Inizializzazione): accende Invio (10.3.1, come il Profilo Audio con
+  Invio Notifica Audio) e rimette fascia, luminosità e stati di ``PROFILO``.
 - Notifica persistente «Aggiornare Manualmente l'Entità Lampadina...» negli stessi momenti
   dell'avviso del cellulare (accendendo Invio, all'avvio e con la VMC di nuovo ON-Line,
   con Agg. Sensori), tolta appena la lampadina è scelta o l'interruttore si spegne.
@@ -201,8 +204,10 @@ SOLO_ALLERTE = "Solo Allerte"
 OPZIONI_STATI = (TUTTI_GLI_STATI, SOLO_ALLERTE)
 LUMINOSITA_MIN, LUMINOSITA_MAX, LUMINOSITA_PASSO = 5, 100, 5
 
-# Il Profilo Segnale Luminoso (anche dentro il Profilo Inizializzazione): non accende e non
-# spegne «Invio Segnale Luminoso» e non cambia la lampadina scelta
+# Il Profilo Segnale Luminoso (anche dentro il Profilo Inizializzazione): dalla 10.3.1 accende
+# «Invio Segnale Luminoso» (come il Profilo Audio accende «Invio Notifica Audio»; senza una
+# lampadina scelta compare la notifica per sceglierla) e non cambia la lampadina scelta
+PROFILO_INVIO = True
 PROFILO_INIZIO = "08:00:00"
 PROFILO_FINE = "21:00:00"
 PROFILO_LUMINOSITA = 60
@@ -249,14 +254,14 @@ PERIODO = {RESPIRO: 4.0, LAMPEGGIO: 1.0}
 
 @dataclass(frozen=True)
 class Situazione:
-    """Che cosa mostra la lampadina: colore, ritmo, luminosità (frazione della «Luminosità
-    Lampadina»), se è un'allerta (per «Solo Allerte») e il testo del sensore."""
+    """Che cosa mostra la lampadina: colore, ritmo, se è un'allerta (per «Solo Allerte») e il
+    testo del sensore. La luminosità è per tutte la «Luminosità Lampadina» (dalla 10.3.1 anche
+    per il bianco della VMC OFF-Line, prima al 40 %)."""
 
     nome: str
     colore: tuple[int, int, int]
     ritmo: str
     allerta: bool
-    frazione: float = 1.0
 
 
 SITUAZIONI = {
@@ -274,7 +279,7 @@ SITUAZIONI = {
     # «giallo lento»: VMC ferma con un'altra allerta in corso
     "giallo lento": Situazione("Giallo, respiro lento", GIALLO, RESPIRO, True),
     # «grigio»: VMC OFF-Line o Non disponibile (anche durante un Black-Out)
-    "grigio": Situazione("Bianco tenue, lampeggio veloce", BIANCO, LAMPEGGIO, True, 0.4),
+    "grigio": Situazione("Bianco, lampeggio veloce", BIANCO, LAMPEGGIO, True),
 }
 """Le 8 situazioni, nell'ordine della Prova. Chiave: lo Stato LED Interfaccia, con «_ferma»
 quando la velocità per l'interfaccia è «Velocità 0» (solo «bianco» e «giallo» cambiano)."""
@@ -385,10 +390,10 @@ def lampadine_a_colori(hass: HomeAssistant) -> list[str]:
     )
 
 
-def luminosita_alta(luminosita: float, situazione: Situazione) -> int:
-    """Il punto alto (%): la «Luminosità Lampadina» per la frazione della situazione,
-    almeno 1."""
-    return max(1, round(luminosita * situazione.frazione))
+def luminosita_alta(luminosita: float) -> int:
+    """Il punto alto (%), lo stesso per tutte le situazioni: la «Luminosità Lampadina»
+    (la luce fissa e il punto più alto del respiro e del lampeggio), almeno 1."""
+    return max(1, round(luminosita))
 
 
 def luminosita_bassa(alta: int) -> int:
@@ -606,9 +611,10 @@ class SegnaleLuminoso:
 
     @callback
     def profilo(self, contesto: Context | None = None) -> None:
-        """Il Profilo Segnale Luminoso: Ora Inizio 08:00, Ora Fine 21:00, Luminosità 60,
-        «Tutti gli Stati»; Invio e lampadina restano come sono."""
-        self.imposta(PROFILO, contesto)
+        """Il Profilo Segnale Luminoso: Invio Segnale Luminoso su ON (10.3.1), Ora Inizio
+        08:00, Ora Fine 21:00, Luminosità 60, «Tutti gli Stati»; la lampadina resta quella
+        scelta (senza una lampadina, la notifica per sceglierla)."""
+        self.imposta({OGGETTO_INVIO: PROFILO_INVIO, **PROFILO}, contesto)
 
     # --- agganci agli script del motore ----------------------------------------------------
 
@@ -800,7 +806,7 @@ class SegnaleLuminoso:
     def _mostra(self, lampadina: str, situazione: Situazione) -> None:
         """Colore e ritmo della situazione (solo se sono cambiati, o è cambiata la
         luminosità): il ritmo di prima si ferma."""
-        alta = luminosita_alta(self.valori[OGGETTO_LUMINOSITA], situazione)
+        alta = luminosita_alta(self.valori[OGGETTO_LUMINOSITA])
         if (lampadina, situazione, alta) == self._mostrata:
             return
         self._ferma_ritmo()

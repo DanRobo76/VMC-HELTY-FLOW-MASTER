@@ -1,6 +1,6 @@
 ###########################################################################################################################################################################################################################
 #                                                                                                                                                                                                                         #
-#                                                          SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.0]                                                                                           #
+#                                                          SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.1]                                                                                           #
 #                                                                                                                                                                                                                         #
 # SVILUPPATO DA ING. DANILO ROBOTTI, ALLE PRIME ARMI CON HOME ASSISTANT :)                                                                                                                                                #
 #                                                                                                                                                                                                                         #
@@ -12449,11 +12449,12 @@ cards:
                   </pre></details><details><summary>7° VMC Master - Profilo Segnale Luminoso</summary><pre style="font-size: smaller;"><strong>7° VMC Master - Profilo Segnale Luminoso</strong>
 
                   Imposta:
+                   - On, l'Invio del Segnale Luminoso
                    - la fascia oraria del Segnale Luminoso dalle 08:00 alle 21:00
                    - la Luminosità Lampadina al 60 %
                    - gli Stati Segnalati su «Tutti gli Stati»
-                  Non accende e non spegne [Invio Segnale Luminoso] e non cambia
-                  la lampadina scelta.
+                  Non cambia la lampadina scelta; se manca, una sola notifica
+                  chiede di sceglierla.
 
                   <br>
 
@@ -13985,7 +13986,7 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo fisso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Congelamento o Δ Temp. con la VMC in funzione</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo, lampeggio veloce (1 s)</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo, respiro lento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC ferma con un'altra allerta</td></tr>
-                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Bianco tenue, lampeggio veloce</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Bianco, lampeggio veloce</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out</td></tr>
                   </table>
                   </details><details><summary>Come si imposta</summary><table><tr><td align="justify">
                   <b>Come si imposta.</b> Nella finestra «Opzioni - Segnale Luminoso», che si apre con il pulsante <ha-icon icon="mdi:lightbulb-on"></ha-icon>
