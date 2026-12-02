@@ -566,7 +566,7 @@ async def test_c4_5_rami_validi_per_home_assistant(hass: HomeAssistant) -> None:
     for ramo in _rami_interruttore_umidita():
         cv.SCRIPT_SCHEMA(ramo["sequence"])
     # b36: + ramo «Black-Out Scelta Vel. 1»; b39: + ramo «Comando non eseguito» (ripetuto al ritorno della lettura);
-    # 10.3.2 (in attesa della decisione): + i 2 rami che tolgono le notifiche spegnendo Invio Notifica e Invio
+    # 10.3.2 (decisione del 02-12-2026): + i 2 rami che tolgono le notifiche spegnendo Invio Notifica e Invio
     # Notifica Audio
     assert len(next(b for b in _automazione()["actions"] if "choose" in b)["choose"]) == 200
 

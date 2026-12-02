@@ -670,7 +670,7 @@ TESTI = (
         "è più nell'elenco va scelta di nuovo: con [Invio Notifica] acceso e la VMC ON-Line lo"
         " ricorda la notifica «Aggiornare Manualmente…».",
     ),
-    # ... e (in attesa della decisione del proprietario) spegnendo Invio Notifica si tolgono
+    # ... e (decisione del proprietario del 02-12-2026) spegnendo Invio Notifica si tolgono
     # (anche dal Panic Button)
     Testo(
         "nell'app, compare la notifica «Non Disponibile», solo in Home Assistant: le notifiche"

@@ -22,7 +22,7 @@ scheda dove sta la scelta; le descrizioni degli script degli elenchi, del Profil
 dell'azione della finestra Opzioni dicono quando compare la notifica (VMC ON-Line, il suo
 Invio acceso; il Profilo Audio la crea solo se Invio Notifica Audio era spento).
 
-Invio spento (decisione 2, in attesa della conferma del proprietario): spegnendo Invio Notifica
+Invio spento (decisione 2 del proprietario, 02-12-2026): spegnendo Invio Notifica
 Audio si toglie la notifica del Media Player, spegnendo Invio Notifica le 12 notifiche che
 compaiono solo con Invio Notifica acceso (classe ricavata dal package), anche dal Panic Button,
 come la notifica della lampadina del Segnale Luminoso.
@@ -684,7 +684,7 @@ def test_scheda_le_notifiche_della_nota_con_invio_notifica_e_vmc_on_line() -> No
     ):
         assert frase in nota, frase
     assert nota.count("notifica «") == 4  # le 3 qui sopra e «senza la notifica «Non Disponibile»»
-    # decisione 2 (in attesa della conferma del proprietario): si tolgono spegnendo l'Invio
+    # decisione 2 del proprietario (02-12-2026): si tolgono spegnendo l'Invio
     assert nota.endswith(
         "non lo si sceglie di nuovo. Le notifiche di questa Nota si tolgono anche spegnendo"
         " [Invio Notifica]. <br>"
@@ -744,7 +744,7 @@ async def test_scegliendo_aggiorna_elenco_avvisa_se_l_ultima_scelta_non_c_e_piu(
     assert pn._async_get_or_create_notifications(hass)[nid]["message"] == NESSUN_MEDIA_PLAYER
 
 
-# --- Invio spento (decisione 2, in attesa della conferma del proprietario) -----------------
+# --- Invio spento (decisione 2 del proprietario, 02-12-2026) --------------------------------
 
 # le notifiche che compaiono solo con Invio Notifica acceso (classe ricavata dal package nella
 # prova strutturale qui sotto) e quella che compare solo con Invio Notifica Audio acceso
