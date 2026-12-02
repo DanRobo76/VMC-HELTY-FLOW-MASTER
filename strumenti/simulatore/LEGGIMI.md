@@ -229,22 +229,44 @@ segnala «Verificare Filtro»).
 Risultati (3 processi, `--coda 60`): `identica` contro `identica` 132 / 132 identici (sez. 6);
 `identica` contro `nativa` 132 / 132 identici con il motore del ramo di lavoro a 82f8633 e a 43015bb.
 
-## 3ter. Prova da capo a fondo del Segnale Luminoso (10.3.1)
+## 3ter. Prova da capo a fondo del Segnale Luminoso (10.3.2)
 
-    VMC_RADICE=<repository> PYTHONHASHSEED=0 python segnale_e2e.py <uscita.json> <cfg_base> [regex dei casi]
+    VMC_RADICE=<repository> PYTHONHASHSEED=0 python segnale_e2e.py <uscita.json> <cfg_base> [regex dei casi] [processi]
 
 Avvia Home Assistant con la VMC nativa (`varianti.nativa4`, configurazione preparata in
 `<uscita.json>.cfg`: cancellarla se cambia il codice dell'integrazione) e la VMC finta con il
 Black-Out vero, aggiunge una lampadina a colori finta (`light.sim_lampadina`: colore, luminosità,
 spenta, «non risponde» quando non è raggiungibile) e prova un caso per processo figlio: base,
-Black-Out della sola VMC, Black-Out della casa con la lampadina che torna spenta o accesa con il suo
-colore di partenza, lampadina che non risponde per 25 s al ritorno, Invio su OFF (anche con la
+Black-Out della sola VMC (anche il ripristino della velocità in uso prima del Black-Out), Black-Out
+della casa con la lampadina che torna spenta o accesa con il suo colore di partenza, lampadina che
+non risponde dal ritorno della VMC fino a 20 s dopo la fine del ripristino, Invio su OFF (anche con la
 lampadina che non risponde), Panic Button, Profilo Inizializzazione con la notifica, luminosità 30 e
-100 %, «Solo Allerte», inizio e fine della fascia oraria. Stampa PASSA/NON PASSA per ogni controllo
-(testo del sensore «Segnale Luminoso in Corso», chiamate alla lampadina, com'è la lampadina) e scrive
-il dettaglio in `<uscita.json>`. Il 01-12-2026: 10.3.1 37 controlli su 37; 10.3.0 (128ea13) 22 su 37,
-i 15 che non passano sono i difetti trovati dal proprietario (luce persa dopo il Black-Out, bianco
-dal 2 % al 24 %, Profilo che non accende Invio, Invio su OFF che non spegne la lampadina).
+100 %, «Solo Allerte» (anche durante il ripristino), inizio e fine della fascia oraria, Free Heating
+arrestato e poi spento. Stampa PASSA/NON PASSA per ogni controllo (testo del sensore «Segnale
+Luminoso in Corso», chiamate alla lampadina, com'è la lampadina) e scrive il dettaglio in
+`<uscita.json>`. Con `famiglie:<regex>` al posto della regex dei casi prova gli scenari di `gen.py`
+con quell'id, con il Segnale Luminoso acceso.
+
+Dalla 10.3.2 l'atteso non viene più dal codice provato (prima da `segnale.SITUAZIONI` e
+`chiave_situazione`: la prova dava ragione al codice anche quando sbagliava, per esempio il verde
+fisso durante il ripristino dopo il Black-Out). La gif attesa è quella che la scheda nativa del
+repository provato mostra adesso (condizioni di tutte le card `conditional` che contengono ciascuna
+delle 25 intestazioni); colore, ritmo e testo vengono dalla gif; la luminosità dalla «Luminosità
+Lampadina» (la luce fissa e il punto alto; il punto basso un decimo, almeno 1 %). Con «Solo Allerte»
+e la gif verde, fuori fascia oraria o senza la lampadina scelta: la lampadina com'era; Invio su OFF:
+spenta. Ogni caso confronta la lampadina con la gif ogni 0,25 s virtuali da quando Invio si accende:
+un disallineamento oltre 1 s non passa (non contano la lampadina non raggiungibile o non
+disponibile e, se torna raggiungibile senza cambiare stato, i 10 s del tentativo dopo).
+
+Il 01-12-2026 (1 processo, 12 casi, 55 controlli): 10.3.2 55 su 55; 10.3.1 (91fe19c) 48 su 55, i 7
+che non passano sono il ripristino dopo il Black-Out (verde fisso, la lampadina com'era, spenta o
+con il colore con cui si è riaccesa, al posto del bianco lampeggiante della gif ferma_off_line, fino a
+36 s); 10.3.0 (128ea13) 28 su 55. La
+prova della 10.3.1 (atteso dal codice, controllo ogni secondo, soglia 2 s) dava 10.3.1 38 controlli
+su 38 e 10.3.0 23 su 38 (i 15 che non passano sono i difetti trovati dal proprietario: luce persa
+dopo il Black-Out, bianco dal 2 % al 24 %, Profilo che non accende Invio, Invio su OFF che non spegne
+la lampadina); sulla 10.3.2 dà 34 su 38, perché i 4 che non passano chiedevano il verde fisso
+durante il ripristino.
 
 ## 4. Cosa contiene la traccia
 

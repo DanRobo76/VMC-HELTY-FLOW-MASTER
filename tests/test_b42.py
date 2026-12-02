@@ -424,8 +424,10 @@ CICLI_AMMESSI = {
 # misurati sulla b42: (nodi = trigger di stato per entità, archi), file completo e installato; sulla b41 i cicli erano
 # 42 nel file completo (i 34 rami delle finestre che scrivono la propria finestra, 17 «On» e 17 «Off», più gli 8
 # ammessi) e 40 installato (32 + 8); 10.3.1: +1 nodo e +1 arco (Invio Notifica Audio acceso riesegue lo script
-# dell'elenco dei Media Player, che scrive solo l'elenco dei Media Player: nessun ciclo nuovo)
-FISSATI_GRAFO = {False: (100, 240), True: (80, 204)}
+# dell'elenco dei Media Player, che scrive solo l'elenco dei Media Player: nessun ciclo nuovo); 10.3.2 (decisione
+# del 02-12-2026): +2 nodi e nessun arco (Invio Notifica e Invio Notifica Audio spenti tolgono solo notifiche
+# persistenti, che non sono entità: nessuna scrittura, nessun ciclo nuovo)
+FISSATI_GRAFO = {False: (102, 240), True: (82, 204)}
 
 
 def _effetti(nodo: Any, script: dict[str, Any], visti: set[str], out: list[tuple[str, str | None]]) -> None:

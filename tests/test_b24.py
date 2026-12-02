@@ -179,7 +179,7 @@ def test_notifica_media_player_come_quella_del_cellulare():
     assert [c["data"]["message"] for c, _ in create] == [
         "Aggiornare Manualmente l'Entità Media Player",
         "Nessun media player in Home Assistant: aggiungere il media player (per esempio un altoparlante smart) a"
-        " Home Assistant e poi sceglierlo in Opzioni, «Seleziona Media Player»",
+        " Home Assistant e poi sceglierlo nella finestra «Opzioni - Audio», «Seleziona Media Player»",
     ]
     assert all(c["data"]["title"] == 'VMC "{{ states(\'sensor.vmc_master_nome_status\') }}"' for c, _ in create)
     # le due create stanno nell'if di senza_avvisi, nel ramo che sceglie «Aggiorna Elenco Media Player» solo con la
@@ -212,11 +212,14 @@ def test_notifica_media_player_come_quella_del_cellulare():
         "VMC Master Save Selected Media Player Interna Entity",
         "VMC Master Elenco Entità con Invio Notifica Audio acceso",
     ]
-    assert rami[0]["sequence"] == [
-        {
-            "action": "script.turn_on",
-            "metadata": {},
-            "data": {},
-            "target": {"entity_id": "script.vmc_master_aggiorna_elenco_entita_media_player"},
-        }
-    ]
+    # 10.3.2: il rilancio passa senza_avvisi (vero solo se l'elenco l'ha cambiato la corsa partita aprendo la
+    # finestra Opzioni; il modello esatto lo controlla tests/test_v1032_notifiche.py)
+    assert len(rami[0]["sequence"]) == 1
+    passo = rami[0]["sequence"][0]
+    assert (passo["action"], passo["metadata"], passo["target"], list(passo["data"])) == (
+        "script.turn_on",
+        {},
+        {"entity_id": "script.vmc_master_aggiorna_elenco_entita_media_player"},
+        ["variables"],
+    )
+    assert list(passo["data"]["variables"]) == ["senza_avvisi"]

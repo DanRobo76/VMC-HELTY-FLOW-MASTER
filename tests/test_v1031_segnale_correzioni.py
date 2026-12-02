@@ -442,7 +442,7 @@ async def test_pausa_dopo_il_riavvio(hass: HomeAssistant, banco, freezer) -> Non
     await hass.async_block_till_done()
     assert _testo(hass) == IN_PAUSA
     salvati = segnale._entita[7].extra_restore_state_data.as_dict()  # noqa: SLF001
-    assert salvati == {"fotografia": None, "pausa": [SALOTTO, "bianco"]}
+    assert salvati == {"fotografia": None, "pausa": [SALOTTO, "bianco"], "in_attesa": []}
     segnale.ferma()
     # dopo il riavvio: la stessa situazione, la pausa ripresa dai dati salvati
     nuovo = SegnaleLuminoso(hass, "prova", segnale.scrittura)

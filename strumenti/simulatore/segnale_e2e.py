@@ -1,4 +1,4 @@
-"""Prova da capo a fondo del Segnale Luminoso (10.3.1) su Home Assistant vero.
+"""Prova da capo a fondo del Segnale Luminoso (10.3.2) su Home Assistant vero.
 
 Avvia Home Assistant con la VMC nativa (variante ``nativa4``) e la VMC finta (``fakevmc``, con il
 Black-Out vero: la VMC si spegne e riparte), aggiunge una lampadina a colori finta
@@ -7,9 +7,28 @@ lampadina vera: colore, luminosità, spenta, «non risponde» quando non è ragg
 un caso per processo figlio (fork), come ``runner.py``. Ogni caso controlla il testo del sensore
 «Segnale Luminoso in Corso», le chiamate alla lampadina e com'è la lampadina alla fine.
 
+Dalla 10.3.2 il controllo è indipendente dal codice provato (prima l'atteso veniva dalle
+situazioni del modulo del segnale, cioè dal codice stesso):
+- la gif attesa è quella che la scheda nativa del repository provato
+  (``nativa/scheda_nativa.txt``) mostra adesso, dalle condizioni di tutte le card
+  ``conditional`` che contengono ciascuna delle 25 intestazioni;
+- colore, ritmo e testo dalla gif (tabelle ``GIF_FERMA``/``GIF_IN_FUNZIONE``: il LED della
+  gif fermo o lampeggiante, il flusso del colore dell'allerta); luminosità dalla «Luminosità
+  Lampadina»: la luce fissa e il punto alto del ritmo al suo valore, il punto basso un decimo
+  (almeno 1 %); «Solo Allerte» con la gif verde, fuori fascia oraria o senza la lampadina
+  scelta: la lampadina com'era; Invio su OFF: spenta;
+- la lampadina osservata: il suo stato (colore, luminosità) e le chiamate ``light.turn_on``
+  per il ritmo (lampeggio: punto alto e punto basso ogni 0,5 s, senza transizione; respiro:
+  ogni 2 s con la transizione di 2 s).
+Ogni caso confronta ogni 0,25 s virtuali (``PASSO``), da quando Invio Segnale Luminoso si
+accende: un disallineamento più lungo di 1 s (``SOGLIA``) non passa. Non contano i momenti con
+la lampadina non raggiungibile o non disponibile (non può mostrare nulla) e, quando torna
+raggiungibile senza cambiare stato, fino alla prima chiamata e al massimo per ``RIPROVA`` s
+(il segnale lo sa solo al tentativo dopo).
+
 Uso (dalla cartella del simulatore, con il Python di Home Assistant):
 
-    VMC_RADICE=<repository> python segnale_e2e.py <uscita.json> <cfg_base> [regex dei casi]
+    VMC_RADICE=<repository> python segnale_e2e.py <uscita.json> <cfg_base> [regex dei casi] [processi]
 
 ``cfg_base`` è una configurazione di ``build_config.py``; la copia per la variante si prepara in
 ``<uscita>.cfg`` (cancellarla se cambia il codice dell'integrazione). Il risultato: un riepilogo
@@ -17,6 +36,8 @@ a schermo (PASSA/NON PASSA per ogni controllo) e il dettaglio in ``<uscita.json>
 """
 
 import asyncio
+import colorsys
+import functools
 import json
 import os
 import re
@@ -24,12 +45,15 @@ import shutil
 import sys
 import traceback
 
+import yaml
+
 import fakevmc
 import runner
 import scen
 import simlib
 import vclock
-from simlib import st, svc, wait
+from simlib import st, wait
+from varianti.nativa4 import RADICE
 
 VMC = fakevmc.VMC
 LUCE = 'light.sim_lampadina'
@@ -41,14 +65,41 @@ INIZIO = 'time.vmc_master_segnale_luminoso_start_time'
 FINE = 'time.vmc_master_segnale_luminoso_end_time'
 IN_CORSO = 'sensor.vmc_master_segnale_luminoso_in_corso'
 NOTIFICA = 'vmc_master_aggiorna_entita_lampadina_segnale_luminoso'
-VERDE, BIANCO, ROSSO = (40, 255, 0), (255, 255, 255), (255, 0, 0)
+IP = 'sensor.vmc_master_status_ip_interfaccia'
+LED = 'sensor.vmc_master_stato_led_interfaccia'
+VEL = 'sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia'
+FREE = 'sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi'
+SPIE = tuple(f'binary_sensor.vmc_master_spia_velocita_{s}' for s in
+             ('0', '1', '2', '3', '4', 'notturna', 'iperventilazione', 'freecooling'))
+SOLO_ALLERTE = 'Solo Allerte'
+IN_ATTESA = "In attesa di un'allerta"
 # com'è la lampadina prima del segnale: accesa, arancio tenue, metà luminosità
 DI_PRIMA = dict(color_mode='hs', hs_color=(30.0, 50.0), brightness=128)
+COM_ERA = ('on', (30.0, 50.0), 128, 'hs')
 BIANCO_CALDO = dict(color_mode='color_temp', color_temp_kelvin=2700, hs_color=(30.0, 60.0), brightness=255)
 
+PASSO = 0.25         # s virtuali fra due confronti lampadina <-> gif
+SOGLIA = 1.0         # s: il disallineamento più lungo ammesso (il tempo di una chiamata)
+RIPROVA = 10         # s: «riprova ogni 10 s» (scheda, voce 23 del Pannello Informazioni)
+SCHEDA = RADICE / 'custom_components' / 'vmc_master' / 'nativa' / 'scheda_nativa.txt'
+
 CHIAMATE = []        # (istante virtuale, servizio, dati)
-LAMPADINA = {'raggiungibile': True}
 CONTROLLI = []       # (nome, esito, dettaglio)
+CAMPIONI = []        # caso_free_heating_spento: le righe del confronto quando cambiano
+ULTIMA_UTENTE = [None]   # (stato, attributi, last_changed di Invio): la lampadina cambiata da altri
+
+
+class _Lampadina(dict):
+    """``raggiungibile``: la lampadina risponde alle chiamate; ``tornata``: l'istante in cui è
+    tornata raggiungibile senza cambiare stato (il segnale lo sa al tentativo dopo)."""
+
+    def __setitem__(self, chiave, valore):
+        if chiave == 'raggiungibile' and valore and not self.get('raggiungibile'):
+            super().__setitem__('tornata', vclock._V[0])
+        super().__setitem__(chiave, valore)
+
+
+LAMPADINA = _Lampadina(raggiungibile=True, tornata=None)
 
 
 def _ora():
@@ -61,6 +112,9 @@ def _attributi(**altri):
 
 def luce(stato, **attributi):
     """La lampadina cambiata da altri (la corrente che torna, l'app della lampadina)."""
+    invio = simlib.HASS.states.get(INVIO)
+    ULTIMA_UTENTE[0] = (stato, dict(attributi), invio.last_changed if invio else None)
+    LAMPADINA['tornata'] = None
     simlib.HASS.states.async_set(LUCE, stato, _attributi(**attributi))
 
 
@@ -70,6 +124,7 @@ async def _servizio_luce(chiamata):
     CHIAMATE.append((_ora(), chiamata.service, {k: v for k, v in chiamata.data.items() if k != 'entity_id'}))
     if not LAMPADINA['raggiungibile']:
         raise HomeAssistantError('la lampadina non risponde')
+    LAMPADINA['tornata'] = None
     attuale = simlib.HASS.states.get(LUCE)
     attributi = dict(attuale.attributes) if attuale is not None else _attributi()
     if chiamata.service == 'turn_off':
@@ -98,6 +153,315 @@ def controlla(nome, esito, dettaglio=''):
     CONTROLLI.append((nome, bool(esito), str(dettaglio)[:600]))
 
 
+# ------------------------------------------------------- la gif della scheda (indipendente)
+@functools.cache
+def intestazioni():
+    """Le 25 intestazioni della scheda nativa (header con un'immagine di «Intestazione»), in
+    ordine di documento, ognuna con le condizioni di tutte le card ``conditional`` che la
+    contengono."""
+    class Lettore(yaml.SafeLoader):
+        pass
+
+    def qualsiasi(lettore, _suffisso, nodo):   # i tag della scheda (!include, ...) come dati
+        if isinstance(nodo, yaml.ScalarNode):
+            return lettore.construct_scalar(nodo)
+        if isinstance(nodo, yaml.SequenceNode):
+            return lettore.construct_sequence(nodo)
+        return lettore.construct_mapping(nodo)
+
+    Lettore.add_multi_constructor('!', qualsiasi)
+    scheda = yaml.load(SCHEDA.read_text(encoding='utf-8'), Loader=Lettore)
+    trovate = []
+
+    def visita(nodo, condizioni):
+        if isinstance(nodo, dict):
+            if nodo.get('type') == 'conditional' and isinstance(nodo.get('conditions'), list):
+                condizioni = condizioni + nodo['conditions']
+            testata = nodo.get('header')
+            if isinstance(testata, dict) and 'Intestazione' in str(testata.get('image', '')):
+                trovate.append((testata['image'].split('/')[-1].split('?')[0].replace('.webp', ''), condizioni))
+            for chiave, valore in nodo.items():
+                if chiave != 'conditions':
+                    visita(valore, condizioni)
+        elif isinstance(nodo, list):
+            for valore in nodo:
+                visita(valore, condizioni)
+
+    visita(scheda, [])
+    assert len(trovate) == 25, f'intestazioni nella scheda: {len(trovate)}'
+    return trovate
+
+
+def _elenco(valore):
+    return [str(v) for v in (valore if isinstance(valore, list) else [valore])]
+
+
+def _vera(condizione):
+    """Una condizione di card conditional come la valuta il frontend (entità che non c'è:
+    «unavailable»)."""
+    tipo = condizione.get('condition', 'state')
+    if tipo in ('and', 'or'):
+        esiti = [_vera(c) for c in condizione['conditions']]
+        return all(esiti) if tipo == 'and' else any(esiti)
+    if tipo != 'state':
+        raise ValueError(f'condizione non prevista: {condizione}')
+    valore = st(condizione['entity'])
+    valore = 'unavailable' if valore is None else valore
+    if 'state' in condizione:
+        return valore in _elenco(condizione['state'])
+    return valore not in _elenco(condizione['state_not'])
+
+
+def gif_mostrate():
+    """Le intestazioni che la scheda mostra adesso, dall'alto in basso."""
+    return [gif for gif, condizioni in intestazioni() if all(_vera(c) for c in condizioni)]
+
+
+# la gif -> (colore, ritmo, testo del sensore «Segnale Luminoso in Corso»): voce 22 del
+# Pannello Informazioni e README («verde: nessuna allerta; azzurro: Umidità; rosso: CO₂/VOC;
+# giallo: Congelamento, Δ Temp. o P. di Rugiada; bianco lampeggiante: VMC OFF-Line»)
+GIF_FERMA = {        # il LED della gif con la VMC ferma o OFF-Line
+    'ferma_off_line': ('bianco', 'lampeggio', 'Bianco, lampeggio veloce'),
+    'ferma_normale': ('verde', 'respiro', 'Verde, respiro lento'),
+    'ferma_allerta': ('giallo', 'lampeggio', 'Giallo, lampeggio veloce'),
+    'ferma_allerta_lenta': ('giallo', 'respiro', 'Giallo, respiro lento'),
+}
+GIF_IN_FUNZIONE = {  # il flusso della gif con la VMC in funzione (prima parola del nome): fisso
+    'normale': ('verde', 'fisso', 'Verde fisso'),
+    'umidita': ('azzurro', 'fisso', 'Azzurro fisso'),
+    'inquinanti': ('rosso', 'fisso', 'Rosso fisso'),
+    'allerta': ('giallo', 'fisso', 'Giallo fisso'),
+}
+MEZZO_PERIODO = {'lampeggio': 0.5, 'respiro': 2.0}
+TRANSIZIONE = {'lampeggio': None, 'respiro': 2.0}
+
+
+def aspetto(gif):
+    return GIF_FERMA.get(gif) or GIF_IN_FUNZIONE[gif.split('_')[0]]
+
+
+def famiglia_hs(tinta, saturazione):
+    """Tinta 0-360 e saturazione 0-100 -> nome del colore."""
+    if saturazione < 15:
+        return 'bianco'
+    for nome, da, a in (('verde', 80, 150), ('azzurro', 165, 210), ('giallo', 40, 65)):
+        if da <= tinta <= a:
+            return nome
+    if tinta >= 345 or tinta <= 15:
+        return 'rosso'
+    return f'altro({tinta:.0f},{saturazione:.0f})'
+
+
+def famiglia_rgb(rgb):
+    tinta, saturazione, _v = colorsys.rgb_to_hsv(*(x / 255 for x in rgb))
+    return famiglia_hs(tinta * 360, saturazione * 100)
+
+
+def punto_alto():
+    """La «Luminosità Lampadina» (%), almeno 1."""
+    valore = st(LUMINOSITA)
+    return None if valore in (None, 'unknown', 'unavailable') else max(1, round(float(valore)))
+
+
+def punto_basso_valido(alta, percento):
+    """Il punto basso del ritmo: un decimo del punto alto (arrotondato), almeno 1 %."""
+    return percento in {max(1, int(alta / 10 + 0.5)), max(1, -int(-(alta / 10 - 0.5)))}
+
+
+def osservata(t):
+    """Com'è la lampadina finta all'istante t: ('spenta',) o (colore, ritmo, luminosità in %);
+    ritmo 'fisso_o_lampeggio' nei primi 0,5 s di una chiamata senza transizione (il primo
+    punto alto del lampeggio e la luce fissa non si distinguono ancora)."""
+    stato = simlib.HASS.states.get(LUCE)
+    if stato is None or stato.state != 'on':
+        return ('spenta',)
+    hs = stato.attributes.get('hs_color')
+    luminosita = stato.attributes.get('brightness')
+    if not hs or luminosita is None:
+        return ('altro', stato.state, str(dict(stato.attributes))[:120])
+    colore, percento = famiglia_hs(*hs), round(luminosita * 100 / 255, 1)
+    accensioni = [c for c in CHIAMATE if c[1] == 'turn_on' and c[0] <= t + 1e-6]
+    ultima = accensioni[-1] if accensioni else None
+    if ultima and ultima[2].get('rgb_color') and famiglia_rgb(ultima[2]['rgb_color']) == colore \
+            and abs(percento - ultima[2].get('brightness_pct', -99)) <= 0.5:
+        dati = ultima[2]
+        for ritmo, mezzo in MEZZO_PERIODO.items():
+            if dati.get('transition') != TRANSIZIONE[ritmo] or t - ultima[0] > mezzo + 0.01:
+                continue
+            prima = accensioni[-2] if len(accensioni) > 1 else None
+            if prima and prima[2].get('rgb_color') == dati['rgb_color'] \
+                    and prima[2].get('transition') == dati.get('transition') \
+                    and abs(ultima[0] - prima[0] - mezzo) <= 0.02 \
+                    and prima[2].get('brightness_pct') != dati['brightness_pct']:
+                return (colore, ritmo, (dati['brightness_pct'], prima[2].get('brightness_pct')))
+            return (colore, 'respiro' if ritmo == 'respiro' else 'fisso_o_lampeggio', (dati['brightness_pct'],))
+    return (colore, 'fisso', (percento,))
+
+
+def _uguale(stato, voluto, attributi):
+    if stato.state != voluto:
+        return False
+    if voluto != 'on':
+        return True
+    if abs((stato.attributes.get('brightness') or -99) - attributi.get('brightness', -99)) > 1:
+        return False
+    if attributi.get('color_mode') == 'color_temp':
+        return (stato.attributes.get('color_mode') == 'color_temp'
+                and stato.attributes.get('color_temp_kelvin') == attributi.get('color_temp_kelvin'))
+    hs, hs0 = stato.attributes.get('hs_color'), attributi.get('hs_color')
+    return bool(hs and hs0) and abs(hs[0] - hs0[0]) < 1 and abs(hs[1] - hs0[1]) < 1
+
+
+def com_era():
+    """La lampadina com'era prima del segnale (arancio tenue di ``segnale_acceso``) o come l'ha
+    cambiata per ultima la prova (la corrente che torna, ``luce``)."""
+    stato = simlib.HASS.states.get(LUCE)
+    if stato is None:
+        return False
+    utente = ULTIMA_UTENTE[0]
+    return _uguale(stato, 'on', DI_PRIMA) or (utente is not None and _uguale(stato, utente[0], utente[1]))
+
+
+def in_fascia():
+    """Dentro la fascia oraria (Ora Inizio uguale a Ora Fine: tutto il giorno)."""
+    from homeassistant.util import dt as dt_util
+    inizio, fine = st(INIZIO), st(FINE)
+    if inizio == fine:
+        return True
+    adesso = dt_util.now().strftime('%H:%M:%S')
+    return inizio <= adesso < fine if inizio < fine else (adesso >= inizio or adesso < fine)
+
+
+def _come_attesa(attesa, vista):
+    colore, ritmo, alta = attesa
+    if vista[0] != colore or len(vista) < 3:
+        return False
+    punti = vista[2]
+    if ritmo == 'fisso':
+        return vista[1] in ('fisso', 'fisso_o_lampeggio') and abs(punti[0] - alta) <= 0.5
+    if vista[1] == 'fisso_o_lampeggio':
+        return ritmo == 'lampeggio' and punti == (alta,)
+    return (vista[1] == ritmo and alta in punti
+            and all(p == alta or punto_basso_valido(alta, p) for p in punti))
+
+
+def confronta(t=None):
+    """(esito, motivo, atteso, osservato) adesso. esito None: non si può dire (lampadina non
+    raggiungibile o non disponibile, nessuna gif)."""
+    t = vclock._V[0] if t is None else t
+    stato = simlib.HASS.states.get(LUCE)
+    gif = gif_mostrate()
+    if stato is None or stato.state == 'unavailable' or not LAMPADINA['raggiungibile'] \
+            or (LAMPADINA['tornata'] is not None and t - LAMPADINA['tornata'] <= RIPROVA + PASSO):
+        return None, 'lampadina non raggiungibile', None, (stato.state if stato else None)
+    if st(SCELTA) != LUCE:
+        return com_era(), 'lampadina non scelta', ('com_era',), com_e()
+    if st(INVIO) != 'on':
+        # Invio su OFF spegne la lampadina; se poi la cambia qualcun altro resta com'è
+        utente, invio = ULTIMA_UTENTE[0], simlib.HASS.states.get(INVIO)
+        cambiata = utente is not None and invio is not None and utente[2] == invio.last_changed
+        vista = osservata(t)
+        return (vista == ('spenta',) or (cambiata and _uguale(stato, utente[0], utente[1])),
+                'Invio su OFF', ('spenta',), vista)
+    if not in_fascia():
+        return com_era(), 'fuori fascia oraria', ('com_era',), com_e()
+    if not gif:
+        return None, 'nessuna gif', None, osservata(t)
+    colore, ritmo, _testo = aspetto(gif[0])
+    if st(STATI) == SOLO_ALLERTE and colore == 'verde':
+        return com_era(), '+'.join(gif), ('com_era',), com_e()
+    attesa = (colore, ritmo, punto_alto())
+    vista = osservata(t)
+    return _come_attesa(attesa, vista), '+'.join(gif), attesa, vista
+
+
+def atteso():
+    """Il testo della situazione che mostra la gif in cima alla scheda (None: nessuna gif)."""
+    gif = gif_mostrate()
+    return aspetto(gif[0])[2] if gif else None
+
+
+def lampadina_allineata():
+    """La lampadina mostra adesso quello che mostra la gif (o non si può dire)."""
+    return confronta()[0] is not False
+
+
+class Misura:
+    """Il confronto lampadina <-> gif ogni ``PASSO`` s, da quando Invio Segnale Luminoso si
+    accende: gli episodi di disallineamento (inizio, durata, gif, atteso, osservato)."""
+
+    def __init__(self):
+        self.t0 = vclock._V[0]
+        self.avviata = False
+        self.fuori_da = None
+        self.episodi = []
+        self.campioni = 0
+        self.non_raggiungibile = 0.0
+        self.senza_gif = 0.0
+        self.gif_viste = {}
+
+    def campiona(self):
+        self.avviata = self.avviata or st(INVIO) == 'on'
+        if not self.avviata:
+            return None
+        rel = round(vclock._V[0] - self.t0, 2)
+        esito, motivo, attesa, vista = confronta()
+        self.campioni += 1
+        self.gif_viste[motivo] = self.gif_viste.get(motivo, 0) + 1
+        if esito is None:
+            if motivo == 'nessuna gif':
+                self.senza_gif += PASSO
+            else:
+                self.non_raggiungibile += PASSO
+        if esito is False and self.fuori_da is None:
+            self.fuori_da = dict(t=rel, gif=motivo, atteso=attesa, osservato=str(vista)[:120], testo=st(IN_CORSO),
+                                 ip=st(IP), spie=[s.rsplit('_', 1)[-1] for s in SPIE if st(s) == 'on'])
+        elif esito is not False and self.fuori_da is not None:
+            self._chiudi_episodio(rel)
+        return esito, motivo, attesa, vista
+
+    def _chiudi_episodio(self, rel):
+        self.fuori_da['durata'] = round(rel - self.fuori_da['t'], 2)
+        self.episodi.append(self.fuori_da)
+        self.fuori_da = None
+
+    @property
+    def peggiore(self):
+        return max((e['durata'] for e in self.episodi), default=0.0)
+
+    def registra(self, nome):
+        if self.fuori_da is not None:
+            self._chiudi_episodio(round(vclock._V[0] - self.t0, 2))
+        lunghi = [e for e in self.episodi if e['durata'] > SOGLIA + 1e-9]
+        controlla(nome, self.campioni > 0 and not lunghi,
+                  f'peggiore {self.peggiore} s, campioni {self.campioni}; ' + json.dumps(lunghi[:3], ensure_ascii=False))
+        CONTROLLI.append(('campioni', True, dict(peggiore=self.peggiore, episodi=self.episodi, campioni=self.campioni,
+                                                 non_raggiungibile=self.non_raggiungibile, senza_gif=self.senza_gif,
+                                                 gif_viste=self.gif_viste)))
+
+
+def _con_campionatore(caso):
+    """Il caso con il confronto lampadina <-> gif ogni ``PASSO`` s per tutta la sua durata."""
+    @functools.wraps(caso)
+    async def con_campionatore():
+        misura = Misura()
+        fermo = asyncio.Event()
+
+        async def campionatore():
+            while not fermo.is_set():
+                misura.campiona()
+                await wait(PASSO)
+        compito = asyncio.ensure_future(campionatore())
+        try:
+            await caso()
+        finally:
+            fermo.set()
+            compito.cancel()
+        misura.registra(f'lampadina come la gif della scheda ogni {PASSO} s (al massimo {SOGLIA:.0f} s fuori)')
+    return con_campionatore
+
+
+# ------------------------------------------------------------------------- aiuti dei casi
 def com_e():
     s = simlib.HASS.states.get(LUCE)
     if s is None:
@@ -105,11 +469,12 @@ def com_e():
     return (s.state, s.attributes.get('hs_color'), s.attributes.get('brightness'), s.attributes.get('color_mode'))
 
 
-def verde_al(percento):
+def colore_al(colore, percento):
+    """La lampadina accesa, fissa, di quel colore e a quella luminosità (%)."""
     s = simlib.HASS.states.get(LUCE)
-    hs = s.attributes.get('hs_color') or (None, None)
-    return (s.state == 'on' and hs[0] is not None and abs(hs[0] - 110.6) < 1
-            and s.attributes.get('brightness') == round(percento * 255 / 100))
+    hs = s.attributes.get('hs_color')
+    return (s.state == 'on' and bool(hs) and famiglia_hs(*hs) == colore
+            and abs((s.attributes.get('brightness') or 0) - percento * 255 / 100) <= 1)
 
 
 def chiamate_dal(t):
@@ -117,7 +482,28 @@ def chiamate_dal(t):
 
 
 def colori(chiamate):
-    return [(tuple(c[2].get('rgb_color', ())), c[2].get('brightness_pct')) for c in chiamate if c[1] == 'turn_on']
+    """(colore, luminosità %) delle accensioni."""
+    return [(famiglia_rgb(c[2]['rgb_color']) if 'rgb_color' in c[2] else None, c[2].get('brightness_pct'))
+            for c in chiamate if c[1] == 'turn_on']
+
+
+def spie_accese():
+    return [s.rsplit('_', 1)[-1] for s in SPIE if st(s) == 'on']
+
+
+async def attendi(condizione, massimo):
+    """Aspetta (al massimo ``massimo`` s) che la condizione sia vera: True se lo diventa."""
+    for _ in range(int(massimo / PASSO)):
+        if condizione():
+            return True
+        await wait(PASSO)
+    return bool(condizione())
+
+
+async def attendi_fine_ripristino(massimo=180):
+    """VMC ON-Line e nessuna spia velocità accesa: finito il ripristino della velocità in uso
+    prima del Black-Out."""
+    return await attendi(lambda: st(IP) == 'ON-Line' and not spie_accese(), massimo)
 
 
 async def utente(dominio, servizio, entita, **dati):
@@ -147,7 +533,7 @@ async def segnale_acceso(stati='Tutti gli Stati'):
 
 async def attendi_online(massimo=180):
     for _ in range(massimo):
-        if st('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line':
+        if st(IP) == 'ON-Line':
             return True
         await wait(1)
     return False
@@ -155,7 +541,7 @@ async def attendi_online(massimo=180):
 
 async def attendi_offline(massimo=120):
     for _ in range(massimo):
-        if st('sensor.vmc_master_status_ip_interfaccia') != 'ON-Line':
+        if st(IP) != 'ON-Line':
             return True
         await wait(1)
     return False
@@ -165,12 +551,15 @@ async def attendi_offline(massimo=120):
 async def caso_base():
     await segnale_acceso()
     controlla('testo «Verde fisso»', st(IN_CORSO) == 'Verde fisso', st(IN_CORSO))
-    controlla('lampadina verde al 60 %', verde_al(60), com_e())
-    controlla('una sola chiamata, verde 60 %', colori(CHIAMATE) == [(VERDE, 60)], CHIAMATE)
+    controlla('lampadina verde al 60 %', colore_al('verde', 60), com_e())
+    controlla('una sola chiamata, verde 60 %', colori(CHIAMATE) == [('verde', 60)], CHIAMATE)
 
 
 async def caso_black_out_solo_vmc():
-    """Black-Out della sola VMC (la lampadina resta alimentata)."""
+    """Black-Out della sola VMC (la lampadina resta alimentata): bianco lampeggiante con la VMC
+    OFF-Line e, di nuovo ON-Line, per tutto il ripristino della velocità in uso prima del
+    Black-Out (una spia velocità accesa: la scheda mostra ancora la gif ferma_off_line); finito
+    il ripristino, verde fisso."""
     await segnale_acceso()
     VMC.power(False)
     t_off = _ora()
@@ -179,15 +568,24 @@ async def caso_black_out_solo_vmc():
     controlla('Black-Out: testo «Bianco, lampeggio veloce»', st(IN_CORSO) == 'Bianco, lampeggio veloce', st(IN_CORSO))
     lampeggio = colori(chiamate_dal(t_off))
     controlla('Black-Out: bianco dal 6 % al 60 % (la Luminosità del Profilo)',
-              set(lampeggio) == {(BIANCO, 60), (BIANCO, 6)}, sorted(set(lampeggio)))
+              set(lampeggio) == {('bianco', 60), ('bianco', 6)}, sorted(set(lampeggio), key=str))
     VMC.power(True)
-    controlla('la VMC torna ON-Line', await attendi_online(), st('sensor.vmc_master_status_ip_interfaccia'))
-    await wait(20)
+    controlla('la VMC torna ON-Line', await attendi_online(), st(IP))
+    ripristino = await attendi(spie_accese, 30)
+    t_rip = _ora()
+    controlla('ripristino della velocità (spia velocità accesa): gif ferma_off_line, «Bianco, lampeggio veloce»',
+              ripristino and gif_mostrate()[:1] == ['ferma_off_line'] and st(IN_CORSO) == 'Bianco, lampeggio veloce',
+              (spie_accese(), gif_mostrate(), st(IN_CORSO)))
+    controlla('ripristino finito (nessuna spia velocità accesa)', await attendi_fine_ripristino(), spie_accese())
+    lampeggio = colori(chiamate_dal(t_rip))
+    controlla('durante il ripristino: bianco dal 6 % al 60 %', {('bianco', 60), ('bianco', 6)} <= set(lampeggio),
+              sorted(set(lampeggio), key=str))
+    await wait(2)
     t = _ora()
-    controlla('dopo il Black-Out: testo «Verde fisso»', st(IN_CORSO) == 'Verde fisso', st(IN_CORSO))
-    controlla('dopo il Black-Out: lampadina verde al 60 %', verde_al(60), com_e())
+    controlla('dopo il ripristino: testo «Verde fisso»', st(IN_CORSO) == 'Verde fisso', st(IN_CORSO))
+    controlla('dopo il ripristino: lampadina verde al 60 %', colore_al('verde', 60), com_e())
     await wait(30)
-    controlla('dopo il Black-Out: nessun lampeggio rimasto', chiamate_dal(t) == [], chiamate_dal(t))
+    controlla('dopo il ripristino: nessun lampeggio rimasto', chiamate_dal(t) == [], chiamate_dal(t))
 
 
 async def caso_black_out_casa_lampadina_spenta():
@@ -207,8 +605,11 @@ async def caso_black_out_casa_lampadina_spenta():
     LAMPADINA['raggiungibile'] = True
     luce('off')
     await wait(15)
-    controlla('lampadina tornata spenta: testo «Verde fisso» (non «In pausa»)', st(IN_CORSO) == 'Verde fisso', st(IN_CORSO))
-    controlla('lampadina tornata spenta: verde al 60 %', verde_al(60), com_e())
+    await attendi_fine_ripristino()
+    await wait(2)
+    controlla('lampadina tornata spenta, ripristino finito: testo «Verde fisso» (non «In pausa»)',
+              st(IN_CORSO) == 'Verde fisso', st(IN_CORSO))
+    controlla('lampadina tornata spenta, ripristino finito: verde al 60 %', colore_al('verde', 60), com_e())
 
 
 async def caso_black_out_casa_lampadina_accesa():
@@ -224,13 +625,15 @@ async def caso_black_out_casa_lampadina_accesa():
     LAMPADINA['raggiungibile'] = True
     luce('on', **BIANCO_CALDO)
     await wait(15)
-    controlla('lampadina riaccesa bianco caldo: torna verde al 60 %', verde_al(60), com_e())
+    await attendi_fine_ripristino()
+    await wait(2)
+    controlla('lampadina riaccesa bianco caldo, ripristino finito: torna verde al 60 %', colore_al('verde', 60), com_e())
     controlla('testo «Verde fisso»', st(IN_CORSO) == 'Verde fisso', st(IN_CORSO))
 
 
 async def caso_lampadina_che_non_risponde():
-    """Black-Out della sola VMC; al ritorno la lampadina non risponde per 25 s (Wi-Fi che si
-    ricollega): il verde arriva al tentativo dopo."""
+    """Black-Out della sola VMC; la lampadina non risponde dal ritorno della VMC fino a 20 s
+    dopo la fine del ripristino (Wi-Fi che si ricollega): il verde arriva al tentativo dopo."""
     await segnale_acceso()
     VMC.power(False)
     await attendi_offline()
@@ -238,13 +641,14 @@ async def caso_lampadina_che_non_risponde():
     LAMPADINA['raggiungibile'] = False
     VMC.power(True)
     await attendi_online()
-    await wait(5)
+    await attendi_fine_ripristino()
     t = _ora()
     await wait(20)
     LAMPADINA['raggiungibile'] = True
     await wait(12)
-    controlla('lampadina di nuovo raggiungibile: verde al 60 % entro 10 s', verde_al(60), com_e())
-    controlla('i tentativi sono verde 60 %', set(colori(chiamate_dal(t))) <= {(VERDE, 60)}, colori(chiamate_dal(t)))
+    controlla('lampadina di nuovo raggiungibile: verde al 60 % entro 10 s', colore_al('verde', 60), com_e())
+    controlla('i tentativi dopo il ripristino sono verde 60 %', set(colori(chiamate_dal(t))) <= {('verde', 60)},
+              colori(chiamate_dal(t)))
 
 
 async def caso_invio_spento():
@@ -286,55 +690,61 @@ async def caso_profilo_inizializzazione():
     controlla('notifica per scegliere la lampadina (una sola)',
               notifiche.get(NOTIFICA, {}).get('message') == "Aggiornare Manualmente l'Entità Lampadina Segnale Luminoso"
               and sum(1 for k in notifiche if 'lampadina' in k) == 1, {k: v.get('message') for k, v in notifiche.items()})
+    controlla('nessuna lampadina scelta: la lampadina resta com\'era', com_e() == COM_ERA, com_e())
     await utente('select', 'select_option', SCELTA, option=LUCE)
     await wait(3)
     controlla('lampadina scelta: la notifica sparisce', NOTIFICA not in notifiche, list(notifiche))
-    # il Profilo Inizializzazione cambia le impostazioni della VMC: la lampadina mostra lo stato
-    # che la scheda mostra adesso (Stato LED Interfaccia e velocità), al 60 %
-    modulo = sys.modules['custom_components.vmc_master.nativa.segnale']
-    situazione = modulo.SITUAZIONI[modulo.chiave_situazione(
-        st('sensor.vmc_master_stato_led_interfaccia'),
-        st('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia'))]
-    t = _ora()
+    # il Profilo Inizializzazione cambia le impostazioni della VMC: la lampadina mostra quello
+    # che la scheda mostra adesso (la gif in cima), con il punto alto al 60 %
     await wait(6)
-    picchi = {c[1] for c in colori(chiamate_dal(t))} | ({60} if situazione.ritmo == 'fisso' and verde_al(60) else set())
-    controlla(f'lampadina scelta: «{situazione.nome}» (lo stato della scheda), punto alto 60 %',
-              st(IN_CORSO) == situazione.nome and max(picchi or {0}) == 60, (st(IN_CORSO), sorted(picchi), com_e()))
+    gif = gif_mostrate()
+    controlla(f'lampadina scelta: la gif della scheda ({"+".join(gif)}), testo «{atteso()}», punto alto 60 %',
+              st(IN_CORSO) == atteso() and confronta()[0] is True and punto_alto() == 60,
+              (st(IN_CORSO), confronta(), com_e()))
 
 
 async def caso_luminosita():
     await segnale_acceso()
     await utente('number', 'set_value', LUMINOSITA, value=30)
     await wait(2)
-    controlla('Luminosità 30: verde al 30 %', verde_al(30), com_e())
+    controlla('Luminosità 30: verde al 30 %', colore_al('verde', 30), com_e())
     VMC.power(False)
     t = _ora()
     await attendi_offline()
     await wait(20)
     controlla('Luminosità 30, Black-Out: bianco dal 3 % al 30 %',
-              set(colori(chiamate_dal(t))) == {(BIANCO, 30), (BIANCO, 3)}, sorted(set(colori(chiamate_dal(t)))))
+              set(colori(chiamate_dal(t))) == {('bianco', 30), ('bianco', 3)}, sorted(set(colori(chiamate_dal(t)))))
     await utente('number', 'set_value', LUMINOSITA, value=100)
     t = _ora()
     await wait(5)
     controlla('Luminosità 100, Black-Out: bianco dal 10 % al 100 %',
-              set(colori(chiamate_dal(t))) == {(BIANCO, 100), (BIANCO, 10)}, sorted(set(colori(chiamate_dal(t)))))
+              set(colori(chiamate_dal(t))) == {('bianco', 100), ('bianco', 10)}, sorted(set(colori(chiamate_dal(t)))))
 
 
 async def caso_solo_allerte():
-    await segnale_acceso('Solo Allerte')
-    controlla('Solo Allerte senza allerte: «In attesa di un\'allerta»', st(IN_CORSO) == "In attesa di un'allerta", st(IN_CORSO))
-    controlla('Solo Allerte senza allerte: la lampadina resta com\'era', com_e() == ('on', (30.0, 50.0), 128, 'hs'), com_e())
+    """«Solo Allerte»: senza allerte la lampadina resta com'era; il bianco lampeggiante della VMC
+    OFF-Line e del ripristino dopo il Black-Out (gif ferma_off_line) è un'allerta; finito il
+    ripristino la lampadina torna com'era. Black-Out di 30 s come ``caso_black_out_solo_vmc``
+    (con 20 s, nel simulatore, al ritorno ON-Line non si accende nessuna spia velocità: nessun
+    ripristino da provare)."""
+    await segnale_acceso(SOLO_ALLERTE)
+    controlla('Solo Allerte senza allerte: «In attesa di un\'allerta»', st(IN_CORSO) == IN_ATTESA, st(IN_CORSO))
+    controlla('Solo Allerte senza allerte: la lampadina resta com\'era', com_e() == COM_ERA, com_e())
     VMC.power(False)
     t = _ora()
     await attendi_offline()
-    await wait(20)
-    controlla('Solo Allerte, Black-Out: lampeggio bianco', set(colori(chiamate_dal(t))) == {(BIANCO, 60), (BIANCO, 6)},
+    await wait(30)
+    controlla('Solo Allerte, Black-Out: lampeggio bianco', set(colori(chiamate_dal(t))) == {('bianco', 60), ('bianco', 6)},
               sorted(set(colori(chiamate_dal(t)))))
     VMC.power(True)
     await attendi_online()
-    await wait(20)
-    controlla('Solo Allerte, VMC di nuovo ON-Line: la lampadina torna com\'era',
-              com_e() == ('on', (30.0, 50.0), 128, 'hs') and st(IN_CORSO) == "In attesa di un'allerta", (com_e(), st(IN_CORSO)))
+    ripristino = await attendi(spie_accese, 30)
+    controlla('Solo Allerte, ripristino della velocità: «Bianco, lampeggio veloce» (un\'allerta)',
+              ripristino and st(IN_CORSO) == 'Bianco, lampeggio veloce', (spie_accese(), st(IN_CORSO)))
+    await attendi_fine_ripristino()
+    await wait(2)
+    controlla('Solo Allerte, ripristino finito: la lampadina torna com\'era',
+              com_e() == COM_ERA and st(IN_CORSO) == IN_ATTESA, (com_e(), st(IN_CORSO)))
 
 
 async def caso_fascia_oraria():
@@ -348,42 +758,29 @@ async def caso_fascia_oraria():
     await utente('time', 'set_value', FINE, time=fine.strftime('%H:%M:%S'))
     await wait(2)
     controlla('prima della fascia: «Fuori fascia oraria», lampadina com\'era',
-              st(IN_CORSO) == 'Fuori fascia oraria' and com_e() == ('on', (30.0, 50.0), 128, 'hs'), (st(IN_CORSO), com_e()))
+              st(IN_CORSO) == 'Fuori fascia oraria' and com_e() == COM_ERA, (st(IN_CORSO), com_e()))
     await wait((inizio - dt_util.now()).total_seconds() + 2)
-    controlla('all\'Ora Inizio: «Verde fisso» al 60 %', st(IN_CORSO) == 'Verde fisso' and verde_al(60), (st(IN_CORSO), com_e()))
+    controlla('all\'Ora Inizio: «Verde fisso» al 60 %', st(IN_CORSO) == 'Verde fisso' and colore_al('verde', 60),
+              (st(IN_CORSO), com_e()))
     await wait((fine - dt_util.now()).total_seconds() + 2)
     controlla('all\'Ora Fine: la lampadina torna com\'era (accesa, arancio tenue)',
-              com_e() == ('on', (30.0, 50.0), 128, 'hs') and st(IN_CORSO) == 'Fuori fascia oraria', (com_e(), st(IN_CORSO)))
+              com_e() == COM_ERA and st(IN_CORSO) == 'Fuori fascia oraria', (com_e(), st(IN_CORSO)))
 
 
-# ------------------------------------------- allineamento con la scheda (LED della gif)
-LED = 'sensor.vmc_master_stato_led_interfaccia'
-VEL = 'sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia'
-FREE = 'sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi'
-CAMPIONI = []
-
-
-def _modulo():
-    return sys.modules['custom_components.vmc_master.nativa.segnale']
-
-
-def atteso():
-    m = _modulo()
-    return m.SITUAZIONI[m.chiave_situazione(st(LED), st(VEL))].nome
-
-
-async def campiona(durata, passo=1.0):
-    """Ogni ``passo`` s: velocità, LED della scheda, testo del Free, testo del sensore del
-    segnale e quello atteso dal LED (la gif); i disallineamenti (oltre 2 s di fila)."""
-    fuori = 0
-    peggiore = 0
-    for _ in range(int(durata / passo)):
-        riga = (_ora(), st(VEL), st(LED), st(FREE), st(IN_CORSO), atteso())
-        CAMPIONI.append(riga)
-        fuori = fuori + passo if riga[4] != riga[5] else 0
-        peggiore = max(peggiore, fuori)
-        await wait(passo)
-    return peggiore
+async def campiona(durata):
+    """Il confronto lampadina <-> gif ogni ``PASSO`` s per ``durata`` s: il disallineamento più
+    lungo; in ``CAMPIONI`` le righe (velocità, LED, testo del Free, testo del segnale, gif,
+    esito) quando cambiano."""
+    misura = Misura()
+    for _ in range(int(durata / PASSO)):
+        esito, motivo, _attesa, _vista = misura.campiona() or (None, None, None, None)
+        riga = (_ora(), st(VEL), st(LED), st(FREE), st(IN_CORSO), motivo, esito)
+        if not CAMPIONI or CAMPIONI[-1][1:] != riga[1:]:
+            CAMPIONI.append(riga)
+        await wait(PASSO)
+    if misura.fuori_da is not None:
+        misura._chiudi_episodio(round(vclock._V[0] - misura.t0, 2))
+    return misura.peggiore
 
 
 async def azioni(lista):
@@ -403,65 +800,35 @@ async def caso_free_heating_spento():
     peggiore = max(peggiore, await campiona(70))
     await azioni([('switch', 'input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating', False)])
     peggiore = max(peggiore, await campiona(120))
-    controlla('Free Heating: la lampadina segue sempre la gif (al massimo 2 s di ritardo)', peggiore <= 2,
-              f'peggiore {peggiore} s')
-
-
-def lampadina_allineata():
-    """La lampadina mostra il colore della situazione attesa (la gif): fissa, il colore e la
-    luminosità; con il ritmo, l'ultima chiamata ha il colore della situazione."""
-    from homeassistant.util import color as color_util
-    m = _modulo()
-    if st(INVIO) == 'off':
-        # Invio spento (anche dal Panic Button): la lampadina spenta (10.3.1)
-        return st(IN_CORSO) == m.SPENTO and st(LUCE) == 'off'
-    situazione = m.SITUAZIONI[m.chiave_situazione(st(LED), st(VEL))]
-    if st(IN_CORSO) != situazione.nome:
-        return False
-    if situazione.ritmo == m.FISSO:
-        # controllo indipendente dal codice provato (vale anche sulla 10.3.0): accesa,
-        # stessa tinta e la luminosità scelta (60 %)
-        stato = simlib.HASS.states.get(LUCE)
-        if stato is None or stato.state != 'on' or not stato.attributes.get('hs_color'):
-            return False
-        tinta = color_util.color_RGB_to_hs(*situazione.colore)
-        scarto = abs(stato.attributes['hs_color'][0] - tinta[0]) % 360
-        return (min(scarto, 360 - scarto) < 2 and abs(stato.attributes['hs_color'][1] - tinta[1]) < 2
-                and abs((stato.attributes.get('brightness') or 0) - round(60 * 255 / 100)) <= 3)
-    ultime = [c for c in CHIAMATE if c[1] == 'turn_on']
-    return bool(ultime) and tuple(ultime[-1][2].get('rgb_color', ())) == situazione.colore
+    controlla(f'Free Heating: la lampadina segue sempre la gif (al massimo {SOGLIA:.0f} s fuori)',
+              peggiore <= SOGLIA + 1e-9, f'peggiore {peggiore} s')
 
 
 async def scenario_con_segnale(sc):
-    """Uno scenario dei 17.264 (gen.py) con il Segnale Luminoso acceso: ogni secondo la
-    lampadina deve mostrare quello che mostra la gif della scheda (al massimo 2 s di ritardo,
-    il tempo di una chiamata)."""
+    """Uno scenario dei 17.264 (gen.py) con il Segnale Luminoso acceso: ogni ``PASSO`` s la
+    lampadina deve mostrare quello che mostra la gif della scheda (al massimo ``SOGLIA`` s
+    fuori, il tempo di una chiamata)."""
     for a in sc.get('setup', []):
         await runner.do_action(a)
     await wait(sc.get('settle', 90))
     await segnale_acceso()
     t0 = vclock._V[0]
-    fuori = peggiore = 0
-    peggiori = []
+    misura = Misura()
     traccia = []         # i cambi di (velocità, LED, testo della lampadina) e gli interruttori
     eventi = sorted(sc['timeline'], key=lambda x: x[0])
     i = 0
-    while vclock._V[0] - t0 < sc['end']:
-        while i < len(eventi) and eventi[i][0] <= vclock._V[0] - t0:
+    while vclock._V[0] - t0 < sc['end'] - 1e-9:
+        while i < len(eventi) and eventi[i][0] <= vclock._V[0] - t0 + 1e-9:
             azione = eventi[i][1]
             if azione[0] in ('switch', 'script'):
                 traccia.append((round(vclock._V[0] - t0), azione[0], azione[1].split('.')[-1], azione[2] if len(azione) > 2 else None))
             await runner.do_action(azione); i += 1
         adesso = (st(VEL), st(LED), st(IN_CORSO))
         if not traccia or traccia[-1][1:] != adesso:
-            traccia.append((round(vclock._V[0] - t0),) + adesso)
-        ok = lampadina_allineata()
-        fuori = 0 if ok else fuori + 1
-        if fuori > peggiore:
-            peggiore = fuori
-            peggiori = (round(vclock._V[0] - t0), st(VEL), st(LED), st(IN_CORSO), atteso(), com_e())
-        await wait(1)
-    controlla(f"{sc['id']}: lampadina come la gif", peggiore <= 2, f'{peggiore} s, {peggiori}')
+            traccia.append((round(vclock._V[0] - t0, 2),) + adesso)
+        misura.campiona()
+        await wait(PASSO)
+    misura.registra(f"{sc['id']}: lampadina come la gif")
     CONTROLLI.append(('traccia', True, traccia))
     # alla fine: le voci di «Allerta Monitoraggio Totale» (perché la gif è «VMC ferma con un'altra allerta»)
     voci = ['alert_monitoraggio_black_out', 'alert_monitoraggio_umidita', 'umidita_interna_status',
@@ -473,7 +840,8 @@ async def scenario_con_segnale(sc):
     CONTROLLI.append(('allerte', True, {v: st(f'sensor.vmc_master_{v}') for v in voci}))
 
 
-CASI = {k[5:]: v for k, v in dict(globals()).items() if k.startswith('caso_')}
+CASI = {k[5:]: _con_campionatore(v) for k, v in dict(globals()).items() if k.startswith('caso_')}
+NASCOSTI = ('traccia', 'allerte', 'campioni')   # nel json, non nel riepilogo a schermo
 
 
 # ---------------------------------------------------------------------------- esecuzione
@@ -505,6 +873,7 @@ def main():
         scenari = {sc['id']: sc for fam in gen.all_scenarios().values() for sc in fam if scelta.search(sc['id'])}
         filtro = None
     nproc = int(sys.argv[4]) if len(sys.argv) > 4 else 4
+    intestazioni()       # la scheda del repository provato si legge prima di avviare
     cfg = uscita + '.cfg'
     var = runner.carica_variante('varianti.nativa4')
     if not os.path.exists(os.path.join(cfg, '.preparata')):
@@ -554,7 +923,7 @@ def main():
     json.dump(risultati, open(uscita, 'w'), ensure_ascii=False)
     passati = falliti = 0
     for ris in sorted(risultati, key=lambda r: r['caso']):
-        ris['controlli'] = [c for c in ris['controlli'] if c[0] not in ('traccia', 'allerte')]  # nel json restano
+        ris['controlli'] = [c for c in ris['controlli'] if c[0] not in NASCOSTI]  # nel json restano
         if scenari is not None and not ris.get('errore') and all(e for _, e, _ in ris['controlli']):
             passati += len(ris['controlli'])
             continue
