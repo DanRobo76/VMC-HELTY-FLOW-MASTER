@@ -812,6 +812,11 @@ def _voce_segnale() -> tuple[str, ...]:
         # 10.3.2: quando la lascia, passa all'altra dopo RILASCIO_SECONDI in tutti i casi
         "Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella"
         f" e passa a questa {s.RILASCIO_SECONDI:g} s dopo che quella la lascia.",
+        # 10.3.3: il blocco guarda dentro i gruppi di lampadine (``coperte``) e alla fine ogni
+        # lampadina del gruppo torna com'era lei (``MEMBRI``)
+        "Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due"
+        " gruppi con una lampadina in comune, contano come la stessa lampadina. Con un gruppo,"
+        " alla fine ogni sua lampadina torna com'era.",
         "<br><br>",
         "<b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira»"
         " (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.",
@@ -919,7 +924,7 @@ COMMENTI = (
     # alla rovescia) e con la 10.3.2 (testi più precisi del Ping, della fine Fascia e del
     # Segnale Luminoso, anteprima del video): la sua versione (la scheda del package resta
     # quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.2]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.3]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
