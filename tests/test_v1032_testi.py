@@ -768,15 +768,17 @@ def test_anteprima_del_video_come_nei_readme() -> None:
 # ------------------------------------------------------------------- versione 10.3.2
 def test_versione_10_3_2() -> None:
     """Manifest e intestazione della scheda nativa (riga 3, «RELEASE [VER. …]») dicono
-    10.3.2."""
+    10.3.2 o una versione dopo (la stessa: tests/test_v1033_segnale_gruppi.py)."""
     import json
+
+    from tests.versioni import almeno
 
     manifest = json.loads(
         (RADICE / "custom_components/vmc_master/manifest.json").read_text(encoding="utf-8")
     )
-    assert manifest["version"] == "10.3.2"
+    assert almeno(manifest["version"], "10.3.2")
     terza = SCHEDA.read_text(encoding="utf-8").splitlines()[2]
-    assert "SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.2]" in terza
+    assert f"SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. {manifest['version']}]" in terza
 
 
 # ---------------- decisione 1: una VMC nuova trova Invio Segnale Luminoso acceso dopo 140 s

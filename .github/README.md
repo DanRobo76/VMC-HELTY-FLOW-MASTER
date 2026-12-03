@@ -258,7 +258,7 @@ Dopo l'installazione tutto si regola dall'interfaccia, senza modificare lo YAML.
 6. regolare **Luminosità Lampadina**;
 7. accendere **Invio Segnale Luminoso**.
 
-L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assistant. Il pulsante **Prova Segnale Luminoso** mostra tutti i segnali, 3 secondi ciascuno, poi la lampadina torna come era. Spegnendo **Invio Segnale Luminoso** mentre la lampadina mostra il segnale, la lampadina si spegne. Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 secondo dopo che quella la lascia. Il pulsante **Profilo Segnale Luminoso** accende **Invio Segnale Luminoso** e rimette i valori di partenza: 08:00-21:00, «Tutti gli Stati» e luminosità 60%.
+L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assistant. Il pulsante **Prova Segnale Luminoso** mostra tutti i segnali, 3 secondi ciascuno, poi la lampadina torna come era. Spegnendo **Invio Segnale Luminoso** mentre la lampadina mostra il segnale, la lampadina si spegne. Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 secondo dopo che quella la lascia. Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina; alla fine ogni lampadina del gruppo torna come era. Il pulsante **Profilo Segnale Luminoso** accende **Invio Segnale Luminoso** e rimette i valori di partenza: 08:00-21:00, «Tutti gli Stati» e luminosità 60%.
 
 Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli aprire il **Pannello Informazioni** della scheda, con 23 voci illustrate.
 
@@ -594,7 +594,7 @@ After installation everything is set from the interface, without editing YAML.
 6. set **Luminosità Lampadina** (bulb brightness);
 7. turn on **Invio Segnale Luminoso**.
 
-The bulb list shows only the colour bulbs already in Home Assistant. The **Prova Segnale Luminoso** button shows all the signals, 3 seconds each, then the bulb goes back to how it was. Turning off **Invio Segnale Luminoso** while the bulb shows the signal turns the bulb off. Each unit has its own bulb: a bulb already used by another unit stays with that unit and passes to this one 1 second after that unit releases it. The **Profilo Segnale Luminoso** button turns on **Invio Segnale Luminoso** and sets back the starting values: 08:00-21:00, «Tutti gli Stati» and brightness 60%.
+The bulb list shows only the colour bulbs already in Home Assistant. The **Prova Segnale Luminoso** button shows all the signals, 3 seconds each, then the bulb goes back to how it was. Turning off **Invio Segnale Luminoso** while the bulb shows the signal turns the bulb off. Each unit has its own bulb: a bulb already used by another unit stays with that unit and passes to this one 1 second after that unit releases it. This also applies to light groups: a group and a bulb inside it, or two groups sharing a bulb, count as the same bulb; at the end each bulb of the group goes back to how it was. The **Profilo Segnale Luminoso** button turns on **Invio Segnale Luminoso** and sets back the starting values: 08:00-21:00, «Tutti gli Stati» and brightness 60%.
 
 Every button asks for confirmation with the «Vuoi Procedere?» popup. For details open the card's **Pannello Informazioni**, with 23 illustrated items.
 
