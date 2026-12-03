@@ -19,13 +19,14 @@ Uso (dalla radice del repository):
 
     python -I strumenti/intestazione/ricolora_led.py immagini/Intestazione [--prova]
 
-Con ``--prova`` scrive le gif nuove accanto (``*.nuova.webp``) invece di sovrascriverle.
+Con ``--prova`` scrive le gif nuove accanto (``*.nuova.webp``) invece di sovrascriverle. Una
+gif già ricolorata (LED già della tinta nuova) non si ricolora una seconda volta.
 """
 
 from __future__ import annotations
 
+import argparse
 import io
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -47,6 +48,8 @@ SOGLIA = 4.0
 PIENO = 12.0
 """Differenza da cui il pixel è tutto quello ricolorato (in mezzo una miscela)."""
 QUALITA = 90
+ANELLO = 8
+"""Pixel subito fuori dal riquadro in cui la gif gialla deve essere uguale a quella di partenza."""
 
 LAVORI = (
     ("ferma_normale.webp", "ferma_allerta_lenta.webp", VERDE),
@@ -229,14 +232,18 @@ def lavora(cartella: Path, nome: str, gialla: str, tinta: float, prova: bool) ->
     tempi_g = [f[4] for f in fotogrammi_anmf((cartella / gialla).read_bytes())]
     if len(base) != len(gial) or tempi_b != tempi_g:
         raise SystemExit(f"{nome}: fotogrammi o tempi diversi da {gialla}")
-    nuovi = [ricolora(b, g, tinta) for b, g in zip(base, gial, strict=True)]
+    if gia_ricolorata(base, tinta):
+        raise SystemExit(f"{nome}: il LED ha già la tinta {tinta:.0f}° (gif già ricolorata)")
     x0, y0, x1, y1 = RIQUADRO
-    bordo = np.zeros(base[0].shape[:2], bool)
-    bordo[y0:y1, x0:x1] = True
-    bordo[y0 + 1 : y1 - 1, x0 + 1 : x1 - 1] = False
-    for b, n in zip(base, nuovi, strict=True):
-        if not np.array_equal(b[bordo], n[bordo]):
-            raise SystemExit(f"{nome}: il bordo del riquadro cambia (alone fuori dal riquadro)")
+    # l'alone del LED giallo deve restare dentro il riquadro: subito fuori (ANELLO px) la gif
+    # gialla e quella di partenza sono uguali, a parte il rumore della compressione (< PIENO)
+    anello = np.zeros(base[0].shape[:2], bool)
+    anello[y0 - ANELLO : y1 + ANELLO, x0 - ANELLO : x1 + ANELLO] = True
+    anello[y0:y1, x0:x1] = False
+    for b, g in zip(base, gial, strict=True):
+        if np.abs(b[..., :3].astype(int) - g[..., :3].astype(int)).max(-1)[anello].max() >= PIENO:
+            raise SystemExit(f"{nome}: l'alone del LED giallo esce dal riquadro")
+    nuovi = [ricolora(b, g, tinta) for b, g in zip(base, gial, strict=True)]
     senza_perdita = b"VP8L" in dentro_anmf(originale)
     dati = scrivi_senza_perdita(nuovi, tempi_b) if senza_perdita else scrivi_con_perdita(nuovi, originale)
     uscita = cartella / (nome.replace(".webp", ".nuova.webp") if prova else nome)
@@ -266,11 +273,28 @@ def lavora(cartella: Path, nome: str, gialla: str, tinta: float, prova: bool) ->
     )
 
 
+def gia_ricolorata(base: list[np.ndarray], tinta: float) -> bool:
+    """True se nel riquadro del LED c'è già un LED acceso (saturazione oltre 0,25) della tinta
+    nuova, entro 10° (il LED bianco e quello grigio di prima non sono saturi)."""
+    x0, y0, x1, y1 = RIQUADRO
+    for fotogramma in base:
+        h, s, v = rgb_hsv(fotogramma[y0:y1, x0:x1, :3])
+        accesi = (s > 0.25) & (v > 0.75)
+        if accesi.sum() >= 20:
+            angoli = np.radians(h[accesi] * 360)
+            media = np.degrees(np.arctan2(np.sin(angoli).mean(), np.cos(angoli).mean())) % 360
+            if abs((media - tinta + 180) % 360 - 180) <= 10:
+                return True
+    return False
+
+
 def main() -> None:
-    cartella = Path(sys.argv[1] if len(sys.argv) > 1 else "immagini/Intestazione")
-    prova = "--prova" in sys.argv
+    argomenti = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    argomenti.add_argument("cartella", nargs="?", default="immagini/Intestazione", type=Path)
+    argomenti.add_argument("--prova", action="store_true", help="scrive *.nuova.webp accanto")
+    scelte = argomenti.parse_args()
     for nome, gialla, tinta in LAVORI:
-        print(lavora(cartella, nome, gialla, tinta, prova), flush=True)
+        print(lavora(scelte.cartella, nome, gialla, tinta, scelte.prova), flush=True)
 
 
 if __name__ == "__main__":

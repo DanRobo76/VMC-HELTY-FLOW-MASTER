@@ -540,8 +540,8 @@ TESTI = (
         " all'interfaccia: non comandano la VMC. Dopo il Panic Button o il Profilo"
         " Inizializzazione si ricalcolano da soli."
         # 10.3.5: il LED verde e il LED viola hanno ancora i nomi di prima nel sensore
-        " Nel sensore [Stato LED Interfaccia] il LED verde vale ancora «bianco» e il LED"
-        " viola «grigio», come prima.",
+        " Nel sensore [Stato LED Interfaccia] il LED verde ha il valore «bianco» e il LED"
+        " viola il valore «grigio».",
     ),
     # 9.0.0b47 (testi più chiari, il comportamento non cambia): la durata del Ping; 10.3.1:
     # la durata vera senza risposta (circa 5 s con icmplib, non 4) e quando compare OFF-Line;
@@ -718,8 +718,9 @@ TESTI = (
         f'<font color="{COLORE_VERDE}">■</font> Verde</td>',
         2,
     ),
-    # 10.3.5: le 7 gif con il LED nuovo e l'immagine della voce 22 hanno un «?v=» nuovo (con
-    # quello di prima il browser può mostrare l'immagine vecchia dalla sua cache)
+    # 10.3.5: le 7 gif con il LED nuovo, l'immagine della voce 22 e l'anteprima del video
+    # hanno un «?v=» nuovo (con quello di prima il browser può mostrare l'immagine vecchia
+    # dalla sua cache)
     *(
         Testo(f"{nome}?v={prima}", f"{nome}?v={IMMAGINI_LED_NUOVO}", volte)
         for nome, prima, volte in (
@@ -731,6 +732,8 @@ TESTI = (
             ("normale_velocita_3_free.webp", "20261107", 1),
             ("normale_velocita_4.webp", "20261107", 1),
             ("23_intestazione.png", "20261107b", 2),
+            # il video di presentazione con i LED nuovi (come nei README)
+            ("anteprima_scene_IT.webp", "20261201", 1),
         )
     ),
 )
@@ -858,8 +861,7 @@ def _voce_segnale() -> tuple[str, ...]:
         " e il ritmo",
         # decisione 1 (in attesa): una VMC nuova ha il Profilo Inizializzazione automatico,
         # che dalla 10.3.1 accende Invio Segnale Luminoso
-        "del LED dell'immagine in cima alla scheda (voce 22): verde senza allerte, viola con la"
-        " VMC OFF-Line. È un'opzione facoltativa; in una"
+        "del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una"
         f" VMC nuova il Profilo Inizializzazione automatico accende [{s.NOME_INVIO}]: chi non lo"
         " usa lo spegne.",
         # 10.3.1: la stessa lampadina scelta in più VMC è di quella che la prende per prima;
@@ -898,7 +900,7 @@ def _voce_segnale() -> tuple[str, ...]:
         f" «{s.SOLO_ALLERTE}» la lampadina mostra il segnale solo con un'allerta o con il viola"
         " lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);",
         f"<br>6. regolare [{s.NOME_LUMINOSITA}]: è la luminosità della luce fissa e il punto"
-        " più alto del respiro e del lampeggio, anche del viola della VMC OFF-Line;",
+        " più alto del respiro e del lampeggio;",
         f"<br>7. [{invio}] su ON.",
         "<br><br>",
         "<b>Note.</b>",

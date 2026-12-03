@@ -11543,7 +11543,7 @@ cards:
             cards:
               - type: markdown
                 content: >-
-                  <table align="center" width="100%"><tr><td width="45%"><a href="/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&category=integration"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/Video/anteprima_scene_IT.webp?v=20261201" width="100%" alt="Apri la pagina del Marketplace"></a></td><td>
+                  <table align="center" width="100%"><tr><td width="45%"><a href="/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&category=integration"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/Video/anteprima_scene_IT.webp?v=20261203" width="100%" alt="Apri la pagina del Marketplace"></a></td><td>
                   <b>VMC HELTY FLOW Plus/Elite</b><br>
                   Release installata: <b>{{ states('sensor.vmc_master_versione_corrente') }}</b><br>
                   {% set _i = states('sensor.vmc_master_versione_corrente') | trim | regex_replace('^[^0-9]*', '') %}{% set _rr = states('sensor.vmc_master_versione_repository') | trim %}{% set _r = _rr | regex_replace('^[^0-9]*', '') %}{% if not (_i is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$') and _r is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$')) %}<ha-icon icon="mdi:cloud-alert-outline"></ha-icon> {% if _i is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$') and _rr in ['Errore Connessione', 'unavailable'] %}Controllo aggiornamenti non riuscito (nessuna connessione a GitHub){% else %}Controllo aggiornamenti non riuscito{% endif %}{% else %}{% set _nr = (_r.split('b'))[0].split('.') | map('int') | list %}{% set _ni = (_i.split('b'))[0].split('.') | map('int') | list %}{% if _nr + [0] * (3 - _nr | length) + ([0, (_r.split('b'))[1] | int] if 'b' in _r else [1, 0]) > _ni + [0] * (3 - _ni | length) + ([0, (_i.split('b'))[1] | int] if 'b' in _i else [1, 0]) %}<ha-icon icon="mdi:arrow-up-bold-circle-outline"></ha-icon> <b>Aggiornamento disponibile: {{ states('sensor.vmc_master_versione_repository') }}</b>{% else %}<ha-icon icon="mdi:check-circle-outline"></ha-icon> Nessun aggiornamento{% endif %}{% endif %}<br>
@@ -13977,8 +13977,8 @@ cards:
                   <b>Come funziona.</b> Colore e scritte sono calcolati dai sensori [Stato LED Interfaccia] e [Alert Avvio
                   Interfaccia], che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia:
                   non comandano la VMC. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli.
-                  Nel sensore [Stato LED Interfaccia] il LED verde vale ancora «bianco» e il LED viola «grigio»,
-                  come prima.
+                  Nel sensore [Stato LED Interfaccia] il LED verde ha il valore «bianco» e il LED viola il valore
+                  «grigio».
                   </td></tr></table>
                   </details></blockquote></details>
 
@@ -13986,7 +13986,7 @@ cards:
                   <summary><b>23 Segnale Luminoso</b></summary>
                   <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
                   <b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore e il ritmo
-                  del LED dell'immagine in cima alla scheda (voce 22): verde senza allerte, viola con la VMC OFF-Line. È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico accende [Invio Segnale Luminoso]: chi non lo usa lo spegne.
+                  del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico accende [Invio Segnale Luminoso]: chi non lo usa lo spegne.
                   Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 s dopo che quella la lascia.
                   Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina. Con un gruppo, alla fine ogni sua lampadina torna com'era.
                   <br><br>
@@ -14010,7 +14010,7 @@ cards:
                   <br>3. impostare [Ora Inizio];
                   <br>4. impostare [Ora Fine]: la fascia oraria può andare oltre la mezzanotte; con Inizio uguale a Fine il segnale resta attivo tutto il giorno;
                   <br>5. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il viola lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);
-                  <br>6. regolare [Luminosità Lampadina]: è la luminosità della luce fissa e il punto più alto del respiro e del lampeggio, anche del viola della VMC OFF-Line;
+                  <br>6. regolare [Luminosità Lampadina]: è la luminosità della luce fissa e il punto più alto del respiro e del lampeggio;
                   <br>7. [Invio Segnale Luminoso] su ON.
                   <br><br>
                   </td></tr></table></details><details><summary>Note</summary><table><tr><td align="justify"><b>Note.</b>

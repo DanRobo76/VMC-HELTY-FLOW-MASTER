@@ -582,10 +582,11 @@ def test_colore_del_led_della_gif() -> None:
     )
     voce = _voce(23)
     assert "colore dell'allerta" not in voce and "bianco" not in voce.lower()
+    # 10.3.5: la lampadina ha il colore e il ritmo del LED (i colori sono nella tabella sotto)
     assert voce.count(
-        "con il colore e il ritmo del LED dell'immagine in cima alla scheda (voce 22):"
-        f" {colore['bianco']} senza allerte, {colore['grigio']} con la VMC OFF-Line."
+        "con il colore e il ritmo del LED dell'immagine in cima alla scheda (voce 22)."
     ) == 1
+    assert "anche del viola della VMC OFF-Line" not in voce
     for percorso in README:
         it, en = _italiano(percorso), _inglese(percorso)
         assert "con il colore dell'allerta e il ritmo del LED" not in it
@@ -757,9 +758,11 @@ SCHEDA_PACKAGE = (
 
 
 def test_anteprima_del_video_come_nei_readme() -> None:
-    """L'anteprima del video in Informazioni (scheda nativa e scheda del package) ha lo stesso
-    «?v=» dei README (il video v10 del 01-12-2026): con quello di prima (20261114) il browser
-    può mostrare l'anteprima vecchia dalla sua cache."""
+    """L'anteprima del video in Informazioni della scheda nativa ha lo stesso «?v=» dei README
+    (il video v11 del 03-12-2026, con il LED verde e viola della 10.3.5): con quello di prima
+    il browser può mostrare l'anteprima vecchia dalla sua cache. La scheda del package (quella
+    della beta, finché una VMC aspetta il passaggio) resta quella della 9.0.0b44 con il
+    «?v=» del video v10 del 01-12-2026."""
     trovate = {
         percorso: re.findall(
             r"anteprima_scene_(IT|EN)\.webp\?v=(\w+)", percorso.read_text(encoding="utf-8")
@@ -769,7 +772,10 @@ def test_anteprima_del_video_come_nei_readme() -> None:
     assert {p: len(t) for p, t in trovate.items()} == {
         SCHEDA: 1, SCHEDA_PACKAGE: 1, README[0]: 2, README[1]: 2
     }
-    assert {v for t in trovate.values() for _lingua, v in t} == {"20261201"}
+    assert {v for p, t in trovate.items() if p != SCHEDA_PACKAGE for _lingua, v in t} == {
+        "20261203"
+    }
+    assert trovate[SCHEDA_PACKAGE] == [("IT", "20261201")]
 
 
 # ------------------------------------------------------------------- versione 10.3.2

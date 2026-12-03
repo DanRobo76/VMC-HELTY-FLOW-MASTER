@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER/raw/main/Video/VMC_MASTER_promo_IT.mp4">
-    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_IT.webp?v=20261201" alt="Video di presentazione di VMC MASTER (2 minuti e 1 secondo)" width="100%">
+    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_IT.webp?v=20261203" alt="Video di presentazione di VMC MASTER (2 minuti e 1 secondo)" width="100%">
   </a>
   <br>
   <sub>Video di presentazione · 2 minuti e 1 secondo · clicca per scaricarlo</sub>
@@ -361,7 +361,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 
 <p align="center">
   <a href="https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER/raw/main/Video/VMC_MASTER_promo_EN.mp4">
-    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261201" alt="VMC MASTER presentation video (2 minutes 1 second)" width="720">
+    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261203" alt="VMC MASTER presentation video (2 minutes 1 second)" width="720">
   </a>
   <br>
   <sub>Presentation video · 2 minutes 1 second · click to download</sub>
@@ -393,7 +393,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 | <sub>**Indoor humidity control**</sub> | <sub>Automatic start at the scheduled speed, also with dry air (≤ 35%), and return to the stored speed</sub> |
 | <sub>**Calendar**</sub> | <sub>2 time slots for each day of the week and 2 monthly periods</sub> |
 | <sub>**Dynamic entity selection**</sub> | <sub>Home Assistant sensors and weather services instead of the unit's own sensors, with offsets</sub> |
-| <sub>**Animated header**</sub> | <sub>The airflow moves according to the flow rate and the LED colour shows the state: green normal, yellow alert (breathing when the unit is stopped with warnings present), blue humidity, red pollutants, purple off-line; the «Alert», «Alert Δ Temp.» and «Alert Free» labels under the unlit buttons warn, before you start the unit, that an alert would stop it or slow it down [Pannello Informazioni → item 22]</sub> |
+| <sub>**Animated header**</sub> | <sub>The airflow moves according to the flow rate and the LED colour shows the state: green normal, yellow alert (breathing when the unit is stopped with warnings present), blue humidity, red pollutants, purple OFF-Line; the «Alert», «Alert Δ Temp.» and «Alert Free» labels under the unlit buttons warn, before you start the unit, that an alert would stop it or slow it down [Pannello Informazioni → item 22]</sub> |
 | <sub>**Alerts and notifications**</sub> | <sub>On mobile devices and through Media Players</sub> |
 | <sub>**Multiple units**</sub> | <sub>Each unit is added from *Devices & services*: for a unit already on the network the IP is enough</sub> |
 | <sub>**First installation**</sub> | <sub>Connect a new unit to the home Wi-Fi directly from Home Assistant, without the Air Guard app; afterwards the unit can still be used from the Air Guard app</sub> |

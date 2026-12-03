@@ -17,11 +17,15 @@ spostata della differenza di larghezza fra la scritta nuova e quella di prima.
 Uso (dalla radice del repository; le gif di prima, per esempio da ``git show``, in una cartella):
 
     python -I strumenti/intestazione/ricolora_immagine_23.py <cartella gif di prima>
+
+Un'immagine già aggiornata (LED dei 3 esempi già verde e viola) non si aggiorna una seconda
+volta.
 """
 
 from __future__ import annotations
 
-import sys
+import argparse
+import colorsys
 from pathlib import Path
 
 import numpy as np
@@ -38,11 +42,11 @@ RIQUADRO = (640, 292, 880, 404)
 """Il riquadro del LED nel fotogramma 1520x540 (come in ``ricolora_led.py``)."""
 
 # (gif, fotogramma, angolo dell'esempio, scritta di prima, scritta nuova, penna della scritta
-# sulla tela doppia)
+# sulla tela doppia, tinta del LED nuovo)
 ESEMPI = (
-    ("ferma_off_line.webp", 0, (11, 96), "Grigio", "Viola", (34, 608)),
-    ("ferma_normale.webp", 0, (588, 96), "Bianco, fermo", "Verde, fermo", (1188, 608)),
-    ("normale_velocita_3_free.webp", 10, (588, 363), "Bianco", "Verde", (1188, 1142)),
+    ("ferma_off_line.webp", 0, (11, 96), "Grigio", "Viola", (34, 608), 275),
+    ("ferma_normale.webp", 0, (588, 96), "Bianco, fermo", "Verde, fermo", (1188, 608), 82),
+    ("normale_velocita_3_free.webp", 10, (588, 363), "Bianco", "Verde", (1188, 1142), 82),
 )
 
 
@@ -80,8 +84,8 @@ def scritta(tavola: np.ndarray, angolo: tuple[int, int], prima: str, dopo: str, 
     y1 = y0 + 40
     fascia = tavola[y0:y1, x0 : x0 + 560]
     colonne = inchiostro(fascia)
-    # la scritta di prima finisce dove comincia il primo spazio largo (> 12 px) dopo la sua
-    # larghezza; poi viene la descrizione
+    # la scritta di prima finisce poco dopo il suo inizio più metà della sua larghezza sulla
+    # tela doppia (+2 px); le colonne con inchiostro dopo quel punto sono la descrizione
     fine_scritta = x0 + int(colonne[0]) + round(font.getlength(prima) / 2) + 2
     descrizione = [x0 + int(c) for c in colonne if x0 + c > fine_scritta]
     d0, d1 = descrizione[0], descrizione[-1]
@@ -96,9 +100,29 @@ def scritta(tavola: np.ndarray, angolo: tuple[int, int], prima: str, dopo: str, 
     tavola[y0:y1, a:b] = np.asarray(tela.resize((b - a, y1 - y0), Image.LANCZOS))
 
 
+def tinta_del_led(esempio: np.ndarray) -> float | None:
+    """Tinta media (gradi) dei pixel accesi e saturi nel riquadro del LED dell'esempio."""
+    scala = LATO[0] / 1520
+    x0, y0, x1, y1 = (round(v * scala) for v in RIQUADRO)
+    pixel = esempio[y0:y1, x0:x1].reshape(-1, 3) / 255
+    tinte = [
+        colorsys.rgb_to_hsv(*p)[0] * 360
+        for p in pixel.tolist()
+        if max(p) > 0.75 and (max(p) - min(p)) / max(p) > 0.25
+    ]
+    if len(tinte) < 10:
+        return None
+    angoli = np.radians(tinte)
+    return float(np.degrees(np.arctan2(np.sin(angoli).mean(), np.cos(angoli).mean())) % 360)
+
+
 def main(vecchie: Path) -> None:
     tavola = np.asarray(Image.open(IMMAGINE).convert("RGB")).astype(float)
-    for nome, indice, (x, y), prima, dopo, penna in ESEMPI:
+    for nome, _indice, (x, y), *_scritte, tinta in ESEMPI:
+        attuale = tinta_del_led(tavola[y : y + LATO[1], x : x + LATO[0]])
+        if attuale is not None and abs((attuale - tinta + 180) % 360 - 180) <= 10:
+            raise SystemExit(f"{nome}: il LED dell'esempio è già {tinta}° (immagine già aggiornata)")
+    for nome, indice, (x, y), prima, dopo, penna, _tinta in ESEMPI:
         esempio = tavola[y : y + LATO[1], x : x + LATO[0]]
         tavola[y : y + LATO[1], x : x + LATO[0]] = nuovo_esempio(
             vecchie / nome, GIF / nome, indice, esempio
@@ -108,4 +132,6 @@ def main(vecchie: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    argomenti = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    argomenti.add_argument("vecchie", type=Path, help="cartella con le gif di prima")
+    main(argomenti.parse_args().vecchie)

@@ -251,8 +251,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # Entità Scelte non Disponibili (solo con Invio Notifica acceso e la VMC ON-Line);
         # 10.3.5: + i 5 testi della voce 22 con il LED verde e il LED viola (2 frasi, 3 righe
         # della tabella dei colori) e i 10 «?v=» nuovi delle 7 gif con il LED nuovo (8: la gif
-        # ferma_off_line c'è 2 volte) e dell'immagine della voce 22 (2, link e immagine)
-        "testo": 90,
+        # ferma_off_line c'è 2 volte), dell'immagine della voce 22 (2, link e immagine) e
+        # dell'anteprima del video (1)
+        "testo": 91,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -263,7 +264,7 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "riga nuova": 2,
         "blocco nuovo": 2,
     }
-    assert sum(per_tipo.values()) == 2449
+    assert sum(per_tipo.values()) == 2450
 
 
 # ------------------------------------------------------------------------ i testi
