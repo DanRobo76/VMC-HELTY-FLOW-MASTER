@@ -45,7 +45,9 @@ MOTORE (sotto le costanti):
   mostra nulla (``STATI_SENSORE``). Il ritmo è un task per VMC (``FISSO``: una sola
   chiamata ``light.turn_on``; ``RESPIRO`` e ``LAMPEGGIO``: punto alto e punto basso
   ripetuti), cancellato a ogni cambio; ogni chiamata alla lampadina ha un ``Context``
-  suo, così un cambio della lampadina fatto da altri si riconosce.
+  suo, così un cambio della lampadina fatto da altri si riconosce. Dalla 10.3.3 un battito
+  di respiro o lampeggio parte solo se la lampadina ha risposto al battito di prima (con
+  una lampadina lenta o che non risponde le chiamate non si accumulano più).
 - Fotografia: quando il segnale parte la lampadina si fotografa (acceso/spento, luminosità,
   modo e colore del modo, effetto) e quando finisce (fine fascia, «Solo Allerte» senza
   allerta, fine della Prova, altra lampadina) si rimette com'era. Dalla 10.3.1 Invio su OFF
@@ -499,13 +501,16 @@ def lampadine_a_colori(hass: HomeAssistant) -> list[str]:
 def membri_diretti(hass: HomeAssistant, lampadina: str) -> tuple[str, ...]:
     """10.3.3: le lampadine direttamente dentro il gruppo ``lampadina`` (``ATTRIBUTI_MEMBRI``),
     nessuna se non è un gruppo. Con il gruppo non disponibile o sconosciuto senza l'elenco
-    valgono quelle viste l'ultima volta (``DATI_MEMBRI``)."""
+    valgono quelle viste l'ultima volta (``DATI_MEMBRI``). L'elenco può essere una lista, una
+    tupla o un insieme (i gruppi Hue: ``entity_id`` è un set, messo in ordine)."""
     noti = hass.data.setdefault(DATI_MEMBRI, {})
     stato = hass.states.get(lampadina)
     membri: list[str] = []
     attributi = stato.attributes if stato is not None else {}
     for attributo in ATTRIBUTI_MEMBRI:
         elenco = attributi.get(attributo)
+        if isinstance(elenco, set | frozenset):
+            elenco = sorted(m for m in elenco if isinstance(m, str))
         if not isinstance(elenco, list | tuple):
             continue
         for membro in elenco:
@@ -1347,13 +1352,21 @@ class SegnaleLuminoso:
 
     async def _ripeti(self, lampadina: str, situazione: Situazione, alta: int) -> None:
         """Respiro (con la transizione lenta) e lampeggio: punto alto, punto basso, ogni
-        mezzo periodo, finché il task non si cancella."""
+        mezzo periodo, finché il task non si cancella. 10.3.3: un battito parte solo se la
+        chiamata del battito di prima ha già avuto la risposta della lampadina; se no
+        salta (prima, con una lampadina lenta o che non risponde, le chiamate si
+        accumulavano senza limite, e quando la lampadina tornava a rispondere arrivavano
+        tutte insieme, vecchie)."""
         bassa = luminosita_bassa(alta)
         meta = PERIODO[situazione.ritmo] / 2
         transizione = meta if situazione.ritmo == RESPIRO else None
+        battito: asyncio.Task[None] | None = None
         while True:
             for luminosita in (alta, bassa):
-                self._accendi(lampadina, situazione.colore, luminosita, transizione)
+                if battito is None or battito.done():
+                    battito = self._accendi(
+                        lampadina, situazione.colore, luminosita, transizione
+                    )
                 await asyncio.sleep(meta)
 
     @callback
@@ -1431,7 +1444,7 @@ class SegnaleLuminoso:
         colore: tuple[int, int, int],
         luminosita: int,
         transizione: float | None = None,
-    ) -> None:
+    ) -> asyncio.Task[None]:
         dati: dict[str, Any] = {
             ATTR_ENTITY_ID: lampadina,
             ATTR_RGB_COLOR: list(colore),
@@ -1447,27 +1460,27 @@ class SegnaleLuminoso:
             # 10.3.1: un effetto in corso (per esempio un arcobaleno) coprirebbe il colore
             # del segnale: si spegne (la fotografia lo rimette alla fine)
             dati[ATTR_EFFECT] = EFFECT_OFF
-        self._luce("turn_on", dati)
+        return self._luce("turn_on", dati)
 
     @callback
     def _luce(
         self, servizio: str, dati: dict[str, Any], foto: Fotografia | None = None
-    ) -> None:
+    ) -> asyncio.Task[None]:
         """Una chiamata alla lampadina, con un Context suo (i cambi che ne vengono sono
         del segnale). Parte al prossimo giro del ciclo degli eventi, nell'ordine: i cambi
         della lampadina arrivano dopo che il motore ha finito di decidere. ``foto``: la
-        fotografia che la chiamata rimette."""
-        self._luci([(servizio, dati)], foto)
+        fotografia che la chiamata rimette. Restituisce il task della chiamata."""
+        return self._luci([(servizio, dati)], foto)
 
     @callback
     def _luci(
         self, chiamate: list[tuple[str, dict[str, Any]]], foto: Fotografia | None = None
-    ) -> None:
+    ) -> asyncio.Task[None]:
         """Come ``_luce``, per una o più chiamate insieme (10.3.3: quelle che rimettono
         com'erano le lampadine di un gruppo), ognuna con un Context suo."""
         con_contesto = [(servizio, dati, Context()) for servizio, dati in chiamate]
         self._nostri.extend(contesto.id for _servizio, _dati, contesto in con_contesto)
-        self.hass.async_create_task(
+        return self.hass.async_create_task(
             self._chiama(con_contesto, foto), eager_start=False
         )
 

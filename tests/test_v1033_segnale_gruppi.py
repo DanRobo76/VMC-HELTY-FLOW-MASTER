@@ -205,6 +205,37 @@ async def test_una_lampadina_una_vmc_anche_nei_gruppi(
     _come_prima(hass, *PRIMA)
 
 
+class GruppoHue(LampadinaVera):
+    """Un gruppo come quelli di Hue (``grouped_light``): le sue lampadine nell'attributo
+    «entity_id», che è un set (homeassistant/components/hue/v2/group.py)."""
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return {"is_hue_group": True, "entity_id": {BETA, ALFA}}
+
+
+async def test_gruppo_hue_e_una_sua_lampadina(hass: HomeAssistant, banco, freezer) -> None:
+    """La «prova» sul gruppo Hue, la «seconda» su alfa (dentro il gruppo Hue): «Lampadina
+    usata da un'altra VMC», nessuna chiamata ad alfa; a fine fascia della «prova» alfa e
+    beta tornano come erano, una per una, e la «seconda» prende alfa."""
+    lampadine = await _due_vmc(hass, banco, freezer)
+    hue = GruppoHue("hue", True)
+    await (await aggiungi_con_piattaforme(hass))("light", [hue])
+    await hass.async_block_till_done()
+    await _accendi(hass, "prova", "light.hue")
+    assert _testo_di(hass, "prova") == "Verde fisso"
+    assert hue.chiamate
+    await _accendi(hass, "seconda", ALFA)
+    await _avanza(hass, freezer, 3)
+    assert _testo_di(hass, "seconda") == USATA
+    assert lampadine[ALFA].chiamate == []
+    await _fine_fascia(hass, "prova")
+    _come_prima(hass, ALFA, BETA)
+    assert [servizio for servizio, _dati in lampadine[BETA].chiamate] == ["turn_off"]
+    await _avanza_esatto(hass, freezer, RILASCIO_SECONDI)
+    assert _testo_di(hass, "seconda") == GIALLO_LAMPEGGIO
+
+
 async def test_lampadine_senza_nulla_in_comune(hass: HomeAssistant, banco, freezer) -> None:
     """Controllo: un gruppo e una lampadina che non c'è dentro (gamma non è in «gruppo»):
     ognuna la sua, le due VMC mostrano il loro segnale insieme."""
@@ -439,6 +470,11 @@ def test_membri_dei_gruppi(hass: HomeAssistant) -> None:
     assert membri_diretti(hass, GRUPPO) == ()
     assert GRUPPO not in hass.data[DATI_MEMBRI]
     assert membri_diretti(hass, "Aggiorna Elenco Lampadine") == ()
+    # gruppo Hue: «entity_id» è un set (homeassistant/components/hue/v2/group.py), in ordine
+    hass.states.async_set(GRUPPO, STATE_ON, {"is_hue_group": True, "entity_id": {BETA, ALFA, 3}})
+    assert membri_diretti(hass, GRUPPO) == (ALFA, BETA)
+    hass.states.async_set(GRUPPO, STATE_ON, {"group_entities": frozenset({GAMMA})})
+    assert membri_diretti(hass, GRUPPO) == (GAMMA,)
 
 
 def test_dentro_i_gruppi_anche_annidati(hass: HomeAssistant) -> None:
