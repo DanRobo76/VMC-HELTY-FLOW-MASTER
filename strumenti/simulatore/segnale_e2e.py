@@ -219,9 +219,10 @@ def gif_mostrate():
 
 # la gif -> (colore, ritmo, testo del sensore «Segnale Luminoso in Corso»): voce 22 del
 # Pannello Informazioni e README («verde: nessuna allerta; azzurro: Umidità; rosso: CO₂/VOC;
-# giallo: Congelamento, Δ Temp. o P. di Rugiada; bianco lampeggiante: VMC OFF-Line»)
+# giallo: Congelamento, Δ Temp. o P. di Rugiada; viola lampeggiante: VMC OFF-Line»; dalla 10.3.5 il
+# LED della gif è verde senza allerte e viola con la VMC OFF-Line, come la lampadina)
 GIF_FERMA = {        # il LED della gif con la VMC ferma o OFF-Line
-    'ferma_off_line': ('bianco', 'lampeggio', 'Bianco, lampeggio veloce'),
+    'ferma_off_line': ('viola', 'lampeggio', 'Viola, lampeggio veloce'),
     'ferma_normale': ('verde', 'respiro', 'Verde, respiro lento'),
     'ferma_allerta': ('giallo', 'lampeggio', 'Giallo, lampeggio veloce'),
     'ferma_allerta_lenta': ('giallo', 'respiro', 'Giallo, respiro lento'),
@@ -244,7 +245,9 @@ def famiglia_hs(tinta, saturazione):
     """Tinta 0-360 e saturazione 0-100 -> nome del colore."""
     if saturazione < 15:
         return 'bianco'
-    for nome, da, a in (('verde', 80, 150), ('azzurro', 165, 210), ('giallo', 40, 65)):
+    for nome, da, a in (
+        ('verde', 80, 150), ('azzurro', 165, 210), ('giallo', 40, 65), ('viola', 255, 300)
+    ):
         if da <= tinta <= a:
             return nome
     if tinta >= 345 or tinta <= 15:
@@ -556,7 +559,7 @@ async def caso_base():
 
 
 async def caso_black_out_solo_vmc():
-    """Black-Out della sola VMC (la lampadina resta alimentata): bianco lampeggiante con la VMC
+    """Black-Out della sola VMC (la lampadina resta alimentata): viola lampeggiante con la VMC
     OFF-Line e, di nuovo ON-Line, per tutto il ripristino della velocità in uso prima del
     Black-Out (una spia velocità accesa: la scheda mostra ancora la gif ferma_off_line); finito
     il ripristino, verde fisso."""
@@ -565,20 +568,20 @@ async def caso_black_out_solo_vmc():
     t_off = _ora()
     await attendi_offline()
     await wait(30)
-    controlla('Black-Out: testo «Bianco, lampeggio veloce»', st(IN_CORSO) == 'Bianco, lampeggio veloce', st(IN_CORSO))
+    controlla('Black-Out: testo «Viola, lampeggio veloce»', st(IN_CORSO) == 'Viola, lampeggio veloce', st(IN_CORSO))
     lampeggio = colori(chiamate_dal(t_off))
-    controlla('Black-Out: bianco dal 6 % al 60 % (la Luminosità del Profilo)',
-              set(lampeggio) == {('bianco', 60), ('bianco', 6)}, sorted(set(lampeggio), key=str))
+    controlla('Black-Out: viola dal 6 % al 60 % (la Luminosità del Profilo)',
+              set(lampeggio) == {('viola', 60), ('viola', 6)}, sorted(set(lampeggio), key=str))
     VMC.power(True)
     controlla('la VMC torna ON-Line', await attendi_online(), st(IP))
     ripristino = await attendi(spie_accese, 30)
     t_rip = _ora()
-    controlla('ripristino della velocità (spia velocità accesa): gif ferma_off_line, «Bianco, lampeggio veloce»',
-              ripristino and gif_mostrate()[:1] == ['ferma_off_line'] and st(IN_CORSO) == 'Bianco, lampeggio veloce',
+    controlla('ripristino della velocità (spia velocità accesa): gif ferma_off_line, «Viola, lampeggio veloce»',
+              ripristino and gif_mostrate()[:1] == ['ferma_off_line'] and st(IN_CORSO) == 'Viola, lampeggio veloce',
               (spie_accese(), gif_mostrate(), st(IN_CORSO)))
     controlla('ripristino finito (nessuna spia velocità accesa)', await attendi_fine_ripristino(), spie_accese())
     lampeggio = colori(chiamate_dal(t_rip))
-    controlla('durante il ripristino: bianco dal 6 % al 60 %', {('bianco', 60), ('bianco', 6)} <= set(lampeggio),
+    controlla('durante il ripristino: viola dal 6 % al 60 %', {('viola', 60), ('viola', 6)} <= set(lampeggio),
               sorted(set(lampeggio), key=str))
     await wait(2)
     t = _ora()
@@ -712,17 +715,17 @@ async def caso_luminosita():
     t = _ora()
     await attendi_offline()
     await wait(20)
-    controlla('Luminosità 30, Black-Out: bianco dal 3 % al 30 %',
-              set(colori(chiamate_dal(t))) == {('bianco', 30), ('bianco', 3)}, sorted(set(colori(chiamate_dal(t)))))
+    controlla('Luminosità 30, Black-Out: viola dal 3 % al 30 %',
+              set(colori(chiamate_dal(t))) == {('viola', 30), ('viola', 3)}, sorted(set(colori(chiamate_dal(t)))))
     await utente('number', 'set_value', LUMINOSITA, value=100)
     t = _ora()
     await wait(5)
-    controlla('Luminosità 100, Black-Out: bianco dal 10 % al 100 %',
-              set(colori(chiamate_dal(t))) == {('bianco', 100), ('bianco', 10)}, sorted(set(colori(chiamate_dal(t)))))
+    controlla('Luminosità 100, Black-Out: viola dal 10 % al 100 %',
+              set(colori(chiamate_dal(t))) == {('viola', 100), ('viola', 10)}, sorted(set(colori(chiamate_dal(t)))))
 
 
 async def caso_solo_allerte():
-    """«Solo Allerte»: senza allerte la lampadina resta com'era; il bianco lampeggiante della VMC
+    """«Solo Allerte»: senza allerte la lampadina resta com'era; il viola lampeggiante della VMC
     OFF-Line e del ripristino dopo il Black-Out (gif ferma_off_line) è un'allerta; finito il
     ripristino la lampadina torna com'era. Black-Out di 30 s come ``caso_black_out_solo_vmc``
     (con 20 s, nel simulatore, al ritorno ON-Line non si accende nessuna spia velocità: nessun
@@ -734,13 +737,13 @@ async def caso_solo_allerte():
     t = _ora()
     await attendi_offline()
     await wait(30)
-    controlla('Solo Allerte, Black-Out: lampeggio bianco', set(colori(chiamate_dal(t))) == {('bianco', 60), ('bianco', 6)},
+    controlla('Solo Allerte, Black-Out: lampeggio viola', set(colori(chiamate_dal(t))) == {('viola', 60), ('viola', 6)},
               sorted(set(colori(chiamate_dal(t)))))
     VMC.power(True)
     await attendi_online()
     ripristino = await attendi(spie_accese, 30)
-    controlla('Solo Allerte, ripristino della velocità: «Bianco, lampeggio veloce» (un\'allerta)',
-              ripristino and st(IN_CORSO) == 'Bianco, lampeggio veloce', (spie_accese(), st(IN_CORSO)))
+    controlla('Solo Allerte, ripristino della velocità: «Viola, lampeggio veloce» (un\'allerta)',
+              ripristino and st(IN_CORSO) == 'Viola, lampeggio veloce', (spie_accese(), st(IN_CORSO)))
     await attendi_fine_ripristino()
     await wait(2)
     controlla('Solo Allerte, ripristino finito: la lampadina torna com\'era',

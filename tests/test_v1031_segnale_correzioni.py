@@ -9,7 +9,7 @@
 2. «Se chiudo l'interruttore Invio Segnale Luminoso deve spegnere la lampadina»: Invio su OFF
    (anche dal Panic Button) spegne la lampadina del segnale invece di rimetterla com'era; a
    fine fascia, con «Solo Allerte» e dopo la Prova la lampadina torna com'era come prima.
-3. La luminosità del bianco della VMC OFF-Line è la «Luminosità Lampadina» (60 % con il
+3. La luminosità del lampeggio della VMC OFF-Line (viola dalla 10.3.5) è la «Luminosità Lampadina» (60 % con il
    Profilo, prima il 40 % cioè 24 %): vedi ``test_v103_segnale_luminoso.test_luminosita``.
 
 Ogni prova qui sotto non passa con il codice della 10.3.0 (128ea13) e passa con la 10.3.1.

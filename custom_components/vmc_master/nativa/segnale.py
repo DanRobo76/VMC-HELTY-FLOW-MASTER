@@ -1,4 +1,4 @@
-"""Il Segnale Luminoso (10.3, corretto nella 10.3.1, nella 10.3.2 e nella 10.3.3): una lampadina smart a colori mostra lo stato della VMC.
+"""Il Segnale Luminoso (10.3, corretto nella 10.3.1, nella 10.3.2 e nella 10.3.3; viola con la VMC OFF-Line dalla 10.3.5): una lampadina smart a colori mostra lo stato della VMC.
 
 Il colore è quello della gif di intestazione della scheda per la stessa situazione (stessa
 regola: il sensore «Stato LED Interfaccia», ``sensor.vmc_‹nome›_stato_led_interfaccia``, la
@@ -24,8 +24,8 @@ unique_id ``vmc_‹nome›_<oggetto>``):
   (mdi:format-list-checks): «Tutti gli Stati» (predefinito) o «Solo Allerte»;
 - number ``segnale_luminoso_luminosita`` «Luminosità Lampadina» (mdi:brightness-6): 5-100 %,
   passo 5, cursore, predefinito 60: la luce fissa e il punto alto del respiro e del lampeggio
-  di tutte le situazioni (dalla 10.3.1 anche del bianco della VMC OFF-Line), il punto basso
-  è il 10 %;
+  di tutte le situazioni (dalla 10.3.1 anche del lampeggio della VMC OFF-Line, viola dalla
+  10.3.5), il punto basso è il 10 %;
 - time ``segnale_luminoso_start_time`` «Segnale Luminoso - Ora Inizio» (predefinito 08:00);
 - time ``segnale_luminoso_end_time`` «Segnale Luminoso - Ora Fine» (predefinito 21:00);
 - sensor ``segnale_luminoso_in_corso`` «Segnale Luminoso in Corso»
@@ -301,7 +301,9 @@ VERDE = (40, 255, 0)
 AZZURRO = (0, 230, 255)
 ROSSO = (255, 0, 0)
 GIALLO = (255, 220, 0)
-BIANCO = (255, 255, 255)
+VIOLA = (150, 0, 255)
+"""10.3.5: il colore della VMC OFF-Line, come il LED viola della gif ferma_off_line (prima
+bianco: una lampadina non sa fare il grigio, che è un bianco poco luminoso)."""
 
 FISSO = "fisso"
 RESPIRO = "respiro"
@@ -317,7 +319,7 @@ PERIODO = {RESPIRO: 4.0, LAMPEGGIO: 1.0}
 class Situazione:
     """Che cosa mostra la lampadina: colore, ritmo, se è un'allerta (per «Solo Allerte») e il
     testo del sensore. La luminosità è per tutte la «Luminosità Lampadina» (dalla 10.3.1 anche
-    per il bianco della VMC OFF-Line, prima al 40 %)."""
+    per il lampeggio della VMC OFF-Line, prima al 40 %)."""
 
     nome: str
     colore: tuple[int, int, int]
@@ -326,7 +328,8 @@ class Situazione:
 
 
 SITUAZIONI = {
-    # Stato LED Interfaccia «bianco»: VMC in funzione senza allerte / ferma senza allerte
+    # Stato LED Interfaccia «bianco»: VMC in funzione senza allerte / ferma senza allerte (dalla
+    # 10.3.5 il LED della gif è verde; lo stato si chiama ancora «bianco», per le automazioni)
     "bianco": Situazione("Verde fisso", VERDE, FISSO, False),
     "bianco_ferma": Situazione("Verde, respiro lento", VERDE, RESPIRO, False),
     # «blu»: Umidità
@@ -340,8 +343,9 @@ SITUAZIONI = {
     # «giallo lento»: VMC ferma con un'altra allerta in corso
     "giallo lento": Situazione("Giallo, respiro lento", GIALLO, RESPIRO, True),
     # «grigio»: VMC OFF-Line o Non disponibile (anche durante un Black-Out) e, dalla 10.3.2,
-    # VMC di nuovo ON-Line con il ripristino della velocità in uso prima del Black-Out in corso
-    "grigio": Situazione("Bianco, lampeggio veloce", BIANCO, LAMPEGGIO, True),
+    # VMC di nuovo ON-Line con il ripristino della velocità in uso prima del Black-Out in corso;
+    # dalla 10.3.5 viola, come il LED della gif (lo stato si chiama ancora «grigio»)
+    "grigio": Situazione("Viola, lampeggio veloce", VIOLA, LAMPEGGIO, True),
 }
 """Le 8 situazioni, nell'ordine della Prova. Chiave: lo Stato LED Interfaccia, con «_ferma»
 quando la velocità per l'interfaccia è «Velocità 0» (solo «bianco» e «giallo» cambiano) e
@@ -381,7 +385,7 @@ SPIE_VELOCITA = ("0", "1", "2", "3", "4", "notturna", "iperventilazione", "freec
 """10.3.2: le 8 spie velocità (``binary_sensor.vmc_‹nome›_spia_velocita_‹spia›``, aiutanti
 ``input_boolean.spia_velocita_‹spia›`` del package). Con la VMC di nuovo ON-Line una spia
 accesa vuol dire «ripristino della velocità in uso prima del Black-Out in corso»: la scheda
-mostra la gif ferma_off_line (bianco, lampeggio veloce) e, con tutte le spie spente, le gif
+mostra la gif ferma_off_line (LED viola che lampeggia) e, con tutte le spie spente, le gif
 dello Stato LED Interfaccia."""
 
 MODI_A_COLORI = frozenset(

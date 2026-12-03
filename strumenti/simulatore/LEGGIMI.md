@@ -260,13 +260,18 @@ disponibile e, se torna raggiungibile senza cambiare stato, i 10 s del tentativo
 
 Il 01-12-2026 (1 processo, 12 casi, 55 controlli): 10.3.2 55 su 55; 10.3.1 (91fe19c) 48 su 55, i 7
 che non passano sono il ripristino dopo il Black-Out (verde fisso, la lampadina com'era, spenta o
-con il colore con cui si è riaccesa, al posto del bianco lampeggiante della gif ferma_off_line, fino a
+con il colore con cui si è riaccesa, al posto del lampeggio della gif ferma_off_line (viola dalla 10.3.5), fino a
 36 s); 10.3.0 (128ea13) 28 su 55. La
 prova della 10.3.1 (atteso dal codice, controllo ogni secondo, soglia 2 s) dava 10.3.1 38 controlli
 su 38 e 10.3.0 23 su 38 (i 15 che non passano sono i difetti trovati dal proprietario: luce persa
 dopo il Black-Out, bianco dal 2 % al 24 %, Profilo che non accende Invio, Invio su OFF che non spegne
 la lampadina); sulla 10.3.2 dà 34 su 38, perché i 4 che non passano chiedevano il verde fisso
 durante il ripristino.
+
+Il 03-12-2026 (3 processi, 12 casi, 55 controlli, Home Assistant 2026.11.2): 10.3.5 55 su 55, con il
+viola lampeggiante della VMC OFF-Line (gif ferma_off_line con il LED viola, testo «Viola, lampeggio
+veloce»). Con il Python di prova dei test servono anche i requisiti dell'integrazione `rest`
+(`jsonpath-python`, `xmltodict`), che `simlib` importa per spegnere il sensore della versione.
 
 ## 4. Cosa contiene la traccia
 

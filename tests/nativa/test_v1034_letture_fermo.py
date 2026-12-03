@@ -318,21 +318,27 @@ async def test_ping_vero_con_home_assistant_fermo(hass: HomeAssistant) -> None:
 
 # ------------------------------------------------------------------- versione 10.3.4
 def test_versione_10_3_4() -> None:
-    """Manifest e intestazione della scheda nativa (riga 3) dicono 10.3.4; la finestra
-    «Timer Lettura Dati VMC» spiega le letture ripetute con Home Assistant fermo."""
+    """Manifest e intestazione della scheda nativa (riga 3) dicono 10.3.4 o una versione
+    dopo (la stessa: tests/test_v1035_colori_led.py); la finestra «Timer Lettura Dati VMC»
+    spiega le letture ripetute con Home Assistant fermo."""
     import json
     from pathlib import Path
+
+    from tests.versioni import almeno
 
     radice = Path(__file__).resolve().parents[2]
     manifest = json.loads(
         (radice / "custom_components/vmc_master/manifest.json").read_text(encoding="utf-8")
     )
-    assert manifest["version"] == "10.3.4"
+    assert almeno(manifest["version"], "10.3.4")
     scheda = (radice / "custom_components/vmc_master/nativa/scheda_nativa.txt").read_text(
         encoding="utf-8"
     )
     terza = scheda.splitlines()[2]
-    assert "SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.4]" in terza
+    assert (
+        f"SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. {manifest['version']}]"
+        in terza
+    )
     testo = " ".join(scheda.split())
     assert (
         "Se Home Assistant resta fermo qualche secondo (per esempio con la memoria del"

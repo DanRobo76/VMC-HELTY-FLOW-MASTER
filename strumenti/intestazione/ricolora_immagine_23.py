@@ -1,0 +1,111 @@
+"""Aggiorna l'immagine della voce 22 del Pannello Informazioni (10.3.5): LED verde e viola.
+
+``immagini/Informazioni/23_intestazione.png`` mostra 7 esempi della gif di intestazione, ognuno
+con la sua scritta. Con la 10.3.5 cambiano 3 esempi (vedi ``ricolora_led.py``):
+
+- «Grigio» (ferma_off_line, fotogramma 0) -> «Viola»;
+- «Bianco, fermo» (ferma_normale, fotogramma 0) -> «Verde, fermo»;
+- «Bianco» (normale_velocita_3_free, fotogramma 10) -> «Verde».
+
+Ogni esempio è il fotogramma della gif sul fondo beige, ridotto a 560x199 (LANCZOS). Nell'esempio
+cambia solo il riquadro del LED: al riquadro si aggiunge la differenza fra il fotogramma nuovo e
+quello di prima, ridotti nello stesso modo (fuori dal riquadro del LED resta tutto com'era). La
+scritta in grassetto è ridisegnata come le altre (DejaVu Sans Bold 46 px su una tela doppia,
+ridotta a metà con LANCZOS, colore #111111); la descrizione che la segue resta quella di prima,
+spostata della differenza di larghezza fra la scritta nuova e quella di prima.
+
+Uso (dalla radice del repository; le gif di prima, per esempio da ``git show``, in una cartella):
+
+    python -I strumenti/intestazione/ricolora_immagine_23.py <cartella gif di prima>
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+IMMAGINE = Path("immagini/Informazioni/23_intestazione.png")
+GIF = Path("immagini/Intestazione")
+GRASSETTO = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONDO = (252, 252, 251)
+BEIGE = (248, 243, 237)
+NERO = (17, 17, 17)
+LATO = (560, 199)
+RIQUADRO = (640, 292, 880, 404)
+"""Il riquadro del LED nel fotogramma 1520x540 (come in ``ricolora_led.py``)."""
+
+# (gif, fotogramma, angolo dell'esempio, scritta di prima, scritta nuova, penna della scritta
+# sulla tela doppia)
+ESEMPI = (
+    ("ferma_off_line.webp", 0, (11, 96), "Grigio", "Viola", (34, 608)),
+    ("ferma_normale.webp", 0, (588, 96), "Bianco, fermo", "Verde, fermo", (1188, 608)),
+    ("normale_velocita_3_free.webp", 10, (588, 363), "Bianco", "Verde", (1188, 1142)),
+)
+
+
+def fotogramma(percorso: Path, indice: int) -> Image.Image:
+    """Il fotogramma sul fondo beige, come negli esempi."""
+    gif = Image.open(percorso)
+    gif.seek(indice)
+    tela = Image.new("RGBA", gif.size, (*BEIGE, 255))
+    tela.alpha_composite(gif.convert("RGBA"))
+    return tela.convert("RGB")
+
+
+def ridotto(immagine: Image.Image) -> np.ndarray:
+    return np.asarray(immagine.resize(LATO, Image.LANCZOS)).astype(float)
+
+
+def nuovo_esempio(vecchia: Path, nuova: Path, indice: int, esempio: np.ndarray) -> np.ndarray:
+    """L'esempio con il LED nuovo: + (nuovo - vecchio), solo dal riquadro del LED."""
+    prima = fotogramma(vecchia, indice)
+    dopo = prima.copy()
+    dopo.paste(fotogramma(nuova, indice).crop(RIQUADRO), RIQUADRO[:2])
+    return np.clip(esempio + ridotto(dopo) - ridotto(prima), 0, 255)
+
+
+def inchiostro(riga: np.ndarray) -> np.ndarray:
+    """Le colonne con la scritta (diverse dal fondo)."""
+    return np.where((np.abs(riga - np.array(FONDO)).sum(2) > 30).any(0))[0]
+
+
+def scritta(tavola: np.ndarray, angolo: tuple[int, int], prima: str, dopo: str, penna) -> None:
+    """Ridisegna la scritta in grassetto e sposta la descrizione che la segue."""
+    font = ImageFont.truetype(GRASSETTO, 46)
+    x0 = angolo[0]
+    y0 = angolo[1] + 199 + 4  # le righe della scritta, sotto l'esempio
+    y1 = y0 + 40
+    fascia = tavola[y0:y1, x0 : x0 + 560]
+    colonne = inchiostro(fascia)
+    # la scritta di prima finisce dove comincia il primo spazio largo (> 12 px) dopo la sua
+    # larghezza; poi viene la descrizione
+    fine_scritta = x0 + int(colonne[0]) + round(font.getlength(prima) / 2) + 2
+    descrizione = [x0 + int(c) for c in colonne if x0 + c > fine_scritta]
+    d0, d1 = descrizione[0], descrizione[-1]
+    sposta = round((font.getlength(dopo) - font.getlength(prima)) / 2)
+    pezzo = tavola[y0:y1, d0 - 2 : d1 + 3].copy()
+    tavola[y0:y1, x0 + 2 : d1 + 3] = FONDO
+    tavola[y0:y1, d0 - 2 + sposta : d1 + 3 + sposta] = pezzo
+    # la scritta nuova, su una tela doppia ridotta a metà
+    a, b = x0 + 2, d0 - 4 + sposta
+    tela = Image.new("RGB", (2 * (b - a), 2 * (y1 - y0)), FONDO)
+    ImageDraw.Draw(tela).text((penna[0] - 2 * a, penna[1] - 2 * y0), dopo, font=font, fill=NERO)
+    tavola[y0:y1, a:b] = np.asarray(tela.resize((b - a, y1 - y0), Image.LANCZOS))
+
+
+def main(vecchie: Path) -> None:
+    tavola = np.asarray(Image.open(IMMAGINE).convert("RGB")).astype(float)
+    for nome, indice, (x, y), prima, dopo, penna in ESEMPI:
+        esempio = tavola[y : y + LATO[1], x : x + LATO[0]]
+        tavola[y : y + LATO[1], x : x + LATO[0]] = nuovo_esempio(
+            vecchie / nome, GIF / nome, indice, esempio
+        )
+        scritta(tavola, (x, y), prima, dopo, penna)
+    Image.fromarray(np.uint8(np.round(tavola))).save(IMMAGINE, optimize=True)
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]))

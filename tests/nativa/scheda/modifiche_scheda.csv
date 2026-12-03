@@ -1,5 +1,5 @@
 riga;colonna;tipo;posto;prima;dopo
-3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.3.4]
+3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.3.5]
 11;45;intestazione;commento;(https://github.com/DanRobo76/VMC-HELTY-FLOW-MARKETPLACE);(https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER)
 47;21;nome;condizione;timer.vmc_master_countdown_riattivazione_allerte;sensor.vmc_master_countdown_riattivazione_allerte
 48;13;condizione timer;condizione;state: active;state_not: [unknown, unavailable]
@@ -118,6 +118,7 @@ riga;colonna;tipo;posto;prima;dopo
 651;13;colore riga conto alla rovescia;riga;;color: state
 651;13;riga conto alla rovescia;riga;timer.vmc_master_countdown_script_panic_button;sensor.vmc_master_countdown_script_panic_button
 651;21;nome;entity;timer.vmc_master_countdown_script_panic_button;sensor.vmc_master_countdown_script_panic_button
+661;97;testo;image;ferma_off_line.webp?v=20261107b;ferma_off_line.webp?v=20261203
 672;17;nome;condizione;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 684;21;nome;condizione;input_boolean.vmc_master_spia_velocita_0;binary_sensor.vmc_master_spia_velocita_0
 687;21;nome;condizione;input_boolean.vmc_master_spia_velocita_1;binary_sensor.vmc_master_spia_velocita_1
@@ -1130,6 +1131,7 @@ riga;colonna;tipo;posto;prima;dopo
 8299;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8300;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8301;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8305;108;testo;image;ferma_off_line.webp?v=20261107b;ferma_off_line.webp?v=20261203
 8308;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8310;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8313;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1140,6 +1142,7 @@ riga;colonna;tipo;posto;prima;dopo
 8342;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8343;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8344;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8348;108;testo;image;ferma_normale.webp?v=20261107b;ferma_normale.webp?v=20261203
 8351;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8353;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8356;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1170,6 +1173,7 @@ riga;colonna;tipo;posto;prima;dopo
 8473;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8474;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8475;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8479;108;testo;image;normale_velocita_1_notturna.webp?v=20261107;normale_velocita_1_notturna.webp?v=20261203
 8482;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8484;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8487;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1180,6 +1184,7 @@ riga;colonna;tipo;posto;prima;dopo
 8517;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8518;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8519;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8523;108;testo;image;normale_velocita_2.webp?v=20261107;normale_velocita_2.webp?v=20261203
 8526;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8528;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8531;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1190,6 +1195,7 @@ riga;colonna;tipo;posto;prima;dopo
 8564;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8565;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8566;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8570;108;testo;image;normale_velocita_3_free.webp?v=20261107;normale_velocita_3_free.webp?v=20261203
 8573;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8575;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8578;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1200,6 +1206,7 @@ riga;colonna;tipo;posto;prima;dopo
 8608;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8609;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8610;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8614;108;testo;image;normale_velocita_4.webp?v=20261107;normale_velocita_4.webp?v=20261203
 8617;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8619;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8622;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1210,6 +1217,7 @@ riga;colonna;tipo;posto;prima;dopo
 8652;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8653;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8654;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8658;108;testo;image;normale_iperventilazione.webp?v=20261107;normale_iperventilazione.webp?v=20261203
 8661;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8663;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8666;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -2625,17 +2633,24 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13999;19;sottomenu;voce 20;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
 14004;19;sottomenu;voce 20;;</details></blockquote>
 14049;19;sottomenu;voce 22;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+14053;90;testo;modello markdown;il LED bianco si accende e si spegne lentamente,;il LED verde si accende e si spegne lentamente,
+14055;41;testo;modello markdown;il LED giallo (allerta che blocca la VMC) e il LED grigio (OFF-Line) lampeggiano.;il LED giallo (allerta che blocca la VMC) e il LED viola (OFF-Line) lampeggiano.
 14057;19;sottomenu;voce 22;<b>Colore del LED e del flusso.</b>;"</td></tr></table></details><details><summary>Colore del LED e del flusso</summary><table><tr><td align=""justify"">"
+14061;80;testo;modello markdown;"<font color=""#a6ada2"">■</font> Grigio</td>";"<font color=""#a669d1"">■</font> Viola</td>"
+14062;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
+14063;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
+14070;114;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261203
+14070;259;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261203
 14071;19;sottomenu;voce 22;<b>Scritte Alert sotto i tasti.</b>;</details><details><summary>Scritte Alert sotto i tasti</summary>
 14083;19;sottomenu;voce 22;<b>Come funziona.</b>;</details><details><summary>Come funziona</summary>
-14085;33;testo;modello markdown;che leggono le spie e le allerte dell'automazione. Servono solo all'interfaccia: non comandano la VMC e non registrano storico.;che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia: non comandano la VMC.
+14085;33;testo;modello markdown;che leggono le spie e le allerte dell'automazione. Servono solo all'interfaccia: non comandano la VMC e non registrano storico. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli.;che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia: non comandano la VMC. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. Nel sensore [Stato LED Interfaccia] il LED verde vale ancora «bianco» e il LED viola «grigio», come prima.
 14089;19;sottomenu;voce 22;;</details></blockquote>
 14090;1;aggiunta;modello markdown;Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. </td></tr></table> </details>;"
 <details>
 <summary><b>23 Segnale Luminoso</b></summary>
 <table><tr><td align=""justify"">
-<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore dell'allerta (verde senza allerte, bianco con la VMC OFF-Line) e il ritmo
-del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico accende [Invio Segnale Luminoso]: chi non lo usa lo spegne.
+<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore e il ritmo
+del LED dell'immagine in cima alla scheda (voce 22): verde senza allerte, viola con la VMC OFF-Line. È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico accende [Invio Segnale Luminoso]: chi non lo usa lo spegne.
 Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 s dopo che quella la lascia.
 Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina. Con un gruppo, alla fine ogni sua lampadina torna com'era.
 <br><br>
@@ -2650,7 +2665,7 @@ Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro,
 <tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Giallo fisso</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Congelamento o Δ Temp. con la VMC in funzione</td></tr>
 <tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Giallo, lampeggio veloce (1 s)</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato</td></tr>
 <tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Giallo, respiro lento</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC ferma con un'altra allerta</td></tr>
-<tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Bianco, lampeggio veloce</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out</td></tr>
+<tr><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">Viola, lampeggio veloce</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out</td></tr>
 </table>
 <table><tr><td align=""justify"">
 <b>Come si imposta.</b>
@@ -2658,8 +2673,8 @@ Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro,
 <br>2. in [Seleziona Lampadina Segnale Luminoso] scegliere la lampadina (l'elenco mostra solo le lampadine a colori);
 <br>3. impostare [Ora Inizio];
 <br>4. impostare [Ora Fine]: la fascia oraria può andare oltre la mezzanotte; con Inizio uguale a Fine il segnale resta attivo tutto il giorno;
-<br>5. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il bianco lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);
-<br>6. regolare [Luminosità Lampadina]: è la luminosità della luce fissa e il punto più alto del respiro e del lampeggio, anche del bianco della VMC OFF-Line;
+<br>5. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il viola lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);
+<br>6. regolare [Luminosità Lampadina]: è la luminosità della luce fissa e il punto più alto del respiro e del lampeggio, anche del viola della VMC OFF-Line;
 <br>7. [Invio Segnale Luminoso] su ON.
 <br><br>
 <b>Note.</b>

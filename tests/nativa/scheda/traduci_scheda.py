@@ -299,6 +299,14 @@ PROFILI = (
 )
 PROFILI_ELENCO = f"{', '.join(PROFILI[:-1])} e {PROFILI[-1]}"
 
+# 10.3.5: i quadratini della tabella dei colori della voce 22 per il LED verde e viola, con
+# saturazione e luminosità come quelli del giallo, del blu e del rosso (#c8b33d, #6dbccb,
+# #d45b5b); la tinta è quella del LED della gif (verde 82°, viola 275°)
+COLORE_VERDE = "#9ac74c"
+COLORE_VIOLA = "#a669d1"
+# 10.3.5: il «?v=» delle immagini con il LED verde e il LED viola
+IMMAGINI_LED_NUOVO = "20261203"
+
 # I testi da aggiornare (regola del progetto: quando il comportamento cambia, si aggiornano
 # tutte le descrizioni). Domani non ci sono il package né i suoi file (vmc_master.yaml, le
 # esclusioni dal Recorder, la cartella dei backup), gli aiutanti, le automazioni e gli
@@ -526,9 +534,14 @@ TESTI = (
     ),
     Testo(
         "che leggono le spie e le allerte dell'automazione. Servono solo"
-        " all'interfaccia: non comandano la VMC e non registrano storico.",
+        " all'interfaccia: non comandano la VMC e non registrano storico. Dopo il Panic"
+        " Button o il Profilo Inizializzazione si ricalcolano da soli.",
         "che leggono le spie e le allerte dell'integrazione. Servono solo"
-        " all'interfaccia: non comandano la VMC.",
+        " all'interfaccia: non comandano la VMC. Dopo il Panic Button o il Profilo"
+        " Inizializzazione si ricalcolano da soli."
+        # 10.3.5: il LED verde e il LED viola hanno ancora i nomi di prima nel sensore
+        " Nel sensore [Stato LED Interfaccia] il LED verde vale ancora «bianco» e il LED"
+        " viola «grigio», come prima.",
     ),
     # 9.0.0b47 (testi più chiari, il comportamento non cambia): la durata del Ping; 10.3.1:
     # la durata vera senza risposta (circa 5 s con icmplib, non 4) e quando compare OFF-Line;
@@ -685,6 +698,41 @@ TESTI = (
         " non lo si sceglie di nuovo. Le notifiche di questa Nota si tolgono anche spegnendo"
         " [Invio Notifica].",
     ),
+    # 10.3.5 (decisione del proprietario del 03-12-2026): nella gif il LED senza allerte è
+    # verde (prima bianco) e il LED della VMC OFF-Line è viola (prima grigio), come la
+    # lampadina del Segnale Luminoso (una lampadina non sa fare il grigio)
+    Testo(
+        "il LED bianco si accende e si spegne lentamente,",
+        "il LED verde si accende e si spegne lentamente,",
+    ),
+    Testo(
+        "il LED giallo (allerta che blocca la VMC) e il LED grigio (OFF-Line) lampeggiano.",
+        "il LED giallo (allerta che blocca la VMC) e il LED viola (OFF-Line) lampeggiano.",
+    ),
+    Testo(
+        '<font color="#a6ada2">■</font> Grigio</td>',
+        f'<font color="{COLORE_VIOLA}">■</font> Viola</td>',
+    ),
+    Testo(
+        '<font color="#a0c48c">■</font> Bianco</td>',
+        f'<font color="{COLORE_VERDE}">■</font> Verde</td>',
+        2,
+    ),
+    # 10.3.5: le 7 gif con il LED nuovo e l'immagine della voce 22 hanno un «?v=» nuovo (con
+    # quello di prima il browser può mostrare l'immagine vecchia dalla sua cache)
+    *(
+        Testo(f"{nome}?v={prima}", f"{nome}?v={IMMAGINI_LED_NUOVO}", volte)
+        for nome, prima, volte in (
+            ("ferma_normale.webp", "20261107b", 1),
+            ("ferma_off_line.webp", "20261107b", 2),
+            ("normale_iperventilazione.webp", "20261107", 1),
+            ("normale_velocita_1_notturna.webp", "20261107", 1),
+            ("normale_velocita_2.webp", "20261107", 1),
+            ("normale_velocita_3_free.webp", "20261107", 1),
+            ("normale_velocita_4.webp", "20261107", 1),
+            ("23_intestazione.png", "20261107b", 2),
+        )
+    ),
 )
 # Fra due parole del testo: uno spazio, oppure un a capo con il rientro (mai una riga vuota)
 _SPAZIO = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*)"
@@ -803,14 +851,15 @@ def _voce_segnale() -> tuple[str, ...]:
         "<details>",
         "<summary><b>23 Segnale Luminoso</b></summary>",
         '<table><tr><td align="justify">',
-        # 10.3.2: il colore è quello dell'allerta (senza allerte la lampadina è verde e con la
-        # VMC OFF-Line bianca, mentre il LED della gif è bianco e grigio), il ritmo quello del
-        # LED della gif
+        # 10.3.2: il colore era quello dell'allerta (il LED della gif era bianco e grigio, la
+        # lampadina verde e bianca); 10.3.5: il LED della gif è verde e viola, come la
+        # lampadina: colore e ritmo sono quelli del LED
         "<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore"
-        " dell'allerta (verde senza allerte, bianco con la VMC OFF-Line) e il ritmo",
+        " e il ritmo",
         # decisione 1 (in attesa): una VMC nuova ha il Profilo Inizializzazione automatico,
         # che dalla 10.3.1 accende Invio Segnale Luminoso
-        "del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una"
+        "del LED dell'immagine in cima alla scheda (voce 22): verde senza allerte, viola con la"
+        " VMC OFF-Line. È un'opzione facoltativa; in una"
         f" VMC nuova il Profilo Inizializzazione automatico accende [{s.NOME_INVIO}]: chi non lo"
         " usa lo spegne.",
         # 10.3.1: la stessa lampadina scelta in più VMC è di quella che la prende per prima;
@@ -843,13 +892,13 @@ def _voce_segnale() -> tuple[str, ...]:
         f"<br>3. impostare [{_breve(s.NOME_INIZIO)}];",
         f"<br>4. impostare [{_breve(s.NOME_FINE)}]: la fascia oraria può andare oltre la"
         " mezzanotte; con Inizio uguale a Fine il segnale resta attivo tutto il giorno;",
-        # 10.3.2: con «Solo Allerte» la lampadina mostra anche il bianco lampeggiante (la
-        # situazione «grigio» conta come un'allerta)
+        # 10.3.2: con «Solo Allerte» la lampadina mostra anche il lampeggio della VMC OFF-Line
+        # (la situazione «grigio» conta come un'allerta), viola dalla 10.3.5
         f"<br>5. in [{stati}] scegliere «{s.TUTTI_GLI_STATI}» o «{s.SOLO_ALLERTE}»: con"
-        f" «{s.SOLO_ALLERTE}» la lampadina mostra il segnale solo con un'allerta o con il bianco"
+        f" «{s.SOLO_ALLERTE}» la lampadina mostra il segnale solo con un'allerta o con il viola"
         " lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);",
         f"<br>6. regolare [{s.NOME_LUMINOSITA}]: è la luminosità della luce fissa e il punto"
-        " più alto del respiro e del lampeggio, anche del bianco della VMC OFF-Line;",
+        " più alto del respiro e del lampeggio, anche del viola della VMC OFF-Line;",
         f"<br>7. [{invio}] su ON.",
         "<br><br>",
         "<b>Note.</b>",
@@ -928,9 +977,11 @@ COMMENTI = (
     # 7° Profilo accende Invio Segnale Luminoso; testi del Ping: durata del controllo e conto
     # alla rovescia) e con la 10.3.2 (testi più precisi del Ping, della fine Fascia e del
     # Segnale Luminoso, anteprima del video), con la 10.3.3 (gruppi di lampadine nella voce
-    # 23) e con la 10.3.4 (letture ripetute con Home Assistant fermo, finestra «Timer
-    # Lettura Dati VMC»): la sua versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.4]"),
+    # 23), con la 10.3.4 (letture ripetute con Home Assistant fermo, finestra «Timer
+    # Lettura Dati VMC») e con la 10.3.5 (LED verde e viola nella voce 22, colore viola
+    # della VMC OFF-Line nella voce 23, «?v=» delle immagini nuove): la sua versione (la
+    # scheda del package resta quella della 9.0.0b44)
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.5]"),
 )
 _CORNICE = re.compile(r"( +)#")
 

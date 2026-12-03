@@ -21,7 +21,7 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
-from custom_components.vmc_master.nativa.segnale import BIANCO, GIALLO
+from custom_components.vmc_master.nativa.segnale import GIALLO, VIOLA
 from tests.test_v103_segnale_luminoso import (  # noqa: F401  (banco: fixture)
     LED,
     SALOTTO,
@@ -69,20 +69,20 @@ def _lampadina_che_non_risponde(hass: HomeAssistant) -> tuple[list[ServiceCall],
 async def test_lampeggio_con_la_lampadina_che_non_risponde(
     hass: HomeAssistant, banco, freezer
 ) -> None:
-    """Lampeggio bianco (VMC fuori linea); la lampadina smette di rispondere per 10 s (20
+    """Lampeggio viola (VMC fuori linea; bianco fino alla 10.3.4); la lampadina smette di rispondere per 10 s (20
     battiti): arriva una sola chiamata, non 20; tornata a rispondere, il lampeggio riprende
     da solo, un battito ogni 0,5 s, senza le chiamate vecchie. 10.3.2: 20 chiamate in
     corso, poi tutte insieme."""
     _segnale, chiamate = await _segnale_acceso(hass, banco, freezer, None, "Velocità 1")
-    assert _testo(hass) == "Bianco, lampeggio veloce"
-    assert _dati(chiamate) == [_colore(BIANCO, 60)]
+    assert _testo(hass) == "Viola, lampeggio veloce"
+    assert _dati(chiamate) == [_colore(VIOLA, 60)]
     arrivate, libera = _lampadina_che_non_risponde(hass)
     for _ in range(20):
         await _avanza_senza_aspettare(hass, freezer, 0.5)
     in_corso = _dati(arrivate)
     libera.set()  # prima del controllo: niente chiamate rimaste in corso alla fine
     await hass.async_block_till_done()
-    assert in_corso == [_colore(BIANCO, 6)]
+    assert in_corso == [_colore(VIOLA, 6)]
     assert len(arrivate) == 1
     await _avanza(hass, freezer, 0.5)
     await _avanza(hass, freezer, 0.5)
@@ -94,7 +94,7 @@ async def test_lampeggio_con_la_lampadina_che_non_risponde(
 async def test_cambio_di_situazione_con_la_lampadina_che_non_risponde(
     hass: HomeAssistant, banco, freezer
 ) -> None:
-    """Con la lampadina che non risponde la situazione cambia (bianco → giallo
+    """Con la lampadina che non risponde la situazione cambia (viola → giallo
     lampeggiante): il nuovo ritmo manda subito il suo primo battito (il colore nuovo),
     poi aspetta anche lui la risposta; tornata la lampadina, solo giallo."""
     _segnale, chiamate = await _segnale_acceso(hass, banco, freezer, None, "Velocità 1")
@@ -110,7 +110,7 @@ async def test_cambio_di_situazione_con_la_lampadina_che_non_risponde(
     in_corso = _dati(arrivate)
     libera.set()  # prima del controllo: niente chiamate rimaste in corso alla fine
     await hass.async_block_till_done()
-    assert in_corso == [_colore(BIANCO, 6), _colore(GIALLO, 60)]
+    assert in_corso == [_colore(VIOLA, 6), _colore(GIALLO, 60)]
     await _avanza(hass, freezer, 0.5)
     await _avanza(hass, freezer, 0.5)
     nuove = _dati(arrivate)[2:]

@@ -566,38 +566,43 @@ def test_readme_giallo_anche_free_arrestato() -> None:
         assert en.count("yellow: freezing, Δ Temp., dew point or Free stopped;") == 1
 
 
-# ------------------------- colore della lampadina: quello dell'allerta, non del LED della gif
-def test_colore_dell_allerta_non_del_led() -> None:
-    """Voce 23 e README (10.3.1): la lampadina ha «lo stesso colore del LED» della gif. La
-    voce 22 chiama il LED «Bianco» (nessuna allerta) e «Grigio» (OFF-Line); la lampadina in
-    quelle situazioni è verde e bianca: il colore è quello dell'allerta (il flusso della
-    gif), il ritmo quello del LED."""
+# ------------------------- colore della lampadina: dalla 10.3.5 quello del LED della gif
+def test_colore_del_led_della_gif() -> None:
+    """10.3.2: la voce 22 chiamava il LED «Bianco» (nessuna allerta) e «Grigio» (OFF-Line) e la
+    lampadina era verde e bianca, così voce 23 e README dicevano «il colore dell'allerta».
+    10.3.5 (decisione del proprietario del 03-12-2026): il LED della gif è verde e viola, come
+    la lampadina; voce 23 e README dicono di nuovo «il colore e il ritmo del LED»."""
     voce_22 = _voce(22)
-    assert "</font> Bianco</td>" in voce_22 and "</font> Grigio</td>" in voce_22
+    assert "</font> Verde</td>" in voce_22 and "</font> Viola</td>" in voce_22
+    assert "</font> Bianco</td>" not in voce_22 and "</font> Grigio</td>" not in voce_22
+    assert "il LED bianco" not in voce_22 and "il LED grigio" not in voce_22
     colore = {k: s.nome.split(",")[0].split(" ")[0].lower() for k, s in modulo.SITUAZIONI.items()}
     assert (colore["bianco"], colore["bianco_ferma"], colore["grigio"]) == (
-        "verde", "verde", "bianco"
+        "verde", "verde", "viola"
     )
     voce = _voce(23)
-    assert "stesso colore" not in voce
+    assert "colore dell'allerta" not in voce and "bianco" not in voce.lower()
     assert voce.count(
-        f"con il colore dell'allerta ({colore['bianco']} senza allerte, {colore['grigio']} con"
-        " la VMC OFF-Line) e il ritmo del LED dell'immagine in cima alla scheda (voce 22)."
+        "con il colore e il ritmo del LED dell'immagine in cima alla scheda (voce 22):"
+        f" {colore['bianco']} senza allerte, {colore['grigio']} con la VMC OFF-Line."
     ) == 1
     for percorso in README:
         it, en = _italiano(percorso), _inglese(percorso)
-        assert "con il colore e il ritmo del LED" not in it
-        assert "with the colour and rhythm of the LED" not in en
-        assert it.count("con il colore dell'allerta e il ritmo del LED della gif") == 1
-        assert en.count("with the colour of the alert and the rhythm of the LED") == 1
+        assert "con il colore dell'allerta e il ritmo del LED" not in it
+        assert "with the colour of the alert and the rhythm of the LED" not in en
+        assert it.count("con il colore e il ritmo del LED della gif") == 1
+        assert en.count("with the colour and rhythm of the LED in the header gif") == 1
         assert it.count("(verde: nessuna allerta;") == 1 and en.count("(green: no alert;") == 1
+        assert it.count("viola lampeggiante: VMC OFF-Line") == 1
+        assert en.count("purple blinking: unit OFF-Line") == 1
+        assert "bianco lampeggiante" not in it and "white blinking" not in en
 
 
 # ------------------------------ «Solo Allerte»: anche la VMC OFF-Line accende la lampadina
 async def test_solo_allerte_anche_off_line(hass: HomeAssistant, banco, freezer) -> None:
     """Voce 23 (10.3.1): «con «Solo Allerte» la lampadina cambia colore solo con un'allerta».
     Con «Solo Allerte» anche la VMC OFF-Line (Stato LED «grigio») accende la lampadina:
-    bianco, lampeggio veloce."""
+    viola, lampeggio veloce (bianco fino alla 10.3.4)."""
     freezer.move_to(_ora(10))
     _servizi_luce(hass)
     _lampadina(hass)
@@ -609,12 +614,12 @@ async def test_solo_allerte_anche_off_line(hass: HomeAssistant, banco, freezer) 
     assert segnale.testo == modulo.IN_ATTESA
     _vmc(hass, "grigio")
     await hass.async_block_till_done()
-    assert segnale.testo == modulo.SITUAZIONI["grigio"].nome == "Bianco, lampeggio veloce"
+    assert segnale.testo == modulo.SITUAZIONI["grigio"].nome == "Viola, lampeggio veloce"
     segnale._ferma_ritmo()
     voce = _voce(23)
     assert "con «Solo Allerte» la lampadina cambia colore solo con un'allerta;" not in voce
     assert voce.count(
-        "con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il bianco"
+        "con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il viola"
         " lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);"
     ) == 1
     assert "Velocità 1" not in voce
@@ -719,8 +724,10 @@ VECCHIE = (
     "one per second",
     "e le schede aperte dell'interfaccia",
     "e alla fine di ogni Fascia del Calendario",
-    "con il colore e il ritmo del LED",
-    "with the colour and rhythm of the LED",
+    # 10.3.5: «con il colore e il ritmo del LED» torna giusta (LED verde e viola come la
+    # lampadina); vecchia è ora la frase della 10.3.2, con il LED bianco
+    "con il colore dell'allerta e il ritmo del LED",
+    "with the colour of the alert and the rhythm of the LED",
     "o P. di Rugiada;",
     "or dew point;",
     "Invio Segnale Luminoso** si spegne",

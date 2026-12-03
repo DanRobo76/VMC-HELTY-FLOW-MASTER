@@ -43,7 +43,6 @@ from custom_components.vmc_master.nativa.assemblaggio import aggiungi_con_piatta
 from custom_components.vmc_master.nativa.comandi import ScritturaComandi
 from custom_components.vmc_master.nativa.segnale import (
     AGGIORNA_ELENCO,
-    BIANCO,
     DA_SCEGLIERE,
     ENTITA,
     FUORI_FASCIA,
@@ -70,6 +69,7 @@ from custom_components.vmc_master.nativa.segnale import (
     SPENTO,
     TUTTI_GLI_STATI,
     VERDE,
+    VIOLA,
     SegnaleLuminoso,
     chiave_situazione,
     entita_della_vmc,
@@ -297,8 +297,8 @@ def test_fascia_oraria(ora, inizio, fine, dentro) -> None:
 
 
 def test_luminosita() -> None:
-    """Punto alto: la Luminosità Lampadina per tutte le situazioni (10.3.1: anche il bianco
-    della VMC OFF-Line, prima al 40 %; almeno 1); punto basso: il 10 % (almeno 1)."""
+    """Punto alto: la Luminosità Lampadina per tutte le situazioni (10.3.1: anche il lampeggio
+    della VMC OFF-Line, viola dalla 10.3.5, prima al 40 %; almeno 1); punto basso: il 10 % (almeno 1)."""
     assert not hasattr(SITUAZIONI["grigio"], "frazione")
     assert luminosita_alta(60) == 60 and luminosita_alta(5) == 5
     assert luminosita_alta(62.4) == 62 and luminosita_alta(0.2) == 1
@@ -563,17 +563,17 @@ async def test_respiro(hass: HomeAssistant, banco, freezer) -> None:
 
 
 async def test_lampeggio_e_cambio_di_ritmo(hass: HomeAssistant, banco, freezer) -> None:
-    """VMC fuori linea (stato sconosciuto): bianco alla Luminosità Lampadina (10.3.1: 60 %
+    """VMC fuori linea (stato sconosciuto): viola (10.3.5, prima bianco) alla Luminosità Lampadina (10.3.1: 60 %
     con il Profilo, non più il 40 % cioè 24 %), lampeggio veloce (0,5 s alto, 0,5 s basso al
     10 %); un cambio ferma il ritmo di prima."""
     _segnale, chiamate = await _segnale_acceso(hass, banco, freezer, None, "Velocità 1")
-    assert _testo(hass) == "Bianco, lampeggio veloce"
+    assert _testo(hass) == "Viola, lampeggio veloce"
     await _avanza(hass, freezer, 0.5)
     await _avanza(hass, freezer, 0.5)
     assert _dati(chiamate) == [
-        _colore(BIANCO, 60),
-        _colore(BIANCO, 6),
-        _colore(BIANCO, 60),
+        _colore(VIOLA, 60),
+        _colore(VIOLA, 6),
+        _colore(VIOLA, 60),
     ]
     _vmc(hass, "giallo", "Velocità 0")
     await hass.async_block_till_done()
@@ -589,7 +589,7 @@ async def test_lampeggio_e_cambio_di_ritmo(hass: HomeAssistant, banco, freezer) 
     _vmc(hass, "grigio")
     await _servizio(hass, "number", "set_value", LUMINOSITA, value=5)
     await _avanza(hass, freezer, 0.5)
-    assert _dati(chiamate)[-2:] == [_colore(BIANCO, 5), _colore(BIANCO, 1)]
+    assert _dati(chiamate)[-2:] == [_colore(VIOLA, 5), _colore(VIOLA, 1)]
 
 
 async def test_solo_allerte(hass: HomeAssistant, banco, freezer) -> None:
@@ -1042,13 +1042,13 @@ async def test_lampadina_che_non_risponde(
     assert avvisi[0].startswith(
         "VMC prova: Segnale Luminoso, light.turn_on su light.salotto non riuscito:"
     )
-    assert _testo(hass) == "Bianco, lampeggio veloce"
+    assert _testo(hass) == "Viola, lampeggio veloce"
 
 
 # ------------------------------------------------------- dentro una VMC nativa intera
 @TIMER_RIMASTI
 async def test_segnale_della_vmc_fuori_linea(hass: HomeAssistant, freezer) -> None:
-    """Nella VMC nativa (finta, fuori linea: Stato LED «grigio»): bianco, lampeggio veloce,
+    """Nella VMC nativa (finta, fuori linea: Stato LED «grigio»): viola, lampeggio veloce,
     alla Luminosità Lampadina del Profilo (60 %, dalla 10.3.1; prima il 40 % cioè 24 %)."""
     freezer.move_to(_ora(10))
     (vmc,) = await _avvia(hass)
@@ -1059,10 +1059,10 @@ async def test_segnale_della_vmc_fuori_linea(hass: HomeAssistant, freezer) -> No
     await _servizio(hass, "switch", "turn_on", "switch.vmc_master_segnale_luminoso")
     assert hass.states.get("sensor.vmc_master_stato_led_interfaccia").state == "grigio"
     assert hass.states.get("sensor.vmc_master_segnale_luminoso_in_corso").state == (
-        "Bianco, lampeggio veloce"
+        "Viola, lampeggio veloce"
     )
     await _avanza(hass, freezer, 0.5)
-    assert _dati(chiamate)[:2] == [_colore(BIANCO, 60), _colore(BIANCO, 6)]
+    assert _dati(chiamate)[:2] == [_colore(VIOLA, 60), _colore(VIOLA, 6)]
     vmc.segnale.ferma()
     await hass.async_block_till_done()
 
