@@ -922,9 +922,10 @@ COMMENTI = (
     # cronologia, spie, 7° Profilo e voce 23 del pannello Informazioni), con la 10.3.1 (il
     # 7° Profilo accende Invio Segnale Luminoso; testi del Ping: durata del controllo e conto
     # alla rovescia) e con la 10.3.2 (testi più precisi del Ping, della fine Fascia e del
-    # Segnale Luminoso, anteprima del video): la sua versione (la scheda del package resta
-    # quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.2]"),
+    # Segnale Luminoso, anteprima del video) e con la 10.3.4 (letture ripetute con Home
+    # Assistant fermo, finestra «Timer Lettura Dati VMC»): la sua versione (la scheda del
+    # package resta quella della 9.0.0b44)
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.4]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
