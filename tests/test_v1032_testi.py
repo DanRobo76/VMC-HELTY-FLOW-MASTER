@@ -768,7 +768,8 @@ def test_anteprima_del_video_come_nei_readme() -> None:
 # ------------------------------------------------------------------- versione 10.3.2
 def test_versione_10_3_2() -> None:
     """Manifest e intestazione della scheda nativa (riga 3, «RELEASE [VER. …]») dicono
-    10.3.2 o una versione dopo (la stessa: tests/nativa/test_v1034_letture_fermo.py)."""
+    10.3.2 o una versione dopo (la stessa: tests/test_v1033_segnale_gruppi.py e
+    tests/nativa/test_v1034_letture_fermo.py)."""
     import json
 
     from tests.versioni import almeno

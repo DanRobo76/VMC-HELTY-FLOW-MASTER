@@ -13987,6 +13987,7 @@ cards:
                   <b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore dell'allerta (verde senza allerte, bianco con la VMC OFF-Line) e il ritmo
                   del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico accende [Invio Segnale Luminoso]: chi non lo usa lo spegne.
                   Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 s dopo che quella la lascia.
+                  Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina. Con un gruppo, alla fine ogni sua lampadina torna com'era.
                   <br><br>
                   </td></tr></table></details><details><summary>Colori</summary><table><tr><td align="justify"><b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.
                   </td></tr></table>
