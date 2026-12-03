@@ -309,6 +309,66 @@ async def test_lampadina_del_gruppo_non_disponibile_alla_fine(
     assert _testo_di(hass, "seconda") == GIALLO_LAMPEGGIO
 
 
+async def _segnale_con_beta_senza_corrente(
+    hass: HomeAssistant, banco, freezer
+) -> dict[str, LampadinaVera]:
+    """Beta (dentro il gruppo, prima spenta) senza corrente quando il segnale parte sul
+    gruppo: la fotografia del gruppo ha solo alfa (di beta non si sa com'era)."""
+    lampadine = await _due_vmc(hass, banco, freezer)
+    lampadine[BETA].disponibile(False)
+    await hass.async_block_till_done()
+    await _accendi(hass, "prova", GRUPPO)
+    assert _testo_di(hass, "prova") == "Verde fisso"
+    foto = _segnale(hass, "prova").fotografia
+    assert [membro["entity_id"] for membro in foto["membri"]] == [ALFA]
+    return lampadine
+
+
+def _riaccesa_dall_interruttore(lampadina: LampadinaVera) -> None:
+    """Tornata la corrente la lampadina si riaccende da sola, bianco caldo al massimo."""
+    lampadina._attr_is_on = True  # noqa: SLF001
+    lampadina._attr_hs_color = (30.0, 50.0)  # noqa: SLF001
+    lampadina._attr_brightness = 255  # noqa: SLF001
+    lampadina.disponibile(True)
+
+
+async def test_lampadina_del_gruppo_senza_corrente_per_tutto_il_segnale(
+    hass: HomeAssistant, banco, freezer
+) -> None:
+    """Beta senza corrente dall'inizio alla fine del segnale; dopo la fine torna la corrente
+    e beta si riaccende da sola: resta accesa (nessuna fotografia «spenta» presa mentre non
+    c'era). Prima della correzione si spegneva appena tornava."""
+    lampadine = await _segnale_con_beta_senza_corrente(hass, banco, freezer)
+    await _fine_fascia(hass, "prova")
+    await hass.async_block_till_done()
+    _come_prima(hass, ALFA)
+    assert _segnale(hass, "prova").in_attesa == {}
+    _riaccesa_dall_interruttore(lampadine[BETA])
+    await hass.async_block_till_done()
+    await _avanza(hass, freezer, RIPROVA_SECONDI)
+    assert _com_e(hass, BETA) == (True, (30.0, 50.0), 255)
+    assert lampadine[BETA].chiamate == []
+
+
+async def test_lampadina_del_gruppo_torna_durante_il_segnale(
+    hass: HomeAssistant, banco, freezer
+) -> None:
+    """Beta torna durante il segnale (si riaccende da sola): si fotografa com'è tornata,
+    poi mostra il segnale con il gruppo; a fine fascia torna com'era tornata (accesa,
+    bianco caldo), alfa com'era prima."""
+    lampadine = await _segnale_con_beta_senza_corrente(hass, banco, freezer)
+    _riaccesa_dall_interruttore(lampadine[BETA])
+    await hass.async_block_till_done()
+    await _avanza(hass, freezer, 1)
+    foto = _segnale(hass, "prova").fotografia
+    assert [membro["entity_id"] for membro in foto["membri"]] == [ALFA, BETA]
+    assert _com_e(hass, BETA)[1] == VERDE_HS
+    await _fine_fascia(hass, "prova")
+    await hass.async_block_till_done()
+    _come_prima(hass, ALFA)
+    assert _com_e(hass, BETA) == (True, (30.0, 50.0), 255)
+
+
 async def test_rimessa_del_gruppo_non_riuscita(hass: HomeAssistant, banco, freezer) -> None:
     """A fine fascia lo spegnimento di beta non riesce: la fotografia intera del gruppo torna
     e dopo ``RIPROVA_SECONDI`` si rimettono di nuovo tutte le lampadine; con un solo avviso."""

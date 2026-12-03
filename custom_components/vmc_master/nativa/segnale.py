@@ -1035,14 +1035,25 @@ class SegnaleLuminoso:
         disponibile o sconosciuta, per esempio dopo un Black-Out) non è spenta a mano anche
         se torna spenta; e se non mostra più il colore fisso del segnale (riaccesa con il
         suo colore di partenza, un'altra automazione) il colore si rimette, al massimo
-        ``CORREZIONI_MAX`` volte per colore."""
+        ``CORREZIONI_MAX`` volte per colore. 10.3.3: una lampadina del gruppo del segnale
+        che torna (da non disponibile o sconosciuta) senza fotografia si fotografa adesso,
+        com'è tornata, prima che il segnale la colori: alla fine torna così."""
         foto = self.fotografia
         if (
             foto is None
-            or entity_id != foto[ATTR_ENTITY_ID]
             or nuovo is None
             or nuovo.context.id in self._nostri
         ):
+            return
+        if entity_id != foto[ATTR_ENTITY_ID]:
+            membri = foto.get(MEMBRI, [])
+            if (
+                nuovo.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
+                and (vecchio is None or vecchio.state in (STATE_UNAVAILABLE, STATE_UNKNOWN))
+                and all(membro[ATTR_ENTITY_ID] != entity_id for membro in membri)
+                and entity_id in foglie(self.hass, foto[ATTR_ENTITY_ID])
+            ):
+                self.fotografia = {**foto, MEMBRI: [*membri, fotografia(entity_id, nuovo)]}
             return
         if vecchio is not None and vecchio.state == STATE_ON and nuovo.state == STATE_OFF:
             self._ferma_prova()
@@ -1392,13 +1403,19 @@ class SegnaleLuminoso:
         lampadina restava di quel colore. 10.3.3: anche una lampadina che una chiamata sta
         rimettendo com'era come lampadina di un gruppo (scelta una lampadina del gruppo
         lasciato, o un gruppo con dentro la lampadina lasciata); la fotografia di un gruppo
-        ha quella di ogni sua lampadina (``MEMBRI``), ognuna presa allo stesso modo."""
+        ha quella di ogni sua lampadina (``MEMBRI``), ognuna presa allo stesso modo. Una
+        lampadina del gruppo non disponibile non si fotografa (non si sa com'era): si
+        fotografa quando torna, durante il segnale (``_luce_cambiata``)."""
         if (foto := self._in_volo_di(lampadina)) is not None:
             return foto
-        membri = [
-            self._in_volo_di(foglia) or fotografia(foglia, self.hass.states.get(foglia))
-            for foglia in foglie(self.hass, lampadina)
-        ]
+        membri: list[Fotografia] = []
+        for foglia in foglie(self.hass, lampadina):
+            if (della_foglia := self._in_volo_di(foglia)) is None:
+                stato = self.hass.states.get(foglia)
+                if stato is None or stato.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+                    continue
+                della_foglia = fotografia(foglia, stato)
+            membri.append(della_foglia)
         return fotografia(lampadina, self.hass.states.get(lampadina), membri)
 
     def _in_volo_di(self, lampadina: str) -> Fotografia | None:
