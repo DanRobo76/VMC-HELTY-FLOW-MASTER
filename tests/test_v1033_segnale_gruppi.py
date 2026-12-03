@@ -465,6 +465,47 @@ async def test_lampadina_del_gruppo_in_attesa_durante_il_segnale(
     assert prova.in_attesa == {}
 
 
+async def test_fotografia_in_attesa_della_lampadina_del_segnale(
+    hass: HomeAssistant, banco, freezer
+) -> None:
+    """Con il verde su alfa, una fotografia in attesa di alfa stessa (com'era prima di
+    tutto) prende il posto di quella del segnale: a fine fascia alfa torna così."""
+    await _due_vmc(hass, banco, freezer)
+    await _accendi(hass, "prova", ALFA)
+    prova = _segnale(hass, "prova")
+    prima = fotografia(ALFA, State(ALFA, STATE_ON, {"color_mode": "hs", "hs_color": (10.0, 20.0), "brightness": 30}))
+    prova.in_attesa = {ALFA: prima}
+    prova._valuta()  # noqa: SLF001
+    await hass.async_block_till_done()
+    assert prova.in_attesa == {}
+    assert prova.fotografia == prima
+    assert _com_e(hass, ALFA)[:2] == (True, VERDE_HS)
+    await _fine_fascia(hass, "prova")
+    await hass.async_block_till_done()
+    assert _com_e(hass, ALFA) == (True, (10.0, 20.0), 30)
+
+
+async def test_gruppo_dentro_salvato_prima_della_10_3_3_resta_in_attesa(
+    hass: HomeAssistant, banco, freezer
+) -> None:
+    """Con il verde su «esterno» (con dentro il gruppo), una fotografia in attesa del gruppo
+    salvata da una versione di prima (senza le sue lampadine) non può entrare lampadina per
+    lampadina: resta in attesa fino alla fine del segnale, poi si rimette."""
+    await _due_vmc(hass, banco, freezer)
+    await _accendi(hass, "prova", ESTERNO)
+    prova = _segnale(hass, "prova")
+    vecchio = {"entity_id": GRUPPO, "acceso": True, "brightness": 10}
+    prova.in_attesa = {GRUPPO: vecchio}
+    prova._valuta()  # noqa: SLF001
+    await hass.async_block_till_done()
+    assert prova.in_attesa == {GRUPPO: vecchio}
+    assert _com_e(hass, ALFA)[:2] == (True, VERDE_HS)
+    await _fine_fascia(hass, "prova")
+    await hass.async_block_till_done()
+    assert prova.in_attesa == {}
+    assert _com_e(hass, ALFA)[2] == _com_e(hass, BETA)[2] == 10
+
+
 # ------------------------------------------------------- 4. dopo un riavvio e con un nuovo nome
 async def test_lampadine_del_gruppo_salvate_valgono_dopo_il_riavvio(
     hass: HomeAssistant, banco, freezer
