@@ -2,7 +2,8 @@
 
 1. Ripristino dopo un Black-Out (C1): con la VMC di nuovo ON-Line e una delle 8 spie velocità
    accesa la scheda mostra la gif ferma_off_line («VMC di nuovo ON-Line, ripristino della
-   velocità in uso prima del Black-Out in corso...»): la lampadina il bianco lampeggiante
+   velocità in uso prima del Black-Out in corso...»): la lampadina il lampeggio della VMC OFF-Line
+   (viola dalla 10.3.5, prima bianco)
    (prima il colore dello Stato LED Interfaccia, per 3-48 s); la stessa gif con lo Status VMC
    OFF-Line anche nell'istante in cui il LED non è ancora «grigio». La gif attesa viene qui
    dalle condizioni delle card della scheda nativa (``scheda_nativa.txt``), non dal codice
@@ -58,7 +59,6 @@ from pytest_homeassistant_custom_component.common import async_fire_time_changed
 import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
 from custom_components.vmc_master.nativa.assemblaggio import aggiungi_con_piattaforme
 from custom_components.vmc_master.nativa.segnale import (
-    BIANCO,
     DATI_SEGNALI,
     GIALLO,
     IN_ATTESA,
@@ -74,6 +74,7 @@ from custom_components.vmc_master.nativa.segnale import (
     SOLO_ALLERTE,
     USATA,
     VERDE,
+    VIOLA,
     SegnaleLuminoso,
     entity_id,
     fotografia,
@@ -116,9 +117,10 @@ VELOCITA_TUTTE = (
 LED_TUTTI = ("grigio", "bianco", "giallo", "giallo lento", "rosso", "blu")
 # che cosa mostra la lampadina con ogni gif di intestazione: la voce 22 del Pannello
 # Informazioni (LED fisso, che respira o lampeggiante; il colore del flusso) e il README
-# («verde: nessuna allerta; azzurro: Umidità; rosso: CO₂/VOC; giallo...; bianco lampeggiante»)
+# («verde: nessuna allerta; azzurro: Umidità; rosso: CO₂/VOC; giallo...; viola lampeggiante»,
+# bianco lampeggiante fino alla 10.3.4)
 GIF_SITUAZIONE = {
-    "ferma_off_line": "Bianco, lampeggio veloce",
+    "ferma_off_line": "Viola, lampeggio veloce",
     "ferma_normale": "Verde, respiro lento",
     "ferma_allerta": "Giallo, lampeggio veloce",
     "ferma_allerta_lenta": "Giallo, respiro lento",
@@ -231,7 +233,7 @@ async def test_ripristino_dopo_black_out_come_la_gif(
 ) -> None:
     """VMC di nuovo ON-Line, ripristino della velocità in uso prima del Black-Out (una spia
     velocità accesa, Stato LED «bianco», velocità leggibile): la scheda mostra la gif
-    ferma_off_line e la lampadina il bianco lampeggiante (60 %, 6 %); finito il ripristino
+    ferma_off_line e la lampadina il viola lampeggiante (60 %, 6 %; bianco fino alla 10.3.4); finito il ripristino
     (spia spenta) la gif normale e il verde fisso. 10.3.1: verde fisso per tutto il
     ripristino."""
     hass.states.async_set(IP, "ON-Line")
@@ -241,10 +243,10 @@ async def test_ripristino_dopo_black_out_come_la_gif(
     hass.states.async_set(_spia(spia), STATE_ON)
     await hass.async_block_till_done()
     assert _gif(hass) == ["ferma_off_line"]
-    assert _testo(hass) == "Bianco, lampeggio veloce"
-    assert _dati(chiamate)[-1] == _colore(BIANCO, 60)
+    assert _testo(hass) == "Viola, lampeggio veloce"
+    assert _dati(chiamate)[-1] == _colore(VIOLA, 60)
     await _avanza(hass, freezer, 0.5)
-    assert _dati(chiamate)[-1] == _colore(BIANCO, 6)
+    assert _dati(chiamate)[-1] == _colore(VIOLA, 6)
     hass.states.async_set(_spia(spia), STATE_OFF)
     await hass.async_block_till_done()
     assert [_situazione_della_gif(g) for g in _gif(hass)] == [_testo(hass)] == ["Verde fisso"]
@@ -254,7 +256,7 @@ async def test_ripristino_dopo_black_out_come_la_gif(
 async def test_ripristino_dopo_black_out_solo_allerte(
     hass: HomeAssistant, banco, freezer
 ) -> None:
-    """Con «Solo Allerte» il bianco lampeggiante della gif ferma_off_line è un'allerta: la
+    """Con «Solo Allerte» il viola lampeggiante della gif ferma_off_line è un'allerta: la
     lampadina lampeggia durante il ripristino e poi torna com'era. 10.3.1: «In attesa di
     un'allerta» per tutto il ripristino (la lampadina com'era)."""
     hass.states.async_set(IP, "ON-Line")
@@ -265,8 +267,8 @@ async def test_ripristino_dopo_black_out_solo_allerte(
     assert _dati(chiamate)[-1] == RIMETTI_SALOTTO
     hass.states.async_set(_spia("0"), STATE_ON)
     await hass.async_block_till_done()
-    assert _testo(hass) == "Bianco, lampeggio veloce"
-    assert _dati(chiamate)[-1] == _colore(BIANCO, 60)
+    assert _testo(hass) == "Viola, lampeggio veloce"
+    assert _dati(chiamate)[-1] == _colore(VIOLA, 60)
     hass.states.async_set(_spia("0"), STATE_OFF)
     await hass.async_block_till_done()
     assert _testo(hass) == IN_ATTESA
@@ -310,7 +312,7 @@ async def test_lampadina_come_la_gif_in_ogni_combinazione(
 async def test_vmc_off_line_prima_del_led(hass: HomeAssistant, banco, freezer) -> None:
     """Status VMC OFF-Line con lo Stato LED Interfaccia ancora «bianco» (nello stesso istante
     il LED diventa «grigio»): la scheda mostra già la gif ferma_off_line (prima card: Status
-    VMC OFF-Line) e la lampadina il bianco lampeggiante. Prima il colore del LED: con «Solo
+    VMC OFF-Line) e la lampadina il viola lampeggiante. Prima il colore del LED: con «Solo
     Allerte», durante il ripristino dopo un Black-Out, la lampadina tornava com'era e subito
     dopo si fotografava di nuovo (simulatore, scenari N|N3|s3|F|B e N|N3|s4|F|R)."""
     hass.states.async_set(IP, "ON-Line")
@@ -319,8 +321,8 @@ async def test_vmc_off_line_prima_del_led(hass: HomeAssistant, banco, freezer) -
     hass.states.async_set(IP, "OFF-Line")
     await hass.async_block_till_done()
     assert _gif(hass) == ["ferma_off_line"]
-    assert _testo(hass) == "Bianco, lampeggio veloce"
-    assert _dati(chiamate)[-1] == _colore(BIANCO, 60)
+    assert _testo(hass) == "Viola, lampeggio veloce"
+    assert _dati(chiamate)[-1] == _colore(VIOLA, 60)
 
 
 # ---------------------------------------------------------------- 2. qualsiasi errore

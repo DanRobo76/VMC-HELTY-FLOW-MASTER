@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER/raw/main/Video/VMC_MASTER_promo_IT.mp4">
-    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_IT.webp?v=20261201" alt="Video di presentazione di VMC MASTER (2 minuti e 1 secondo)" width="100%">
+    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_IT.webp?v=20261203" alt="Video di presentazione di VMC MASTER (2 minuti e 1 secondo)" width="100%">
   </a>
   <br>
   <sub>Video di presentazione · 2 minuti e 1 secondo · clicca per scaricarlo</sub>
@@ -56,7 +56,7 @@
 | <sub>**Controllo dell'umidità interna**</sub> | <sub>Avvio automatico alla velocità programmata, anche con aria secca (≤ 35%), e ritorno alla velocità memorizzata</sub> |
 | <sub>**Calendario**</sub> | <sub>2 fasce orarie per ogni giorno della settimana e 2 fasce mensili</sub> |
 | <sub>**Selezione dinamica delle entità**</sub> | <sub>Sensori di Home Assistant e servizi meteo al posto dei sensori della VMC, con offset</sub> |
-| <sub>**Intestazione animata**</sub> | <sub>Il flusso d'aria scorre in funzione della portata e il colore del LED indica lo stato: bianco normale, giallo allerta (che respira a VMC ferma con Avvisi presenti), blu umidità, rosso inquinanti, grigio OFF-Line; le scritte «Alert», «Alert Δ Temp.» e «Alert Free» sotto i tasti spenti avvisano, prima di avviare la VMC, che un'allerta la bloccherebbe o la ridurrebbe [Pannello Informazioni → voce 22]</sub> |
+| <sub>**Intestazione animata**</sub> | <sub>Il flusso d'aria scorre in funzione della portata e il colore del LED indica lo stato: verde normale, giallo allerta (che respira a VMC ferma con Avvisi presenti), blu umidità, rosso inquinanti, viola OFF-Line; le scritte «Alert», «Alert Δ Temp.» e «Alert Free» sotto i tasti spenti avvisano, prima di avviare la VMC, che un'allerta la bloccherebbe o la ridurrebbe [Pannello Informazioni → voce 22]</sub> |
 | <sub>**Avvisi e notifiche**</sub> | <sub>Su dispositivo mobile e tramite Media Player</sub> |
 | <sub>**Più VMC**</sub> | <sub>Ogni VMC si aggiunge da *Dispositivi e servizi*: per una VMC già in rete basta l'IP</sub> |
 | <sub>**Prima installazione**</sub> | <sub>Collegamento della VMC nuova al Wi-Fi di casa direttamente da Home Assistant, senza l'App Air Guard, che poi resta comunque utilizzabile</sub> |
@@ -77,7 +77,7 @@
 - <sub>Elenca tutte le VMC installate in una tabella, una colonna per VMC [Pannello Informazioni → voce 21].</sub>
 - <sub>Toccando un sensore delle schede «Sensori - Selezionati», «Sensori - Extra» e «Sensori VMC Interni» si apre il grafico della sua cronologia; quando il dato non è disponibile il grafico mostra un buco e non 0. Brevi picchi verso il valore della sonda della VMC a ogni avvio di Home Assistant e dopo un aggiornamento sono normali: l'entità scelta non è ancora pronta e per pochi secondi si usa la sonda della VMC [Pannello Informazioni → voce 15, Nota Entità Scelte non Disponibili].</sub>
 - <sub>Avvisa l'utente tramite notifica sul Dispositivo Mobile in caso di Avvio, Arresto, Errori o cambio filtro della VMC.</sub>
-- <sub>Segnale Luminoso (facoltativo): una lampadina smart a colori mostra lo stato della VMC con il colore dell'allerta e il ritmo del LED della gif di intestazione (verde: nessuna allerta; azzurro: Umidità; rosso: CO₂/VOC; giallo: Congelamento, Δ Temp., P. di Rugiada o Free arrestato; bianco lampeggiante: VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out). A fine fascia oraria la lampadina torna come era; spegnendo **Invio Segnale Luminoso** mentre mostra il segnale si spegne [Pannello Informazioni → voce 23].</sub>
+- <sub>Segnale Luminoso (facoltativo): una lampadina smart a colori mostra lo stato della VMC con il colore e il ritmo del LED della gif di intestazione (verde: nessuna allerta; azzurro: Umidità; rosso: CO₂/VOC; giallo: Congelamento, Δ Temp., P. di Rugiada o Free arrestato; viola lampeggiante: VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out). A fine fascia oraria la lampadina torna come era; spegnendo **Invio Segnale Luminoso** mentre mostra il segnale si spegne [Pannello Informazioni → voce 23].</sub>
 - <sub>Permette lo spegnimento automatico in funzione della Temperatura Esterna ≤ -18 °C e successiva ripresa in funzione degli offset impostati.</sub>
   > <sub>**Nota:** per impostazione firmware, la priorità è assegnata al sensore interno della VMC rispetto al valore rilevato dal sensore esterno dell'entità selezionata.</sub>
 - <sub>Permette l'avvio automatico a Velocità 1 in funzione della Differenza Temperatura Interna - Temperatura Esterna se > 23 °C e successiva ripresa.</sub>
@@ -361,7 +361,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 
 <p align="center">
   <a href="https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER/raw/main/Video/VMC_MASTER_promo_EN.mp4">
-    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261201" alt="VMC MASTER presentation video (2 minutes 1 second)" width="720">
+    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261203" alt="VMC MASTER presentation video (2 minutes 1 second)" width="720">
   </a>
   <br>
   <sub>Presentation video · 2 minutes 1 second · click to download</sub>
@@ -393,7 +393,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 | <sub>**Indoor humidity control**</sub> | <sub>Automatic start at the scheduled speed, also with dry air (≤ 35%), and return to the stored speed</sub> |
 | <sub>**Calendar**</sub> | <sub>2 time slots for each day of the week and 2 monthly periods</sub> |
 | <sub>**Dynamic entity selection**</sub> | <sub>Home Assistant sensors and weather services instead of the unit's own sensors, with offsets</sub> |
-| <sub>**Animated header**</sub> | <sub>The airflow moves according to the flow rate and the LED colour shows the state: white normal, yellow alert (breathing when the unit is stopped with warnings present), blue humidity, red pollutants, grey off-line; the «Alert», «Alert Δ Temp.» and «Alert Free» labels under the unlit buttons warn, before you start the unit, that an alert would stop it or slow it down [Pannello Informazioni → item 22]</sub> |
+| <sub>**Animated header**</sub> | <sub>The airflow moves according to the flow rate and the LED colour shows the state: green normal, yellow alert (breathing when the unit is stopped with warnings present), blue humidity, red pollutants, purple OFF-Line; the «Alert», «Alert Δ Temp.» and «Alert Free» labels under the unlit buttons warn, before you start the unit, that an alert would stop it or slow it down [Pannello Informazioni → item 22]</sub> |
 | <sub>**Alerts and notifications**</sub> | <sub>On mobile devices and through Media Players</sub> |
 | <sub>**Multiple units**</sub> | <sub>Each unit is added from *Devices & services*: for a unit already on the network the IP is enough</sub> |
 | <sub>**First installation**</sub> | <sub>Connect a new unit to the home Wi-Fi directly from Home Assistant, without the Air Guard app; afterwards the unit can still be used from the Air Guard app</sub> |
@@ -414,7 +414,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 - <sub>Lists all installed units in a table, one column per unit [Pannello Informazioni → item 21].</sub>
 - <sub>Tapping a sensor on the «Sensori - Selezionati», «Sensori - Extra» and «Sensori VMC Interni» cards opens its history graph; when the value is not available the graph shows a gap, not 0. Short spikes towards the value of the unit's probe at every Home Assistant start and after an update are normal: the chosen entity is not ready yet and for a few seconds the unit's probe is used [Pannello Informazioni → item 15, Nota Entità Scelte non Disponibili].</sub>
 - <sub>Sends a notification to the Mobile Device when the unit starts, stops, has errors or needs a filter change.</sub>
-- <sub>Light signal («Segnale Luminoso», optional): a colour smart bulb shows the unit's state with the colour of the alert and the rhythm of the LED in the header gif (green: no alert; light blue: humidity; red: CO₂/VOC; yellow: freezing, Δ Temp., dew point or Free stopped; white blinking: unit OFF-Line, also while the speed is restored after a power failure). At the end of the time window the bulb goes back to how it was; turning off **Invio Segnale Luminoso** while it shows the signal turns it off [Pannello Informazioni → item 23].</sub>
+- <sub>Light signal («Segnale Luminoso», optional): a colour smart bulb shows the unit's state with the colour and rhythm of the LED in the header gif (green: no alert; light blue: humidity; red: CO₂/VOC; yellow: freezing, Δ Temp., dew point or Free stopped; purple blinking: unit OFF-Line, also while the speed is restored after a power failure). At the end of the time window the bulb goes back to how it was; turning off **Invio Segnale Luminoso** while it shows the signal turns it off [Pannello Informazioni → item 23].</sub>
 - <sub>Automatic stop when the outdoor temperature is ≤ -18 °C and later restart based on the set offsets.</sub>
   > <sub>**Note:** by firmware design, priority goes to the unit's internal sensor over the value read by the selected outdoor entity.</sub>
 - <sub>Automatic start at Speed 1 when indoor temperature minus outdoor temperature is > 23 °C, and later recovery.</sub>

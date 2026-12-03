@@ -342,7 +342,8 @@ _SPIA_UN_SOLO_AVVIO_FREE = (
 @modello("sensor.stato_led_interfaccia")
 def stato_led_interfaccia(L: Lettore) -> str:
     """Colore del LED della scheda: grigio (VMC non in linea), giallo, giallo lento, rosso,
-    blu, bianco."""
+    blu, bianco. Sono i nomi di sempre: dalla 10.3.5 il LED «bianco» della gif è verde e il
+    LED «grigio» viola (come la lampadina del Segnale Luminoso)."""
     velocita = L.v(_INTERFACCIA)
     if L.v("sensor.status_ip_interfaccia") != "ON-Line" or velocita in _NON_VALIDI:
         return "grigio"
