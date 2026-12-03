@@ -648,15 +648,21 @@ async def test_gruppo_con_tutte_le_lampadine_non_disponibili(
 
 # ------------------------------------------------------------------- versione 10.3.3
 def test_versione_10_3_3() -> None:
-    """Manifest e intestazione della scheda nativa (riga 3) dicono 10.3.3."""
+    """Manifest e intestazione della scheda nativa (riga 3) dicono 10.3.3 o una versione
+    dopo (la stessa: tests/nativa/test_v1034_letture_fermo.py)."""
     import json
     from pathlib import Path
+
+    from tests.versioni import almeno
 
     radice = Path(__file__).resolve().parents[1]
     manifest = json.loads(
         (radice / "custom_components/vmc_master/manifest.json").read_text(encoding="utf-8")
     )
-    assert manifest["version"] == "10.3.3"
+    assert almeno(manifest["version"], "10.3.3")
     scheda = radice / "custom_components/vmc_master/nativa/scheda_nativa.txt"
     terza = scheda.read_text(encoding="utf-8").splitlines()[2]
-    assert "SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.3]" in terza
+    assert (
+        f"SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. {manifest['version']}]"
+        in terza
+    )

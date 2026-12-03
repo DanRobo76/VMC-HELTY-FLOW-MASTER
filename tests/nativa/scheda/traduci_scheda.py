@@ -551,7 +551,8 @@ TESTI = (
     # legge ogni voce, che cosa è la riga sotto ogni voce (l'ultima volta che è cambiato
     # l'istante di fine del conto, non sempre l'ultima lettura; 10.3.2: anche per Ping e
     # Sensori Ventilazione, appena aperta la finestra, è l'apertura) e che cosa segna il conto
-    # del Ping
+    # del Ping; 10.3.4: una lettura o un Ping falliti solo per Home Assistant fermo si
+    # ripetono subito (nativa/letture.py)
     Testo(
         "calcolato dall'ultima lettura registrata, e sotto ogni voce da quanto tempo è"
         " avvenuta l'ultima lettura.",
@@ -570,7 +571,11 @@ TESTI = (
         " controllo successivo parte di solito quando il conto segna circa 2-3 secondi e,"
         " con la VMC spenta, OFF-Line compare circa 5 secondi dopo, quando il conto è già"
         " ripartito. Il conto è solo un'indicazione, riallineata una volta al minuto se è"
-        " spostata di più di 2 secondi: non è lui a far partire le letture.",
+        " spostata di più di 2 secondi: non è lui a far partire le letture. Se Home"
+        " Assistant resta fermo qualche secondo (per esempio con la memoria del computer"
+        " piena) mentre una lettura o un controllo del Ping è in corso, la lettura o il"
+        " controllo si ripete subito: un blocco di Home Assistant da solo non rende la VMC"
+        " OFF-Line e non scrive errori nel registro.",
     ),
     # ... e la [Nota 3] (Nota 3 dello schema «Logiche di Funzionamento»), spiegata nelle
     # Note della voce 7; la voce 17 e le scritte delle allerte dicono dove leggerla
@@ -922,9 +927,10 @@ COMMENTI = (
     # cronologia, spie, 7° Profilo e voce 23 del pannello Informazioni), con la 10.3.1 (il
     # 7° Profilo accende Invio Segnale Luminoso; testi del Ping: durata del controllo e conto
     # alla rovescia) e con la 10.3.2 (testi più precisi del Ping, della fine Fascia e del
-    # Segnale Luminoso, anteprima del video): la sua versione (la scheda del package resta
-    # quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.3]"),
+    # Segnale Luminoso, anteprima del video), con la 10.3.3 (gruppi di lampadine nella voce
+    # 23) e con la 10.3.4 (letture ripetute con Home Assistant fermo, finestra «Timer
+    # Lettura Dati VMC»): la sua versione (la scheda del package resta quella della 9.0.0b44)
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.4]"),
 )
 _CORNICE = re.compile(r"( +)#")
 

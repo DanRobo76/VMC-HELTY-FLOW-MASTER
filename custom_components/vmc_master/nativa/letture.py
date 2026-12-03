@@ -36,6 +36,19 @@ giro si programma all'inizio di quello attuale (``loop.call_at(loop.time() +
 intervallo)``) e la lettura va in un compito in background, saltata (con un avviso) se
 quella di prima non è finita. Ogni lettura riscrive il sensore (``LetturaPeriodica`` non
 filtra i dati uguali), come l'aggiornamento di oggi.
+
+10.3.4, Home Assistant fermo per qualche secondo (per esempio con la memoria del computer
+piena): le attese della lettura in corso scadono tutte insieme appena riparte, anche se la
+risposta della VMC è già arrivata (l'attesa scaduta passa prima della risposta). Durante
+ogni lettura (TCP o ping) una ``Sentinella`` batte ogni ``PASSO_SENTINELLA`` s: se un
+battito arriva in ritardo di più di ``SOGLIA_FERMO`` s, Home Assistant è rimasto fermo e la
+lettura non riuscita (errore o ping senza risposte) si ripete subito, finché non riesce o
+non va a vuoto con Home Assistant che gira (al massimo ``RIPETIZIONI_FERMO`` volte): niente
+sensore non disponibile, niente errore nel registro e niente OFF-Line falso (che farebbe
+partire l'Allerta Black-Out). Il giro che arriva in ritardo per lo stesso motivo, o durante
+una lettura che ha visto Home Assistant fermo o che si ripete, la salta senza l'avviso «più
+lunga dell'intervallo». Le interruzioni vere (VMC che non risponde con Home Assistant che
+gira) restano come prima, con gli stessi tempi.
 """
 
 from __future__ import annotations
@@ -43,10 +56,10 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import timedelta
-from typing import Any
+from typing import Any, Self
 
 import aiohttp
 from homeassistant.config_entries import ConfigEntry
@@ -83,6 +96,10 @@ INTESTAZIONI_VERSIONE = {
 ATTESA_VERSIONE = 30  # secondi, come timeout: 30 del sensore rest
 PING_TENTATIVI = 3
 PING_DURATA = 4  # secondi, come ping -w 4
+# 10.3.4, Home Assistant fermo durante una lettura (vedi in alto)
+SOGLIA_FERMO = 0.5  # secondi di ritardo di un battito (o di un giro): Home Assistant fermo
+PASSO_SENTINELLA = 0.25  # secondi tra due battiti della sentinella durante una lettura
+RIPETIZIONI_FERMO = 3  # ripetizioni al massimo di una lettura non riuscita
 
 
 @dataclass(frozen=True)
@@ -106,6 +123,47 @@ LETTURE_TCP: tuple[Lettura, ...] = (
 def _rimbalzo(hass: HomeAssistant) -> Debouncer:
     """Nessuna pausa tra due richieste di lettura: le letture ravvicinate sono a 1 s."""
     return Debouncer(hass, _LOGGER, cooldown=0, immediate=True)
+
+
+class Sentinella:
+    """Durante una lettura batte ogni ``PASSO_SENTINELLA`` s (10.3.4): un battito che arriva
+    più di ``SOGLIA_FERMO`` s dopo il suo istante vuol dire che Home Assistant è rimasto fermo,
+    e le attese della lettura possono essere scadute anche con la risposta già arrivata."""
+
+    def __init__(self, loop: asyncio.AbstractEventLoop) -> None:
+        """Una sentinella ferma: batte dentro ``with``."""
+        self._loop = loop
+        self._atteso = 0.0  # istante (loop.time) del prossimo battito
+        self._battito: asyncio.TimerHandle | None = None
+        self.fermo = False
+
+    def __enter__(self) -> Self:
+        self._programma()
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.controlla()
+        if self._battito is not None:
+            self._battito.cancel()
+            self._battito = None
+
+    def _programma(self) -> None:
+        self._atteso = self._loop.time() + PASSO_SENTINELLA
+        self._battito = self._loop.call_at(self._atteso, self._batte)
+
+    def _batte(self) -> None:
+        self.controlla()
+        self._programma()
+
+    def controlla(self) -> bool:
+        """True se Home Assistant è rimasto fermo mentre la sentinella batteva, anche se il
+        battito in ritardo non è ancora arrivato (Home Assistant appena ripartito)."""
+        if (
+            self._battito is not None
+            and self._loop.time() - self._atteso > SOGLIA_FERMO
+        ):
+            self.fermo = True
+        return self.fermo
 
 
 class LetturaPeriodica[T](DataUpdateCoordinator[T]):
@@ -133,7 +191,10 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
         )
         self.intervallo = intervallo
         self._prossimo: asyncio.TimerHandle | None = None
+        self._atteso = 0.0  # istante (loop.time) del prossimo giro
         self._in_corso: asyncio.Lock | None = None
+        self._sentinella: Sentinella | None = None  # della lettura in corso
+        self._ripetendo = False  # lettura ripetuta dopo Home Assistant fermo
 
     @callback
     def avvia_periodica(self) -> CALLBACK_TYPE:
@@ -151,21 +212,24 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
 
     def _programma(self) -> None:
         loop = self.hass.loop
-        self._prossimo = loop.call_at(loop.time() + self.intervallo, self._scatta)
+        self._atteso = loop.time() + self.intervallo
+        self._prossimo = loop.call_at(self._atteso, self._scatta)
 
     @callback
     def _scatta(self) -> None:
         """Come ``_async_handle_interval_callback``: prima il prossimo giro, poi la lettura
-        in un compito in background che parte subito."""
+        in un compito in background che parte subito. Un giro che arriva più di
+        ``SOGLIA_FERMO`` secondi dopo il suo istante vuol dire Home Assistant fermo."""
+        in_ritardo = self.hass.loop.time() - self._atteso > SOGLIA_FERMO
         self._programma()
         nome = f"{self.name} lettura periodica"
         if self.config_entry is not None:
             self.config_entry.async_create_background_task(
-                self.hass, self._periodica(), name=nome, eager_start=True
+                self.hass, self._periodica(in_ritardo), name=nome, eager_start=True
             )
         else:
             self.hass.async_create_background_task(
-                self._periodica(), name=nome, eager_start=True
+                self._periodica(in_ritardo), name=nome, eager_start=True
             )
 
     async def async_refresh(self) -> None:
@@ -178,18 +242,32 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
         if not riuscita_prima and not self.last_update_success:
             self.async_update_listeners()
 
-    async def _periodica(self) -> None:
+    async def _periodica(self, in_ritardo: bool = False) -> None:
         """Una lettura del giro; saltata se quella di prima non è ancora finita."""
-        await self.lettura_con_blocco()
+        await self.lettura_con_blocco(in_ritardo)
 
-    async def lettura_con_blocco(self) -> None:
+    async def lettura_con_blocco(self, in_ritardo: bool = False) -> None:
         """Una lettura con il blocco del giro: saltata (con un avviso) se un'altra lettura
         con il blocco non è ancora finita (``_update_entity_state`` del sensore
-        command_line di oggi, che fa così anche per ``update_entity``)."""
+        command_line di oggi, che fa così anche per ``update_entity``).
+
+        Senza avviso se il giro è arrivato in ritardo (``in_ritardo``) o se la lettura in
+        corso ha visto Home Assistant fermo o si ripete per questo: la lettura non è lenta,
+        era fermo Home Assistant."""
         if self._in_corso is None:
             self._in_corso = asyncio.Lock()
         if self._in_corso.locked():
-            if self.last_update_success:
+            if (
+                in_ritardo
+                or self._ripetendo
+                or (self._sentinella is not None and self._sentinella.controlla())
+            ):
+                _LOGGER.debug(
+                    "Lettura %s saltata: Home Assistant è rimasto fermo, la lettura in"
+                    " corso si ripete",
+                    self.name,
+                )
+            elif self.last_update_success:
                 # VMC già segnalata come non raggiungibile: niente avviso a ogni giro
                 _LOGGER.warning(
                     "Lettura %s più lunga dell'intervallo di %s s",
@@ -199,6 +277,47 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
             return
         async with self._in_corso:
             await self.async_refresh()
+
+    async def con_sentinella[R](
+        self,
+        lettura: Callable[[], Awaitable[R]],
+        riuscita: Callable[[R], bool] = lambda _: True,
+    ) -> R:
+        """La lettura, con la ``Sentinella``. Se non riesce (``ErroreVMC`` o un risultato
+        non ``riuscita``) e intanto Home Assistant è rimasto fermo, si ripete subito,
+        finché non riesce o non va a vuoto con Home Assistant che gira (al massimo
+        ``RIPETIZIONI_FERMO`` volte); poi l'ultimo risultato o l'ultimo errore."""
+        ripetizioni = 0
+        try:
+            while True:
+                sentinella = self._sentinella = Sentinella(self.hass.loop)
+                try:
+                    with sentinella:
+                        risultato = await lettura()
+                except ErroreVMC as err:
+                    if not sentinella.fermo or ripetizioni >= RIPETIZIONI_FERMO:
+                        raise
+                    motivo: object = err
+                else:
+                    if (
+                        riuscita(risultato)
+                        or not sentinella.fermo
+                        or ripetizioni >= RIPETIZIONI_FERMO
+                    ):
+                        return risultato
+                    motivo = "nessuna risposta"
+                ripetizioni += 1
+                self._ripetendo = True
+                _LOGGER.debug(
+                    "Lettura %s non riuscita con Home Assistant fermo (%s): si ripete"
+                    " subito (%s)",
+                    self.name,
+                    motivo,
+                    ripetizioni,
+                )
+        finally:
+            self._sentinella = None
+            self._ripetendo = False
 
 
 class LetturaTCP(LetturaPeriodica[str]):
@@ -222,9 +341,12 @@ class LetturaTCP(LetturaPeriodica[str]):
         self.lettura = lettura
 
     async def _async_update_data(self) -> str:
-        """Una lettura: la risposta della VMC, o non disponibile se non risponde."""
+        """Una lettura: la risposta della VMC, o non disponibile se non risponde. Ripetuta
+        subito se non è riuscita con Home Assistant fermo (``con_sentinella``)."""
         try:
-            valore = await self.client.interroga(self.lettura.richiesta)
+            valore = await self.con_sentinella(
+                lambda: self.client.interroga(self.lettura.richiesta)
+            )
         except ErroreVMC as err:
             raise UpdateFailed(str(err)) from err
         if self.lettura.trasforma is not None:
@@ -305,8 +427,11 @@ class LetturaPing(LetturaPeriodica[str]):
         await self.lettura_con_blocco()
 
     async def _async_update_data(self) -> str:
-        """Un ping: ON-Line se arriva almeno una risposta, altrimenti OFF-Line."""
-        return ON_LINE if await self._prova(self.host) else OFF_LINE
+        """Un ping: ON-Line se arriva almeno una risposta, altrimenti OFF-Line. Ripetuto
+        subito se è rimasto senza risposte con Home Assistant fermo (``con_sentinella``),
+        invece di dare un OFF-Line falso."""
+        risposta = await self.con_sentinella(lambda: self._prova(self.host), bool)
+        return ON_LINE if risposta else OFF_LINE
 
 
 def tag_versione(dati: Any) -> str:

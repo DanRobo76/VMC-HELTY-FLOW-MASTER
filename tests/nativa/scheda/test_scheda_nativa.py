@@ -360,7 +360,7 @@ def test_link_al_repository_nuovo(traduzione) -> None:
         2,
         10,
     ]
-    assert "RELEASE [VER. 10.3.3]" in righe_domani[2]
+    assert "RELEASE [VER. 10.3.4]" in righe_domani[2]
     assert righe_domani[10].startswith(
         f"# Copyright © 2023-2026 Ing. Danilo Robotti {COMMENTI[0].dopo} "
     )
@@ -923,8 +923,9 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più, e la
     # frase della finestra «Timer Lettura Dati VMC», 6 righe in più: -21; 10.3.2: le 3
     # notifiche della Nota Entità Scelte non Disponibili, 1 riga in più ciascuna, e la frase
-    # che finisce la Nota, 1 riga in più: -17)
-    assert len(righe_con) == len(righe_senza) - 17
+    # che finisce la Nota, 1 riga in più: -17; 10.3.4: la frase della finestra «Timer Lettura
+    # Dati VMC» sulle letture ripetute con Home Assistant fermo, 2 righe in più: -15)
+    assert len(righe_con) == len(righe_senza) - 15
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani
