@@ -10,17 +10,19 @@ insieme appena Home Assistant ripartiva; il ping dava un OFF-Line falso e l'Alle
 risultava «Rilevato» per 3-13 secondi.
 
 In tests/nativa, dove la rete delle prove è vera (fuori da lì il ping è sempre OFF-Line,
-tests/conftest.py). Qui il blocco di Home Assistant è vero: un ciclo che occupa il processore senza mai cedere il
-passo (``_ferma_home_assistant``), come un Home Assistant fermo, con le attese e i margini
-ridotti a frazioni di secondo. Le prove controllano che:
+tests/conftest.py). Qui il blocco di Home Assistant è vero: un ciclo che occupa il processore
+senza mai cedere il passo (``_ferma_home_assistant``), come un Home Assistant fermo, con le
+attese della VMC ridotte a frazioni di secondo. Le prove controllano che:
 
-- un'attesa scaduta in ritardo si riconosce (``AttesaInRitardo``, ``ErroreVMC.fermo``), una
-  scaduta in tempo no;
-- la lettura TCP non riuscita solo per il blocco si ripete subito e riesce: niente errore,
-  niente sensore non disponibile; un errore vero resta un errore, senza ripetizione;
-- il giro arrivato in ritardo che trova la lettura in corso non scrive «più lunga»;
-- il ping con il tetto scaduto in ritardo si ripete invece di dare OFF-Line; un ping senza
-  risposte nel tempo normale resta OFF-Line, senza ripetizione.
+- la ``Sentinella`` vede Home Assistant fermo durante una lettura (anche appena ripartito,
+  con il battito in ritardo non ancora arrivato) e non lo vede quando gira;
+- la lettura TCP non riuscita con Home Assistant fermo si ripete subito e riesce: niente
+  errore, niente sensore non disponibile; un errore con Home Assistant che gira resta un
+  errore, senza ripetizione; le ripetizioni sono al massimo ``RIPETIZIONI_FERMO``;
+- il giro che trova in corso una lettura che ha visto Home Assistant fermo, o arrivato in
+  ritardo, non scrive «più lunga»; il giro puntuale con una lettura lenta sì, come prima;
+- il ping rimasto senza risposte con Home Assistant fermo si ripete invece di dare OFF-Line;
+  un ping senza risposte con Home Assistant che gira resta OFF-Line, senza ripetizione.
 """
 
 from __future__ import annotations
@@ -34,31 +36,26 @@ from unittest.mock import patch
 import pytest
 from homeassistant.core import HomeAssistant
 
-from custom_components.vmc_master.nativa import client as modulo_client
 from custom_components.vmc_master.nativa import letture as modulo_letture
-from custom_components.vmc_master.nativa.client import (
-    AttesaInRitardo,
-    ClientVMC,
-    ErroreVMC,
-    entro,
-)
+from custom_components.vmc_master.nativa.client import ClientVMC, ErroreVMC
 from custom_components.vmc_master.nativa.letture import (
     LETTURE_TCP,
     OFF_LINE,
     ON_LINE,
+    PASSO_SENTINELLA,
+    RIPETIZIONI_FERMO,
+    SOGLIA_FERMO,
     Lettura,
     LetturaPing,
     LetturaTCP,
+    Sentinella,
 )
 
 pytestmark = pytest.mark.usefixtures("socket_enabled")
 
 VMGH = "VMGO,00002" + ",00000" * 13
-MARGINE = 0.2  # secondi, al posto di MARGINE_FERMO (1 s) per prove brevi
 ATTESA = 0.3  # secondi, al posto dell'attesa di 3 s della VMC
-FERMO = 0.8  # secondi di Home Assistant fermo
-MARGINE_FERMO = modulo_client.MARGINE_FERMO  # il valore vero, prima del patch delle prove
-DURATA_PING_MASSIMA = modulo_letture.DURATA_PING_MASSIMA
+FERMO = 0.8  # secondi di Home Assistant fermo, più di SOGLIA_FERMO
 
 
 def _ferma_home_assistant(secondi: float = FERMO) -> None:
@@ -67,16 +64,6 @@ def _ferma_home_assistant(secondi: float = FERMO) -> None:
     fine = time.monotonic() + secondi
     while time.monotonic() < fine:
         pass
-
-
-@pytest.fixture(autouse=True)
-def margine_breve():
-    """Margine del blocco ridotto in tutti e due i moduli (letture lo importa)."""
-    with (
-        patch.object(modulo_client, "MARGINE_FERMO", MARGINE),
-        patch.object(modulo_letture, "MARGINE_FERMO", MARGINE),
-    ):
-        yield
 
 
 class VmcFinta:
@@ -117,81 +104,44 @@ class VmcFinta:
 
 
 def test_costanti() -> None:
-    """Il margine del blocco e la durata massima del ping."""
-    assert MARGINE_FERMO == 1.0
-    assert modulo_letture.PING_DURATA == 4
-    # il tetto del ping è PING_DURATA + 1 = 5 s; oltre 6 s era fermo Home Assistant
-    assert DURATA_PING_MASSIMA == 6.0
+    """La soglia del blocco, il passo della sentinella e le ripetizioni al massimo."""
+    assert (SOGLIA_FERMO, PASSO_SENTINELLA, RIPETIZIONI_FERMO) == (0.5, 0.25, 3)
+    assert FERMO > SOGLIA_FERMO
 
 
-async def test_attesa_scaduta_in_ritardo_si_riconosce() -> None:
-    """Un'attesa scaduta mentre Home Assistant era fermo diventa AttesaInRitardo (con il
-    ritardo); una scaduta in tempo resta un TimeoutError normale; senza scadenza, il valore."""
+async def test_sentinella() -> None:
+    """Con Home Assistant che gira la sentinella batte e non vede blocchi; con Home Assistant
+    fermo lo vede, sia appena ripartito (battito in ritardo non ancora arrivato, controllo
+    all'uscita) sia dal battito in ritardo; fuori da ``with`` non batte più."""
     loop = asyncio.get_running_loop()
+    with Sentinella(loop) as gira:
+        await asyncio.sleep(3 * PASSO_SENTINELLA)
+    assert not gira.fermo
+    assert gira._battito is None
+    assert not gira.controlla()
 
-    async def valore() -> str:
-        return "ok"
+    with Sentinella(loop) as appena_ripartito:
+        await asyncio.sleep(0.01)
+        _ferma_home_assistant()
+    assert appena_ripartito.fermo
 
-    assert await entro(valore(), ATTESA) == "ok"
-
-    with pytest.raises(TimeoutError) as normale:
-        await entro(asyncio.sleep(5), ATTESA)
-    assert not isinstance(normale.value, AttesaInRitardo)
-
-    loop.call_later(0.05, _ferma_home_assistant)
-    with pytest.raises(AttesaInRitardo) as in_ritardo:
-        await entro(asyncio.sleep(5), ATTESA)
-    assert in_ritardo.value.ritardo > MARGINE
-    assert str(in_ritardo.value) == ""  # stesso testo vuoto di TimeoutError
-
-
-async def test_errore_vmc_dice_se_era_fermo_home_assistant() -> None:
-    """La VMC risponde, ma Home Assistant è fermo mentre aspetta la risposta: l'errore ha
-    lo stesso testo di oggi e ``fermo`` vero. VMC muta con Home Assistant che gira:
-    ``fermo`` falso. Connessione scaduta in ritardo: ``fermo`` vero anche lì."""
-    loop = asyncio.get_running_loop()
-    async with VmcFinta(ritardo=0.1) as vmc:
-        client = ClientVMC("127.0.0.1", vmc.porta, attesa=ATTESA)
-        assert await client.interroga("VMGH?") == VMGH
-
-        loop.call_later(0.03, _ferma_home_assistant)
-        with pytest.raises(ErroreVMC) as fermo:
-            await client.interroga("VMGH?")
-        assert fermo.value.fermo
-        assert str(fermo.value) == (
-            f"nessuna risposta a 'VMGH?': nessuna risposta entro {ATTESA:g} secondi"
-        )
-
-        vmc.muta = True
-        with pytest.raises(ErroreVMC) as muta:
-            await client.interroga("VMGH?")
-        assert not muta.value.fermo
-
-    async def apri_senza_fine(*_argomenti, **_kwargs):
-        await asyncio.sleep(5)
-
-    with patch("asyncio.open_connection", apri_senza_fine):
-        client = ClientVMC("192.168.33.67", attesa=ATTESA)
-        with pytest.raises(ErroreVMC) as collegamento:
-            await client.interroga("VMGH?")
-        assert not collegamento.value.fermo
-        loop.call_later(0.03, _ferma_home_assistant)
-        with pytest.raises(ErroreVMC) as collegamento_fermo:
-            await client.interroga("VMGH?")
-        assert collegamento_fermo.value.fermo
-        assert str(collegamento_fermo.value) == (
-            f"VMC 192.168.33.67:5001 non raggiungibile: nessuna risposta entro {ATTESA:g} secondi"
-        )
-    assert ErroreVMC("testo").fermo is False
+    with Sentinella(loop) as dal_battito:
+        loop.call_soon(_ferma_home_assistant)
+        await asyncio.sleep(0.01)  # dopo il blocco, il battito in ritardo
+        await asyncio.sleep(0.01)
+        assert dal_battito.fermo
+        await asyncio.sleep(2 * PASSO_SENTINELLA)
+    assert dal_battito.fermo
 
 
 async def test_lettura_tcp_si_ripete_dopo_home_assistant_fermo(
     hass: HomeAssistant, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Come alle 02:07 del 3 dicembre: Home Assistant fermo durante la lettura VMGH? e oltre
-    l'istante del giro seguente. La lettura si ripete subito e riesce (2 richieste alla VMC);
-    il giro in ritardo la trova in corso e la salta senza «più lunga»; nessun «Error
-    fetching», sensore sempre disponibile."""
+    l'istante del giro seguente. La VMC risponde durante il blocco, ma l'attesa scade prima
+    che la risposta si legga; la lettura si ripete subito e riesce (2 richieste alla VMC);
+    il giro la trova in corso e la salta senza «più lunga»; nessun «Error fetching»,
+    sensore sempre disponibile."""
     caplog.set_level(logging.DEBUG, logger=modulo_letture.__name__)
     async with VmcFinta(ritardo=0.1) as vmc:
         client = ClientVMC("127.0.0.1", vmc.porta, attesa=ATTESA)
@@ -215,50 +165,74 @@ async def test_lettura_tcp_si_ripete_dopo_home_assistant_fermo(
         assert vmc.ricevuti == [b"VMGH?", b"VMGH?"]
         assert "Error fetching" not in caplog.text
         assert "più lunga" not in caplog.text
-        assert "si ripete subito" in caplog.text
+        assert "si ripete subito (1)" in caplog.text
         assert "saltata: Home Assistant è rimasto fermo" in caplog.text
+        assert coordinatore._sentinella is None
 
 
 async def test_lettura_tcp_errore_vero_resta_errore(
     hass: HomeAssistant, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """Senza blocco di Home Assistant, una VMC che non risponde dà l'errore di oggi, senza
-    ripetizione (1 richiesta). Con il blocco, se anche la ripetizione non riesce, l'errore
-    è quello della ripetizione."""
-    errori = [ErroreVMC("vera")]
+    """Con Home Assistant che gira una VMC che non risponde dà l'errore di oggi, senza
+    ripetizione (1 richiesta). Con Home Assistant fermo la lettura si ripete finché non va
+    a vuoto con Home Assistant che gira (errore di quella) e al massimo RIPETIZIONI_FERMO
+    volte (errore dell'ultima). Una lettura riuscita durante un blocco non si ripete."""
+    esiti: list[tuple[bool, ErroreVMC | str]] = []
     chiamate: list[str] = []
 
     async def interroga(richiesta: str) -> str:
         chiamate.append(richiesta)
-        raise errori.pop(0)
+        fermo, esito = esiti.pop(0)
+        await asyncio.sleep(0.01)
+        if fermo:
+            _ferma_home_assistant()
+        if isinstance(esito, ErroreVMC):
+            raise esito
+        return esito
 
     client = ClientVMC("127.0.0.1")
     coordinatore = LetturaTCP(hass, None, client, LETTURE_TCP[0])
     with patch.object(client, "interroga", interroga):
+        esiti[:] = [(False, ErroreVMC("vera"))]
         await coordinatore.async_refresh()
         assert not coordinatore.last_update_success
         assert chiamate == ["VMGH?"]
         assert str(coordinatore.last_exception) == "vera"
         assert "Error fetching VMC VMGH? 127.0.0.1 data: vera" in caplog.text
 
-        errori[:] = [ErroreVMC("prima", fermo=True), ErroreVMC("ripetizione")]
+        esiti[:] = [(True, ErroreVMC("prima")), (False, ErroreVMC("ripetizione"))]
         chiamate.clear()
         await coordinatore.async_refresh()
-        assert chiamate == ["VMGH?", "VMGH?"]
+        assert chiamate == ["VMGH?"] * 2
         assert str(coordinatore.last_exception) == "ripetizione"
+
+        esiti[:] = [(True, ErroreVMC(f"fermo {n}")) for n in range(RIPETIZIONI_FERMO + 1)]
+        chiamate.clear()
+        await coordinatore.async_refresh()
+        assert chiamate == ["VMGH?"] * (RIPETIZIONI_FERMO + 1)
+        assert str(coordinatore.last_exception) == f"fermo {RIPETIZIONI_FERMO}"
+
+        esiti[:] = [(True, VMGH)]
+        chiamate.clear()
+        await coordinatore.async_refresh()
+        assert coordinatore.last_update_success
+        assert coordinatore.data == VMGH
+        assert chiamate == ["VMGH?"]
     assert not coordinatore._ripetendo
+    assert coordinatore._sentinella is None
 
 
-async def test_giro_in_ritardo_senza_avviso(
+async def test_giro_senza_avviso_con_home_assistant_fermo(
     hass: HomeAssistant, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """Il giro che arriva più del margine dopo il suo istante (Home Assistant fermo) o che
-    trova in corso una ripetizione salta la lettura senza «più lunga»; il giro puntuale che
-    trova una lettura lenta in corso scrive ancora l'avviso, come prima."""
+    """Il giro che arriva più di SOGLIA_FERMO dopo il suo istante, o che trova in corso una
+    lettura che si ripete o che ha visto Home Assistant fermo, salta la lettura senza «più
+    lunga»; il giro puntuale che trova una lettura lenta in corso scrive ancora l'avviso,
+    come prima."""
     coordinatore = LetturaTCP(hass, None, ClientVMC("127.0.0.1"), LETTURE_TCP[0])
     coordinatore._in_corso = asyncio.Lock()
     async with coordinatore._in_corso:
-        coordinatore._atteso = hass.loop.time() - 2 * MARGINE  # giro in ritardo
+        coordinatore._atteso = hass.loop.time() - 2 * SOGLIA_FERMO  # giro in ritardo
         coordinatore._scatta()
         await asyncio.sleep(0)
         assert "più lunga" not in caplog.text
@@ -268,56 +242,57 @@ async def test_giro_in_ritardo_senza_avviso(
         assert "più lunga" not in caplog.text
         coordinatore._ripetendo = False
 
+        with Sentinella(hass.loop) as sentinella:
+            coordinatore._sentinella = sentinella
+            await coordinatore.lettura_con_blocco()  # sentinella che gira: avviso
+            assert caplog.text.count("più lunga dell'intervallo di 5 s") == 1
+            _ferma_home_assistant()  # battito in ritardo: niente avviso
+            await coordinatore.lettura_con_blocco()
+            assert caplog.text.count("più lunga dell'intervallo di 5 s") == 1
+        coordinatore._sentinella = None
+
         await coordinatore.lettura_con_blocco()  # giro puntuale, lettura lenta
-        assert caplog.text.count("più lunga dell'intervallo di 5 s") == 1
+        assert caplog.text.count("più lunga dell'intervallo di 5 s") == 2
     coordinatore.ferma_periodica()
 
 
 async def test_ping_si_ripete_invece_di_off_line_falso(hass: HomeAssistant) -> None:
-    """Come alle 19:09 del 2 dicembre e alle 06:02 del 3: il ping senza risposte che dura
-    più del suo massimo (Home Assistant fermo) si ripete subito: ON-Line se la VMC risponde,
-    OFF-Line solo se non risponde neanche la ripetizione. Un ping senza risposte nel tempo
-    normale resta OFF-Line senza ripetizione."""
-    esiti: list[tuple[float, bool]] = []
+    """Come alle 19:09 del 2 dicembre e alle 06:02 del 3: il ping rimasto senza risposte
+    con Home Assistant fermo si ripete subito: ON-Line se la VMC risponde, OFF-Line solo se
+    va a vuoto con Home Assistant che gira o dopo RIPETIZIONI_FERMO ripetizioni. Senza
+    blocco, o con la risposta arrivata, nessuna ripetizione."""
+    esiti: list[tuple[bool, bool]] = []
     chiamate: list[str] = []
 
     async def prova(host: str) -> bool:
         chiamate.append(host)
-        durata, esito = esiti.pop(0)
-        await asyncio.sleep(durata)
+        fermo, esito = esiti.pop(0)
+        await asyncio.sleep(0.01)
+        if fermo:
+            _ferma_home_assistant()
         return esito
 
     coordinatore = LetturaPing(hass, None, "192.168.1.160", prova)
-    with patch.object(modulo_letture, "DURATA_PING_MASSIMA", 0.2):
-        esiti[:] = [(0.3, False), (0.0, True)]
-        await coordinatore.async_refresh()
-        assert coordinatore.data == ON_LINE
-        assert len(chiamate) == 2
-
-        esiti[:] = [(0.3, False), (0.0, False)]
+    for passi, risultato in (
+        ([(True, False), (False, True)], ON_LINE),
+        ([(True, False), (False, False)], OFF_LINE),
+        ([(True, False)] * (RIPETIZIONI_FERMO + 1), OFF_LINE),
+        ([(False, False)], OFF_LINE),
+        ([(True, True)], ON_LINE),
+        ([(False, True)], ON_LINE),
+    ):
+        esiti[:] = passi
         chiamate.clear()
         await coordinatore.async_refresh()
-        assert coordinatore.data == OFF_LINE
-        assert len(chiamate) == 2
-
-        esiti[:] = [(0.05, False)]
-        chiamate.clear()
-        await coordinatore.async_refresh()
-        assert coordinatore.data == OFF_LINE
-        assert len(chiamate) == 1
-
-        esiti[:] = [(0.3, True)]  # ON-Line anche lenta: nessuna ripetizione
-        chiamate.clear()
-        await coordinatore.async_refresh()
-        assert coordinatore.data == ON_LINE
-        assert len(chiamate) == 1
+        assert coordinatore.data == risultato, passi
+        assert len(chiamate) == len(passi), passi
     assert not coordinatore._ripetendo
 
 
 async def test_ping_vero_con_home_assistant_fermo(hass: HomeAssistant) -> None:
     """Il ping vero (``raggiungibile``) con Home Assistant fermo oltre il suo tetto: il tetto
-    scade in ritardo e il primo ping dà False; la lettura lo riconosce dalla durata e lo
-    ripete: ON-Line, non OFF-Line."""
+    scade in ritardo e il primo ping dà False anche se la VMC risponderebbe; la sentinella
+    ha visto il blocco e il ping si ripete: ON-Line, non OFF-Line."""
     tentativi: list[str] = []
 
     async def ping_icmp(host: str) -> bool:
@@ -330,7 +305,6 @@ async def test_ping_vero_con_home_assistant_fermo(hass: HomeAssistant) -> None:
 
     with (
         patch.object(modulo_letture, "PING_DURATA", 0),
-        patch.object(modulo_letture, "DURATA_PING_MASSIMA", 1.2),
         patch.object(modulo_letture, "_ping_icmp", ping_icmp),
     ):
         assert not await modulo_letture.raggiungibile("192.168.1.160")
