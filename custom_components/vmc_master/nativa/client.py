@@ -11,21 +11,64 @@ Riproduce i due modi in cui il Package parla oggi con la VMC:
 
 Differenza voluta rispetto al Package: un solo scambio alla volta per ogni VMC
 (un lucchetto per VMC), così una lettura non si sovrappone mai a un comando.
+
+10.3.4: un'attesa che scade molto dopo il suo tempo (più di ``MARGINE_FERMO`` secondi di
+ritardo) vuol dire che Home Assistant era fermo (il ciclo degli eventi non girava, per
+esempio con la memoria del computer piena), non che la VMC non rispondeva: l'errore lo
+dice (``ErroreVMC.fermo``) e la lettura si ripete subito (``letture.LetturaTCP``).
 """
 
 from __future__ import annotations
 
 import asyncio
 import contextlib
+from collections.abc import Awaitable
 
 PORTA = 5001
 ATTESA = 3  # secondi: timeout: 3 dei sensori tcp e nc -w 3 dei comandi
 DURATA_COMANDO = 5  # secondi: timeout 5 davanti a nc
 DIMENSIONE = 1024  # byte letti, come buffer_size predefinito dei sensori tcp
+# secondi: un'attesa scaduta con più ritardo di così vuol dire Home Assistant fermo (un
+# timer di asyncio scatta al massimo qualche decimo di secondo dopo, anche con Home
+# Assistant molto occupato)
+MARGINE_FERMO = 1.0
 
 
 class ErroreVMC(Exception):
-    """La VMC non risponde: connessione, invio o lettura non riusciti."""
+    """La VMC non risponde: connessione, invio o lettura non riusciti.
+
+    ``fermo`` è vero se l'attesa è scaduta solo perché Home Assistant era fermo
+    (``AttesaInRitardo``): la VMC può aver risposto, la risposta non è stata letta.
+    """
+
+    def __init__(self, messaggio: str, *, fermo: bool = False) -> None:
+        """L'errore con il suo messaggio per il registro."""
+        super().__init__(messaggio)
+        self.fermo = fermo
+
+
+class AttesaInRitardo(TimeoutError):
+    """Un'attesa scaduta più di ``MARGINE_FERMO`` secondi dopo il suo tempo: Home
+    Assistant era fermo, non la VMC muta. ``ritardo`` sono i secondi di troppo."""
+
+    def __init__(self, ritardo: float) -> None:
+        """Il ritardo dell'attesa scaduta; il testo resta vuoto come quello di TimeoutError."""
+        super().__init__()
+        self.ritardo = ritardo
+
+
+async def entro[T](attesa_di: Awaitable[T], attesa: float) -> T:
+    """``asyncio.wait_for``; un'attesa scaduta con più di ``MARGINE_FERMO`` secondi di
+    ritardo solleva ``AttesaInRitardo`` (Home Assistant fermo) invece di TimeoutError."""
+    loop = asyncio.get_running_loop()
+    inizio = loop.time()
+    try:
+        return await asyncio.wait_for(attesa_di, attesa)
+    except TimeoutError as err:
+        ritardo = loop.time() - inizio - attesa
+        if ritardo > MARGINE_FERMO:
+            raise AttesaInRitardo(ritardo) from err
+        raise
 
 
 def motivo_errore(err: BaseException, attesa: float | None = None) -> str:
@@ -62,16 +105,18 @@ class ClientVMC:
             try:
                 try:
                     scrittore.write(richiesta.encode())
-                    await asyncio.wait_for(scrittore.drain(), self.attesa)
+                    await entro(scrittore.drain(), self.attesa)
                 except (OSError, TimeoutError) as err:
                     raise ErroreVMC(
-                        f"invio di {richiesta!r} non riuscito: {motivo_errore(err, self.attesa)}"
+                        f"invio di {richiesta!r} non riuscito: {motivo_errore(err, self.attesa)}",
+                        fermo=isinstance(err, AttesaInRitardo),
                     ) from err
                 try:
-                    dati = await asyncio.wait_for(lettore.read(DIMENSIONE), self.attesa)
+                    dati = await entro(lettore.read(DIMENSIONE), self.attesa)
                 except (OSError, TimeoutError) as err:
                     raise ErroreVMC(
-                        f"nessuna risposta a {richiesta!r}: {motivo_errore(err, self.attesa)}"
+                        f"nessuna risposta a {richiesta!r}: {motivo_errore(err, self.attesa)}",
+                        fermo=isinstance(err, AttesaInRitardo),
                     ) from err
             finally:
                 await self._chiudi(scrittore)
@@ -114,13 +159,12 @@ class ClientVMC:
     async def _collega(self) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
         """Apre la connessione TCP entro l'attesa."""
         try:
-            return await asyncio.wait_for(
-                asyncio.open_connection(self.host, self.porta), self.attesa
-            )
+            return await entro(asyncio.open_connection(self.host, self.porta), self.attesa)
         except (OSError, TimeoutError, UnicodeError) as err:
             raise ErroreVMC(
                 f"VMC {self.host}:{self.porta} non raggiungibile: "
-                f"{motivo_errore(err, self.attesa)}"
+                f"{motivo_errore(err, self.attesa)}",
+                fermo=isinstance(err, AttesaInRitardo),
             ) from err
 
     async def _chiudi(self, scrittore: asyncio.StreamWriter) -> None:

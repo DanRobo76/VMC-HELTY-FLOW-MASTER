@@ -36,6 +36,16 @@ giro si programma all'inizio di quello attuale (``loop.call_at(loop.time() +
 intervallo)``) e la lettura va in un compito in background, saltata (con un avviso) se
 quella di prima non è finita. Ogni lettura riscrive il sensore (``LetturaPeriodica`` non
 filtra i dati uguali), come l'aggiornamento di oggi.
+
+10.3.4, Home Assistant fermo per qualche secondo (per esempio con la memoria del computer
+piena): le attese della lettura in corso scadono tutte insieme appena riparte, anche se la
+VMC ha risposto. Una lettura TCP non riuscita solo per questo (``ErroreVMC.fermo``) e un
+ping senza risposte durato più del suo massimo (``DURATA_PING_MASSIMA``) si ripetono subito,
+una volta: niente sensore non disponibile, niente errore nel registro e niente OFF-Line
+falso (che farebbe partire l'Allerta Black-Out). Il giro che arriva in ritardo per lo stesso
+motivo e trova la lettura ancora in corso la salta senza l'avviso «più lunga
+dell'intervallo». Le interruzioni vere (VMC che non risponde con Home Assistant che gira)
+restano come prima.
 """
 
 from __future__ import annotations
@@ -43,7 +53,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
@@ -59,7 +69,7 @@ from homeassistant.helpers.script import CONFIGURATION_ERRORS
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .client import ClientVMC, ErroreVMC, maschera_lan, motivo_errore
+from .client import MARGINE_FERMO, ClientVMC, ErroreVMC, maschera_lan, motivo_errore
 from .memoria import (
     GIORNI_STATISTICHE,
     STATISTICA_TEMPERATURA,
@@ -83,6 +93,9 @@ INTESTAZIONI_VERSIONE = {
 ATTESA_VERSIONE = 30  # secondi, come timeout: 30 del sensore rest
 PING_TENTATIVI = 3
 PING_DURATA = 4  # secondi, come ping -w 4
+# secondi: un ping senza risposte che dura più di così (tetto PING_DURATA + 1 più il
+# margine) è finito solo perché Home Assistant era fermo, e si ripete
+DURATA_PING_MASSIMA = PING_DURATA + 1 + MARGINE_FERMO
 
 
 @dataclass(frozen=True)
@@ -133,7 +146,9 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
         )
         self.intervallo = intervallo
         self._prossimo: asyncio.TimerHandle | None = None
+        self._atteso = 0.0  # istante (loop.time) del prossimo giro
         self._in_corso: asyncio.Lock | None = None
+        self._ripetendo = False  # lettura ripetuta dopo Home Assistant fermo
 
     @callback
     def avvia_periodica(self) -> CALLBACK_TYPE:
@@ -151,21 +166,24 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
 
     def _programma(self) -> None:
         loop = self.hass.loop
-        self._prossimo = loop.call_at(loop.time() + self.intervallo, self._scatta)
+        self._atteso = loop.time() + self.intervallo
+        self._prossimo = loop.call_at(self._atteso, self._scatta)
 
     @callback
     def _scatta(self) -> None:
         """Come ``_async_handle_interval_callback``: prima il prossimo giro, poi la lettura
-        in un compito in background che parte subito."""
+        in un compito in background che parte subito. Un giro che arriva più di
+        ``MARGINE_FERMO`` secondi dopo il suo istante vuol dire Home Assistant fermo."""
+        in_ritardo = self.hass.loop.time() - self._atteso > MARGINE_FERMO
         self._programma()
         nome = f"{self.name} lettura periodica"
         if self.config_entry is not None:
             self.config_entry.async_create_background_task(
-                self.hass, self._periodica(), name=nome, eager_start=True
+                self.hass, self._periodica(in_ritardo), name=nome, eager_start=True
             )
         else:
             self.hass.async_create_background_task(
-                self._periodica(), name=nome, eager_start=True
+                self._periodica(in_ritardo), name=nome, eager_start=True
             )
 
     async def async_refresh(self) -> None:
@@ -178,18 +196,28 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
         if not riuscita_prima and not self.last_update_success:
             self.async_update_listeners()
 
-    async def _periodica(self) -> None:
+    async def _periodica(self, in_ritardo: bool = False) -> None:
         """Una lettura del giro; saltata se quella di prima non è ancora finita."""
-        await self.lettura_con_blocco()
+        await self.lettura_con_blocco(in_ritardo)
 
-    async def lettura_con_blocco(self) -> None:
+    async def lettura_con_blocco(self, in_ritardo: bool = False) -> None:
         """Una lettura con il blocco del giro: saltata (con un avviso) se un'altra lettura
         con il blocco non è ancora finita (``_update_entity_state`` del sensore
-        command_line di oggi, che fa così anche per ``update_entity``)."""
+        command_line di oggi, che fa così anche per ``update_entity``).
+
+        Senza avviso se il giro è arrivato in ritardo (``in_ritardo``, Home Assistant
+        fermo) o se la lettura in corso è una ripetizione dopo Home Assistant fermo: la
+        lettura non è lenta, era fermo Home Assistant."""
         if self._in_corso is None:
             self._in_corso = asyncio.Lock()
         if self._in_corso.locked():
-            if self.last_update_success:
+            if in_ritardo or self._ripetendo:
+                _LOGGER.debug(
+                    "Lettura %s saltata: Home Assistant è rimasto fermo, la lettura in"
+                    " corso si ripete",
+                    self.name,
+                )
+            elif self.last_update_success:
                 # VMC già segnalata come non raggiungibile: niente avviso a ogni giro
                 _LOGGER.warning(
                     "Lettura %s più lunga dell'intervallo di %s s",
@@ -199,6 +227,20 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
             return
         async with self._in_corso:
             await self.async_refresh()
+
+    async def ripeti[R](self, lettura: Callable[[], Awaitable[R]], motivo: object) -> R:
+        """La lettura ripetuta subito, una volta, dopo una non riuscita solo perché Home
+        Assistant era fermo (``motivo``, per il registro di debug)."""
+        _LOGGER.debug(
+            "Lettura %s non riuscita con Home Assistant fermo (%s): si ripete subito",
+            self.name,
+            motivo,
+        )
+        self._ripetendo = True
+        try:
+            return await lettura()
+        finally:
+            self._ripetendo = False
 
 
 class LetturaTCP(LetturaPeriodica[str]):
@@ -222,9 +264,17 @@ class LetturaTCP(LetturaPeriodica[str]):
         self.lettura = lettura
 
     async def _async_update_data(self) -> str:
-        """Una lettura: la risposta della VMC, o non disponibile se non risponde."""
+        """Una lettura: la risposta della VMC, o non disponibile se non risponde. Se non è
+        riuscita solo perché Home Assistant era fermo, si ripete subito una volta."""
         try:
-            valore = await self.client.interroga(self.lettura.richiesta)
+            try:
+                valore = await self.client.interroga(self.lettura.richiesta)
+            except ErroreVMC as err:
+                if not err.fermo:
+                    raise
+                valore = await self.ripeti(
+                    lambda: self.client.interroga(self.lettura.richiesta), err
+                )
         except ErroreVMC as err:
             raise UpdateFailed(str(err)) from err
         if self.lettura.trasforma is not None:
@@ -305,8 +355,21 @@ class LetturaPing(LetturaPeriodica[str]):
         await self.lettura_con_blocco()
 
     async def _async_update_data(self) -> str:
-        """Un ping: ON-Line se arriva almeno una risposta, altrimenti OFF-Line."""
-        return ON_LINE if await self._prova(self.host) else OFF_LINE
+        """Un ping: ON-Line se arriva almeno una risposta, altrimenti OFF-Line. Un ping
+        senza risposte durato più di ``DURATA_PING_MASSIMA`` (Home Assistant fermo: il tetto
+        di 5 s è scaduto in ritardo) si ripete subito una volta, invece di dare un OFF-Line
+        falso."""
+        loop = self.hass.loop
+        inizio = loop.time()
+        if await self._prova(self.host):
+            return ON_LINE
+        durata = loop.time() - inizio
+        if durata <= DURATA_PING_MASSIMA:
+            return OFF_LINE
+        risposta = await self.ripeti(
+            lambda: self._prova(self.host), f"ping senza risposte durato {durata:.1f} s"
+        )
+        return ON_LINE if risposta else OFF_LINE
 
 
 def tag_versione(dati: Any) -> str:
