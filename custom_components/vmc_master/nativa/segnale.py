@@ -594,14 +594,16 @@ def come_mandata(stato: State, colore: tuple[int, int, int], luminosita: int) ->
 
 
 def fotografia(
-    entity_id: str, stato: State | None, membri: Iterable[Fotografia] = ()
+    entity_id: str, stato: State | None, membri: Iterable[Fotografia] | None = None
 ) -> Fotografia:
     """Com'è la lampadina adesso: accesa o spenta e, accesa, luminosità, modo e colore del
     modo, effetto (se è fra i suoi effetti). 10.3.3: per un gruppo anche le fotografie delle
-    sue lampadine (``membri``, in ``MEMBRI``)."""
+    sue lampadine (``membri``, in ``MEMBRI``, anche nessuna: le lampadine del gruppo non
+    disponibili non si fotografano). Una fotografia di un gruppo senza ``MEMBRI`` è di una
+    versione prima della 10.3.3 e si rimette come allora, con il gruppo intero."""
     foto: Fotografia = {ATTR_ENTITY_ID: entity_id, ACCESA: False}
-    if elenco := list(membri):
-        foto[MEMBRI] = elenco
+    if membri is not None:
+        foto[MEMBRI] = list(membri)
     if stato is None or stato.state != STATE_ON:
         return foto
     foto[ACCESA] = True
@@ -625,8 +627,7 @@ def fotografia_valida(dati: Any) -> Fotografia | None:
     fotografie valide delle sue lampadine (``MEMBRI``, senza altri gruppi dentro)."""
     foto = _fotografia_valida(dati)
     if foto is not None and isinstance(membri := dati.get(MEMBRI), list | tuple):
-        if valide := [m for m in map(_fotografia_valida, membri) if m is not None]:
-            foto[MEMBRI] = valide
+        foto[MEMBRI] = [m for m in map(_fotografia_valida, membri) if m is not None]
     return foto
 
 
@@ -746,6 +747,7 @@ class SegnaleLuminoso:
         ancora arrivata alla lampadina: un segnale che riparte intanto la usa come sua
         fotografia (la lampadina mostra ancora il colore del segnale finito)."""
         self._tenute: set[str] = set()
+        self._coperte: set[str] = set()  # 10.3.3: _coperte_tenute all'ultimo controllo
         """10.3.2: le lampadine che questa VMC teneva all'ultimo controllo
         (``_controlla_tenuta``; prima solo una)."""
         self._lasciata = False
@@ -1043,12 +1045,14 @@ class SegnaleLuminoso:
             foto is None
             or nuovo is None
             or nuovo.context.id in self._nostri
+            or self._da_una_nostra_chiamata(entity_id, nuovo)
         ):
             return
         if entity_id != foto[ATTR_ENTITY_ID]:
-            membri = foto.get(MEMBRI, [])
+            membri = foto.get(MEMBRI)
             if (
-                nuovo.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
+                membri is not None  # non per un gruppo fotografato prima della 10.3.3
+                and nuovo.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
                 and (vecchio is None or vecchio.state in (STATE_UNAVAILABLE, STATE_UNKNOWN))
                 and all(membro[ATTR_ENTITY_ID] != entity_id for membro in membri)
                 and entity_id in foglie(self.hass, foto[ATTR_ENTITY_ID])
@@ -1074,6 +1078,33 @@ class SegnaleLuminoso:
             # al prossimo _valuta (subito dopo, in _cambio) il colore si rimanda
             self._correzioni += 1
             self._mostrata = None
+
+    def _da_una_nostra_chiamata(self, lampadina: str, nuovo: State) -> bool:
+        """10.3.3: il cambio del gruppo ``lampadina`` viene da una chiamata del segnale alle
+        sue lampadine. I gruppi delle integrazioni (``group_entities``: ZHA, MQTT, WLED)
+        ricevono le chiamate lampadina per lampadina e scrivono il loro stato senza il
+        Context della chiamata: vale se l'ultima lampadina del gruppo che è cambiata è
+        cambiata con una chiamata del segnale, al massimo ``RILASCIO_SECONDI`` prima, e (gruppo
+        spento) nessuna sua lampadina è ancora accesa (un gruppo spento da fuori Home
+        Assistant, con le lampadine ancora accese, resta spento a mano). Prima un gruppo
+        rimesso com'era e subito di nuovo nel segnale sembrava spento a mano e il segnale
+        andava in pausa."""
+        stati = [
+            stato
+            for foglia in foglie(self.hass, lampadina)
+            if (stato := self.hass.states.get(foglia)) is not None
+        ]
+        if not stati or (
+            nuovo.state == STATE_OFF and any(stato.state == STATE_ON for stato in stati)
+        ):
+            return False
+        # a pari tempo vale il cambio non del segnale (la correzione del colore si fa)
+        ultima = max(
+            stati, key=lambda stato: (stato.last_updated, stato.context.id not in self._nostri)
+        )
+        return ultima.context.id in self._nostri and (
+            nuovo.last_updated - ultima.last_updated
+        ).total_seconds() <= RILASCIO_SECONDI
 
     @callback
     def _da_rinominare(self, dati: Mapping[str, Any]) -> bool:
@@ -1263,20 +1294,23 @@ class SegnaleLuminoso:
     @callback
     def _controlla_tenuta(self) -> None:
         """Per ogni lampadina che la VMC ha appena lasciato (10.3.2: tutte, prima solo
-        l'ultima) le altre VMC che l'hanno scelta ricontrollano (una la prende). La VMC tolta
-        (``lascia``) esce dall'elenco dei segnali quando non ne tiene più nessuna."""
-        prima, self._tenute = self._tenute, self._lampadine_tenute()
-        for lampadina in sorted(prima - self._tenute):
-            self._avvisa_le_altre(lampadina)
+        l'ultima) le altre VMC che l'hanno scelta ricontrollano (una la prende). 10.3.3: tutto
+        quello che non copre più (``_coperte_tenute``), anche le lampadine dei gruppi che
+        erano solo nelle fotografie. La VMC tolta (``lascia``) esce dall'elenco dei segnali
+        quando non ne tiene più nessuna."""
+        self._tenute = self._lampadine_tenute()
+        coperte_prima, self._coperte = self._coperte, self._coperte_tenute()
+        if lasciate := coperte_prima - self._coperte:
+            self._avvisa_le_altre(lasciate)
         if self._lasciata and not self._tenute:
             self._lasciata = False
             self._esci()
 
     @callback
-    def _avvisa_le_altre(self, lampadina: str) -> None:
-        """Le altre VMC con una lampadina scelta che si accavalla con quella lasciata
-        (10.3.3: anche dentro i gruppi, ``coperte``) ricontrollano."""
-        lasciate = coperte(self.hass, lampadina)
+    def _avvisa_le_altre(self, lasciate: set[str]) -> None:
+        """Le altre VMC con una lampadina scelta che si accavalla con quelle lasciate
+        (10.3.3: anche dentro i gruppi, ``coperte``, e le lampadine delle fotografie dei
+        gruppi tenuti prima) ricontrollano."""
         for altra in self._segnali():
             if altra is not self and not lasciate.isdisjoint(
                 coperte(self.hass, altra.valori[OGGETTO_LAMPADINA])
@@ -1303,21 +1337,29 @@ class SegnaleLuminoso:
             if self.fotografia is not None
             else set()
         )
-        for altra in [altra for altra in self.in_attesa if self._disponibile(altra)]:
+        for altra in [altra for altra, foto in self.in_attesa.items() if self._pronta(foto)]:
             if (foto := self._libera(self.in_attesa.pop(altra), occupate)) is not None:
                 self._rimetti(foto)
 
+    def _pronta(self, foto: Fotografia) -> bool:
+        """La lampadina della fotografia in attesa si può rimettere com'era: è disponibile o
+        (10.3.3) è un gruppo con una sua lampadina disponibile (anche un gruppo eliminato:
+        ogni lampadina torna com'era da sola; prima la fotografia restava in attesa per
+        sempre e le sue lampadine restavano di questa VMC)."""
+        return self._disponibile(foto[ATTR_ENTITY_ID]) or any(
+            self._disponibile(membro[ATTR_ENTITY_ID]) for membro in foto.get(MEMBRI, ())
+        )
+
     @callback
     def _libera(self, foto: Fotografia, occupate: set[str]) -> Fotografia | None:
-        """10.3.3: la parte della fotografia ``foto`` da rimettere com'era subito: senza le
-        lampadine ``occupate`` dal segnale in corso, che restano in attesa (una per una);
-        None se non resta nulla."""
+        """10.3.3: la parte della fotografia in attesa ``foto`` da rimettere com'era subito,
+        senza le lampadine ``occupate`` dal segnale in corso, che entrano nella fotografia
+        del segnale (``_unisci``); None se non resta nulla."""
         if foto[ATTR_ENTITY_ID] in occupate:
-            for membro in foto.get(MEMBRI) or (foto,):
-                self.in_attesa.setdefault(membro[ATTR_ENTITY_ID], membro)
+            self._unisci(foto)
             return None
         membri = foto.get(MEMBRI)
-        if not membri:
+        if membri is None:
             if occupate.isdisjoint(coperte(self.hass, foto[ATTR_ENTITY_ID])):
                 return foto
             # un gruppo senza le fotografie delle sue lampadine (salvato da una versione
@@ -1329,10 +1371,40 @@ class SegnaleLuminoso:
         libere = []
         for membro in membri:
             if membro[ATTR_ENTITY_ID] in occupate:
-                self.in_attesa.setdefault(membro[ATTR_ENTITY_ID], membro)
+                self._unisci(membro)
             else:
                 libere.append(membro)
         return {**foto, MEMBRI: libere} if libere else None
+
+    @callback
+    def _unisci(self, foto: Fotografia) -> None:
+        """10.3.3: la fotografia in attesa ``foto`` di una lampadina coperta dal segnale in
+        corso entra nella fotografia del segnale al posto di quella presa dopo (è com'era
+        prima di tutto): alla fine torna com'era con le altre, e con la pausa o Invio su OFF
+        vale come il resto del segnale (prima restava in attesa e, con il gruppo spento a
+        mano, la lampadina si riaccendeva). Resta in attesa se non si può (un gruppo
+        fotografato prima della 10.3.3)."""
+        attuale = self.fotografia
+        assert attuale is not None
+        lampadina, membri = foto[ATTR_ENTITY_ID], foto.get(MEMBRI)
+        if lampadina == attuale[ATTR_ENTITY_ID] and (membri is None or MEMBRI not in attuale):
+            self.fotografia = foto
+            return
+        if membri is not None:  # un gruppo: lampadina per lampadina
+            for membro in membri:
+                self._unisci(membro)
+            return
+        dentro = attuale.get(MEMBRI)
+        if dentro is not None and (
+            lampadina in foglie(self.hass, attuale[ATTR_ENTITY_ID])
+            or any(membro[ATTR_ENTITY_ID] == lampadina for membro in dentro)
+        ):
+            self.fotografia = {
+                **attuale,
+                MEMBRI: [m for m in dentro if m[ATTR_ENTITY_ID] != lampadina] + [foto],
+            }
+            return
+        self.in_attesa.setdefault(lampadina, foto)
 
     @callback
     def _scrivi_testo(self, testo: str, contesto: Context | None = None) -> None:
@@ -1408,8 +1480,10 @@ class SegnaleLuminoso:
         fotografa quando torna, durante il segnale (``_luce_cambiata``)."""
         if (foto := self._in_volo_di(lampadina)) is not None:
             return foto
+        if not (dentro := foglie(self.hass, lampadina)):
+            return fotografia(lampadina, self.hass.states.get(lampadina))
         membri: list[Fotografia] = []
-        for foglia in foglie(self.hass, lampadina):
+        for foglia in dentro:
             if (della_foglia := self._in_volo_di(foglia)) is None:
                 stato = self.hass.states.get(foglia)
                 if stato is None or stato.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
@@ -1439,7 +1513,7 @@ class SegnaleLuminoso:
         intero tornava acceso con il colore medio, anche le lampadine che erano spente); una
         lampadina del gruppo non disponibile resta in attesa (``in_attesa``)."""
         lampadina = foto[ATTR_ENTITY_ID]
-        if membri := foto.get(MEMBRI):
+        if (membri := foto.get(MEMBRI)) is not None:
             pronte = [m for m in membri if self._disponibile(m[ATTR_ENTITY_ID])]
             for membro in membri:
                 if not self._disponibile(membro[ATTR_ENTITY_ID]):

@@ -428,29 +428,34 @@ async def test_lampadina_del_gruppo_in_attesa_durante_il_segnale(
 ) -> None:
     """Con il verde sul gruppo, una fotografia in attesa di alfa (dentro il gruppo) e una del
     gruppo due (alfa e gamma) non si rimettono mentre il segnale è in corso: gamma sì, alfa
-    resta in attesa (prima il verde su alfa veniva coperto); a fine segnale alfa torna com'era
-    nella sua fotografia in attesa."""
+    no (prima il verde su alfa veniva coperto) e la sua fotografia in attesa entra in quella
+    del segnale (com'era prima di tutto); a fine segnale alfa torna così."""
     await _due_vmc(hass, banco, freezer)
     await _accendi(hass, "prova", GRUPPO)
     prova = _segnale(hass, "prova")
+    beta_prima = next(m for m in prova.fotografia[MEMBRI] if m["entity_id"] == BETA)
     alfa = fotografia(ALFA, State(ALFA, STATE_ON, {"color_mode": "hs", "hs_color": (10.0, 20.0), "brightness": 30}))
     gamma = fotografia(GAMMA, State(GAMMA, STATE_OFF))
     due = fotografia(GRUPPO_DUE, State(GRUPPO_DUE, STATE_ON), [alfa, gamma])
     prova.in_attesa = {GRUPPO_DUE: due}
     prova._valuta()  # noqa: SLF001
     await hass.async_block_till_done()
-    assert prova.in_attesa == {ALFA: alfa}
+    assert prova.in_attesa == {}
+    assert prova.fotografia[MEMBRI] == [beta_prima, alfa]
     assert _com_e(hass, GAMMA)[0] is False
     assert _com_e(hass, ALFA)[:2] == (True, VERDE_HS)
-    # anche il gruppo intero dentro la scelta e un gruppo salvato da una versione di prima
-    # (senza le sue lampadine) che si accavalla: restano in attesa
+    # il gruppo intero (lampadina per lampadina) e beta entrano anche loro; un gruppo
+    # salvato da una versione di prima (senza le sue lampadine) che si accavalla resta in
+    # attesa fino alla fine del segnale
     vecchio = {"entity_id": GRUPPO_DUE, "acceso": True, "brightness": 10}
+    spenta = fotografia(BETA, State(BETA, STATE_OFF))
     prova.in_attesa[GRUPPO] = fotografia(GRUPPO, State(GRUPPO, STATE_OFF), [alfa])
     prova.in_attesa[GRUPPO_DUE] = vecchio
-    prova.in_attesa[BETA] = fotografia(BETA, State(BETA, STATE_OFF))
+    prova.in_attesa[BETA] = spenta
     prova._valuta()  # noqa: SLF001
     await hass.async_block_till_done()
-    assert prova.in_attesa == {ALFA: alfa, GRUPPO_DUE: vecchio, BETA: prova.in_attesa[BETA]}
+    assert prova.in_attesa == {GRUPPO_DUE: vecchio}
+    assert prova.fotografia[MEMBRI] == [alfa, spenta]
     await _fine_fascia(hass, "prova")
     await hass.async_block_till_done()
     # a fine segnale si rimettono, nell'ordine: il gruppo, alfa (la sua fotografia in
@@ -558,7 +563,8 @@ def test_fotografia_del_gruppo() -> None:
     assert foto == {"entity_id": GRUPPO, "acceso": False, MEMBRI: [alfa]}
     salvata = {**foto, MEMBRI: [{**alfa, MEMBRI: [alfa]}, {"entity_id": "switch.x", "acceso": True}]}
     assert fotografia_valida(salvata) == foto
-    assert fotografia_valida({**foto, MEMBRI: [{"entity_id": 3}]}) == {"entity_id": GRUPPO, "acceso": False}
+    # un gruppo resta un gruppo anche senza fotografie valide delle sue lampadine
+    assert fotografia_valida({**foto, MEMBRI: [{"entity_id": 3}]}) == {"entity_id": GRUPPO, "acceso": False, MEMBRI: []}
     assert fotografia_valida({**foto, MEMBRI: "no"}) == {"entity_id": GRUPPO, "acceso": False}
     assert fotografia_valida(None) is None
     rinominata = rinomina(foto, ALFA, "light.alfa_2")
