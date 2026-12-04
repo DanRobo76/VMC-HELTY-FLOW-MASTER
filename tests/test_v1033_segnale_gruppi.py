@@ -216,22 +216,25 @@ class GruppoHue(LampadinaVera):
 
 async def test_gruppo_hue_e_una_sua_lampadina(hass: HomeAssistant, banco, freezer) -> None:
     """La «prova» sul gruppo Hue, la «seconda» su alfa (dentro il gruppo Hue): «Lampadina
-    usata da un'altra VMC», nessuna chiamata ad alfa; a fine fascia della «prova» alfa e
-    beta tornano come erano, una per una, e la «seconda» prende alfa."""
+    usata da un'altra VMC», nessuna chiamata ad alfa dalla «seconda»; a fine fascia della
+    «prova» alfa e beta tornano come erano, una per una, e la «seconda» prende alfa. 10.3.7:
+    il verde va ad alfa e beta, una per una (prima al gruppo Hue)."""
     lampadine = await _due_vmc(hass, banco, freezer)
     hue = GruppoHue("hue", True)
     await (await aggiungi_con_piattaforme(hass))("light", [hue])
     await hass.async_block_till_done()
     await _accendi(hass, "prova", "light.hue")
     assert _testo_di(hass, "prova") == "Verde fisso"
-    assert hue.chiamate
+    assert hue.chiamate == []
+    assert lampadine[ALFA].chiamate and lampadine[BETA].chiamate
+    fatte = len(lampadine[ALFA].chiamate)
     await _accendi(hass, "seconda", ALFA)
     await _avanza(hass, freezer, 3)
     assert _testo_di(hass, "seconda") == USATA
-    assert lampadine[ALFA].chiamate == []
+    assert len(lampadine[ALFA].chiamate) == fatte
     await _fine_fascia(hass, "prova")
     _come_prima(hass, ALFA, BETA)
-    assert [servizio for servizio, _dati in lampadine[BETA].chiamate] == ["turn_off"]
+    assert [servizio for servizio, _dati in lampadine[BETA].chiamate] == ["turn_on", "turn_off"]
     await _avanza_esatto(hass, freezer, RILASCIO_SECONDI)
     assert _testo_di(hass, "seconda") == GIALLO_LAMPEGGIO
 
@@ -370,8 +373,10 @@ async def test_lampadina_del_gruppo_torna_durante_il_segnale(
 
 
 async def test_rimessa_del_gruppo_non_riuscita(hass: HomeAssistant, banco, freezer) -> None:
-    """A fine fascia lo spegnimento di beta non riesce: la fotografia intera del gruppo torna
-    e dopo ``RIPROVA_SECONDI`` si rimettono di nuovo tutte le lampadine; con un solo avviso."""
+    """A fine fascia lo spegnimento di beta non riesce: la fotografia di beta resta in attesa
+    e dopo ``RIPROVA_SECONDI`` beta si rimette di nuovo; con un solo avviso. 10.3.7: lampadina
+    per lampadina (prima tornava la fotografia intera del gruppo e si rimettevano di nuovo
+    tutte le lampadine)."""
     lampadine = await _due_vmc(hass, banco, freezer)
     await _accendi(hass, "prova", GRUPPO)
     beta = lampadine[BETA]
@@ -384,7 +389,8 @@ async def test_rimessa_del_gruppo_non_riuscita(hass: HomeAssistant, banco, freez
     beta.async_turn_off = non_risponde
     await _fine_fascia(hass, "prova")
     prova = _segnale(hass, "prova")
-    assert prova.fotografia is not None and prova.fotografia["entity_id"] == GRUPPO
+    assert prova.fotografia is None and list(prova.in_attesa) == [BETA]
+    _come_prima(hass, ALFA)
     assert _com_e(hass, BETA)[0] is True
     await _avanza_esatto(hass, freezer, RIPROVA_SECONDI)
     _come_prima(hass, ALFA, BETA)

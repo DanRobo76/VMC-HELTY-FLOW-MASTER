@@ -1,6 +1,6 @@
-"""La memoria interna del motore (fase 4): i 67 valori con stato che non sono entità.
+"""La memoria interna del motore (fase 4): i 68 valori con stato che non sono entità.
 
-Oggi 68 aiutanti del package (32 ``input_number``, 35 ``input_text``, 1
+Oggi 69 aiutanti del package (32 ``input_number``, 36 ``input_text``, 1
 ``input_boolean``) servono solo alle automazioni: contatori dell'aria scambiata, tempi
 di attesa, conti alla rovescia, ultime scelte. Un'integrazione del catalogo non può
 escludere le proprie entità dal registro di Home Assistant (e un contatore dell'aria
@@ -8,7 +8,9 @@ cambia ogni secondo mentre la VMC gira): domani questi valori non sono entità e
 qui, una memoria per VMC, salvata con ``Store``. Le chiavi sono quelle di ``StatoVMC``
 (l'entity_id di oggi senza «vmc_<nome>_», per esempio ``input_number.attesa_avvisi``).
 Dalla b46 i valori sono 67: l'esito della verifica del campo «Cambia IP VMC» della scheda
-non c'è più, con il campo (``tabelle.TOLTE``).
+non c'è più, con il campo (``tabelle.TOLTE``). Dalla 10.3.7 sono 68: in più i contesti
+delle ultime corse partite aprendo la finestra Opzioni
+(``input_text.ultime_aperture_finestra_opzioni``).
 
 Le regole sono quelle degli aiutanti di oggi (Home Assistant 2026.11):
 
@@ -90,7 +92,7 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
-# I 67 valori interni (colonna «Domani» della fase 1: «interna (stato del motore)»),
+# I 68 valori interni (colonna «Domani» della fase 1: «interna (stato del motore)»),
 # per dominio e nell'ordine del package: l'ordine conta per le scritture a più
 # bersagli, che Home Assistant esegue nell'ordine dell'insieme dei bersagli costruito
 # dall'elenco delle entità del dominio.
@@ -162,6 +164,7 @@ INTERNI: tuple[str, ...] = (
     "input_text.ultima_scelta_utente",
     "input_text.ultimi_comandi_automazione",
     "input_text.ultime_letture_velocita",
+    "input_text.ultime_aperture_finestra_opzioni",
 )
 
 # Archivio di una VMC (``.storage/vmc_master.memoria_interna.<nome>``).

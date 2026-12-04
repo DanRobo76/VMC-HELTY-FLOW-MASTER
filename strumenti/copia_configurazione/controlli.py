@@ -642,9 +642,9 @@ def controlla_interni(
     fa: Mapping[str, Any] | None,
     confermata: bool = True,
 ) -> dict[str, Any]:
-    """I 67 valori interni per VMC nella memoria del motore alla fermata finale, contro
+    """I 68 valori interni per VMC nella memoria del motore alla fermata finale, contro
     l'ultima fermata con il vecchio package caricato."""
-    nome = "67 valori interni nella memoria del motore"
+    nome = "68 valori interni nella memoria del motore"
     if not confermata:
         return non_eseguibile(nome, "la conferma della riparazione")
     if not (ultima and fa):
@@ -698,7 +698,7 @@ def controlla_interni(
         "input_text.countdown_‹attesa› con un testo che l'automazione delle attese scrive "
         "dopo ogni riavvio (fase 2 del riallineamento, dopo l'istantanea R).",
         {
-            "valori (67 per 3 VMC)": len(INTERNI) * len(NOMI),
+            "valori (68 per 3 VMC)": len(INTERNI) * len(NOMI),
             "diversi dal valore iniziale prima del passaggio": non_predefiniti,
             **dict(sorted(esiti.items())),
         },

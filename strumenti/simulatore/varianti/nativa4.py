@@ -2,7 +2,7 @@
 
 - prepara_configurazione toglie dal package tutto quello che la fase 4 (con le fasi 2 e 3)
   sostituisce: le 14 automazioni, i 51 script, i 16 comandi di shell, i 34 timer, tutti gli
-  aiutanti input_* (172 entità native, 67 valori interni nella memoria del motore, 2 voci
+  aiutanti input_* (172 entità native, 68 valori interni nella memoria del motore, 2 voci
   tolte dalla b46 con il campo «Cambia IP VMC»), i sensori template, tcp, rest e
   command_line.
   Restano «homeassistant: customize» (le icone delle automazioni: domani le automazioni sono
@@ -114,7 +114,7 @@ def prepara_configurazione(cfg_dir: str) -> None:
             del d[dominio]
         pacchetto.scrivi(p, d)
     attesi = {'automation': 14, 'script': 51, 'shell_command': 16, 'timer': 34, 'sensor': 5, 'command_line': 1,
-              'input_boolean': 115, 'input_number': 43, 'input_select': 15, 'input_text': 38, 'input_datetime': 30}
+              'input_boolean': 115, 'input_number': 43, 'input_select': 15, 'input_text': 39, 'input_datetime': 30}
     tolto_senza_template = {k: v for k, v in tolto.items() if k != 'template'}
     if tolto_senza_template != attesi:
         raise RuntimeError(f'parti tolte dal package diverse dalle attese: {tolto} invece di {attesi}')
@@ -322,7 +322,7 @@ def _traccia_interno(evento):
     Le scritture senza cambio arrivano già come R: la memoria le annuncia con lo state_reported
     dell'aiutante (entity_id di oggi)."""
     s = evento.data['new_state']
-    tracce.TR.ev.append(['S', vclock._V[0], s.entity_id, s.state, tracce.TR.impronta(s.attributes),
+    tracce.TR.ev.append(['S', vclock._V[0], s.entity_id, tracce.TR.valore(s.state), tracce.TR.impronta(s.attributes),
                          tracce.forma_contesto(s.context)])
 
 

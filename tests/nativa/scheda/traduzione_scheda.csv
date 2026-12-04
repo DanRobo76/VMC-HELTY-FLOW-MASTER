@@ -266,225 +266,226 @@
 265;input_text.vmc_master_nome_da_inserire;elenco Pulisci cronologia, riga;text.vmc_master_nome_da_inserire;
 266;input_text.vmc_master_tempo_mancante_reset;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
 267;input_text.vmc_master_ultima_scelta_utente;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-268;input_text.vmc_master_ultime_letture_velocita;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-269;input_text.vmc_master_ultimi_comandi_automazione;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-270;input_text.vmc_master_velocita_precedente;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-271;script.vmc_master_aggiorna_elenco_entita_co2_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-272;script.vmc_master_aggiorna_elenco_entita_media_player;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-273;script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-274;script.vmc_master_aggiorna_elenco_entita_temperatura_esterna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-275;script.vmc_master_aggiorna_elenco_entita_temperatura_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-276;script.vmc_master_aggiorna_elenco_entita_umidita_esterna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-277;script.vmc_master_aggiorna_elenco_entita_umidita_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-278;script.vmc_master_audio_allerta_black_out;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-279;script.vmc_master_audio_allerta_co2;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-280;script.vmc_master_audio_allerta_congelamento;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-281;script.vmc_master_audio_allerta_diff_temp;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-282;script.vmc_master_audio_allerta_pdr;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-283;script.vmc_master_audio_allerta_umidita_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-284;script.vmc_master_audio_allerta_voc;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-285;script.vmc_master_audio_free_heating_o_free_cooling;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-286;script.vmc_master_audio_nessuna_allerta_black_out;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-287;script.vmc_master_audio_nessuna_allerta_co2;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-288;script.vmc_master_audio_nessuna_allerta_congelamento;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-289;script.vmc_master_audio_nessuna_allerta_diff_temp;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-290;script.vmc_master_audio_nessuna_allerta_pdr;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-291;script.vmc_master_audio_nessuna_allerta_umidita_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-292;script.vmc_master_audio_nessuna_allerta_voc;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-293;script.vmc_master_audio_profilo;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_audio_profilo;script.turn_on → button.press
-294;script.vmc_master_audio_status_velocita;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-295;script.vmc_master_azzera_aria_scambiata;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_azzera_aria_scambiata;script.turn_on → button.press
-296;script.vmc_master_azzera_aria_scambiata_puntuale;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-297;script.vmc_master_azzera_booleans;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-298;script.vmc_master_azzera_offset_sensors;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_azzera_offset_sensors;script.turn_on → button.press
-299;script.vmc_master_bottone_panico;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_bottone_panico;script.turn_on → button.press
-300;script.vmc_master_calendario_fascia_1_o_2_off;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-301;script.vmc_master_calendario_fascia_1_on;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-302;script.vmc_master_calendario_fascia_2_on;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-303;script.vmc_master_notifica_cambio_filtro;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-304;script.vmc_master_notifica_errore_co2_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-305;script.vmc_master_notifica_errore_media_player;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-306;script.vmc_master_notifica_errore_temp_esterna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-307;script.vmc_master_notifica_errore_temp_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-308;script.vmc_master_notifica_errore_umidita_esterna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-309;script.vmc_master_notifica_errore_umidita_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-310;script.vmc_master_notifica_velocita_0;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-311;script.vmc_master_notifica_velocita_diversa_da_0;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-312;script.vmc_master_profilo_calendario;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_profilo_calendario;script.turn_on → button.press
-313;script.vmc_master_profilo_free_heating_cooling;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_profilo_free_heating_cooling;script.turn_on → button.press
-314;script.vmc_master_profilo_inizializzazione;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_profilo_inizializzazione;script.turn_on → button.press
-315;script.vmc_master_profilo_pdr;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_profilo_pdr;script.turn_on → button.press
-316;script.vmc_master_profilo_umidita;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_profilo_umidita;script.turn_on → button.press
-317;script.vmc_master_pulisci_cronologia_audio;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_pulisci_cronologia_audio;script.turn_on → button.press
-318;script.vmc_master_pulisci_cronologia_entita;avvio script, pulsante;button.vmc_master_pulisci_cronologia_entita;script.turn_on → button.press
-319;script.vmc_master_reset_filtro_vmc;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_reset_filtro_vmc;script.turn_on → button.press
-320;script.vmc_master_ripristina_tempi_attesa;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
-321;script.vmc_master_upgrade_sensors;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_upgrade_sensors;script.turn_on → button.press
-322;sensor.vmc_master_alert_avvio_interfaccia;condizione, elenco Pulisci cronologia, pulsante;sensor.vmc_master_alert_avvio_interfaccia;
-323;sensor.vmc_master_alert_monitoraggio_black_out;elenco Pulisci cronologia, riga;sensor.vmc_master_alert_monitoraggio_black_out;
-324;sensor.vmc_master_alert_monitoraggio_co2;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_alert_monitoraggio_co2;
-325;sensor.vmc_master_alert_monitoraggio_congelamento;elenco Pulisci cronologia;sensor.vmc_master_alert_monitoraggio_congelamento;
-326;sensor.vmc_master_alert_monitoraggio_delta;condizione, elenco Pulisci cronologia;sensor.vmc_master_alert_monitoraggio_delta;
-327;sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling;condizione, elenco Pulisci cronologia;sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling;
-328;sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi;
-329;sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_disabilitato;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_disabilitato;
-330;sensor.vmc_master_alert_monitoraggio_offset_tutti_min;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_alert_monitoraggio_offset_tutti_min;
-331;sensor.vmc_master_alert_monitoraggio_pdr;condizione, elenco Pulisci cronologia, riga, testo;sensor.vmc_master_alert_monitoraggio_pdr;
-332;sensor.vmc_master_alert_monitoraggio_totale;elenco Pulisci cronologia;sensor.vmc_master_alert_monitoraggio_totale;
-333;sensor.vmc_master_alert_monitoraggio_umidita;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_alert_monitoraggio_umidita;
-334;sensor.vmc_master_alert_monitoraggio_voc;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_alert_monitoraggio_voc;
-335;sensor.vmc_master_calcolo_confort_interno;elenco Pulisci cronologia, riga;sensor.vmc_master_calcolo_confort_interno;
-336;sensor.vmc_master_calcolo_rischio_muffa_12w;elenco Pulisci cronologia;sensor.vmc_master_calcolo_rischio_muffa_12w;
-337;sensor.vmc_master_calcolo_rischio_muffa_4w;elenco Pulisci cronologia;sensor.vmc_master_calcolo_rischio_muffa_4w;
-338;sensor.vmc_master_calcolo_rischio_muffa_8w;elenco Pulisci cronologia;sensor.vmc_master_calcolo_rischio_muffa_8w;
-339;sensor.vmc_master_cicli_ricambio_aria;elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_cicli_ricambio_aria;
-340;sensor.vmc_master_co2_interna_selezionata;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_co2_interna_selezionata;
-341;sensor.vmc_master_co2_status;condizione, elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_co2_status;
-342;sensor.vmc_master_co2_status_grafico;elenco Pulisci cronologia;sensor.vmc_master_co2_status_grafico;
-343;sensor.vmc_master_co2_status_senza_offset;elenco Pulisci cronologia, riga;sensor.vmc_master_co2_status_senza_offset;
-344;sensor.vmc_master_co2_status_senza_offset_grafico;elenco Pulisci cronologia;sensor.vmc_master_co2_status_senza_offset_grafico;
-345;sensor.vmc_master_co2_status_verifica_soglia;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_co2_status_verifica_soglia;
-346;sensor.vmc_master_congelamento_verifica_soglia;condizione, elenco Pulisci cronologia, riga, testo;sensor.vmc_master_congelamento_verifica_soglia;
-347;sensor.vmc_master_delta_temp_verifica_soglia;condizione, elenco Pulisci cronologia, riga, testo;sensor.vmc_master_delta_temp_verifica_soglia;
-348;sensor.vmc_master_hum_interna_media_12w;elenco Pulisci cronologia;sensor.vmc_master_hum_interna_media_12w;
-349;sensor.vmc_master_hum_interna_media_4w;elenco Pulisci cronologia;sensor.vmc_master_hum_interna_media_4w;
-350;sensor.vmc_master_hum_interna_media_8w;elenco Pulisci cronologia;sensor.vmc_master_hum_interna_media_8w;
-351;sensor.vmc_master_hum_interna_numeric;elenco Pulisci cronologia;sensor.vmc_master_hum_interna_numeric;
-352;sensor.vmc_master_ip;elenco Pulisci cronologia, riga;sensor.vmc_master_ip;
-353;sensor.vmc_master_lan;elenco Pulisci cronologia, testo;sensor.vmc_master_lan;
-354;sensor.vmc_master_mese_1_fascia_freecooling;elenco Pulisci cronologia;sensor.vmc_master_mese_1_fascia_freecooling;
-355;sensor.vmc_master_mese_1_fascia_freeheating;elenco Pulisci cronologia;sensor.vmc_master_mese_1_fascia_freeheating;
-356;sensor.vmc_master_mese_2_fascia_freecooling;elenco Pulisci cronologia;sensor.vmc_master_mese_2_fascia_freecooling;
-357;sensor.vmc_master_mese_2_fascia_freeheating;elenco Pulisci cronologia;sensor.vmc_master_mese_2_fascia_freeheating;
-358;sensor.vmc_master_nome;elenco Pulisci cronologia, testo;sensor.vmc_master_nome;
-359;sensor.vmc_master_nome_memorizzata;elenco Pulisci cronologia;sensor.vmc_master_nome_memorizzata;
-360;sensor.vmc_master_nome_status;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_nome_status;
-361;sensor.vmc_master_punto_di_rugiada_esterno;elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_punto_di_rugiada_esterno;
-362;sensor.vmc_master_punto_di_rugiada_esterno_grafico;elenco Pulisci cronologia;sensor.vmc_master_punto_di_rugiada_esterno_grafico;
-363;sensor.vmc_master_punto_di_rugiada_interno;elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_punto_di_rugiada_interno;
-364;sensor.vmc_master_punto_di_rugiada_interno_esterno_non_calcolabile;elenco Pulisci cronologia;sensor.vmc_master_punto_di_rugiada_interno_esterno_non_calcolabile;
-365;sensor.vmc_master_punto_di_rugiada_interno_grafico;elenco Pulisci cronologia;sensor.vmc_master_punto_di_rugiada_interno_grafico;
-366;sensor.vmc_master_punto_di_rugiada_valore;elenco Pulisci cronologia, riga;sensor.vmc_master_punto_di_rugiada_valore;
-367;sensor.vmc_master_punto_di_rugiada_valore_grafico;elenco Pulisci cronologia;sensor.vmc_master_punto_di_rugiada_valore_grafico;
-368;sensor.vmc_master_punto_di_rugiada_verifica_confronto;elenco Pulisci cronologia, testo;sensor.vmc_master_punto_di_rugiada_verifica_confronto;
-369;sensor.vmc_master_punto_di_rugiada_verifica_confronto_valore;elenco Pulisci cronologia, testo;sensor.vmc_master_punto_di_rugiada_verifica_confronto_valore;
-370;sensor.vmc_master_rischio_muffa_giorni_dati;elenco Pulisci cronologia, testo;sensor.vmc_master_rischio_muffa_giorni_dati;
-371;sensor.vmc_master_sensori;elenco Pulisci cronologia, testo;sensor.vmc_master_sensori;
-372;sensor.vmc_master_sensori_memorizzata;elenco Pulisci cronologia;sensor.vmc_master_sensori_memorizzata;
-373;sensor.vmc_master_speed_1_fascia_calendario;elenco Pulisci cronologia;sensor.vmc_master_speed_1_fascia_calendario;
-374;sensor.vmc_master_speed_2_fascia_calendario;elenco Pulisci cronologia;sensor.vmc_master_speed_2_fascia_calendario;
-375;sensor.vmc_master_spia_pannello_alert_monitoraggio_totale;elenco Pulisci cronologia, riga;sensor.vmc_master_spia_pannello_alert_monitoraggio_totale;
-376;sensor.vmc_master_stato_led_interfaccia;condizione, elenco Pulisci cronologia;sensor.vmc_master_stato_led_interfaccia;
-377;sensor.vmc_master_status_accensione_vmc_tramite_calendario;elenco Pulisci cronologia, testo;sensor.vmc_master_status_accensione_vmc_tramite_calendario;
-378;sensor.vmc_master_status_accensione_vmc_tramite_calendario_2;elenco Pulisci cronologia, testo;sensor.vmc_master_status_accensione_vmc_tramite_calendario_2;
-379;sensor.vmc_master_status_accensione_vmc_tramite_calendario_2_interfaccia;elenco Pulisci cronologia, riga;sensor.vmc_master_status_accensione_vmc_tramite_calendario_2_interfaccia;
-380;sensor.vmc_master_status_accensione_vmc_tramite_calendario_interfaccia;elenco Pulisci cronologia, riga;sensor.vmc_master_status_accensione_vmc_tramite_calendario_interfaccia;
-381;sensor.vmc_master_status_calcolo_aria_scambiata_totale;elenco Pulisci cronologia, riga;sensor.vmc_master_status_calcolo_aria_scambiata_totale;
-382;sensor.vmc_master_status_calcolo_portata_ventola;elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_status_calcolo_portata_ventola;
-383;sensor.vmc_master_status_check_freeheating_freecooling;elenco Pulisci cronologia;sensor.vmc_master_status_check_freeheating_freecooling;
-384;sensor.vmc_master_status_freecooling;elenco Pulisci cronologia;sensor.vmc_master_status_freecooling;
-385;sensor.vmc_master_status_freeheating;elenco Pulisci cronologia;sensor.vmc_master_status_freeheating;
-386;sensor.vmc_master_status_ip;elenco Pulisci cronologia, testo;sensor.vmc_master_status_ip;
-387;sensor.vmc_master_status_ip_interfaccia;condizione, elenco Pulisci cronologia, riga, testo;sensor.vmc_master_status_ip_interfaccia;
-388;sensor.vmc_master_status_led_pannello_lettura_codice_interpretato;elenco Pulisci cronologia, riga;sensor.vmc_master_status_led_pannello_lettura_codice_interpretato;
-389;sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling;condizione, elenco Pulisci cronologia, riga, testo;sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling;
-390;sensor.vmc_master_status_portata_ventola_lettura_codice_interpretato;elenco Pulisci cronologia, riga;sensor.vmc_master_status_portata_ventola_lettura_codice_interpretato;
-391;sensor.vmc_master_status_sensori_lettura_codice_interpretato;elenco Pulisci cronologia, riga;sensor.vmc_master_status_sensori_lettura_codice_interpretato;
-392;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario;elenco Pulisci cronologia;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario;
-393;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2;elenco Pulisci cronologia;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2;
-394;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2_interfaccia;elenco Pulisci cronologia, riga;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2_interfaccia;
-395;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_interfaccia;elenco Pulisci cronologia, riga;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_interfaccia;
-396;sensor.vmc_master_status_ventola;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_status_ventola;
-397;sensor.vmc_master_status_ventola_lettura_codice;elenco Pulisci cronologia;sensor.vmc_master_status_ventola_lettura_codice;
-398;sensor.vmc_master_status_ventola_lettura_codice_interpretato;elenco Pulisci cronologia, testo;sensor.vmc_master_status_ventola_lettura_codice_interpretato;
-399;sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia;condizione, elenco Pulisci cronologia, riga, testo;sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia;
-400;sensor.vmc_master_status_ventola_memorizzata;elenco Pulisci cronologia;sensor.vmc_master_status_ventola_memorizzata;
-401;sensor.vmc_master_temp_esterna_positivo_negativo;elenco Pulisci cronologia;sensor.vmc_master_temp_esterna_positivo_negativo;
-402;sensor.vmc_master_temp_esterna_status;condizione, elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_temp_esterna_status;
-403;sensor.vmc_master_temp_esterna_status_grafico;elenco Pulisci cronologia;sensor.vmc_master_temp_esterna_status_grafico;
-404;sensor.vmc_master_temp_esterna_status_senza_offset;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_temp_esterna_status_senza_offset;
-405;sensor.vmc_master_temp_esterna_status_senza_offset_grafico;elenco Pulisci cronologia;sensor.vmc_master_temp_esterna_status_senza_offset_grafico;
-406;sensor.vmc_master_temp_interna_media_12w;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_media_12w;
-407;sensor.vmc_master_temp_interna_media_4w;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_media_4w;
-408;sensor.vmc_master_temp_interna_media_8w;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_media_8w;
-409;sensor.vmc_master_temp_interna_numeric;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_numeric;
-410;sensor.vmc_master_temp_interna_positivo_negativo;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_positivo_negativo;
-411;sensor.vmc_master_temp_interna_status;condizione, elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_temp_interna_status;
-412;sensor.vmc_master_temp_interna_status_grafico;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_status_grafico;
-413;sensor.vmc_master_temp_interna_status_senza_offset;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_temp_interna_status_senza_offset;
-414;sensor.vmc_master_temp_interna_status_senza_offset_grafico;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_status_senza_offset_grafico;
-415;sensor.vmc_master_temperatura_esterna_selezionata;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_temperatura_esterna_selezionata;
-416;sensor.vmc_master_temperatura_interna_selezionata;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_temperatura_interna_selezionata;
-417;sensor.vmc_master_tempo_mancante_ricambio;elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_tempo_mancante_ricambio;
-418;sensor.vmc_master_trend_muffa;elenco Pulisci cronologia, riga;sensor.vmc_master_trend_muffa;
-419;sensor.vmc_master_trend_muffa_level;elenco Pulisci cronologia;sensor.vmc_master_trend_muffa_level;
-420;sensor.vmc_master_trend_muffa_level_numeric;elenco Pulisci cronologia, grafico;sensor.vmc_master_trend_muffa_level_numeric;
-421;sensor.vmc_master_umidita_assoluta_esterna;elenco Pulisci cronologia, scheda sensore, riga;sensor.vmc_master_umidita_assoluta_esterna;
-422;sensor.vmc_master_umidita_assoluta_esterna_grafico;elenco Pulisci cronologia;sensor.vmc_master_umidita_assoluta_esterna_grafico;
-423;sensor.vmc_master_umidita_assoluta_interna;elenco Pulisci cronologia, scheda sensore, riga;sensor.vmc_master_umidita_assoluta_interna;
-424;sensor.vmc_master_umidita_assoluta_interna_grafico;elenco Pulisci cronologia;sensor.vmc_master_umidita_assoluta_interna_grafico;
-425;sensor.vmc_master_umidita_esterna_selezionata;elenco Pulisci cronologia;sensor.vmc_master_umidita_esterna_selezionata;
-426;sensor.vmc_master_umidita_esterna_status;condizione, elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_umidita_esterna_status;
-427;sensor.vmc_master_umidita_esterna_status_grafico;elenco Pulisci cronologia;sensor.vmc_master_umidita_esterna_status_grafico;
-428;sensor.vmc_master_umidita_interna_selezionata;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_umidita_interna_selezionata;
-429;sensor.vmc_master_umidita_interna_status;condizione, elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_umidita_interna_status;
-430;sensor.vmc_master_umidita_interna_status_grafico;elenco Pulisci cronologia;sensor.vmc_master_umidita_interna_status_grafico;
-431;sensor.vmc_master_umidita_interna_status_senza_offset;elenco Pulisci cronologia, riga;sensor.vmc_master_umidita_interna_status_senza_offset;
-432;sensor.vmc_master_umidita_interna_status_senza_offset_grafico;elenco Pulisci cronologia;sensor.vmc_master_umidita_interna_status_senza_offset_grafico;
-433;sensor.vmc_master_umidita_interna_status_verifica_soglia;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_umidita_interna_status_verifica_soglia;
-434;sensor.vmc_master_umidita_interna_status_verifica_soglia_valore;elenco Pulisci cronologia, testo;sensor.vmc_master_umidita_interna_status_verifica_soglia_valore;
-435;sensor.vmc_master_velocita_registrata;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_velocita_registrata;
-436;sensor.vmc_master_verifica_ip_inserito;condizione, elenco Pulisci cronologia;tolta (tolta dalla scheda);b46: tolta, l'IP si cambia dall'ingranaggio della VMC
-437;sensor.vmc_master_versione_corrente;elenco Pulisci cronologia, testo;sensor.vmc_master_versione_corrente;
-438;sensor.vmc_master_versione_repository;elenco Pulisci cronologia, testo;sensor.vmc_master_versione_repository;
-439;sensor.vmc_master_voc_status;elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_voc_status;
-440;sensor.vmc_master_voc_status_grafico;elenco Pulisci cronologia;sensor.vmc_master_voc_status_grafico;
-441;sensor.vmc_master_voc_status_senza_offset;elenco Pulisci cronologia, riga;sensor.vmc_master_voc_status_senza_offset;
-442;sensor.vmc_master_voc_status_senza_offset_grafico;elenco Pulisci cronologia;sensor.vmc_master_voc_status_senza_offset_grafico;
-443;sensor.vmc_master_voc_status_verifica_soglia;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_voc_status_verifica_soglia;
-444;shell_command.vmc_master_freecooling;comando VMC;button.vmc_master_freecooling;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
-445;shell_command.vmc_master_iperventilazione;comando VMC;button.vmc_master_iperventilazione;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
-446;shell_command.vmc_master_notturna;comando VMC;button.vmc_master_notturna;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
-447;shell_command.vmc_master_pannello_led_off;comando VMC;button.vmc_master_pannello_led_off;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
-448;shell_command.vmc_master_pannello_led_on;comando VMC;button.vmc_master_pannello_led_on;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
-449;shell_command.vmc_master_sensori_off;comando VMC;button.vmc_master_sensori_off;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
-450;shell_command.vmc_master_sensori_on;comando VMC;button.vmc_master_sensori_on;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
-451;shell_command.vmc_master_velocita_0;comando VMC;button.vmc_master_velocita_0;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
-452;shell_command.vmc_master_velocita_1;comando VMC;button.vmc_master_velocita_1;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
-453;shell_command.vmc_master_velocita_2;comando VMC;button.vmc_master_velocita_2;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
-454;shell_command.vmc_master_velocita_3;comando VMC;button.vmc_master_velocita_3;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
-455;shell_command.vmc_master_velocita_4;comando VMC;button.vmc_master_velocita_4;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
-456;timer.vmc_master_countdown_avvio_home_assistant;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_avvio_home_assistant;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-457;timer.vmc_master_countdown_avvisi;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_avvisi;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-458;timer.vmc_master_countdown_blackout_rilevazione;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_blackout_rilevazione;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-459;timer.vmc_master_countdown_blackout_ripristino;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_blackout_ripristino;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-460;timer.vmc_master_countdown_calendario_fine;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_calendario_fine;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-461;timer.vmc_master_countdown_calendario_inizio;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_calendario_inizio;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-462;timer.vmc_master_countdown_delta_avvio;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_delta_avvio;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-463;timer.vmc_master_countdown_delta_fine;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_delta_fine;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-464;timer.vmc_master_countdown_delta_memoria;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_delta_memoria;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-465;timer.vmc_master_countdown_fase_allerte;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_fase_allerte;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-466;timer.vmc_master_countdown_free_cooling_annullamento;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_free_cooling_annullamento;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-467;timer.vmc_master_countdown_free_cooling_ripristino;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_free_cooling_ripristino;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-468;timer.vmc_master_countdown_free_cooling_sospensione;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_free_cooling_sospensione;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-469;timer.vmc_master_countdown_free_heating_annullamento;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_free_heating_annullamento;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-470;timer.vmc_master_countdown_free_heating_ripristino;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_free_heating_ripristino;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-471;timer.vmc_master_countdown_free_heating_sospensione;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_free_heating_sospensione;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-472;timer.vmc_master_countdown_inquinanti_avvio;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_inquinanti_avvio;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-473;timer.vmc_master_countdown_inquinanti_fine;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_inquinanti_fine;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-474;timer.vmc_master_countdown_inquinanti_memoria;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_inquinanti_memoria;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-475;timer.vmc_master_countdown_pdr_cambio;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_pdr_cambio;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-476;timer.vmc_master_countdown_pdr_ripristino;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_pdr_ripristino;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-477;timer.vmc_master_countdown_riattivazione_allerte;condizione, elenco Pulisci cronologia;sensor.vmc_master_countdown_riattivazione_allerte;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-478;timer.vmc_master_countdown_script_agg_sensori;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_script_agg_sensori;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-479;timer.vmc_master_countdown_script_inizializzazione;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_script_inizializzazione;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-480;timer.vmc_master_countdown_script_panic_button;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_script_panic_button;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-481;timer.vmc_master_countdown_script_reset_filtro;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_script_reset_filtro;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-482;timer.vmc_master_countdown_umidita_avvio;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_umidita_avvio;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-483;timer.vmc_master_countdown_umidita_fine;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_umidita_fine;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-484;timer.vmc_master_countdown_umidita_memoria;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_umidita_memoria;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-485;timer.vmc_master_lettura_ambientali;elenco Pulisci cronologia, riga;sensor.vmc_master_lettura_ambientali;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-486;timer.vmc_master_lettura_lan;elenco Pulisci cronologia, riga;sensor.vmc_master_lettura_lan;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-487;timer.vmc_master_lettura_nome;elenco Pulisci cronologia, riga;sensor.vmc_master_lettura_nome;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-488;timer.vmc_master_lettura_ping;elenco Pulisci cronologia, riga;sensor.vmc_master_lettura_ping;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
-489;timer.vmc_master_lettura_ventilazione;elenco Pulisci cronologia, riga;sensor.vmc_master_lettura_ventilazione;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+268;input_text.vmc_master_ultime_aperture_finestra_opzioni;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+269;input_text.vmc_master_ultime_letture_velocita;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+270;input_text.vmc_master_ultimi_comandi_automazione;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+271;input_text.vmc_master_velocita_precedente;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+272;script.vmc_master_aggiorna_elenco_entita_co2_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+273;script.vmc_master_aggiorna_elenco_entita_media_player;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+274;script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+275;script.vmc_master_aggiorna_elenco_entita_temperatura_esterna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+276;script.vmc_master_aggiorna_elenco_entita_temperatura_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+277;script.vmc_master_aggiorna_elenco_entita_umidita_esterna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+278;script.vmc_master_aggiorna_elenco_entita_umidita_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+279;script.vmc_master_audio_allerta_black_out;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+280;script.vmc_master_audio_allerta_co2;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+281;script.vmc_master_audio_allerta_congelamento;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+282;script.vmc_master_audio_allerta_diff_temp;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+283;script.vmc_master_audio_allerta_pdr;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+284;script.vmc_master_audio_allerta_umidita_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+285;script.vmc_master_audio_allerta_voc;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+286;script.vmc_master_audio_free_heating_o_free_cooling;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+287;script.vmc_master_audio_nessuna_allerta_black_out;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+288;script.vmc_master_audio_nessuna_allerta_co2;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+289;script.vmc_master_audio_nessuna_allerta_congelamento;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+290;script.vmc_master_audio_nessuna_allerta_diff_temp;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+291;script.vmc_master_audio_nessuna_allerta_pdr;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+292;script.vmc_master_audio_nessuna_allerta_umidita_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+293;script.vmc_master_audio_nessuna_allerta_voc;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+294;script.vmc_master_audio_profilo;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_audio_profilo;script.turn_on → button.press
+295;script.vmc_master_audio_status_velocita;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+296;script.vmc_master_azzera_aria_scambiata;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_azzera_aria_scambiata;script.turn_on → button.press
+297;script.vmc_master_azzera_aria_scambiata_puntuale;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+298;script.vmc_master_azzera_booleans;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+299;script.vmc_master_azzera_offset_sensors;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_azzera_offset_sensors;script.turn_on → button.press
+300;script.vmc_master_bottone_panico;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_bottone_panico;script.turn_on → button.press
+301;script.vmc_master_calendario_fascia_1_o_2_off;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+302;script.vmc_master_calendario_fascia_1_on;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+303;script.vmc_master_calendario_fascia_2_on;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+304;script.vmc_master_notifica_cambio_filtro;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+305;script.vmc_master_notifica_errore_co2_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+306;script.vmc_master_notifica_errore_media_player;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+307;script.vmc_master_notifica_errore_temp_esterna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+308;script.vmc_master_notifica_errore_temp_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+309;script.vmc_master_notifica_errore_umidita_esterna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+310;script.vmc_master_notifica_errore_umidita_interna;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+311;script.vmc_master_notifica_velocita_0;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+312;script.vmc_master_notifica_velocita_diversa_da_0;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+313;script.vmc_master_profilo_calendario;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_profilo_calendario;script.turn_on → button.press
+314;script.vmc_master_profilo_free_heating_cooling;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_profilo_free_heating_cooling;script.turn_on → button.press
+315;script.vmc_master_profilo_inizializzazione;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_profilo_inizializzazione;script.turn_on → button.press
+316;script.vmc_master_profilo_pdr;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_profilo_pdr;script.turn_on → button.press
+317;script.vmc_master_profilo_umidita;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_profilo_umidita;script.turn_on → button.press
+318;script.vmc_master_pulisci_cronologia_audio;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_pulisci_cronologia_audio;script.turn_on → button.press
+319;script.vmc_master_pulisci_cronologia_entita;avvio script, pulsante;button.vmc_master_pulisci_cronologia_entita;script.turn_on → button.press
+320;script.vmc_master_reset_filtro_vmc;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_reset_filtro_vmc;script.turn_on → button.press
+321;script.vmc_master_ripristina_tempi_attesa;elenco Pulisci cronologia;interna (tolta dalla scheda);tolta dall'elenco: non ha più cronologia
+322;script.vmc_master_upgrade_sensors;avvio script, elenco Pulisci cronologia, pulsante;button.vmc_master_upgrade_sensors;script.turn_on → button.press
+323;sensor.vmc_master_alert_avvio_interfaccia;condizione, elenco Pulisci cronologia, pulsante;sensor.vmc_master_alert_avvio_interfaccia;
+324;sensor.vmc_master_alert_monitoraggio_black_out;elenco Pulisci cronologia, riga;sensor.vmc_master_alert_monitoraggio_black_out;
+325;sensor.vmc_master_alert_monitoraggio_co2;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_alert_monitoraggio_co2;
+326;sensor.vmc_master_alert_monitoraggio_congelamento;elenco Pulisci cronologia;sensor.vmc_master_alert_monitoraggio_congelamento;
+327;sensor.vmc_master_alert_monitoraggio_delta;condizione, elenco Pulisci cronologia;sensor.vmc_master_alert_monitoraggio_delta;
+328;sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling;condizione, elenco Pulisci cronologia;sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling;
+329;sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi;
+330;sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_disabilitato;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_disabilitato;
+331;sensor.vmc_master_alert_monitoraggio_offset_tutti_min;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_alert_monitoraggio_offset_tutti_min;
+332;sensor.vmc_master_alert_monitoraggio_pdr;condizione, elenco Pulisci cronologia, riga, testo;sensor.vmc_master_alert_monitoraggio_pdr;
+333;sensor.vmc_master_alert_monitoraggio_totale;elenco Pulisci cronologia;sensor.vmc_master_alert_monitoraggio_totale;
+334;sensor.vmc_master_alert_monitoraggio_umidita;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_alert_monitoraggio_umidita;
+335;sensor.vmc_master_alert_monitoraggio_voc;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_alert_monitoraggio_voc;
+336;sensor.vmc_master_calcolo_confort_interno;elenco Pulisci cronologia, riga;sensor.vmc_master_calcolo_confort_interno;
+337;sensor.vmc_master_calcolo_rischio_muffa_12w;elenco Pulisci cronologia;sensor.vmc_master_calcolo_rischio_muffa_12w;
+338;sensor.vmc_master_calcolo_rischio_muffa_4w;elenco Pulisci cronologia;sensor.vmc_master_calcolo_rischio_muffa_4w;
+339;sensor.vmc_master_calcolo_rischio_muffa_8w;elenco Pulisci cronologia;sensor.vmc_master_calcolo_rischio_muffa_8w;
+340;sensor.vmc_master_cicli_ricambio_aria;elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_cicli_ricambio_aria;
+341;sensor.vmc_master_co2_interna_selezionata;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_co2_interna_selezionata;
+342;sensor.vmc_master_co2_status;condizione, elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_co2_status;
+343;sensor.vmc_master_co2_status_grafico;elenco Pulisci cronologia;sensor.vmc_master_co2_status_grafico;
+344;sensor.vmc_master_co2_status_senza_offset;elenco Pulisci cronologia, riga;sensor.vmc_master_co2_status_senza_offset;
+345;sensor.vmc_master_co2_status_senza_offset_grafico;elenco Pulisci cronologia;sensor.vmc_master_co2_status_senza_offset_grafico;
+346;sensor.vmc_master_co2_status_verifica_soglia;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_co2_status_verifica_soglia;
+347;sensor.vmc_master_congelamento_verifica_soglia;condizione, elenco Pulisci cronologia, riga, testo;sensor.vmc_master_congelamento_verifica_soglia;
+348;sensor.vmc_master_delta_temp_verifica_soglia;condizione, elenco Pulisci cronologia, riga, testo;sensor.vmc_master_delta_temp_verifica_soglia;
+349;sensor.vmc_master_hum_interna_media_12w;elenco Pulisci cronologia;sensor.vmc_master_hum_interna_media_12w;
+350;sensor.vmc_master_hum_interna_media_4w;elenco Pulisci cronologia;sensor.vmc_master_hum_interna_media_4w;
+351;sensor.vmc_master_hum_interna_media_8w;elenco Pulisci cronologia;sensor.vmc_master_hum_interna_media_8w;
+352;sensor.vmc_master_hum_interna_numeric;elenco Pulisci cronologia;sensor.vmc_master_hum_interna_numeric;
+353;sensor.vmc_master_ip;elenco Pulisci cronologia, riga;sensor.vmc_master_ip;
+354;sensor.vmc_master_lan;elenco Pulisci cronologia, testo;sensor.vmc_master_lan;
+355;sensor.vmc_master_mese_1_fascia_freecooling;elenco Pulisci cronologia;sensor.vmc_master_mese_1_fascia_freecooling;
+356;sensor.vmc_master_mese_1_fascia_freeheating;elenco Pulisci cronologia;sensor.vmc_master_mese_1_fascia_freeheating;
+357;sensor.vmc_master_mese_2_fascia_freecooling;elenco Pulisci cronologia;sensor.vmc_master_mese_2_fascia_freecooling;
+358;sensor.vmc_master_mese_2_fascia_freeheating;elenco Pulisci cronologia;sensor.vmc_master_mese_2_fascia_freeheating;
+359;sensor.vmc_master_nome;elenco Pulisci cronologia, testo;sensor.vmc_master_nome;
+360;sensor.vmc_master_nome_memorizzata;elenco Pulisci cronologia;sensor.vmc_master_nome_memorizzata;
+361;sensor.vmc_master_nome_status;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_nome_status;
+362;sensor.vmc_master_punto_di_rugiada_esterno;elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_punto_di_rugiada_esterno;
+363;sensor.vmc_master_punto_di_rugiada_esterno_grafico;elenco Pulisci cronologia;sensor.vmc_master_punto_di_rugiada_esterno_grafico;
+364;sensor.vmc_master_punto_di_rugiada_interno;elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_punto_di_rugiada_interno;
+365;sensor.vmc_master_punto_di_rugiada_interno_esterno_non_calcolabile;elenco Pulisci cronologia;sensor.vmc_master_punto_di_rugiada_interno_esterno_non_calcolabile;
+366;sensor.vmc_master_punto_di_rugiada_interno_grafico;elenco Pulisci cronologia;sensor.vmc_master_punto_di_rugiada_interno_grafico;
+367;sensor.vmc_master_punto_di_rugiada_valore;elenco Pulisci cronologia, riga;sensor.vmc_master_punto_di_rugiada_valore;
+368;sensor.vmc_master_punto_di_rugiada_valore_grafico;elenco Pulisci cronologia;sensor.vmc_master_punto_di_rugiada_valore_grafico;
+369;sensor.vmc_master_punto_di_rugiada_verifica_confronto;elenco Pulisci cronologia, testo;sensor.vmc_master_punto_di_rugiada_verifica_confronto;
+370;sensor.vmc_master_punto_di_rugiada_verifica_confronto_valore;elenco Pulisci cronologia, testo;sensor.vmc_master_punto_di_rugiada_verifica_confronto_valore;
+371;sensor.vmc_master_rischio_muffa_giorni_dati;elenco Pulisci cronologia, testo;sensor.vmc_master_rischio_muffa_giorni_dati;
+372;sensor.vmc_master_sensori;elenco Pulisci cronologia, testo;sensor.vmc_master_sensori;
+373;sensor.vmc_master_sensori_memorizzata;elenco Pulisci cronologia;sensor.vmc_master_sensori_memorizzata;
+374;sensor.vmc_master_speed_1_fascia_calendario;elenco Pulisci cronologia;sensor.vmc_master_speed_1_fascia_calendario;
+375;sensor.vmc_master_speed_2_fascia_calendario;elenco Pulisci cronologia;sensor.vmc_master_speed_2_fascia_calendario;
+376;sensor.vmc_master_spia_pannello_alert_monitoraggio_totale;elenco Pulisci cronologia, riga;sensor.vmc_master_spia_pannello_alert_monitoraggio_totale;
+377;sensor.vmc_master_stato_led_interfaccia;condizione, elenco Pulisci cronologia;sensor.vmc_master_stato_led_interfaccia;
+378;sensor.vmc_master_status_accensione_vmc_tramite_calendario;elenco Pulisci cronologia, testo;sensor.vmc_master_status_accensione_vmc_tramite_calendario;
+379;sensor.vmc_master_status_accensione_vmc_tramite_calendario_2;elenco Pulisci cronologia, testo;sensor.vmc_master_status_accensione_vmc_tramite_calendario_2;
+380;sensor.vmc_master_status_accensione_vmc_tramite_calendario_2_interfaccia;elenco Pulisci cronologia, riga;sensor.vmc_master_status_accensione_vmc_tramite_calendario_2_interfaccia;
+381;sensor.vmc_master_status_accensione_vmc_tramite_calendario_interfaccia;elenco Pulisci cronologia, riga;sensor.vmc_master_status_accensione_vmc_tramite_calendario_interfaccia;
+382;sensor.vmc_master_status_calcolo_aria_scambiata_totale;elenco Pulisci cronologia, riga;sensor.vmc_master_status_calcolo_aria_scambiata_totale;
+383;sensor.vmc_master_status_calcolo_portata_ventola;elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_status_calcolo_portata_ventola;
+384;sensor.vmc_master_status_check_freeheating_freecooling;elenco Pulisci cronologia;sensor.vmc_master_status_check_freeheating_freecooling;
+385;sensor.vmc_master_status_freecooling;elenco Pulisci cronologia;sensor.vmc_master_status_freecooling;
+386;sensor.vmc_master_status_freeheating;elenco Pulisci cronologia;sensor.vmc_master_status_freeheating;
+387;sensor.vmc_master_status_ip;elenco Pulisci cronologia, testo;sensor.vmc_master_status_ip;
+388;sensor.vmc_master_status_ip_interfaccia;condizione, elenco Pulisci cronologia, riga, testo;sensor.vmc_master_status_ip_interfaccia;
+389;sensor.vmc_master_status_led_pannello_lettura_codice_interpretato;elenco Pulisci cronologia, riga;sensor.vmc_master_status_led_pannello_lettura_codice_interpretato;
+390;sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling;condizione, elenco Pulisci cronologia, riga, testo;sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling;
+391;sensor.vmc_master_status_portata_ventola_lettura_codice_interpretato;elenco Pulisci cronologia, riga;sensor.vmc_master_status_portata_ventola_lettura_codice_interpretato;
+392;sensor.vmc_master_status_sensori_lettura_codice_interpretato;elenco Pulisci cronologia, riga;sensor.vmc_master_status_sensori_lettura_codice_interpretato;
+393;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario;elenco Pulisci cronologia;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario;
+394;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2;elenco Pulisci cronologia;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2;
+395;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2_interfaccia;elenco Pulisci cronologia, riga;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2_interfaccia;
+396;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_interfaccia;elenco Pulisci cronologia, riga;sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_interfaccia;
+397;sensor.vmc_master_status_ventola;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_status_ventola;
+398;sensor.vmc_master_status_ventola_lettura_codice;elenco Pulisci cronologia;sensor.vmc_master_status_ventola_lettura_codice;
+399;sensor.vmc_master_status_ventola_lettura_codice_interpretato;elenco Pulisci cronologia, testo;sensor.vmc_master_status_ventola_lettura_codice_interpretato;
+400;sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia;condizione, elenco Pulisci cronologia, riga, testo;sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia;
+401;sensor.vmc_master_status_ventola_memorizzata;elenco Pulisci cronologia;sensor.vmc_master_status_ventola_memorizzata;
+402;sensor.vmc_master_temp_esterna_positivo_negativo;elenco Pulisci cronologia;sensor.vmc_master_temp_esterna_positivo_negativo;
+403;sensor.vmc_master_temp_esterna_status;condizione, elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_temp_esterna_status;
+404;sensor.vmc_master_temp_esterna_status_grafico;elenco Pulisci cronologia;sensor.vmc_master_temp_esterna_status_grafico;
+405;sensor.vmc_master_temp_esterna_status_senza_offset;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_temp_esterna_status_senza_offset;
+406;sensor.vmc_master_temp_esterna_status_senza_offset_grafico;elenco Pulisci cronologia;sensor.vmc_master_temp_esterna_status_senza_offset_grafico;
+407;sensor.vmc_master_temp_interna_media_12w;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_media_12w;
+408;sensor.vmc_master_temp_interna_media_4w;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_media_4w;
+409;sensor.vmc_master_temp_interna_media_8w;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_media_8w;
+410;sensor.vmc_master_temp_interna_numeric;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_numeric;
+411;sensor.vmc_master_temp_interna_positivo_negativo;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_positivo_negativo;
+412;sensor.vmc_master_temp_interna_status;condizione, elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_temp_interna_status;
+413;sensor.vmc_master_temp_interna_status_grafico;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_status_grafico;
+414;sensor.vmc_master_temp_interna_status_senza_offset;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_temp_interna_status_senza_offset;
+415;sensor.vmc_master_temp_interna_status_senza_offset_grafico;elenco Pulisci cronologia;sensor.vmc_master_temp_interna_status_senza_offset_grafico;
+416;sensor.vmc_master_temperatura_esterna_selezionata;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_temperatura_esterna_selezionata;
+417;sensor.vmc_master_temperatura_interna_selezionata;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_temperatura_interna_selezionata;
+418;sensor.vmc_master_tempo_mancante_ricambio;elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_tempo_mancante_ricambio;
+419;sensor.vmc_master_trend_muffa;elenco Pulisci cronologia, riga;sensor.vmc_master_trend_muffa;
+420;sensor.vmc_master_trend_muffa_level;elenco Pulisci cronologia;sensor.vmc_master_trend_muffa_level;
+421;sensor.vmc_master_trend_muffa_level_numeric;elenco Pulisci cronologia, grafico;sensor.vmc_master_trend_muffa_level_numeric;
+422;sensor.vmc_master_umidita_assoluta_esterna;elenco Pulisci cronologia, scheda sensore, riga;sensor.vmc_master_umidita_assoluta_esterna;
+423;sensor.vmc_master_umidita_assoluta_esterna_grafico;elenco Pulisci cronologia;sensor.vmc_master_umidita_assoluta_esterna_grafico;
+424;sensor.vmc_master_umidita_assoluta_interna;elenco Pulisci cronologia, scheda sensore, riga;sensor.vmc_master_umidita_assoluta_interna;
+425;sensor.vmc_master_umidita_assoluta_interna_grafico;elenco Pulisci cronologia;sensor.vmc_master_umidita_assoluta_interna_grafico;
+426;sensor.vmc_master_umidita_esterna_selezionata;elenco Pulisci cronologia;sensor.vmc_master_umidita_esterna_selezionata;
+427;sensor.vmc_master_umidita_esterna_status;condizione, elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_umidita_esterna_status;
+428;sensor.vmc_master_umidita_esterna_status_grafico;elenco Pulisci cronologia;sensor.vmc_master_umidita_esterna_status_grafico;
+429;sensor.vmc_master_umidita_interna_selezionata;condizione, elenco Pulisci cronologia, testo;sensor.vmc_master_umidita_interna_selezionata;
+430;sensor.vmc_master_umidita_interna_status;condizione, elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_umidita_interna_status;
+431;sensor.vmc_master_umidita_interna_status_grafico;elenco Pulisci cronologia;sensor.vmc_master_umidita_interna_status_grafico;
+432;sensor.vmc_master_umidita_interna_status_senza_offset;elenco Pulisci cronologia, riga;sensor.vmc_master_umidita_interna_status_senza_offset;
+433;sensor.vmc_master_umidita_interna_status_senza_offset_grafico;elenco Pulisci cronologia;sensor.vmc_master_umidita_interna_status_senza_offset_grafico;
+434;sensor.vmc_master_umidita_interna_status_verifica_soglia;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_umidita_interna_status_verifica_soglia;
+435;sensor.vmc_master_umidita_interna_status_verifica_soglia_valore;elenco Pulisci cronologia, testo;sensor.vmc_master_umidita_interna_status_verifica_soglia_valore;
+436;sensor.vmc_master_velocita_registrata;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_velocita_registrata;
+437;sensor.vmc_master_verifica_ip_inserito;condizione, elenco Pulisci cronologia;tolta (tolta dalla scheda);b46: tolta, l'IP si cambia dall'ingranaggio della VMC
+438;sensor.vmc_master_versione_corrente;elenco Pulisci cronologia, testo;sensor.vmc_master_versione_corrente;
+439;sensor.vmc_master_versione_repository;elenco Pulisci cronologia, testo;sensor.vmc_master_versione_repository;
+440;sensor.vmc_master_voc_status;elenco Pulisci cronologia, scheda sensore, riga, testo;sensor.vmc_master_voc_status;
+441;sensor.vmc_master_voc_status_grafico;elenco Pulisci cronologia;sensor.vmc_master_voc_status_grafico;
+442;sensor.vmc_master_voc_status_senza_offset;elenco Pulisci cronologia, riga;sensor.vmc_master_voc_status_senza_offset;
+443;sensor.vmc_master_voc_status_senza_offset_grafico;elenco Pulisci cronologia;sensor.vmc_master_voc_status_senza_offset_grafico;
+444;sensor.vmc_master_voc_status_verifica_soglia;elenco Pulisci cronologia, riga, testo;sensor.vmc_master_voc_status_verifica_soglia;
+445;shell_command.vmc_master_freecooling;comando VMC;button.vmc_master_freecooling;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
+446;shell_command.vmc_master_iperventilazione;comando VMC;button.vmc_master_iperventilazione;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
+447;shell_command.vmc_master_notturna;comando VMC;button.vmc_master_notturna;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
+448;shell_command.vmc_master_pannello_led_off;comando VMC;button.vmc_master_pannello_led_off;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
+449;shell_command.vmc_master_pannello_led_on;comando VMC;button.vmc_master_pannello_led_on;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
+450;shell_command.vmc_master_sensori_off;comando VMC;button.vmc_master_sensori_off;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
+451;shell_command.vmc_master_sensori_on;comando VMC;button.vmc_master_sensori_on;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
+452;shell_command.vmc_master_velocita_0;comando VMC;button.vmc_master_velocita_0;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
+453;shell_command.vmc_master_velocita_1;comando VMC;button.vmc_master_velocita_1;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
+454;shell_command.vmc_master_velocita_2;comando VMC;button.vmc_master_velocita_2;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
+455;shell_command.vmc_master_velocita_3;comando VMC;button.vmc_master_velocita_3;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
+456;shell_command.vmc_master_velocita_4;comando VMC;button.vmc_master_velocita_4;shell_command → button.press (il pulsante fa anche registro comandi e letture ravvicinate)
+457;timer.vmc_master_countdown_avvio_home_assistant;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_avvio_home_assistant;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+458;timer.vmc_master_countdown_avvisi;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_avvisi;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+459;timer.vmc_master_countdown_blackout_rilevazione;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_blackout_rilevazione;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+460;timer.vmc_master_countdown_blackout_ripristino;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_blackout_ripristino;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+461;timer.vmc_master_countdown_calendario_fine;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_calendario_fine;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+462;timer.vmc_master_countdown_calendario_inizio;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_calendario_inizio;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+463;timer.vmc_master_countdown_delta_avvio;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_delta_avvio;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+464;timer.vmc_master_countdown_delta_fine;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_delta_fine;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+465;timer.vmc_master_countdown_delta_memoria;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_delta_memoria;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+466;timer.vmc_master_countdown_fase_allerte;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_fase_allerte;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+467;timer.vmc_master_countdown_free_cooling_annullamento;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_free_cooling_annullamento;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+468;timer.vmc_master_countdown_free_cooling_ripristino;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_free_cooling_ripristino;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+469;timer.vmc_master_countdown_free_cooling_sospensione;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_free_cooling_sospensione;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+470;timer.vmc_master_countdown_free_heating_annullamento;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_free_heating_annullamento;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+471;timer.vmc_master_countdown_free_heating_ripristino;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_free_heating_ripristino;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+472;timer.vmc_master_countdown_free_heating_sospensione;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_free_heating_sospensione;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+473;timer.vmc_master_countdown_inquinanti_avvio;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_inquinanti_avvio;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+474;timer.vmc_master_countdown_inquinanti_fine;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_inquinanti_fine;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+475;timer.vmc_master_countdown_inquinanti_memoria;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_inquinanti_memoria;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+476;timer.vmc_master_countdown_pdr_cambio;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_pdr_cambio;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+477;timer.vmc_master_countdown_pdr_ripristino;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_pdr_ripristino;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+478;timer.vmc_master_countdown_riattivazione_allerte;condizione, elenco Pulisci cronologia;sensor.vmc_master_countdown_riattivazione_allerte;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+479;timer.vmc_master_countdown_script_agg_sensori;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_script_agg_sensori;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+480;timer.vmc_master_countdown_script_inizializzazione;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_script_inizializzazione;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+481;timer.vmc_master_countdown_script_panic_button;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_script_panic_button;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+482;timer.vmc_master_countdown_script_reset_filtro;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_script_reset_filtro;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+483;timer.vmc_master_countdown_umidita_avvio;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_umidita_avvio;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+484;timer.vmc_master_countdown_umidita_fine;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_umidita_fine;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+485;timer.vmc_master_countdown_umidita_memoria;condizione, elenco Pulisci cronologia, riga condizionale;sensor.vmc_master_countdown_umidita_memoria;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+486;timer.vmc_master_lettura_ambientali;elenco Pulisci cronologia, riga;sensor.vmc_master_lettura_ambientali;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+487;timer.vmc_master_lettura_lan;elenco Pulisci cronologia, riga;sensor.vmc_master_lettura_lan;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+488;timer.vmc_master_lettura_nome;elenco Pulisci cronologia, riga;sensor.vmc_master_lettura_nome;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+489;timer.vmc_master_lettura_ping;elenco Pulisci cronologia, riga;sensor.vmc_master_lettura_ping;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"
+490;timer.vmc_master_lettura_ventilazione;elenco Pulisci cronologia, riga;sensor.vmc_master_lettura_ventilazione;"condizioni «active» → stato diverso da unknown; «idle» → unknown; riga con conto alla rovescia mm:ss dal file JavaScript della scheda"

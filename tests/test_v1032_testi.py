@@ -26,6 +26,7 @@ from homeassistant.core import Context, HomeAssistant
 from homeassistant.setup import async_setup_component
 
 import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
+from custom_components.vmc_master.nativa import letture
 from custom_components.vmc_master.nativa import segnale as modulo
 from custom_components.vmc_master.nativa.tabelle import DOMANI
 from tests.nativa.scheda.traduci_scheda import QUANDO_SEGNALE, _breve
@@ -192,21 +193,36 @@ def test_ping_nessun_uno_al_secondo() -> None:
 
 
 # --------------------- T10. finestra Timer: appena aperta, sotto Ping c'è l'apertura
+# il Ping vero: tests/conftest.py (senza_rete) sostituisce _async_update_data durante le prove
+PING_VERO = letture.LetturaPing.__dict__["_async_update_data"]
+
+
 @pytest.mark.parametrize("expected_lingering_timers", [True])
 async def test_finestra_timer_appena_aperta(hass: HomeAssistant, freezer) -> None:
     """Voce 1 e README (10.3.1): sotto Ping e Sensori Ventilazione c'è «l'ultima lettura».
     Appena aperta la finestra «Timer Lettura Dati VMC» i loro sensori scrivono l'istante di
     fine di quel momento: la riga sotto (``last-updated``) è l'apertura; dopo la lettura
-    successiva è l'ultima lettura."""
-    from custom_components.vmc_master.nativa.letture import LetturaPing
+    successiva è l'ultima lettura. 10.3.7 (audit a4, T10): il Ping passa dal codice vero
+    (``_async_update_data``, ``con_sentinella`` e ``Sentinella``), finta solo la rete
+    (``_ping_icmp``)."""
     from tests.nativa.passaggio.banco import ClientFinto, aggiungi_e_avvia, voce
     from tests.test_v1031_notifica_media_player import _avanza as avanza
 
     ClientFinto.istanze.clear()
-    with patch.object(LetturaPing, "_async_update_data", AsyncMock(return_value="ON-Line")):
+    chiamate: list[str] = []
+
+    async def ping_icmp(host: str) -> bool:
+        chiamate.append(host)
+        return True
+
+    with (
+        patch.object(letture, "_ping_icmp", ping_icmp),
+        patch.object(letture.LetturaPing, "_async_update_data", PING_VERO),
+    ):
         assert await async_setup_component(hass, "homeassistant", {})
         await aggiungi_e_avvia(hass, [voce("master")])
         await avanza(hass, freezer, 60, 1)
+        assert chiamate, "il Ping non è passato dal codice vero"
         freezer.tick(timedelta(seconds=0.4))  # fra due letture del Ping
         await _servizio(
             hass, "switch", "turn_on", "switch.vmc_master_opzione_finestra_prossime_letture"
@@ -219,7 +235,10 @@ async def test_finestra_timer_appena_aperta(hass: HomeAssistant, freezer) -> Non
         assert {n: s.last_updated for n, s in righe.items()} == {
             n: apertura.last_changed for n in righe
         }
+        prima = len(chiamate)
         await avanza(hass, freezer, 11, 1)
+        assert len(chiamate) > prima
+        assert hass.states.get("sensor.vmc_master_status_ip").state == "ON-Line"
         dopo = hass.states.get("sensor.vmc_master_lettura_ping")
         assert dopo.last_updated > apertura.last_changed
     voce_1 = _voce(1)
@@ -328,9 +347,9 @@ async def test_notifica_lampadina_solo_con_invio(hass: HomeAssistant, banco) -> 
     voce = _voce(23)
     assert "Senza una lampadina scelta compare una sola notifica" not in voce
     assert voce.count(
-        "Con [Invio Segnale Luminoso] su ON e nessuna lampadina scelta compare una sola"
-        " notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale"
-        " Luminoso]."
+        "Con [Invio Segnale Luminoso] su ON, la VMC ON-Line e nessuna lampadina scelta"
+        " compare una sola notifica, che sparisce scegliendo la lampadina o spegnendo [Invio"
+        " Segnale Luminoso]."
     ) == 1
 
 
@@ -354,8 +373,8 @@ async def test_profilo_notifica_solo_se_invio_era_spento(hass: HomeAssistant, ba
     voce = _voce(15)
     assert "se manca, una sola notifica chiede di sceglierla" not in voce
     assert voce.count(
-        "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento, una"
-        " notifica chiede di sceglierla."
+        "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento, con la"
+        " VMC ON-Line una notifica chiede di sceglierla."
     ) == 1
 
 
@@ -387,7 +406,8 @@ async def test_invio_off_spegne_solo_la_lampadina_del_segnale(
     assert "su OFF (anche dal Panic Button) si spegne." not in voce
     assert voce.count(
         "Con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) la lampadina si spegne"
-        " se in quel momento mostra il segnale o la Prova; altrimenti resta com'è."
+        " se in quel momento mostra il segnale o la Prova (se non risponde, appena torna; con"
+        " un gruppo ogni sua lampadina); altrimenti resta com'è."  # 10.3.7
     ) == 1
     assert _voce(16).count(
         "[Invio Segnale Luminoso] (dalla 10.3.1 anche la sua lampadina, se mostra il segnale)"
@@ -453,7 +473,8 @@ async def test_prova_otto_segnali(hass: HomeAssistant, banco, freezer) -> None:
     assert "tutti i colori" not in voce and "i colori del Segnale Luminoso" not in scheda
     assert voce.count(
         f"[Prova Segnale Luminoso] mostra in fila gli {quante} segnali della tabella, 3 s"
-        f" ciascuno ({secondi} s in tutto)."
+        f" ciascuno ({secondi} s in tutto); intanto [Segnale Luminoso in Corso] scrive il segnale"
+        " del momento, per esempio «Prova in corso · Verde fisso»."  # 10.3.7
     ) == 1
     assert scheda.count(
         f'text: "Vuoi Procedere? La lampadina mostra in fila gli {quante} segnali del Segnale'
@@ -621,7 +642,8 @@ async def test_solo_allerte_anche_off_line(hass: HomeAssistant, banco, freezer) 
     assert "con «Solo Allerte» la lampadina cambia colore solo con un'allerta;" not in voce
     assert voce.count(
         "con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il viola"
-        " lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);"
+        " lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out, o"
+        " Comando non eseguito nel Calendario);"  # 10.3.7: viola come la gif
     ) == 1
     assert "Velocità 1" not in voce
 
@@ -759,10 +781,11 @@ SCHEDA_PACKAGE = (
 
 def test_anteprima_del_video_come_nei_readme() -> None:
     """L'anteprima del video in Informazioni della scheda nativa ha lo stesso «?v=» dei README
-    (il video v11 del 03-12-2026, con il LED verde e viola della 10.3.5): con quello di prima
-    il browser può mostrare l'anteprima vecchia dalla sua cache. La scheda del package (quella
-    della beta, finché una VMC aspetta il passaggio) resta quella della 9.0.0b44 con il
-    «?v=» del video v10 del 01-12-2026."""
+    (il video v12 del 04-12-2026 della 10.3.7, con il LED verde anche nelle schermate della
+    scheda e i testi nuovi del Segnale Luminoso): con quello di prima il browser può mostrare
+    l'anteprima vecchia dalla sua cache.
+    La scheda del package (quella della beta, finché una VMC aspetta il passaggio) resta quella
+    della 9.0.0b44 con il «?v=» del video v10 del 01-12-2026."""
     trovate = {
         percorso: re.findall(
             r"anteprima_scene_(IT|EN)\.webp\?v=(\w+)", percorso.read_text(encoding="utf-8")
@@ -773,7 +796,7 @@ def test_anteprima_del_video_come_nei_readme() -> None:
         SCHEDA: 1, SCHEDA_PACKAGE: 1, README[0]: 2, README[1]: 2
     }
     assert {v for p, t in trovate.items() if p != SCHEDA_PACKAGE for _lingua, v in t} == {
-        "20261203"
+        "20261204"
     }
     assert trovate[SCHEDA_PACKAGE] == [("IT", "20261201")]
 

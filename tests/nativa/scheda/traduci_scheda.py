@@ -271,6 +271,18 @@ _INIZIO_ELENCO = "{%- set elenco = ["
 _FINE_ELENCO = "] -%}"
 
 
+_CELLA = 'style="padding: 4px 8px; border: 1px solid #c3c2b7;"'
+# 10.3.7 (decisione del proprietario «Sì, viola come la gif»): quando il LED della gif in
+# cima alla scheda (voce 22) e la lampadina del Segnale Luminoso (voce 23) sono viola e
+# lampeggiano: le tre condizioni della prima card della scheda (gif ferma_off_line)
+QUANDO_VIOLA = (
+    "VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della"
+    " velocità in uso prima del Black-Out; VMC ON-Line con la Spia Comando non eseguito del"
+    " Calendario accesa: la VMC risponde in rete ma la sua velocità non si legge, la Fascia"
+    " riparte da sola appena la velocità torna leggibile (voce 12), non serve fare nulla"
+)
+
+
 @dataclass(frozen=True)
 class Testo:
     """Un testo della scheda che domani non è più vero: ``prima`` (parole separate da uno
@@ -306,6 +318,10 @@ COLORE_VERDE = "#9ac74c"
 COLORE_VIOLA = "#a669d1"
 # 10.3.5: il «?v=» delle immagini con il LED verde e il LED viola
 IMMAGINI_LED_NUOVO = "20261203"
+# 10.3.7: il «?v=» dell'anteprima del video v12 (schermate della scheda con il LED verde,
+# legenda con il Free e il comando non eseguito, sottotitolo del Segnale Luminoso, riga «Associa
+# una lampadina o un gruppo» nelle Allerte, testi fuori dalle linee del flusso), come nei README
+ANTEPRIMA_VIDEO_NUOVA = "20261204"
 
 # I testi da aggiornare (regola del progetto: quando il comportamento cambia, si aggiornano
 # tutte le descrizioni). Domani non ci sono il package né i suoi file (vmc_master.yaml, le
@@ -565,7 +581,8 @@ TESTI = (
     # l'istante di fine del conto, non sempre l'ultima lettura; 10.3.2: anche per Ping e
     # Sensori Ventilazione, appena aperta la finestra, è l'apertura) e che cosa segna il conto
     # del Ping; 10.3.4: una lettura o un Ping falliti solo per Home Assistant fermo si
-    # ripetono subito (nativa/letture.py)
+    # ripetono subito; 10.3.7: solo se il blocco copre la fine dell'attesa (o, per il Ping,
+    # non lascia finire i 3 ping), fino a 3 volte (nativa/letture.py)
     Testo(
         "calcolato dall'ultima lettura registrata, e sotto ogni voce da quanto tempo è"
         " avvenuta l'ultima lettura.",
@@ -585,10 +602,14 @@ TESTI = (
         " con la VMC spenta, OFF-Line compare circa 5 secondi dopo, quando il conto è già"
         " ripartito. Il conto è solo un'indicazione, riallineata una volta al minuto se è"
         " spostata di più di 2 secondi: non è lui a far partire le letture. Se Home"
-        " Assistant resta fermo qualche secondo (per esempio con la memoria del computer"
-        " piena) mentre una lettura o un controllo del Ping è in corso, la lettura o il"
-        " controllo si ripete subito: un blocco di Home Assistant da solo non rende la VMC"
-        " OFF-Line e non scrive errori nel registro.",
+        " Assistant resta fermo (per esempio con la memoria del computer piena) fino alla"
+        " fine dell'attesa della risposta, o durante un controllo del Ping così a lungo da"
+        " non lasciar finire i 3 ping, si ripete subito solo la lettura o il controllo non"
+        " riuscito, fino a 3 volte se Home Assistant si ferma ancora (poi OFF-Line o"
+        " l'errore compaiono lo stesso); un blocco più breve, a metà attesa, non fa ripetere"
+        " niente. Così un blocco di Home Assistant da solo"
+        " non rende la VMC OFF-Line e non scrive errori nel registro; con la VMC davvero"
+        " spenta, OFF-Line e l'errore arrivano dopo la ripetizione.",
     ),
     # ... e la [Nota 3] (Nota 3 dello schema «Logiche di Funzionamento»), spiegata nelle
     # Note della voce 7; la voce 17 e le scritte delle allerte dicono dove leggerla
@@ -705,9 +726,16 @@ TESTI = (
         "il LED bianco si accende e si spegne lentamente,",
         "il LED verde si accende e si spegne lentamente,",
     ),
+    # 10.3.7: il LED viola anche nel ripristino dopo un Black-Out e con il Comando non
+    # eseguito nel Calendario (la prima card della scheda, come la lampadina)
     Testo(
         "il LED giallo (allerta che blocca la VMC) e il LED grigio (OFF-Line) lampeggiano.",
-        "il LED giallo (allerta che blocca la VMC) e il LED viola (OFF-Line) lampeggiano.",
+        "il LED giallo (allerta che blocca la VMC) e il LED viola (OFF-Line e gli altri casi"
+        " della tabella) lampeggiano.",
+    ),
+    Testo(
+        f"LED lampeggiante</td><td {_CELLA}>VMC OFF-Line o Non disponibile</td>",
+        f"LED lampeggiante</td><td {_CELLA}>{QUANDO_VIOLA}</td>",
     ),
     Testo(
         '<font color="#a6ada2">■</font> Grigio</td>',
@@ -732,9 +760,13 @@ TESTI = (
             ("normale_velocita_3_free.webp", "20261107", 1),
             ("normale_velocita_4.webp", "20261107", 1),
             ("23_intestazione.png", "20261107b", 2),
-            # il video di presentazione con i LED nuovi (come nei README)
-            ("anteprima_scene_IT.webp", "20261201", 1),
         )
+    ),
+    # il video di presentazione (come nei README): v11 con i LED nuovi della 10.3.5, v12 della
+    # 10.3.7 (vedi ANTEPRIMA_VIDEO_NUOVA)
+    Testo(
+        "anteprima_scene_IT.webp?v=20261201",
+        f"anteprima_scene_IT.webp?v={ANTEPRIMA_VIDEO_NUOVA}",
     ),
 )
 # Fra due parole del testo: uno spazio, oppure un a capo con il rientro (mai una riga vuota)
@@ -797,9 +829,10 @@ def _riquadro_profilo() -> tuple[str, ...]:
         # subito dopo l'elenco, senza la riga vuota: letta dal YAML una riga vuota dopo le
         # righe più rientrate resta e farebbe di questa frase un capoverso del markdown, fuori
         # dal blocco HTML del «<pre>»
-        # 10.3.2: la notifica la fa comparire solo l'Invio che passa da spento ad acceso
+        # 10.3.2: la notifica la fa comparire solo l'Invio che passa da spento ad acceso;
+        # 10.3.7: e solo con la VMC ON-Line (segnale._controlla_notifica)
         "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento,",
-        "una notifica chiede di sceglierla.",
+        "con la VMC ON-Line una notifica chiede di sceglierla.",
         "",
         "<br>",
     )
@@ -821,11 +854,10 @@ QUANDO_SEGNALE = {
     "giallo": "Congelamento o Δ Temp. con la VMC in funzione",
     "giallo_ferma": "VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato",
     "giallo lento": "VMC ferma con un'altra allerta",
-    # 10.3.2: anche durante il ripristino della velocità dopo un Black-Out, come la gif
-    "grigio": "VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino"
-    " della velocità in uso prima del Black-Out",
+    # 10.3.2: anche durante il ripristino della velocità dopo un Black-Out, come la gif;
+    # 10.3.7: anche con il Comando non eseguito nel Calendario, come la gif
+    "grigio": QUANDO_VIOLA,
 }
-_CELLA = 'style="padding: 4px 8px; border: 1px solid #c3c2b7;"'
 
 
 def colori_segnale() -> list[tuple[str, str]]:
@@ -856,9 +888,10 @@ def _voce_segnale() -> tuple[str, ...]:
         '<table><tr><td align="justify">',
         # 10.3.2: il colore era quello dell'allerta (il LED della gif era bianco e grigio, la
         # lampadina verde e bianca); 10.3.5: il LED della gif è verde e viola, come la
-        # lampadina: colore e ritmo sono quelli del LED
-        "<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore"
-        " e il ritmo",
+        # lampadina: colore e ritmo sono quelli del LED; 10.3.7: anche un gruppo di luci (come il
+        # video v12)
+        "<b>Che cos'è.</b> Una lampadina smart a colori o un gruppo di luci, a scelta, ripete lo"
+        " stato della VMC con il colore e il ritmo",
         # decisione 1 (in attesa): una VMC nuova ha il Profilo Inizializzazione automatico,
         # che dalla 10.3.1 accende Invio Segnale Luminoso
         "del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una"
@@ -871,11 +904,17 @@ def _voce_segnale() -> tuple[str, ...]:
         # 10.3.3: il blocco guarda dentro i gruppi di lampadine (``coperte``) e alla fine ogni
         # lampadina del gruppo torna com'era lei (``MEMBRI``)
         "Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due"
-        " gruppi con una lampadina in comune, contano come la stessa lampadina. Con un gruppo,"
-        " alla fine ogni sua lampadina torna com'era.",
+        " gruppi con una lampadina in comune, contano come la stessa lampadina.",
+        # 10.3.7: colore e ritmo lampadina per lampadina (M2, M3), lampadina aggiunta al
+        # gruppo (B5), gruppo eliminato o disattivato (B6)
+        "Con un gruppo il colore e il ritmo vanno a ogni sua lampadina: una lampadina lenta o"
+        " che non risponde non ferma le altre. Alla fine ogni lampadina torna com'era, anche"
+        " quella aggiunta al gruppo durante il segnale; eliminando o disattivando il gruppo le"
+        " sue lampadine tornano subito com'erano.",
         "<br><br>",
+        # 10.3.7: il viola lampeggia anche nel ripristino e con il Comando non eseguito
         "<b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira»"
-        " (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.",
+        " (sale e scende piano) o lampeggia; il viola lampeggia sempre.",
         "</td></tr></table>",
         '<table width="100%">',
         f"<tr><th {_CELLA}>Colore e ritmo</th><th {_CELLA}>Quando</th></tr>",
@@ -898,7 +937,8 @@ def _voce_segnale() -> tuple[str, ...]:
         # (la situazione «grigio» conta come un'allerta), viola dalla 10.3.5
         f"<br>5. in [{stati}] scegliere «{s.TUTTI_GLI_STATI}» o «{s.SOLO_ALLERTE}»: con"
         f" «{s.SOLO_ALLERTE}» la lampadina mostra il segnale solo con un'allerta o con il viola"
-        " lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);",
+        " lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out, o"
+        " Comando non eseguito nel Calendario);",
         f"<br>6. regolare [{s.NOME_LUMINOSITA}]: è la luminosità della luce fissa e il punto"
         " più alto del respiro e del lampeggio;",
         f"<br>7. [{invio}] su ON.",
@@ -906,25 +946,41 @@ def _voce_segnale() -> tuple[str, ...]:
         "<b>Note.</b>",
         # 10.3.1: anche togliendo la VMC (prima la lampadina restava con il segnale); 10.3.2:
         # la lampadina lasciata mentre non è disponibile torna com'era quando torna
+        # 10.3.7: anche con la VMC eliminata mentre la lampadina non è disponibile o non
+        # risponde (B3); se prima Home Assistant si riavvia, la fotografia si perde
         "<br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era;"
-        " scegliendo un'altra lampadina, quella di prima torna com'era (se non è disponibile,"
-        " appena torna).",
-        # 10.3.2: Invio su OFF spegne la lampadina solo se in quel momento è del segnale
+        " scegliendo un'altra lampadina, quella di prima torna com'era. Se in quel momento la"
+        " lampadina non è disponibile o non risponde, torna com'era appena torna (eliminando"
+        " la VMC, se prima Home Assistant si riavvia resta com'è).",
+        # 10.3.2: Invio su OFF spegne la lampadina solo se in quel momento è del segnale;
+        # 10.3.7: un gruppo lampadina per lampadina, anche quella senza corrente (B7)
         f"<br>• Con [{invio}] su OFF (anche dal Panic Button) la lampadina si spegne se in quel"
-        " momento mostra il segnale o la Prova; altrimenti resta com'è.",
-        # 10.3.1: dopo un Black-Out la lampadina riprende il segnale
+        " momento mostra il segnale o la Prova (se non risponde, appena torna; con un gruppo"
+        " ogni sua lampadina); altrimenti resta com'è.",
+        # 10.3.1: dopo un Black-Out la lampadina riprende il segnale; 10.3.7: una chiamata
+        # senza risposta per 10 s vale come non riuscita (B4), anche per ogni lampadina di
+        # un gruppo (M2)
         "<br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde,"
-        f" il segnale riprende appena torna: riprova ogni {s.RIPROVA_SECONDI} s e rimette il"
-        " colore se la lampadina si riaccende con il suo.",
+        f" il segnale riprende appena torna: riprova ogni {s.RIPROVA_SECONDI} s (anche una"
+        f" chiamata senza risposta dopo {s.TEMPO_MASSIMO_SECONDI} s) e rimette il colore se"
+        " la lampadina si riaccende con il suo; con un gruppo, lampadina per lampadina.",
+        # 10.3.7 (decisione del proprietario «Resta spenta, le altre vanno»)
         "<br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo"
-        " cambio di stato della VMC, anche dopo un riavvio.",
+        " cambio di stato della VMC, anche dopo un riavvio. Con un gruppo, una sua lampadina"
+        " spenta a mano resta spenta fino alla fine del segnale e poi resta come l'ha lasciata"
+        " l'utente; le altre continuano e alla fine tornano com'erano. Spegnendo tutte le"
+        " lampadine del gruppo, o il gruppo, il segnale va in pausa.",
         f"<br>• [{s.NOME_IN_CORSO}] dice che cosa sta facendo la lampadina.",
-        # 10.3.2: la notifica c'è solo con l'Invio acceso
-        f"<br>• Con [{invio}] su ON e nessuna lampadina scelta compare una sola notifica, che"
-        f" sparisce scegliendo la lampadina o spegnendo [{invio}].",
-        # 10.3.2: le 8 situazioni della tabella, 24 s in tutto
+        # 10.3.2: la notifica c'è solo con l'Invio acceso; 10.3.7: e solo con la VMC ON-Line
+        # (segnale._controlla_notifica: con la VMC OFF-Line arriva al ritorno ON-Line)
+        f"<br>• Con [{invio}] su ON, la VMC ON-Line e nessuna lampadina scelta compare una sola"
+        f" notifica, che sparisce scegliendo la lampadina o spegnendo [{invio}].",
+        # 10.3.2: le 8 situazioni della tabella, 24 s in tutto; 10.3.7 (scelta del
+        # proprietario): il sensore scrive il passo («Prova in corso · » e il nome)
         f"<br>• [{_breve(s.NOME_PROVA)}] mostra in fila gli {len(s.SITUAZIONI)} segnali della"
-        f" tabella, {s.PROVA_SECONDI} s ciascuno ({durata_prova()} s in tutto).",
+        f" tabella, {s.PROVA_SECONDI} s ciascuno ({durata_prova()} s in tutto); intanto"
+        f" [{s.NOME_IN_CORSO}] scrive il segnale del momento, per esempio"
+        f" «{s.passo_prova(s.SITUAZIONI['bianco'])}».",
         "</td></tr></table>",
         "</details>",
     )
@@ -981,9 +1037,11 @@ COMMENTI = (
     # Segnale Luminoso, anteprima del video), con la 10.3.3 (gruppi di lampadine nella voce
     # 23), con la 10.3.4 (letture ripetute con Home Assistant fermo, finestra «Timer
     # Lettura Dati VMC») e con la 10.3.5 (LED verde e viola nella voce 22, colore viola
-    # della VMC OFF-Line nella voce 23, «?v=» delle immagini nuove): la sua versione (la
-    # scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.6]"),
+    # della VMC OFF-Line nella voce 23, «?v=» delle immagini nuove) e con la 10.3.7 (viola
+    # anche con il Comando non eseguito nel Calendario nelle voci 22 e 23, gruppi di
+    # lampadine lampadina per lampadina nella voce 23; la versione la mette chi unisce): la
+    # sua versione (la scheda del package resta quella della 9.0.0b44)
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.7]"),
 )
 _CORNICE = re.compile(r"( +)#")
 

@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER/raw/main/Video/VMC_MASTER_promo_IT.mp4">
-    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_IT.webp?v=20261203" alt="Video di presentazione di VMC MASTER (2 minuti e 1 secondo)" width="100%">
+    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_IT.webp?v=20261204" alt="Video di presentazione di VMC MASTER (2 minuti e 1 secondo)" width="100%">
   </a>
   <br>
   <sub>Video di presentazione · 2 minuti e 1 secondo · clicca per scaricarlo</sub>
@@ -41,7 +41,7 @@
 <details>
 <summary><strong>Funzionalità complete</strong></summary>
 
-- <sub>Indicatore Andamento Rischio Muffa.</sub>
+- <sub>Indicatore Andamento Rischio Muffa, dalle medie di temperatura e umidità interne di 4, 8 e 12 Settimane: nei primi giorni sono calcolate sui soli giorni disponibili (il riquadro «Rischio Muffa: Status Medie» mostra a che punto sono e sparisce quando sono complete tutte e tre), poi diventano mobili e usano sempre gli ultimi 28, 56 e 84 giorni.</sub>
 - <sub>Indicatore che converte il punto di rugiada (TPdR) in una classificazione qualitativa del comfort igrometrico all'interno dell'ambiente.</sub>
 - <sub>Visualizza in tempo reale: il numero totale di ricambi d'aria effettuati nella giornata, il volume totale di aria scambiata (m³) e il tempo rimanente prima del prossimo ricambio completo [Cliccare su Telecomando].</sub>
 - <sub>Mostra in tempo reale il «Tempo Mancante» di ogni attesa dell'integrazione (es. «Annullamento Memoria Free Heating», «Cambio Velocità per Lim. Δ PdR», «Ripristino dopo Black-Out») e la «Velocità Registrata» che verrà ripristinata a fine allerta o dopo un Black-Out, in un riquadro compatto sotto il pannello VMC.</sub>
@@ -53,7 +53,7 @@
 - <sub>Elenca tutte le VMC installate in una tabella, una colonna per VMC [Pannello Informazioni → voce 21].</sub>
 - <sub>Toccando un sensore delle schede «Sensori - Selezionati», «Sensori - Extra» e «Sensori VMC Interni» si apre il grafico della sua cronologia; quando il dato non è disponibile il grafico mostra un buco e non 0. Brevi picchi verso il valore della sonda della VMC a ogni avvio di Home Assistant e dopo un aggiornamento sono normali: l'entità scelta non è ancora pronta e per pochi secondi si usa la sonda della VMC [Pannello Informazioni → voce 15, Nota Entità Scelte non Disponibili].</sub>
 - <sub>Avvisa l'utente tramite notifica sul Dispositivo Mobile in caso di Avvio, Arresto, Errori o cambio filtro della VMC.</sub>
-- <sub>Segnale Luminoso (facoltativo): una lampadina smart a colori mostra lo stato della VMC con il colore e il ritmo del LED della gif di intestazione (verde: nessuna allerta; azzurro: Umidità; rosso: CO₂/VOC; giallo: Congelamento, Δ Temp., P. di Rugiada o Free arrestato; viola lampeggiante: VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out). A fine fascia oraria la lampadina torna come era; spegnendo **Invio Segnale Luminoso** mentre mostra il segnale si spegne [Pannello Informazioni → voce 23].</sub>
+- <sub>Segnale Luminoso (facoltativo): una lampadina smart a colori o un gruppo di luci, a tua scelta, mostra lo stato della VMC con il colore e il ritmo del LED della gif di intestazione (verde: nessuna allerta; azzurro: Umidità; rosso: CO₂/VOC; giallo: Congelamento, Δ Temp., P. di Rugiada o Free arrestato; viola lampeggiante: VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out, o Comando non eseguito nel Calendario). A fine fascia oraria la lampadina torna come era; spegnendo **Invio Segnale Luminoso** mentre mostra il segnale si spegne [Pannello Informazioni → voce 23].</sub>
 - <sub>Permette lo spegnimento automatico in funzione della Temperatura Esterna ≤ -18 °C e successiva ripresa in funzione degli offset impostati.</sub>
   > <sub>**Nota:** per impostazione firmware, la priorità è assegnata al sensore interno della VMC rispetto al valore rilevato dal sensore esterno dell'entità selezionata.</sub>
 - <sub>Permette l'avvio automatico a Velocità 1 in funzione della Differenza Temperatura Interna - Temperatura Esterna se > 23 °C e successiva ripresa.</sub>
@@ -159,7 +159,7 @@ Per ogni VMC nel pannello **Opzioni** della scheda:
 6. regolare **Luminosità Lampadina**;
 7. accendere **Invio Segnale Luminoso**.
 
-L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assistant. Il pulsante **Prova Segnale Luminoso** mostra tutti i segnali, 3 secondi ciascuno, poi la lampadina torna come era. Spegnendo **Invio Segnale Luminoso** mentre la lampadina mostra il segnale, la lampadina si spegne. Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 secondo dopo che quella la lascia. Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina; alla fine ogni lampadina del gruppo torna come era. Il pulsante **Profilo Segnale Luminoso** accende **Invio Segnale Luminoso** e rimette i valori di partenza: 08:00-21:00, «Tutti gli Stati» e luminosità 60%.
+L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assistant. Il pulsante **Prova Segnale Luminoso** mostra tutti i segnali, 3 secondi ciascuno, poi la lampadina torna come era; intanto **Segnale Luminoso in Corso** scrive il segnale del momento, per esempio «Prova in corso · Verde fisso». Spegnendo **Invio Segnale Luminoso** mentre la lampadina mostra il segnale, la lampadina si spegne. Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 secondo dopo che quella la lascia. Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina; alla fine ogni lampadina del gruppo torna come era. Con un gruppo il colore e il ritmo vanno a ogni sua lampadina (una lampadina lenta o che non risponde non ferma le altre); una lampadina del gruppo spenta a mano resta spenta fino alla fine del segnale e poi resta come l'ha lasciata l'utente, mentre le altre continuano; spegnendo tutte le lampadine del gruppo (o il gruppo) il segnale va in pausa. Con la spia «Comando non eseguito all'interno del Calendario» accesa la lampadina lampeggia viola anche con la VMC ON-Line: la VMC risponde in rete ma la sua velocità non si legge; la fascia riparte da sola appena la velocità torna leggibile, non serve fare nulla. Eliminando la VMC mentre la lampadina è senza corrente o non risponde, la lampadina torna come era appena torna. Il pulsante **Profilo Segnale Luminoso** accende **Invio Segnale Luminoso** e rimette i valori di partenza: 08:00-21:00, «Tutti gli Stati» e luminosità 60%.
 
 </details>
 
@@ -232,7 +232,7 @@ L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assis
 
 <p align="center">
   <a href="https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER/raw/main/Video/VMC_MASTER_promo_EN.mp4">
-    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261203" alt="VMC MASTER presentation video (2 minutes 1 second)" width="720">
+    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261204" alt="VMC MASTER presentation video (2 minutes 1 second)" width="720">
   </a>
   <br>
   <sub>Presentation video · 2 minutes 1 second · click to download</sub>
@@ -250,7 +250,7 @@ L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assis
 <details>
 <summary><strong>Full feature list</strong></summary>
 
-- <sub>Mould risk trend indicator.</sub>
+- <sub>Mould risk trend indicator, from the indoor temperature and humidity averages over 4, 8 and 12 weeks: in the first days they use only the days available (the «Rischio Muffa: Status Medie» box shows how far they are and disappears once all three are complete), then they become rolling and always use the last 28, 56 and 84 days.</sub>
 - <sub>Indicator that turns the dew point (TPdR) into a qualitative rating of indoor hygrometric comfort.</sub>
 - <sub>Shows in real time: the total number of air changes made during the day, the total volume of air exchanged (m³) and the time left before the next full air change [click on Telecomando].</sub>
 - <sub>Shows in real time the «Tempo Mancante» (time left) of each integration wait (e.g. «Annullamento Memoria Free Heating», «Cambio Velocità per Lim. Δ PdR», «Ripristino dopo Black-Out») and the «Velocità Registrata» (stored speed) that is restored when the alert ends or after a power failure, in a compact box below the VMC panel.</sub>
@@ -262,7 +262,7 @@ L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assis
 - <sub>Lists all installed units in a table, one column per unit [Pannello Informazioni → item 21].</sub>
 - <sub>Tapping a sensor on the «Sensori - Selezionati», «Sensori - Extra» and «Sensori VMC Interni» cards opens its history graph; when the value is not available the graph shows a gap, not 0. Short spikes towards the value of the unit's probe at every Home Assistant start and after an update are normal: the chosen entity is not ready yet and for a few seconds the unit's probe is used [Pannello Informazioni → item 15, Nota Entità Scelte non Disponibili].</sub>
 - <sub>Sends a notification to the Mobile Device when the unit starts, stops, has errors or needs a filter change.</sub>
-- <sub>Light signal («Segnale Luminoso», optional): a colour smart bulb shows the unit's state with the colour and rhythm of the LED in the header gif (green: no alert; light blue: humidity; red: CO₂/VOC; yellow: freezing, Δ Temp., dew point or Free stopped; purple blinking: unit OFF-Line, also while the speed is restored after a power failure). At the end of the time window the bulb goes back to how it was; turning off **Invio Segnale Luminoso** while it shows the signal turns it off [Pannello Informazioni → item 23].</sub>
+- <sub>Light signal («Segnale Luminoso», optional): a colour smart bulb or a light group of your choice shows the unit's state with the colour and rhythm of the LED in the header gif (green: no alert; light blue: humidity; red: CO₂/VOC; yellow: freezing, Δ Temp., dew point or Free stopped; purple blinking: unit OFF-Line, also while the speed is restored after a power failure, or «Comando non eseguito» in the Calendar). At the end of the time window the bulb goes back to how it was; turning off **Invio Segnale Luminoso** while it shows the signal turns it off [Pannello Informazioni → item 23].</sub>
 - <sub>Automatic stop when the outdoor temperature is ≤ -18 °C and later restart based on the set offsets.</sub>
   > <sub>**Note:** by firmware design, priority goes to the unit's internal sensor over the value read by the selected outdoor entity.</sub>
 - <sub>Automatic start at Speed 1 when indoor temperature minus outdoor temperature is > 23 °C, and later recovery.</sub>
@@ -367,7 +367,7 @@ For each unit in the card's **Opzioni** panel:
 6. set **Luminosità Lampadina** (bulb brightness);
 7. turn on **Invio Segnale Luminoso**.
 
-The bulb list shows only the colour bulbs already in Home Assistant. The **Prova Segnale Luminoso** button shows all the signals, 3 seconds each, then the bulb goes back to how it was. Turning off **Invio Segnale Luminoso** while the bulb shows the signal turns the bulb off. Each unit has its own bulb: a bulb already used by another unit stays with that unit and passes to this one 1 second after that unit releases it. This also applies to light groups: a group and a bulb inside it, or two groups sharing a bulb, count as the same bulb; at the end each bulb of the group goes back to how it was. The **Profilo Segnale Luminoso** button turns on **Invio Segnale Luminoso** and sets back the starting values: 08:00-21:00, «Tutti gli Stati» and brightness 60%.
+The bulb list shows only the colour bulbs already in Home Assistant. The **Prova Segnale Luminoso** button shows all the signals, 3 seconds each, then the bulb goes back to how it was; meanwhile **Segnale Luminoso in Corso** shows the current signal, for example «Prova in corso · Verde fisso». Turning off **Invio Segnale Luminoso** while the bulb shows the signal turns the bulb off. Each unit has its own bulb: a bulb already used by another unit stays with that unit and passes to this one 1 second after that unit releases it. This also applies to light groups: a group and a bulb inside it, or two groups sharing a bulb, count as the same bulb; at the end each bulb of the group goes back to how it was. With a group, the colour and rhythm go to each of its bulbs (a slow or unresponsive bulb does not stop the others); a bulb of the group turned off by hand stays off until the end of the signal and then stays as the user left it, while the others carry on; turning off all the bulbs of the group (or the group) pauses the signal. With the «Comando non eseguito all'interno del Calendario» light on, the bulb blinks purple even with the unit ON-Line: the unit answers on the network but its speed cannot be read; the slot restarts by itself as soon as the speed can be read again, nothing to do. If the unit is removed while the bulb has no power or does not respond, the bulb goes back to how it was as soon as it comes back. The **Profilo Segnale Luminoso** button turns on **Invio Segnale Luminoso** and sets back the starting values: 08:00-21:00, «Tutti gli Stati» and brightness 60%.
 
 </details>
 

@@ -131,7 +131,13 @@ from .banco_memoria import (
     servizi_misti,
 )
 from .fase3 import MotoreFase3, osserva_logiche, personalizzato
-from .nel_canale import CoppiaContesto, ordine_esterno, rinumera_ovunque, voce_interna
+from .nel_canale import (
+    ContestiNelValore,
+    CoppiaContesto,
+    ordine_esterno,
+    rinumera_ovunque,
+    voce_interna,
+)
 from .test_avvio_motore import _ripristina
 from .test_semantica import _carica, _gira
 from .traduci import (
@@ -793,9 +799,15 @@ class Generatore:
 # --- una corsa ---------------------------------------------------------------------------
 
 
+# un valore fatto solo di id di contesti (ULID) separati da spazi
+SOLO_CONTESTI = re.compile(r"[0-7][0-9A-HJKMNP-TV-Z]{25}(?: [0-7][0-9A-HJKMNP-TV-Z]{25})*")
+
+
 class Normalizzatore:
     """Valori del registro senza ciò che cambia da una corsa all'altra: istanti in
-    secondi dall'inizio (al microsecondo), contesti come numeri d'ordine."""
+    secondi dall'inizio (al microsecondo), contesti come numeri d'ordine, anche quelli
+    scritti nel valore di un aiutante (le ultime aperture della finestra Opzioni, 10.3.7:
+    ``ContestiNelValore``)."""
 
     def __init__(self, inizio: datetime) -> None:
         self.inizio = inizio
@@ -814,7 +826,7 @@ class Normalizzatore:
         if isinstance(valore, State):
             return (
                 valore.entity_id,
-                valore.state,
+                self(valore.state),
                 self(dict(valore.attributes)),
                 self(valore.last_changed),
             )
@@ -829,6 +841,8 @@ class Normalizzatore:
             return (
                 sorted(voci, key=repr) if isinstance(valore, (set, frozenset)) else voci
             )
+        if isinstance(valore, str) and SOLO_CONTESTI.fullmatch(valore):
+            return ContestiNelValore(self.contesto(t) for t in valore.split())
         if isinstance(valore, (str, int, float, bool)) or valore is None:
             return valore
         return repr(valore)
@@ -1059,7 +1073,7 @@ async def _corsa_ciclo(
     ``esito["tolti"]``). ``codice`` è il codice del motore tradotto con gli script e i
     comandi dentro il motore (``comandi=``), anche insieme a ``timer_motore``.
 
-    Con ``memoria`` (fase 4) i 67 valori interni sono fuori dal registro: i loro cambi
+    Con ``memoria`` (fase 4) i 68 valori interni sono fuori dal registro: i loro cambi
     di stato e le chiamate con soli valori interni vanno in ``interni`` e
     ``chiamate_interne`` (``banco_memoria.Smistatore``), ``homeassistant.update_entity``
     è senza di loro; con il motore ``codice`` è tradotto anche con ``interni=INTERNI`` e
@@ -1547,7 +1561,7 @@ async def _corsa_ciclo(
             if s is not None
         ]
         esito["stati"] = sorted(
-            (s.entity_id, s.state, norma(dict(s.attributes)), norma(s.last_changed))
+            (s.entity_id, norma(s.state), norma(dict(s.attributes)), norma(s.last_changed))
             for s in [*hass.states.async_all(), *logiche]
             if not (timer_motore and s.entity_id.startswith("timer.vmc_master_"))
             and not (fedeli and s.entity_id.startswith("script."))
@@ -1562,7 +1576,7 @@ async def _corsa_ciclo(
             esito["stati_interni"] = [
                 (
                     s.entity_id,
-                    s.state,
+                    norma(s.state),
                     norma(dict(s.attributes)),
                     norma(s.last_changed),
                     norma(s.last_updated),

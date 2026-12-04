@@ -137,6 +137,12 @@ class CoppiaContesto(tuple):
     ``rinumera_ovunque``."""
 
 
+class ContestiNelValore(CoppiaContesto):
+    """Il valore di un aiutante fatto solo di id di contesti separati da spazi (le ultime
+    aperture della finestra Opzioni, 10.3.7), normalizzato (``Normalizzatore``): i numeri
+    d'ordine dei contesti, rinumerati da ``rinumera_ovunque`` insieme agli altri."""
+
+
 def rinumera_ovunque(*elenchi: Any) -> list[Any]:
     """Gli ``elenchi`` con ogni ``CoppiaContesto`` (anche dentro tuple, liste e dizionari)
     rinumerata nell'ordine in cui compare, elenco dopo elenco: dopo ``ordine_esterno`` i
@@ -148,7 +154,7 @@ def rinumera_ovunque(*elenchi: Any) -> list[Any]:
 
     def rinumera(valore: Any) -> Any:
         if isinstance(valore, CoppiaContesto):
-            return CoppiaContesto(nuovo(numero) for numero in valore)
+            return type(valore)(nuovo(numero) for numero in valore)
         if isinstance(valore, tuple):
             return tuple(rinumera(v) for v in valore)
         if isinstance(valore, list):

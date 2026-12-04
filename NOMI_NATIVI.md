@@ -11,7 +11,7 @@
 | Impostazioni che cambiano dominio / Settings that change domain | 172 |
 | Timer che diventano sensori con l'ora di fine / Timers that become end-time sensors | 34 |
 | Script e comandi che diventano pulsanti / Scripts and commands that become buttons | 25 |
-| Voci che diventano interne all'integrazione (non più entità) / Items that become internal to the integration (no longer entities) | 108 |
+| Voci che diventano interne all'integrazione (non più entità) / Items that become internal to the integration (no longer entities) | 109 |
 | Voci tolte (non ci sono più) / Removed items (no longer exist) | 5 |
 | Voci nuove (prima non c'erano) / New items (not there before) | 12 |
 
@@ -312,7 +312,7 @@
 | `shell_command.vmc_‹nome›_velocita_3` | `button.vmc_‹nome›_velocita_3` | VMC ‹nome› - Velocità 3 |
 | `shell_command.vmc_‹nome›_velocita_4` | `button.vmc_‹nome›_velocita_4` | VMC ‹nome› - Velocità 4 |
 
-## 4. Voci che diventano interne all'integrazione (non più entità) / Items that become internal to the integration (no longer entities) (108)
+## 4. Voci che diventano interne all'integrazione (non più entità) / Items that become internal to the integration (no longer entities) (109)
 
 ### `input_boolean` → – (1)
 
@@ -357,7 +357,7 @@
 | `input_number.vmc_‹nome›_attesa_umidita_fine` | Attesa Fine Allerta Umidità |
 | `input_number.vmc_‹nome›_attesa_umidita_memoria` | Attesa Memorizzazione Velocità (Umidità) |
 
-### `input_text` → – (34)
+### `input_text` → – (35)
 
 | Oggi / Today | Nome / Name |
 |---|---|
@@ -392,6 +392,7 @@
 | `input_text.vmc_‹nome›_last_temp_internal_entity` | Ultima Entità Temperatura interna Selezionata |
 | `input_text.vmc_‹nome›_tempo_mancante_reset` | Reset Countdown Ricambio |
 | `input_text.vmc_‹nome›_ultima_scelta_utente` | Ultima Scelta di Velocità dell'Utente |
+| `input_text.vmc_‹nome›_ultime_aperture_finestra_opzioni` | Ultime Aperture della Finestra Opzioni |
 | `input_text.vmc_‹nome›_ultime_letture_velocita` | Ultime Letture di Velocità della VMC |
 | `input_text.vmc_‹nome›_ultimi_comandi_automazione` | Ultimi Comandi di Velocità dell'Automazione |
 | `input_text.vmc_‹nome›_velocita_precedente` | Velocità precedente VMC |
