@@ -22,12 +22,15 @@ from __future__ import annotations
 
 import colorsys
 import hashlib
+import json
 import re
 import struct
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
+
+from tests.versioni import almeno
 
 RADICE = Path(__file__).resolve().parents[1]
 VIDEO = RADICE / "Video"
@@ -355,3 +358,14 @@ def test_v_dell_anteprima() -> None:
         RADICE / "custom_components/vmc_master/package/vmc_master_scheda_manuale_interfaccia.txt"
     ).read_text(encoding="utf-8")
     assert re.findall(r"anteprima_scene_(IT|EN)\.webp\?v=(\w+)", beta) == [("IT", "20261201")]
+
+
+def test_versione_10_3_7() -> None:
+    """Video v12, correzioni dell'audit della 10.3.5 e richieste del proprietario arrivano con
+    l'aggiornamento: manifest dalla 10.3.7 in poi."""
+    manifest = json.loads(
+        (RADICE / "custom_components/vmc_master/manifest.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert almeno(manifest["version"], "10.3.7")

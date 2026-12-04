@@ -1036,7 +1036,7 @@ COMMENTI = (
     # anche con il Comando non eseguito nel Calendario nelle voci 22 e 23, gruppi di
     # lampadine lampadina per lampadina nella voce 23; la versione la mette chi unisce): la
     # sua versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.6]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.7]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
