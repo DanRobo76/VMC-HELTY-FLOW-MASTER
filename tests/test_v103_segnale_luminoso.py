@@ -25,6 +25,7 @@ from __future__ import annotations
 import datetime as dt
 from datetime import timedelta
 from typing import Any
+from unittest.mock import MagicMock
 
 import pytest
 from homeassistant.components.persistent_notification.helpers import (
@@ -34,6 +35,7 @@ from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, STATE_OFF, STATE_ON
 from homeassistant.core import Context, CoreState, HomeAssistant, ServiceCall, State
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import restore_state as rs
+from homeassistant.helpers.recorder import DATA_INSTANCE
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
@@ -1176,10 +1178,14 @@ async def test_pulisci_cronologia(hass: HomeAssistant) -> None:
     await _script(vmc, "pulisci_cronologia_entita")
     assert len(pulizie) == 1  # solo quella del package (il recorder non c'è)
     hass.config.components.add("recorder")
+    # 10.3.8: con il recorder c'è la sua istanza (Pulisci cancella anche le statistiche
+    # orarie dei due totali dell'aria scambiata: tests/test_v1038_statistiche_ricambi.py)
+    hass.data[DATA_INSTANCE] = MagicMock()
     await _script(vmc, "pulisci_cronologia_entita")
     nostra = pulizie[1]
     assert nostra.data == {"entity_id": entita_della_vmc("master"), "keep_days": 0}
     assert len(pulizie) == 3
+    hass.data.pop(DATA_INSTANCE)
     hass.config.components.remove("recorder")
 
 

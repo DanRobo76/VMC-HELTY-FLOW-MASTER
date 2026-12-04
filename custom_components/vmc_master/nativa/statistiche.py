@@ -46,8 +46,11 @@ class StatisticheTotali:
     @callback
     def _pulisci_cronologia(self, _variabili: Mapping[str, Any]) -> None:
         """Pulisci cronologia Entità: anche le statistiche orarie dei due totali, se c'è il
-        recorder. La cancellazione va in coda al recorder prima di quella dello storico,
-        che lo script chiede subito dopo."""
-        if (istanza := self.hass.data.get(recorder.DATA_INSTANCE)) is None:
+        recorder (come per le entità del Segnale Luminoso; l'istanza dall'aiuto pubblico
+        ``get_instance``, mai da ``hass.data``). La cancellazione va in coda al recorder
+        prima di quella dello storico dei due totali, che lo script chiede dopo."""
+        if "recorder" not in self.hass.config.components:
             return
-        istanza.async_clear_statistics(statistiche_della_vmc(self.nome))
+        recorder.get_instance(self.hass).async_clear_statistics(
+            statistiche_della_vmc(self.nome)
+        )

@@ -221,44 +221,58 @@ async def test_pulisci_cancella_le_statistiche_dei_due_totali(
         ordine.append(("storico", list(chiamata.data["entity_id"])))
 
     hass.services.async_register("recorder", "purge_entities", pulisci)
+    hass.config.components.add("recorder")
     hass.data[DATA_INSTANCE] = istanza
     try:
         await master.c.interni.chiama(
             "vmc_master_pulisci_cronologia_entita", {}, {}, Context()
         )
         await hass.async_block_till_done()
-        assert ordine[0] == ("statistiche", [TOTALE, CICLI])
-        assert ordine[1][0] == "storico"
-        assert TOTALE in ordine[1][1] and CICLI in ordine[1][1]
-        assert [o for o, _ in ordine].count("statistiche") == 1
+        _statistiche_poi_storico(ordine, [TOTALE, CICLI])
         ordine.clear()
         await sala.c.interni.chiama(
             "vmc_sala_pulisci_cronologia_entita", {}, {}, Context()
         )
         await hass.async_block_till_done()
-        assert ordine[0] == ("statistiche", statistiche_della_vmc("sala"))
-        assert [o for o, _ in ordine].count("statistiche") == 1
+        _statistiche_poi_storico(ordine, statistiche_della_vmc("sala"))
     finally:
         hass.data.pop(DATA_INSTANCE)
+        hass.config.components.remove("recorder")
+
+
+def _statistiche_poi_storico(
+    ordine: list[tuple[str, list[str]]], totali: list[str]
+) -> None:
+    """Una sola cancellazione delle statistiche (dei due totali della VMC), chiesta prima
+    della cancellazione dello storico dei due totali (il passo del package)."""
+    statistiche = [i for i, (tipo, _) in enumerate(ordine) if tipo == "statistiche"]
+    assert statistiche == [statistiche[0]]
+    assert ordine[statistiche[0]][1] == totali
+    con_i_totali = [
+        i
+        for i, (tipo, entita) in enumerate(ordine)
+        if tipo == "storico" and set(totali) <= set(entita)
+    ]
+    assert len(con_i_totali) == 1
+    assert statistiche[0] < con_i_totali[0]
 
 
 async def test_senza_recorder_nessuna_cancellazione(hass: HomeAssistant) -> None:
-    """Senza il recorder (anche se «recorder» è tra i componenti, senza istanza) l'aggancio
-    non fa niente; con l'istanza cancella le due statistiche."""
+    """Senza il recorder l'aggancio non fa niente (come per le entità del Segnale
+    Luminoso); con il recorder cancella le due statistiche."""
     statistiche = StatisticheTotali(hass, "master")
     aggancio = statistiche.agganci()["pulisci_cronologia_entita"]
-    aggancio({})  # nessun recorder
-    hass.config.components.add("recorder")
-    try:
-        aggancio({})  # «recorder» tra i componenti, ma nessuna istanza
-    finally:
-        hass.config.components.remove("recorder")
     istanza = MagicMock()
     hass.data[DATA_INSTANCE] = istanza
     try:
+        aggancio({})  # «recorder» non tra i componenti
+        istanza.async_clear_statistics.assert_not_called()
+        hass.config.components.add("recorder")
         aggancio({"qualsiasi": 1})
     finally:
         hass.data.pop(DATA_INSTANCE)
+        if "recorder" in hass.config.components:
+            hass.config.components.remove("recorder")
     istanza.async_clear_statistics.assert_called_once_with([TOTALE, CICLI])
 
 
