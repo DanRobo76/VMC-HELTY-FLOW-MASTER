@@ -13985,7 +13985,7 @@ cards:
                   <details>
                   <summary><b>23 Segnale Luminoso</b></summary>
                   <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
-                  <b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore e il ritmo
+                  <b>Che cos'è.</b> Una lampadina smart a colori o un gruppo di luci, a scelta, ripete lo stato della VMC con il colore e il ritmo
                   del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico accende [Invio Segnale Luminoso]: chi non lo usa lo spegne.
                   Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 s dopo che quella la lascia.
                   Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina.

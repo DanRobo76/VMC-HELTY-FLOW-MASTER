@@ -883,9 +883,10 @@ def _voce_segnale() -> tuple[str, ...]:
         '<table><tr><td align="justify">',
         # 10.3.2: il colore era quello dell'allerta (il LED della gif era bianco e grigio, la
         # lampadina verde e bianca); 10.3.5: il LED della gif è verde e viola, come la
-        # lampadina: colore e ritmo sono quelli del LED
-        "<b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore"
-        " e il ritmo",
+        # lampadina: colore e ritmo sono quelli del LED; 10.3.7: anche un gruppo di luci (come il
+        # video v12)
+        "<b>Che cos'è.</b> Una lampadina smart a colori o un gruppo di luci, a scelta, ripete lo"
+        " stato della VMC con il colore e il ritmo",
         # decisione 1 (in attesa): una VMC nuova ha il Profilo Inizializzazione automatico,
         # che dalla 10.3.1 accende Invio Segnale Luminoso
         "del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una"
