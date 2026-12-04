@@ -579,9 +579,13 @@ async def test_blocco_fra_due_battiti_si_vede(
 
 # ----------------------------------- B9: scarico e rimozione fermano lettura e Sentinella
 def _timer_sentinella(hass: HomeAssistant) -> list:
+    """I battiti della Sentinella in attesa: fra i timer del ciclo o, appena scaduti, fra i
+    callback pronti del giro del ciclo in corso (``_ready``): un battito che scade nello
+    stesso giro in cui riparte la prova non è più fra i timer, ma non è ancora rifatto."""
+    loop = hass.loop
     return [
         h
-        for h in hass.loop._scheduled  # noqa: SLF001
+        for h in (*loop._scheduled, *loop._ready)  # noqa: SLF001
         if not h.cancelled()
         and isinstance(getattr(h._callback, "__self__", None), letture.Sentinella)  # noqa: SLF001
     ]
@@ -720,13 +724,19 @@ async def test_giro_fermato_durante_la_ripetizione(
 
 # --------------------------------------------------------- concorrenza e costo
 async def test_costo_battiti(hass: HomeAssistant) -> None:
-    """Battiti della Sentinella: 7 o 8 per un Ping di 2 s, nessuno per una lettura di
-    0,05 s (prova a4)."""
-    battiti = {"n": 0}
+    """Battiti della Sentinella: 7 o 8 per un Ping di 2 s con Home Assistant puntuale,
+    nessuno per una lettura di 0,05 s (prova a4). Con il computer carico un battito in
+    ritardo di più di ``PASSO_RIPARTENZA`` fa guardare la Sentinella ogni 0,05 s finché un
+    battito torna puntuale: allora i battiti possono essere di più."""
+    battiti = {"n": 0, "in_ritardo": 0}
     vero = letture.Sentinella._batte
+    # la 10.3.6 non ha PASSO_RIPARTENZA: lì un battito in ritardo non aggiunge battiti
+    ripartenza = getattr(letture, "PASSO_RIPARTENZA", float("inf"))
 
     def conta(self) -> None:
         battiti["n"] += 1
+        if self._loop.time() - self._atteso > ripartenza:
+            battiti["in_ritardo"] += 1
         vero(self)
 
     async def ping(_host: str) -> bool:
@@ -736,14 +746,15 @@ async def test_costo_battiti(hass: HomeAssistant) -> None:
     with patch.object(letture.Sentinella, "_batte", conta):
         coord = letture.LetturaPing(hass, None, "127.0.0.1", ping)
         await coord.async_refresh()
-        per_ping = battiti["n"]
+        per_ping, in_ritardo = battiti["n"], battiti["in_ritardo"]
         battiti["n"] = 0
         async with VmcFinta(ritardo=0.05) as vmc:
             tcp = letture.LetturaTCP(
                 hass, None, ClientVMC("127.0.0.1", vmc.porta), letture.LETTURE_TCP[0]
             )
             await tcp.async_refresh()
-    assert per_ping in (7, 8) and battiti["n"] == 0
+    assert per_ping in (7, 8) or in_ritardo, (per_ping, in_ritardo)
+    assert battiti["n"] == 0
 
 
 async def test_concorrenza_durante_la_ripetizione(
