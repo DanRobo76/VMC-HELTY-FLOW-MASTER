@@ -105,7 +105,12 @@ entità del Segnale Luminoso (`nativa/segnale.py`, motivo `segnale_luminoso`; `S
 `sensor.vmc_master_segnale_luminoso_in_corso`, `button.vmc_master_segnale_luminoso_prova` e
 `button.vmc_master_segnale_luminoso_profilo`: entità nuove, oggi non ci sono, anche quando il Profilo
 Inizializzazione esegue il Profilo Segnale Luminoso (dalla 10.3.1 accende anche Invio Segnale Luminoso);
-negli scenari non c'è una lampadina scelta, quindi nessuna chiamata `light.*`. Esempio (giro completo, A riusato da
+negli scenari non c'è una lampadina scelta, quindi nessuna chiamata `light.*`. Le differenze note
+della famiglia M fra package e versione nativa (80 scenari dalla 10.3.7, ognuno con il suo motivo,
+compresi i nomi diversi «Package Ver.» / «Versione» e «PopUp Notifica Aggiornamento Package» /
+«PopUp Notifica Aggiornamento») sono elencate in `differenze_note_famiglia_M.md`. Dalla 10.3.7 lo
+stato delle ultime aperture della finestra Opzioni è fatto di id di contesti (casuali): la traccia
+li scrive come numeri d'ordine (`tracce.Traccia.valore`). Esempio (giro completo, A riusato da
 un giro finito):
 
     VMC_RADICE=<repository> python differenziale.py <uscita> '@<uscita>/scenari.ids' 0 3 \
