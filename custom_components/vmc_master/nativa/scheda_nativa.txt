@@ -13945,13 +13945,13 @@ cards:
                   colore dell'allerta in corso (verde senza allerte), quello in uscita è sempre verde. A Velocità 0 e con
                   la VMC OFF-Line si vede solo la VMC, senza flussi, con il LED animato: il LED verde si accende e si spegne
                   lentamente, come un respiro, e allo stesso modo respira il LED giallo quando sono presenti Avvisi che non
-                  hanno fermato la VMC; il LED giallo (allerta che blocca la VMC) e il LED viola (OFF-Line) lampeggiano.
+                  hanno fermato la VMC; il LED giallo (allerta che blocca la VMC) e il LED viola (OFF-Line e gli altri casi della tabella) lampeggiano.
                   <br><br>
                   </td></tr></table></details><details><summary>Colore del LED e del flusso</summary><table><tr><td align="justify"><b>Colore del LED e del flusso.</b>
                   </td></tr></table>
                   <table>
                   <tr><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Colore</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Immagine</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Quando</th></tr>
-                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#a669d1">■</font> Viola</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">ferma, senza flussi, LED lampeggiante</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#a669d1">■</font> Viola</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">ferma, senza flussi, LED lampeggiante</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out; VMC ON-Line con la Spia Comando non eseguito del Calendario accesa: la VMC risponde in rete ma la sua velocità non si legge, la Fascia riparte da sola appena la velocità torna leggibile (voce 12), non serve fare nulla</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#9ac74c">■</font> Verde</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">ferma, senza flussi, LED che respira</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Velocità 0 senza allerte e senza Avvisi</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#9ac74c">■</font> Verde</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">In funzione senza allerte, anche durante una Fascia del Calendario</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#c8b33d">■</font> Giallo</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">ferma, senza flussi, LED lampeggiante</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Velocità 0 con un'allerta che blocca la VMC: Congelamento, Punto di Rugiada sfavorevole (interruttore PdR su ON), Free programmato sfavorevole, Diff. Temp. > 23 °C</td></tr>
@@ -13988,9 +13988,10 @@ cards:
                   <b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore e il ritmo
                   del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico accende [Invio Segnale Luminoso]: chi non lo usa lo spegne.
                   Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 s dopo che quella la lascia.
-                  Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina. Con un gruppo, alla fine ogni sua lampadina torna com'era.
+                  Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina.
+                  Con un gruppo il colore e il ritmo vanno a ogni sua lampadina: una lampadina lenta o che non risponde non ferma le altre. Alla fine ogni lampadina torna com'era, anche quella aggiunta al gruppo durante il segnale; eliminando o disattivando il gruppo le sue lampadine tornano subito com'erano.
                   <br><br>
-                  </td></tr></table></details><details><summary>Colori</summary><table><tr><td align="justify"><b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.
+                  </td></tr></table></details><details><summary>Colori</summary><table><tr><td align="justify"><b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; il viola lampeggia sempre.
                   </td></tr></table>
                   <table width="100%">
                   <tr><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Colore e ritmo</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Quando</th></tr>
@@ -14001,7 +14002,7 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo fisso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Congelamento o Δ Temp. con la VMC in funzione</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo, lampeggio veloce (1 s)</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo, respiro lento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC ferma con un'altra allerta</td></tr>
-                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Viola, lampeggio veloce</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Viola, lampeggio veloce</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out; VMC ON-Line con la Spia Comando non eseguito del Calendario accesa: la VMC risponde in rete ma la sua velocità non si legge, la Fascia riparte da sola appena la velocità torna leggibile (voce 12), non serve fare nulla</td></tr>
                   </table>
                   </details><details><summary>Come si imposta</summary><table><tr><td align="justify">
                   <b>Come si imposta.</b>
@@ -14009,15 +14010,15 @@ cards:
                   <br>2. in [Seleziona Lampadina Segnale Luminoso] scegliere la lampadina (l'elenco mostra solo le lampadine a colori);
                   <br>3. impostare [Ora Inizio];
                   <br>4. impostare [Ora Fine]: la fascia oraria può andare oltre la mezzanotte; con Inizio uguale a Fine il segnale resta attivo tutto il giorno;
-                  <br>5. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il viola lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);
+                  <br>5. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il viola lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out, o Comando non eseguito nel Calendario);
                   <br>6. regolare [Luminosità Lampadina]: è la luminosità della luce fissa e il punto più alto del respiro e del lampeggio;
                   <br>7. [Invio Segnale Luminoso] su ON.
                   <br><br>
                   </td></tr></table></details><details><summary>Note</summary><table><tr><td align="justify"><b>Note.</b>
-                  <br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era; scegliendo un'altra lampadina, quella di prima torna com'era (se non è disponibile, appena torna).
-                  <br>• Con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) la lampadina si spegne se in quel momento mostra il segnale o la Prova; altrimenti resta com'è.
-                  <br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde, il segnale riprende appena torna: riprova ogni 10 s e rimette il colore se la lampadina si riaccende con il suo.
-                  <br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC, anche dopo un riavvio.
+                  <br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era; scegliendo un'altra lampadina, quella di prima torna com'era. Se in quel momento la lampadina non è disponibile o non risponde, torna com'era appena torna (eliminando la VMC, se prima Home Assistant si riavvia resta com'è).
+                  <br>• Con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) la lampadina si spegne se in quel momento mostra il segnale o la Prova (se non risponde, appena torna; con un gruppo ogni sua lampadina); altrimenti resta com'è.
+                  <br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde, il segnale riprende appena torna: riprova ogni 10 s (anche una chiamata senza risposta dopo 10 s) e rimette il colore se la lampadina si riaccende con il suo; con un gruppo, lampadina per lampadina.
+                  <br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC, anche dopo un riavvio. Con un gruppo, una sua lampadina spenta a mano resta spenta fino alla fine del segnale e poi resta come l'ha lasciata l'utente; le altre continuano e alla fine tornano com'erano. Spegnendo tutte le lampadine del gruppo, o il gruppo, il segnale va in pausa.
                   <br>• [Segnale Luminoso in Corso] dice che cosa sta facendo la lampadina.
                   <br>• Con [Invio Segnale Luminoso] su ON e nessuna lampadina scelta compare una sola notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale Luminoso].
                   <br>• [Prova Segnale Luminoso] mostra in fila gli 8 segnali della tabella, 3 s ciascuno (24 s in tutto).

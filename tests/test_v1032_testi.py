@@ -387,7 +387,8 @@ async def test_invio_off_spegne_solo_la_lampadina_del_segnale(
     assert "su OFF (anche dal Panic Button) si spegne." not in voce
     assert voce.count(
         "Con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) la lampadina si spegne"
-        " se in quel momento mostra il segnale o la Prova; altrimenti resta com'è."
+        " se in quel momento mostra il segnale o la Prova (se non risponde, appena torna; con"
+        " un gruppo ogni sua lampadina); altrimenti resta com'è."  # 10.3.7
     ) == 1
     assert _voce(16).count(
         "[Invio Segnale Luminoso] (dalla 10.3.1 anche la sua lampadina, se mostra il segnale)"
@@ -621,7 +622,8 @@ async def test_solo_allerte_anche_off_line(hass: HomeAssistant, banco, freezer) 
     assert "con «Solo Allerte» la lampadina cambia colore solo con un'allerta;" not in voce
     assert voce.count(
         "con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il viola"
-        " lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);"
+        " lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out, o"
+        " Comando non eseguito nel Calendario);"  # 10.3.7: viola come la gif
     ) == 1
     assert "Velocità 1" not in voce
 
