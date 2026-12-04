@@ -304,7 +304,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 
 <sub>Le schermate possono variare in funzione dell'ultima versione rilasciata.</sub>
 
-<img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/README/schermate_it.png?v=20261127" alt="Schermate VMC MASTER" width="100%">
+<img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/README/schermate_it.png?v=20261203" alt="Schermate VMC MASTER" width="100%">
 </details>
 
 <details>
@@ -640,7 +640,7 @@ Every button asks for confirmation with the «Vuoi Procedere?» popup. For detai
 
 <sub>Screenshots may change with the latest release. The interface of the card is in Italian.</sub>
 
-<img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/README/schermate_en.png?v=20261127" alt="VMC MASTER screenshots" width="100%">
+<img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/README/schermate_en.png?v=20261203" alt="VMC MASTER screenshots" width="100%">
 </details>
 
 <details>

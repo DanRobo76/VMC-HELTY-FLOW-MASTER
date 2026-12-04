@@ -176,7 +176,7 @@ L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assis
 
 <sub>Le schermate possono variare in funzione dell'ultima versione rilasciata.</sub>
 
-<img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/README/schermate_it.png?v=20261127" alt="Schermate VMC MASTER" width="100%">
+<img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/README/schermate_it.png?v=20261203" alt="Schermate VMC MASTER" width="100%">
 </details>
 
 <details>
@@ -384,7 +384,7 @@ The bulb list shows only the colour bulbs already in Home Assistant. The **Prova
 
 <sub>Screenshots may change with the latest release. The interface of the card is in Italian.</sub>
 
-<img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/README/schermate_en.png?v=20261127" alt="VMC MASTER screenshots" width="100%">
+<img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/README/schermate_en.png?v=20261203" alt="VMC MASTER screenshots" width="100%">
 </details>
 
 <details>

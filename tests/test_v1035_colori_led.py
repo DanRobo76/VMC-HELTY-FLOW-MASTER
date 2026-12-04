@@ -18,6 +18,7 @@ import numpy as np
 from PIL import Image
 
 from custom_components.vmc_master.nativa.segnale import SITUAZIONI, VERDE, VIOLA
+from tests.versioni import almeno
 
 RADICE = Path(__file__).resolve().parents[1]
 GIF = RADICE / "immagini/Intestazione"
@@ -234,10 +235,12 @@ def test_colore_della_lampadina() -> None:
 
 
 def test_versione_10_3_5() -> None:
-    """Manifest e intestazione della scheda nativa (riga 3) dicono 10.3.5."""
+    """Manifest e intestazione della scheda nativa (riga 3) dicono 10.3.5 o una versione dopo
+    (la stessa)."""
     manifest = json.loads(
         (RADICE / "custom_components/vmc_master/manifest.json").read_text(encoding="utf-8")
     )
-    assert manifest["version"] == "10.3.5"
+    assert almeno(manifest["version"], "10.3.5")
     terza = SCHEDA.read_text(encoding="utf-8").splitlines()[2]
-    assert "SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.5]" in terza
+    versione = manifest["version"]
+    assert f"SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. {versione}]" in terza

@@ -983,7 +983,7 @@ COMMENTI = (
     # Lettura Dati VMC») e con la 10.3.5 (LED verde e viola nella voce 22, colore viola
     # della VMC OFF-Line nella voce 23, «?v=» delle immagini nuove): la sua versione (la
     # scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.5]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.6]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
