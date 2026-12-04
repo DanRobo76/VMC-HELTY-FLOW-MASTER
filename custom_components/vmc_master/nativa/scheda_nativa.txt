@@ -12462,7 +12462,7 @@ cards:
                    - la Luminosità Lampadina al 60 %
                    - gli Stati Segnalati su «Tutti gli Stati»
                   Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento,
-                  una notifica chiede di sceglierla.
+                  con la VMC ON-Line una notifica chiede di sceglierla.
 
                   <br>
 
@@ -14019,7 +14019,7 @@ cards:
                   <br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde, il segnale riprende appena torna: riprova ogni 10 s e rimette il colore se la lampadina si riaccende con il suo.
                   <br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC, anche dopo un riavvio.
                   <br>• [Segnale Luminoso in Corso] dice che cosa sta facendo la lampadina.
-                  <br>• Con [Invio Segnale Luminoso] su ON e nessuna lampadina scelta compare una sola notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale Luminoso].
+                  <br>• Con [Invio Segnale Luminoso] su ON, la VMC ON-Line e nessuna lampadina scelta compare una sola notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale Luminoso].
                   <br>• [Prova Segnale Luminoso] mostra in fila gli 8 segnali della tabella, 3 s ciascuno (24 s in tutto).
                   </td></tr></table>
                   </details></blockquote></details>

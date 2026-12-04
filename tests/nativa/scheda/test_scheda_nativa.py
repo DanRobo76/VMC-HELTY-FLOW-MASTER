@@ -1899,7 +1899,7 @@ def test_sette_profili(schede) -> None:
         f"gli Stati Segnalati su «{s.PROFILO_STATI}»",
         "On, l'Invio del Segnale Luminoso",
         "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento,",
-        "una notifica chiede di sceglierla.",
+        "con la VMC ON-Line una notifica chiede di sceglierla.",
     ):
         assert parte in riquadro, parte
     assert (s.PROFILO_INIZIO, s.PROFILO_FINE, s.PROFILO_LUMINOSITA) == ("08:00:00", "21:00:00", 60)

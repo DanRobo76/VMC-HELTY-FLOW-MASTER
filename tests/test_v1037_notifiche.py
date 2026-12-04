@@ -21,9 +21,13 @@ aperture (``input_text.vmc_master_ultime_aperture_finestra_opzioni``, nuovo aiut
 VMC nativa un valore interno del motore) prima di lanciare gli script, e il rilancio resta
 senza avvisi solo se il contesto del cambio è uno di quelli.
 
+N2 (testi): le voci 23 e 15 (7° Profilo) della scheda nativa promettevano la notifica della
+lampadina del Segnale Luminoso senza dire che serve la VMC ON-Line (con la VMC OFF-Line arriva
+al ritorno ON-Line, segnale._controlla_notifica).
+
 VMC nativa vera (motore tradotto dal package) e package YAML con Home Assistant vero. Sulla
-10.3.6 falliscono le prove N1 e P1 (nativa e package) e le due prove della classe nel package;
-i controlli passano anche lì.
+10.3.6 falliscono le prove N1 e P1 (nativa e package), le due prove della classe nel package e
+quella dei testi; i controlli passano anche lì.
 """
 
 from __future__ import annotations
@@ -61,6 +65,7 @@ from tests.test_v1032_notifiche import (
     _package,
     _rami,
 )
+from tests.test_v1032_testi import _voce
 
 ULTIME = "input_text.vmc_master_ultime_aperture_finestra_opzioni"
 NID = {elenco: nid for elenco, (_s, nid, _n, _a) in ELENCHI.items()}
@@ -401,3 +406,43 @@ def test_l_aiutante_delle_ultime_aperture() -> None:
     assert ULTIME in pacchetto["recorder"]["exclude"]["entities"]
     assert testo.count(f"- {ULTIME}\r\n") == 2  # cronologia esclusa e script Pulisci cronologia
     assert "input_text.ultime_aperture_finestra_opzioni" in INTERNI
+
+
+# --- N2: testi della notifica della lampadina -------------------------------------------------
+
+LAMPADINA = "vmc_master_aggiorna_entita_lampadina_segnale_luminoso"
+INVIO_SEGNALE = "switch.vmc_master_segnale_luminoso"
+STATUS = "sensor.vmc_master_status_ip_interfaccia"
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_la_notifica_della_lampadina_solo_con_la_vmc_on_line(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, ping
+) -> None:
+    """Voci 23 e 15 (7° Profilo): la notifica della lampadina dice «con la VMC ON-Line» come
+    fa il codice: con la VMC OFF-Line, Invio Segnale Luminoso acceso e nessuna lampadina non
+    compare; compare al ritorno ON-Line."""
+    banco = _Nativa(hass, freezer)
+    await banco.prepara()
+    assert hass.states.get(INVIO_SEGNALE).state == "off"
+    ping.return_value = "OFF-Line"
+    await _avanza(hass, freezer, 30, 5)
+    assert hass.states.get(STATUS).state == "OFF-Line"
+    _togli_tutte(hass)
+    await hass.services.async_call("switch", "turn_on", {"entity_id": INVIO_SEGNALE}, blocking=True)
+    await _avanza(hass, freezer, 20, 1)
+    assert LAMPADINA not in _notifiche(hass)
+    ping.return_value = "ON-Line"
+    await _avanza(hass, freezer, 20, 5)
+    assert hass.states.get(STATUS).state == "ON-Line"
+    assert LAMPADINA in _notifiche(hass)
+    voce_23 = " ".join(_voce(23).split())
+    assert (
+        "Con [Invio Segnale Luminoso] su ON, la VMC ON-Line e nessuna lampadina scelta compare una"
+        " sola notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale Luminoso]."
+    ) in voce_23
+    voce_15 = " ".join(_voce(15).split())
+    assert (
+        "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento, con la VMC"
+        " ON-Line una notifica chiede di sceglierla."
+    ) in voce_15

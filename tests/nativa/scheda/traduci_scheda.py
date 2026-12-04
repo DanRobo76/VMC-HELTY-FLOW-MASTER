@@ -797,9 +797,10 @@ def _riquadro_profilo() -> tuple[str, ...]:
         # subito dopo l'elenco, senza la riga vuota: letta dal YAML una riga vuota dopo le
         # righe più rientrate resta e farebbe di questa frase un capoverso del markdown, fuori
         # dal blocco HTML del «<pre>»
-        # 10.3.2: la notifica la fa comparire solo l'Invio che passa da spento ad acceso
+        # 10.3.2: la notifica la fa comparire solo l'Invio che passa da spento ad acceso;
+        # 10.3.7: e solo con la VMC ON-Line (segnale._controlla_notifica)
         "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento,",
-        "una notifica chiede di sceglierla.",
+        "con la VMC ON-Line una notifica chiede di sceglierla.",
         "",
         "<br>",
     )
@@ -919,9 +920,10 @@ def _voce_segnale() -> tuple[str, ...]:
         "<br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo"
         " cambio di stato della VMC, anche dopo un riavvio.",
         f"<br>• [{s.NOME_IN_CORSO}] dice che cosa sta facendo la lampadina.",
-        # 10.3.2: la notifica c'è solo con l'Invio acceso
-        f"<br>• Con [{invio}] su ON e nessuna lampadina scelta compare una sola notifica, che"
-        f" sparisce scegliendo la lampadina o spegnendo [{invio}].",
+        # 10.3.2: la notifica c'è solo con l'Invio acceso; 10.3.7: e solo con la VMC ON-Line
+        # (segnale._controlla_notifica: con la VMC OFF-Line arriva al ritorno ON-Line)
+        f"<br>• Con [{invio}] su ON, la VMC ON-Line e nessuna lampadina scelta compare una sola"
+        f" notifica, che sparisce scegliendo la lampadina o spegnendo [{invio}].",
         # 10.3.2: le 8 situazioni della tabella, 24 s in tutto
         f"<br>• [{_breve(s.NOME_PROVA)}] mostra in fila gli {len(s.SITUAZIONI)} segnali della"
         f" tabella, {s.PROVA_SECONDI} s ciascuno ({durata_prova()} s in tutto).",
