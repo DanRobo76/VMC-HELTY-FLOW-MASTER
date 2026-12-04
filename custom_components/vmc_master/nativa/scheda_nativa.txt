@@ -10407,15 +10407,18 @@ cards:
                       title: Sensori - Extra
                       state_color: true
                     - type: markdown
+                      show_empty: false
                       content: |-
                         {%- set g = states('sensor.vmc_master_rischio_muffa_giorni_dati') | float(0) -%}
+                        {%- if g < 84 -%}
                         <ha-icon icon="mdi:calendar-clock"></ha-icon><span style="padding-right: 10px;"></span> <strong>RISCHIO MUFFA: STATUS MEDIE</strong>
 
                         - Media 4 Settimane: {{ [g, 28] | min | round(0) | int }} / 28 giorni{% if g >= 28 %} (completa){% endif %}
                         - Media 8 Settimane: {{ [g, 56] | min | round(0) | int }} / 56 giorni{% if g >= 56 %} (completa){% endif %}
-                        - Media 12 Settimane: {{ [g, 84] | min | round(0) | int }} / 84 giorni{% if g >= 84 %} (completa){% endif %}
+                        - Media 12 Settimane: {{ [g, 84] | min | round(0) | int }} / 84 giorni
 
-                        Finché una media non è completa è calcolata sui soli giorni disponibili. Vedere Pannello Informazioni, voce 19.
+                        Finché una media non è completa è calcolata sui soli giorni disponibili. Quando sono complete tutte e tre questo riquadro sparisce. Vedere Pannello Informazioni, voce 19.
+                        {%- endif -%}
               - type: conditional
                 conditions:
                   - condition: state
@@ -13661,8 +13664,13 @@ cards:
                   nel database: finché non sono trascorsi 28, 56 e 84 giorni, le medie di 4, 8 e 12
                   Settimane sono calcolate sui soli giorni disponibili (nei primi giorni le tre medie coincidono
                   e l'Andamento risulta Stabile). Sotto la scheda «Sensori - Extra» il riquadro «Rischio Muffa: Status
-                  Medie» mostra i giorni di dati disponibili per ciascuna media (es. 12 / 28 giorni) e resta sempre
-                  visibile: quando una media raggiunge i suoi giorni accanto compare «(completa)».
+                  Medie» mostra i giorni di dati disponibili per ciascuna media (es. 12 / 28 giorni): quando
+                  una media raggiunge i suoi giorni accanto compare «(completa)». Quando sono complete tutte e
+                  tre, dopo 84 giorni, il riquadro sparisce; ricompare da solo se i dati ripartono da zero (per
+                  esempio con una VMC nuova). Dopo il periodo di avvio le medie diventano mobili: a ogni
+                  ricalcolo le ore più vecchie escono ed entrano le nuove, così ogni media usa sempre gli
+                  ultimi 28, 56 e 84 giorni (per esempio all'85° giorno la media di 12 Settimane va dal 2°
+                  all'85° giorno).
                   </td></tr></table>
 
 

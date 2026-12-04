@@ -41,7 +41,7 @@
 <details>
 <summary><strong>Funzionalità complete</strong></summary>
 
-- <sub>Indicatore Andamento Rischio Muffa.</sub>
+- <sub>Indicatore Andamento Rischio Muffa, dalle medie di temperatura e umidità interne di 4, 8 e 12 Settimane: nei primi giorni sono calcolate sui soli giorni disponibili (il riquadro «Rischio Muffa: Status Medie» mostra a che punto sono e sparisce quando sono complete tutte e tre), poi diventano mobili e usano sempre gli ultimi 28, 56 e 84 giorni.</sub>
 - <sub>Indicatore che converte il punto di rugiada (TPdR) in una classificazione qualitativa del comfort igrometrico all'interno dell'ambiente.</sub>
 - <sub>Visualizza in tempo reale: il numero totale di ricambi d'aria effettuati nella giornata, il volume totale di aria scambiata (m³) e il tempo rimanente prima del prossimo ricambio completo [Cliccare su Telecomando].</sub>
 - <sub>Mostra in tempo reale il «Tempo Mancante» di ogni attesa dell'integrazione (es. «Annullamento Memoria Free Heating», «Cambio Velocità per Lim. Δ PdR», «Ripristino dopo Black-Out») e la «Velocità Registrata» che verrà ripristinata a fine allerta o dopo un Black-Out, in un riquadro compatto sotto il pannello VMC.</sub>
@@ -250,7 +250,7 @@ L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assis
 <details>
 <summary><strong>Full feature list</strong></summary>
 
-- <sub>Mould risk trend indicator.</sub>
+- <sub>Mould risk trend indicator, from the indoor temperature and humidity averages over 4, 8 and 12 weeks: in the first days they use only the days available (the «Rischio Muffa: Status Medie» box shows how far they are and disappears once all three are complete), then they become rolling and always use the last 28, 56 and 84 days.</sub>
 - <sub>Indicator that turns the dew point (TPdR) into a qualitative rating of indoor hygrometric comfort.</sub>
 - <sub>Shows in real time: the total number of air changes made during the day, the total volume of air exchanged (m³) and the time left before the next full air change [click on Telecomando].</sub>
 - <sub>Shows in real time the «Tempo Mancante» (time left) of each integration wait (e.g. «Annullamento Memoria Free Heating», «Cambio Velocità per Lim. Δ PdR», «Ripristino dopo Black-Out») and the «Velocità Registrata» (stored speed) that is restored when the alert ends or after a power failure, in a compact box below the VMC panel.</sub>
