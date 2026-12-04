@@ -940,8 +940,9 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # che finisce la Nota, 1 riga in più: -17; 10.3.4: la frase della finestra «Timer Lettura
     # Dati VMC» sulle letture ripetute con Home Assistant fermo, 2 righe in più: -15; 10.3.5:
     # nella voce 22 la frase sui nomi «bianco» e «grigio» dello Stato LED Interfaccia, 1 riga
-    # in più: -14)
-    assert len(righe_con) == len(righe_senza) - 14
+    # in più: -14; 10.3.7: la frase sulle letture ripetute riscritta (quando, solo quale
+    # lettura, fino a quante volte), 1 riga in più: -13)
+    assert len(righe_con) == len(righe_senza) - 13
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani

@@ -26,6 +26,7 @@ from homeassistant.core import Context, HomeAssistant
 from homeassistant.setup import async_setup_component
 
 import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
+from custom_components.vmc_master.nativa import letture
 from custom_components.vmc_master.nativa import segnale as modulo
 from custom_components.vmc_master.nativa.tabelle import DOMANI
 from tests.nativa.scheda.traduci_scheda import QUANDO_SEGNALE, _breve
@@ -192,21 +193,36 @@ def test_ping_nessun_uno_al_secondo() -> None:
 
 
 # --------------------- T10. finestra Timer: appena aperta, sotto Ping c'è l'apertura
+# il Ping vero: tests/conftest.py (senza_rete) sostituisce _async_update_data durante le prove
+PING_VERO = letture.LetturaPing.__dict__["_async_update_data"]
+
+
 @pytest.mark.parametrize("expected_lingering_timers", [True])
 async def test_finestra_timer_appena_aperta(hass: HomeAssistant, freezer) -> None:
     """Voce 1 e README (10.3.1): sotto Ping e Sensori Ventilazione c'è «l'ultima lettura».
     Appena aperta la finestra «Timer Lettura Dati VMC» i loro sensori scrivono l'istante di
     fine di quel momento: la riga sotto (``last-updated``) è l'apertura; dopo la lettura
-    successiva è l'ultima lettura."""
-    from custom_components.vmc_master.nativa.letture import LetturaPing
+    successiva è l'ultima lettura. 10.3.7 (audit a4, T10): il Ping passa dal codice vero
+    (``_async_update_data``, ``con_sentinella`` e ``Sentinella``), finta solo la rete
+    (``_ping_icmp``)."""
     from tests.nativa.passaggio.banco import ClientFinto, aggiungi_e_avvia, voce
     from tests.test_v1031_notifica_media_player import _avanza as avanza
 
     ClientFinto.istanze.clear()
-    with patch.object(LetturaPing, "_async_update_data", AsyncMock(return_value="ON-Line")):
+    chiamate: list[str] = []
+
+    async def ping_icmp(host: str) -> bool:
+        chiamate.append(host)
+        return True
+
+    with (
+        patch.object(letture, "_ping_icmp", ping_icmp),
+        patch.object(letture.LetturaPing, "_async_update_data", PING_VERO),
+    ):
         assert await async_setup_component(hass, "homeassistant", {})
         await aggiungi_e_avvia(hass, [voce("master")])
         await avanza(hass, freezer, 60, 1)
+        assert chiamate, "il Ping non è passato dal codice vero"
         freezer.tick(timedelta(seconds=0.4))  # fra due letture del Ping
         await _servizio(
             hass, "switch", "turn_on", "switch.vmc_master_opzione_finestra_prossime_letture"
@@ -219,7 +235,10 @@ async def test_finestra_timer_appena_aperta(hass: HomeAssistant, freezer) -> Non
         assert {n: s.last_updated for n, s in righe.items()} == {
             n: apertura.last_changed for n in righe
         }
+        prima = len(chiamate)
         await avanza(hass, freezer, 11, 1)
+        assert len(chiamate) > prima
+        assert hass.states.get("sensor.vmc_master_status_ip").state == "ON-Line"
         dopo = hass.states.get("sensor.vmc_master_lettura_ping")
         assert dopo.last_updated > apertura.last_changed
     voce_1 = _voce(1)
