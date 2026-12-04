@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER/raw/main/Video/VMC_MASTER_promo_IT.mp4">
-    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_IT.webp?v=20261203" alt="Video di presentazione di VMC MASTER (2 minuti e 1 secondo)" width="100%">
+    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_IT.webp?v=20261204" alt="Video di presentazione di VMC MASTER (2 minuti e 1 secondo)" width="100%">
   </a>
   <br>
   <sub>Video di presentazione · 2 minuti e 1 secondo · clicca per scaricarlo</sub>
@@ -232,7 +232,7 @@ L'elenco delle lampadine mostra solo quelle a colori già presenti in Home Assis
 
 <p align="center">
   <a href="https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER/raw/main/Video/VMC_MASTER_promo_EN.mp4">
-    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261203" alt="VMC MASTER presentation video (2 minutes 1 second)" width="720">
+    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261204" alt="VMC MASTER presentation video (2 minutes 1 second)" width="720">
   </a>
   <br>
   <sub>Presentation video · 2 minutes 1 second · click to download</sub>

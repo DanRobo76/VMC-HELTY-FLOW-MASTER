@@ -306,6 +306,10 @@ COLORE_VERDE = "#9ac74c"
 COLORE_VIOLA = "#a669d1"
 # 10.3.5: il «?v=» delle immagini con il LED verde e il LED viola
 IMMAGINI_LED_NUOVO = "20261203"
+# 10.3.7: il «?v=» dell'anteprima del video v12 (schermate della scheda con il LED verde,
+# legenda con il Free e il comando non eseguito, sottotitolo del Segnale Luminoso, riga «Associa
+# una lampadina o un gruppo» nelle Allerte, testi fuori dalle linee del flusso), come nei README
+ANTEPRIMA_VIDEO_NUOVA = "20261204"
 
 # I testi da aggiornare (regola del progetto: quando il comportamento cambia, si aggiornano
 # tutte le descrizioni). Domani non ci sono il package né i suoi file (vmc_master.yaml, le
@@ -732,9 +736,13 @@ TESTI = (
             ("normale_velocita_3_free.webp", "20261107", 1),
             ("normale_velocita_4.webp", "20261107", 1),
             ("23_intestazione.png", "20261107b", 2),
-            # il video di presentazione con i LED nuovi (come nei README)
-            ("anteprima_scene_IT.webp", "20261201", 1),
         )
+    ),
+    # il video di presentazione (come nei README): v11 con i LED nuovi della 10.3.5, v12 della
+    # 10.3.7 (vedi ANTEPRIMA_VIDEO_NUOVA)
+    Testo(
+        "anteprima_scene_IT.webp?v=20261201",
+        f"anteprima_scene_IT.webp?v={ANTEPRIMA_VIDEO_NUOVA}",
     ),
 )
 # Fra due parole del testo: uno spazio, oppure un a capo con il rientro (mai una riga vuota)

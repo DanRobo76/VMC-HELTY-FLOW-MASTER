@@ -759,10 +759,11 @@ SCHEDA_PACKAGE = (
 
 def test_anteprima_del_video_come_nei_readme() -> None:
     """L'anteprima del video in Informazioni della scheda nativa ha lo stesso «?v=» dei README
-    (il video v11 del 03-12-2026, con il LED verde e viola della 10.3.5): con quello di prima
-    il browser può mostrare l'anteprima vecchia dalla sua cache. La scheda del package (quella
-    della beta, finché una VMC aspetta il passaggio) resta quella della 9.0.0b44 con il
-    «?v=» del video v10 del 01-12-2026."""
+    (il video v12 del 04-12-2026 della 10.3.7, con il LED verde anche nelle schermate della
+    scheda e i testi nuovi del Segnale Luminoso): con quello di prima il browser può mostrare
+    l'anteprima vecchia dalla sua cache.
+    La scheda del package (quella della beta, finché una VMC aspetta il passaggio) resta quella
+    della 9.0.0b44 con il «?v=» del video v10 del 01-12-2026."""
     trovate = {
         percorso: re.findall(
             r"anteprima_scene_(IT|EN)\.webp\?v=(\w+)", percorso.read_text(encoding="utf-8")
@@ -773,7 +774,7 @@ def test_anteprima_del_video_come_nei_readme() -> None:
         SCHEDA: 1, SCHEDA_PACKAGE: 1, README[0]: 2, README[1]: 2
     }
     assert {v for p, t in trovate.items() if p != SCHEDA_PACKAGE for _lingua, v in t} == {
-        "20261203"
+        "20261204"
     }
     assert trovate[SCHEDA_PACKAGE] == [("IT", "20261201")]
 
