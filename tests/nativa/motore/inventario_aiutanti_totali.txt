@@ -43,9 +43,9 @@ Automazioni e script validati
      144  and
       98  state
       19  or
-  azioni: 5763
-    2928  action
-    1213  delay
+  azioni: 5765
+    2929  action
+    1214  delay
      619  repeat until
      426  if
      248  variables
@@ -662,7 +662,7 @@ Per tipo di oggi e dominio di domani
 
 Servizi chiamati (tutte le chiamate, anche fuori dagli aiutanti)
 ----------------------------------------------------------------
-  chiamate: 2928
+  chiamate: 2929
      595  homeassistant.update_entity
      587  shell_command.<nome> (chiamata diretta)
      584  input_boolean.turn_off
@@ -681,7 +681,7 @@ Servizi chiamati (tutte le chiamate, anche fuori dagli aiutanti)
        7  input_select.set_options
        6  input_datetime.set_datetime
        6  timer.cancel
-       2  recorder.purge_entities
+       3  recorder.purge_entities
        1  homeassistant.restart
        1  tts.clear_cache
        1  vmc_master.verifica_ip

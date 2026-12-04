@@ -390,9 +390,27 @@ TESTI = (
         " modificato: se viene modificato a mano, all'avvio di Home Assistant la sua copia"
         " viene salvata nella cartella vmc_master_backup, il file torna quello"
         " dell'integrazione e compare una notifica.",
-        "Cancella dal database lo storico (grafici e registro) delle entità della VMC;"
+        "Cancella dal database lo storico (grafici e registro) delle entità della VMC,"
+        " compresi i valori orari di Totale Aria Scambiata e Totale N° Ricambi Aria;"
         " entità e impostazioni restano invariate. Prima di procedere mostra un riquadro"
         " con il numero e l'elenco delle entità e chiede conferma con «Sì» o «No».",
+    ),
+    # 10.3.8: «Pulisci cronologia Entità» cancella anche le statistiche orarie dei due totali
+    # dell'aria scambiata (aggancio dell'integrazione, nativa/statistiche.py): il riquadro di
+    # conferma e la voce 20 lo dicono
+    Testo(
+        "elencate qui sotto. Le entità, i loro valori attuali e le impostazioni restano"
+        " invariati. L'operazione non si può annullare. <table",
+        "elencate qui sotto, compresi i valori orari di Totale Aria Scambiata e Totale N°"
+        " Ricambi Aria. Le entità, i loro valori attuali e le impostazioni restano"
+        " invariati. L'operazione non si può annullare. <table",
+    ),
+    Testo(
+        "(statistiche a lungo termine di Home Assistant, che la pulizia periodica del"
+        " database non cancella).",
+        "(statistiche a lungo termine di Home Assistant, che la pulizia periodica del"
+        " database non cancella). «Pulisci cronologia Entità» cancella anche i valori"
+        " orari.",
     ),
     Testo(
         "<b>Quando i sensori della VMC vengono ricaricati</b>: dopo un aggiornamento"
@@ -1037,11 +1055,12 @@ COMMENTI = (
     # Segnale Luminoso, anteprima del video), con la 10.3.3 (gruppi di lampadine nella voce
     # 23), con la 10.3.4 (letture ripetute con Home Assistant fermo, finestra «Timer
     # Lettura Dati VMC») e con la 10.3.5 (LED verde e viola nella voce 22, colore viola
-    # della VMC OFF-Line nella voce 23, «?v=» delle immagini nuove) e con la 10.3.7 (viola
+    # della VMC OFF-Line nella voce 23, «?v=» delle immagini nuove), con la 10.3.7 (viola
     # anche con il Comando non eseguito nel Calendario nelle voci 22 e 23, gruppi di
-    # lampadine lampadina per lampadina nella voce 23; la versione la mette chi unisce): la
-    # sua versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.7]"),
+    # lampadine lampadina per lampadina nella voce 23) e con la 10.3.8 (valori orari dei due
+    # totali dell'aria scambiata nella voce 20 e in «Pulisci cronologia Entità»): la sua
+    # versione (la scheda del package resta quella della 9.0.0b44)
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.8]"),
 )
 _CORNICE = re.compile(r"( +)#")
 

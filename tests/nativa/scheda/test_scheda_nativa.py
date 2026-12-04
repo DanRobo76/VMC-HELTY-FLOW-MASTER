@@ -253,8 +253,10 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # della tabella dei colori) e i 10 «?v=» nuovi delle 7 gif con il LED nuovo (8: la gif
         # ferma_off_line c'è 2 volte), dell'immagine della voce 22 (2, link e immagine) e
         # dell'anteprima del video (1); 10.3.7: + il «Quando» della riga viola della tabella
-        # dei colori della voce 22 (anche il Comando non eseguito nel Calendario)
-        "testo": 92,
+        # dei colori della voce 22 (anche il Comando non eseguito nel Calendario); 10.3.8: + il
+        # riquadro di conferma di «Pulisci cronologia Entità» e la voce 20, con i valori
+        # orari dei due totali dell'aria scambiata
+        "testo": 94,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -265,8 +267,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "riga nuova": 2,
         "blocco nuovo": 2,
     }
-    # 10.3.7: + 1 testo (Segnale Luminoso) e + 1 voce dell'elenco (ultime aperture di Opzioni)
-    assert sum(per_tipo.values()) == 2452
+    # 10.3.7: + 1 testo (Segnale Luminoso) e + 1 voce dell'elenco (ultime aperture di
+    # Opzioni); 10.3.8: + 2 testi (valori orari dei due totali)
+    assert sum(per_tipo.values()) == 2454
 
 
 # ------------------------------------------------------------------------ i testi
@@ -366,7 +369,7 @@ def test_link_al_repository_nuovo(traduzione) -> None:
         2,
         10,
     ]
-    assert "RELEASE [VER. 10.3.7]" in righe_domani[2]
+    assert "RELEASE [VER. 10.3.8]" in righe_domani[2]
     assert righe_domani[10].startswith(
         f"# Copyright © 2023-2026 Ing. Danilo Robotti {COMMENTI[0].dopo} "
     )
@@ -931,8 +934,10 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # seguito, le 3 righe Grigio, Bianco e Bianco della tabella dei colori, di seguito, e la
     # riga «ricalcolano da soli.» del «Come funziona», ora nel suo testo, nello stesso gruppo;
     # +9 righe, +9 gruppi, i «?v=» nuovi delle gif con il LED nuovo, 8 righe, e la riga
-    # dell'immagine della voce 22, con il link e l'immagine)
-    assert (len(coperte), len(gruppi)) == (150, 70)
+    # dell'immagine della voce 22, con il link e l'immagine; 10.3.8: +6 righe, +2 gruppi, le 4
+    # righe del riquadro di conferma di «Pulisci cronologia Entità», fino alla tabella, e le 2
+    # righe della voce 20 con i valori orari, che «Pulisci cronologia Entità» cancella)
+    assert (len(coperte), len(gruppi)) == (156, 72)
     # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: il
     # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più, e la
     # frase della finestra «Timer Lettura Dati VMC», 6 righe in più: -21; 10.3.2: le 3
@@ -941,8 +946,10 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # Dati VMC» sulle letture ripetute con Home Assistant fermo, 2 righe in più: -15; 10.3.5:
     # nella voce 22 la frase sui nomi «bianco» e «grigio» dello Stato LED Interfaccia, 1 riga
     # in più: -14; 10.3.7: la frase sulle letture ripetute riscritta (quando, solo quale
-    # lettura, fino a quante volte), 1 riga in più: -13)
-    assert len(righe_con) == len(righe_senza) - 13
+    # lettura, fino a quante volte), 1 riga in più: -13; 10.3.8: la Nota VMC Master - Pulisci
+    # cronologia Entità con i valori orari dei due totali, 2 righe in più, la voce 20 che lo
+    # dice, 1 riga in più, e il riquadro di conferma, 1 riga in meno: -11)
+    assert len(righe_con) == len(righe_senza) - 11
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani
