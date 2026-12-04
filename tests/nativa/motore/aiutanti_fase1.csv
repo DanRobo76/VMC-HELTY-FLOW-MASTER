@@ -207,137 +207,138 @@ N.;Tipo oggi;Entità oggi;Nome;Uso nella scheda;Scritta da automazioni o script;
 206;input_text;input_text.vmc_master_nome_da_inserire;Cambia Nome VMC;comandata dalla scheda;sì;riparte vuoto;sì;text.vmc_master_nome_da_inserire
 207;input_text;input_text.vmc_master_tempo_mancante_reset;Reset Countdown Ricambio;solo elenco Pulisci cronologia;sì;conserva il valore;sì;interna (stato del motore)
 208;input_text;input_text.vmc_master_ultima_scelta_utente;Ultima Scelta di Velocità dell'Utente;solo elenco Pulisci cronologia;sì;riparte vuoto;sì;interna (stato del motore)
-209;input_text;input_text.vmc_master_ultime_letture_velocita;Ultime Letture di Velocità della VMC;solo elenco Pulisci cronologia;sì;riparte vuoto;sì;interna (stato del motore)
-210;input_text;input_text.vmc_master_ultimi_comandi_automazione;Ultimi Comandi di Velocità dell'Automazione;solo elenco Pulisci cronologia;sì;riparte vuoto;sì;interna (stato del motore)
-211;input_text;input_text.vmc_master_velocita_precedente;Velocità precedente VMC;solo elenco Pulisci cronologia;sì;riparte vuoto;sì;interna (stato del motore)
-212;input_datetime;input_datetime.vmc_master_accensione_domenica;Dom. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_domenica
-213;input_datetime;input_datetime.vmc_master_accensione_domenica_2;Dom. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_domenica_2
-214;input_datetime;input_datetime.vmc_master_accensione_giovedi;Gio. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_giovedi
-215;input_datetime;input_datetime.vmc_master_accensione_giovedi_2;Gio. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_giovedi_2
-216;input_datetime;input_datetime.vmc_master_accensione_lunedi;Lun. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_lunedi
-217;input_datetime;input_datetime.vmc_master_accensione_lunedi_2;Lun. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_lunedi_2
-218;input_datetime;input_datetime.vmc_master_accensione_martedi;Mar. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_martedi
-219;input_datetime;input_datetime.vmc_master_accensione_martedi_2;Mar. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_martedi_2
-220;input_datetime;input_datetime.vmc_master_accensione_mercoledi;Mer. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_mercoledi
-221;input_datetime;input_datetime.vmc_master_accensione_mercoledi_2;Mer. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_mercoledi_2
-222;input_datetime;input_datetime.vmc_master_accensione_sabato;Sab. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_sabato
-223;input_datetime;input_datetime.vmc_master_accensione_sabato_2;Sab. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_sabato_2
-224;input_datetime;input_datetime.vmc_master_accensione_venerdi;Ven. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_venerdi
-225;input_datetime;input_datetime.vmc_master_accensione_venerdi_2;Ven. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_venerdi_2
-226;input_datetime;input_datetime.vmc_master_audio_end_time;Notifica Audio - Ora Fine;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_audio_end_time
-227;input_datetime;input_datetime.vmc_master_audio_start_time;Notifica Audio - Ora Inizio;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_audio_start_time
-228;input_datetime;input_datetime.vmc_master_spegnimento_domenica;Dom. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_domenica
-229;input_datetime;input_datetime.vmc_master_spegnimento_domenica_2;Dom. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_domenica_2
-230;input_datetime;input_datetime.vmc_master_spegnimento_giovedi;Gio. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_giovedi
-231;input_datetime;input_datetime.vmc_master_spegnimento_giovedi_2;Gio. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_giovedi_2
-232;input_datetime;input_datetime.vmc_master_spegnimento_lunedi;Lun. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_lunedi
-233;input_datetime;input_datetime.vmc_master_spegnimento_lunedi_2;Lun. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_lunedi_2
-234;input_datetime;input_datetime.vmc_master_spegnimento_martedi;Mar. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_martedi
-235;input_datetime;input_datetime.vmc_master_spegnimento_martedi_2;Mar. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_martedi_2
-236;input_datetime;input_datetime.vmc_master_spegnimento_mercoledi;Mer. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_mercoledi
-237;input_datetime;input_datetime.vmc_master_spegnimento_mercoledi_2;Mer. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_mercoledi_2
-238;input_datetime;input_datetime.vmc_master_spegnimento_sabato;Sab. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_sabato
-239;input_datetime;input_datetime.vmc_master_spegnimento_sabato_2;Sab. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_sabato_2
-240;input_datetime;input_datetime.vmc_master_spegnimento_venerdi;Ven. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_venerdi
-241;input_datetime;input_datetime.vmc_master_spegnimento_venerdi_2;Ven. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_venerdi_2
-242;timer;timer.vmc_master_countdown_avvio_home_assistant;Avvio di Home Assistant;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_avvio_home_assistant
-243;timer;timer.vmc_master_countdown_avvisi;Aggiornamento Avvisi;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_avvisi
-244;timer;timer.vmc_master_countdown_blackout_rilevazione;Rilevazione Black-Out;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_blackout_rilevazione
-245;timer;timer.vmc_master_countdown_blackout_ripristino;Ripristino dopo Black-Out;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_blackout_ripristino
-246;timer;timer.vmc_master_countdown_calendario_fine;Fine Fascia;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_calendario_fine
-247;timer;timer.vmc_master_countdown_calendario_inizio;Inizio Fascia;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_calendario_inizio
-248;timer;timer.vmc_master_countdown_delta_avvio;Avvio Allerta Δ Temp.;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_delta_avvio
-249;timer;timer.vmc_master_countdown_delta_fine;Fine Allerta Δ Temp.;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_delta_fine
-250;timer;timer.vmc_master_countdown_delta_memoria;Memorizzazione Velocità (Δ Temp.);mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_delta_memoria
-251;timer;timer.vmc_master_countdown_fase_allerte;Riattivazione Gruppo di Allerte;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_fase_allerte
-252;timer;timer.vmc_master_countdown_free_cooling_annullamento;Annullamento Memoria Free Cooling;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_free_cooling_annullamento
-253;timer;timer.vmc_master_countdown_free_cooling_ripristino;Ripristino Free Cooling;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_free_cooling_ripristino
-254;timer;timer.vmc_master_countdown_free_cooling_sospensione;Sospensione Free Cooling;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_free_cooling_sospensione
-255;timer;timer.vmc_master_countdown_free_heating_annullamento;Annullamento Memoria Free Heating;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_free_heating_annullamento
-256;timer;timer.vmc_master_countdown_free_heating_ripristino;Ripristino Free Heating;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_free_heating_ripristino
-257;timer;timer.vmc_master_countdown_free_heating_sospensione;Sospensione Free Heating;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_free_heating_sospensione
-258;timer;timer.vmc_master_countdown_inquinanti_avvio;Avvio Allerta Inquinanti;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_inquinanti_avvio
-259;timer;timer.vmc_master_countdown_inquinanti_fine;Fine Allerta Inquinanti;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_inquinanti_fine
-260;timer;timer.vmc_master_countdown_inquinanti_memoria;Memorizzazione Velocità (Inquinanti);mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_inquinanti_memoria
-261;timer;timer.vmc_master_countdown_pdr_cambio;Cambio Velocità per Lim. Δ PdR;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_pdr_cambio
-262;timer;timer.vmc_master_countdown_pdr_ripristino;Ripristino dopo Lim. Δ PdR;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_pdr_ripristino
-263;timer;timer.vmc_master_countdown_riattivazione_allerte;Riattivazione Allerte;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_riattivazione_allerte
-264;timer;timer.vmc_master_countdown_script_agg_sensori;Agg. Sensori in corso;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_script_agg_sensori
-265;timer;timer.vmc_master_countdown_script_inizializzazione;Profilo Inizializzazione in corso;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_script_inizializzazione
-266;timer;timer.vmc_master_countdown_script_panic_button;Panic Button in corso;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_script_panic_button
-267;timer;timer.vmc_master_countdown_script_reset_filtro;Reset Filtro in corso;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_script_reset_filtro
-268;timer;timer.vmc_master_countdown_umidita_avvio;Avvio Allerta Umidità;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_umidita_avvio
-269;timer;timer.vmc_master_countdown_umidita_fine;Fine Allerta Umidità;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_umidita_fine
-270;timer;timer.vmc_master_countdown_umidita_memoria;Memorizzazione Velocità (Umidità);mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_umidita_memoria
-271;timer;timer.vmc_master_lettura_ambientali;Prossima Lettura Sensori Ambientali;mostrata dalla scheda;no;si ferma;sì;sensor.vmc_master_lettura_ambientali
-272;timer;timer.vmc_master_lettura_lan;Prossima Lettura Sensori Lan;mostrata dalla scheda;no;si ferma;sì;sensor.vmc_master_lettura_lan
-273;timer;timer.vmc_master_lettura_nome;Prossima Lettura Sensore Nome;mostrata dalla scheda;no;si ferma;sì;sensor.vmc_master_lettura_nome
-274;timer;timer.vmc_master_lettura_ping;Prossima Lettura Verifica On-Line (Ping);mostrata dalla scheda;no;si ferma;sì;sensor.vmc_master_lettura_ping
-275;timer;timer.vmc_master_lettura_ventilazione;Prossima Lettura Sensori Ventilazione;mostrata dalla scheda;no;si ferma;sì;sensor.vmc_master_lettura_ventilazione
-276;script;script.vmc_master_aggiorna_elenco_entita_co2_interna;VMC Master - Aggiorna Elenco Entità Anidride Carbonica Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-277;script;script.vmc_master_aggiorna_elenco_entita_media_player;VMC Master - Aggiorna Elenco Entità Media Player;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-278;script;script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo;VMC Master - Aggiorna Elenco Entità Notifica Dispositivo;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-279;script;script.vmc_master_aggiorna_elenco_entita_temperatura_esterna;VMC Master - Aggiorna Elenco Entità Temperatura Esterna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-280;script;script.vmc_master_aggiorna_elenco_entita_temperatura_interna;VMC Master - Aggiorna Elenco Entità Temperatura Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-281;script;script.vmc_master_aggiorna_elenco_entita_umidita_esterna;VMC Master - Aggiorna Elenco Entità Umidità Esterna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-282;script;script.vmc_master_aggiorna_elenco_entita_umidita_interna;VMC Master - Aggiorna Elenco Entità Umidità Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-283;script;script.vmc_master_audio_allerta_black_out;VMC Master - Audio Black-Out;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-284;script;script.vmc_master_audio_allerta_co2;VMC Master - Audio CO₂;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-285;script;script.vmc_master_audio_allerta_congelamento;VMC Master - Audio Congelamento;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-286;script;script.vmc_master_audio_allerta_diff_temp;VMC Master - Audio Diff. Temp. Int-Est > 23 [°C];solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-287;script;script.vmc_master_audio_allerta_pdr;VMC Master - Audio Punto di Rugiada;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-288;script;script.vmc_master_audio_allerta_umidita_interna;VMC Master - Audio Umidità Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-289;script;script.vmc_master_audio_allerta_voc;VMC Master - Audio VOC;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-290;script;script.vmc_master_audio_free_heating_o_free_cooling;VMC Master - Audio Free Heating/Cooling;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-291;script;script.vmc_master_audio_nessuna_allerta_black_out;VMC Master - Audio Assenza Black-Out;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-292;script;script.vmc_master_audio_nessuna_allerta_co2;VMC Master - Audio Assenza CO₂;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-293;script;script.vmc_master_audio_nessuna_allerta_congelamento;VMC Master - Audio Assenza Congelamento;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-294;script;script.vmc_master_audio_nessuna_allerta_diff_temp;VMC Master - Audio Assenza Diff. Temp. Int-Est > 23 [°C];solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-295;script;script.vmc_master_audio_nessuna_allerta_pdr;VMC Master - Audio Assenza Punto di Rugiada;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-296;script;script.vmc_master_audio_nessuna_allerta_umidita_interna;VMC Master - Audio Assenza Umidità Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-297;script;script.vmc_master_audio_nessuna_allerta_voc;VMC Master - Audio Assenza VOC;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-298;script;script.vmc_master_audio_profilo;VMC Master - Profilo Audio;comandata dalla scheda;sì;;sì;button.vmc_master_audio_profilo
-299;script;script.vmc_master_audio_status_velocita;VMC Master - Audio Status Velocità;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-300;script;script.vmc_master_azzera_aria_scambiata;VMC Master - Azzera Totale Aria Scambiata;comandata dalla scheda;sì;;sì;button.vmc_master_azzera_aria_scambiata
-301;script;script.vmc_master_azzera_aria_scambiata_puntuale;VMC Master - Azzera Totale Aria Scambiata Puntuale;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-302;script;script.vmc_master_azzera_booleans;VMC Master - Booleans Off;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-303;script;script.vmc_master_azzera_offset_sensors;VMC Master - Azzera gli Offset dei Sensori;comandata dalla scheda;sì;;sì;button.vmc_master_azzera_offset_sensors
-304;script;script.vmc_master_bottone_panico;VMC Master - Panic Button;comandata dalla scheda;no;;sì;button.vmc_master_bottone_panico
-305;script;script.vmc_master_calendario_fascia_1_o_2_off;VMC Master - Calendario Fascia 1 o 2 Off;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-306;script;script.vmc_master_calendario_fascia_1_on;VMC Master - Calendario Fascia 1 On;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-307;script;script.vmc_master_calendario_fascia_2_on;VMC Master - Calendario Fascia 2 On;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-308;script;script.vmc_master_notifica_cambio_filtro;VMC Master - Invia notifica Cambio Filtro;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-309;script;script.vmc_master_notifica_errore_co2_interna;VMC Master - Invia notifica Errore CO₂ Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-310;script;script.vmc_master_notifica_errore_media_player;VMC Master - Invia notifica Errore Media Player;solo elenco Pulisci cronologia;no;;sì;interna (stato del motore)
-311;script;script.vmc_master_notifica_errore_temp_esterna;VMC Master - Invia notifica Errore Temp. Esterna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-312;script;script.vmc_master_notifica_errore_temp_interna;VMC Master - Invia notifica Errore Temp. Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-313;script;script.vmc_master_notifica_errore_umidita_esterna;VMC Master - Invia notifica Errore Umidità Esterna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-314;script;script.vmc_master_notifica_errore_umidita_interna;VMC Master - Invia notifica Errore Umidità Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-315;script;script.vmc_master_notifica_velocita_0;VMC Master - Invia notifica Velocità 0;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-316;script;script.vmc_master_notifica_velocita_diversa_da_0;VMC Master - Invia notifica VMC in Funzione;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-317;script;script.vmc_master_profilo_calendario;VMC Master - Profilo Calendario;comandata dalla scheda;sì;;sì;button.vmc_master_profilo_calendario
-318;script;script.vmc_master_profilo_free_heating_cooling;VMC Master - Profilo Free Heating/Cooling;comandata dalla scheda;sì;;sì;button.vmc_master_profilo_free_heating_cooling
-319;script;script.vmc_master_profilo_inizializzazione;VMC Master - Profilo Inizializzazione;comandata dalla scheda;no;;sì;button.vmc_master_profilo_inizializzazione
-320;script;script.vmc_master_profilo_pdr;VMC Master - Profilo Lim. Δ P. di Rugiada;comandata dalla scheda;sì;;sì;button.vmc_master_profilo_pdr
-321;script;script.vmc_master_profilo_umidita;VMC Master - Profilo Umidità Interna di Avvio;comandata dalla scheda;sì;;sì;button.vmc_master_profilo_umidita
-322;script;script.vmc_master_pulisci_cronologia_audio;VMC Master - Pulisci cronologia Audio;comandata dalla scheda;no;;sì;button.vmc_master_pulisci_cronologia_audio
-323;script;script.vmc_master_pulisci_cronologia_entita;VMC Master - Pulisci cronologia Entità;comandata dalla scheda;no;;sì;button.vmc_master_pulisci_cronologia_entita
-324;script;script.vmc_master_reset_filtro_vmc;VMC Master - Reset Filtro;comandata dalla scheda;no;;sì;button.vmc_master_reset_filtro_vmc
-325;script;script.vmc_master_ripristina_tempi_attesa;VMC Master - Ripristina Tempi di Attesa Originali;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
-326;script;script.vmc_master_upgrade_sensors;VMC Master - Agg. Sensori;comandata dalla scheda;sì;;sì;button.vmc_master_upgrade_sensors
-327;shell_command;shell_command.vmc_master_aggiorna_indirizzo_ip;;non usata dalla scheda;sì;;no;tolta
-328;shell_command;shell_command.vmc_master_cambia_nome;;non usata dalla scheda;sì;;no;interna (stato del motore)
-329;shell_command;shell_command.vmc_master_freecooling;;comandata dalla scheda;sì;;no;button.vmc_master_freecooling
-330;shell_command;shell_command.vmc_master_iperventilazione;;comandata dalla scheda;sì;;no;button.vmc_master_iperventilazione
-331;shell_command;shell_command.vmc_master_notturna;;comandata dalla scheda;sì;;no;button.vmc_master_notturna
-332;shell_command;shell_command.vmc_master_pannello_led_off;;comandata dalla scheda;sì;;no;button.vmc_master_pannello_led_off
-333;shell_command;shell_command.vmc_master_pannello_led_on;;comandata dalla scheda;sì;;no;button.vmc_master_pannello_led_on
-334;shell_command;shell_command.vmc_master_reset_filtro;;non usata dalla scheda;sì;;no;interna (stato del motore)
-335;shell_command;shell_command.vmc_master_rimuovi_caratteri_di_ritorno;;non usata dalla scheda;sì;;no;interna (stato del motore)
-336;shell_command;shell_command.vmc_master_sensori_off;;comandata dalla scheda;sì;;no;button.vmc_master_sensori_off
-337;shell_command;shell_command.vmc_master_sensori_on;;comandata dalla scheda;sì;;no;button.vmc_master_sensori_on
-338;shell_command;shell_command.vmc_master_velocita_0;;comandata dalla scheda;sì;;no;button.vmc_master_velocita_0
-339;shell_command;shell_command.vmc_master_velocita_1;;comandata dalla scheda;sì;;no;button.vmc_master_velocita_1
-340;shell_command;shell_command.vmc_master_velocita_2;;comandata dalla scheda;sì;;no;button.vmc_master_velocita_2
-341;shell_command;shell_command.vmc_master_velocita_3;;comandata dalla scheda;sì;;no;button.vmc_master_velocita_3
-342;shell_command;shell_command.vmc_master_velocita_4;;comandata dalla scheda;sì;;no;button.vmc_master_velocita_4
+209;input_text;input_text.vmc_master_ultime_aperture_finestra_opzioni;Ultime Aperture della Finestra Opzioni;solo elenco Pulisci cronologia;sì;riparte vuoto;sì;interna (stato del motore)
+210;input_text;input_text.vmc_master_ultime_letture_velocita;Ultime Letture di Velocità della VMC;solo elenco Pulisci cronologia;sì;riparte vuoto;sì;interna (stato del motore)
+211;input_text;input_text.vmc_master_ultimi_comandi_automazione;Ultimi Comandi di Velocità dell'Automazione;solo elenco Pulisci cronologia;sì;riparte vuoto;sì;interna (stato del motore)
+212;input_text;input_text.vmc_master_velocita_precedente;Velocità precedente VMC;solo elenco Pulisci cronologia;sì;riparte vuoto;sì;interna (stato del motore)
+213;input_datetime;input_datetime.vmc_master_accensione_domenica;Dom. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_domenica
+214;input_datetime;input_datetime.vmc_master_accensione_domenica_2;Dom. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_domenica_2
+215;input_datetime;input_datetime.vmc_master_accensione_giovedi;Gio. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_giovedi
+216;input_datetime;input_datetime.vmc_master_accensione_giovedi_2;Gio. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_giovedi_2
+217;input_datetime;input_datetime.vmc_master_accensione_lunedi;Lun. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_lunedi
+218;input_datetime;input_datetime.vmc_master_accensione_lunedi_2;Lun. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_lunedi_2
+219;input_datetime;input_datetime.vmc_master_accensione_martedi;Mar. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_martedi
+220;input_datetime;input_datetime.vmc_master_accensione_martedi_2;Mar. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_martedi_2
+221;input_datetime;input_datetime.vmc_master_accensione_mercoledi;Mer. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_mercoledi
+222;input_datetime;input_datetime.vmc_master_accensione_mercoledi_2;Mer. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_mercoledi_2
+223;input_datetime;input_datetime.vmc_master_accensione_sabato;Sab. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_sabato
+224;input_datetime;input_datetime.vmc_master_accensione_sabato_2;Sab. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_sabato_2
+225;input_datetime;input_datetime.vmc_master_accensione_venerdi;Ven. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_venerdi
+226;input_datetime;input_datetime.vmc_master_accensione_venerdi_2;Ven. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_accensione_venerdi_2
+227;input_datetime;input_datetime.vmc_master_audio_end_time;Notifica Audio - Ora Fine;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_audio_end_time
+228;input_datetime;input_datetime.vmc_master_audio_start_time;Notifica Audio - Ora Inizio;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_audio_start_time
+229;input_datetime;input_datetime.vmc_master_spegnimento_domenica;Dom. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_domenica
+230;input_datetime;input_datetime.vmc_master_spegnimento_domenica_2;Dom. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_domenica_2
+231;input_datetime;input_datetime.vmc_master_spegnimento_giovedi;Gio. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_giovedi
+232;input_datetime;input_datetime.vmc_master_spegnimento_giovedi_2;Gio. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_giovedi_2
+233;input_datetime;input_datetime.vmc_master_spegnimento_lunedi;Lun. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_lunedi
+234;input_datetime;input_datetime.vmc_master_spegnimento_lunedi_2;Lun. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_lunedi_2
+235;input_datetime;input_datetime.vmc_master_spegnimento_martedi;Mar. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_martedi
+236;input_datetime;input_datetime.vmc_master_spegnimento_martedi_2;Mar. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_martedi_2
+237;input_datetime;input_datetime.vmc_master_spegnimento_mercoledi;Mer. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_mercoledi
+238;input_datetime;input_datetime.vmc_master_spegnimento_mercoledi_2;Mer. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_mercoledi_2
+239;input_datetime;input_datetime.vmc_master_spegnimento_sabato;Sab. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_sabato
+240;input_datetime;input_datetime.vmc_master_spegnimento_sabato_2;Sab. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_sabato_2
+241;input_datetime;input_datetime.vmc_master_spegnimento_venerdi;Ven. 1°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_venerdi
+242;input_datetime;input_datetime.vmc_master_spegnimento_venerdi_2;Ven. 2°;comandata dalla scheda;sì;conserva il valore;sì;time.vmc_master_spegnimento_venerdi_2
+243;timer;timer.vmc_master_countdown_avvio_home_assistant;Avvio di Home Assistant;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_avvio_home_assistant
+244;timer;timer.vmc_master_countdown_avvisi;Aggiornamento Avvisi;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_avvisi
+245;timer;timer.vmc_master_countdown_blackout_rilevazione;Rilevazione Black-Out;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_blackout_rilevazione
+246;timer;timer.vmc_master_countdown_blackout_ripristino;Ripristino dopo Black-Out;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_blackout_ripristino
+247;timer;timer.vmc_master_countdown_calendario_fine;Fine Fascia;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_calendario_fine
+248;timer;timer.vmc_master_countdown_calendario_inizio;Inizio Fascia;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_calendario_inizio
+249;timer;timer.vmc_master_countdown_delta_avvio;Avvio Allerta Δ Temp.;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_delta_avvio
+250;timer;timer.vmc_master_countdown_delta_fine;Fine Allerta Δ Temp.;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_delta_fine
+251;timer;timer.vmc_master_countdown_delta_memoria;Memorizzazione Velocità (Δ Temp.);mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_delta_memoria
+252;timer;timer.vmc_master_countdown_fase_allerte;Riattivazione Gruppo di Allerte;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_fase_allerte
+253;timer;timer.vmc_master_countdown_free_cooling_annullamento;Annullamento Memoria Free Cooling;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_free_cooling_annullamento
+254;timer;timer.vmc_master_countdown_free_cooling_ripristino;Ripristino Free Cooling;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_free_cooling_ripristino
+255;timer;timer.vmc_master_countdown_free_cooling_sospensione;Sospensione Free Cooling;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_free_cooling_sospensione
+256;timer;timer.vmc_master_countdown_free_heating_annullamento;Annullamento Memoria Free Heating;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_free_heating_annullamento
+257;timer;timer.vmc_master_countdown_free_heating_ripristino;Ripristino Free Heating;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_free_heating_ripristino
+258;timer;timer.vmc_master_countdown_free_heating_sospensione;Sospensione Free Heating;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_free_heating_sospensione
+259;timer;timer.vmc_master_countdown_inquinanti_avvio;Avvio Allerta Inquinanti;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_inquinanti_avvio
+260;timer;timer.vmc_master_countdown_inquinanti_fine;Fine Allerta Inquinanti;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_inquinanti_fine
+261;timer;timer.vmc_master_countdown_inquinanti_memoria;Memorizzazione Velocità (Inquinanti);mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_inquinanti_memoria
+262;timer;timer.vmc_master_countdown_pdr_cambio;Cambio Velocità per Lim. Δ PdR;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_pdr_cambio
+263;timer;timer.vmc_master_countdown_pdr_ripristino;Ripristino dopo Lim. Δ PdR;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_pdr_ripristino
+264;timer;timer.vmc_master_countdown_riattivazione_allerte;Riattivazione Allerte;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_riattivazione_allerte
+265;timer;timer.vmc_master_countdown_script_agg_sensori;Agg. Sensori in corso;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_script_agg_sensori
+266;timer;timer.vmc_master_countdown_script_inizializzazione;Profilo Inizializzazione in corso;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_script_inizializzazione
+267;timer;timer.vmc_master_countdown_script_panic_button;Panic Button in corso;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_script_panic_button
+268;timer;timer.vmc_master_countdown_script_reset_filtro;Reset Filtro in corso;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_script_reset_filtro
+269;timer;timer.vmc_master_countdown_umidita_avvio;Avvio Allerta Umidità;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_umidita_avvio
+270;timer;timer.vmc_master_countdown_umidita_fine;Fine Allerta Umidità;mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_umidita_fine
+271;timer;timer.vmc_master_countdown_umidita_memoria;Memorizzazione Velocità (Umidità);mostrata dalla scheda;sì;si ferma;sì;sensor.vmc_master_countdown_umidita_memoria
+272;timer;timer.vmc_master_lettura_ambientali;Prossima Lettura Sensori Ambientali;mostrata dalla scheda;no;si ferma;sì;sensor.vmc_master_lettura_ambientali
+273;timer;timer.vmc_master_lettura_lan;Prossima Lettura Sensori Lan;mostrata dalla scheda;no;si ferma;sì;sensor.vmc_master_lettura_lan
+274;timer;timer.vmc_master_lettura_nome;Prossima Lettura Sensore Nome;mostrata dalla scheda;no;si ferma;sì;sensor.vmc_master_lettura_nome
+275;timer;timer.vmc_master_lettura_ping;Prossima Lettura Verifica On-Line (Ping);mostrata dalla scheda;no;si ferma;sì;sensor.vmc_master_lettura_ping
+276;timer;timer.vmc_master_lettura_ventilazione;Prossima Lettura Sensori Ventilazione;mostrata dalla scheda;no;si ferma;sì;sensor.vmc_master_lettura_ventilazione
+277;script;script.vmc_master_aggiorna_elenco_entita_co2_interna;VMC Master - Aggiorna Elenco Entità Anidride Carbonica Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+278;script;script.vmc_master_aggiorna_elenco_entita_media_player;VMC Master - Aggiorna Elenco Entità Media Player;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+279;script;script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo;VMC Master - Aggiorna Elenco Entità Notifica Dispositivo;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+280;script;script.vmc_master_aggiorna_elenco_entita_temperatura_esterna;VMC Master - Aggiorna Elenco Entità Temperatura Esterna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+281;script;script.vmc_master_aggiorna_elenco_entita_temperatura_interna;VMC Master - Aggiorna Elenco Entità Temperatura Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+282;script;script.vmc_master_aggiorna_elenco_entita_umidita_esterna;VMC Master - Aggiorna Elenco Entità Umidità Esterna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+283;script;script.vmc_master_aggiorna_elenco_entita_umidita_interna;VMC Master - Aggiorna Elenco Entità Umidità Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+284;script;script.vmc_master_audio_allerta_black_out;VMC Master - Audio Black-Out;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+285;script;script.vmc_master_audio_allerta_co2;VMC Master - Audio CO₂;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+286;script;script.vmc_master_audio_allerta_congelamento;VMC Master - Audio Congelamento;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+287;script;script.vmc_master_audio_allerta_diff_temp;VMC Master - Audio Diff. Temp. Int-Est > 23 [°C];solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+288;script;script.vmc_master_audio_allerta_pdr;VMC Master - Audio Punto di Rugiada;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+289;script;script.vmc_master_audio_allerta_umidita_interna;VMC Master - Audio Umidità Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+290;script;script.vmc_master_audio_allerta_voc;VMC Master - Audio VOC;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+291;script;script.vmc_master_audio_free_heating_o_free_cooling;VMC Master - Audio Free Heating/Cooling;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+292;script;script.vmc_master_audio_nessuna_allerta_black_out;VMC Master - Audio Assenza Black-Out;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+293;script;script.vmc_master_audio_nessuna_allerta_co2;VMC Master - Audio Assenza CO₂;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+294;script;script.vmc_master_audio_nessuna_allerta_congelamento;VMC Master - Audio Assenza Congelamento;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+295;script;script.vmc_master_audio_nessuna_allerta_diff_temp;VMC Master - Audio Assenza Diff. Temp. Int-Est > 23 [°C];solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+296;script;script.vmc_master_audio_nessuna_allerta_pdr;VMC Master - Audio Assenza Punto di Rugiada;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+297;script;script.vmc_master_audio_nessuna_allerta_umidita_interna;VMC Master - Audio Assenza Umidità Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+298;script;script.vmc_master_audio_nessuna_allerta_voc;VMC Master - Audio Assenza VOC;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+299;script;script.vmc_master_audio_profilo;VMC Master - Profilo Audio;comandata dalla scheda;sì;;sì;button.vmc_master_audio_profilo
+300;script;script.vmc_master_audio_status_velocita;VMC Master - Audio Status Velocità;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+301;script;script.vmc_master_azzera_aria_scambiata;VMC Master - Azzera Totale Aria Scambiata;comandata dalla scheda;sì;;sì;button.vmc_master_azzera_aria_scambiata
+302;script;script.vmc_master_azzera_aria_scambiata_puntuale;VMC Master - Azzera Totale Aria Scambiata Puntuale;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+303;script;script.vmc_master_azzera_booleans;VMC Master - Booleans Off;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+304;script;script.vmc_master_azzera_offset_sensors;VMC Master - Azzera gli Offset dei Sensori;comandata dalla scheda;sì;;sì;button.vmc_master_azzera_offset_sensors
+305;script;script.vmc_master_bottone_panico;VMC Master - Panic Button;comandata dalla scheda;no;;sì;button.vmc_master_bottone_panico
+306;script;script.vmc_master_calendario_fascia_1_o_2_off;VMC Master - Calendario Fascia 1 o 2 Off;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+307;script;script.vmc_master_calendario_fascia_1_on;VMC Master - Calendario Fascia 1 On;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+308;script;script.vmc_master_calendario_fascia_2_on;VMC Master - Calendario Fascia 2 On;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+309;script;script.vmc_master_notifica_cambio_filtro;VMC Master - Invia notifica Cambio Filtro;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+310;script;script.vmc_master_notifica_errore_co2_interna;VMC Master - Invia notifica Errore CO₂ Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+311;script;script.vmc_master_notifica_errore_media_player;VMC Master - Invia notifica Errore Media Player;solo elenco Pulisci cronologia;no;;sì;interna (stato del motore)
+312;script;script.vmc_master_notifica_errore_temp_esterna;VMC Master - Invia notifica Errore Temp. Esterna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+313;script;script.vmc_master_notifica_errore_temp_interna;VMC Master - Invia notifica Errore Temp. Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+314;script;script.vmc_master_notifica_errore_umidita_esterna;VMC Master - Invia notifica Errore Umidità Esterna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+315;script;script.vmc_master_notifica_errore_umidita_interna;VMC Master - Invia notifica Errore Umidità Interna;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+316;script;script.vmc_master_notifica_velocita_0;VMC Master - Invia notifica Velocità 0;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+317;script;script.vmc_master_notifica_velocita_diversa_da_0;VMC Master - Invia notifica VMC in Funzione;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+318;script;script.vmc_master_profilo_calendario;VMC Master - Profilo Calendario;comandata dalla scheda;sì;;sì;button.vmc_master_profilo_calendario
+319;script;script.vmc_master_profilo_free_heating_cooling;VMC Master - Profilo Free Heating/Cooling;comandata dalla scheda;sì;;sì;button.vmc_master_profilo_free_heating_cooling
+320;script;script.vmc_master_profilo_inizializzazione;VMC Master - Profilo Inizializzazione;comandata dalla scheda;no;;sì;button.vmc_master_profilo_inizializzazione
+321;script;script.vmc_master_profilo_pdr;VMC Master - Profilo Lim. Δ P. di Rugiada;comandata dalla scheda;sì;;sì;button.vmc_master_profilo_pdr
+322;script;script.vmc_master_profilo_umidita;VMC Master - Profilo Umidità Interna di Avvio;comandata dalla scheda;sì;;sì;button.vmc_master_profilo_umidita
+323;script;script.vmc_master_pulisci_cronologia_audio;VMC Master - Pulisci cronologia Audio;comandata dalla scheda;no;;sì;button.vmc_master_pulisci_cronologia_audio
+324;script;script.vmc_master_pulisci_cronologia_entita;VMC Master - Pulisci cronologia Entità;comandata dalla scheda;no;;sì;button.vmc_master_pulisci_cronologia_entita
+325;script;script.vmc_master_reset_filtro_vmc;VMC Master - Reset Filtro;comandata dalla scheda;no;;sì;button.vmc_master_reset_filtro_vmc
+326;script;script.vmc_master_ripristina_tempi_attesa;VMC Master - Ripristina Tempi di Attesa Originali;solo elenco Pulisci cronologia;sì;;sì;interna (stato del motore)
+327;script;script.vmc_master_upgrade_sensors;VMC Master - Agg. Sensori;comandata dalla scheda;sì;;sì;button.vmc_master_upgrade_sensors
+328;shell_command;shell_command.vmc_master_aggiorna_indirizzo_ip;;non usata dalla scheda;sì;;no;tolta
+329;shell_command;shell_command.vmc_master_cambia_nome;;non usata dalla scheda;sì;;no;interna (stato del motore)
+330;shell_command;shell_command.vmc_master_freecooling;;comandata dalla scheda;sì;;no;button.vmc_master_freecooling
+331;shell_command;shell_command.vmc_master_iperventilazione;;comandata dalla scheda;sì;;no;button.vmc_master_iperventilazione
+332;shell_command;shell_command.vmc_master_notturna;;comandata dalla scheda;sì;;no;button.vmc_master_notturna
+333;shell_command;shell_command.vmc_master_pannello_led_off;;comandata dalla scheda;sì;;no;button.vmc_master_pannello_led_off
+334;shell_command;shell_command.vmc_master_pannello_led_on;;comandata dalla scheda;sì;;no;button.vmc_master_pannello_led_on
+335;shell_command;shell_command.vmc_master_reset_filtro;;non usata dalla scheda;sì;;no;interna (stato del motore)
+336;shell_command;shell_command.vmc_master_rimuovi_caratteri_di_ritorno;;non usata dalla scheda;sì;;no;interna (stato del motore)
+337;shell_command;shell_command.vmc_master_sensori_off;;comandata dalla scheda;sì;;no;button.vmc_master_sensori_off
+338;shell_command;shell_command.vmc_master_sensori_on;;comandata dalla scheda;sì;;no;button.vmc_master_sensori_on
+339;shell_command;shell_command.vmc_master_velocita_0;;comandata dalla scheda;sì;;no;button.vmc_master_velocita_0
+340;shell_command;shell_command.vmc_master_velocita_1;;comandata dalla scheda;sì;;no;button.vmc_master_velocita_1
+341;shell_command;shell_command.vmc_master_velocita_2;;comandata dalla scheda;sì;;no;button.vmc_master_velocita_2
+342;shell_command;shell_command.vmc_master_velocita_3;;comandata dalla scheda;sì;;no;button.vmc_master_velocita_3
+343;shell_command;shell_command.vmc_master_velocita_4;;comandata dalla scheda;sì;;no;button.vmc_master_velocita_4

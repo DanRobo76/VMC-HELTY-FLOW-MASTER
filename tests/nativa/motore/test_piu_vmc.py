@@ -78,8 +78,14 @@ from custom_components.vmc_master.nativa.motore.stati_logiche import stati_logic
 from custom_components.vmc_master.trasforma import rinomina
 
 from .fase3 import MotoreFase3, osserva_logiche, personalizzato
-from .nel_canale import ordine_esterno, rinumera_contesti, stato_di_logica
+from .nel_canale import (
+    ContestiNelValore,
+    ordine_esterno,
+    rinumera_contesti,
+    stato_di_logica,
+)
 from .test_avvio_motore import _registro_entita
+from .test_pacchetto_casuale import SOLO_CONTESTI
 from .test_semantica import PASSO, _gira
 from .traduci import _Caricatore, leggi_package
 
@@ -154,15 +160,26 @@ def _file(nome: str) -> dict[str, Any]:
     }
 
 
+# gli id dei contesti scritti nel valore di un aiutante (le ultime aperture della finestra
+# Opzioni, 10.3.7) come numeri nell'ordine in cui compaiono nei valori, corsa per corsa
+_CONTESTI_NEI_VALORI: dict[str, int] = {}
+
+
 def _norma(valore: Any) -> Any:
     """Un valore del registro senza ciò che cambia da una corsa all'altra (gli istanti in
-    secondi dall'inizio)."""
+    secondi dall'inizio, gli id dei contesti scritti in un valore come numeri d'ordine:
+    ``_CONTESTI_NEI_VALORI``)."""
+    if isinstance(valore, str) and SOLO_CONTESTI.fullmatch(valore):
+        return ContestiNelValore(
+            _CONTESTI_NEI_VALORI.setdefault(t, len(_CONTESTI_NEI_VALORI))
+            for t in valore.split()
+        )
     if isinstance(valore, datetime):
         return round((valore - INIZIO).total_seconds(), 3)
     if isinstance(valore, Context):
         return None
     if isinstance(valore, State):
-        return (valore.entity_id, valore.state, _norma(dict(valore.attributes)))
+        return (valore.entity_id, _norma(valore.state), _norma(dict(valore.attributes)))
     if isinstance(valore, dict):
         return {k: _norma(v) for k, v in sorted(valore.items()) if k != "run_id"}
     if isinstance(valore, (list, tuple)):
@@ -406,11 +423,14 @@ def _stati(hass: HomeAssistant, *domini: str) -> list[Any]:
         *hass.states.async_all(domini or None),
         *(personalizzato(hass, s) for s in stati_logiche(hass).stati.values()),
     ]
-    return sorted((s.entity_id, s.state, _norma(dict(s.attributes))) for s in stati)
+    return sorted(
+        (s.entity_id, _norma(s.state), _norma(dict(s.attributes))) for s in stati
+    )
 
 
 async def _corsa(freezer: FrozenDateTimeFactory, *, motore: bool) -> dict[str, Any]:
     freezer.move_to(INIZIO)
+    _CONTESTI_NEI_VALORI.clear()
     registro: list[Any] = []
     esito: dict[str, Any] = {"registro": registro}
     async with async_test_home_assistant(initial_state=CoreState.not_running) as hass:

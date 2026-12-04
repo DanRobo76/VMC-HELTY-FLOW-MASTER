@@ -4,7 +4,7 @@ Lo stesso banco di ``test_pacchetto_casuale`` (stessa sequenza casuale, stesso c
 degli eventi deterministico, stesse entità di comodo e servizi finti), con una
 differenza: da una parte Home Assistant con le integrazioni ``automation`` e ``script`` e
 tutti gli aiutanti del package; dall'altra il motore tradotto CON i valori interni
-(``traduci(..., interni=INTERNI)``) e la memoria interna al posto dei 67 aiutanti
+(``traduci(..., interni=INTERNI)``) e la memoria interna al posto dei 68 aiutanti
 interni, che non ci sono più nella macchina degli stati.
 
 La scheda non tocca i valori interni (non sono più entità): il generatore li toglie dai
@@ -612,7 +612,7 @@ async def _corsa_ciclo(
         def voce(s: State) -> Any:
             return (
                 s.entity_id,
-                s.state,
+                norma(s.state),
                 norma(dict(s.attributes)),
                 norma(s.last_changed),
                 norma(s.last_updated),

@@ -1147,6 +1147,7 @@ IMPOSTAZIONI: dict[str, dict[str, Any]] = {'input_boolean.attese_inizializzate':
                                                       'input_text.vmc_{nome}_ultimi_comandi_automazione',
                                                       'input_text.vmc_{nome}_ultime_letture_velocita',
                                                       'input_text.vmc_{nome}_comando_non_eseguito',
+                                                      'input_text.vmc_{nome}_ultime_aperture_finestra_opzioni',
                                                       'input_number.vmc_{nome}_attesa_pdr_cambio',
                                                       'input_number.vmc_{nome}_attesa_pdr_cambio_inquinanti',
                                                       'input_number.vmc_{nome}_attesa_pdr_ripristino',
@@ -1681,6 +1682,10 @@ IMPOSTAZIONI: dict[str, dict[str, Any]] = {'input_boolean.attese_inizializzate':
                                      'initial': '',
                                      'max': 255,
                                      'name': "Ultima Scelta di Velocità dell'Utente"},
+ 'input_text.ultime_aperture_finestra_opzioni': {'icon': 'mdi:history',
+                                                 'initial': '',
+                                                 'max': 255,
+                                                 'name': 'Ultime Aperture della Finestra Opzioni'},
  'input_text.ultime_letture_velocita': {'icon': 'mdi:clipboard-text-clock',
                                         'initial': '',
                                         'max': 255,
@@ -1982,6 +1987,7 @@ DOMANI: dict[str, str] = {'input_boolean.attese_inizializzate': 'binary_sensor',
  'input_text.nome_da_inserire': 'text',
  'input_text.tempo_mancante_reset': 'interna',
  'input_text.ultima_scelta_utente': 'interna',
+ 'input_text.ultime_aperture_finestra_opzioni': 'interna',
  'input_text.ultime_letture_velocita': 'interna',
  'input_text.ultimi_comandi_automazione': 'interna',
  'input_text.velocita_precedente': 'interna',
@@ -2327,7 +2333,8 @@ ORDINE_AIUTANTI: dict[str, tuple[str, ...]] = {'input_boolean': ('input_boolean.
                 'input_text.ultima_scelta_utente',
                 'input_text.ultimi_comandi_automazione',
                 'input_text.ultime_letture_velocita',
-                'input_text.comando_non_eseguito')}
+                'input_text.comando_non_eseguito',
+                'input_text.ultime_aperture_finestra_opzioni')}
 
 # Fase 4: gli script e i comandi di shell che la scheda chiama, come pulsanti (tipo
 # script o comando: lo script o lo shell_command di oggi con lo stesso oggetto).

@@ -270,7 +270,8 @@ LUMINOSITA_MIN, LUMINOSITA_MAX, LUMINOSITA_PASSO = 5, 100, 5
 # Il Profilo Segnale Luminoso (anche dentro il Profilo Inizializzazione): dalla 10.3.1 accende
 # «Invio Segnale Luminoso» (come il Profilo Audio accende «Invio Notifica Audio») e non cambia
 # la lampadina scelta; senza una lampadina scelta la notifica per sceglierla compare solo se
-# Invio passa da spento ad acceso (con Invio già acceso non compare di nuovo)
+# Invio passa da spento ad acceso (con Invio già acceso non compare di nuovo) e, 10.3.7 nei
+# testi, con la VMC ON-Line (con la VMC OFF-Line arriva al ritorno ON-Line)
 PROFILO_INVIO = True
 PROFILO_INIZIO = "08:00:00"
 PROFILO_FINE = "21:00:00"
@@ -1084,7 +1085,7 @@ class SegnaleLuminoso:
         """Il Profilo Segnale Luminoso: Invio Segnale Luminoso su ON (10.3.1), Ora Inizio
         08:00, Ora Fine 21:00, Luminosità 60, «Tutti gli Stati»; la lampadina resta quella
         scelta (senza una lampadina la notifica per sceglierla compare solo se Invio era
-        spento, ``imposta``)."""
+        spento e con la VMC ON-Line, ``imposta`` e ``_controlla_notifica``)."""
         self.imposta({OGGETTO_INVIO: PROFILO_INVIO, **PROFILO}, contesto)
 
     # --- agganci agli script del motore ----------------------------------------------------

@@ -328,9 +328,9 @@ async def test_notifica_lampadina_solo_con_invio(hass: HomeAssistant, banco) -> 
     voce = _voce(23)
     assert "Senza una lampadina scelta compare una sola notifica" not in voce
     assert voce.count(
-        "Con [Invio Segnale Luminoso] su ON e nessuna lampadina scelta compare una sola"
-        " notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale"
-        " Luminoso]."
+        "Con [Invio Segnale Luminoso] su ON, la VMC ON-Line e nessuna lampadina scelta"
+        " compare una sola notifica, che sparisce scegliendo la lampadina o spegnendo [Invio"
+        " Segnale Luminoso]."
     ) == 1
 
 
@@ -354,8 +354,8 @@ async def test_profilo_notifica_solo_se_invio_era_spento(hass: HomeAssistant, ba
     voce = _voce(15)
     assert "se manca, una sola notifica chiede di sceglierla" not in voce
     assert voce.count(
-        "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento, una"
-        " notifica chiede di sceglierla."
+        "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento, con la"
+        " VMC ON-Line una notifica chiede di sceglierla."
     ) == 1
 
 

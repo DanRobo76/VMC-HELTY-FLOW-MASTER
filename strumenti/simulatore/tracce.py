@@ -5,7 +5,9 @@ di esecuzione nel ciclo). Ogni voce e' una lista [tipo, t, ...]; t e' in secondi
 scenari relativo all'inizio della timeline, negativo durante la preparazione):
 
   S  t entity_id stato attr ctx   cambio di stato (state_changed) di un'entita' della VMC; stato None
-                                  se l'entita' e' stata tolta; attr = impronta degli attributi
+                                  se l'entita' e' stata tolta (uno stato fatto solo di id di contesti,
+                                  le ultime aperture della finestra Opzioni dalla 10.3.7, si registra
+                                  come numeri d'ordine: Traccia.valore); attr = impronta degli attributi
                                   (tabella 'attr' della traccia: impronta -> attributi); ctx = forma
                                   del contesto: 'u' utente, 'p' contesto figlio (automazione/script),
                                   'up' entrambi, '' nessuno (gli id dei contesti sono casuali)
@@ -29,10 +31,16 @@ entrano nell'impronta; nessun attributo delle entita' del package dipende dal te
 valori casuali (timer: finishes_at e remaining sono calcolati sull'orologio virtuale; automazioni
 e script: last_triggered virtuale), quindi ATTRIBUTI_ESCLUSI e' vuoto: la prova A contro A' lo
 conferma (LEGGIMI.md).
+
+Stati: dalla 10.3.7 lo stato di input_text.vmc_master_ultime_aperture_finestra_opzioni e' fatto
+degli id dei contesti delle ultime corse partite aprendo la finestra Opzioni, casuali e diversi da
+un giro all'altro e fra i due lati: Traccia.valore li scrive come numeri nell'ordine in cui
+compaiono nella traccia («#0 #1 ...»), come forma_contesto per i contesti delle voci.
 """
 import base64
 import hashlib
 import json
+import re
 import zlib
 
 DOMINI_INTERNI = frozenset({'input_boolean', 'input_text', 'input_number', 'input_select', 'input_datetime',
@@ -40,6 +48,8 @@ DOMINI_INTERNI = frozenset({'input_boolean', 'input_text', 'input_number', 'inpu
 ATTRIBUTI_ESCLUSI = frozenset()
 TIPI = {'S': 'cambio di stato', 'R': 'scrittura senza cambio', 'C': 'chiamata di servizio',
         'E': 'chiamata non riuscita', 'V': 'registro della VMC', 'X': 'comando di shell'}
+# uno stato fatto solo di id di contesti (ULID) separati da spazi
+SOLO_CONTESTI = re.compile(r'[0-7][0-9A-HJKMNP-TV-Z]{25}(?: [0-7][0-9A-HJKMNP-TV-Z]{25})*')
 
 
 def entita_vmc(entity_id: str) -> bool:
@@ -62,10 +72,18 @@ class Traccia:
         self.ev = []        # voci con t assoluto (vclock._V)
         self.attr = {}      # impronta -> attributi (JSON)
         self._cache = {}    # id(attributi) -> (attributi, impronta): gli attributi di uno State non cambiano
+        self.contesti = {}  # id di un contesto scritto in uno stato -> numero d'ordine (valore)
         self.attiva = False
 
     def reset(self):
-        self.ev.clear(); self.attr.clear(); self._cache.clear()
+        self.ev.clear(); self.attr.clear(); self._cache.clear(); self.contesti.clear()
+
+    def valore(self, stato):
+        """Lo stato come si registra: uno stato fatto solo di id di contesti (casuali) diventa i loro
+        numeri nell'ordine in cui compaiono nella traccia («#0 #1 ...»); gli altri restano come sono."""
+        if isinstance(stato, str) and SOLO_CONTESTI.fullmatch(stato):
+            return ' '.join(f'#{self.contesti.setdefault(t, len(self.contesti))}' for t in stato.split())
+        return stato
 
     def impronta(self, attributi) -> str:
         c = self._cache.get(id(attributi))
@@ -102,7 +120,7 @@ class Traccia:
             if ns is None:
                 ev.append(['S', V[0], d['entity_id'], None, None, forma_contesto(e.context)])
             else:
-                ev.append(['S', V[0], d['entity_id'], ns.state, self.impronta(ns.attributes), forma_contesto(ns.context)])
+                ev.append(['S', V[0], d['entity_id'], self.valore(ns.state), self.impronta(ns.attributes), forma_contesto(ns.context)])
 
         @callback
         def riportato(e):
@@ -138,7 +156,7 @@ class Traccia:
 
     def istantanea(self, hass):
         """Stato di tutte le entita' della VMC, in ordine di entity_id: [entity_id, stato, attr]."""
-        return [[s.entity_id, s.state, self.impronta(s.attributes)] for s in
+        return [[s.entity_id, self.valore(s.state), self.impronta(s.attributes)] for s in
                 sorted((s for s in hass.states.async_all() if entita_vmc(s.entity_id)), key=lambda s: s.entity_id)]
 
     def esporta(self, t0: float, ndec: int = 6):
