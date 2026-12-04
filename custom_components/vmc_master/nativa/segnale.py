@@ -31,7 +31,8 @@ unique_id ``vmc_‹nome›_<oggetto>``):
 - time ``segnale_luminoso_end_time`` «Segnale Luminoso - Ora Fine» (predefinito 21:00);
 - sensor ``segnale_luminoso_in_corso`` «Segnale Luminoso in Corso»
   (mdi:lightbulb-on-outline): che cosa sta facendo la lampadina (``STATI_SENSORE`` e i nomi
-  degli effetti di ``SITUAZIONI``);
+  degli effetti di ``SITUAZIONI``; dalla 10.3.7 durante la Prova «Prova in corso · » e il nome
+  del passo, ``passo_prova``);
 - button ``segnale_luminoso_prova`` «VMC ‹Nome› - Prova Segnale Luminoso» (mdi:cursor-pointer);
 - button ``segnale_luminoso_profilo`` «VMC ‹Nome› - Profilo Segnale Luminoso»
   (mdi:cursor-pointer).
@@ -87,7 +88,8 @@ MOTORE (sotto le costanti):
   sempre); in un gruppo il colore fisso si controlla lampadina per lampadina: quella che
   torna lo riprende subito, quella cambiata da altri conta per ``CORREZIONI_MAX`` (prima si
   guardava solo il colore medio del gruppo).
-- Prova (pulsante): le 8 situazioni in ordine, ``PROVA_SECONDI`` ciascuna; Profilo
+- Prova (pulsante): le 8 situazioni in ordine, ``PROVA_SECONDI`` ciascuna (dalla 10.3.7 il
+  sensore scrive a ogni passo «Prova in corso · » e il nome del passo); Profilo
   (pulsante e Profilo Inizializzazione): accende Invio (10.3.1, come il Profilo Audio con
   Invio Notifica Audio) e rimette fascia, luminosità e stati di ``PROFILO``.
 - Una lampadina, una VMC (10.3.1): la stessa lampadina scelta in più VMC è di quella che la
@@ -295,12 +297,14 @@ FUORI_FASCIA = "Fuori fascia oraria"
 IN_ATTESA = "In attesa di un'allerta"
 IN_PAUSA = "In pausa: lampadina spenta a mano"
 PROVA_IN_CORSO = "Prova in corso"
+"""L'inizio del testo durante la Prova. 10.3.7 (scelta del proprietario): seguito da
+``SEPARATORE_PROVA`` e dal nome del passo che la lampadina mostra (``passo_prova``), per
+esempio «Prova in corso · Verde fisso»; prima solo «Prova in corso» per tutta la Prova."""
+SEPARATORE_PROVA = " · "
 USATA = "Lampadina usata da un'altra VMC"
 """10.3.1: la lampadina scelta è già del Segnale Luminoso di un'altra VMC (``SegnaleLuminoso
 ._altra_vmc``): ogni VMC ha la sua lampadina, i due segnali non si accavallano. 10.3.3: anche
 dentro i gruppi di lampadine (``coperte``)."""
-STATI_SENSORE = (SPENTO, DA_SCEGLIERE, NON_DISPONIBILE, FUORI_FASCIA, IN_ATTESA, IN_PAUSA,
-                 PROVA_IN_CORSO, USATA)
 DATI_SEGNALI: HassKey[list[SegnaleLuminoso]] = HassKey("vmc_master_segnali_luminosi")
 """In ``hass.data``: i motori del Segnale Luminoso avviati, uno per VMC."""
 RILASCIO_SECONDI = 1.0
@@ -383,6 +387,26 @@ SITUAZIONI = {
 quando la velocità per l'interfaccia è «Velocità 0» (solo «bianco» e «giallo» cambiano) e
 «grigio» durante il ripristino dopo un Black-Out (``in_ripristino``, 10.3.2) e con il
 «Comando non eseguito» nel Calendario (10.3.7, ``gif_ferma_off_line``)."""
+
+
+def passo_prova(situazione: Situazione) -> str:
+    """10.3.7: il testo del sensore durante il passo della Prova che mostra ``situazione``:
+    «Prova in corso · » e il suo nome, lo stesso testo del funzionamento normale."""
+    return f"{PROVA_IN_CORSO}{SEPARATORE_PROVA}{situazione.nome}"
+
+
+STATI_SENSORE = (
+    SPENTO,
+    DA_SCEGLIERE,
+    NON_DISPONIBILE,
+    FUORI_FASCIA,
+    IN_ATTESA,
+    IN_PAUSA,
+    *(passo_prova(situazione) for situazione in SITUAZIONI.values()),
+    USATA,
+)
+"""I testi del sensore quando la lampadina non mostra uno stato della VMC (gli stati: i nomi
+di ``SITUAZIONI``). 10.3.7: per la Prova un testo per passo (prima solo «Prova in corso»)."""
 
 FRAZIONE_BASSA = 0.1
 """Nel respiro e nel lampeggio il punto basso è il 10 % del punto alto (almeno 1 %)."""
@@ -1933,11 +1957,14 @@ class SegnaleLuminoso:
             f"vmc_{self.nome}_segnale_luminoso_prova",
             eager_start=False,
         )
-        self._scrivi_testo(PROVA_IN_CORSO, contesto)
+        self._scrivi_testo(passo_prova(next(iter(SITUAZIONI.values()))), contesto)
 
     async def _esegui_prova(self, lampadina: str) -> None:
+        """Le 8 situazioni in ordine, ``PROVA_SECONDI`` ciascuna; 10.3.7: a ogni passo il
+        sensore scrive «Prova in corso · » e il nome del passo (``passo_prova``)."""
         for situazione in SITUAZIONI.values():
             self._mostra(lampadina, situazione)
+            self._scrivi_testo(passo_prova(situazione))
             await asyncio.sleep(PROVA_SECONDI)
         self._prova = None
         self._valuta()

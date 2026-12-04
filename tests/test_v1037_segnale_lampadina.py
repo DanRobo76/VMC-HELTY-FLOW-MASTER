@@ -13,6 +13,9 @@
 4. Chiamata alla lampadina che non finisce mai (B4): dopo 10 s vale come non riuscita e si
    ripete ogni 10 s (prima la lampadina restava della VMC per sempre, anche tornata a
    rispondere). Controllo di classe sul sorgente: ogni chiamata ``light.*`` ha il tempo massimo.
+5. La Prova (scelta del proprietario del 04-12-2026): il sensore «Segnale Luminoso in Corso»
+   scrive a ogni passo «Prova in corso · » e il nome del passo («Prova in corso · Verde fisso»,
+   … «Prova in corso · Viola, lampeggio veloce»), 3 s ciascuno; prima solo «Prova in corso».
 
 Lampadine vere (``LampadinaVera``), registro delle entità vero, VMC nativa vera dove serve.
 Ogni prova ``test_*`` non passa sulla 10.3.6 (main d86a356) e passa con la 10.3.7, tranne
@@ -29,9 +32,11 @@ from typing import Any
 
 import pytest
 from homeassistant.const import STATE_OFF, STATE_ON
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed_exact
 
 import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
@@ -43,8 +48,10 @@ from custom_components.vmc_master.nativa.segnale import (
     OGGETTO_IN_CORSO,
     OGGETTO_INVIO,
     OGGETTO_LAMPADINA,
+    PROVA_SECONDI,
     RIPROVA_SECONDI,
     SITUAZIONI,
+    SPENTO,
     USATA,
     VIOLA,
     entity_id,
@@ -52,8 +59,11 @@ from custom_components.vmc_master.nativa.segnale import (
 from tests.nativa.passaggio.banco import aggiungi_e_avvia, voce
 from tests.test_v103_segnale_luminoso import (  # noqa: F401  (banco: fixture)
     CUCINA,
+    IN_CORSO,
     INVIO,
     IP,
+    LAMPADINA,
+    PROVA,
     SALOTTO,
     SALOTTO_ACCESO,
     _avanza,
@@ -73,6 +83,7 @@ from tests.test_v1032_segnale import (
     SPIE,
     VELOCITA_TUTTE,
     LampadinaVera,
+    _avanza_esatto,
     _gif,
     _situazione_della_gif,
     _spia,
@@ -437,3 +448,34 @@ def test_ogni_chiamata_alla_lampadina_ha_un_tempo_massimo() -> None:
     }
     assert len(tutte) == 1
     assert coperte == tutte
+
+
+# ======================================== 5. la Prova: il testo di ogni passo
+async def test_prova_scrive_il_passo_nel_sensore(hass: HomeAssistant, banco, freezer) -> None:
+    """La Prova con Invio spento: il sensore scrive «Prova in corso · Verde fisso» alla
+    pressione del pulsante, poi a ogni passo (ogni ``PROVA_SECONDI`` s, nell'ordine di
+    ``SITUAZIONI``) «Prova in corso · » e il nome del passo, gli stessi testi del funzionamento
+    normale; dopo 8 passi da 3 s torna «Spento». Prima per tutta la Prova «Prova in corso»."""
+    freezer.move_to(_ora(10))
+    _lampadina(hass, **SALOTTO_ACCESO)
+    await banco()
+    await _scegli(hass, LAMPADINA, SALOTTO)
+    assert _testo(hass) == SPENTO
+    inizio = dt_util.utcnow()
+    visti: list[tuple[float, str]] = []
+
+    @callback
+    def annota(evento: Event[EventStateChangedData]) -> None:
+        if (nuovo := evento.data["new_state"]) is not None:
+            visti.append(((dt_util.utcnow() - inizio).total_seconds(), nuovo.state))
+
+    async_track_state_change_event(hass, IN_CORSO, annota)
+    await _servizio(hass, "button", "press", PROVA)
+    for _ in range(int(len(SITUAZIONI) * PROVA_SECONDI / 0.5) + 2):
+        await _avanza_esatto(hass, freezer, 0.5)
+    attesi = [
+        (k * PROVA_SECONDI, f"Prova in corso · {situazione.nome}")
+        for k, situazione in enumerate(SITUAZIONI.values())
+    ]
+    assert [nome for _t, nome in attesi][-1] == "Prova in corso · Viola, lampeggio veloce"
+    assert visti == [*attesi, (len(SITUAZIONI) * PROVA_SECONDI, SPENTO)]

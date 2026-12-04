@@ -959,9 +959,12 @@ def _voce_segnale() -> tuple[str, ...]:
         # 10.3.2: la notifica c'è solo con l'Invio acceso
         f"<br>• Con [{invio}] su ON e nessuna lampadina scelta compare una sola notifica, che"
         f" sparisce scegliendo la lampadina o spegnendo [{invio}].",
-        # 10.3.2: le 8 situazioni della tabella, 24 s in tutto
+        # 10.3.2: le 8 situazioni della tabella, 24 s in tutto; 10.3.7 (scelta del
+        # proprietario): il sensore scrive il passo («Prova in corso · » e il nome)
         f"<br>• [{_breve(s.NOME_PROVA)}] mostra in fila gli {len(s.SITUAZIONI)} segnali della"
-        f" tabella, {s.PROVA_SECONDI} s ciascuno ({durata_prova()} s in tutto).",
+        f" tabella, {s.PROVA_SECONDI} s ciascuno ({durata_prova()} s in tutto); intanto"
+        f" [{s.NOME_IN_CORSO}] scrive il segnale del momento, per esempio"
+        f" «{s.passo_prova(s.SITUAZIONI['bianco'])}».",
         "</td></tr></table>",
         "</details>",
     )

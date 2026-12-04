@@ -454,7 +454,8 @@ async def test_prova_otto_segnali(hass: HomeAssistant, banco, freezer) -> None:
     assert "tutti i colori" not in voce and "i colori del Segnale Luminoso" not in scheda
     assert voce.count(
         f"[Prova Segnale Luminoso] mostra in fila gli {quante} segnali della tabella, 3 s"
-        f" ciascuno ({secondi} s in tutto)."
+        f" ciascuno ({secondi} s in tutto); intanto [Segnale Luminoso in Corso] scrive il segnale"
+        " del momento, per esempio «Prova in corso · Verde fisso»."  # 10.3.7
     ) == 1
     assert scheda.count(
         f'text: "Vuoi Procedere? La lampadina mostra in fila gli {quante} segnali del Segnale'

@@ -2687,7 +2687,7 @@ Con un gruppo il colore e il ritmo vanno a ogni sua lampadina: una lampadina len
 <br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC, anche dopo un riavvio. Con un gruppo, una sua lampadina spenta a mano resta spenta fino alla fine del segnale e poi resta come l'ha lasciata l'utente; le altre continuano e alla fine tornano com'erano. Spegnendo tutte le lampadine del gruppo, o il gruppo, il segnale va in pausa.
 <br>• [Segnale Luminoso in Corso] dice che cosa sta facendo la lampadina.
 <br>• Con [Invio Segnale Luminoso] su ON e nessuna lampadina scelta compare una sola notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale Luminoso].
-<br>• [Prova Segnale Luminoso] mostra in fila gli 8 segnali della tabella, 3 s ciascuno (24 s in tutto).
+<br>• [Prova Segnale Luminoso] mostra in fila gli 8 segnali della tabella, 3 s ciascuno (24 s in tutto); intanto [Segnale Luminoso in Corso] scrive il segnale del momento, per esempio «Prova in corso · Verde fisso».
 </td></tr></table>
 </details>"
 14090;1;sottomenu;voce 23;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
