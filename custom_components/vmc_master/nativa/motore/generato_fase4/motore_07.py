@@ -19,8 +19,63 @@ from .motore_01 import (
     k0800, k0802, k0804, k0806, k0808, k0810, k0812,
 )
 from .motore_08 import (
-    s2097, s2257,
+    s2095, s2097, s2257,
 )
+
+
+async def s1649(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0749, )):
+        await r.sotto(s1650)
+    elif r.prova((k0751, )):
+        await r.sotto(s1652)
+    elif r.prova((k0752, )):
+        await r.sotto(s1654)
+    elif r.prova((k0753, )):
+        await r.sotto(s1656)
+
+
+async def s1650(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})
+    r.verifica()
+    await r.ripeti_finche(s1651, (k0750, ))
+
+
+async def s1651(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 0 > 1 repeat
+    c, V = r.c, r.V
+    await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+    await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
+
+
+async def s1652(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 1
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})
+    r.verifica()
+    await r.ripeti_finche(s1653, (k0750, ))
+
+
+async def s1653(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 1 > 1 repeat
+    c, V = r.c, r.V
+    await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+    await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
+
+
+async def s1654(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 2
+    c, V = r.c, r.V
+    r.verifica()
+    await r.ripeti_finche(s1655, (k0779, ))
 
 
 async def s1655(r):
@@ -4011,22 +4066,6 @@ async def s2093(r):
 
 async def s2094(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3 > 0 choose 2 > 0 repeat
-    c, V = r.c, r.V
-    await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-    await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
-
-
-async def s2095(r):
-    # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3 > 0 choose 3
-    c, V = r.c, r.V
-    r.verifica()
-    await r.ripeti_finche(s2096, (k0779, ))
-
-
-async def s2096(r):
-    # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))

@@ -45,7 +45,8 @@ async def test_inventario_aggiornato(hass: HomeAssistant) -> None:
 
 
 async def test_le_voci_sono_quelle_della_fase_1(hass: HomeAssistant) -> None:
-    """Le 342 voci «da aiutante» del package sono quelle dell'inventario approvato."""
+    """Le 343 voci «da aiutante» del package sono quelle dell'inventario approvato (10.3.7: +1,
+    il valore interno con i contesti delle ultime corse della finestra Opzioni)."""
     inv = await _inventario(hass)
     fase1 = leggi_fase1()
     del_package = {e for e, tipo in inv.entita.items() if tipo in DOMINI_SIMILI}
@@ -53,7 +54,7 @@ async def test_le_voci_sono_quelle_della_fase_1(hass: HomeAssistant) -> None:
     assert Counter(riga["Tipo oggi"] for riga in fase1.values()) == {
         "input_boolean": 115,
         "input_number": 43,
-        "input_text": 38,
+        "input_text": 39,
         "input_select": 15,
         "input_datetime": 30,
         "timer": 34,
@@ -61,9 +62,9 @@ async def test_le_voci_sono_quelle_della_fase_1(hass: HomeAssistant) -> None:
         "shell_command": 16,
     }
     interne = [r for r in fase1.values() if r["Domani"].startswith("interna")]
-    # con le 13 automazioni del motore fanno le 121 voci «interne»; dalla b46 3 voci sono
+    # con le 13 automazioni del motore fanno le 122 voci «interne»; dalla b46 3 voci sono
     # tolte (il campo «Cambia IP VMC», il suo esito e il comando che scriveva l'IP)
-    assert len(interne) == 108
+    assert len(interne) == 109
     assert sum(r["Domani"] == "tolta" for r in fase1.values()) == 3
 
 
@@ -109,11 +110,14 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     }
     # 10.3.1: +4, le due condizioni e i due titoli della notifica del Media Player; 10.3.2: +7,
     # ``senza_avvisi`` dei 7 rilanci «Save Selected … Entity», +1 il notification_id
-    # ``{{ repeat.item }}`` delle notifiche tolte spegnendo Invio Notifica
-    assert sum(inv.modelli.values()) == 3253
+    # ``{{ repeat.item }}`` delle notifiche tolte spegnendo Invio Notifica; 10.3.7: +1, il valore
+    # con i contesti delle ultime corse della finestra Opzioni
+    assert sum(inv.modelli.values()) == 3254
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
-    # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``
-    assert len(inv.posti) == 1036
+    # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
+    # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
+    # rilanci cambia, resta uno)
+    assert len(inv.posti) == 1037
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -130,14 +134,18 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
         "input_text.set_value",
         "input_datetime.set_datetime",
     }
-    # il contesto si legge dall'evento call_service (3) e, dalla 10.3.2, nei 7 rilanci
-    # «Save Selected … Entity» (7 + 7: il contesto del cambio dell'elenco, figlio di quello
-    # dell'apertura della finestra Opzioni); mai ``this`` né ``context`` come variabile
+    # il contesto si legge dall'evento call_service (3), dalla 10.3.2 nei 7 rilanci «Save
+    # Selected … Entity» (dalla 10.3.7 il contesto del cambio dell'elenco, 7) e, dalla 10.3.7,
+    # come variabile ``context`` (1: la corsa della finestra Opzioni memorizza il suo); mai
+    # ``this``
     assert Counter(c[0] for c in inv.contesto) == {
         "last_changed": 1005,
-        "context": 17,
+        "context": 11,
         "last_reported": 1,
     }
-    assert not any(
-        catena.split(".")[0] in ("context", "this") for catena, _ in inv.radici
-    )
+    assert not any(catena.split(".")[0] == "this" for catena, _ in inv.radici)
+    assert {
+        chiave: quante
+        for chiave, quante in inv.radici.items()
+        if chiave[0].split(".")[0] == "context"
+    } == {("context.id", "dati del servizio"): 1}

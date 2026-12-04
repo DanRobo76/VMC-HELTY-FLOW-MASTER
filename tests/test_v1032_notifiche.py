@@ -8,8 +8,13 @@ anche sui soli attributi e rilanciava lo script (modo restart) senza ``senza_avv
 media player, un sensore o un cellulare nuovo in Home Assistant compariva la notifica
 «Aggiornare Manualmente l'Entità…». Ora il rilancio resta senza avvisi quando l'elenco l'ha
 cambiato la corsa partita aprendo la finestra Opzioni: opzioni cambiate, con il contesto
-figlio di quello dell'apertura della finestra (l'automazione parte con un contesto figlio di
-quello del trigger e lo script usa quello dell'automazione).
+della corsa dell'automazione partita aprendo la finestra (lo script usa quello
+dell'automazione). Dalla 10.3.7 la corsa scrive il suo contesto fra le ultime 9 aperture della
+finestra (``input_text.vmc_master_ultime_aperture_finestra_opzioni``) prima di lanciare gli
+script e il rilancio lo cerca lì: prima confrontava il genitore del contesto con il contesto
+attuale della finestra, che restava vero anche per un'altra corsa partita nello stesso
+contesto (Invio Notifica acceso dal Profilo Inizializzazione) e diventava falso se la finestra
+si chiudeva o si riapriva prima del rilancio (tests/test_v1037_notifiche.py).
 
 Le corse degli script restano le stesse (anche il rilancio): cambia solo la variabile del
 rilancio, che conta soltanto per le notifiche. Le notifiche restano dove nascono oggi, anche
@@ -358,8 +363,8 @@ def _rami(automazione: dict[str, Any]) -> list[dict[str, Any]]:
 SENZA_AVVISI_DEL_RILANCIO = (
     "{{ trigger.from_state is not none and trigger.to_state is not none"
     " and trigger.from_state.attributes.options != trigger.to_state.attributes.options"
-    " and trigger.to_state.context.parent_id =="
-    " states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}"
+    " and trigger.to_state.context.id in"
+    " states('input_text.vmc_master_ultime_aperture_finestra_opzioni').split() }}"
 )
 
 

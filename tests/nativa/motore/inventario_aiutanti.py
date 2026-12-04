@@ -1,6 +1,6 @@
 """Inventario esatto di come il motore tocca ogni aiutante del package (fase 4).
 
-Gli aiutanti sono le 342 voci «da aiutante» del package (dopo ``rimuovi_sezioni_solo_master``):
+Gli aiutanti sono le 343 voci «da aiutante» del package (dopo ``rimuovi_sezioni_solo_master``):
 input_boolean, input_number, input_text, input_select, input_datetime, timer, script e
 shell_command. Per ognuna l'inventario conta, sulle configurazioni di automazioni e script
 validate da Home Assistant (le stesse che legge il traduttore, ``traduci.py``):
@@ -71,7 +71,7 @@ from tests.nativa.motore.traduci_jinja import AMBIENTE
 
 QUI = Path(__file__).resolve().parent
 FASE1 = QUI / "aiutanti_fase1.csv"
-"""Le 342 righe «da aiutante» dell'inventario approvato della fase 1 (entita.csv)."""
+"""Le 343 righe «da aiutante» dell'inventario approvato della fase 1 (entita.csv)."""
 
 DOMINI_AIUTANTI = (
     "input_boolean",
@@ -1448,7 +1448,7 @@ COLONNE_ENTITA = [
 def righe_entita(
     inv: Inventario, fase1: Mapping[str, Mapping[str, str]]
 ) -> list[dict[str, Any]]:
-    """Una riga per ognuna delle 342 voci «da aiutante», nell'ordine della fase 1."""
+    """Una riga per ognuna delle 343 voci «da aiutante», nell'ordine della fase 1."""
     tutte = schede(inv)
     righe = []
     for entita, riga in fase1.items():

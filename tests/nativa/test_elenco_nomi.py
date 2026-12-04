@@ -45,14 +45,15 @@ def test_readme_senza_passaggio_dalla_beta(percorso) -> None:
 
 
 def test_conteggi() -> None:
-    """342 voci: 172 impostazioni che cambiano dominio, 34 timer che diventano sensori,
-    25 pulsanti (13 script e 12 comandi), 108 interne (67 valori e 38 script, cioè le 105
-    del solo elenco «Pulisci cronologia», più 3 comandi di shell), 3 tolte; con le tolte
-    anche un sensore e un'automazione, che non sono fra le 342 (b46: il campo «Cambia IP
+    """343 voci: 172 impostazioni che cambiano dominio, 34 timer che diventano sensori,
+    25 pulsanti (13 script e 12 comandi), 109 interne (68 valori e 38 script, cioè le 106
+    del solo elenco «Pulisci cronologia», più 3 comandi di shell; 10.3.7: +1 valore, i
+    contesti delle ultime corse della finestra Opzioni), 3 tolte; con le tolte
+    anche un sensore e un'automazione, che non sono fra le 343 (b46: il campo «Cambia IP
     VMC» e chi lo serve); 12 nuove, che prima non c'erano (10.1: «Seleziona Voce Notifiche
     Audio»; 10.2: «Seleziona Nome Voce»; 10.3: le 10 entità del Segnale Luminoso)."""
     tutte = voci()
-    assert len(tutte) == 342
+    assert len(tutte) == 343
     impostazioni, timer, pulsanti, interne, tolte, nuove = (g.voci for g in gruppi(tutte))
     assert Counter((v.dominio, v.domani) for v in impostazioni) == {
         ("input_boolean", "switch"): 37,
@@ -70,7 +71,7 @@ def test_conteggi() -> None:
     assert Counter(v.dominio for v in pulsanti) == {"script": 13, "shell_command": 12}
     assert Counter(v.dominio for v in interne) == {
         "input_number": 32,
-        "input_text": 34,
+        "input_text": 35,
         "input_boolean": 1,
         "script": 38,
         "shell_command": 3,
@@ -78,10 +79,10 @@ def test_conteggi() -> None:
     valori = [v for v in interne if v.dominio not in ("script", "shell_command")]
     script = [v for v in interne if v.dominio == "script"]
     assert (len(valori), len(script), len(valori) + len(script), len(interne)) == (
-        67,
+        68,
         38,
-        105,
-        108,
+        106,
+        109,
     )
     assert sum(v.tolta for v in tutte) == 3
     assert sorted(v.oggi_per_vmc("zeta") for v in tolte) == [
@@ -210,4 +211,4 @@ def test_nessun_nome_di_vmc_nella_pagina() -> None:
     righe = pagina().split("\n")
     with_master = [r for r in righe if "master" in r.lower() and "VMC Master" not in r]
     assert all("`master`" in r for r in with_master), with_master
-    assert sum(SEGNAPOSTO in r for r in righe) >= 342
+    assert sum(SEGNAPOSTO in r for r in righe) >= 343

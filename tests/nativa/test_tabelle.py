@@ -16,7 +16,8 @@ def test_tabelle_aggiornate() -> None:
 
 
 def test_conteggi() -> None:
-    """136 sensori (120 modelli, 10 con memoria, 4 letture, ping, versione) e 273 helper."""
+    """136 sensori (120 modelli, 10 con memoria, 4 letture, ping, versione) e 274 helper (10.3.7:
+    +1 ``input_text``, i contesti delle ultime corse della finestra Opzioni)."""
     tipi: dict[str, int] = {}
     for voce in tabelle.SENSORI.values():
         tipi[voce["tipo"]] = tipi.get(voce["tipo"], 0) + 1
@@ -29,7 +30,7 @@ def test_conteggi() -> None:
         "input_boolean": 115,
         "input_number": 43,
         "input_select": 15,
-        "input_text": 36,
+        "input_text": 37,
         "input_datetime": 30,
         "timer": 34,
     }
@@ -59,10 +60,11 @@ def test_memoria() -> None:
 
 
 def test_domani() -> None:
-    """DOMANI: la colonna «Domani» della fase 1 per le 342 voci del package (aiutanti,
+    """DOMANI: la colonna «Domani» della fase 1 per le 343 voci del package (aiutanti,
     script e shell_command): 172 impostazioni visibili, 34 timer come sensori, 25
-    pulsanti, 108 interne e 3 tolte (b46: il campo dell'IP, il suo esito e il comando che
-    scriveva l'IP)."""
+    pulsanti, 109 interne (10.3.7: +1, i contesti delle ultime corse della finestra
+    Opzioni) e 3 tolte (b46: il campo dell'IP, il suo esito e il comando che scriveva
+    l'IP)."""
     coppie: dict[tuple[str, str], int] = {}
     for chiave, dominio in tabelle.DOMANI.items():
         coppia = (chiave.split(".")[0], dominio)
@@ -77,7 +79,7 @@ def test_domani() -> None:
         ("input_number", "sensor"): 1,
         ("input_select", "select"): 14,
         ("input_select", "sensor"): 1,
-        ("input_text", "interna"): 34,
+        ("input_text", "interna"): 35,
         ("input_text", "sensor"): 1,
         ("input_text", "text"): 1,
         ("input_text", "tolta"): 2,
