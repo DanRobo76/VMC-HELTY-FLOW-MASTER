@@ -242,7 +242,11 @@ della casa con la lampadina che torna spenta o accesa con il suo colore di parte
 non risponde dal ritorno della VMC fino a 20 s dopo la fine del ripristino, Invio su OFF (anche con la
 lampadina che non risponde), Panic Button, Profilo Inizializzazione con la notifica, luminosità 30 e
 100 %, «Solo Allerte» (anche durante il ripristino), inizio e fine della fascia oraria, Free Heating
-arrestato e poi spento. Stampa PASSA/NON PASSA per ogni controllo (testo del sensore «Segnale
+arrestato e poi spento; dalla 10.3.7 la spia «Comando non eseguito all'interno del Calendario»
+accesa con la VMC ON-Line (`caso_comando_non_eseguito`: Calendario come la famiglia C, VMC che
+risponde al Ping ma non alle letture, `mute`) e un gruppo finto di due lampadine (`caso_gruppo`:
+`light.sim_lampadina_2` e `light.sim_gruppo`; colore e ritmo a ogni lampadina, una spenta a mano
+resta spenta e l'altra continua). Stampa PASSA/NON PASSA per ogni controllo (testo del sensore «Segnale
 Luminoso in Corso», chiamate alla lampadina, com'è la lampadina) e scrive il dettaglio in
 `<uscita.json>`. Con `famiglie:<regex>` al posto della regex dei casi prova gli scenari di `gen.py`
 con quell'id, con il Segnale Luminoso acceso.
@@ -272,6 +276,10 @@ Il 03-12-2026 (3 processi, 12 casi, 55 controlli, Home Assistant 2026.11.2): 10.
 viola lampeggiante della VMC OFF-Line (gif ferma_off_line con il LED viola, testo «Viola, lampeggio
 veloce»). Con il Python di prova dei test servono anche i requisiti dell'integrazione `rest`
 (`jsonpath-python`, `xmltodict`), che `simlib` importa per spegnere il sensore della versione.
+
+Il 04-12-2026 (1 processo, 14 casi, 67 controlli): 10.3.7 67 su 67; sulla 10.3.6 (d86a356) non
+passano 3 controlli su 5 di `comando_non_eseguito` (lampadina «Verde fisso» invece del viola, fino a
+62,75 s) e 4 su 7 di `gruppo` (la lampadina spenta a mano si riaccende, chiamate al gruppo).
 
 ## 4. Cosa contiene la traccia
 

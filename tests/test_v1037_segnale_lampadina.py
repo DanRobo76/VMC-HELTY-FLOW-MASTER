@@ -12,7 +12,7 @@
    com'era (prima restava viola per sempre).
 4. Chiamata alla lampadina che non finisce mai (B4): dopo 10 s vale come non riuscita e si
    ripete ogni 10 s (prima la lampadina restava della VMC per sempre, anche tornata a
-   rispondere).
+   rispondere). Controllo di classe sul sorgente: ogni chiamata ``light.*`` ha il tempo massimo.
 
 Lampadine vere (``LampadinaVera``), registro delle entità vero, VMC nativa vera dove serve.
 Ogni prova ``test_*`` non passa sulla 10.3.6 (main d86a356) e passa con la 10.3.7, tranne
@@ -21,8 +21,10 @@ quelle con «controllo» nel nome (passano su tutte e due).
 
 from __future__ import annotations
 
+import ast
 import asyncio
 from datetime import timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -33,6 +35,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import async_fire_time_changed_exact
 
 import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
+from custom_components.vmc_master.nativa import segnale as segnale_modulo
 from custom_components.vmc_master.nativa.assemblaggio import aggiungi_con_piattaforme
 from custom_components.vmc_master.nativa.segnale import (
     DATI_SEGNALI,
@@ -398,3 +401,39 @@ async def test_chiamata_che_non_finisce_mai_si_ripete(hass: HomeAssistant, banco
     assert testi[:19] == [USATA] * 19
     assert testi[-1] == "Giallo, lampeggio veloce", testi
     assert prova._rimettendo == {} and prova.fotografia is None  # noqa: SLF001
+
+
+def test_ogni_chiamata_alla_lampadina_ha_un_tempo_massimo() -> None:
+    """B4, classe intera (la stessa classe di C2 della 10.3.1: una chiamata che non finisce mai
+    tiene la lampadina): in ``nativa/segnale.py`` ogni chiamata ai servizi delle lampadine
+    (``light.*``) è dentro ``async with asyncio.timeout(TEMPO_MASSIMO_SECONDI)``. Sulla 10.3.6
+    l'unica chiamata (``_una_chiamata``) non aveva un tempo massimo. Le altre 2 chiamate attese
+    del modulo (recorder ``purge_entities`` e ``input_boolean.turn_off`` delle finestre) non
+    tengono una lampadina e sono di Home Assistant stesso: escluse."""
+    albero = ast.parse(Path(segnale_modulo.__file__).read_text(encoding="utf-8"))
+
+    def alla_luce(nodo: ast.AST) -> bool:
+        return (
+            isinstance(nodo, ast.Call)
+            and isinstance(nodo.func, ast.Attribute)
+            and nodo.func.attr == "async_call"
+            and bool(nodo.args)
+            and (
+                (isinstance(nodo.args[0], ast.Name) and nodo.args[0].id == "DOMINIO_LUCE")
+                or (isinstance(nodo.args[0], ast.Constant) and nodo.args[0].value == "light")
+            )
+        )
+
+    def con_tempo_massimo(nodo: ast.AST) -> bool:
+        return isinstance(nodo, ast.AsyncWith) and any(
+            ast.unparse(voce.context_expr) == "asyncio.timeout(TEMPO_MASSIMO_SECONDI)"
+            for voce in nodo.items
+        )
+
+    tutte = {id(n) for n in ast.walk(albero) if alla_luce(n)}
+    coperte = {
+        id(n) for blocco in ast.walk(albero) if con_tempo_massimo(blocco)
+        for n in ast.walk(blocco) if alla_luce(n)
+    }
+    assert len(tutte) == 1
+    assert coperte == tutte
