@@ -1,5 +1,5 @@
 riga;colonna;tipo;posto;prima;dopo
-3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.3.6]
+3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.3.8]
 11;45;intestazione;commento;(https://github.com/DanRobo76/VMC-HELTY-FLOW-MARKETPLACE);(https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER)
 47;21;nome;condizione;timer.vmc_master_countdown_riattivazione_allerte;sensor.vmc_master_countdown_riattivazione_allerte
 48;13;condizione timer;condizione;state: active;state_not: [unknown, unavailable]
@@ -2026,6 +2026,7 @@ riga;colonna;tipo;posto;prima;dopo
 11239;1;esclusioni;modello markdown;</table>;
 11240;1;esclusioni;modello markdown;</details>;
 11241;1;esclusioni;modello markdown;{%- else -%};
+11244;124;testo;modello markdown;elencate qui sotto. Le entità, i loro valori attuali e le impostazioni restano invariati. L'operazione non si può annullare. <table;elencate qui sotto, compresi i valori orari di Totale Aria Scambiata e Totale N° Ricambi Aria. Le entità, i loro valori attuali e le impostazioni restano invariati. L'operazione non si può annullare. <table
 11255;1;esclusioni;modello markdown;{%- endif -%};
 11266;45;servizio;perform_action;script.turn_on;button.press
 11268;42;nome;entity_id;script.vmc_master_pulisci_cronologia_entita;button.vmc_master_pulisci_cronologia_entita
@@ -2292,7 +2293,7 @@ una notifica chiede di sceglierla.
 12566;1;sottomenu;voce 15;<strong>7° VMC Master - Profilo Segnale Luminoso</strong>;"</pre></details><details><summary>7° VMC Master - Profilo Segnale Luminoso</summary><pre style=""font-size: smaller;"">"
 12567;19;sottomenu;voce 15;<strong>Nota VMC Master - Pulisci cronologia Audio</strong>;"</pre></details><details><summary>Nota VMC Master - Pulisci cronologia Audio</summary><pre style=""font-size: smaller;"">"
 12574;19;sottomenu;voce 15;<strong>Nota VMC Master - Pulisci cronologia Entità</strong>;"</pre></details><details><summary>Nota VMC Master - Pulisci cronologia Entità</summary><pre style=""font-size: smaller;"">"
-12576;19;testo;modello markdown;"Cancella dal database lo storico (grafici e registro) delle entità del Package; entità e impostazioni restano invariate. Prima di procedere mostra un riquadro con il numero e l'elenco delle sole entità registrate nel database e chiede conferma con «Sì» o «No». Le entità registrate e quelle escluse sono indicate nell'unico elenco della sezione «recorder» del file vmc_master.yaml (riga commentata con # = registrata). Il file è scritto dall'integrazione e non va modificato: se viene modificato a mano, all'avvio di Home Assistant la sua copia viene salvata nella cartella vmc_master_backup, il file torna quello dell'integrazione e compare una notifica.";"Cancella dal database lo storico (grafici e registro) delle entità della VMC; entità e impostazioni restano invariate. Prima di procedere mostra un riquadro con il numero e l'elenco delle entità e chiede conferma con «Sì» o «No»."
+12576;19;testo;modello markdown;"Cancella dal database lo storico (grafici e registro) delle entità del Package; entità e impostazioni restano invariate. Prima di procedere mostra un riquadro con il numero e l'elenco delle sole entità registrate nel database e chiede conferma con «Sì» o «No». Le entità registrate e quelle escluse sono indicate nell'unico elenco della sezione «recorder» del file vmc_master.yaml (riga commentata con # = registrata). Il file è scritto dall'integrazione e non va modificato: se viene modificato a mano, all'avvio di Home Assistant la sua copia viene salvata nella cartella vmc_master_backup, il file torna quello dell'integrazione e compare una notifica.";"Cancella dal database lo storico (grafici e registro) delle entità della VMC, compresi i valori orari di Totale Aria Scambiata e Totale N° Ricambi Aria; entità e impostazioni restano invariate. Prima di procedere mostra un riquadro con il numero e l'elenco delle entità e chiede conferma con «Sì» o «No»."
 12591;19;sottomenu;voce 15;<strong>Nota Entità Scelte non Disponibili</strong>;"</pre></details><details><summary>Nota Entità Scelte non Disponibili</summary><pre style=""font-size: smaller;"">"
 12603;19;testo;modello markdown;"Selezionati» e dalla notifica «Non Disponibile» (con il valore della VMC in uso);";"Selezionati» e, con [Invio Notifica] acceso e la VMC ON-Line, dalla notifica «Non Disponibile» (con il valore della VMC in uso);"
 12621;19;testo;modello markdown;<b>Quando i sensori della VMC vengono ricaricati</b>: dopo un aggiornamento dell'integrazione, 20-60 secondi dopo l'avvio, oppure con Impostazioni → Strumenti → YAML → Ricarica.;<b>Quando i sensori della VMC vengono ricaricati</b>: dopo un aggiornamento dell'integrazione oppure con «Ricarica» nel menu dell'integrazione (Impostazioni → Dispositivi e servizi).
@@ -2308,345 +2309,346 @@ una notifica chiede di sceglierla.
 12708;19;testo;modello markdown;<strong>Nota Countdown degli Script</strong>;<strong>Nota Countdown dei Pulsanti</strong>
 12710;19;testo;modello markdown;Mentre gira uno script che dura qualche secondo,;Mentre è in corso un'operazione che dura qualche secondo,
 12713;32;testo;modello markdown;se l'automazione finisce prima gli eventi in coda), Profilo Inizializzazione 10 s, Reset Filtro 5 s. Alla fine dello script la riga scompare. Gli altri script durano al massimo pochi secondi;se l'integrazione finisce prima gli eventi in coda), Profilo Inizializzazione 10 s, Reset Filtro 5 s. Alla fine dell'operazione la riga scompare. Le altre operazioni durano al massimo pochi secondi
-12721;19;sottomenu;voce 15;<strong>Nota VMC OFF-Line</strong>;"</pre></details><details><summary>Nota VMC OFF-Line</summary><pre style=""font-size: smaller;"">"
-12734;25;testo;modello markdown;(vedere la Nota Avvio di Home Assistant).;(vedere la Nota Avvio di Home Assistant, qui sotto).
-12738;19;sottomenu;voce 15;<strong>Nota VMC di nuovo ON-Line</strong>;"</pre></details><details><summary>Nota VMC di nuovo ON-Line</summary><pre style=""font-size: smaller;"">"
-12755;19;testo;modello markdown;si è appena avviato (per esempio dopo Cambia IP VMC), prima;si è appena avviato, prima
-12758;19;testo;modello markdown;(vedere la Nota Avvio di Home Assistant).;(vedere la Nota Avvio di Home Assistant, qui sotto).
-12778;19;sottomenu;voce 15;<strong>Nota Avvio di Home Assistant</strong>;"</pre></details><details><summary>Nota Avvio di Home Assistant</summary><pre style=""font-size: smaller;"">"
-12803;19;sottomenu;voce 15;<strong>Nota Cambia IP VMC</strong>;"</pre></details><details><summary>Nota Cambia IP VMC</summary><pre style=""font-size: smaller;"">"
-12803;19;testo;modello markdown;<strong>Nota Cambia IP VMC (Riavvio di H.A.)</strong>;<strong>Nota Cambia IP VMC</strong>
-12805;19;testo;modello markdown;Il campo cambia l'IP con cui Home Assistant comunica con la VMC sulla porta 5001. Sono ammessi quattro numeri da 0 a 255 separati da punti, senza zeri iniziali. Non sono ammessi 0.x.x.x, 127.x.x.x, 169.254.x.x e gli indirizzi da 224.x.x.x in su. L'IP non deve essere già usato da un'altra VMC. Questo controllo vede solo le VMC già attive: una VMC appena aggiunta, in attesa del riavvio di Home Assistant, non viene vista. In quel caso, dopo il riavvio l'integrazione rimette l'IP di prima e lo segnala. Poi l'integrazione controlla che a quell'IP risponda la VMC con il suo nome. Se il nome della VMC non è ancora stato letto, basta che risponda una VMC. Se un controllo non va bene, non cambia nulla e sotto il campo compare il motivo. Altrimenti l'IP viene aggiornato in tutti i file del Package e dopo 2 secondi Home Assistant si riavvia. Il riavvio parte anche se l'Automazione VMC Master sta eseguendo altri eventi. Il campo non chiede conferma: verificare l'IP prima di scriverlo. Per salvare un IP a cui la VMC non risponde: Impostazioni → Dispositivi e servizi, nella pagina dell'integrazione, icona ingranaggio sulla riga della VMC → «Cambia l'IP della VMC».;L'IP della VMC si cambia da *Impostazioni → Dispositivi e servizi → VMC Master → ⚙️ → Cambia l'IP della VMC*.
-12828;19;sottomenu;voce 15;<strong>Nota Cambia Nome VMC</strong>;"</pre></details><details><summary>Nota Cambia Nome VMC</summary><pre style=""font-size: smaller;"">"
-12835;19;sottomenu;voce 15;<strong>VMC Master - Panic Button</strong>;"</pre></details><details><summary>VMC Master - Panic Button</summary><pre style=""font-size: smaller;"">"
-12838;19;testo;modello markdown;correttamente alle automazioni e/o comandi.;correttamente alle logiche automatiche e/o ai comandi.
-12840;19;testo;modello markdown;Disattiva i 6 Profili sopra Esposti,;Disattiva i 7 Profili sopra Esposti,
-12841;19;testo;modello markdown;attende che l'automazione termini l'azione in corso;attende che l'integrazione termini l'azione in corso
-12842;49;testo;modello markdown;Inizializza tutte le Variabili Booleane su [False];Inizializza tutte le Spie e tutti gli Interruttori su Off
-12848;19;sottomenu;voce 15;<strong>VMC Master - Profilo Inizializzazione</strong>;"</pre></details><details><summary>VMC Master - Profilo Inizializzazione</summary><pre style=""font-size: smaller;"">"
-12850;19;testo;modello markdown;Da impiegare solo la prima volta appena installato il Package.;"Parte da solo una volta, 140 s dopo l'aggiunta di una VMC nuova (se la VMC è spenta, quando si accende); non parte per una VMC riaggiunta o passata dalla versione Marketplace. Il pulsante serve per rifarlo."
-12852;19;testo;modello markdown;Attiva i 6 Profili sopra Esposti, Riporta i Tempi di Attesa ai Valori Originali,;Attiva i 7 Profili sopra Esposti (Elementi Chimici, Umidità Interna di Avvio, Lim. Δ P. di Rugiada, Calendario, Free Heating/Cooling, Audio e Segnale Luminoso),
-12856;19;testo;modello markdown;Inizializza tutte le Variabili Booleane su [False];Inizializza tutte le Spie e tutti gli Interruttori su Off
-12858;19;testo;modello markdown;"(10 s). Non riavvia Home Assistant.
+12723;19;sottomenu;voce 15;<strong>Nota VMC OFF-Line</strong>;"</pre></details><details><summary>Nota VMC OFF-Line</summary><pre style=""font-size: smaller;"">"
+12736;25;testo;modello markdown;(vedere la Nota Avvio di Home Assistant).;(vedere la Nota Avvio di Home Assistant, qui sotto).
+12740;19;sottomenu;voce 15;<strong>Nota VMC di nuovo ON-Line</strong>;"</pre></details><details><summary>Nota VMC di nuovo ON-Line</summary><pre style=""font-size: smaller;"">"
+12757;19;testo;modello markdown;si è appena avviato (per esempio dopo Cambia IP VMC), prima;si è appena avviato, prima
+12760;19;testo;modello markdown;(vedere la Nota Avvio di Home Assistant).;(vedere la Nota Avvio di Home Assistant, qui sotto).
+12780;19;sottomenu;voce 15;<strong>Nota Avvio di Home Assistant</strong>;"</pre></details><details><summary>Nota Avvio di Home Assistant</summary><pre style=""font-size: smaller;"">"
+12805;19;sottomenu;voce 15;<strong>Nota Cambia IP VMC</strong>;"</pre></details><details><summary>Nota Cambia IP VMC</summary><pre style=""font-size: smaller;"">"
+12805;19;testo;modello markdown;<strong>Nota Cambia IP VMC (Riavvio di H.A.)</strong>;<strong>Nota Cambia IP VMC</strong>
+12807;19;testo;modello markdown;Il campo cambia l'IP con cui Home Assistant comunica con la VMC sulla porta 5001. Sono ammessi quattro numeri da 0 a 255 separati da punti, senza zeri iniziali. Non sono ammessi 0.x.x.x, 127.x.x.x, 169.254.x.x e gli indirizzi da 224.x.x.x in su. L'IP non deve essere già usato da un'altra VMC. Questo controllo vede solo le VMC già attive: una VMC appena aggiunta, in attesa del riavvio di Home Assistant, non viene vista. In quel caso, dopo il riavvio l'integrazione rimette l'IP di prima e lo segnala. Poi l'integrazione controlla che a quell'IP risponda la VMC con il suo nome. Se il nome della VMC non è ancora stato letto, basta che risponda una VMC. Se un controllo non va bene, non cambia nulla e sotto il campo compare il motivo. Altrimenti l'IP viene aggiornato in tutti i file del Package e dopo 2 secondi Home Assistant si riavvia. Il riavvio parte anche se l'Automazione VMC Master sta eseguendo altri eventi. Il campo non chiede conferma: verificare l'IP prima di scriverlo. Per salvare un IP a cui la VMC non risponde: Impostazioni → Dispositivi e servizi, nella pagina dell'integrazione, icona ingranaggio sulla riga della VMC → «Cambia l'IP della VMC».;L'IP della VMC si cambia da *Impostazioni → Dispositivi e servizi → VMC Master → ⚙️ → Cambia l'IP della VMC*.
+12830;19;sottomenu;voce 15;<strong>Nota Cambia Nome VMC</strong>;"</pre></details><details><summary>Nota Cambia Nome VMC</summary><pre style=""font-size: smaller;"">"
+12837;19;sottomenu;voce 15;<strong>VMC Master - Panic Button</strong>;"</pre></details><details><summary>VMC Master - Panic Button</summary><pre style=""font-size: smaller;"">"
+12840;19;testo;modello markdown;correttamente alle automazioni e/o comandi.;correttamente alle logiche automatiche e/o ai comandi.
+12842;19;testo;modello markdown;Disattiva i 6 Profili sopra Esposti,;Disattiva i 7 Profili sopra Esposti,
+12843;19;testo;modello markdown;attende che l'automazione termini l'azione in corso;attende che l'integrazione termini l'azione in corso
+12844;49;testo;modello markdown;Inizializza tutte le Variabili Booleane su [False];Inizializza tutte le Spie e tutti gli Interruttori su Off
+12850;19;sottomenu;voce 15;<strong>VMC Master - Profilo Inizializzazione</strong>;"</pre></details><details><summary>VMC Master - Profilo Inizializzazione</summary><pre style=""font-size: smaller;"">"
+12852;19;testo;modello markdown;Da impiegare solo la prima volta appena installato il Package.;"Parte da solo una volta, 140 s dopo l'aggiunta di una VMC nuova (se la VMC è spenta, quando si accende); non parte per una VMC riaggiunta o passata dalla versione Marketplace. Il pulsante serve per rifarlo."
+12854;19;testo;modello markdown;Attiva i 6 Profili sopra Esposti, Riporta i Tempi di Attesa ai Valori Originali,;Attiva i 7 Profili sopra Esposti (Elementi Chimici, Umidità Interna di Avvio, Lim. Δ P. di Rugiada, Calendario, Free Heating/Cooling, Audio e Segnale Luminoso),
+12858;19;testo;modello markdown;Inizializza tutte le Variabili Booleane su [False];Inizializza tutte le Spie e tutti gli Interruttori su Off
+12860;19;testo;modello markdown;"(10 s). Non riavvia Home Assistant.
 <br>
 <strong>VMC Master - Ripristina Tempi di Attesa Originali</strong>
 Non ha un pulsante nella scheda: i Tempi di Attesa sono fissi e non vanno modificati.
 Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso nel Profilo Inizializzazione e parte da solo a ogni avvio di Home Assistant.";(10 s). Non riavvia Home Assistant.
-12877;19;sottomenu;voce 15;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
-12878;46;testo;modello markdown;"[Volume Media Player] da 0 a 1 (passo 0,05; 0,30 = 30 %); orari di inizio e fine della Notifica Audio in ore e minuti. I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli.";"[Volume Media Player] da 0 a 1 (passo 0,05; 0,30 = 30 %); orari di inizio e fine della Notifica Audio in ore e minuti; [Luminosità Lampadina] da 5 a 100 % (passo 5); orari di inizio e fine del Segnale Luminoso in ore e minuti. I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant, e il suo nome in [Seleziona Nome Voce] («Predefinita» o uno dei nomi italiani della voce, per esempio Elsa o Diego di Home Assistant Cloud). Il Profilo Audio rimette Google Translate (se è installato) con il nome «Predefinita»."
-12882;19;sottomenu;voce 15;;</details></blockquote>
-12887;19;testo;modello markdown;<summary><b>16 Booleans ON</b></summary>;<summary><b>16 Spie e Interruttori ON</b></summary>
-12889;19;sottomenu;voce 16;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
-12890;89;testo;modello markdown;"le variabili booleane (input_boolean) del Package che in questo momento sono su ON. Sono le «spie» con cui le automazioni ricordano quale logica sta comandando la VMC e a quale velocità tornare. Le variabili sono raggruppate per funzione: un riquadro compare solo se almeno una sua variabile è ON; se nessuna è ON la voce resta vuota.";"le spie e gli interruttori dell'integrazione che in questo momento sono su ON. Con le «spie» l'integrazione ricorda quale logica sta comandando la VMC e a quale velocità tornare. Spie e interruttori sono raggruppati per funzione: un riquadro compare solo se almeno uno dei suoi è ON; se nessuno è ON la voce resta vuota."
-12896;19;sottomenu;voce 16;<b>A cosa serve.</b>;"</td></tr></table></details><details><summary>A cosa serve</summary><table><tr><td align=""justify"">"
-12906;19;sottomenu;voce 16;<b>N.b.</b>;"</td></tr></table></details><details><summary>N.b.</summary><table><tr><td align=""justify"">"
-12906;31;testo;modello markdown;Le spie sono gestite solo dalle automazioni e non vanno modificate a mano.;Le spie sono gestite solo dall'integrazione e non si possono modificare a mano.
-12907;49;testo;modello markdown;le spie (e le schede aperte dell'interfaccia) vengono riportate su OFF, mentre gli interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF e arresta la VMC.;le spie vengono riportate su OFF, mentre le schede e le finestre aperte dell'interfaccia, gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale Luminoso restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF, [Invio Notifica Audio] e [Invio Segnale Luminoso] (dalla 10.3.1 anche la sua lampadina, se mostra il segnale) e arresta la VMC.
-12914;19;sottomenu;voce 16;{% if is_state('switch.vmc_master_opzioni_vmc', 'on') or;</details></blockquote>
-12914;35;nome;modello markdown;input_boolean.vmc_master_opzioni_vmc;switch.vmc_master_opzioni_vmc
-12916;29;nome;modello markdown;input_boolean.vmc_master_opzioni_monitoraggio_sensori;switch.vmc_master_opzioni_monitoraggio_sensori
-12918;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_offset_sensori;switch.vmc_master_opzioni_interruttore_offset_sensori
-12920;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra;switch.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra
-12922;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_sensori_vmc_interni;switch.vmc_master_opzioni_interruttore_sensori_vmc_interni
-12924;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_calendario;switch.vmc_master_opzioni_interruttore_calendario
-12926;29;nome;modello markdown;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
-12928;29;nome;modello markdown;input_boolean.vmc_master_opzioni_punto_di_rugiada;switch.vmc_master_opzioni_punto_di_rugiada
-12930;29;nome;modello markdown;input_boolean.vmc_master_opzioni_calendario_main;switch.vmc_master_opzioni_calendario_main
-12932;29;nome;modello markdown;input_boolean.vmc_master_opzioni_calendario;switch.vmc_master_opzioni_calendario
-12934;29;nome;modello markdown;input_boolean.vmc_master_opzioni_free_heating_o_free_cooling;switch.vmc_master_opzioni_free_heating_o_free_cooling
-12935;38;nome;modello markdown;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
-12937;29;nome;modello markdown;input_boolean.vmc_master_opzioni_avvisi_grafici;switch.vmc_master_opzioni_avvisi_grafici
-12939;29;nome;modello markdown;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
-12941;29;nome;modello markdown;input_boolean.vmc_master_opzioni_scelta_sensori;switch.vmc_master_opzioni_scelta_sensori
-12943;29;nome;modello markdown;input_boolean.vmc_master_opzioni_elementi_chimici;switch.vmc_master_opzioni_elementi_chimici
-12944;38;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_audio;switch.vmc_master_opzione_finestra_audio
-12945;24;aggiunta;modello markdown;or is_state('input_boolean.vmc_master_opzione_finestra_audio', 'on'); or is_state('switch.vmc_master_opzione_finestra_segnale_luminoso', 'on')
-12946;32;nome;modello markdown;input_boolean.vmc_master_conferma_pulizia_cronologia;switch.vmc_master_conferma_pulizia_cronologia
-12947;32;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_prossime_letture;switch.vmc_master_opzione_finestra_prossime_letture
-12948;32;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_tempi_attesa;binary_sensor.vmc_master_opzione_finestra_tempi_attesa
-12949;32;nome;modello markdown;input_boolean.vmc_master_attese_inizializzate;binary_sensor.vmc_master_attese_inizializzate
-12957;29;nome;modello markdown;input_boolean.vmc_master_opzioni_vmc;switch.vmc_master_opzioni_vmc
-12959;29;nome;modello markdown;input_boolean.vmc_master_opzioni_monitoraggio_sensori;switch.vmc_master_opzioni_monitoraggio_sensori
-12962;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_offset_sensori;switch.vmc_master_opzioni_interruttore_offset_sensori
-12965;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra;switch.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra
-12969;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_sensori_vmc_interni;switch.vmc_master_opzioni_interruttore_sensori_vmc_interni
-12973;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_calendario;switch.vmc_master_opzioni_interruttore_calendario
-12976;29;nome;modello markdown;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
-12979;29;nome;modello markdown;input_boolean.vmc_master_opzioni_punto_di_rugiada;switch.vmc_master_opzioni_punto_di_rugiada
-12982;29;nome;modello markdown;input_boolean.vmc_master_opzioni_calendario_main;switch.vmc_master_opzioni_calendario_main
-12985;29;nome;modello markdown;input_boolean.vmc_master_opzioni_calendario;switch.vmc_master_opzioni_calendario
-12987;29;nome;modello markdown;input_boolean.vmc_master_opzioni_free_heating_o_free_cooling;switch.vmc_master_opzioni_free_heating_o_free_cooling
-12990;29;nome;modello markdown;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
-12992;29;nome;modello markdown;input_boolean.vmc_master_opzioni_avvisi_grafici;switch.vmc_master_opzioni_avvisi_grafici
-12995;29;nome;modello markdown;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
-12998;29;nome;modello markdown;input_boolean.vmc_master_opzioni_scelta_sensori;switch.vmc_master_opzioni_scelta_sensori
-13001;29;nome;modello markdown;input_boolean.vmc_master_opzioni_elementi_chimici;switch.vmc_master_opzioni_elementi_chimici
-13003;37;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_audio;switch.vmc_master_opzione_finestra_audio
-13004;80;aggiunta;modello markdown;%}vmc_master_opzione_finestra_audio: On <br>{% endif %};{% if is_state('switch.vmc_master_opzione_finestra_segnale_luminoso', 'on') %}vmc_master_opzione_finestra_segnale_luminoso: On <br>{% endif %}
-13005;35;nome;modello markdown;input_boolean.vmc_master_conferma_pulizia_cronologia;switch.vmc_master_conferma_pulizia_cronologia
-13006;35;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_prossime_letture;switch.vmc_master_opzione_finestra_prossime_letture
-13007;35;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_tempi_attesa;binary_sensor.vmc_master_opzione_finestra_tempi_attesa
-13008;35;nome;modello markdown;input_boolean.vmc_master_attese_inizializzate;binary_sensor.vmc_master_attese_inizializzate
-13018;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
-13020;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario
-13022;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating
-13024;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling
-13026;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
-13028;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita
-13029;38;nome;modello markdown;input_boolean.vmc_master_notifica_audio;switch.vmc_master_notifica_audio
-13030;24;aggiunta;modello markdown;or is_state('input_boolean.vmc_master_notifica_audio', 'on'); or is_state('switch.vmc_master_segnale_luminoso', 'on')
-13036;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita
-13039;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
-13042;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario
-13045;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating
-13048;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling
-13051;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
-13054;29;nome;modello markdown;input_boolean.vmc_master_notifica_audio;switch.vmc_master_notifica_audio
-13055;66;aggiunta;modello markdown;%}vmc_master_notifica_audio: On <br>{% endif %};{% if is_state('switch.vmc_master_segnale_luminoso', 'on') %}vmc_master_segnale_luminoso: On <br>{% endif %}
-13064;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
-13066;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi_spia;binary_sensor.vmc_master_opzioni_accendi_spegni_avvisi_spia
-13068;29;nome;modello markdown;input_boolean.vmc_master_notifica_status_vmc;switch.vmc_master_notifica_status_vmc
-13070;29;nome;modello markdown;input_boolean.vmc_master_avvio_home_assistant_in_corso_per_audio;binary_sensor.vmc_master_avvio_home_assistant_in_corso_per_audio
-13074;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
-13077;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi_spia;binary_sensor.vmc_master_opzioni_accendi_spegni_avvisi_spia
-13080;29;nome;modello markdown;input_boolean.vmc_master_notifica_status_vmc;switch.vmc_master_notifica_status_vmc
-13082;29;nome;modello markdown;input_boolean.vmc_master_avvio_home_assistant_in_corso_per_audio;binary_sensor.vmc_master_avvio_home_assistant_in_corso_per_audio
-13092;29;nome;modello markdown;input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia;binary_sensor.vmc_master_congelamento_verifica_soglia_valore_spia
-13099;29;nome;modello markdown;input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia;binary_sensor.vmc_master_congelamento_verifica_soglia_valore_spia
-13112;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_congelamento;binary_sensor.vmc_master_spia_velocita_0_congelamento
-13114;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_congelamento;binary_sensor.vmc_master_spia_velocita_1_congelamento
-13116;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_congelamento;binary_sensor.vmc_master_spia_velocita_2_congelamento
-13118;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_congelamento;binary_sensor.vmc_master_spia_velocita_3_congelamento
-13120;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_congelamento;binary_sensor.vmc_master_spia_velocita_4_congelamento
-13122;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_congelamento;binary_sensor.vmc_master_spia_velocita_iperventilazione_congelamento
-13124;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_congelamento;binary_sensor.vmc_master_spia_velocita_notturna_congelamento
-13126;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_congelamento;binary_sensor.vmc_master_spia_velocita_freecooling_congelamento
-13136;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_congelamento;binary_sensor.vmc_master_spia_velocita_0_congelamento
-13139;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_congelamento;binary_sensor.vmc_master_spia_velocita_1_congelamento
-13142;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_congelamento;binary_sensor.vmc_master_spia_velocita_2_congelamento
-13145;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_congelamento;binary_sensor.vmc_master_spia_velocita_3_congelamento
-13148;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_congelamento;binary_sensor.vmc_master_spia_velocita_4_congelamento
-13151;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_congelamento;binary_sensor.vmc_master_spia_velocita_iperventilazione_congelamento
-13155;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_congelamento;binary_sensor.vmc_master_spia_velocita_notturna_congelamento
-13158;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_congelamento;binary_sensor.vmc_master_spia_velocita_freecooling_congelamento
-13169;29;nome;modello markdown;input_boolean.vmc_master_umidita_verifica_soglia_valore_spia;binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia
-13171;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_0;binary_sensor.vmc_master_spia_umidita_velocita_0
-13173;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_1;binary_sensor.vmc_master_spia_umidita_velocita_1
-13175;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_2;binary_sensor.vmc_master_spia_umidita_velocita_2
-13177;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_3;binary_sensor.vmc_master_spia_umidita_velocita_3
-13179;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_4;binary_sensor.vmc_master_spia_umidita_velocita_4
-13181;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_iperventilazione;binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione
-13183;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_notturna;binary_sensor.vmc_master_spia_umidita_velocita_notturna
-13185;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_freecooling;binary_sensor.vmc_master_spia_umidita_velocita_freecooling
-13192;29;nome;modello markdown;input_boolean.vmc_master_umidita_verifica_soglia_valore_spia;binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia
-13195;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_0;binary_sensor.vmc_master_spia_umidita_velocita_0
-13198;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_1;binary_sensor.vmc_master_spia_umidita_velocita_1
-13201;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_2;binary_sensor.vmc_master_spia_umidita_velocita_2
-13204;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_3;binary_sensor.vmc_master_spia_umidita_velocita_3
-13207;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_4;binary_sensor.vmc_master_spia_umidita_velocita_4
-13210;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_iperventilazione;binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione
-13213;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_notturna;binary_sensor.vmc_master_spia_umidita_velocita_notturna
-13216;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_freecooling;binary_sensor.vmc_master_spia_umidita_velocita_freecooling
-13226;35;nome;modello markdown;input_boolean.vmc_master_spia_co2_o_voc;binary_sensor.vmc_master_spia_co2_o_voc
-13228;29;nome;modello markdown;input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0;binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
-13230;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_co2_o_voc;binary_sensor.vmc_master_spia_velocita_0_co2_o_voc
-13232;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_co2_o_voc;binary_sensor.vmc_master_spia_velocita_1_co2_o_voc
-13234;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_co2_o_voc;binary_sensor.vmc_master_spia_velocita_2_co2_o_voc
-13236;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_co2_o_voc;binary_sensor.vmc_master_spia_velocita_3_co2_o_voc
-13238;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_co2_o_voc;binary_sensor.vmc_master_spia_velocita_4_co2_o_voc
-13240;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc;binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc
-13242;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc;binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc
-13244;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc;binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc
-13246;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr;binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr
-13253;29;nome;modello markdown;input_boolean.vmc_master_spia_co2_o_voc;binary_sensor.vmc_master_spia_co2_o_voc
-13255;29;nome;modello markdown;input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0;binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
-13258;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_co2_o_voc;binary_sensor.vmc_master_spia_velocita_0_co2_o_voc
-13261;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_co2_o_voc;binary_sensor.vmc_master_spia_velocita_1_co2_o_voc
-13264;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_co2_o_voc;binary_sensor.vmc_master_spia_velocita_2_co2_o_voc
-13267;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_co2_o_voc;binary_sensor.vmc_master_spia_velocita_3_co2_o_voc
-13270;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_co2_o_voc;binary_sensor.vmc_master_spia_velocita_4_co2_o_voc
-13273;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc;binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc
-13276;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc;binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc
-13279;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc;binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc
-13282;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr;binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr
-13293;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio
-13295;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio
-13297;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio
-13299;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio
-13301;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio
-13303;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio
-13305;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio
-13307;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio
-13314;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio
-13317;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio
-13320;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio
-13323;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio
-13326;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio
-13329;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio
-13332;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio
-13336;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio
-13347;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling
-13349;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating
-13356;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling
-13360;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating
-13372;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_lunedi_1;binary_sensor.vmc_master_spia_calendario_lunedi_1
-13374;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_lunedi_2;binary_sensor.vmc_master_spia_calendario_lunedi_2
-13376;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_martedi_1;binary_sensor.vmc_master_spia_calendario_martedi_1
-13378;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_martedi_2;binary_sensor.vmc_master_spia_calendario_martedi_2
-13380;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_mercoledi_1;binary_sensor.vmc_master_spia_calendario_mercoledi_1
-13382;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_mercoledi_2;binary_sensor.vmc_master_spia_calendario_mercoledi_2
-13384;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_giovedi_1;binary_sensor.vmc_master_spia_calendario_giovedi_1
-13386;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_giovedi_2;binary_sensor.vmc_master_spia_calendario_giovedi_2
-13388;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_venerdi_1;binary_sensor.vmc_master_spia_calendario_venerdi_1
-13390;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_venerdi_2;binary_sensor.vmc_master_spia_calendario_venerdi_2
-13392;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_sabato_1;binary_sensor.vmc_master_spia_calendario_sabato_1
-13394;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_sabato_2;binary_sensor.vmc_master_spia_calendario_sabato_2
-13396;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_domenica_1;binary_sensor.vmc_master_spia_calendario_domenica_1
-13398;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_domenica_2;binary_sensor.vmc_master_spia_calendario_domenica_2
-13405;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_lunedi_1;binary_sensor.vmc_master_spia_calendario_lunedi_1
-13408;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_lunedi_2;binary_sensor.vmc_master_spia_calendario_lunedi_2
-13411;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_martedi_1;binary_sensor.vmc_master_spia_calendario_martedi_1
-13414;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_martedi_2;binary_sensor.vmc_master_spia_calendario_martedi_2
-13417;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_mercoledi_1;binary_sensor.vmc_master_spia_calendario_mercoledi_1
-13420;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_mercoledi_2;binary_sensor.vmc_master_spia_calendario_mercoledi_2
-13423;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_giovedi_1;binary_sensor.vmc_master_spia_calendario_giovedi_1
-13426;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_giovedi_2;binary_sensor.vmc_master_spia_calendario_giovedi_2
-13429;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_venerdi_1;binary_sensor.vmc_master_spia_calendario_venerdi_1
-13432;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_venerdi_2;binary_sensor.vmc_master_spia_calendario_venerdi_2
-13435;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_sabato_1;binary_sensor.vmc_master_spia_calendario_sabato_1
-13438;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_sabato_2;binary_sensor.vmc_master_spia_calendario_sabato_2
-13441;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_domenica_1;binary_sensor.vmc_master_spia_calendario_domenica_1
-13444;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_domenica_2;binary_sensor.vmc_master_spia_calendario_domenica_2
-13454;35;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0;binary_sensor.vmc_master_spia_velocita_0
-13455;38;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1;binary_sensor.vmc_master_spia_velocita_1
-13456;38;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2;binary_sensor.vmc_master_spia_velocita_2
-13457;38;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3;binary_sensor.vmc_master_spia_velocita_3
-13458;38;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4;binary_sensor.vmc_master_spia_velocita_4
-13460;35;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione;binary_sensor.vmc_master_spia_velocita_iperventilazione
-13460;112;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna;binary_sensor.vmc_master_spia_velocita_notturna
-13460;181;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling;binary_sensor.vmc_master_spia_velocita_freecooling
-13465;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0;binary_sensor.vmc_master_spia_velocita_0
-13467;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1;binary_sensor.vmc_master_spia_velocita_1
-13469;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2;binary_sensor.vmc_master_spia_velocita_2
-13471;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3;binary_sensor.vmc_master_spia_velocita_3
-13473;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4;binary_sensor.vmc_master_spia_velocita_4
-13475;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione;binary_sensor.vmc_master_spia_velocita_iperventilazione
-13478;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna;binary_sensor.vmc_master_spia_velocita_notturna
-13481;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling;binary_sensor.vmc_master_spia_velocita_freecooling
-13492;29;nome;modello markdown;input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia;binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia
-13499;29;nome;modello markdown;input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia;binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia
-13511;35;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore
-13511;131;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore
-13511;227;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore
-13511;324;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore
-13511;421;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore
-13511;518;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore
-13511;630;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore
-13511;734;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore
-13519;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore
-13523;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore
-13527;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore
-13531;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore
-13535;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore
-13539;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore
-13543;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore
-13547;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore
-13559;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_congelamento;switch.vmc_master_notifica_allerta_congelamento
-13560;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_differenza_temp_int_est;switch.vmc_master_notifica_allerta_differenza_temp_int_est
-13561;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_inquinanti;switch.vmc_master_notifica_allerta_inquinanti
-13562;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_pdr;switch.vmc_master_notifica_allerta_pdr
-13563;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_freecooling_heating;switch.vmc_master_notifica_allerta_freecooling_heating
-13564;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_umidita;switch.vmc_master_notifica_allerta_umidita
-13565;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_black_out;switch.vmc_master_notifica_allerta_black_out
-13566;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_status_velocita;switch.vmc_master_notifica_allerta_status_velocita
-13567;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_riepilogo;switch.vmc_master_notifica_allerta_riepilogo
-13572;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_congelamento;switch.vmc_master_notifica_allerta_congelamento
-13574;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_differenza_temp_int_est;switch.vmc_master_notifica_allerta_differenza_temp_int_est
-13576;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_inquinanti;switch.vmc_master_notifica_allerta_inquinanti
-13578;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_pdr;switch.vmc_master_notifica_allerta_pdr
-13580;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_freecooling_heating;switch.vmc_master_notifica_allerta_freecooling_heating
-13582;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_umidita;switch.vmc_master_notifica_allerta_umidita
-13584;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_black_out;switch.vmc_master_notifica_allerta_black_out
-13586;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_status_velocita;switch.vmc_master_notifica_allerta_status_velocita
-13588;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_riepilogo;switch.vmc_master_notifica_allerta_riepilogo
-13598;29;nome;modello markdown;input_boolean.vmc_master_popup_versione_corrente_vs_repository;binary_sensor.vmc_master_popup_versione_corrente_vs_repository
-13603;29;nome;modello markdown;input_boolean.vmc_master_popup_versione_corrente_vs_repository;binary_sensor.vmc_master_popup_versione_corrente_vs_repository
-13615;21;sottomenu;voce 17;<b>PRIORITA' DI ATTIVAZIONE DEGLI ALLARMI;<blockquote><details><summary>Priorità di attivazione degli allarmi</summary>
-13617;24;testo;modello markdown;I Secondi indicati sono fissi e non vanno modificati: il Profilo Inizializzazione li riporta comunque ai valori;I Secondi indicati sono fissi e non si possono modificare.
-13618;21;testo;modello markdown;originali. Mentre l'automazione;Mentre l'integrazione
-13625;21;sottomenu;voce 17;- Congelamento ≤ -18 [°C];"</td></tr></table></details><details><summary>- Congelamento</summary><table><tr><td align=""justify"">"
-13626;21;sottomenu;voce 17;- VMC Sensori Int. Δ Temp. > 23 [°C]:;"</td></tr></table></details><details><summary>- VMC Sensori Int. Δ Temp. > 23 [°C]</summary><table><tr><td align=""justify"">"
-13627;21;sottomenu;voce 17;- Inquinanti (CO₂ e VOC):;"</td></tr></table></details><details><summary>- Inquinanti (CO₂ e VOC)</summary><table><tr><td align=""justify"">"
-13628;21;sottomenu;voce 17;- Sup. Lim. Δ PdR con Inquinanti:;"</td></tr></table></details><details><summary>- Sup. Lim. Δ PdR con Inquinanti</summary><table><tr><td align=""justify"">"
-13629;21;sottomenu;voce 17;- Sup. Lim. Δ PdR:;"</td></tr></table></details><details><summary>- Sup. Lim. Δ PdR</summary><table><tr><td align=""justify"">"
-13630;21;sottomenu;voce 17;- Free Cool./Heat. con Inquinanti:;"</td></tr></table></details><details><summary>- Free Cool./Heat. con Inquinanti</summary><table><tr><td align=""justify"">"
-13631;21;sottomenu;voce 17;- Free Cool./Heat.:;"</td></tr></table></details><details><summary>- Free Cool./Heat.</summary><table><tr><td align=""justify"">"
-13632;21;sottomenu;voce 17;- Umidità: 28 Secondi;"</td></tr></table></details><details><summary>- Umidità</summary><table><tr><td align=""justify"">"
-13632;337;testo;modello markdown;un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3];un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3, voce 7]
-13633;21;sottomenu;voce 17;- Black-Out:;"</td></tr></table></details><details><summary>- Black-Out</summary><table><tr><td align=""justify"">"
-13633;284;testo;modello markdown;l'automazione non la distingue;l'integrazione non la distingue
-13633;1089;testo;modello markdown;"(automazione «VMC Master - Ripartenza della VMC»;";"(logica «Ripartenza della VMC» dell'integrazione;"
-13633;1534;testo;modello markdown;dello script della Fascia;della procedura della Fascia
-13634;21;sottomenu;voce 17;- Avvisi (riquadro degli Avvisi;"</td></tr></table></details><details><summary>- Avvisi</summary><table><tr><td align=""justify"">"
-13634;55;testo;modello markdown;avviso di aggiornamento del Package;avviso di aggiornamento dell'integrazione
-13636;21;sottomenu;voce 17;<b>CAMBIO MANUALE DELLA VELOCITÀ:</b>;"</td></tr></table></details><details><summary>Cambio manuale della velocità</summary><table><tr><td align=""justify"">"
-13636;64;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13645;111;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13646;137;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13648;99;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13650;21;sottomenu;voce 17;"<table width=""100%"">";</details><details><summary>Cambio di velocità durante un'allerta (comportamento misurato)</summary>
-13657;735;testo;modello markdown;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3], si ferma;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3, voce 7], si ferma
-13661;21;sottomenu;voce 17;"Esempio: la VMC è a Velocità 2 e la CO₂ sale;";</details><details><summary>Esempi</summary>
-13666;21;sottomenu;voce 17;<b>CALENDARIO:</b>;"</td></tr></table></details><details><summary>Calendario</summary><table><tr><td align=""justify"">"
-13666;173;testo;modello markdown;dello script della Fascia;della procedura della Fascia
-13667;425;testo;modello markdown;dello script della Fascia;della procedura della Fascia
-13669;21;sottomenu;voce 17;<b>COSA SUCCEDE SE SI SPEGNE UN INTERRUTTORE;"</td></tr></table></details><details><summary>Cosa succede se si spegne un interruttore</summary><table><tr><td align=""justify"">"
-13672;227;testo;modello markdown;finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3];finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7]
-13673;492;testo;modello markdown;Se invece si entra prima nel Calendario, oppure è già in corso un'altra allerta, e poi sale l'umidità, l'allerta Umidità non scatta e l'interruttore si spegne normalmente (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3];Se invece si entra prima nel Calendario, oppure è già in corso un'altra allerta, e poi sale l'umidità, l'allerta Umidità non scatta e l'interruttore si spegne normalmente (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7]
-13678;21;sottomenu;voce 17;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/18_priorita_allarmi.png";</details><details><summary>Schemi</summary>
-13685;19;sottomenu;voce 17;;</details></blockquote>
-13696;19;sottomenu;voce 18;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
-13698;83;testo;modello markdown;Il Package lo ricava dal;L'integrazione lo ricava dal
-13702;19;sottomenu;voce 18;<b>Perché il Punto di Rugiada.</b>;"</td></tr></table></details><details><summary>Perché il Punto di Rugiada</summary><table><tr><td align=""justify"">"
-13707;19;sottomenu;voce 18;<b>Come si legge.</b>;"</td></tr></table></details><details><summary>Come si legge</summary><table><tr><td align=""justify"">"
-13707;41;testo;modello markdown;Il Package confronta il Punto di Rugiada Interno;L'integrazione confronta il Punto di Rugiada Interno
-13723;19;sottomenu;voce 18;<b>Esempi.</b>;</details><details><summary>Esempi</summary>
-13727;19;sottomenu;voce 18;<b>Altri valori.</b>;"</td></tr></table></details><details><summary>Altri valori</summary><table><tr><td align=""justify"">"
-13730;19;sottomenu;voce 18;<b>Solo informativo.</b>;"</td></tr></table></details><details><summary>Solo informativo</summary><table><tr><td align=""justify"">"
-13732;19;sottomenu;voce 18;<b>Tabella di consultazione.</b>;"</td></tr></table></details><details><summary>Tabella di consultazione</summary><table><tr><td align=""justify"">"
-13738;19;sottomenu;voce 18;;</details></blockquote>
-13749;19;sottomenu;voce 19;"<p align=""center"">";<blockquote><details><summary>Grafico Muffa</summary>
-13758;19;sottomenu;voce 19;<b>Che cos'è.</b>;</details><details><summary>Che cos'è</summary>
-13768;19;sottomenu;voce 19;<b>Fonte.</b>;"</td></tr></table></details><details><summary>Fonte</summary><table><tr><td align=""justify"">"
-13771;19;sottomenu;voce 19;<b>Come si calcolano le medie.</b>;"</td></tr></table></details><details><summary>Come si calcolano le medie</summary><table><tr><td align=""justify"">"
-13779;19;sottomenu;voce 19;<b>Periodo di avvio.</b>;"</td></tr></table></details><details><summary>Periodo di avvio</summary><table><tr><td align=""justify"">"
-13788;19;sottomenu;voce 19;--- ### Tabella Livelli;</details><details><summary>Tabella Livelli</summary>
-13820;19;sottomenu;voce 19;--- ### Logica dell'Andamento;</details><details><summary>Logica dell'Andamento</summary>
-13878;19;sottomenu;voce 19;--- ### Soglie di Rischio;</details><details><summary>Soglie di Rischio</summary>
-13932;19;sottomenu;voce 19;--- *Mantieni l’ambiente sotto controllo:;</details></blockquote>
-13948;19;sottomenu;voce 20;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
-13952;19;sottomenu;voce 20;<b>Come funziona.</b>;"</td></tr></table></details><details><summary>Come funziona</summary><table><tr><td align=""justify"">"
-13967;19;sottomenu;voce 20;<b>Da dove vengono le portate.</b>;</details><details><summary>Da dove vengono le portate</summary>
-13973;19;sottomenu;voce 20;<b>Quanto dura un ricambio.</b>;"</td></tr></table></details><details><summary>Quanto dura un ricambio</summary><table><tr><td align=""justify"">"
-13978;19;sottomenu;voce 20;<b>Esempio.</b>;</details><details><summary>Esempio</summary>
-13988;19;sottomenu;voce 20;<b>Ricambio in corso.</b>;</details><details><summary>Ricambio in corso</summary>
-13993;19;sottomenu;voce 20;<b>Totali del giorno.</b>;"</td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align=""justify"">"
-13999;19;sottomenu;voce 20;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
-14004;19;sottomenu;voce 20;;</details></blockquote>
-14049;19;sottomenu;voce 22;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
-14053;90;testo;modello markdown;il LED bianco si accende e si spegne lentamente,;il LED verde si accende e si spegne lentamente,
-14055;41;testo;modello markdown;il LED giallo (allerta che blocca la VMC) e il LED grigio (OFF-Line) lampeggiano.;il LED giallo (allerta che blocca la VMC) e il LED viola (OFF-Line) lampeggiano.
-14057;19;sottomenu;voce 22;<b>Colore del LED e del flusso.</b>;"</td></tr></table></details><details><summary>Colore del LED e del flusso</summary><table><tr><td align=""justify"">"
-14061;80;testo;modello markdown;"<font color=""#a6ada2"">■</font> Grigio</td>";"<font color=""#a669d1"">■</font> Viola</td>"
-14062;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
-14063;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
-14070;114;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261203
-14070;259;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261203
-14071;19;sottomenu;voce 22;<b>Scritte Alert sotto i tasti.</b>;</details><details><summary>Scritte Alert sotto i tasti</summary>
-14083;19;sottomenu;voce 22;<b>Come funziona.</b>;</details><details><summary>Come funziona</summary>
-14085;33;testo;modello markdown;che leggono le spie e le allerte dell'automazione. Servono solo all'interfaccia: non comandano la VMC e non registrano storico. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli.;che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia: non comandano la VMC. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. Nel sensore [Stato LED Interfaccia] il LED verde ha il valore «bianco» e il LED viola il valore «grigio».
-14089;19;sottomenu;voce 22;;</details></blockquote>
-14090;1;aggiunta;modello markdown;Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. </td></tr></table> </details>;"
+12879;19;sottomenu;voce 15;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+12880;46;testo;modello markdown;"[Volume Media Player] da 0 a 1 (passo 0,05; 0,30 = 30 %); orari di inizio e fine della Notifica Audio in ore e minuti. I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli.";"[Volume Media Player] da 0 a 1 (passo 0,05; 0,30 = 30 %); orari di inizio e fine della Notifica Audio in ore e minuti; [Luminosità Lampadina] da 5 a 100 % (passo 5); orari di inizio e fine del Segnale Luminoso in ore e minuti. I valori impostati dai Profili si possono poi modificare liberamente entro i rispettivi intervalli. La voce che legge le Notifiche Audio si sceglie in [Seleziona Voce Notifiche Audio], fra quelle installate in Home Assistant, e il suo nome in [Seleziona Nome Voce] («Predefinita» o uno dei nomi italiani della voce, per esempio Elsa o Diego di Home Assistant Cloud). Il Profilo Audio rimette Google Translate (se è installato) con il nome «Predefinita»."
+12884;19;sottomenu;voce 15;;</details></blockquote>
+12889;19;testo;modello markdown;<summary><b>16 Booleans ON</b></summary>;<summary><b>16 Spie e Interruttori ON</b></summary>
+12891;19;sottomenu;voce 16;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+12892;89;testo;modello markdown;"le variabili booleane (input_boolean) del Package che in questo momento sono su ON. Sono le «spie» con cui le automazioni ricordano quale logica sta comandando la VMC e a quale velocità tornare. Le variabili sono raggruppate per funzione: un riquadro compare solo se almeno una sua variabile è ON; se nessuna è ON la voce resta vuota.";"le spie e gli interruttori dell'integrazione che in questo momento sono su ON. Con le «spie» l'integrazione ricorda quale logica sta comandando la VMC e a quale velocità tornare. Spie e interruttori sono raggruppati per funzione: un riquadro compare solo se almeno uno dei suoi è ON; se nessuno è ON la voce resta vuota."
+12898;19;sottomenu;voce 16;<b>A cosa serve.</b>;"</td></tr></table></details><details><summary>A cosa serve</summary><table><tr><td align=""justify"">"
+12908;19;sottomenu;voce 16;<b>N.b.</b>;"</td></tr></table></details><details><summary>N.b.</summary><table><tr><td align=""justify"">"
+12908;31;testo;modello markdown;Le spie sono gestite solo dalle automazioni e non vanno modificate a mano.;Le spie sono gestite solo dall'integrazione e non si possono modificare a mano.
+12909;49;testo;modello markdown;le spie (e le schede aperte dell'interfaccia) vengono riportate su OFF, mentre gli interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF e arresta la VMC.;le spie vengono riportate su OFF, mentre le schede e le finestre aperte dell'interfaccia, gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del Segnale Luminoso restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF, [Invio Notifica Audio] e [Invio Segnale Luminoso] (dalla 10.3.1 anche la sua lampadina, se mostra il segnale) e arresta la VMC.
+12916;19;sottomenu;voce 16;{% if is_state('switch.vmc_master_opzioni_vmc', 'on') or;</details></blockquote>
+12916;35;nome;modello markdown;input_boolean.vmc_master_opzioni_vmc;switch.vmc_master_opzioni_vmc
+12918;29;nome;modello markdown;input_boolean.vmc_master_opzioni_monitoraggio_sensori;switch.vmc_master_opzioni_monitoraggio_sensori
+12920;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_offset_sensori;switch.vmc_master_opzioni_interruttore_offset_sensori
+12922;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra;switch.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra
+12924;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_sensori_vmc_interni;switch.vmc_master_opzioni_interruttore_sensori_vmc_interni
+12926;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_calendario;switch.vmc_master_opzioni_interruttore_calendario
+12928;29;nome;modello markdown;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
+12930;29;nome;modello markdown;input_boolean.vmc_master_opzioni_punto_di_rugiada;switch.vmc_master_opzioni_punto_di_rugiada
+12932;29;nome;modello markdown;input_boolean.vmc_master_opzioni_calendario_main;switch.vmc_master_opzioni_calendario_main
+12934;29;nome;modello markdown;input_boolean.vmc_master_opzioni_calendario;switch.vmc_master_opzioni_calendario
+12936;29;nome;modello markdown;input_boolean.vmc_master_opzioni_free_heating_o_free_cooling;switch.vmc_master_opzioni_free_heating_o_free_cooling
+12937;38;nome;modello markdown;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
+12939;29;nome;modello markdown;input_boolean.vmc_master_opzioni_avvisi_grafici;switch.vmc_master_opzioni_avvisi_grafici
+12941;29;nome;modello markdown;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+12943;29;nome;modello markdown;input_boolean.vmc_master_opzioni_scelta_sensori;switch.vmc_master_opzioni_scelta_sensori
+12945;29;nome;modello markdown;input_boolean.vmc_master_opzioni_elementi_chimici;switch.vmc_master_opzioni_elementi_chimici
+12946;38;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_audio;switch.vmc_master_opzione_finestra_audio
+12947;24;aggiunta;modello markdown;or is_state('input_boolean.vmc_master_opzione_finestra_audio', 'on'); or is_state('switch.vmc_master_opzione_finestra_segnale_luminoso', 'on')
+12948;32;nome;modello markdown;input_boolean.vmc_master_conferma_pulizia_cronologia;switch.vmc_master_conferma_pulizia_cronologia
+12949;32;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_prossime_letture;switch.vmc_master_opzione_finestra_prossime_letture
+12950;32;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_tempi_attesa;binary_sensor.vmc_master_opzione_finestra_tempi_attesa
+12951;32;nome;modello markdown;input_boolean.vmc_master_attese_inizializzate;binary_sensor.vmc_master_attese_inizializzate
+12959;29;nome;modello markdown;input_boolean.vmc_master_opzioni_vmc;switch.vmc_master_opzioni_vmc
+12961;29;nome;modello markdown;input_boolean.vmc_master_opzioni_monitoraggio_sensori;switch.vmc_master_opzioni_monitoraggio_sensori
+12964;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_offset_sensori;switch.vmc_master_opzioni_interruttore_offset_sensori
+12967;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra;switch.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra
+12971;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_sensori_vmc_interni;switch.vmc_master_opzioni_interruttore_sensori_vmc_interni
+12975;29;nome;modello markdown;input_boolean.vmc_master_opzioni_interruttore_calendario;switch.vmc_master_opzioni_interruttore_calendario
+12978;29;nome;modello markdown;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
+12981;29;nome;modello markdown;input_boolean.vmc_master_opzioni_punto_di_rugiada;switch.vmc_master_opzioni_punto_di_rugiada
+12984;29;nome;modello markdown;input_boolean.vmc_master_opzioni_calendario_main;switch.vmc_master_opzioni_calendario_main
+12987;29;nome;modello markdown;input_boolean.vmc_master_opzioni_calendario;switch.vmc_master_opzioni_calendario
+12989;29;nome;modello markdown;input_boolean.vmc_master_opzioni_free_heating_o_free_cooling;switch.vmc_master_opzioni_free_heating_o_free_cooling
+12992;29;nome;modello markdown;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
+12994;29;nome;modello markdown;input_boolean.vmc_master_opzioni_avvisi_grafici;switch.vmc_master_opzioni_avvisi_grafici
+12997;29;nome;modello markdown;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+13000;29;nome;modello markdown;input_boolean.vmc_master_opzioni_scelta_sensori;switch.vmc_master_opzioni_scelta_sensori
+13003;29;nome;modello markdown;input_boolean.vmc_master_opzioni_elementi_chimici;switch.vmc_master_opzioni_elementi_chimici
+13005;37;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_audio;switch.vmc_master_opzione_finestra_audio
+13006;80;aggiunta;modello markdown;%}vmc_master_opzione_finestra_audio: On <br>{% endif %};{% if is_state('switch.vmc_master_opzione_finestra_segnale_luminoso', 'on') %}vmc_master_opzione_finestra_segnale_luminoso: On <br>{% endif %}
+13007;35;nome;modello markdown;input_boolean.vmc_master_conferma_pulizia_cronologia;switch.vmc_master_conferma_pulizia_cronologia
+13008;35;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_prossime_letture;switch.vmc_master_opzione_finestra_prossime_letture
+13009;35;nome;modello markdown;input_boolean.vmc_master_opzione_finestra_tempi_attesa;binary_sensor.vmc_master_opzione_finestra_tempi_attesa
+13010;35;nome;modello markdown;input_boolean.vmc_master_attese_inizializzate;binary_sensor.vmc_master_attese_inizializzate
+13020;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
+13022;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario
+13024;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating
+13026;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling
+13028;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
+13030;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita
+13031;38;nome;modello markdown;input_boolean.vmc_master_notifica_audio;switch.vmc_master_notifica_audio
+13032;24;aggiunta;modello markdown;or is_state('input_boolean.vmc_master_notifica_audio', 'on'); or is_state('switch.vmc_master_segnale_luminoso', 'on')
+13038;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita
+13041;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
+13044;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario
+13047;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating
+13050;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling
+13053;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
+13056;29;nome;modello markdown;input_boolean.vmc_master_notifica_audio;switch.vmc_master_notifica_audio
+13057;66;aggiunta;modello markdown;%}vmc_master_notifica_audio: On <br>{% endif %};{% if is_state('switch.vmc_master_segnale_luminoso', 'on') %}vmc_master_segnale_luminoso: On <br>{% endif %}
+13066;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
+13068;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi_spia;binary_sensor.vmc_master_opzioni_accendi_spegni_avvisi_spia
+13070;29;nome;modello markdown;input_boolean.vmc_master_notifica_status_vmc;switch.vmc_master_notifica_status_vmc
+13072;29;nome;modello markdown;input_boolean.vmc_master_avvio_home_assistant_in_corso_per_audio;binary_sensor.vmc_master_avvio_home_assistant_in_corso_per_audio
+13076;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
+13079;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi_spia;binary_sensor.vmc_master_opzioni_accendi_spegni_avvisi_spia
+13082;29;nome;modello markdown;input_boolean.vmc_master_notifica_status_vmc;switch.vmc_master_notifica_status_vmc
+13084;29;nome;modello markdown;input_boolean.vmc_master_avvio_home_assistant_in_corso_per_audio;binary_sensor.vmc_master_avvio_home_assistant_in_corso_per_audio
+13094;29;nome;modello markdown;input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia;binary_sensor.vmc_master_congelamento_verifica_soglia_valore_spia
+13101;29;nome;modello markdown;input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia;binary_sensor.vmc_master_congelamento_verifica_soglia_valore_spia
+13114;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_congelamento;binary_sensor.vmc_master_spia_velocita_0_congelamento
+13116;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_congelamento;binary_sensor.vmc_master_spia_velocita_1_congelamento
+13118;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_congelamento;binary_sensor.vmc_master_spia_velocita_2_congelamento
+13120;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_congelamento;binary_sensor.vmc_master_spia_velocita_3_congelamento
+13122;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_congelamento;binary_sensor.vmc_master_spia_velocita_4_congelamento
+13124;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_congelamento;binary_sensor.vmc_master_spia_velocita_iperventilazione_congelamento
+13126;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_congelamento;binary_sensor.vmc_master_spia_velocita_notturna_congelamento
+13128;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_congelamento;binary_sensor.vmc_master_spia_velocita_freecooling_congelamento
+13138;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_congelamento;binary_sensor.vmc_master_spia_velocita_0_congelamento
+13141;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_congelamento;binary_sensor.vmc_master_spia_velocita_1_congelamento
+13144;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_congelamento;binary_sensor.vmc_master_spia_velocita_2_congelamento
+13147;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_congelamento;binary_sensor.vmc_master_spia_velocita_3_congelamento
+13150;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_congelamento;binary_sensor.vmc_master_spia_velocita_4_congelamento
+13153;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_congelamento;binary_sensor.vmc_master_spia_velocita_iperventilazione_congelamento
+13157;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_congelamento;binary_sensor.vmc_master_spia_velocita_notturna_congelamento
+13160;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_congelamento;binary_sensor.vmc_master_spia_velocita_freecooling_congelamento
+13171;29;nome;modello markdown;input_boolean.vmc_master_umidita_verifica_soglia_valore_spia;binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia
+13173;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_0;binary_sensor.vmc_master_spia_umidita_velocita_0
+13175;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_1;binary_sensor.vmc_master_spia_umidita_velocita_1
+13177;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_2;binary_sensor.vmc_master_spia_umidita_velocita_2
+13179;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_3;binary_sensor.vmc_master_spia_umidita_velocita_3
+13181;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_4;binary_sensor.vmc_master_spia_umidita_velocita_4
+13183;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_iperventilazione;binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione
+13185;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_notturna;binary_sensor.vmc_master_spia_umidita_velocita_notturna
+13187;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_freecooling;binary_sensor.vmc_master_spia_umidita_velocita_freecooling
+13194;29;nome;modello markdown;input_boolean.vmc_master_umidita_verifica_soglia_valore_spia;binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia
+13197;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_0;binary_sensor.vmc_master_spia_umidita_velocita_0
+13200;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_1;binary_sensor.vmc_master_spia_umidita_velocita_1
+13203;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_2;binary_sensor.vmc_master_spia_umidita_velocita_2
+13206;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_3;binary_sensor.vmc_master_spia_umidita_velocita_3
+13209;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_4;binary_sensor.vmc_master_spia_umidita_velocita_4
+13212;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_iperventilazione;binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione
+13215;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_notturna;binary_sensor.vmc_master_spia_umidita_velocita_notturna
+13218;29;nome;modello markdown;input_boolean.vmc_master_spia_umidita_velocita_freecooling;binary_sensor.vmc_master_spia_umidita_velocita_freecooling
+13228;35;nome;modello markdown;input_boolean.vmc_master_spia_co2_o_voc;binary_sensor.vmc_master_spia_co2_o_voc
+13230;29;nome;modello markdown;input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0;binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
+13232;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_co2_o_voc;binary_sensor.vmc_master_spia_velocita_0_co2_o_voc
+13234;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_co2_o_voc;binary_sensor.vmc_master_spia_velocita_1_co2_o_voc
+13236;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_co2_o_voc;binary_sensor.vmc_master_spia_velocita_2_co2_o_voc
+13238;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_co2_o_voc;binary_sensor.vmc_master_spia_velocita_3_co2_o_voc
+13240;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_co2_o_voc;binary_sensor.vmc_master_spia_velocita_4_co2_o_voc
+13242;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc;binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc
+13244;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc;binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc
+13246;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc;binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc
+13248;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr;binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr
+13255;29;nome;modello markdown;input_boolean.vmc_master_spia_co2_o_voc;binary_sensor.vmc_master_spia_co2_o_voc
+13257;29;nome;modello markdown;input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0;binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
+13260;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_co2_o_voc;binary_sensor.vmc_master_spia_velocita_0_co2_o_voc
+13263;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_co2_o_voc;binary_sensor.vmc_master_spia_velocita_1_co2_o_voc
+13266;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_co2_o_voc;binary_sensor.vmc_master_spia_velocita_2_co2_o_voc
+13269;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_co2_o_voc;binary_sensor.vmc_master_spia_velocita_3_co2_o_voc
+13272;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_co2_o_voc;binary_sensor.vmc_master_spia_velocita_4_co2_o_voc
+13275;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc;binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc
+13278;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc;binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc
+13281;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc;binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc
+13284;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr;binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr
+13295;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio
+13297;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio
+13299;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio
+13301;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio
+13303;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio
+13305;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio
+13307;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio
+13309;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio
+13316;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio
+13319;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio
+13322;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio
+13325;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio
+13328;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio
+13331;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio
+13334;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio
+13338;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio
+13349;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling
+13351;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating
+13358;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling
+13362;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating
+13374;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_lunedi_1;binary_sensor.vmc_master_spia_calendario_lunedi_1
+13376;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_lunedi_2;binary_sensor.vmc_master_spia_calendario_lunedi_2
+13378;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_martedi_1;binary_sensor.vmc_master_spia_calendario_martedi_1
+13380;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_martedi_2;binary_sensor.vmc_master_spia_calendario_martedi_2
+13382;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_mercoledi_1;binary_sensor.vmc_master_spia_calendario_mercoledi_1
+13384;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_mercoledi_2;binary_sensor.vmc_master_spia_calendario_mercoledi_2
+13386;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_giovedi_1;binary_sensor.vmc_master_spia_calendario_giovedi_1
+13388;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_giovedi_2;binary_sensor.vmc_master_spia_calendario_giovedi_2
+13390;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_venerdi_1;binary_sensor.vmc_master_spia_calendario_venerdi_1
+13392;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_venerdi_2;binary_sensor.vmc_master_spia_calendario_venerdi_2
+13394;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_sabato_1;binary_sensor.vmc_master_spia_calendario_sabato_1
+13396;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_sabato_2;binary_sensor.vmc_master_spia_calendario_sabato_2
+13398;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_domenica_1;binary_sensor.vmc_master_spia_calendario_domenica_1
+13400;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_domenica_2;binary_sensor.vmc_master_spia_calendario_domenica_2
+13407;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_lunedi_1;binary_sensor.vmc_master_spia_calendario_lunedi_1
+13410;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_lunedi_2;binary_sensor.vmc_master_spia_calendario_lunedi_2
+13413;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_martedi_1;binary_sensor.vmc_master_spia_calendario_martedi_1
+13416;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_martedi_2;binary_sensor.vmc_master_spia_calendario_martedi_2
+13419;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_mercoledi_1;binary_sensor.vmc_master_spia_calendario_mercoledi_1
+13422;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_mercoledi_2;binary_sensor.vmc_master_spia_calendario_mercoledi_2
+13425;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_giovedi_1;binary_sensor.vmc_master_spia_calendario_giovedi_1
+13428;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_giovedi_2;binary_sensor.vmc_master_spia_calendario_giovedi_2
+13431;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_venerdi_1;binary_sensor.vmc_master_spia_calendario_venerdi_1
+13434;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_venerdi_2;binary_sensor.vmc_master_spia_calendario_venerdi_2
+13437;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_sabato_1;binary_sensor.vmc_master_spia_calendario_sabato_1
+13440;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_sabato_2;binary_sensor.vmc_master_spia_calendario_sabato_2
+13443;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_domenica_1;binary_sensor.vmc_master_spia_calendario_domenica_1
+13446;29;nome;modello markdown;input_boolean.vmc_master_spia_calendario_domenica_2;binary_sensor.vmc_master_spia_calendario_domenica_2
+13456;35;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0;binary_sensor.vmc_master_spia_velocita_0
+13457;38;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1;binary_sensor.vmc_master_spia_velocita_1
+13458;38;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2;binary_sensor.vmc_master_spia_velocita_2
+13459;38;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3;binary_sensor.vmc_master_spia_velocita_3
+13460;38;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4;binary_sensor.vmc_master_spia_velocita_4
+13462;35;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione;binary_sensor.vmc_master_spia_velocita_iperventilazione
+13462;112;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna;binary_sensor.vmc_master_spia_velocita_notturna
+13462;181;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling;binary_sensor.vmc_master_spia_velocita_freecooling
+13467;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0;binary_sensor.vmc_master_spia_velocita_0
+13469;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1;binary_sensor.vmc_master_spia_velocita_1
+13471;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2;binary_sensor.vmc_master_spia_velocita_2
+13473;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3;binary_sensor.vmc_master_spia_velocita_3
+13475;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4;binary_sensor.vmc_master_spia_velocita_4
+13477;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione;binary_sensor.vmc_master_spia_velocita_iperventilazione
+13480;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna;binary_sensor.vmc_master_spia_velocita_notturna
+13483;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling;binary_sensor.vmc_master_spia_velocita_freecooling
+13494;29;nome;modello markdown;input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia;binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia
+13501;29;nome;modello markdown;input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia;binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia
+13513;35;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore
+13513;131;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore
+13513;227;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore
+13513;324;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore
+13513;421;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore
+13513;518;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore
+13513;630;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore
+13513;734;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore
+13521;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore
+13525;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore
+13529;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore
+13533;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore
+13537;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore
+13541;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore
+13545;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore
+13549;29;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore;binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore
+13561;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_congelamento;switch.vmc_master_notifica_allerta_congelamento
+13562;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_differenza_temp_int_est;switch.vmc_master_notifica_allerta_differenza_temp_int_est
+13563;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_inquinanti;switch.vmc_master_notifica_allerta_inquinanti
+13564;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_pdr;switch.vmc_master_notifica_allerta_pdr
+13565;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_freecooling_heating;switch.vmc_master_notifica_allerta_freecooling_heating
+13566;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_umidita;switch.vmc_master_notifica_allerta_umidita
+13567;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_black_out;switch.vmc_master_notifica_allerta_black_out
+13568;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_status_velocita;switch.vmc_master_notifica_allerta_status_velocita
+13569;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_riepilogo;switch.vmc_master_notifica_allerta_riepilogo
+13574;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_congelamento;switch.vmc_master_notifica_allerta_congelamento
+13576;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_differenza_temp_int_est;switch.vmc_master_notifica_allerta_differenza_temp_int_est
+13578;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_inquinanti;switch.vmc_master_notifica_allerta_inquinanti
+13580;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_pdr;switch.vmc_master_notifica_allerta_pdr
+13582;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_freecooling_heating;switch.vmc_master_notifica_allerta_freecooling_heating
+13584;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_umidita;switch.vmc_master_notifica_allerta_umidita
+13586;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_black_out;switch.vmc_master_notifica_allerta_black_out
+13588;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_status_velocita;switch.vmc_master_notifica_allerta_status_velocita
+13590;29;nome;modello markdown;input_boolean.vmc_master_notifica_allerta_riepilogo;switch.vmc_master_notifica_allerta_riepilogo
+13600;29;nome;modello markdown;input_boolean.vmc_master_popup_versione_corrente_vs_repository;binary_sensor.vmc_master_popup_versione_corrente_vs_repository
+13605;29;nome;modello markdown;input_boolean.vmc_master_popup_versione_corrente_vs_repository;binary_sensor.vmc_master_popup_versione_corrente_vs_repository
+13617;21;sottomenu;voce 17;<b>PRIORITA' DI ATTIVAZIONE DEGLI ALLARMI;<blockquote><details><summary>Priorità di attivazione degli allarmi</summary>
+13619;24;testo;modello markdown;I Secondi indicati sono fissi e non vanno modificati: il Profilo Inizializzazione li riporta comunque ai valori;I Secondi indicati sono fissi e non si possono modificare.
+13620;21;testo;modello markdown;originali. Mentre l'automazione;Mentre l'integrazione
+13627;21;sottomenu;voce 17;- Congelamento ≤ -18 [°C];"</td></tr></table></details><details><summary>- Congelamento</summary><table><tr><td align=""justify"">"
+13628;21;sottomenu;voce 17;- VMC Sensori Int. Δ Temp. > 23 [°C]:;"</td></tr></table></details><details><summary>- VMC Sensori Int. Δ Temp. > 23 [°C]</summary><table><tr><td align=""justify"">"
+13629;21;sottomenu;voce 17;- Inquinanti (CO₂ e VOC):;"</td></tr></table></details><details><summary>- Inquinanti (CO₂ e VOC)</summary><table><tr><td align=""justify"">"
+13630;21;sottomenu;voce 17;- Sup. Lim. Δ PdR con Inquinanti:;"</td></tr></table></details><details><summary>- Sup. Lim. Δ PdR con Inquinanti</summary><table><tr><td align=""justify"">"
+13631;21;sottomenu;voce 17;- Sup. Lim. Δ PdR:;"</td></tr></table></details><details><summary>- Sup. Lim. Δ PdR</summary><table><tr><td align=""justify"">"
+13632;21;sottomenu;voce 17;- Free Cool./Heat. con Inquinanti:;"</td></tr></table></details><details><summary>- Free Cool./Heat. con Inquinanti</summary><table><tr><td align=""justify"">"
+13633;21;sottomenu;voce 17;- Free Cool./Heat.:;"</td></tr></table></details><details><summary>- Free Cool./Heat.</summary><table><tr><td align=""justify"">"
+13634;21;sottomenu;voce 17;- Umidità: 28 Secondi;"</td></tr></table></details><details><summary>- Umidità</summary><table><tr><td align=""justify"">"
+13634;337;testo;modello markdown;un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3];un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3, voce 7]
+13635;21;sottomenu;voce 17;- Black-Out:;"</td></tr></table></details><details><summary>- Black-Out</summary><table><tr><td align=""justify"">"
+13635;284;testo;modello markdown;l'automazione non la distingue;l'integrazione non la distingue
+13635;1089;testo;modello markdown;"(automazione «VMC Master - Ripartenza della VMC»;";"(logica «Ripartenza della VMC» dell'integrazione;"
+13635;1534;testo;modello markdown;dello script della Fascia;della procedura della Fascia
+13636;21;sottomenu;voce 17;- Avvisi (riquadro degli Avvisi;"</td></tr></table></details><details><summary>- Avvisi</summary><table><tr><td align=""justify"">"
+13636;55;testo;modello markdown;avviso di aggiornamento del Package;avviso di aggiornamento dell'integrazione
+13638;21;sottomenu;voce 17;<b>CAMBIO MANUALE DELLA VELOCITÀ:</b>;"</td></tr></table></details><details><summary>Cambio manuale della velocità</summary><table><tr><td align=""justify"">"
+13638;64;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13647;111;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13648;137;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13650;99;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13652;21;sottomenu;voce 17;"<table width=""100%"">";</details><details><summary>Cambio di velocità durante un'allerta (comportamento misurato)</summary>
+13659;735;testo;modello markdown;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3], si ferma;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3, voce 7], si ferma
+13663;21;sottomenu;voce 17;"Esempio: la VMC è a Velocità 2 e la CO₂ sale;";</details><details><summary>Esempi</summary>
+13668;21;sottomenu;voce 17;<b>CALENDARIO:</b>;"</td></tr></table></details><details><summary>Calendario</summary><table><tr><td align=""justify"">"
+13668;173;testo;modello markdown;dello script della Fascia;della procedura della Fascia
+13669;425;testo;modello markdown;dello script della Fascia;della procedura della Fascia
+13671;21;sottomenu;voce 17;<b>COSA SUCCEDE SE SI SPEGNE UN INTERRUTTORE;"</td></tr></table></details><details><summary>Cosa succede se si spegne un interruttore</summary><table><tr><td align=""justify"">"
+13674;227;testo;modello markdown;finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3];finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7]
+13675;492;testo;modello markdown;Se invece si entra prima nel Calendario, oppure è già in corso un'altra allerta, e poi sale l'umidità, l'allerta Umidità non scatta e l'interruttore si spegne normalmente (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3];Se invece si entra prima nel Calendario, oppure è già in corso un'altra allerta, e poi sale l'umidità, l'allerta Umidità non scatta e l'interruttore si spegne normalmente (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7]
+13680;21;sottomenu;voce 17;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/18_priorita_allarmi.png";</details><details><summary>Schemi</summary>
+13687;19;sottomenu;voce 17;;</details></blockquote>
+13698;19;sottomenu;voce 18;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+13700;83;testo;modello markdown;Il Package lo ricava dal;L'integrazione lo ricava dal
+13704;19;sottomenu;voce 18;<b>Perché il Punto di Rugiada.</b>;"</td></tr></table></details><details><summary>Perché il Punto di Rugiada</summary><table><tr><td align=""justify"">"
+13709;19;sottomenu;voce 18;<b>Come si legge.</b>;"</td></tr></table></details><details><summary>Come si legge</summary><table><tr><td align=""justify"">"
+13709;41;testo;modello markdown;Il Package confronta il Punto di Rugiada Interno;L'integrazione confronta il Punto di Rugiada Interno
+13725;19;sottomenu;voce 18;<b>Esempi.</b>;</details><details><summary>Esempi</summary>
+13729;19;sottomenu;voce 18;<b>Altri valori.</b>;"</td></tr></table></details><details><summary>Altri valori</summary><table><tr><td align=""justify"">"
+13732;19;sottomenu;voce 18;<b>Solo informativo.</b>;"</td></tr></table></details><details><summary>Solo informativo</summary><table><tr><td align=""justify"">"
+13734;19;sottomenu;voce 18;<b>Tabella di consultazione.</b>;"</td></tr></table></details><details><summary>Tabella di consultazione</summary><table><tr><td align=""justify"">"
+13740;19;sottomenu;voce 18;;</details></blockquote>
+13751;19;sottomenu;voce 19;"<p align=""center"">";<blockquote><details><summary>Grafico Muffa</summary>
+13760;19;sottomenu;voce 19;<b>Che cos'è.</b>;</details><details><summary>Che cos'è</summary>
+13770;19;sottomenu;voce 19;<b>Fonte.</b>;"</td></tr></table></details><details><summary>Fonte</summary><table><tr><td align=""justify"">"
+13773;19;sottomenu;voce 19;<b>Come si calcolano le medie.</b>;"</td></tr></table></details><details><summary>Come si calcolano le medie</summary><table><tr><td align=""justify"">"
+13781;19;sottomenu;voce 19;<b>Periodo di avvio.</b>;"</td></tr></table></details><details><summary>Periodo di avvio</summary><table><tr><td align=""justify"">"
+13790;19;sottomenu;voce 19;--- ### Tabella Livelli;</details><details><summary>Tabella Livelli</summary>
+13822;19;sottomenu;voce 19;--- ### Logica dell'Andamento;</details><details><summary>Logica dell'Andamento</summary>
+13880;19;sottomenu;voce 19;--- ### Soglie di Rischio;</details><details><summary>Soglie di Rischio</summary>
+13934;19;sottomenu;voce 19;--- *Mantieni l’ambiente sotto controllo:;</details></blockquote>
+13950;19;sottomenu;voce 20;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+13954;19;sottomenu;voce 20;<b>Come funziona.</b>;"</td></tr></table></details><details><summary>Come funziona</summary><table><tr><td align=""justify"">"
+13969;19;sottomenu;voce 20;<b>Da dove vengono le portate.</b>;</details><details><summary>Da dove vengono le portate</summary>
+13975;19;sottomenu;voce 20;<b>Quanto dura un ricambio.</b>;"</td></tr></table></details><details><summary>Quanto dura un ricambio</summary><table><tr><td align=""justify"">"
+13980;19;sottomenu;voce 20;<b>Esempio.</b>;</details><details><summary>Esempio</summary>
+13990;19;sottomenu;voce 20;<b>Ricambio in corso.</b>;</details><details><summary>Ricambio in corso</summary>
+13995;19;sottomenu;voce 20;<b>Totali del giorno.</b>;"</td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align=""justify"">"
+13998;75;testo;modello markdown;(statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella).;(statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella). «Pulisci cronologia Entità» cancella anche i valori orari.
+14005;19;sottomenu;voce 20;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+14010;19;sottomenu;voce 20;;</details></blockquote>
+14055;19;sottomenu;voce 22;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+14059;90;testo;modello markdown;il LED bianco si accende e si spegne lentamente,;il LED verde si accende e si spegne lentamente,
+14061;41;testo;modello markdown;il LED giallo (allerta che blocca la VMC) e il LED grigio (OFF-Line) lampeggiano.;il LED giallo (allerta che blocca la VMC) e il LED viola (OFF-Line) lampeggiano.
+14063;19;sottomenu;voce 22;<b>Colore del LED e del flusso.</b>;"</td></tr></table></details><details><summary>Colore del LED e del flusso</summary><table><tr><td align=""justify"">"
+14067;80;testo;modello markdown;"<font color=""#a6ada2"">■</font> Grigio</td>";"<font color=""#a669d1"">■</font> Viola</td>"
+14068;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
+14069;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
+14076;114;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261203
+14076;259;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261203
+14077;19;sottomenu;voce 22;<b>Scritte Alert sotto i tasti.</b>;</details><details><summary>Scritte Alert sotto i tasti</summary>
+14089;19;sottomenu;voce 22;<b>Come funziona.</b>;</details><details><summary>Come funziona</summary>
+14091;33;testo;modello markdown;che leggono le spie e le allerte dell'automazione. Servono solo all'interfaccia: non comandano la VMC e non registrano storico. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli.;che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia: non comandano la VMC. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. Nel sensore [Stato LED Interfaccia] il LED verde ha il valore «bianco» e il LED viola il valore «grigio».
+14095;19;sottomenu;voce 22;;</details></blockquote>
+14096;1;aggiunta;modello markdown;Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. </td></tr></table> </details>;"
 <details>
 <summary><b>23 Segnale Luminoso</b></summary>
 <table><tr><td align=""justify"">
@@ -2688,26 +2690,26 @@ Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro,
 <br>• [Prova Segnale Luminoso] mostra in fila gli 8 segnali della tabella, 3 s ciascuno (24 s in tutto).
 </td></tr></table>
 </details>"
-14090;1;sottomenu;voce 23;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
-14090;1;sottomenu;voce 23;<b>Colori.</b>;"</td></tr></table></details><details><summary>Colori</summary><table><tr><td align=""justify"">"
-14090;1;sottomenu;voce 23;<b>Come si imposta.</b>;</details><details><summary>Come si imposta</summary>
-14090;1;sottomenu;voce 23;<b>Note.</b>;"</td></tr></table></details><details><summary>Note</summary><table><tr><td align=""justify"">"
-14090;1;sottomenu;voce 23;;</details></blockquote>
-14096;27;nome;condizione;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
-14108;1;riga tolta;riga;input_text.vmc_master_ip_insert;
-14110;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14131;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14139;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14147;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14155;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14163;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14171;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14179;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14188;29;nome;entity;script.vmc_master_upgrade_sensors;button.vmc_master_upgrade_sensors
-14192;39;servizio;perform_action;script.turn_on;button.press
-14194;36;nome;entity_id;script.vmc_master_upgrade_sensors;button.vmc_master_upgrade_sensors
-14200;33;nome;condizione;timer.vmc_master_countdown_script_agg_sensori;sensor.vmc_master_countdown_script_agg_sensori
-14201;25;condizione timer;condizione;state: active;state_not: [unknown, unavailable]
-14203;23;colore riga conto alla rovescia;riga;;color: none
-14203;23;riga conto alla rovescia;riga;timer.vmc_master_countdown_script_agg_sensori;sensor.vmc_master_countdown_script_agg_sensori
-14203;31;nome;entity;timer.vmc_master_countdown_script_agg_sensori;sensor.vmc_master_countdown_script_agg_sensori
+14096;1;sottomenu;voce 23;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+14096;1;sottomenu;voce 23;<b>Colori.</b>;"</td></tr></table></details><details><summary>Colori</summary><table><tr><td align=""justify"">"
+14096;1;sottomenu;voce 23;<b>Come si imposta.</b>;</details><details><summary>Come si imposta</summary>
+14096;1;sottomenu;voce 23;<b>Note.</b>;"</td></tr></table></details><details><summary>Note</summary><table><tr><td align=""justify"">"
+14096;1;sottomenu;voce 23;;</details></blockquote>
+14102;27;nome;condizione;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
+14114;1;riga tolta;riga;input_text.vmc_master_ip_insert;
+14116;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14137;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14145;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14153;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14161;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14169;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14177;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14185;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14194;29;nome;entity;script.vmc_master_upgrade_sensors;button.vmc_master_upgrade_sensors
+14198;39;servizio;perform_action;script.turn_on;button.press
+14200;36;nome;entity_id;script.vmc_master_upgrade_sensors;button.vmc_master_upgrade_sensors
+14206;33;nome;condizione;timer.vmc_master_countdown_script_agg_sensori;sensor.vmc_master_countdown_script_agg_sensori
+14207;25;condizione timer;condizione;state: active;state_not: [unknown, unavailable]
+14209;23;colore riga conto alla rovescia;riga;;color: none
+14209;23;riga conto alla rovescia;riga;timer.vmc_master_countdown_script_agg_sensori;sensor.vmc_master_countdown_script_agg_sensori
+14209;31;nome;entity;timer.vmc_master_countdown_script_agg_sensori;sensor.vmc_master_countdown_script_agg_sensori

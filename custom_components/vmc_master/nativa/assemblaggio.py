@@ -28,7 +28,9 @@ template, tcp, ping e rest):
   Audio rimette Google Translate (``ScriptInterno.alla_partenza``);
 - il Segnale Luminoso (10.3, segnale.py): le sue 10 entità, solo della versione nativa, e
   il suo motore (una lampadina a colori mostra lo stato della VMC), agganciato agli script
-  del motore (``ScriptInterno.aggancia``).
+  del motore (``ScriptInterno.aggancia``);
+- le statistiche orarie dei due totali dell'aria scambiata (10.3.8, statistiche.py):
+  «Pulisci cronologia Entità» cancella anche quelle (``ScriptInterno.aggancia``).
 
 Il collegamento con la voce di configurazione dell'integrazione è della fase 5:
 ``VMCAssemblata.avvia`` riceve chi aggiunge le entità a Home Assistant (``aggiungi``),
@@ -64,6 +66,7 @@ from .sensori_template import (
     in_ordine,
 )
 from .sensori_timer import SensoreTimer, collega_a_stato, crea_sensori_timer
+from .statistiche import StatisticheTotali
 from .tabelle import IMPOSTAZIONI
 from .vmc import CHIAVE_VERSIONE, VMCNativa
 from .voce import SceltaNomeVoceVMC, SceltaVoceVMC, VoceNotifiche
@@ -169,6 +172,8 @@ class VMCAssemblata:
         # il Segnale Luminoso (10.3): chiude le altre finestre di Opzioni con le
         # scritture delle impostazioni native
         self.segnale = SegnaleLuminoso(hass, nome, self.scrittura)
+        # le statistiche orarie dei due totali dell'aria scambiata (10.3.8)
+        self.statistiche = StatisticheTotali(hass, nome)
         self.pulsanti: list[PulsanteVMC] = []
         self.sensori_timer: list[SensoreTimer] = []
         self.annunci_timer: AnnunciDeiTimer | None = None
@@ -254,6 +259,12 @@ class VMCAssemblata:
                 interni.script[f"vmc_{self.nome}_{chiave}"].aggancia(aggancio)
             )
         self.segnale.avvia()
+        # 10.3.8: «Pulisci cronologia Entità» cancella anche le statistiche orarie dei due
+        # totali dell'aria scambiata
+        for chiave, aggancio in self.statistiche.agganci().items():
+            self._annulla.append(
+                interni.script[f"vmc_{self.nome}_{chiave}"].aggancia(aggancio)
+            )
         # 10.3.1: VMC tolta (eliminata, disattivata o ricaricata): la lampadina torna com'era
         self._annulla.append(self.segnale.lascia)
 
