@@ -589,8 +589,9 @@ TESTI = (
         " Assistant resta fermo (per esempio con la memoria del computer piena) fino alla"
         " fine dell'attesa della risposta, o durante un controllo del Ping così a lungo da"
         " non lasciar finire i 3 ping, si ripete subito solo la lettura o il controllo non"
-        " riuscito, fino a 3 volte se Home Assistant si ferma ancora; un blocco più breve,"
-        " a metà attesa, non fa ripetere niente. Così un blocco di Home Assistant da solo"
+        " riuscito, fino a 3 volte se Home Assistant si ferma ancora (poi OFF-Line o"
+        " l'errore compaiono lo stesso); un blocco più breve, a metà attesa, non fa ripetere"
+        " niente. Così un blocco di Home Assistant da solo"
         " non rende la VMC OFF-Line e non scrive errori nel registro; con la VMC davvero"
         " spenta, OFF-Line e l'errore arrivano dopo la ripetizione.",
     ),

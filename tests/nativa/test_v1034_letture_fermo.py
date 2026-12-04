@@ -321,9 +321,9 @@ async def test_ping_vero_con_home_assistant_fermo(hass: HomeAssistant) -> None:
 # ------------------------------------------------------------------- versione 10.3.4
 def test_versione_10_3_4() -> None:
     """Manifest e intestazione della scheda nativa (riga 3) dicono 10.3.4 o una versione
-    dopo (la stessa: tests/test_v1035_colori_led.py); la finestra «Timer Lettura Dati VMC»
-    spiega le letture ripetute con Home Assistant fermo (testo della 10.3.7: quando, solo
-    quale lettura, fino a quante volte; tests/nativa/test_v1037_letture.py)."""
+    dopo (la stessa: tests/test_v1035_colori_led.py); il sottomenu «Timer Lettura Dati VMC»
+    della voce 1 spiega le letture ripetute con Home Assistant fermo (testo della 10.3.7:
+    quando, solo quale lettura, fino a quante volte; tests/nativa/test_v1037_letture.py)."""
     import json
     from pathlib import Path
 
@@ -347,8 +347,9 @@ def test_versione_10_3_4() -> None:
         "Se Home Assistant resta fermo (per esempio con la memoria del computer piena) fino"
         " alla fine dell'attesa della risposta, o durante un controllo del Ping così a lungo"
         " da non lasciar finire i 3 ping, si ripete subito solo la lettura o il controllo non"
-        " riuscito, fino a 3 volte se Home Assistant si ferma ancora; un blocco più breve, a"
-        " metà attesa, non fa ripetere niente. Così un blocco di Home Assistant da solo non"
+        " riuscito, fino a 3 volte se Home Assistant si ferma ancora (poi OFF-Line o l'errore"
+        " compaiono lo stesso); un blocco più breve, a metà attesa, non fa ripetere niente."
+        " Così un blocco di Home Assistant da solo non"
         " rende la VMC OFF-Line e non scrive errori nel registro; con la VMC davvero spenta,"
         " OFF-Line e l'errore arrivano dopo la ripetizione."
     ) in testo

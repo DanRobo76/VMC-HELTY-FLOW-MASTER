@@ -867,8 +867,9 @@ FRASE_10_3_7 = (
     "Se Home Assistant resta fermo (per esempio con la memoria del computer piena) fino alla"
     " fine dell'attesa della risposta, o durante un controllo del Ping così a lungo da non"
     " lasciar finire i 3 ping, si ripete subito solo la lettura o il controllo non riuscito,"
-    " fino a 3 volte se Home Assistant si ferma ancora; un blocco più breve, a metà attesa,"
-    " non fa ripetere niente. Così un blocco di Home Assistant da solo non rende la VMC"
+    " fino a 3 volte se Home Assistant si ferma ancora (poi OFF-Line o l'errore compaiono lo"
+    " stesso); un blocco più breve, a metà attesa, non fa ripetere niente. Così un blocco di"
+    " Home Assistant da solo non rende la VMC"
     " OFF-Line e non scrive errori nel registro; con la VMC davvero spenta, OFF-Line e"
     " l'errore arrivano dopo la ripetizione."
 )
@@ -879,9 +880,9 @@ FRASE_10_3_4 = (
 
 
 def test_testo_timer_lettura_dati_vmc() -> None:
-    """Voce 1, finestra «Timer Lettura Dati VMC»: la frase della 10.3.7 dice quando si
-    ripete, solo quale lettura, fino a quante volte e che cosa succede se Home Assistant si
-    ferma ancora, con i numeri del codice; la frase della 10.3.4 («si ripete subito»
+    """Voce 1 del Pannello Informazioni, sottomenu «Timer Lettura Dati VMC»: la frase della
+    10.3.7 dice quando si ripete, solo quale lettura, fino a quante volte e che cosa succede
+    se Home Assistant si ferma ancora, con i numeri del codice; la frase della 10.3.4 («si ripete subito»
     durante qualsiasi lettura in corso) non c'è più in nessun file. I README non parlano
     delle ripetizioni (la frase sui tempi del Ping vale con Home Assistant che gira).
     FALLISCE sulla 10.3.6 (frase della 10.3.4)."""
