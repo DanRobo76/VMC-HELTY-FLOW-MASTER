@@ -10407,15 +10407,18 @@ cards:
                       title: Sensori - Extra
                       state_color: true
                     - type: markdown
+                      show_empty: false
                       content: |-
                         {%- set g = states('sensor.vmc_master_rischio_muffa_giorni_dati') | float(0) -%}
+                        {%- if g < 84 -%}
                         <ha-icon icon="mdi:calendar-clock"></ha-icon><span style="padding-right: 10px;"></span> <strong>RISCHIO MUFFA: STATUS MEDIE</strong>
 
                         - Media 4 Settimane: {{ [g, 28] | min | round(0) | int }} / 28 giorni{% if g >= 28 %} (completa){% endif %}
                         - Media 8 Settimane: {{ [g, 56] | min | round(0) | int }} / 56 giorni{% if g >= 56 %} (completa){% endif %}
-                        - Media 12 Settimane: {{ [g, 84] | min | round(0) | int }} / 84 giorni{% if g >= 84 %} (completa){% endif %}
+                        - Media 12 Settimane: {{ [g, 84] | min | round(0) | int }} / 84 giorni
 
-                        Finché una media non è completa è calcolata sui soli giorni disponibili. Vedere Pannello Informazioni, voce 19.
+                        Finché una media non è completa è calcolata sui soli giorni disponibili. Quando sono complete tutte e tre questo riquadro sparisce. Vedere Pannello Informazioni, voce 19.
+                        {%- endif -%}
               - type: conditional
                 conditions:
                   - condition: state
@@ -11542,7 +11545,7 @@ cards:
             cards:
               - type: markdown
                 content: >-
-                  <table align="center" width="100%"><tr><td width="45%"><a href="/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&category=integration"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/Video/anteprima_scene_IT.webp?v=20261203" width="100%" alt="Apri la pagina del Marketplace"></a></td><td>
+                  <table align="center" width="100%"><tr><td width="45%"><a href="/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&category=integration"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/Video/anteprima_scene_IT.webp?v=20261204" width="100%" alt="Apri la pagina del Marketplace"></a></td><td>
                   <b>VMC HELTY FLOW Plus/Elite</b><br>
                   Release installata: <b>{{ states('sensor.vmc_master_versione_corrente') }}</b><br>
                   {% set _i = states('sensor.vmc_master_versione_corrente') | trim | regex_replace('^[^0-9]*', '') %}{% set _rr = states('sensor.vmc_master_versione_repository') | trim %}{% set _r = _rr | regex_replace('^[^0-9]*', '') %}{% if not (_i is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$') and _r is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$')) %}<ha-icon icon="mdi:cloud-alert-outline"></ha-icon> {% if _i is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$') and _rr in ['Errore Connessione', 'unavailable'] %}Controllo aggiornamenti non riuscito (nessuna connessione a GitHub){% else %}Controllo aggiornamenti non riuscito{% endif %}{% else %}{% set _nr = (_r.split('b'))[0].split('.') | map('int') | list %}{% set _ni = (_i.split('b'))[0].split('.') | map('int') | list %}{% if _nr + [0] * (3 - _nr | length) + ([0, (_r.split('b'))[1] | int] if 'b' in _r else [1, 0]) > _ni + [0] * (3 - _ni | length) + ([0, (_i.split('b'))[1] | int] if 'b' in _i else [1, 0]) %}<ha-icon icon="mdi:arrow-up-bold-circle-outline"></ha-icon> <b>Aggiornamento disponibile: {{ states('sensor.vmc_master_versione_repository') }}</b>{% else %}<ha-icon icon="mdi:check-circle-outline"></ha-icon> Nessun aggiornamento{% endif %}{% endif %}<br>
@@ -11609,9 +11612,10 @@ cards:
                   l'ultima lettura vera è l'intervallo meno il tempo che manca (es. Sensori Ambientali a 13:38: 20:27 meno 13:38, cioè 6 minuti e 49 secondi fa). Per il Ping l'ultima lettura registrata è
                   la fine del controllo precedente: il controllo successivo parte di solito quando il conto segna circa 2-3 secondi e, con la VMC spenta, OFF-Line compare circa 5 secondi dopo, quando il
                   conto è già ripartito. Il conto è solo un'indicazione, riallineata una volta al minuto se è spostata di più di 2 secondi: non è lui a far partire le letture. Se Home Assistant resta
-                  fermo qualche secondo (per esempio con la memoria del computer piena) mentre una lettura o un controllo del Ping è in corso, la lettura o il controllo si ripete subito: un blocco di Home
-                  Assistant da solo non rende la VMC OFF-Line e non scrive errori nel registro. Come le finestre Extra (<ha-icon icon="mdi:memory"></ha-icon>), VMC Interni (<ha-icon
-                  icon="mdi:chip"></ha-icon>) e Offset, aprendola si chiudono le altre e si
+                  fermo (per esempio con la memoria del computer piena) fino alla fine dell'attesa della risposta, o durante un controllo del Ping così a lungo da non lasciar finire i 3 ping, si ripete
+                  subito solo la lettura o il controllo non riuscito, fino a 3 volte se Home Assistant si ferma ancora (poi OFF-Line o l'errore compaiono lo stesso); un blocco più breve, a metà attesa,
+                  non fa ripetere niente. Così un blocco di Home Assistant da solo non rende la VMC OFF-Line e non scrive errori nel registro; con la VMC davvero spenta, OFF-Line e l'errore arrivano dopo
+                  la ripetizione. Come le finestre Extra (<ha-icon icon="mdi:memory"></ha-icon>), VMC Interni (<ha-icon icon="mdi:chip"></ha-icon>) e Offset, aprendola si chiudono le altre e si
                   chiude con la scheda «Sensori - Selezionati». Gli intervalli sono fissati dall'integrazione e non si modificano
                   dalla scheda.
                   </td></tr></table>
@@ -12461,7 +12465,7 @@ cards:
                    - la Luminosità Lampadina al 60 %
                    - gli Stati Segnalati su «Tutti gli Stati»
                   Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento,
-                  una notifica chiede di sceglierla.
+                  con la VMC ON-Line una notifica chiede di sceglierla.
 
                   <br>
 
@@ -13664,8 +13668,13 @@ cards:
                   nel database: finché non sono trascorsi 28, 56 e 84 giorni, le medie di 4, 8 e 12
                   Settimane sono calcolate sui soli giorni disponibili (nei primi giorni le tre medie coincidono
                   e l'Andamento risulta Stabile). Sotto la scheda «Sensori - Extra» il riquadro «Rischio Muffa: Status
-                  Medie» mostra i giorni di dati disponibili per ciascuna media (es. 12 / 28 giorni) e resta sempre
-                  visibile: quando una media raggiunge i suoi giorni accanto compare «(completa)».
+                  Medie» mostra i giorni di dati disponibili per ciascuna media (es. 12 / 28 giorni): quando
+                  una media raggiunge i suoi giorni accanto compare «(completa)». Quando sono complete tutte e
+                  tre, dopo 84 giorni, il riquadro sparisce; ricompare da solo se i dati ripartono da zero (per
+                  esempio con una VMC nuova). Dopo il periodo di avvio le medie diventano mobili: a ogni
+                  ricalcolo le ore più vecchie escono ed entrano le nuove, così ogni media usa sempre gli
+                  ultimi 28, 56 e 84 giorni (per esempio all'85° giorno la media di 12 Settimane va dal 2°
+                  all'85° giorno).
                   </td></tr></table>
 
 
@@ -13953,13 +13962,13 @@ cards:
                   colore dell'allerta in corso (verde senza allerte), quello in uscita è sempre verde. A Velocità 0 e con
                   la VMC OFF-Line si vede solo la VMC, senza flussi, con il LED animato: il LED verde si accende e si spegne
                   lentamente, come un respiro, e allo stesso modo respira il LED giallo quando sono presenti Avvisi che non
-                  hanno fermato la VMC; il LED giallo (allerta che blocca la VMC) e il LED viola (OFF-Line) lampeggiano.
+                  hanno fermato la VMC; il LED giallo (allerta che blocca la VMC) e il LED viola (OFF-Line e gli altri casi della tabella) lampeggiano.
                   <br><br>
                   </td></tr></table></details><details><summary>Colore del LED e del flusso</summary><table><tr><td align="justify"><b>Colore del LED e del flusso.</b>
                   </td></tr></table>
                   <table>
                   <tr><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Colore</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Immagine</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Quando</th></tr>
-                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#a669d1">■</font> Viola</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">ferma, senza flussi, LED lampeggiante</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#a669d1">■</font> Viola</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">ferma, senza flussi, LED lampeggiante</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out; VMC ON-Line con la Spia Comando non eseguito del Calendario accesa: la VMC risponde in rete ma la sua velocità non si legge, la Fascia riparte da sola appena la velocità torna leggibile (voce 12), non serve fare nulla</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#9ac74c">■</font> Verde</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">ferma, senza flussi, LED che respira</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Velocità 0 senza allerte e senza Avvisi</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#9ac74c">■</font> Verde</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">In funzione senza allerte, anche durante una Fascia del Calendario</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#c8b33d">■</font> Giallo</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">ferma, senza flussi, LED lampeggiante</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Velocità 0 con un'allerta che blocca la VMC: Congelamento, Punto di Rugiada sfavorevole (interruttore PdR su ON), Free programmato sfavorevole, Diff. Temp. > 23 °C</td></tr>
@@ -13993,12 +14002,13 @@ cards:
                   <details>
                   <summary><b>23 Segnale Luminoso</b></summary>
                   <blockquote><details><summary>Che cos'è</summary><table><tr><td align="justify">
-                  <b>Che cos'è.</b> Una lampadina smart a colori ripete lo stato della VMC con il colore e il ritmo
+                  <b>Che cos'è.</b> Una lampadina smart a colori o un gruppo di luci, a scelta, ripete lo stato della VMC con il colore e il ritmo
                   del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico accende [Invio Segnale Luminoso]: chi non lo usa lo spegne.
                   Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 s dopo che quella la lascia.
-                  Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina. Con un gruppo, alla fine ogni sua lampadina torna com'era.
+                  Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina.
+                  Con un gruppo il colore e il ritmo vanno a ogni sua lampadina: una lampadina lenta o che non risponde non ferma le altre. Alla fine ogni lampadina torna com'era, anche quella aggiunta al gruppo durante il segnale; eliminando o disattivando il gruppo le sue lampadine tornano subito com'erano.
                   <br><br>
-                  </td></tr></table></details><details><summary>Colori</summary><table><tr><td align="justify"><b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; con la VMC OFF-Line lampeggia sempre.
+                  </td></tr></table></details><details><summary>Colori</summary><table><tr><td align="justify"><b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; il viola lampeggia sempre.
                   </td></tr></table>
                   <table width="100%">
                   <tr><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Colore e ritmo</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Quando</th></tr>
@@ -14009,7 +14019,7 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo fisso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Congelamento o Δ Temp. con la VMC in funzione</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo, lampeggio veloce (1 s)</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Giallo, respiro lento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC ferma con un'altra allerta</td></tr>
-                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Viola, lampeggio veloce</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Viola, lampeggio veloce</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out; VMC ON-Line con la Spia Comando non eseguito del Calendario accesa: la VMC risponde in rete ma la sua velocità non si legge, la Fascia riparte da sola appena la velocità torna leggibile (voce 12), non serve fare nulla</td></tr>
                   </table>
                   </details><details><summary>Come si imposta</summary><table><tr><td align="justify">
                   <b>Come si imposta.</b>
@@ -14017,18 +14027,18 @@ cards:
                   <br>2. in [Seleziona Lampadina Segnale Luminoso] scegliere la lampadina (l'elenco mostra solo le lampadine a colori);
                   <br>3. impostare [Ora Inizio];
                   <br>4. impostare [Ora Fine]: la fascia oraria può andare oltre la mezzanotte; con Inizio uguale a Fine il segnale resta attivo tutto il giorno;
-                  <br>5. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il viola lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out);
+                  <br>5. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il viola lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out, o Comando non eseguito nel Calendario);
                   <br>6. regolare [Luminosità Lampadina]: è la luminosità della luce fissa e il punto più alto del respiro e del lampeggio;
                   <br>7. [Invio Segnale Luminoso] su ON.
                   <br><br>
                   </td></tr></table></details><details><summary>Note</summary><table><tr><td align="justify"><b>Note.</b>
-                  <br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era; scegliendo un'altra lampadina, quella di prima torna com'era (se non è disponibile, appena torna).
-                  <br>• Con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) la lampadina si spegne se in quel momento mostra il segnale o la Prova; altrimenti resta com'è.
-                  <br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde, il segnale riprende appena torna: riprova ogni 10 s e rimette il colore se la lampadina si riaccende con il suo.
-                  <br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC, anche dopo un riavvio.
+                  <br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era; scegliendo un'altra lampadina, quella di prima torna com'era. Se in quel momento la lampadina non è disponibile o non risponde, torna com'era appena torna (eliminando la VMC, se prima Home Assistant si riavvia resta com'è).
+                  <br>• Con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) la lampadina si spegne se in quel momento mostra il segnale o la Prova (se non risponde, appena torna; con un gruppo ogni sua lampadina); altrimenti resta com'è.
+                  <br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde, il segnale riprende appena torna: riprova ogni 10 s (anche una chiamata senza risposta dopo 10 s) e rimette il colore se la lampadina si riaccende con il suo; con un gruppo, lampadina per lampadina.
+                  <br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC, anche dopo un riavvio. Con un gruppo, una sua lampadina spenta a mano resta spenta fino alla fine del segnale e poi resta come l'ha lasciata l'utente; le altre continuano e alla fine tornano com'erano. Spegnendo tutte le lampadine del gruppo, o il gruppo, il segnale va in pausa.
                   <br>• [Segnale Luminoso in Corso] dice che cosa sta facendo la lampadina.
-                  <br>• Con [Invio Segnale Luminoso] su ON e nessuna lampadina scelta compare una sola notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale Luminoso].
-                  <br>• [Prova Segnale Luminoso] mostra in fila gli 8 segnali della tabella, 3 s ciascuno (24 s in tutto).
+                  <br>• Con [Invio Segnale Luminoso] su ON, la VMC ON-Line e nessuna lampadina scelta compare una sola notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale Luminoso].
+                  <br>• [Prova Segnale Luminoso] mostra in fila gli 8 segnali della tabella, 3 s ciascuno (24 s in tutto); intanto [Segnale Luminoso in Corso] scrive il segnale del momento, per esempio «Prova in corso · Verde fisso».
                   </td></tr></table>
                   </details></blockquote></details>
 

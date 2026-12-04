@@ -11,7 +11,7 @@ template, tcp, ping e rest):
   cambi dei timer del motore arrivano a chi li legge con ``AnnunciDeiTimer``),
   gli altri 16 (letture, sensori con memoria) viste su ``StatoVMC`` (entita.py);
 - le 172 impostazioni native (comandi.py), viste su ``StatoVMC``;
-- la memoria interna (motore/memoria_interna.py): i 67 valori interni, con il loro
+- la memoria interna (motore/memoria_interna.py): i 68 valori interni, con il loro
   archivio (``Store``) e i loro cambi anche in ``StatoVMC`` (i sensori che li leggono);
 - il motore (motore/ha.py) con il codice tradotto con tutte le opzioni della fase 4
   (``motore/generato_fase4/``: mappa dei nomi, script e comandi di shell dentro il

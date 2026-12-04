@@ -64,7 +64,6 @@ from custom_components.vmc_master.nativa.segnale import (
     OGGETTO_PROFILO,
     OGGETTO_PROVA,
     OGGETTO_STATI,
-    PROVA_IN_CORSO,
     PROVA_SECONDI,
     SITUAZIONI,
     SOLO_ALLERTE,
@@ -81,6 +80,7 @@ from custom_components.vmc_master.nativa.segnale import (
     in_fascia,
     luminosita_alta,
     luminosita_bassa,
+    passo_prova,
     ripristino,
 )
 from tests.test_v101_voce_notifiche import (
@@ -752,7 +752,8 @@ async def test_prova_con_invio_spento(hass: HomeAssistant, banco, freezer) -> No
     _lampadina(hass, **SALOTTO_ACCESO)
     await hass.async_block_till_done()
     await _servizio(hass, "button", "press", PROVA)
-    assert _testo(hass) == PROVA_IN_CORSO
+    # 10.3.7: «Prova in corso · » e il nome del passo (prima solo «Prova in corso»)
+    assert _testo(hass) == passo_prova(SITUAZIONI["bianco"])
     prime: list[tuple[str, dict[str, Any]]] = []
     for situazione in SITUAZIONI.values():
         prime.append(
@@ -778,7 +779,7 @@ async def test_prova_durante_il_segnale(hass: HomeAssistant, banco, freezer) -> 
     assert _dati(chiamate)[-1] == _colore(VERDE, 60)
     _vmc(hass, "blu")  # durante la Prova il segnale aspetta
     await hass.async_block_till_done()
-    assert _testo(hass) == PROVA_IN_CORSO
+    assert _testo(hass) == passo_prova(SITUAZIONI["bianco"])  # 10.3.7: ricominciata
     for _ in SITUAZIONI:
         await _avanza(hass, freezer, PROVA_SECONDI)
     assert _testo(hass) == "Azzurro fisso"

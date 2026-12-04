@@ -1,6 +1,6 @@
 ###########################################################################################################################################################################################################################
 #                                                                                                                                                                                                                         #
-#                                                          AUTOMAZIONE VMC HELTY FLOW PLUS RELEASE [VER. 10.3.2]                                                                                                          #
+#                                                          AUTOMAZIONE VMC HELTY FLOW PLUS RELEASE [VER. 10.3.7]                                                                                                          #
 #                                                                                                                                                                                                                         #
 # SVILUPPATO DA ING. DANILO ROBOTTI, ALLE PRIME ARMI CON HOME ASSISTANT :)                                                                                                                                                #
 #                                                                                                                                                                                                                         #
@@ -11642,6 +11642,19 @@ actions:
                 | map(attribute='entity_id') | list }}
             enabled: true
             action: input_boolean.turn_off
+          - alias: >-
+              Memorizza il contesto di questa corsa prima di aggiornare gli elenchi (restano i contesti delle ultime 9
+              corse partite aprendo la finestra Opzioni): il rilancio «Save Selected … Entity» resta senza avvisi solo
+              quando l'elenco l'ha cambiato una di queste corse, anche se Invio Notifica si accende nello stesso
+              contesto dell'apertura della finestra (Profilo Inizializzazione) o se la finestra si chiude o si riapre
+              prima del rilancio (automazione occupata) [10.3.7]
+            action: input_text.set_value
+            target:
+              entity_id: input_text.vmc_master_ultime_aperture_finestra_opzioni
+            data:
+              value: >-
+                {{ ([context.id] + states('input_text.vmc_master_ultime_aperture_finestra_opzioni').split())[:9]
+                | join(' ') }}
           - alias: >-
               Aggiorna gli elenchi delle Entità selezionabili (Temperatura,
               Umidità, Anidride Carbonica, Dispositivo Mobile, Media Player)
@@ -36532,8 +36545,10 @@ actions:
         sequence:
           - alias: >-
               Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
-              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
-              così anche il rilancio resta senza avvisi
+              finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra,
+              memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando
+              l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione)
+              [10.3.7]
             action: script.turn_on
             metadata: {}
             data:
@@ -36541,7 +36556,7 @@ actions:
                 senza_avvisi: >-
                   {{ trigger.from_state is not none and trigger.to_state is not none
                   and trigger.from_state.attributes.options != trigger.to_state.attributes.options
-                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
+                  and trigger.to_state.context.id in states('input_text.vmc_master_ultime_aperture_finestra_opzioni').split() }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_temperatura_esterna
         alias: >-
@@ -36554,8 +36569,10 @@ actions:
         sequence:
           - alias: >-
               Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
-              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
-              così anche il rilancio resta senza avvisi
+              finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra,
+              memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando
+              l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione)
+              [10.3.7]
             action: script.turn_on
             metadata: {}
             data:
@@ -36563,7 +36580,7 @@ actions:
                 senza_avvisi: >-
                   {{ trigger.from_state is not none and trigger.to_state is not none
                   and trigger.from_state.attributes.options != trigger.to_state.attributes.options
-                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
+                  and trigger.to_state.context.id in states('input_text.vmc_master_ultime_aperture_finestra_opzioni').split() }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_temperatura_interna
         alias: >-
@@ -36576,8 +36593,10 @@ actions:
         sequence:
           - alias: >-
               Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
-              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
-              così anche il rilancio resta senza avvisi
+              finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra,
+              memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando
+              l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione)
+              [10.3.7]
             action: script.turn_on
             metadata: {}
             data:
@@ -36585,7 +36604,7 @@ actions:
                 senza_avvisi: >-
                   {{ trigger.from_state is not none and trigger.to_state is not none
                   and trigger.from_state.attributes.options != trigger.to_state.attributes.options
-                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
+                  and trigger.to_state.context.id in states('input_text.vmc_master_ultime_aperture_finestra_opzioni').split() }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_umidita_esterna
         alias: >-
@@ -36598,8 +36617,10 @@ actions:
         sequence:
           - alias: >-
               Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
-              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
-              così anche il rilancio resta senza avvisi
+              finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra,
+              memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando
+              l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione)
+              [10.3.7]
             action: script.turn_on
             metadata: {}
             data:
@@ -36607,7 +36628,7 @@ actions:
                 senza_avvisi: >-
                   {{ trigger.from_state is not none and trigger.to_state is not none
                   and trigger.from_state.attributes.options != trigger.to_state.attributes.options
-                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
+                  and trigger.to_state.context.id in states('input_text.vmc_master_ultime_aperture_finestra_opzioni').split() }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_umidita_interna
         alias: >-
@@ -36620,8 +36641,10 @@ actions:
         sequence:
           - alias: >-
               Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
-              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
-              così anche il rilancio resta senza avvisi
+              finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra,
+              memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando
+              l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione)
+              [10.3.7]
             action: script.turn_on
             metadata: {}
             data:
@@ -36629,7 +36652,7 @@ actions:
                 senza_avvisi: >-
                   {{ trigger.from_state is not none and trigger.to_state is not none
                   and trigger.from_state.attributes.options != trigger.to_state.attributes.options
-                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
+                  and trigger.to_state.context.id in states('input_text.vmc_master_ultime_aperture_finestra_opzioni').split() }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_co2_interna
         alias: >-
@@ -36642,8 +36665,10 @@ actions:
         sequence:
           - alias: >-
               Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
-              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
-              così anche il rilancio resta senza avvisi
+              finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra,
+              memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando
+              l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione)
+              [10.3.7]
             action: script.turn_on
             metadata: {}
             data:
@@ -36651,7 +36676,7 @@ actions:
                 senza_avvisi: >-
                   {{ trigger.from_state is not none and trigger.to_state is not none
                   and trigger.from_state.attributes.options != trigger.to_state.attributes.options
-                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
+                  and trigger.to_state.context.id in states('input_text.vmc_master_ultime_aperture_finestra_opzioni').split() }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo
         alias: >-
@@ -36665,8 +36690,10 @@ actions:
         sequence:
           - alias: >-
               Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la
-              finestra Opzioni (opzioni cambiate, con il contesto figlio di quello dell'apertura della finestra):
-              così anche il rilancio resta senza avvisi
+              finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra,
+              memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando
+              l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione)
+              [10.3.7]
             action: script.turn_on
             metadata: {}
             data:
@@ -36674,7 +36701,7 @@ actions:
                 senza_avvisi: >-
                   {{ trigger.from_state is not none and trigger.to_state is not none
                   and trigger.from_state.attributes.options != trigger.to_state.attributes.options
-                  and trigger.to_state.context.parent_id == states.input_boolean.vmc_master_opzioni_offset_sensori.context.id }}
+                  and trigger.to_state.context.id in states('input_text.vmc_master_ultime_aperture_finestra_opzioni').split() }}
             target:
               entity_id: script.vmc_master_aggiorna_elenco_entita_media_player
         alias: >-

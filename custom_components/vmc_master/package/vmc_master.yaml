@@ -4011,6 +4011,13 @@ input_text:
     max: 255
     icon: mdi:timer-alert-outline
 ################### Fine Creazione Comando non Eseguito durante una Fascia (9.0.0b39) ###################
+################### Inizio Creazione Ultime Aperture della Finestra Opzioni (10.3.7) ###################
+  vmc_master_ultime_aperture_finestra_opzioni:                   # [CONFIGURAZIONE, 2 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 9 RICHIAMI] CONTESTI DELLE ULTIME 9 CORSE DELL'AUTOMAZIONE VMC MASTER PARTITE APRENDO LA FINESTRA OPZIONI, SCRITTI DALLA CORSA PRIMA DI AGGIORNARE GLI ELENCHI DELLE ENTITA': IL RILANCIO DI UN ELENCO CAMBIATO RESTA SENZA AVVISI SOLO SE L'ELENCO L'HA CAMBIATO UNA DI QUESTE CORSE (10.3.7)
+    name: "Ultime Aperture della Finestra Opzioni"
+    initial: ""
+    max: 255
+    icon: mdi:history
+################### Fine Creazione Ultime Aperture della Finestra Opzioni (10.3.7) ###################
 
 #################################################################################################################################
 # ESCLUSIONE ENTITA' DA RECORDER, HISTORY E LOGBOOK PER RIDURRE IL CARICO SUL DATABASE (ENTITA' AGGIORNATE DI FREQUENTE)       #
@@ -4130,6 +4137,7 @@ recorder:
       - input_text.vmc_master_ultimi_comandi_automazione
       - input_text.vmc_master_ultime_letture_velocita
       - input_text.vmc_master_comando_non_eseguito
+      - input_text.vmc_master_ultime_aperture_finestra_opzioni
       - input_number.vmc_master_attesa_pdr_cambio
       - input_number.vmc_master_attesa_pdr_cambio_inquinanti
       - input_number.vmc_master_attesa_pdr_ripristino
@@ -5108,7 +5116,7 @@ input_boolean:
     initial: false
     icon: mdi:remote-tv
 
-  vmc_master_opzioni_offset_sensori:                                            # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 29 RICHIAMI] [AUTOMAZIONE, 17 RICHIAMI]
+  vmc_master_opzioni_offset_sensori:                                            # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 29 RICHIAMI] [AUTOMAZIONE, 10 RICHIAMI]
     name: "Opzioni"
     initial: false
     icon: mdi:format-list-checkbox
@@ -7581,6 +7589,7 @@ script:
             - input_text.vmc_master_ultimi_comandi_automazione
             - input_text.vmc_master_ultime_letture_velocita
             - input_text.vmc_master_comando_non_eseguito
+            - input_text.vmc_master_ultime_aperture_finestra_opzioni
             - input_number.vmc_master_attesa_pdr_cambio
             - input_number.vmc_master_attesa_pdr_cambio_inquinanti
             - input_number.vmc_master_attesa_pdr_ripristino

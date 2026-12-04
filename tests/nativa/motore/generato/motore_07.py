@@ -19,8 +19,25 @@ from .motore_01 import (
     k0800, k0802, k0804, k0806, k0808, k0810, k0812,
 )
 from .motore_08 import (
-    s2089, s2091, s2093, s2095, s2097, s2257,
+    s2087, s2088, s2097, s2257,
 )
+
+
+async def s1642(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 0 > 1 repeat
+    c, V = r.c, r.V
+    await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+    await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
+
+
+async def s1643(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 1
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})
+    r.verifica()
+    await r.ripeti_finche(s1644, (k0750, ))
 
 
 async def s1644(r):
@@ -4042,26 +4059,3 @@ async def s2086(r):
     c, V = r.c, r.V
     r.verifica()
     await r.ripeti_finche(s2087, (k0779, ))
-
-
-async def s2087(r):
-    # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 2 > 0 choose 3 > 0 repeat
-    c, V = r.c, r.V
-    await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-    await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
-
-
-async def s2088(r):
-    # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0749, )):
-        await r.sotto(s2089)
-    elif r.prova((k0751, )):
-        await r.sotto(s2091)
-    elif r.prova((k0752, )):
-        await r.sotto(s2093)
-    elif r.prova((k0753, )):
-        await r.sotto(s2095)

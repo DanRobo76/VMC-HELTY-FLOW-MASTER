@@ -142,7 +142,7 @@ def _nome(chiave: str, domani: str, nome_fase_1: str) -> str:
 
 
 def voci() -> list[Voce]:
-    """Le 342 voci del package nell'ordine della fase 1, con il dominio di domani.
+    """Le 343 voci del package nell'ordine della fase 1, con il dominio di domani.
 
     Ferma con ValueError se la colonna «Domani» della fase 1 e tabelle.DOMANI non dicono la
     stessa cosa (dominio e oggetto dopo il punto) o non hanno le stesse voci."""

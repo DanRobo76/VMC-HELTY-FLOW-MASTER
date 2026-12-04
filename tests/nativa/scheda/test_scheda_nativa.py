@@ -241,7 +241,7 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     per_tipo = Counter(m.tipo for m in traduzione.modifiche if m.tipo != "sottomenu")
     assert per_tipo == {
         "nome": 1922,
-        "elenco": 122,
+        "elenco": 123,  # 10.3.7: + i contesti delle ultime corse della finestra Opzioni (interna)
         "servizio": 66,
         "condizione timer": 62,
         "riga conto alla rovescia": 39,
@@ -252,9 +252,11 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # 10.3.5: + i 5 testi della voce 22 con il LED verde e il LED viola (2 frasi, 3 righe
         # della tabella dei colori) e i 10 «?v=» nuovi delle 7 gif con il LED nuovo (8: la gif
         # ferma_off_line c'è 2 volte), dell'immagine della voce 22 (2, link e immagine) e
-        # dell'anteprima del video (1); 10.3.8: + il riquadro di conferma di «Pulisci cronologia
-        # Entità» e la voce 20, con i valori orari dei due totali dell'aria scambiata
-        "testo": 93,
+        # dell'anteprima del video (1); 10.3.7: + il «Quando» della riga viola della tabella
+        # dei colori della voce 22 (anche il Comando non eseguito nel Calendario); 10.3.8: + il
+        # riquadro di conferma di «Pulisci cronologia Entità» e la voce 20, con i valori
+        # orari dei due totali dell'aria scambiata
+        "testo": 94,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -265,7 +267,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "riga nuova": 2,
         "blocco nuovo": 2,
     }
-    assert sum(per_tipo.values()) == 2452
+    # 10.3.7: + 1 testo (Segnale Luminoso) e + 1 voce dell'elenco (ultime aperture di
+    # Opzioni); 10.3.8: + 2 testi (valori orari dei due totali)
+    assert sum(per_tipo.values()) == 2454
 
 
 # ------------------------------------------------------------------------ i testi
@@ -373,8 +377,9 @@ def test_link_al_repository_nuovo(traduzione) -> None:
 
 # --------------------------------------------------------------------- le tabelle
 def test_tabelle_della_fase_1() -> None:
-    """Le due tabelle della fase 1 coincidono; 219 voci su 326 (aiutanti e script) restano
-    entità, 105 diventano interne e 2 sono tolte; i 16 comandi di shell: 12 pulsanti, 3
+    """Le due tabelle della fase 1 coincidono; 219 voci su 327 (aiutanti e script) restano
+    entità, 106 diventano interne (10.3.7: +1, i contesti delle ultime corse della finestra
+    Opzioni) e 2 sono tolte; i 16 comandi di shell: 12 pulsanti, 3
     interni e 1 tolto; 13 delle 14 automazioni diventano il motore, 1 è tolta; 1 sensore è
     tolto (b46: il campo «Cambia IP VMC» e chi lo serve)."""
     mappa, tolte = mappa_fase_1(), tolte_fase_1()
@@ -400,7 +405,7 @@ def test_tabelle_della_fase_1() -> None:
             assert domani.split(".", 1)[1] == oggi.split(".", 1)[1], oggi
     assert +tipi == {
         ("voce", "entità"): 219,
-        ("voce", "interna"): 105,
+        ("voce", "interna"): 106,
         ("voce", "tolta"): 2,
         ("comando", "entità"): 12,
         ("comando", "interna"): 3,
@@ -475,7 +480,7 @@ def test_nessuna_entita_persa(schede) -> None:
     }
     assert trovati == attesi | set(ENTITA_NUOVE)
     assert (
-        len(nomi_oggi - set(SERVIZI)) == 489 - 0
+        len(nomi_oggi - set(SERVIZI)) == 490 - 0
     )  # come le righe di traduzione_scheda.csv
     assert {n for n in nomi_oggi if mappa[n] is None} == nativi.interne() - {
         e for e in nativi.interne() if e.startswith(COMANDO)
@@ -832,19 +837,21 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     # «Seleziona Nome Voce» (10.2) e, per il Segnale Luminoso (10.3), le 10 voci nuove
     # dell'elenco, le 47 righe dei blocchi nuovi (1 del pulsante, 46 della finestra) e le 54
     # righe aggiunte (12 del riquadro del 7° Profilo e 41 della voce 23 dalla 10.3.1, più 1
-    # della voce 23 dalla 10.3.3: i gruppi di lampadine)
-    assert len(elenco) == 122 and len(esclusioni) == 20 and len(righe_tolte) == 27
+    # della voce 23 dalla 10.3.3: i gruppi di lampadine, e 1 dalla 10.3.7: colore e ritmo
+    # lampadina per lampadina); 10.3.7: 123 voci nell'elenco (l'aiutante interno delle ultime
+    # aperture della finestra Opzioni)
+    assert len(elenco) == 123 and len(esclusioni) == 20 and len(righe_tolte) == 27
     assert Counter(m.posto for m in righe_tolte) == {"riga": 3, "riga condizionale": 24}
     assert not righe_toccate & set(range(556, 635))
     assert [m.prima for m in esclusioni][:3] == list(RAMO_ESCLUSE)
     assert [m.prima for m in esclusioni][-2:] == ["{%- else -%}", "{%- endif -%}"]
     assert not righe_toccate & {m.riga for m in esclusioni}
-    assert sum(tolte.values()) == len(righe_toccate) + 122 + 20 + 17 + 237
+    assert sum(tolte.values()) == len(righe_toccate) + 123 + 20 + 17 + 237
     assert Counter(m.prima for m in esclusioni) <= Counter(
         r.strip() for r in tolte.elements()
     )
     assert tolte[next(r for r in tolte if r.strip() == "target: {}")] == 17
-    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 4 + 10 + 47 + 54
+    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 4 + 10 + 47 + 55
     nuove = Counter(r.strip() for r in aggiunte.elements())
     assert nuove[f"type: {RIGA_CONTO}"] == 39 and nuove["target:"] >= 23
     assert nuove["color: state"] == 30 and nuove["color: none"] == 9
@@ -853,12 +860,12 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     assert nuove["- entity: select.vmc_master_selected_tts_engine"] == 1
     assert nuove["- entity: select.vmc_master_selected_tts_voice"] == 1
     assert [len(b.righe) for b in BLOCCHI_NUOVI] == [1, 46]
-    assert sorted(len(a.righe) for a in AGGIUNTE if a.righe) == [12, 42]  # 10.3.3: +1 voce 23
+    assert sorted(len(a.righe) for a in AGGIUNTE if a.righe) == [12, 43]  # 10.3.3, 10.3.7: +1
     assert nuove[f"- entity: {SEGNALE[segnale.OGGETTO_FINESTRA]}"] == 1
     assert nuove["title: Opzioni - Segnale Luminoso"] == 1
     assert nuove["<summary><b>23 Segnale Luminoso</b></summary>"] == 1
     assert [nuove[f"'{e}',"] for e in ENTITA_SEGNALE] == [1] * 10
-    assert len(dopo) == len(prima) - 122 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 10 + 47 + 54
+    assert len(dopo) == len(prima) - 123 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 10 + 47 + 55
 
 
 def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
@@ -938,10 +945,11 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # che finisce la Nota, 1 riga in più: -17; 10.3.4: la frase della finestra «Timer Lettura
     # Dati VMC» sulle letture ripetute con Home Assistant fermo, 2 righe in più: -15; 10.3.5:
     # nella voce 22 la frase sui nomi «bianco» e «grigio» dello Stato LED Interfaccia, 1 riga
-    # in più: -14; 10.3.8: la Nota VMC Master - Pulisci cronologia Entità con i valori orari
-    # dei due totali, 2 righe in più, la voce 20 che lo dice, 1 riga in più, e il riquadro di
-    # conferma, 1 riga in meno: -12)
-    assert len(righe_con) == len(righe_senza) - 12
+    # in più: -14; 10.3.7: la frase sulle letture ripetute riscritta (quando, solo quale
+    # lettura, fino a quante volte), 1 riga in più: -13; 10.3.8: la Nota VMC Master - Pulisci
+    # cronologia Entità con i valori orari dei due totali, 2 righe in più, la voce 20 che lo
+    # dice, 1 riga in più, e il riquadro di conferma, 1 riga in meno: -11)
+    assert len(righe_con) == len(righe_senza) - 11
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani
@@ -1108,7 +1116,7 @@ async def test_modelli_uguali(
 
 
 async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
-    """L'elenco di «Pulisci cronologia» tradotto: 363 voci (475 di oggi meno le 122 interne,
+    """L'elenco di «Pulisci cronologia» tradotto: 363 voci (476 di oggi meno le 123 interne,
     del motore o tolte, più le 10 entità del Segnale Luminoso, 10.3, dopo le Notifiche Audio).
     Il riquadro mostra sempre il ramo senza esclusioni (domani tutte le entità
     sono registrate: un'integrazione del catalogo non può escluderne dal Recorder), anche se
@@ -1120,7 +1128,7 @@ async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
     elenco_oggi = next(m for m in nativi.modelli(oggi) if "{%- set elenco = [" in m)
     voci = re.findall(r"^\s*'([a-z_]+\.[a-z0-9_]+)',?$", elenco, re.MULTILINE)
     voci_oggi = re.findall(r"^\s*'([a-z_]+\.[a-z0-9_]+)',?$", elenco_oggi, re.MULTILINE)
-    assert (len(voci_oggi), len(voci)) == (475, 363)
+    assert (len(voci_oggi), len(voci)) == (476, 363)
     mappa = mappa_fase_1()
     attese = []
     for v in voci_oggi:
@@ -1153,7 +1161,7 @@ async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
         nome_visibile(o, "master")
         for o in IMPOSTAZIONI["input_select.entita_escluse_recorder"]["options"]
     ]
-    assert len(opzioni) == 423
+    assert len(opzioni) == 424
     stato = hass.states.get(SENSORE_ESCLUSE)
     hass.states.async_set(
         SENSORE_ESCLUSE, stato.state, {**stato.attributes, "options": opzioni}
@@ -1903,7 +1911,7 @@ def test_sette_profili(schede) -> None:
         f"gli Stati Segnalati su «{s.PROFILO_STATI}»",
         "On, l'Invio del Segnale Luminoso",
         "Non cambia la lampadina scelta. Se la lampadina manca e l'Invio era spento,",
-        "una notifica chiede di sceglierla.",
+        "con la VMC ON-Line una notifica chiede di sceglierla.",
     ):
         assert parte in riquadro, parte
     assert (s.PROFILO_INIZIO, s.PROFILO_FINE, s.PROFILO_LUMINOSITA) == ("08:00:00", "21:00:00", 60)
@@ -1933,11 +1941,15 @@ COLORI_APPROVATI = [
         "VMC ferma per Congelamento, Δ Temp., P. di Rugiada o Free arrestato",
     ),
     ("Giallo, respiro lento", "VMC ferma con un'altra allerta"),
-    # 10.3.2: anche durante il ripristino della velocità dopo un Black-Out, come la gif
+    # 10.3.2: anche durante il ripristino della velocità dopo un Black-Out, come la gif;
+    # 10.3.7 (decisione del proprietario «Sì, viola come la gif»): anche con la Spia Comando
+    # non eseguito del Calendario accesa e la VMC ON-Line, come la gif
     (
         "Viola, lampeggio veloce",
         "VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della"
-        " velocità in uso prima del Black-Out",
+        " velocità in uso prima del Black-Out; VMC ON-Line con la Spia Comando non eseguito del"
+        " Calendario accesa: la VMC risponde in rete ma la sua velocità non si legge, la Fascia"
+        " riparte da sola appena la velocità torna leggibile (voce 12), non serve fare nulla",
     ),
 ]
 

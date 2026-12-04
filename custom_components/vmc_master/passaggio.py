@@ -9,7 +9,7 @@ package com'era.
 
 1. Ad avvio finito si leggono dal package ancora caricato i valori che servono alla VMC
    nativa (``leggi_valori``): le 172 impostazioni visibili (valore di partenza delle
-   entità native, come il ripristino dopo un riavvio), i 67 valori interni (archivio della
+   entità native, come il ripristino dopo un riavvio), i 68 valori interni (archivio della
    memoria interna del motore) e i 10 sensori con memoria. Si salvano nell'archivio
    dell'integrazione (``.storage``), niente in /config. Le voci tolte (``tabelle.TOLTE``:
    il campo «Cambia IP VMC» della scheda e chi lo serve) non passano.
@@ -325,7 +325,7 @@ def leggi_valori(hass: HomeAssistant, nome: str) -> Letti:
     - le 172 impostazioni visibili: lo stato dell'aiutante, che l'entità nativa riprende
       con le regole dell'aiutante (``initial`` vince, numero fuori dai limiti al minimo,
       opzione che non c'è alla prima...), come dopo un riavvio della beta;
-    - i 67 valori interni: il valore come lo salva la memoria interna (``da_stato``);
+    - i 68 valori interni: il valore come lo salva la memoria interna (``da_stato``);
     - i 10 sensori con memoria: stato e attributo dell'ultima lettura prima
       dell'interruzione.
 
