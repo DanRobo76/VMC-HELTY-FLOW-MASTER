@@ -12,6 +12,7 @@ from datetime import timedelta
 from pathlib import Path
 
 import pytest
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.core import HomeAssistant, ServiceResponse, SupportsResponse
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
@@ -52,10 +53,14 @@ async def test_senza_recorder_il_minuto_5_non_lascia_eccezioni(
 
 @pytest.mark.parametrize("expected_lingering_timers", [True])
 async def test_con_recorder_il_blocco_resta_com_e(
-    hass: HomeAssistant, tmp_path: Path
+    hass: HomeAssistant, tmp_path: Path, freezer: FrozenDateTimeFactory
 ) -> None:
     """Con l'azione del recorder il blocco delle medie resta com'è e al minuto 5 la
     chiama."""
+    # 10.3.8: orologio fermo al minuto 30 (CI della PR #68: la prova girava proprio al
+    # minuto 5 dell'orologio vero, alle 10:05:12, e il blocco chiamava due volte, una per
+    # l'orologio vero e una per il minuto 5 qui sotto)
+    freezer.move_to(dt_util.utcnow().replace(minute=30, second=0, microsecond=0))
     chiamate: list[dict] = []
 
     async def statistiche(chiamata) -> ServiceResponse:
