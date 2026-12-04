@@ -41,14 +41,34 @@ filtra i dati uguali), come l'aggiornamento di oggi.
 piena): le attese della lettura in corso scadono tutte insieme appena riparte, anche se la
 risposta della VMC è già arrivata (l'attesa scaduta passa prima della risposta). Durante
 ogni lettura (TCP o ping) una ``Sentinella`` batte ogni ``PASSO_SENTINELLA`` s: se un
-battito arriva in ritardo di più di ``SOGLIA_FERMO`` s, Home Assistant è rimasto fermo e la
-lettura non riuscita (errore o ping senza risposte) si ripete subito, finché non riesce o
-non va a vuoto con Home Assistant che gira (al massimo ``RIPETIZIONI_FERMO`` volte): niente
-sensore non disponibile, niente errore nel registro e niente OFF-Line falso (che farebbe
-partire l'Allerta Black-Out). Il giro che arriva in ritardo per lo stesso motivo, o durante
-una lettura che ha visto Home Assistant fermo o che si ripete, la salta senza l'avviso «più
-lunga dell'intervallo». Le interruzioni vere (VMC che non risponde con Home Assistant che
-gira) restano come prima, con gli stessi tempi.
+battito arriva in ritardo di più di ``SOGLIA_FERMO`` s, Home Assistant è rimasto fermo.
+
+10.3.7: la lettura non riuscita (errore o ping senza risposte) si ripete subito solo se il
+blocco può averla fatta fallire:
+
+- Home Assistant fermo fino alla fine dell'attesa (la lettura è finita durante il blocco o
+  appena ripartito), con un blocco solo nella lettura o fermo per tutta la sua seconda metà
+  (``Sentinella.coperta``): la risposta può essere arrivata mentre era fermo;
+- per il ping, anche blocchi a metà controllo che avrebbero fatto finire i 3 ping di una VMC
+  accesa (circa 2 s, rifatti sui blocchi visti: ``LetturaPing.ritardato``) dopo il tetto di
+  ``PING_DURATA`` + 1 s, che scade anche con le risposte già arrivate.
+
+Un blocco a metà lettura che finisce prima della fine dell'attesa non fa perdere niente (la
+risposta si legge appena Home Assistant riparte, prima che l'attesa scada; le attese della
+lettura TCP partono ognuna con la sua fase); con Home Assistant occupato a tratti (più
+blocchi, e libero anche nella seconda metà della lettura) la risposta della VMC accesa
+arriva in un tratto libero: in tutti e due i casi la lettura non riuscita è un'interruzione
+vera, segnalata con gli stessi tempi della 10.3.3. La VMC accesa risponde nella prima metà
+(la risposta TCP in pochi decimi di secondo dei 3 dell'attesa, il ping della VMC accesa
+finisce dopo circa 2 s dei 5). La ripetizione si ripete con la stessa regola, al massimo
+``RIPETIZIONI_FERMO`` volte: niente sensore non disponibile, niente errore nel registro e
+niente OFF-Line falso (che farebbe partire l'Allerta Black-Out). ``SOGLIA_FERMO`` è 0,25 s:
+ogni blocco di più di 0,5 s si vede, comunque cada fra due battiti. Il giro che arriva in
+ritardo per lo stesso motivo, o durante una lettura che ha visto Home Assistant fermo, la
+salta senza l'avviso «più lunga dell'intervallo»; il giro che arriva durante una
+ripetizione non si perde: se la ripetizione non riesce, la lettura riparte subito. Fermando
+il giro (VMC scaricata o tolta) si ferma anche la lettura del giro in corso, con la sua
+Sentinella.
 """
 
 from __future__ import annotations
@@ -97,9 +117,16 @@ ATTESA_VERSIONE = 30  # secondi, come timeout: 30 del sensore rest
 PING_TENTATIVI = 3
 PING_DURATA = 4  # secondi, come ping -w 4
 # 10.3.4, Home Assistant fermo durante una lettura (vedi in alto)
-SOGLIA_FERMO = 0.5  # secondi di ritardo di un battito (o di un giro): Home Assistant fermo
+SOGLIA_FERMO = 0.25  # secondi di ritardo di un battito (o di un giro): Home Assistant fermo
 PASSO_SENTINELLA = 0.25  # secondi tra due battiti della sentinella durante una lettura
 RIPETIZIONI_FERMO = 3  # ripetizioni al massimo di una lettura non riuscita
+# 10.3.7: secondi tra due battiti dopo un battito in ritardo, e ritardo massimo di un battito
+# puntuale in quel momento (Home Assistant di nuovo libero)
+PASSO_RIPARTENZA = 0.05
+PING_PAUSA = 1  # secondi di pausa dopo ogni risposta (interval=1 di async_ping)
+# 10.3.7: secondi concessi alla risposta della VMC accesa a un ping, nel ping rifatto sui
+# blocchi (``LetturaPing.ritardato``): in una rete di casa arriva in pochi millesimi
+RISPOSTA_PING = 0.1
 
 
 @dataclass(frozen=True)
@@ -128,32 +155,76 @@ def _rimbalzo(hass: HomeAssistant) -> Debouncer:
 class Sentinella:
     """Durante una lettura batte ogni ``PASSO_SENTINELLA`` s (10.3.4): un battito che arriva
     più di ``SOGLIA_FERMO`` s dopo il suo istante vuol dire che Home Assistant è rimasto fermo,
-    e le attese della lettura possono essere scadute anche con la risposta già arrivata."""
+    e le attese della lettura possono essere scadute anche con la risposta già arrivata.
+
+    10.3.7: dopo un battito in ritardo di più di ``PASSO_RIPARTENZA`` s il battito dopo
+    arriva dopo ``PASSO_RIPARTENZA`` s, finché uno arriva entro ``PASSO_RIPARTENZA`` s dal
+    suo istante: Home Assistant di nuovo libero, anche fra due blocchi vicini. L'ultimo
+    istante libero è l'inizio della lettura o l'ultimo battito puntuale. ``blocchi`` (istanti
+    di ``loop.time``) sono i tratti in cui Home Assistant può essere rimasto fermo: ognuno va
+    dall'ultimo istante libero prima del primo battito in ritardo al primo istante libero
+    dopo, o alla fine della lettura. All'uscita ``coperta`` dice se la risposta può essere
+    andata persa per il blocco: alla fine della lettura Home Assistant ancora fermo, o non
+    ancora libero dopo un ritardo di più di ``SOGLIA_FERMO`` s, con un blocco solo di quelli
+    o nessun istante libero nella seconda metà della lettura."""
 
     def __init__(self, loop: asyncio.AbstractEventLoop) -> None:
         """Una sentinella ferma: batte dentro ``with``."""
         self._loop = loop
         self._atteso = 0.0  # istante (loop.time) del prossimo battito
         self._battito: asyncio.TimerHandle | None = None
+        self._libero = 0.0  # ultimo istante con Home Assistant libero
+        self._inizio_blocco = 0.0  # ultimo istante libero prima del blocco in corso
+        self._ripartenza = False  # blocco in corso: Home Assistant non ancora libero
+        self._grande = False  # nel blocco in corso un ritardo di più di SOGLIA_FERMO
+        self._fermi = 0  # blocchi con un ritardo di più di SOGLIA_FERMO
+        self.inizio = 0.0  # inizio e fine della lettura
+        self.fine = 0.0
+        self.blocchi: list[tuple[float, float]] = []
         self.fermo = False
+        self.coperta = False
 
     def __enter__(self) -> Self:
-        self._programma()
+        self.inizio = self._libero = self._loop.time()
+        self._programma(PASSO_SENTINELLA)
         return self
 
     def __exit__(self, *_: object) -> None:
-        self.controlla()
-        if self._battito is not None:
-            self._battito.cancel()
-            self._battito = None
+        self.fine = fine = self._loop.time()
+        self._ritardo(fine - self._atteso)
+        if self._ripartenza:
+            self.blocchi.append((self._inizio_blocco, fine))
+            self.coperta = self._grande and (
+                self._fermi == 1
+                or 2 * (self._libero - self.inizio) <= fine - self.inizio
+            )
+        self._battito.cancel()  # dentro ``with`` c'è sempre il prossimo battito
+        self._battito = None
 
-    def _programma(self) -> None:
-        self._atteso = self._loop.time() + PASSO_SENTINELLA
+    def _programma(self, passo: float) -> None:
+        self._atteso = self._loop.time() + passo
         self._battito = self._loop.call_at(self._atteso, self._batte)
 
+    def _ritardo(self, ritardo: float) -> None:
+        """Un battito (o la fine della lettura) ``ritardo`` s dopo il suo istante."""
+        if ritardo > PASSO_RIPARTENZA and not self._ripartenza:
+            self._ripartenza = True
+            self._grande = False
+            self._inizio_blocco = self._libero
+        if ritardo > SOGLIA_FERMO and not self._grande:
+            self._grande = self.fermo = True
+            self._fermi += 1
+
     def _batte(self) -> None:
-        self.controlla()
-        self._programma()
+        ora = self._loop.time()
+        ritardo = ora - self._atteso
+        self._ritardo(ritardo)
+        if ritardo <= PASSO_RIPARTENZA:
+            if self._ripartenza:
+                self.blocchi.append((self._inizio_blocco, ora))
+                self._ripartenza = False
+            self._libero = ora
+        self._programma(PASSO_RIPARTENZA if self._ripartenza else PASSO_SENTINELLA)
 
     def controlla(self) -> bool:
         """True se Home Assistant è rimasto fermo mentre la sentinella batteva, anche se il
@@ -195,20 +266,33 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
         self._in_corso: asyncio.Lock | None = None
         self._sentinella: Sentinella | None = None  # della lettura in corso
         self._ripetendo = False  # lettura ripetuta dopo Home Assistant fermo
+        # 10.3.7: le letture del giro in corso (fermate con il giro), una lettura chiesta
+        # durante una ripetizione, l'esito dell'ultima lettura con la sentinella, giro fermato
+        self._compiti: set[asyncio.Task[None]] = set()
+        self._in_attesa = False
+        self._riuscita = False
+        self._fermata = False
 
     @callback
     def avvia_periodica(self) -> CALLBACK_TYPE:
         """Il giro delle letture da adesso (prima lettura già fatta); restituisce come
         fermarlo."""
+        self._fermata = False
         self._programma()
         return self.ferma_periodica
 
     @callback
     def ferma_periodica(self) -> None:
-        """Ferma il giro delle letture."""
+        """Ferma il giro delle letture e (10.3.7) la lettura del giro in corso, con la sua
+        Sentinella: scaricando o togliendo la VMC non resta nessuna lettura. Una lettura
+        chiesta da fuori (aggiornamento dell'entità) finisce il tentativo in corso senza
+        ripetersi."""
+        self._fermata = True
         if self._prossimo is not None:
             self._prossimo.cancel()
             self._prossimo = None
+        for compito in self._compiti:
+            compito.cancel()
 
     def _programma(self) -> None:
         loop = self.hass.loop
@@ -224,13 +308,15 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
         self._programma()
         nome = f"{self.name} lettura periodica"
         if self.config_entry is not None:
-            self.config_entry.async_create_background_task(
+            compito = self.config_entry.async_create_background_task(
                 self.hass, self._periodica(in_ritardo), name=nome, eager_start=True
             )
         else:
-            self.hass.async_create_background_task(
+            compito = self.hass.async_create_background_task(
                 self._periodica(in_ritardo), name=nome, eager_start=True
             )
+        self._compiti.add(compito)
+        compito.add_done_callback(self._compiti.discard)
 
     async def async_refresh(self) -> None:
         """Una lettura, come ``DataUpdateCoordinator.async_refresh``; in più una lettura
@@ -252,20 +338,25 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
         command_line di oggi, che fa così anche per ``update_entity``).
 
         Senza avviso se il giro è arrivato in ritardo (``in_ritardo``) o se la lettura in
-        corso ha visto Home Assistant fermo o si ripete per questo: la lettura non è lenta,
-        era fermo Home Assistant."""
+        corso ha visto Home Assistant fermo: la lettura non è lenta, era fermo Home
+        Assistant. 10.3.7: durante una ripetizione la lettura non si salta ma si rimanda:
+        se la ripetizione non riesce, riparte subito (il ritorno della VMC si vede come
+        senza ripetizione)."""
         if self._in_corso is None:
             self._in_corso = asyncio.Lock()
         if self._in_corso.locked():
-            if (
-                in_ritardo
-                or self._ripetendo
-                or (self._sentinella is not None and self._sentinella.controlla())
+            if self._ripetendo:
+                self._in_attesa = True
+                _LOGGER.debug(
+                    "Lettura %s rimandata: la lettura in corso si ripete dopo Home"
+                    " Assistant fermo; se non riesce, riparte subito",
+                    self.name,
+                )
+            elif in_ritardo or (
+                self._sentinella is not None and self._sentinella.controlla()
             ):
                 _LOGGER.debug(
-                    "Lettura %s saltata: Home Assistant è rimasto fermo, la lettura in"
-                    " corso si ripete",
-                    self.name,
+                    "Lettura %s saltata: Home Assistant è rimasto fermo", self.name
                 )
             elif self.last_update_success:
                 # VMC già segnalata come non raggiungibile: niente avviso a ogni giro
@@ -277,6 +368,13 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
             return
         async with self._in_corso:
             await self.async_refresh()
+            while self._in_attesa and not self._riuscita and not self._fermata:
+                self._in_attesa = False
+                _LOGGER.debug(
+                    "Lettura %s rimandata durante la ripetizione: parte adesso", self.name
+                )
+                await self.async_refresh()
+            self._in_attesa = False
 
     async def con_sentinella[R](
         self,
@@ -284,10 +382,15 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
         riuscita: Callable[[R], bool] = lambda _: True,
     ) -> R:
         """La lettura, con la ``Sentinella``. Se non riesce (``ErroreVMC`` o un risultato
-        non ``riuscita``) e intanto Home Assistant è rimasto fermo, si ripete subito,
-        finché non riesce o non va a vuoto con Home Assistant che gira (al massimo
-        ``RIPETIZIONI_FERMO`` volte); poi l'ultimo risultato o l'ultimo errore."""
+        non ``riuscita``) e il blocco di Home Assistant può aver fatto perdere la risposta
+        (``Sentinella.coperta``: fermo fino alla fine, con un blocco solo o per tutta la
+        seconda metà della lettura; per il ping anche ``LetturaPing.ritardato``), si ripete
+        subito, con la stessa regola, al massimo ``RIPETIZIONI_FERMO`` volte (mai con il
+        giro fermato); poi l'ultimo risultato o l'ultimo errore. Con Home Assistant che
+        gira, fermo solo a metà lettura o occupato a tratti, la lettura non riuscita resta
+        così (interruzione vera, stessi tempi della 10.3.3)."""
         ripetizioni = 0
+        self._riuscita = False
         try:
             while True:
                 sentinella = self._sentinella = Sentinella(self.hass.loop)
@@ -295,15 +398,14 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
                     with sentinella:
                         risultato = await lettura()
                 except ErroreVMC as err:
-                    if not sentinella.fermo or ripetizioni >= RIPETIZIONI_FERMO:
+                    if not self._da_ripetere(sentinella, ripetizioni):
                         raise
                     motivo: object = err
                 else:
-                    if (
-                        riuscita(risultato)
-                        or not sentinella.fermo
-                        or ripetizioni >= RIPETIZIONI_FERMO
-                    ):
+                    if riuscita(risultato):
+                        self._riuscita = True
+                        return risultato
+                    if not self._da_ripetere(sentinella, ripetizioni):
                         return risultato
                     motivo = "nessuna risposta"
                 ripetizioni += 1
@@ -318,6 +420,21 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
         finally:
             self._sentinella = None
             self._ripetendo = False
+
+    def _da_ripetere(self, sentinella: Sentinella, ripetizioni: int) -> bool:
+        """La lettura non riuscita si ripete (10.3.7): risposta forse persa per il blocco,
+        ripetizioni non finite, giro non fermato."""
+        return (
+            (sentinella.coperta or self.ritardato(sentinella))
+            and ripetizioni < RIPETIZIONI_FERMO
+            and not self._fermata
+        )
+
+    def ritardato(self, sentinella: Sentinella) -> bool:
+        """Altri blocchi che possono aver fatto fallire la lettura: nessuno per le letture
+        TCP (ogni attesa parte quando inizia la sua fase, un blocco che non la copre fino
+        alla fine non la fa scadere)."""
+        return False
 
 
 class LetturaTCP(LetturaPeriodica[str]):
@@ -342,7 +459,7 @@ class LetturaTCP(LetturaPeriodica[str]):
 
     async def _async_update_data(self) -> str:
         """Una lettura: la risposta della VMC, o non disponibile se non risponde. Ripetuta
-        subito se non è riuscita con Home Assistant fermo (``con_sentinella``)."""
+        subito se non è riuscita per un blocco di Home Assistant (``con_sentinella``)."""
         try:
             valore = await self.con_sentinella(
                 lambda: self.client.interroga(self.lettura.richiesta)
@@ -426,10 +543,33 @@ class LetturaPing(LetturaPeriodica[str]):
         riscrive (due scritture, la seconda senza cambio)."""
         await self.lettura_con_blocco()
 
+    def ritardato(self, sentinella: Sentinella) -> bool:
+        """10.3.7: i blocchi del controllo avrebbero fatto finire il ping di una VMC accesa
+        dopo il tetto di ``PING_DURATA`` + 1 s, che scade anche con le risposte già
+        arrivate. Il ping della VMC accesa rifatto sui blocchi visti: ogni ping aspetta la
+        risposta ``RISPOSTA_PING`` s, poi ``PING_PAUSA`` s di pausa; un ping la cui attesa
+        tocca un blocco riparte alla fine del blocco, cioè nell'istante libero dopo il
+        blocco (non si sposta al blocco che parte da lì)."""
+        if not sentinella.blocchi:
+            return False
+        invio = sentinella.inizio
+        for tentativo in range(PING_TENTATIVI):
+            if tentativo:
+                invio += RISPOSTA_PING + PING_PAUSA
+            libero = False  # invio alla fine di un blocco
+            for inizio, fine in sentinella.blocchi:
+                if libero and invio == inizio:
+                    continue
+                if inizio < invio + RISPOSTA_PING and invio < fine:
+                    invio = fine
+                    libero = True
+        tetto = min(sentinella.fine, sentinella.inizio + PING_DURATA + 1)
+        return invio + RISPOSTA_PING >= tetto
+
     async def _async_update_data(self) -> str:
         """Un ping: ON-Line se arriva almeno una risposta, altrimenti OFF-Line. Ripetuto
-        subito se è rimasto senza risposte con Home Assistant fermo (``con_sentinella``),
-        invece di dare un OFF-Line falso."""
+        subito se è rimasto senza risposte per un blocco di Home Assistant
+        (``con_sentinella``), invece di dare un OFF-Line falso."""
         risposta = await self.con_sentinella(lambda: self._prova(self.host), bool)
         return ON_LINE if risposta else OFF_LINE
 

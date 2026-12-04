@@ -11610,9 +11610,10 @@ cards:
                   l'ultima lettura vera è l'intervallo meno il tempo che manca (es. Sensori Ambientali a 13:38: 20:27 meno 13:38, cioè 6 minuti e 49 secondi fa). Per il Ping l'ultima lettura registrata è
                   la fine del controllo precedente: il controllo successivo parte di solito quando il conto segna circa 2-3 secondi e, con la VMC spenta, OFF-Line compare circa 5 secondi dopo, quando il
                   conto è già ripartito. Il conto è solo un'indicazione, riallineata una volta al minuto se è spostata di più di 2 secondi: non è lui a far partire le letture. Se Home Assistant resta
-                  fermo qualche secondo (per esempio con la memoria del computer piena) mentre una lettura o un controllo del Ping è in corso, la lettura o il controllo si ripete subito: un blocco di Home
-                  Assistant da solo non rende la VMC OFF-Line e non scrive errori nel registro. Come le finestre Extra (<ha-icon icon="mdi:memory"></ha-icon>), VMC Interni (<ha-icon
-                  icon="mdi:chip"></ha-icon>) e Offset, aprendola si chiudono le altre e si
+                  fermo (per esempio con la memoria del computer piena) fino alla fine dell'attesa della risposta, o durante un controllo del Ping così a lungo da non lasciar finire i 3 ping, si ripete
+                  subito solo la lettura o il controllo non riuscito, fino a 3 volte se Home Assistant si ferma ancora; un blocco più breve, a metà attesa, non fa ripetere niente. Così un blocco di Home
+                  Assistant da solo non rende la VMC OFF-Line e non scrive errori nel registro; con la VMC davvero spenta, OFF-Line e l'errore arrivano dopo la ripetizione. Come le finestre Extra
+                  (<ha-icon icon="mdi:memory"></ha-icon>), VMC Interni (<ha-icon icon="mdi:chip"></ha-icon>) e Offset, aprendola si chiudono le altre e si
                   chiude con la scheda «Sensori - Selezionati». Gli intervalli sono fissati dall'integrazione e non si modificano
                   dalla scheda.
                   </td></tr></table>

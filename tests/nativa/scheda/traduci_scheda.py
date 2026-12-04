@@ -565,7 +565,8 @@ TESTI = (
     # l'istante di fine del conto, non sempre l'ultima lettura; 10.3.2: anche per Ping e
     # Sensori Ventilazione, appena aperta la finestra, è l'apertura) e che cosa segna il conto
     # del Ping; 10.3.4: una lettura o un Ping falliti solo per Home Assistant fermo si
-    # ripetono subito (nativa/letture.py)
+    # ripetono subito; 10.3.7: solo se il blocco copre la fine dell'attesa (o, per il Ping,
+    # non lascia finire i 3 ping), fino a 3 volte (nativa/letture.py)
     Testo(
         "calcolato dall'ultima lettura registrata, e sotto ogni voce da quanto tempo è"
         " avvenuta l'ultima lettura.",
@@ -585,10 +586,13 @@ TESTI = (
         " con la VMC spenta, OFF-Line compare circa 5 secondi dopo, quando il conto è già"
         " ripartito. Il conto è solo un'indicazione, riallineata una volta al minuto se è"
         " spostata di più di 2 secondi: non è lui a far partire le letture. Se Home"
-        " Assistant resta fermo qualche secondo (per esempio con la memoria del computer"
-        " piena) mentre una lettura o un controllo del Ping è in corso, la lettura o il"
-        " controllo si ripete subito: un blocco di Home Assistant da solo non rende la VMC"
-        " OFF-Line e non scrive errori nel registro.",
+        " Assistant resta fermo (per esempio con la memoria del computer piena) fino alla"
+        " fine dell'attesa della risposta, o durante un controllo del Ping così a lungo da"
+        " non lasciar finire i 3 ping, si ripete subito solo la lettura o il controllo non"
+        " riuscito, fino a 3 volte se Home Assistant si ferma ancora; un blocco più breve,"
+        " a metà attesa, non fa ripetere niente. Così un blocco di Home Assistant da solo"
+        " non rende la VMC OFF-Line e non scrive errori nel registro; con la VMC davvero"
+        " spenta, OFF-Line e l'errore arrivano dopo la ripetizione.",
     ),
     # ... e la [Nota 3] (Nota 3 dello schema «Logiche di Funzionamento»), spiegata nelle
     # Note della voce 7; la voce 17 e le scritte delle allerte dicono dove leggerla
