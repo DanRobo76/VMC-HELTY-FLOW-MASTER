@@ -1,4 +1,4 @@
-"""Il Segnale Luminoso (10.3, corretto nella 10.3.1, nella 10.3.2, nella 10.3.3 e nella 10.3.7; viola con la VMC OFF-Line dalla 10.3.5; dalla 10.3.9 l'elenco delle lampadine senza quelle scelte in altre VMC): una lampadina smart a colori mostra lo stato della VMC.
+"""Il Segnale Luminoso (10.3, corretto nella 10.3.1, nella 10.3.2, nella 10.3.3, nella 10.3.7 e nella 10.3.10; viola con la VMC OFF-Line dalla 10.3.5; dalla 10.3.9 l'elenco delle lampadine senza quelle scelte in altre VMC): una lampadina smart a colori mostra lo stato della VMC.
 
 Il colore è quello della gif di intestazione della scheda per la stessa situazione (stessa
 regola: il sensore «Stato LED Interfaccia», ``sensor.vmc_‹nome›_stato_led_interfaccia``, la
@@ -71,7 +71,12 @@ MOTORE (sotto le costanti):
   le lampadine che erano spente). Dalla 10.3.7 una lampadina aggiunta al gruppo durante il
   segnale entra nella fotografia (``_completa``) e alla fine torna com'era; con il gruppo
   eliminato durante il segnale le sue lampadine tornano com'erano (``_eliminato``); Invio su OFF
-  spegne il gruppo lampadina per lampadina (anche quella senza corrente, appena torna).
+  spegne il gruppo lampadina per lampadina (anche quella senza corrente, appena torna). Dalla
+  10.3.10 (richiesta del proprietario) una lampadina tolta dal gruppo durante il segnale (anche
+  da un gruppo dentro il gruppo, o a Home Assistant spento) torna subito com'era ed esce dalla
+  fotografia (``_gruppo_cambiato``: prima restava del colore del segnale fino alla fine, e
+  fino ad allora della VMC); con il colore fisso una lampadina aggiunta lo riceve subito
+  (prima, con un gruppo di un'integrazione, solo al prossimo cambio di situazione).
 - Pausa: la lampadina spenta da altri mentre era accesa ferma il segnale senza rimetterla
   com'era, fino al prossimo cambio di situazione (o di interruttore, lampadina, fascia
   oraria). Dalla 10.3.1 una lampadina che torna (da non disponibile o sconosciuta, per
@@ -683,6 +688,15 @@ def cambio_per_elenco(vecchio: State | None, nuovo: State | None) -> bool:
     )
 
 
+def membri_cambiati(vecchio: State | None, nuovo: State) -> bool:
+    """10.3.10: le lampadine dentro il gruppo sono cambiate (``ATTRIBUTI_MEMBRI``), anche per
+    il gruppo appena creato (``vecchio`` None: l'aiutante ricaricato, l'avvio)."""
+    prima = vecchio.attributes if vecchio is not None else {}
+    return any(
+        prima.get(attributo) != nuovo.attributes.get(attributo) for attributo in ATTRIBUTI_MEMBRI
+    )
+
+
 def nuovo_giro_elenchi(hass: HomeAssistant) -> None:
     """10.3.9: gli elenchi delle lampadine di tutte le VMC si rifanno (``DATI_GIRO_ELENCHI``)."""
     hass.data.setdefault(DATI_GIRO_ELENCHI, [0])[0] += 1
@@ -1075,8 +1089,13 @@ class SegnaleLuminoso:
 
     @callback
     def _partito(self, _hass: HomeAssistant) -> None:
+        """Il primo controllo, a Home Assistant avviato. 10.3.10: prima le lampadine tolte a
+        Home Assistant spento dal gruppo della fotografia ripresa tornano com'erano
+        (``_gruppo_cambiato``)."""
         self._avviato = True
         self._controlla_notifica(avvisa=True)
+        if self.fotografia is not None and MEMBRI in self.fotografia:
+            self._gruppo_cambiato(self.fotografia[ATTR_ENTITY_ID])
         self._valuta()
 
     @callback
@@ -1453,11 +1472,19 @@ class SegnaleLuminoso:
         suo colore di partenza, un'altra automazione) il colore si rimette, al massimo
         ``CORREZIONI_MAX`` volte per colore. 10.3.7: per un gruppo decidono le sue lampadine,
         una per una (``_foglia_cambiata``): il gruppo spento o con un altro colore medio non
-        conta da solo (un gruppo «Tutte le entità» è spento appena se ne spegne una)."""
+        conta da solo (un gruppo «Tutte le entità» è spento appena se ne spegne una).
+        10.3.10: cambiate le lampadine del gruppo della fotografia (o di un gruppo dentro),
+        ``_gruppo_cambiato``."""
         foto = self.fotografia
         if foto is None or nuovo is None:
             return
         lampadina = foto[ATTR_ENTITY_ID]
+        if (
+            MEMBRI in foto
+            and membri_cambiati(vecchio, nuovo)
+            and entity_id in coperte(self.hass, lampadina)
+        ):
+            self._gruppo_cambiato(lampadina)
         if dentro := foglie(self.hass, lampadina):
             if entity_id in dentro:
                 self._foglia_cambiata(lampadina, entity_id, vecchio, nuovo)
@@ -1480,6 +1507,64 @@ class SegnaleLuminoso:
             # al prossimo _valuta (subito dopo, in _cambio) il colore si rimanda
             self._correzioni += 1
             self._mostrata = None
+
+    @callback
+    def _gruppo_cambiato(self, lampadina: str) -> None:
+        """10.3.10 (richiesta del proprietario): le lampadine del gruppo ``lampadina`` della
+        fotografia sono cambiate durante il segnale (anche in un gruppo dentro il gruppo, o a
+        Home Assistant spento: ``_partito``).
+
+        - Una lampadina che non è più nel gruppo (né in un gruppo dentro) esce dalla
+          fotografia (``MEMBRI``, e dalle spente a mano ``SPENTE``) e torna subito com'era
+          (``_rimetti``; senza corrente resta in attesa e torna com'era appena torna). Prima
+          restava del colore del segnale fino alla fine del segnale, e fino ad allora della
+          VMC (nascosta negli elenchi delle altre, che non potevano prenderla). Le altre VMC
+          la vedono subito nel loro elenco e quella che l'ha scelta la prende
+          ``RILASCIO_SECONDI`` dopo la fine della chiamata che la rimette.
+        - Gemella della 10.3.7 (``_completa``): con il colore fisso una lampadina entrata nel
+          gruppo entra nella fotografia e riceve subito il colore (prima, con un gruppo di
+          un'integrazione, che cambia lampadine senza ricaricarsi, restava com'era fino al
+          prossimo cambio di situazione; respiro e lampeggio la trovano da soli al battito
+          dopo). Non una lampadina ancora di un'altra VMC (per esempio appena tolta dal suo
+          gruppo, mentre quella la rimette com'era): il gruppo è «usato» (``_valuta``) finché
+          l'altra la lascia, poi il segnale riparte con una fotografia nuova (fotografata
+          adesso avrebbe il colore dell'altra VMC e alla fine resterebbe di quel colore).
+
+        Le lampadine del gruppo sono quelle che si sanno (per un gruppo dentro il gruppo non
+        disponibile anche quelle salvate prima del riavvio, ``membri_per_elenco``): se non se
+        ne sa nessuna non cambia nulla (alla fine tornano com'erano tutte, come prima)."""
+        foto = self.fotografia
+        assert foto is not None
+        if not foglie(self.hass, lampadina):
+            return
+        nel_gruppo = coperte(self.hass, lampadina, (), membri_per_elenco)
+        membri: list[Fotografia] = foto[MEMBRI]
+        uscite = [m for m in membri if m[ATTR_ENTITY_ID] not in nel_gruppo]
+        spente: list[str] = foto.get(SPENTE, [])
+        if uscite or not nel_gruppo.issuperset(spente):
+            self.fotografia = {
+                **foto,
+                MEMBRI: [m for m in membri if m[ATTR_ENTITY_ID] in nel_gruppo],
+            }
+            if SPENTE in foto:
+                self.fotografia[SPENTE] = [s for s in spente if s in nel_gruppo]
+            for membro in uscite:
+                if self._disponibile(membro[ATTR_ENTITY_ID]):
+                    self._rimetti(membro)
+                else:
+                    self.in_attesa.setdefault(membro[ATTR_ENTITY_ID], membro)
+            self.avvisa_gli_elenchi()
+        mostrata = self._mostrata
+        if (
+            mostrata is not None
+            and mostrata[0] == lampadina
+            and mostrata[1].ritmo == FISSO
+            and self._altra_vmc(lampadina) is None
+        ):
+            fotografate = {m[ATTR_ENTITY_ID] for m in self.fotografia[MEMBRI]}
+            for bersaglio in self._bersagli(lampadina):  # con _completa
+                if bersaglio not in fotografate:
+                    self._accendi(bersaglio, mostrata[1].colore, mostrata[2])
 
     @callback
     def _foglia_cambiata(
