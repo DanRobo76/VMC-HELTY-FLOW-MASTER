@@ -208,25 +208,35 @@ async def test_una_lampadina_una_vmc_anche_nei_gruppi(
 
 class GruppoHue(LampadinaVera):
     """Un gruppo come quelli di Hue (``grouped_light``): le sue lampadine nell'attributo
-    «entity_id», che è un set (homeassistant/components/hue/v2/group.py)."""
+    «entity_id», che è un set (homeassistant/components/hue/v2/group.py). 10.3.11: come il
+    bridge Hue, un comando al gruppo arriva a ogni sua lampadina (prima il segnale non
+    mandava mai nulla al gruppo e qui il comando non andava oltre)."""
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return {"is_hue_group": True, "entity_id": {BETA, ALFA}}
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await super().async_turn_on(**kwargs)
+        await self.hass.services.async_call(
+            "light", "turn_on", {"entity_id": [ALFA, BETA], **kwargs}, blocking=True, context=self._context
+        )
 
 
 async def test_gruppo_hue_e_una_sua_lampadina(hass: HomeAssistant, banco, freezer) -> None:
     """La «prova» sul gruppo Hue, la «seconda» su alfa (dentro il gruppo Hue): «Lampadina
     usata da un'altra VMC», nessuna chiamata ad alfa dalla «seconda»; a fine fascia della
     «prova» alfa e beta tornano come erano, una per una, e la «seconda» prende alfa. 10.3.7:
-    il verde va ad alfa e beta, una per una (prima al gruppo Hue)."""
+    il verde va ad alfa e beta, una per una (prima al gruppo Hue). 10.3.11 (audit della
+    10.3.9, chiamate per battito e F3): di nuovo un solo comando al gruppo Hue, che lo porta
+    ad alfa e beta (e anche alle lampadine disattivate in Home Assistant)."""
     lampadine = await _due_vmc(hass, banco, freezer)
     hue = GruppoHue("hue", True)
     await (await aggiungi_con_piattaforme(hass))("light", [hue])
     await hass.async_block_till_done()
     await _accendi(hass, "prova", "light.hue")
     assert _testo_di(hass, "prova") == "Verde fisso"
-    assert hue.chiamate == []
+    assert [servizio for servizio, _dati in hue.chiamate] == ["turn_on"]
     assert lampadine[ALFA].chiamate and lampadine[BETA].chiamate
     fatte = len(lampadine[ALFA].chiamate)
     await _accendi(hass, "seconda", ALFA)

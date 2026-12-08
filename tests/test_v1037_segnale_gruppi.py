@@ -324,7 +324,7 @@ async def test_lampadina_del_gruppo_10_s_dopo_il_comando(
         await hass.async_block_till_done()
     await _avanza(hass, freezer, 1)
     assert _com_e(hass, ALFA)[2:] == (VERDE_HS, 153)
-    assert segnale._correzioni == (1 if caso == "rossa" else 0)  # noqa: SLF001
+    assert segnale._correzioni.get(ALFA, 0) == (1 if caso == "rossa" else 0)  # noqa: SLF001  (10.3.11: per lampadina)
     assert all(_com_e(hass, f"light.{n}")[2] == VERDE_HS for n in ("beta", "gamma", "delta")[: quante - 1])
 
 
@@ -337,7 +337,7 @@ async def test_controllo_correzioni_max_con_un_gruppo(hass: HomeAssistant, banco
         await _avanza(hass, freezer, 10)
         await _servizio(hass, "light", "turn_on", ALFA, color_temp_kelvin=2700, brightness=255)
         await _avanza(hass, freezer, 1)
-        esiti.append((segnale._correzioni, _com_e(hass, ALFA)[2] == VERDE_HS))  # noqa: SLF001
+        esiti.append((segnale._correzioni.get(ALFA, 0), _com_e(hass, ALFA)[2] == VERDE_HS))  # noqa: SLF001
     assert esiti == [(1, True), (2, True), (3, True), (3, False), (3, False)]
 
 

@@ -418,16 +418,16 @@ async def test_invio_off_spegne_solo_la_lampadina_del_segnale(
         assert "spegnendo **Invio Segnale Luminoso** si spegne" not in it
         assert "Turning off **Invio Segnale Luminoso** turns the bulb off" not in en
         assert "turning off **Invio Segnale Luminoso** turns it off" not in en
-        assert it.count(
-            "Spegnendo **Invio Segnale Luminoso** mentre la lampadina mostra il segnale, la"
-            " lampadina si spegne."
+        assert it.count(  # 10.3.11 (N1): anche durante la Prova
+            "Spegnendo **Invio Segnale Luminoso** mentre la lampadina mostra il segnale o la"
+            " Prova, la lampadina si spegne."
         ) == 1
         assert it.count(
             "spegnendo **Invio Segnale Luminoso** mentre mostra il segnale si spegne"
         ) == 1
-        assert en.count(
-            "Turning off **Invio Segnale Luminoso** while the bulb shows the signal turns the"
-            " bulb off."
+        assert en.count(  # 10.3.11 (N1): also during the test
+            "Turning off **Invio Segnale Luminoso** while the bulb shows the signal or the test"
+            " turns the bulb off."
         ) == 1
         assert en.count(
             "turning off **Invio Segnale Luminoso** while it shows the signal turns it off"
