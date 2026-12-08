@@ -55,13 +55,12 @@ servizi di Home Assistant); ``lascia`` (VMC tolta) e ``imposta`` (per rimettere 
 doppia che l'interfaccia non permette più) sono le sole chiamate dirette al motore.
 
 Una lampadina tolta dal gruppo scelto mentre il segnale è in corso sul gruppo (Invio acceso,
-le lampadine del colore del segnale) è ancora del segnale di quella VMC: resta nella sua
-fotografia e del colore del segnale e torna com'era a fine segnale. Fino ad allora resta
-fuori dagli elenchi delle altre VMC (con i gruppi che la contengono), come per il blocco
-«Lampadina usata da un'altra VMC»; a fine segnale ci torna
-(``test_lampadina_tolta_dal_gruppo_durante_il_segnale``). Per questo, con il segnale in
-corso sul gruppo che cambia, la prova dei cambi dei gruppi ferma il segnale prima del cambio
-e lo riaccende dopo (l'oracolo non conosce le fotografie).
+le lampadine del colore del segnale): con la 10.3.9 restava del segnale di quella VMC (nella
+sua fotografia, del colore del segnale) fino alla fine del segnale, e fino ad allora fuori
+dagli elenchi delle altre VMC; dalla 10.3.10 torna subito com'era e subito negli elenchi delle
+altre VMC, come per l'oracolo (``test_lampadina_tolta_dal_gruppo_durante_il_segnale``). La
+prova dei cambi dei gruppi ferma comunque il segnale prima del cambio e lo riaccende dopo
+(com'era nella 10.3.9).
 Con la 10.3.8 (nessun filtro) non passano le prove che confrontano gli elenchi con più VMC.
 """
 
@@ -811,10 +810,11 @@ async def test_lampadina_tolta_dal_gruppo_durante_il_segnale(
 ) -> None:
     """La «nord» mostra il segnale (verde fisso, Invio acceso) sul gruppo aiutante {epsilon,
     beta} o sul gruppo Hue {beta, delta}; beta esce dal gruppo (voce ricaricata, o stato Hue
-    nuovo). Beta è ancora del segnale della «nord» (nella sua fotografia, del colore del
-    segnale) fino alla fine del segnale: resta fuori dagli elenchi di «centro» e «sud»; a
-    fine segnale (Invio spento, beta torna com'era) beta e i gruppi che la contengono
-    tornano negli elenchi come per l'oracolo."""
+    nuovo). 10.3.10: beta torna subito com'era (prima restava del colore del segnale fino alla
+    fine del segnale) e, con i gruppi che la contengono, torna subito negli elenchi di
+    «centro» e «sud» come per l'oracolo (prima restava fuori fino alla fine del segnale); la
+    «nord» continua sul gruppo. A fine segnale (Invio spento) gli elenchi restano quelli
+    dell'oracolo."""
     freezer.move_to(_ora(10) + timedelta(seconds=20))
     await _casa(hass)
     if tipo == "aiutante":
@@ -828,6 +828,7 @@ async def test_lampadina_tolta_dal_gruppo_durante_il_segnale(
         _vmc_di(hass, nome, "bianco", "Velocità 1")
         await banco(nome)
     simulazione = Simulazione(hass, casa)
+    beta_prima = hass.states.get(BETA)
     await simulazione.interruttore(0, True)
     await simulazione.vai((gruppo, AGG, AGG))
     await _avanza(hass, freezer, 2)
@@ -842,8 +843,15 @@ async def test_lampadina_tolta_dal_gruppo_durante_il_segnale(
     await _avanza(hass, freezer, 2)
     simulazione.casa = simulazione.casa.con(gruppo, dopo)
     assert hass.states.get(_in_corso("nord")).state == "Verde fisso"
+    beta = hass.states.get(BETA)
+    assert (beta.state, beta.attributes.get("hs_color"), beta.attributes.get("brightness")) == (
+        beta_prima.state,
+        beta_prima.attributes.get("hs_color"),
+        beta_prima.attributes.get("brightness"),
+    )
+    simulazione.controlla()
     for i in (1, 2):
-        assert BETA not in hass.states.get(_scelta(NOMI[i])).attributes["options"]
+        assert BETA in hass.states.get(_scelta(NOMI[i])).attributes["options"]
     await simulazione.interruttore(0, False)
     await _avanza(hass, freezer, 2)
     simulazione.controlla()
