@@ -259,15 +259,13 @@ REGOLA = {
 # la frase dei gruppi della 10.3.10 (36c3ba9), che resta com'è
 GRUPPI = {
     "it": (
-        "Con un gruppo il colore e il ritmo vanno a ogni sua lampadina (una lampadina lenta o che"
-        " non risponde non ferma le altre) e alla fine ogni lampadina del gruppo torna come era;"
+        "Alla fine ogni lampadina del gruppo torna come era;"
         " una lampadina aggiunta al gruppo durante il segnale prende subito il segnale, una"
         " lampadina tolta dal gruppo torna subito come era (se è senza corrente, appena torna) e"
         " subito negli elenchi delle altre VMC;"
     ),
     "en": (
-        "With a group, the colour and rhythm go to each of its bulbs (a slow or unresponsive bulb"
-        " does not stop the others) and at the end each bulb of the group goes back to how it"
+        "At the end each bulb of the group goes back to how it"
         " was; a bulb added to the group during the signal takes the signal at once, a bulb"
         " removed from the group goes back at once to how it was (if it has no power, as soon as"
         " it is back) and at once into the lists of the other units;"
@@ -287,7 +285,8 @@ def _paragrafo(percorso: Path, lingua: str) -> str:
 def test_a5_5_regola_una_volta_sola(percorso: Path, lingua: str) -> None:
     """Nel paragrafo la regola (una lampadina o un gruppo scelto in una VMC sparisce dagli
     elenchi delle altre, anche con Invio spento) c'è una volta sola: la prima frase non la
-    ripete più. La frase dei gruppi della 10.3.10 resta com'è."""
+    ripete più. La frase dei gruppi della 10.3.10 (lampadina aggiunta o tolta durante il segnale)
+    resta com'è; la sua prima parte la cambia la 10.3.11 (gruppi delle integrazioni, un comando)."""
     paragrafo = _paragrafo(percorso, lingua)
     prima, regola = REGOLA[lingua]
     assert prima not in paragrafo
