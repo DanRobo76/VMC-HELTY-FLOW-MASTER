@@ -20,6 +20,14 @@ Uso (dalla radice del repository; le gif di prima, per esempio da ``git show``, 
 
 Un'immagine già aggiornata (LED dei 3 esempi già verde e viola) non si aggiorna una seconda
 volta.
+
+10.3.11: nell'esempio dell'Umidità la scritta «Blu» diventa «Azzurro», il nome che lo stesso LED
+ha nella voce 23, nei README, nel sensore «Segnale Luminoso in Corso» e nel video (``SCRITTE``).
+Cambia solo la parola, ridisegnata come sopra; il resto dell'immagine resta com'era:
+
+    python -I strumenti/intestazione/ricolora_immagine_23.py --scritte
+
+Se la scritta di prima non c'è più (immagine già aggiornata) l'immagine non si tocca.
 """
 
 from __future__ import annotations
@@ -48,6 +56,9 @@ ESEMPI = (
     ("ferma_normale.webp", 0, (588, 96), "Bianco, fermo", "Verde, fermo", (1188, 608), 82),
     ("normale_velocita_3_free.webp", 10, (588, 363), "Bianco", "Verde", (1188, 1142), 82),
 )
+# 10.3.11: (angolo dell'esempio, scritta di prima, scritta nuova, penna della scritta sulla tela
+# doppia) delle scritte che cambiano senza cambiare il LED
+SCRITTE = (((11, 630), "Blu", "Azzurro", (34, 1676)),)
 
 
 def fotogramma(percorso: Path, indice: int) -> Image.Image:
@@ -131,7 +142,40 @@ def main(vecchie: Path) -> None:
     Image.fromarray(np.uint8(np.round(tavola))).save(IMMAGINE, optimize=True)
 
 
+def disegnata(angolo: tuple[int, int], testo: str, penna) -> tuple[slice, slice, np.ndarray]:
+    """La scritta ``testo`` disegnata come in ``scritta`` (da ``angolo[0] + 2``, larga quanto la
+    scritta più 4 colonne), con il posto dove va nell'immagine."""
+    font = ImageFont.truetype(GRASSETTO, 46)
+    y0 = angolo[1] + 199 + 4
+    y1 = y0 + 40
+    a = angolo[0] + 2
+    b = a + round(font.getlength(testo) / 2) + 4
+    tela = Image.new("RGB", (2 * (b - a), 2 * (y1 - y0)), FONDO)
+    ImageDraw.Draw(tela).text((penna[0] - 2 * a, penna[1] - 2 * y0), testo, font=font, fill=NERO)
+    return slice(y0, y1), slice(a, b), np.asarray(tela.resize((b - a, y1 - y0), Image.LANCZOS))
+
+
+def scritte() -> None:
+    """10.3.11: cambia solo le scritte di ``SCRITTE``. Ferma senza toccare l'immagine se una
+    scritta di prima non c'è (immagine già aggiornata)."""
+    tavola = np.asarray(Image.open(IMMAGINE).convert("RGB")).astype(float)
+    for angolo, prima, _dopo, penna in SCRITTE:
+        righe, colonne, attesa = disegnata(angolo, prima, penna)
+        if np.abs(tavola[righe, colonne] - attesa).mean() > 2:
+            raise SystemExit(f"«{prima}»: la scritta non c'è (immagine già aggiornata)")
+    for angolo, prima, dopo, penna in SCRITTE:
+        scritta(tavola, angolo, prima, dopo, penna)
+    Image.fromarray(np.uint8(np.round(tavola))).save(IMMAGINE, optimize=True)
+
+
 if __name__ == "__main__":
     argomenti = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    argomenti.add_argument("vecchie", type=Path, help="cartella con le gif di prima")
-    main(argomenti.parse_args().vecchie)
+    argomenti.add_argument("vecchie", type=Path, nargs="?", help="cartella con le gif di prima")
+    argomenti.add_argument("--scritte", action="store_true", help="10.3.11: solo le scritte")
+    scelte = argomenti.parse_args()
+    if scelte.scritte:
+        scritte()
+    elif scelte.vecchie is None:
+        argomenti.error("serve la cartella con le gif di prima, o --scritte")
+    else:
+        main(scelte.vecchie)

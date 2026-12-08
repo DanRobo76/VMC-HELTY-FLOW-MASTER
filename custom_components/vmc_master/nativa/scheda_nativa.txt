@@ -10413,9 +10413,9 @@ cards:
                         {%- if g < 84 -%}
                         <ha-icon icon="mdi:calendar-clock"></ha-icon><span style="padding-right: 10px;"></span> <strong>RISCHIO MUFFA: STATUS MEDIE</strong>
 
-                        - Media 4 Settimane: {{ [g, 28] | min | round(0) | int }} / 28 giorni{% if g >= 28 %} (completa){% endif %}
-                        - Media 8 Settimane: {{ [g, 56] | min | round(0) | int }} / 56 giorni{% if g >= 56 %} (completa){% endif %}
-                        - Media 12 Settimane: {{ [g, 84] | min | round(0) | int }} / 84 giorni
+                        - Media 4 Settimane: {{ [g, 28] | min | int }} / 28 giorni{% if g >= 28 %} (completa){% endif %}
+                        - Media 8 Settimane: {{ [g, 56] | min | int }} / 56 giorni{% if g >= 56 %} (completa){% endif %}
+                        - Media 12 Settimane: {{ [g, 84] | min | int }} / 84 giorni
 
                         Finché una media non è completa è calcolata sui soli giorni disponibili. Quando sono complete tutte e tre questo riquadro sparisce. Vedere Pannello Informazioni, voce 19.
                         {%- endif -%}
@@ -13673,8 +13673,8 @@ cards:
                   tre, dopo 84 giorni, il riquadro sparisce; ricompare da solo se i dati ripartono da zero (per
                   esempio con una VMC nuova). Dopo il periodo di avvio le medie diventano mobili: a ogni
                   ricalcolo le ore più vecchie escono ed entrano le nuove, così ogni media usa sempre gli
-                  ultimi 28, 56 e 84 giorni (per esempio all'85° giorno la media di 12 Settimane va dal 2°
-                  all'85° giorno).
+                  ultimi 28, 56 e 84 giorni (per esempio dopo 85 giorni la media di 12 Settimane non
+                  contiene più il 1° giorno).
                   </td></tr></table>
 
 
@@ -13974,10 +13974,10 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#c8b33d">■</font> Giallo</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">ferma, senza flussi, LED lampeggiante</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Velocità 0 con un'allerta che blocca la VMC: Congelamento, Punto di Rugiada sfavorevole (interruttore PdR su ON), Free programmato sfavorevole, Diff. Temp. > 23 °C</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#c8b33d">■</font> Giallo</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">ferma, senza flussi, LED che respira</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Velocità 0 con Avvisi presenti (Status Monitoraggio in Allerta: Free, Inquinanti, Umidità, sensori non calcolabili, Black-Out...) che non hanno fermato la VMC, anche se gli Avvisi sono disabilitati</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#c8b33d">■</font> Giallo</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC portata a Velocità 1 dalla Diff. Temp. > 23 °C</td></tr>
-                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#6dbccb">■</font> Blu</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC in funzione per allarme Umidità</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#6dbccb">■</font> Azzurro</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC in funzione per allarme Umidità</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#d45b5b">■</font> Rosso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC in funzione per allarme Inquinanti, anche insieme all'Umidità o con Punto di Rugiada / Free sfavorevoli</td></tr>
                   </table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/23_intestazione.png?v=20261203" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/23_intestazione.png?v=20261203" alt="Colore del LED e del flusso" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/23_intestazione.png?v=20261208" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/23_intestazione.png?v=20261208" alt="Colore del LED e del flusso" width="100%"></a>
                   </details><details><summary>Scritte Alert sotto i tasti</summary><table><tr><td align="justify">
                   <b>Scritte Alert sotto i tasti.</b> Sotto un tasto di velocità compare la scritta Alert quando, premendolo,
                   la VMC viene subito bloccata o ridotta da un'allerta già presente. Il tasto Velocità 0 non mostra mai

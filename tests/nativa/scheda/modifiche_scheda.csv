@@ -1571,6 +1571,9 @@ riga;colonna;tipo;posto;prima;dopo
 10287;31;nome;entity;input_boolean.vmc_master_opzione_finestra_prossime_letture;switch.vmc_master_opzione_finestra_prossime_letture
 10356;107;testo;modello markdown;Vedere Pannello Informazioni, Nota Entità Scelte non Disponibili.;Vedere Pannello Informazioni, voce 15, Nota Entità Scelte non Disponibili.
 10361;23;nome;condizione;input_boolean.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra;switch.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra
+10406;46;testo;modello markdown;{{ [g, 28] | min | round(0) | int }} / 28 giorni;{{ [g, 28] | min | int }} / 28 giorni
+10407;46;testo;modello markdown;{{ [g, 56] | min | round(0) | int }} / 56 giorni;{{ [g, 56] | min | int }} / 56 giorni
+10408;47;testo;modello markdown;{{ [g, 84] | min | round(0) | int }} / 84 giorni;{{ [g, 84] | min | int }} / 84 giorni
 10416;23;nome;condizione;input_boolean.vmc_master_opzioni_interruttore_sensori_vmc_interni;switch.vmc_master_opzioni_interruttore_sensori_vmc_interni
 10457;23;nome;condizione;input_boolean.vmc_master_opzioni_interruttore_offset_sensori;switch.vmc_master_opzioni_interruttore_offset_sensori
 10464;35;nome;entity;input_number.vmc_master_offset_temp_esterna;number.vmc_master_offset_temp_esterna
@@ -2622,6 +2625,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13774;19;sottomenu;voce 19;<b>Fonte.</b>;"</td></tr></table></details><details><summary>Fonte</summary><table><tr><td align=""justify"">"
 13777;19;sottomenu;voce 19;<b>Come si calcolano le medie.</b>;"</td></tr></table></details><details><summary>Come si calcolano le medie</summary><table><tr><td align=""justify"">"
 13785;19;sottomenu;voce 19;<b>Periodo di avvio.</b>;"</td></tr></table></details><details><summary>Periodo di avvio</summary><table><tr><td align=""justify"">"
+13794;45;testo;modello markdown;(per esempio all'85° giorno la media di 12 Settimane va dal 2° all'85° giorno).;(per esempio dopo 85 giorni la media di 12 Settimane non contiene più il 1° giorno).
 13799;19;sottomenu;voce 19;--- ### Tabella Livelli;</details><details><summary>Tabella Livelli</summary>
 13831;19;sottomenu;voce 19;--- ### Logica dell'Andamento;</details><details><summary>Logica dell'Andamento</summary>
 13889;19;sottomenu;voce 19;--- ### Soglie di Rischio;</details><details><summary>Soglie di Rischio</summary>
@@ -2644,8 +2648,9 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 14076;200;testo;modello markdown;"LED lampeggiante</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile</td>";"LED lampeggiante</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out; VMC ON-Line con la Spia Comando non eseguito del Calendario accesa: la VMC risponde in rete ma la sua velocità non si legge, la Fascia riparte da sola appena la velocità torna leggibile (voce 12), non serve fare nulla</td>"
 14077;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
 14078;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
-14085;114;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261203
-14085;259;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261203
+14082;80;testo;modello markdown;"<font color=""#6dbccb"">■</font> Blu</td>";"<font color=""#6dbccb"">■</font> Azzurro</td>"
+14085;114;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261208
+14085;259;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261208
 14086;19;sottomenu;voce 22;<b>Scritte Alert sotto i tasti.</b>;</details><details><summary>Scritte Alert sotto i tasti</summary>
 14098;19;sottomenu;voce 22;<b>Come funziona.</b>;</details><details><summary>Come funziona</summary>
 14100;33;testo;modello markdown;che leggono le spie e le allerte dell'automazione. Servono solo all'interfaccia: non comandano la VMC e non registrano storico. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli.;che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia: non comandano la VMC. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. Nel sensore [Stato LED Interfaccia] il LED verde ha il valore «bianco» e il LED viola il valore «grigio».

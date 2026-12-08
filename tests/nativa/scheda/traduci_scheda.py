@@ -318,6 +318,8 @@ COLORE_VERDE = "#9ac74c"
 COLORE_VIOLA = "#a669d1"
 # 10.3.5: il «?v=» delle immagini con il LED verde e il LED viola
 IMMAGINI_LED_NUOVO = "20261203"
+# 10.3.11: il «?v=» dell'immagine della voce 22 con la scritta «Azzurro» (prima «Blu»)
+IMMAGINE_23_NUOVA = "20261208"
 # 10.3.7: il «?v=» dell'anteprima del video v12 (schermate della scheda con il LED verde,
 # legenda con il Free e il comando non eseguito, sottotitolo del Segnale Luminoso, riga «Associa
 # una lampadina o un gruppo» nelle Allerte, testi fuori dalle linee del flusso), come nei README
@@ -764,20 +766,27 @@ TESTI = (
         f'<font color="{COLORE_VERDE}">■</font> Verde</td>',
         2,
     ),
+    # 10.3.11 (nota N5 dell'audit): il LED dell'Umidità ha un nome solo, «Azzurro», come nella
+    # voce 23, nei README, nel sensore «Segnale Luminoso in Corso», nell'immagine e nel video
+    # (i valori del sensore Stato LED Interfaccia restano quelli di sempre: «blu»)
+    Testo(
+        '<font color="#6dbccb">■</font> Blu</td>',
+        '<font color="#6dbccb">■</font> Azzurro</td>',
+    ),
     # 10.3.5: le 7 gif con il LED nuovo, l'immagine della voce 22 e l'anteprima del video
     # hanno un «?v=» nuovo (con quello di prima il browser può mostrare l'immagine vecchia
-    # dalla sua cache)
+    # dalla sua cache); 10.3.11: l'immagine della voce 22 un altro (scritta «Azzurro»)
     *(
-        Testo(f"{nome}?v={prima}", f"{nome}?v={IMMAGINI_LED_NUOVO}", volte)
-        for nome, prima, volte in (
-            ("ferma_normale.webp", "20261107b", 1),
-            ("ferma_off_line.webp", "20261107b", 2),
-            ("normale_iperventilazione.webp", "20261107", 1),
-            ("normale_velocita_1_notturna.webp", "20261107", 1),
-            ("normale_velocita_2.webp", "20261107", 1),
-            ("normale_velocita_3_free.webp", "20261107", 1),
-            ("normale_velocita_4.webp", "20261107", 1),
-            ("23_intestazione.png", "20261107b", 2),
+        Testo(f"{nome}?v={prima}", f"{nome}?v={dopo}", volte)
+        for nome, prima, dopo, volte in (
+            ("ferma_normale.webp", "20261107b", IMMAGINI_LED_NUOVO, 1),
+            ("ferma_off_line.webp", "20261107b", IMMAGINI_LED_NUOVO, 2),
+            ("normale_iperventilazione.webp", "20261107", IMMAGINI_LED_NUOVO, 1),
+            ("normale_velocita_1_notturna.webp", "20261107", IMMAGINI_LED_NUOVO, 1),
+            ("normale_velocita_2.webp", "20261107", IMMAGINI_LED_NUOVO, 1),
+            ("normale_velocita_3_free.webp", "20261107", IMMAGINI_LED_NUOVO, 1),
+            ("normale_velocita_4.webp", "20261107", IMMAGINI_LED_NUOVO, 1),
+            ("23_intestazione.png", "20261107b", IMMAGINE_23_NUOVA, 2),
         )
     ),
     # il video di presentazione (come nei README): v11 con i LED nuovi della 10.3.5, v12 della
@@ -785,6 +794,24 @@ TESTI = (
     Testo(
         "anteprima_scene_IT.webp?v=20261201",
         f"anteprima_scene_IT.webp?v={ANTEPRIMA_VIDEO_NUOVA}",
+    ),
+    # 10.3.11 (nota A5-2 dell'audit): il riquadro «Rischio Muffa: Status Medie» scrive i giorni
+    # interi già passati (per difetto): con ``round(0)`` da 27,5 a 27,9 giorni scriveva
+    # «28 / 28 giorni» senza «(completa)» (e così per 56 e 84); così «N / N» c'è solo con
+    # «(completa)» e la riga delle 12 Settimane arriva al massimo a «83 / 84»
+    *(
+        Testo(
+            f"{{{{ [g, {n}] | min | round(0) | int }}}} / {n} giorni",
+            f"{{{{ [g, {n}] | min | int }}}} / {n} giorni",
+        )
+        for n in (28, 56, 84)
+    ),
+    # 10.3.11 (nota A5-3 dell'audit): la media è mobile ora per ora (finestra «adesso - 84
+    # giorni», memoria.media): alla prima ora dell'85° giorno contiene ancora 23 ore del 1°;
+    # nessuna ora del 1° giorno solo dopo 85 giorni
+    Testo(
+        "(per esempio all'85° giorno la media di 12 Settimane va dal 2° all'85° giorno).",
+        "(per esempio dopo 85 giorni la media di 12 Settimane non contiene più il 1° giorno).",
     ),
 )
 # Fra due parole del testo: uno spazio, oppure un a capo con il rientro (mai una riga vuota)
