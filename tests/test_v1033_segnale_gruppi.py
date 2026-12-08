@@ -61,6 +61,7 @@ from tests.test_v103_segnale_luminoso import (  # noqa: F401  (banco: fixture)
     _ora,
     _ricorda_impostazioni,
     _scegli,
+    _scegli_doppione,
     _servizi_luce,
     _servizio,
     _testo,
@@ -142,7 +143,7 @@ def _della(dominio: str, oggetto: str, nome: str) -> str:
 
 
 async def _accendi(hass: HomeAssistant, nome: str, lampadina: str) -> None:
-    await _scegli(hass, _della("select", OGGETTO_LAMPADINA, nome), lampadina)
+    await _scegli_doppione(hass, _della("select", OGGETTO_LAMPADINA, nome), lampadina)
     await _servizio(hass, "switch", "turn_on", _della("switch", OGGETTO_INVIO, nome))
 
 
@@ -256,7 +257,7 @@ async def test_prova_sulla_lampadina_dentro_il_gruppo_di_un_altra_vmc(
     (come con la stessa lampadina, 10.3.1)."""
     lampadine = await _due_vmc(hass, banco, freezer)
     await _accendi(hass, "prova", GRUPPO)
-    await _scegli(hass, _della("select", OGGETTO_LAMPADINA, "seconda"), ALFA)
+    await _scegli_doppione(hass, _della("select", OGGETTO_LAMPADINA, "seconda"), ALFA)
     fatte = len(lampadine[ALFA].chiamate)
     await _servizio(hass, "button", "press", "button.vmc_seconda_segnale_luminoso_prova")
     await _avanza(hass, freezer, 1)

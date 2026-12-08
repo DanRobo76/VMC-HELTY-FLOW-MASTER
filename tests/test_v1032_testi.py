@@ -650,8 +650,10 @@ async def test_solo_allerte_anche_off_line(hass: HomeAssistant, banco, freezer) 
 
 # ------------------------- passaggio a un'altra VMC: 1 s dopo che la prima la lascia
 async def test_passaggio_dopo_un_secondo(hass: HomeAssistant, banco, freezer) -> None:
-    """Voce 23 e README: la lampadina usata da un'altra VMC «passa a questa 1 s dopo che
-    quella la lascia» (``RILASCIO_SECONDI``): qui la prima la lascia a fine fascia."""
+    """Voce 23 e README: la lampadina usata da un'altra VMC «passa all'altra 1 s dopo che
+    quella la lascia» (``RILASCIO_SECONDI``): qui la prima la lascia a fine fascia. 10.3.9:
+    vale per le scelte doppie di prima della 10.3.9 (o la lampadina aggiunta dopo a un
+    gruppo già scelto), l'elenco non offre più una lampadina scelta in un'altra VMC."""
     await _due_vmc_sul_salotto(hass, banco, freezer)
     await _avanza(hass, freezer, 3)
     altra = _della("sensor", modulo.OGGETTO_IN_CORSO)
@@ -663,16 +665,17 @@ async def test_passaggio_dopo_un_secondo(hass: HomeAssistant, banco, freezer) ->
     assert hass.states.get(altra).state == "Giallo, lampeggio veloce"
     secondi = f"{modulo.RILASCIO_SECONDI:g}"
     assert _voce(23).count(
-        "Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella"
-        f" e passa a questa {secondi} s dopo che quella la lascia."
+        "la lampadina resta a quella che la sta usando"
+        f" e passa all'altra {secondi} s dopo che quella la lascia."
     ) == 1
     for percorso in README:
         assert _italiano(percorso).count(
-            f"resta a quella e passa a questa {secondi} secondo dopo che quella la lascia."
+            f"resta a quella che la sta usando e passa all'altra {secondi} secondo dopo che"
+            " quella la lascia."
         ) == 1
         assert _inglese(percorso).count(
-            f"stays with that unit and passes to this one {secondi} second after that unit"
-            " releases it."
+            f"stays with the unit that is using it and passes to the other {secondi} second"
+            " after that unit releases it."
         ) == 1
 
 

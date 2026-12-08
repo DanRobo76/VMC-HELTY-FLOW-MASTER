@@ -98,6 +98,7 @@ from tests.test_v103_segnale_luminoso import (  # noqa: F401  (banco: fixture)
     _ora,
     _ricorda_impostazioni,
     _scegli,
+    _scegli_doppione,
     _segnale_acceso,
     _servizi_luce,
     _servizio,
@@ -404,7 +405,7 @@ async def test_errore_qualsiasi_sulla_rimessa(hass: HomeAssistant, banco, freeze
     prova = await banco()
     await banco("seconda")
     for nome in ("prova", "seconda"):
-        await _scegli(hass, _della("select", OGGETTO_LAMPADINA, nome), SALOTTO)
+        await _scegli_doppione(hass, _della("select", OGGETTO_LAMPADINA, nome), SALOTTO)
         await _servizio(hass, "switch", "turn_on", _della("switch", OGGETTO_INVIO, nome))
     await _servizio(hass, "switch", "turn_off", INVIO)
     assert _dati(chiamate)[-1] == ("turn_off", {"entity_id": SALOTTO})
@@ -436,7 +437,7 @@ async def _due_vmc_sul_salotto(hass: HomeAssistant, banco, freezer) -> list[Serv
     await banco()
     await banco("seconda")
     for nome in ("prova", "seconda"):
-        await _scegli(hass, _della("select", OGGETTO_LAMPADINA, nome), SALOTTO)
+        await _scegli_doppione(hass, _della("select", OGGETTO_LAMPADINA, nome), SALOTTO)
         await _servizio(hass, "switch", "turn_on", _della("switch", OGGETTO_INVIO, nome))
     assert _seconda(hass) == USATA
     return chiamate

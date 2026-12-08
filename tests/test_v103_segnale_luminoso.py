@@ -224,6 +224,24 @@ async def _scegli(hass: HomeAssistant, bersaglio: str, opzione: str) -> None:
     await _servizio(hass, "select", "select_option", bersaglio, option=opzione)
 
 
+async def _scegli_doppione(hass: HomeAssistant, bersaglio: str, opzione: str) -> None:
+    """Come ``_scegli``. 10.3.9: se l'elenco non offre ``opzione`` perché ha qualcosa in
+    comune con la lampadina scelta in un'altra VMC, la scelta arriva al motore come una
+    scelta doppia di prima della 10.3.9 (ripristinata all'avvio) o come una lampadina
+    aggiunta dopo a un gruppo già scelto altrove: per questi casi resta il blocco «Lampadina
+    usata da un'altra VMC», che le prove delle due VMC sulla stessa lampadina controllano."""
+    if opzione in hass.states.get(bersaglio).attributes["options"]:
+        await _scegli(hass, bersaglio, opzione)
+        return
+    segnale = next(
+        s
+        for s in hass.data[modulo.DATI_SEGNALI]
+        if entity_id("select", modulo.OGGETTO_LAMPADINA, s.nome) == bersaglio
+    )
+    segnale.imposta({modulo.OGGETTO_LAMPADINA: opzione})
+    await hass.async_block_till_done()
+
+
 async def _avanza(hass: HomeAssistant, freezer, secondi: float) -> None:
     freezer.tick(timedelta(seconds=secondi))
     async_fire_time_changed(hass)
