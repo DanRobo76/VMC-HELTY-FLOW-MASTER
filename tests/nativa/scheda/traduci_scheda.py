@@ -1000,8 +1000,12 @@ def _voce_segnale() -> tuple[str, ...]:
         f"<br>• [{s.NOME_IN_CORSO}] dice che cosa sta facendo la lampadina.",
         # 10.3.2: la notifica c'è solo con l'Invio acceso; 10.3.7: e solo con la VMC ON-Line
         # (segnale._controlla_notifica: con la VMC OFF-Line arriva al ritorno ON-Line)
+        # 10.3.9: con le lampadine a colori tutte scelte in altre VMC la notifica lo dice
+        # (``NOTIFICA_TUTTE_USATE``)
         f"<br>• Con [{invio}] su ON, la VMC ON-Line e nessuna lampadina scelta compare una sola"
-        f" notifica, che sparisce scegliendo la lampadina o spegnendo [{invio}].",
+        f" notifica, che sparisce scegliendo la lampadina o spegnendo [{invio}]. Se tutte le"
+        " lampadine a colori sono già scelte in altre VMC, la notifica lo dice e spiega come"
+        " liberarne una.",
         # 10.3.2: le 8 situazioni della tabella, 24 s in tutto; 10.3.7 (scelta del
         # proprietario): il sensore scrive il passo («Prova in corso · » e il nome)
         f"<br>• [{_breve(s.NOME_PROVA)}] mostra in fila gli {len(s.SITUAZIONI)} segnali della"

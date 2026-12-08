@@ -119,6 +119,8 @@ MOTORE (sotto le costanti):
 - Notifica persistente «Aggiornare Manualmente l'Entità Lampadina...» negli stessi momenti
   dell'avviso del cellulare (accendendo Invio, all'avvio e con la VMC di nuovo ON-Line,
   con Agg. Sensori), tolta appena la lampadina è scelta o l'interruttore si spegne.
+  Dalla 10.3.9, con le lampadine a colori tutte scelte in altre VMC, il testo lo dice
+  (``NOTIFICA_TUTTE_USATE``) invece di chiedere di sceglierne una.
 - Agganci agli script del motore (``SegnaleLuminoso.agganci``, ``ScriptInterno.aggancia``):
   Booleans Off chiude la finestra (salvo ``mantieni_pannelli``; non spegne Invio, come il
   package non spegne le notifiche audio e di stato), il Profilo Inizializzazione esegue il
