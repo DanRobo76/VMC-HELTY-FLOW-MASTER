@@ -927,11 +927,19 @@ def _voce_segnale() -> tuple[str, ...]:
         f" «{s.AGGIORNA_ELENCO}».",
         # 10.3.1: la stessa lampadina scelta in più VMC è di quella che la prende per prima;
         # 10.3.2: quando la lascia, passa all'altra dopo RILASCIO_SECONDI in tutti i casi;
-        # 10.3.9: resta solo per le scelte doppie di prima e per la lampadina aggiunta dopo
+        # 10.3.9: resta solo per le scelte doppie di prima e per la lampadina aggiunta dopo;
+        # 10.3.11: anche la VMC disattivata e riattivata (N3: una VMC disattivata non conta) e
+        # il gruppo di un'altra integrazione non disponibile mai visto con le sue lampadine
+        # (B1: limite, ``membri_per_elenco``)
         "Se due VMC hanno già la stessa lampadina (per esempio scelta prima della versione"
         " 10.3.9, o aggiunta dopo a un gruppo già scelto), la lampadina resta a quella che la"
         " sta usando"
-        f" e passa all'altra {s.RILASCIO_SECONDI:g} s dopo che quella la lascia.",
+        f" e passa all'altra {s.RILASCIO_SECONDI:g} s dopo che quella la lascia. Succede anche"
+        " riattivando una VMC disattivata, se intanto un'altra VMC ha scelto la sua lampadina"
+        " (disattivando una VMC, la sua lampadina torna libera), e con un gruppo non"
+        " disponibile di un'altra integrazione (non un gruppo di Home Assistant) mai visto"
+        " disponibile con la versione 10.3.9 o successive: le sue lampadine restano negli"
+        " elenchi delle altre VMC finché il gruppo non torna disponibile.",
         # 10.3.7: colore e ritmo lampadina per lampadina (M2, M3), lampadina aggiunta al
         # gruppo (B5), gruppo eliminato o disattivato (B6); 10.3.10 (richiesta del
         # proprietario): lampadina tolta dal gruppo durante il segnale, lampadina aggiunta con
