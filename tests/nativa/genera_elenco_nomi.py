@@ -14,6 +14,9 @@ Scrive, da ``tabelle.DOMANI`` e dalla colonna «Domani» della fase 1
   è stata tolta): l'elenco resta solo in questa pagina, aperta da «Ulteriori informazioni»
   della riparazione del passaggio dalla beta.
 
+La colonna «Oggi» dice i nomi che l'utente della beta ha: le voci aggiunte al package dopo
+l'ultima beta (``DOPO_LA_BETA``), che nessuna beta ha mai avuto, non sono nella pagina.
+
 Il test test_elenco_nomi.py controlla che la pagina sia uguale a quella che il programma
 scrive e che nei README non sia rimasto un riepilogo. ``voci()`` dà le stesse voci a chi le vuole usare altrove (per esempio
 il testo di una riparazione: ``Voce.per_vmc``).
@@ -53,6 +56,11 @@ NOME_FASE_1 = "master"
 SEGNAPOSTO = "‹nome›"
 INIZIO = "<!-- inizio riepilogo dei nomi (generato da tests/nativa/genera_elenco_nomi.py) -->"
 FINE = "<!-- fine riepilogo dei nomi -->"
+# 10.3.11 (nota A5-4 dell'audit): le voci aggiunte al package dopo l'ultima beta (9.0.0b48),
+# quando il package non si installava più: nessuna beta le ha avute, quindi la pagina (i nomi
+# che l'utente della beta ha) non le elenca. 10.3.7: il valore interno della correzione B1
+# (i contesti delle ultime corse della finestra Opzioni), che non si nomina all'utente.
+DOPO_LA_BETA = frozenset({"input_text.ultime_aperture_finestra_opzioni"})
 _AIUTANTI = (
     "input_boolean",
     "input_number",
@@ -247,10 +255,10 @@ class Gruppo:
 
 def gruppi(tutte: list[Voce] | None = None) -> list[Gruppo]:
     """I 6 gruppi dell'elenco: impostazioni, timer, pulsanti, voci interne, voci tolte,
-    voci nuove."""
+    voci nuove; senza le voci che nessuna beta ha avuto (``DOPO_LA_BETA``)."""
     tutte = voci() if tutte is None else tutte
     tolte = voci_tolte(tutte)
-    con_tolte = [v for v in tutte if not v.tolta] + tolte
+    con_tolte = [v for v in tutte if not v.tolta and v.chiave not in DOPO_LA_BETA] + tolte
 
     def scegli(prova) -> tuple[Voce, ...]:
         return tuple(

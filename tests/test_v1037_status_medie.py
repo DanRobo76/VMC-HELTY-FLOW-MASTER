@@ -5,6 +5,11 @@ Prima del 84° giorno di dati il riquadro resta come prima (le righe già comple
 contenuto è vuoto e la scheda markdown, con ``show_empty: false``, non si vede. Se i dati
 ripartono da zero il contenuto torna e il riquadro ricompare da solo. La voce 19 e i due
 README spiegano il riquadro e le medie mobili dopo il periodo di avvio.
+
+10.3.11 (note A5-2 e A5-3 dell'audit, solo nella scheda nativa: la scheda del package resta
+com'è): i giorni del riquadro sono quelli interi già passati (per difetto, «N / N» solo con
+«(completa)», test_v10311_testi.py) e l'esempio delle medie mobili è «dopo 85 giorni la media di
+12 Settimane non contiene più il 1° giorno».
 """
 
 from __future__ import annotations
@@ -27,6 +32,17 @@ SCHEDE = (
 README = (RADICE / "README.md", RADICE / ".github/README.md")
 GIORNI = "sensor.vmc_master_rischio_muffa_giorni_dati"
 TITOLO = "RISCHIO MUFFA: STATUS MEDIE"
+# 10.3.11: nella scheda nativa i giorni per difetto (nel package arrotondati)
+PER_DIFETTO = {
+    "55.9": ("28 / 28 giorni (completa)", "55 / 56 giorni", "55 / 84 giorni"),
+    "83.9": ("28 / 28 giorni (completa)", "56 / 56 giorni (completa)", "83 / 84 giorni"),
+}
+# l'esempio delle medie mobili della voce 19: nella scheda nativa quello della 10.3.11
+ESEMPIO_85 = {
+    SCHEDE[0]: "(per esempio dopo 85 giorni la media di 12 Settimane non contiene più il 1°"
+    " giorno).",
+    SCHEDE[1]: "(per esempio all'85° giorno la media di 12 Settimane va dal 2° all'85° giorno).",
+}
 
 
 def _carte(nodo: Any) -> list[dict[str, Any]]:
@@ -77,7 +93,10 @@ async def test_riquadro_fino_a_84_giorni(
     hass: HomeAssistant, percorso: Path, stato: str, righe: tuple[str, ...] | None
 ) -> None:
     """Fino a 84 giorni il riquadro c'è, con «(completa)» sulle medie complete; a 84 giorni
-    il contenuto è vuoto (riquadro nascosto); tornando a 0 ricompare."""
+    il contenuto è vuoto (riquadro nascosto); tornando a 0 ricompare. 10.3.11: nella scheda
+    nativa i giorni per difetto (``PER_DIFETTO``)."""
+    if percorso == SCHEDE[0]:
+        righe = PER_DIFETTO.get(stato, righe)
     contenuto = _carta(percorso)["content"]
     hass.states.async_set(GIORNI, stato)
     testo = Template(contenuto, hass).async_render(parse_result=False)
@@ -95,7 +114,8 @@ async def test_riquadro_fino_a_84_giorni(
 
 @pytest.mark.parametrize("percorso", SCHEDE, ids=["nativa", "package"])
 def test_voce_19(percorso: Path) -> None:
-    """La voce 19 dice che il riquadro sparisce dopo 84 giorni e che le medie diventano mobili."""
+    """La voce 19 dice che il riquadro sparisce dopo 84 giorni e che le medie diventano mobili
+    (l'esempio: ``ESEMPIO_85``)."""
     testo = _piatto(percorso)
     assert "e resta sempre visibile" not in testo
     assert (
@@ -104,8 +124,8 @@ def test_voce_19(percorso: Path) -> None:
     ) in testo
     assert (
         "Dopo il periodo di avvio le medie diventano mobili: a ogni ricalcolo le ore più vecchie"
-        " escono ed entrano le nuove, così ogni media usa sempre gli ultimi 28, 56 e 84 giorni"
-        " (per esempio all'85° giorno la media di 12 Settimane va dal 2° all'85° giorno)."
+        " escono ed entrano le nuove, così ogni media usa sempre gli ultimi 28, 56 e 84 giorni "
+        + ESEMPIO_85[percorso]
     ) in testo
 
 

@@ -255,8 +255,10 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # dell'anteprima del video (1); 10.3.7: + il «Quando» della riga viola della tabella
         # dei colori della voce 22 (anche il Comando non eseguito nel Calendario); 10.3.8: + il
         # riquadro di conferma di «Pulisci cronologia Entità» e la voce 20, con i valori
-        # orari dei due totali dell'aria scambiata
-        "testo": 94,
+        # orari dei due totali dell'aria scambiata; 10.3.11: + «Azzurro» nella riga dell'Umidità
+        # della tabella dei colori della voce 22, i 3 giorni per difetto del riquadro «Rischio
+        # Muffa: Status Medie» e l'esempio dell'85° giorno della voce 19
+        "testo": 99,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -268,8 +270,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "blocco nuovo": 2,
     }
     # 10.3.7: + 1 testo (Segnale Luminoso) e + 1 voce dell'elenco (ultime aperture di
-    # Opzioni); 10.3.8: + 2 testi (valori orari dei due totali)
-    assert sum(per_tipo.values()) == 2454
+    # Opzioni); 10.3.8: + 2 testi (valori orari dei due totali); 10.3.11: + 5 testi («Azzurro»,
+    # i 3 giorni per difetto dello Status Medie, l'esempio dell'85° giorno)
+    assert sum(per_tipo.values()) == 2459
 
 
 # ------------------------------------------------------------------------ i testi
@@ -936,8 +939,11 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # +9 righe, +9 gruppi, i «?v=» nuovi delle gif con il LED nuovo, 8 righe, e la riga
     # dell'immagine della voce 22, con il link e l'immagine; 10.3.8: +6 righe, +2 gruppi, le 4
     # righe del riquadro di conferma di «Pulisci cronologia Entità», fino alla tabella, e le 2
-    # righe della voce 20 con i valori orari, che «Pulisci cronologia Entità» cancella)
-    assert (len(coperte), len(gruppi)) == (156, 72)
+    # righe della voce 20 con i valori orari, che «Pulisci cronologia Entità» cancella; 10.3.11:
+    # +6 righe, +3 gruppi, la riga Blu della tabella dei colori della voce 22, le 3 righe delle
+    # medie del riquadro «Rischio Muffa: Status Medie», di seguito, e le 2 righe dell'esempio
+    # dell'85° giorno della voce 19)
+    assert (len(coperte), len(gruppi)) == (162, 75)
     # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: il
     # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più, e la
     # frase della finestra «Timer Lettura Dati VMC», 6 righe in più: -21; 10.3.2: le 3
