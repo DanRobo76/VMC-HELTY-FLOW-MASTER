@@ -169,6 +169,7 @@ from homeassistant.components.light import (
     EFFECT_OFF,
     ColorMode,
 )
+from homeassistant.components.light import DATA_COMPONENT as COMPONENTE_LUCI
 from homeassistant.components.number import NumberMode, RestoreNumber
 from homeassistant.components.select import SelectEntity
 from homeassistant.components.sensor import SensorEntity
@@ -177,6 +178,7 @@ from homeassistant.components.time import TimeEntity
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_GROUP_ENTITIES,
+    ATTR_RESTORED,
     EVENT_HOMEASSISTANT_STOP,
     PERCENTAGE,
     STATE_OFF,
@@ -187,6 +189,7 @@ from homeassistant.const import (
 from homeassistant.core import (
     CALLBACK_TYPE,
     Context,
+    CoreState,
     Event,
     EventStateChangedData,
     HomeAssistant,
@@ -353,20 +356,46 @@ ZHA). 10.3.7: tolto WLED dagli esempi (la luce principale di WLED ha solo la lum
 è una lampadina a colori e non si può scegliere)."""
 DATI_MEMBRI: HassKey[dict[str, tuple[str, ...]]] = HassKey("vmc_master_membri_gruppi")
 """10.3.3: in ``hass.data``, per gruppo, le lampadine dentro viste l'ultima volta: valgono
-quando il gruppo non è disponibile (Home Assistant allora non scrive «entity_id»)."""
+quando il gruppo non è disponibile (Home Assistant allora non scrive «entity_id»). 10.3.11:
+anche quelle dell'ultimo stato di un gruppo che diventa non disponibile o si toglie
+(``impara_membri``: prima solo se qualcuno le aveva chieste con il gruppo disponibile),
+spostate sul nome nuovo quando il gruppo si rinomina e tolte quando il gruppo è tolto dal
+registro delle entità (``membri_nel_registro``); non valgono mai per un gruppo eliminato
+(``eliminata``: prima valevano fino al riavvio)."""
+PIATTAFORMA_GRUPPI = "group"
+"""10.3.11: la piattaforma dei gruppi di luci di Home Assistant (aiutante «Gruppo» e gruppi
+YAML ``platform: group``), di cui si sanno le lampadine anche con il gruppo non disponibile
+(``membri_configurati``)."""
 DATI_MEMBRI_SALVATI: HassKey[dict[str, tuple[str, ...]]] = HassKey(
     "vmc_master_membri_gruppi_salvati"
 )
 """10.3.9: le lampadine dei gruppi viste prima dell'ultimo riavvio (dati di ripristino della
 scelta della lampadina, ``CHIAVE_MEMBRI_SALVATI``): per l'elenco delle lampadine valgono per
 un gruppo non disponibile, sconosciuto o non ancora creato dopo un riavvio, finché Home
-Assistant non dice le sue (``membri_per_elenco``)."""
+Assistant non dice le sue (``membri_per_elenco``). 10.3.11: spostate sul nome nuovo quando
+il gruppo si rinomina e tolte quando il gruppo è eliminato."""
 CHIAVE_MEMBRI_SALVATI = "membri_gruppi"
 DATI_GIRO_ELENCHI: HassKey[list[int]] = HassKey("vmc_master_giro_elenchi_lampadine")
 """10.3.9: cresce a ogni cambio delle lampadine che può cambiare gli elenchi delle lampadine
 (``cambio_per_elenco``), all'avvio di un motore e con le lampadine dei gruppi riprese dopo un
 riavvio: ``SegnaleLuminoso.opzioni_lampadina`` rifà l'elenco solo allora o quando cambiano
-le scelte delle VMC (non a ogni battito di un respiro o di un lampeggio)."""
+le scelte delle VMC (non a ogni battito di un respiro o di un lampeggio). 10.3.11: una volta
+sola per evento anche con più VMC (``conta_per_elenco``; prima ogni VMC lo alzava a turno e
+le VMC passate prima rifacevano l'elenco anche all'evento dopo: 2N-1 elenchi invece di N),
+anche con una luce eliminata, disattivata o rinominata nel registro delle entità e a Home
+Assistant avviato."""
+DATI_EVENTO_CONTATO: HassKey[tuple[Event[Any], bool]] = HassKey(
+    "vmc_master_evento_elenchi_lampadine"
+)
+"""10.3.11: l'ultimo evento di una luce già contato per gli elenchi (``conta_per_elenco``) e se
+conta: le altre VMC che lo ricevono non lo contano di nuovo."""
+DATI_GIRO_CALCOLATO: HassKey[list[Any]] = HassKey(
+    "vmc_master_giro_calcolato_lampadine"
+)
+"""10.3.11: per il giro degli elenchi (``DATI_GIRO_ELENCHI``), le lampadine a colori, per
+lampadina i gruppi che la contengono e, per le lampadine scelte nelle VMC, tutto quello che
+hanno dentro (``_giro_calcolato``): calcolati una volta per giro per tutte le VMC (prima ogni
+VMC rifaceva il giro su tutte le luci di Home Assistant e sulle scelte delle altre VMC)."""
 
 # --- colori e ritmi ---------------------------------------------------------------------
 
@@ -619,15 +648,14 @@ def lampadine_a_colori(hass: HomeAssistant) -> list[str]:
     )
 
 
-def membri_diretti(hass: HomeAssistant, lampadina: str) -> tuple[str, ...]:
-    """10.3.3: le lampadine direttamente dentro il gruppo ``lampadina`` (``ATTRIBUTI_MEMBRI``),
-    nessuna se non è un gruppo. Con il gruppo non disponibile o sconosciuto senza l'elenco
-    valgono quelle viste l'ultima volta (``DATI_MEMBRI``). L'elenco può essere una lista, una
-    tupla o un insieme (i gruppi Hue: ``entity_id`` è un set, messo in ordine)."""
-    noti = hass.data.setdefault(DATI_MEMBRI, {})
-    stato = hass.states.get(lampadina)
+def _membri_scritti(lampadina: str, attributi: Mapping[str, Any]) -> tuple[str, ...]:
+    """10.3.3: le lampadine scritte negli attributi ``ATTRIBUTI_MEMBRI`` del gruppo
+    ``lampadina``: solo lampadine, senza sé stesso e senza doppioni. L'elenco può essere una
+    lista, una tupla o un insieme (i gruppi Hue: ``entity_id`` è un set, messo in ordine).
+    10.3.11 (N2): subito nessuna per una luce senza quegli attributi (le lampadine)."""
+    if all(attributo not in attributi for attributo in ATTRIBUTI_MEMBRI):
+        return ()
     membri: list[str] = []
-    attributi = stato.attributes if stato is not None else {}
     for attributo in ATTRIBUTI_MEMBRI:
         elenco = attributi.get(attributo)
         if isinstance(elenco, set | frozenset):
@@ -642,13 +670,80 @@ def membri_diretti(hass: HomeAssistant, lampadina: str) -> tuple[str, ...]:
                 and membro not in membri
             ):
                 membri.append(membro)
-    if membri:
-        noti[lampadina] = tuple(membri)
-        return tuple(membri)
-    if stato is None or stato.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
-        return noti.get(lampadina, ())
-    noti.pop(lampadina, None)  # disponibile senza elenco: non è (più) un gruppo
-    return ()
+    return tuple(membri)
+
+
+def eliminata(
+    hass: HomeAssistant, lampadina: str, voce: er.RegistryEntry | None = None
+) -> bool:
+    """10.3.11: la luce senza stato non c'è più: senza voce (``voce``, se già cercata) o con la
+    voce disattivata nel registro delle entità (la stessa prova di
+    ``SegnaleLuminoso._eliminato``). Non una luce che si ricarica o si rinomina (la voce c'è)."""
+    if hass.states.get(lampadina) is not None:
+        return False
+    if voce is None:
+        voce = er.async_get(hass).async_get(lampadina)
+    return voce is None or voce.disabled
+
+
+def membri_configurati(
+    hass: HomeAssistant, gruppo: str, voce: er.RegistryEntry | None
+) -> tuple[str, ...]:
+    """10.3.11 (B1): le lampadine di un gruppo di luci di Home Assistant (``PIATTAFORMA_GRUPPI``:
+    aiutante «Gruppo» o gruppo YAML) come sono configurate, che Home Assistant tiene anche con
+    il gruppo non disponibile (che allora non scrive «entity_id»), non ancora creato o che si
+    sta ricaricando: per l'aiutante quelle delle opzioni della sua voce di configurazione
+    (``voce``: la voce del gruppo nel registro delle entità; valgono subito anche cambiate
+    mentre il gruppo non è disponibile), per il gruppo YAML quelle della sua entità (sono
+    quelle che scrive in «entity_id» da disponibile). Nessuna per i gruppi delle altre
+    integrazioni."""
+    if voce is not None and voce.platform == PIATTAFORMA_GRUPPI and voce.config_entry_id:
+        configurazione = hass.config_entries.async_get_entry(voce.config_entry_id)
+        if (
+            configurazione is not None
+            and configurazione.domain == PIATTAFORMA_GRUPPI
+            and configurazione.options.get("group_type") == DOMINIO_LUCE
+            and isinstance(elenco := configurazione.options.get("entities"), list)
+        ):
+            registro = er.async_get(hass)
+            return _membri_scritti(gruppo, {ATTR_ENTITY_ID: [
+                er.async_resolve_entity_id(registro, m) for m in elenco if isinstance(m, str)
+            ]})
+    componente = hass.data.get(COMPONENTE_LUCI)
+    entita = componente.get_entity(gruppo) if componente is not None else None
+    if (
+        entita is None
+        or getattr(getattr(entita, "platform", None), "platform_name", None) != PIATTAFORMA_GRUPPI
+        or not isinstance(attributi := entita.extra_state_attributes, Mapping)
+    ):
+        return ()
+    return _membri_scritti(gruppo, attributi)
+
+
+def membri_diretti(hass: HomeAssistant, lampadina: str) -> tuple[str, ...]:
+    """10.3.3: le lampadine direttamente dentro il gruppo ``lampadina`` (``ATTRIBUTI_MEMBRI``,
+    ``_membri_scritti``), nessuna se non è un gruppo. Con il gruppo non disponibile o
+    sconosciuto senza l'elenco valgono quelle viste l'ultima volta (``DATI_MEMBRI``).
+    10.3.11: prima di quelle viste l'ultima volta, per un gruppo di Home Assistant quelle
+    configurate (``membri_configurati``: valgono anche se il gruppo non è mai stato visto
+    disponibile, B1, e se è cambiato mentre non era disponibile); per un gruppo eliminato
+    nessuna (``eliminata``: prima restavano quelle viste l'ultima volta fino al riavvio, B3:
+    con un gruppo eliminato dentro un altro gruppo le sue lampadine restavano nascoste negli
+    elenchi, prese dal segnale dell'altro gruppo e «usate» per le altre VMC)."""
+    noti = hass.data.setdefault(DATI_MEMBRI, {})
+    stato = hass.states.get(lampadina)
+    if membri := _membri_scritti(lampadina, stato.attributes if stato is not None else {}):
+        noti[lampadina] = membri
+        return membri
+    if stato is not None and stato.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+        noti.pop(lampadina, None)  # disponibile senza elenco: non è (più) un gruppo
+        return ()
+    voce = er.async_get(hass).async_get(lampadina)
+    if stato is None and eliminata(hass, lampadina, voce):
+        return ()
+    if configurati := membri_configurati(hass, lampadina, voce):
+        return configurati
+    return noti.get(lampadina, ())
 
 
 def coperte(
@@ -676,7 +771,10 @@ def coperte(
 def cambio_per_elenco(vecchio: State | None, nuovo: State | None) -> bool:
     """10.3.9: il cambio di una lampadina può cambiare gli elenchi: lampadina nuova o tolta,
     che diventa disponibile o non disponibile, colori che sa fare o lampadine del gruppo
-    (non luminosità, colore o acceso/spento)."""
+    (non luminosità, colore o acceso/spento). 10.3.11: anche la luce che si ricarica (Home
+    Assistant la scrive «ripristinata», ``ATTR_RESTORED``, e poi di nuovo com'è): un gruppo
+    di Home Assistant non disponibile ricaricato con lampadine nuove non cambia altro nel suo
+    stato (``membri_configurati``)."""
     if vecchio is None or nuovo is None:
         return True
     ignoti = (STATE_UNAVAILABLE, STATE_UNKNOWN)
@@ -684,7 +782,7 @@ def cambio_per_elenco(vecchio: State | None, nuovo: State | None) -> bool:
         return True
     return any(
         vecchio.attributes.get(attributo) != nuovo.attributes.get(attributo)
-        for attributo in (ATTR_SUPPORTED_COLOR_MODES, *ATTRIBUTI_MEMBRI)
+        for attributo in (ATTR_SUPPORTED_COLOR_MODES, *ATTRIBUTI_MEMBRI, ATTR_RESTORED)
     )
 
 
@@ -702,18 +800,148 @@ def nuovo_giro_elenchi(hass: HomeAssistant) -> None:
     hass.data.setdefault(DATI_GIRO_ELENCHI, [0])[0] += 1
 
 
+def impara_membri(
+    hass: HomeAssistant, entity_id: str, vecchio: State | None, nuovo: State | None
+) -> None:
+    """10.3.11 (B1): il gruppo che diventa non disponibile o sconosciuto, o si toglie (si
+    ricarica, si rinomina, è eliminato), lascia le lampadine del suo ultimo stato fra quelle
+    viste l'ultima volta (``DATI_MEMBRI``): prima si ricordavano solo se qualcuno le aveva
+    chieste con il gruppo disponibile (una VMC con una lampadina scelta, il salvataggio dei dati
+    di ripristino) e un gruppo creato o cambiato a Home Assistant avviato, diventato non
+    disponibile prima, lasciava le sue lampadine negli elenchi delle altre VMC. Finché il
+    gruppo non c'è (``eliminata``) non contano (``membri_diretti``); tolto dal registro delle
+    entità si dimentica (``membri_nel_registro``)."""
+    if (
+        vecchio is not None
+        and (nuovo is None or nuovo.state in (STATE_UNAVAILABLE, STATE_UNKNOWN))
+        and (membri := _membri_scritti(entity_id, vecchio.attributes))
+    ):
+        hass.data.setdefault(DATI_MEMBRI, {})[entity_id] = membri
+
+
+@callback
+def _di_una_luce(dati: Mapping[str, Any]) -> bool:
+    """10.3.11: l'evento del registro delle entità è di una luce (``light.*``)."""
+    return str(dati["entity_id"]).startswith(f"{DOMINIO_LUCE}.")
+
+
+def membri_nel_registro(hass: HomeAssistant, dati: Mapping[str, Any]) -> bool:
+    """10.3.11: una luce rinominata, eliminata o disattivata nel registro delle entità (dati
+    dell'evento ``dati``): le lampadine ricordate del gruppo (``DATI_MEMBRI`` e quelle salvate
+    prima del riavvio, ``DATI_MEMBRI_SALVATI``) passano al nome nuovo (B2: prima un gruppo
+    scelto in un'altra VMC rinominato mentre non era disponibile perdeva le sue lampadine, che
+    tornavano negli altri elenchi) o, con la luce eliminata, si tolgono (B3: una luce nuova con
+    lo stesso nome è un'altra luce). True se gli elenchi possono cambiare (non per le altre
+    modifiche della voce, come il nome visibile)."""
+    memorie = (hass.data.setdefault(DATI_MEMBRI, {}), hass.data.get(DATI_MEMBRI_SALVATI, {}))
+    if dati["action"] == "remove":
+        for memoria in memorie:
+            memoria.pop(dati["entity_id"], None)
+        return True
+    if dati["action"] != "update":
+        return False
+    if (vecchio := dati.get("old_entity_id")) is not None:
+        for memoria in memorie:
+            if vecchio in memoria:
+                memoria[dati["entity_id"]] = memoria.pop(vecchio)
+        return True
+    return "disabled_by" in dati.get("changes", {})
+
+
+def conta_per_elenco(hass: HomeAssistant, evento: Event[Any]) -> bool:
+    """10.3.11 (N1): l'evento di una luce (cambio di stato, o della sua voce nel registro delle
+    entità) si guarda per gli elenchi delle lampadine una volta sola, nella prima VMC che lo
+    riceve: le lampadine dei gruppi (``impara_membri``, ``membri_nel_registro``) e, se il cambio
+    può cambiare gli elenchi, il giro (``nuovo_giro_elenchi``). Le altre VMC ricevono lo stesso
+    evento e hanno solo la risposta (True: conta). Prima ogni VMC alzava il giro a turno: con N
+    VMC gli elenchi si rifacevano 2N-1 volte invece di N (anche all'evento dopo)."""
+    if (contato := hass.data.get(DATI_EVENTO_CONTATO)) is not None and contato[0] is evento:
+        return contato[1]
+    if evento.event_type == er.EVENT_ENTITY_REGISTRY_UPDATED:
+        conta = membri_nel_registro(hass, evento.data)
+    else:
+        vecchio, nuovo = evento.data["old_state"], evento.data["new_state"]
+        impara_membri(hass, evento.data["entity_id"], vecchio, nuovo)
+        conta = cambio_per_elenco(vecchio, nuovo)
+    if conta:
+        nuovo_giro_elenchi(hass)
+    hass.data[DATI_EVENTO_CONTATO] = (evento, conta)
+    return conta
+
+
+def _giro_calcolato(hass: HomeAssistant) -> list[Any]:
+    """10.3.11 (N2): [chiave, lampadine a colori, gruppi che contengono ogni lampadina o None
+    se non ancora calcolati, ``coperte`` delle lampadine scelte] del giro degli elenchi
+    (``DATI_GIRO_CALCOLATO``); la chiave è il giro e se Home Assistant è avviato
+    (``membri_per_elenco``)."""
+    chiave = (hass.data.setdefault(DATI_GIRO_ELENCHI, [0])[0], hass.state is CoreState.running)
+    calcolato = hass.data.get(DATI_GIRO_CALCOLATO)
+    if calcolato is None or calcolato[0] != chiave:
+        calcolato = hass.data[DATI_GIRO_CALCOLATO] = [chiave, lampadine_a_colori(hass), None, {}]
+    return calcolato
+
+
+def a_colori_del_giro(hass: HomeAssistant) -> list[str]:
+    """10.3.11 (N2): ``lampadine_a_colori``, una volta per giro degli elenchi per tutte le VMC
+    (non si cambia)."""
+    a_colori: list[str] = _giro_calcolato(hass)[1]
+    return a_colori
+
+
+def contenitori_del_giro(hass: HomeAssistant) -> dict[str, set[str]]:
+    """10.3.11 (N2): per lampadina, i gruppi che la contengono direttamente (``membri_per_elenco``
+    di ogni luce di Home Assistant, di quelle viste da questo avvio e di quelle salvate prima),
+    una volta per giro degli elenchi per tutte le VMC (prima ogni VMC rifaceva questo giro su
+    tutte le luci, il costo più grande dell'elenco; non si cambia)."""
+    calcolato = _giro_calcolato(hass)
+    if calcolato[2] is None:
+        contenitori: dict[str, set[str]] = {}
+        gruppi = {stato.entity_id for stato in hass.states.async_all(DOMINIO_LUCE)}
+        gruppi |= set(hass.data.get(DATI_MEMBRI, {}))
+        gruppi |= set(hass.data.get(DATI_MEMBRI_SALVATI, {}))
+        for gruppo in gruppi:
+            for membro in membri_per_elenco(hass, gruppo):
+                contenitori.setdefault(membro, set()).add(gruppo)
+        calcolato[2] = contenitori
+    risultato: dict[str, set[str]] = calcolato[2]
+    return risultato
+
+
+def coperte_del_giro(hass: HomeAssistant, lampadina: str, dentro: tuple[str, ...]) -> set[str]:
+    """10.3.11 (N2): ``coperte`` con ``membri_per_elenco`` della lampadina scelta in una VMC
+    (``dentro``: le lampadine della sua fotografia), una volta per giro degli elenchi per
+    tutte le VMC (prima ogni VMC la rifaceva per le scelte di tutte le altre; non si cambia)."""
+    gia: dict[tuple[str, tuple[str, ...]], set[str]] = _giro_calcolato(hass)[3]
+    if (viste := gia.get((lampadina, dentro))) is None:
+        viste = gia[(lampadina, dentro)] = coperte(hass, lampadina, dentro, membri_per_elenco)
+    return viste
+
+
 def membri_per_elenco(hass: HomeAssistant, lampadina: str) -> tuple[str, ...]:
     """10.3.9: per l'elenco delle lampadine, ``membri_diretti`` o, se non si sanno (gruppo
     non disponibile, sconosciuto o non ancora creato dopo un riavvio, che da allora Home
     Assistant non ha ancora mostrato con le sue lampadine), quelle salvate prima del riavvio
     (``DATI_MEMBRI_SALVATI``): un gruppo scelto in un'altra VMC con le lampadine senza
-    corrente all'avvio nasconde lo stesso le sue lampadine."""
+    corrente all'avvio nasconde lo stesso le sue lampadine. 10.3.11 (B3): non per un gruppo
+    che a Home Assistant avviato non c'è più (``eliminata``, anche eliminato a Home Assistant
+    spento: prima le lampadine salvate valevano fino al riavvio dopo).
+
+    Limite (N4): per un gruppo di un'altra integrazione (non ``PIATTAFORMA_GRUPPI``) non
+    disponibile valgono le lampadine viste l'ultima volta o salvate prima del riavvio: se
+    cambiano mentre il gruppo non è disponibile, Home Assistant non lo dice finché il gruppo
+    non torna; se non si sono mai viste (gruppo non disponibile da prima della 10.3.9, o da
+    prima che Home Assistant lo mostri con le sue lampadine) non se ne sa nessuna e le
+    lampadine restano negli altri elenchi finché il gruppo non torna (vale il blocco
+    «Lampadina usata da un'altra VMC», ``USATA``): la scelta più sicura che resta, perché
+    nascondere lampadine che forse non sono nel gruppo toglierebbe lampadine libere."""
     if membri := membri_diretti(hass, lampadina):
         return membri
     stato = hass.states.get(lampadina)
-    if stato is None or stato.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
-        return hass.data.get(DATI_MEMBRI_SALVATI, {}).get(lampadina, ())
-    return ()
+    if stato is not None and stato.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+        return ()
+    if stato is None and hass.state is CoreState.running and eliminata(hass, lampadina):
+        return ()
+    return hass.data.get(DATI_MEMBRI_SALVATI, {}).get(lampadina, ())
 
 
 def membri_da_salvare(hass: HomeAssistant) -> dict[str, list[str]]:
@@ -1062,6 +1290,14 @@ class SegnaleLuminoso:
         self._togli.append(
             async_track_state_change_filtered(self.hass, seguiti, self._cambio).async_remove
         )
+        # 10.3.11: ogni luce rinominata, eliminata o disattivata nel registro delle entità (le
+        # lampadine ricordate dei gruppi e gli elenchi; prima di _cambio_nel_registro, che
+        # trova le lampadine dei gruppi già sul nome nuovo)
+        self._togli.append(
+            self.hass.bus.async_listen(
+                er.EVENT_ENTITY_REGISTRY_UPDATED, self._luce_nel_registro, _di_una_luce
+            )
+        )
         # 10.3.2: una lampadina del segnale rinominata nel registro delle entità (10.3.7: o
         # il gruppo della fotografia eliminato)
         self._togli.append(
@@ -1234,14 +1470,14 @@ class SegnaleLuminoso:
         resta sempre, anche se l'ha scelta anche un'altra VMC prima della 10.3.9. L'elenco si
         rifà solo quando può cambiare (``_chiave_elenco``): la revisione della 10.3.9 ha
         misurato, a ogni cambio di una lampadina, 4-9 volte il tempo della 10.3.8 rifacendolo
-        sempre."""
+        sempre (il costo misurato di adesso: ``_nascoste``)."""
         chiave = self._chiave_elenco()
         if self._elenco is not None and self._elenco[0] == chiave:
             return list(self._elenco[1])
         nascoste = self._nascoste()
         lampadine = {
             lampadina
-            for lampadina in lampadine_a_colori(self.hass)
+            for lampadina in a_colori_del_giro(self.hass)  # 10.3.11: una volta per giro
             if lampadina not in nascoste
         }
         if (scelta := self.valori[OGGETTO_LAMPADINA]) != AGGIORNA_ELENCO:
@@ -1254,9 +1490,10 @@ class SegnaleLuminoso:
         """10.3.9: tutto quello da cui dipende l'elenco, tranne le lampadine stesse: il giro
         degli elenchi (``DATI_GIRO_ELENCHI``: cambi delle lampadine che contano), la scelta di
         questa VMC e, per ogni altra VMC, motore, tolta o no, scelta e lampadine della sua
-        fotografia."""
+        fotografia. 10.3.11: e se Home Assistant è avviato (``membri_per_elenco``)."""
         return (
             self.hass.data.setdefault(DATI_GIRO_ELENCHI, [0])[0],
+            self.hass.state is CoreState.running,
             self.valori[OGGETTO_LAMPADINA],
             tuple(
                 (
@@ -1273,20 +1510,22 @@ class SegnaleLuminoso:
     def _nascoste(self) -> set[str]:
         """10.3.9: le lampadine che hanno qualcosa in comune con quelle scelte nelle altre VMC
         (``_scelte_altrove``): quelle e i gruppi che le contengono, anche attraverso i gruppi
-        dentro i gruppi. Un solo giro sulle lampadine (le lampadine di ogni gruppo,
-        ``membri_per_elenco``), poi dalle lampadine scelte altrove si sale ai gruppi che le
-        contengono: costa come l'elenco di prima più poco (la revisione della 10.3.9 ha
-        misurato 7-9 volte di più a ogni cambio di una lampadina con il controllo gruppo per
-        gruppo, ``coperte`` di ogni lampadina)."""
+        dentro i gruppi: dalle lampadine scelte altrove si sale ai gruppi che le contengono
+        (``contenitori_del_giro``: un giro sulle lampadine di ogni gruppo,
+        ``membri_per_elenco``).
+
+        Costo misurato (revisione della 10.3.11: 200 luci, 30 gruppi, 5 VMC, tempo di CPU per
+        evento con i 5 motori, mediana di 4 prove): nella 10.3.9 e nella 10.3.10 il cambio di
+        una lampadina rifaceva gli elenchi 2N-1 volte (N VMC) e ogni elenco rifaceva il giro su
+        tutte le luci e sulle scelte delle altre VMC: 3,0 ms per una lampadina che diventa (non)
+        disponibile, 3,9 ms per un gruppo che cambia lampadine, 5,0 ms per una scelta. Dalla
+        10.3.11 una volta per VMC (``conta_per_elenco``) e il giro una volta per tutte
+        (``contenitori_del_giro``, ``coperte_del_giro``): 0,7 ms, 0,9 ms e 1,5 ms (la 10.3.8,
+        che non nascondeva nulla: 0,6 ms). Un cambio di luminosità o di colore non rifà
+        l'elenco: 0,1 ms in tutto (10.3.8: 0,6 ms)."""
         if not (occupate := self._scelte_altrove()):
             return set()
-        contenitori: dict[str, set[str]] = {}
-        gruppi = {stato.entity_id for stato in self.hass.states.async_all(DOMINIO_LUCE)}
-        gruppi |= set(self.hass.data.get(DATI_MEMBRI, {}))
-        gruppi |= set(self.hass.data.get(DATI_MEMBRI_SALVATI, {}))
-        for gruppo in gruppi:
-            for membro in membri_per_elenco(self.hass, gruppo):
-                contenitori.setdefault(membro, set()).add(gruppo)
+        contenitori = contenitori_del_giro(self.hass)
         nascoste = set(occupate)
         da_vedere = list(occupate)
         while da_vedere:
@@ -1312,8 +1551,8 @@ class SegnaleLuminoso:
             if altra._eliminato(scelta):
                 occupate.add(scelta)
                 continue
-            occupate |= coperte(
-                self.hass, scelta, altra._membri_fotografati(scelta), membri_per_elenco
+            occupate |= coperte_del_giro(  # 10.3.11: una volta per giro
+                self.hass, scelta, tuple(altra._membri_fotografati(scelta))
             )
         return occupate
 
@@ -1393,7 +1632,7 @@ class SegnaleLuminoso:
     def _testo_notifica(self) -> str:
         """Il testo della notifica: nessuna lampadina a colori, 10.3.9 tutte scelte in altre
         VMC (l'elenco è vuoto), o da scegliere."""
-        if not lampadine_a_colori(self.hass):
+        if not a_colori_del_giro(self.hass):
             return NOTIFICA_NESSUNA
         if self.opzioni_lampadina() == [AGGIORNA_ELENCO]:
             return NOTIFICA_TUTTE_USATE
@@ -1449,12 +1688,51 @@ class SegnaleLuminoso:
             # la VMC di nuovo ON-Line (anche all'avvio, quando prima non era in rete)
             self._controlla_notifica(avvisa=True)
         if entity_id.startswith(f"{DOMINIO_LUCE}."):
+            # 10.3.9 (10.3.11: una volta per evento, prima del segnale)
+            conta_per_elenco(self.hass, evento)
             self._luce_cambiata(entity_id, vecchio, nuovo)
-            if cambio_per_elenco(vecchio, nuovo):
-                nuovo_giro_elenchi(self.hass)  # 10.3.9
+            if nuovo is None and vecchio is not None:
+                self._luce_sparita(entity_id, vecchio)  # 10.3.11
             self._avvisa_entita(evento.context)  # l'elenco delle lampadine
             self._riscrivi_notifica()  # 10.3.9
         self._valuta(evento.context)
+
+    @callback
+    def _luce_nel_registro(self, evento: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        """10.3.11: una luce rinominata, eliminata o disattivata nel registro delle entità: le
+        lampadine ricordate dei gruppi (``conta_per_elenco``, ``membri_nel_registro``), poi
+        l'elenco delle lampadine e il testo della notifica e, per un gruppo dentro il gruppo
+        della fotografia, le sue lampadine (``_luce_sparita``)."""
+        if conta_per_elenco(self.hass, evento):  # non una voce nuova o un nome visibile
+            dati = evento.data
+            self._luce_sparita(dati.get("old_entity_id", dati["entity_id"]))
+            self._avvisa_entita(evento.context)
+            self._riscrivi_notifica()
+
+    @callback
+    def _luce_sparita(self, entity_id: str, vecchio: State | None = None) -> None:
+        """10.3.11 (B3, gemella nel segnale): una luce tolta da Home Assistant (eliminata,
+        disattivata, rinominata; ``vecchio``: il suo ultimo stato, se è tolto lo stato, None
+        per la voce tolta dal registro delle entità). Se era un gruppo dentro il gruppo della
+        fotografia (con lampadine nell'ultimo stato; dal registro: non una lampadina della
+        fotografia), le sue lampadine non sono più nel gruppo (Home Assistant scrive ancora il
+        suo nome fra quelle del gruppo, ma senza lampadine dentro): tornano subito com'erano ed
+        escono dalla fotografia come una lampadina tolta dal gruppo (``_gruppo_cambiato``,
+        10.3.10). Prima restavano del colore del segnale fino alla fine, e fino ad allora della
+        VMC. Non una lampadina del gruppo rinominata o eliminata (resta nella fotografia, come
+        prima)."""
+        foto = self.fotografia
+        if foto is None or MEMBRI not in foto:
+            return
+        lampadina = foto[ATTR_ENTITY_ID]
+        if vecchio is not None:
+            gruppo = bool(_membri_scritti(entity_id, vecchio.attributes))
+        else:
+            gruppo = entity_id not in {m[ATTR_ENTITY_ID] for m in foto[MEMBRI]}.union(
+                foto.get(SPENTE, ())
+            )
+        if gruppo and entity_id != lampadina and entity_id in coperte(self.hass, lampadina):
+            self._gruppo_cambiato(lampadina)
 
     @callback
     def _minuto(self, _adesso: dt.datetime) -> None:

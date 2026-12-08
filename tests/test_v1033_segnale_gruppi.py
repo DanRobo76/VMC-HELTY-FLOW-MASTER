@@ -565,7 +565,11 @@ def test_membri_dei_gruppi(hass: HomeAssistant) -> None:
     """Le lampadine dentro: «entity_id» (gruppi di Home Assistant, Hue) e «group_entities»
     (gruppi di un'integrazione), solo lampadine, senza sé stesso e senza doppioni; con il
     gruppo non disponibile o sconosciuto senza elenco quelle viste l'ultima volta; un gruppo
-    disponibile senza elenco non è più un gruppo."""
+    disponibile senza elenco non è più un gruppo. 10.3.11 (B3): senza stato quelle viste
+    l'ultima volta solo con la voce nel registro delle entità (si ricarica o si rinomina);
+    senza voce il gruppo è eliminato e non ha lampadine (prima le aveva fino al riavvio)."""
+    registro = er.async_get(hass)
+    registro.async_get_or_create("light", "prova", "gruppo", suggested_object_id="gruppo")
     hass.states.async_set(
         GRUPPO,
         STATE_ON,
@@ -579,6 +583,8 @@ def test_membri_dei_gruppi(hass: HomeAssistant) -> None:
     assert membri_diretti(hass, GRUPPO) == (ALFA, BETA)
     hass.states.async_remove(GRUPPO)
     assert membri_diretti(hass, GRUPPO) == (ALFA, BETA)
+    registro.async_remove(GRUPPO)
+    assert membri_diretti(hass, GRUPPO) == ()
     hass.states.async_set(GRUPPO, STATE_ON)
     assert membri_diretti(hass, GRUPPO) == ()
     assert GRUPPO not in hass.data[DATI_MEMBRI]
