@@ -72,6 +72,7 @@ from tests.test_v103_segnale_luminoso import (  # noqa: F401  (banco: fixture)
     _lampadina,
     _ora,
     _scegli,
+    _scegli_doppione,
     _segnale_acceso,
     _servizio,
     _testo,
@@ -202,7 +203,7 @@ async def _due_vmc_salotto_vero(hass: HomeAssistant, banco, freezer, prima: str)
     for nome in (prima, "seconda" if prima == "prova" else "prova"):
         await banco(nome)
     for nome in ("prova", "seconda"):
-        await _scegli(hass, _della("select", OGGETTO_LAMPADINA, nome), SALOTTO)
+        await _scegli_doppione(hass, _della("select", OGGETTO_LAMPADINA, nome), SALOTTO)
         await _servizio(hass, "switch", "turn_on", _della("switch", OGGETTO_INVIO, nome))
     assert _testo_di(hass, "prova") == "Verde fisso"
     assert _testo_di(hass, "seconda") == USATA
@@ -396,7 +397,7 @@ async def test_chiamata_che_non_finisce_mai_si_ripete(hass: HomeAssistant, banco
     prova = await banco()
     await banco("seconda")
     for nome in ("prova", "seconda"):
-        await _scegli(hass, _della("select", OGGETTO_LAMPADINA, nome), SALOTTO)
+        await _scegli_doppione(hass, _della("select", OGGETTO_LAMPADINA, nome), SALOTTO)
         await _servizio(hass, "switch", "turn_on", _della("switch", OGGETTO_INVIO, nome))
     await hass.services.async_call("switch", "turn_off", {"entity_id": INVIO}, blocking=True)
     testi = []

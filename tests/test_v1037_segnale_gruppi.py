@@ -64,6 +64,7 @@ from tests.test_v103_segnale_luminoso import (  # noqa: F401  (banco: fixture)
     _ora,
     _ricorda_impostazioni,
     _scegli,
+    _scegli_doppione,
     _servizio,
     _vmc,
     banco,
@@ -90,7 +91,7 @@ def _testo_di(hass: HomeAssistant, nome: str = "prova") -> str:
 
 
 async def _accendi(hass: HomeAssistant, lampadina: str, nome: str = "prova") -> None:
-    await _scegli(hass, _della("select", OGGETTO_LAMPADINA, nome), lampadina)
+    await _scegli_doppione(hass, _della("select", OGGETTO_LAMPADINA, nome), lampadina)
     await _servizio(hass, "switch", "turn_on", _della("switch", OGGETTO_INVIO, nome))
 
 

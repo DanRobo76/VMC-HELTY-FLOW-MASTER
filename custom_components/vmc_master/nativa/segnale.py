@@ -1,4 +1,4 @@
-"""Il Segnale Luminoso (10.3, corretto nella 10.3.1, nella 10.3.2, nella 10.3.3 e nella 10.3.7; viola con la VMC OFF-Line dalla 10.3.5): una lampadina smart a colori mostra lo stato della VMC.
+"""Il Segnale Luminoso (10.3, corretto nella 10.3.1, nella 10.3.2, nella 10.3.3 e nella 10.3.7; viola con la VMC OFF-Line dalla 10.3.5; dalla 10.3.9 l'elenco delle lampadine senza quelle scelte in altre VMC): una lampadina smart a colori mostra lo stato della VMC.
 
 Il colore è quello della gif di intestazione della scheda per la stessa situazione (stessa
 regola: il sensore «Stato LED Interfaccia», ``sensor.vmc_‹nome›_stato_led_interfaccia``, la
@@ -20,7 +20,9 @@ unique_id ``vmc_‹nome›_<oggetto>``):
   di partenza (la accendono il Profilo Segnale Luminoso e il Profilo Inizializzazione,
   anche quello automatico di una VMC nuova);
 - select ``selected_light_entity`` «Seleziona Lampadina Segnale Luminoso» (mdi:form-textbox):
-  «Aggiorna Elenco Lampadine» e gli entity_id delle sole lampadine a colori;
+  «Aggiorna Elenco Lampadine» e gli entity_id delle sole lampadine a colori; dalla 10.3.9
+  (richiesta del proprietario) senza quelle che hanno qualcosa in comune con la lampadina
+  scelta in un'altra VMC (``SegnaleLuminoso.opzioni_lampadina``);
 - select ``segnale_luminoso_stati`` «Segnale Luminoso - Stati Segnalati»
   (mdi:format-list-checks): «Tutti gli Stati» (predefinito) o «Solo Allerte»;
 - number ``segnale_luminoso_luminosita`` «Luminosità Lampadina» (mdi:brightness-6): 5-100 %,
@@ -105,6 +107,15 @@ MOTORE (sotto le costanti):
   disponibile o chiamata non riuscita) la tiene finché torna o la chiamata riesce e poi la
   rimette com'era (prima restava del colore del segnale); una lampadina rinominata nel
   registro delle entità resta della VMC che la teneva, qualunque sia l'ordine delle VMC.
+  Dalla 10.3.9 (richiesta del proprietario) l'elenco di una VMC non mostra le lampadine
+  che hanno qualcosa in comune (``coperte``) con quella scelta in un'altra VMC, anche con
+  Invio spento: la stessa lampadina o lo stesso gruppo, le lampadine dentro un gruppo scelto
+  altrove (anche dentro i gruppi che contiene), i gruppi con dentro una lampadina scelta
+  altrove, due gruppi con una lampadina in comune. Prima l'elenco le mostrava tutte e la
+  lampadina era della VMC che la stava usando in quel momento: quella che non mostrava
+  nulla (fuori fascia, «Solo Allerte» senza allerta, Invio spento) la perdeva e alla sua
+  allerta restava senza lampadina. Il blocco qui sopra resta per le scelte doppie di prima
+  della 10.3.9 e per una lampadina aggiunta dopo a un gruppo già scelto altrove.
 - Notifica persistente «Aggiornare Manualmente l'Entità Lampadina...» negli stessi momenti
   dell'avviso del cellulare (accendendo Invio, all'avvio e con la VMC di nuovo ON-Line,
   con Agg. Sensori), tolta appena la lampadina è scelta o l'interruttore si spegne.
@@ -289,6 +300,15 @@ NOTIFICA_NESSUNA = (
     " «Seleziona Lampadina Segnale Luminoso»"
 )
 """10.3.2: il nome esatto della finestra in cui si sceglie la lampadina (prima «in Opzioni»)."""
+NOTIFICA_TUTTE_USATE = (
+    "Tutte le lampadine a colori di Home Assistant sono già scelte in altre VMC: liberarne"
+    " una (nella VMC che la usa scegliere un'altra lampadina o «Aggiorna Elenco Lampadine»)"
+    " o aggiungere un'altra lampadina smart a Home Assistant, poi sceglierla nella finestra"
+    " «Opzioni - Segnale Luminoso», «Seleziona Lampadina Segnale Luminoso»"
+)
+"""10.3.9: con le lampadine a colori tutte scelte in altre VMC l'elenco di questa VMC è
+vuoto (``SegnaleLuminoso.opzioni_lampadina``): la notifica non chiede di scegliere una
+lampadina che non c'è."""
 
 # I testi del sensore «Segnale Luminoso in Corso» quando la lampadina non mostra uno stato
 SPENTO = "Spento"
@@ -943,6 +963,7 @@ class SegnaleLuminoso:
         self._togli.append(async_track_time_change(self.hass, self._minuto, second=0))
         self._togli.append(async_at_started(self.hass, self._partito))
         self._segnali().append(self)
+        self.avvisa_gli_elenchi()  # 10.3.9: la sua lampadina sparisce dagli altri elenchi
 
     @callback
     def _partito(self, _hass: HomeAssistant) -> None:
@@ -974,6 +995,7 @@ class SegnaleLuminoso:
         persistent_notification.async_dismiss(self.hass, self._id_notifica)
         self._smetti()
         self._lasciata = True
+        self.avvisa_gli_elenchi()  # 10.3.9: la sua lampadina torna negli altri elenchi
         self._aspetta()
         self._rimetti_tutte()
 
@@ -1040,9 +1062,12 @@ class SegnaleLuminoso:
 
     @callback
     def _esci(self) -> None:
-        """Fuori dall'elenco dei segnali: le altre VMC non la vedono più."""
+        """Fuori dall'elenco dei segnali: le altre VMC non la vedono più (10.3.9: e la sua
+        lampadina torna nei loro elenchi)."""
         if self in (segnali := self._segnali()):
             segnali.remove(self)
+            if not self.hass.is_stopping:  # all'arresto le scelte restano come sono
+                self.avvisa_gli_elenchi()
 
     # --- impostazioni --------------------------------------------------------------------
 
@@ -1068,17 +1093,49 @@ class SegnaleLuminoso:
                     for membro in foto[MEMBRI]
                 ]
         self._avvisa_entita(contesto)
+        if OGGETTO_LAMPADINA in valori:
+            self.avvisa_gli_elenchi(contesto)  # 10.3.9
         if OGGETTO_INVIO in valori or OGGETTO_LAMPADINA in valori:
             self._controlla_notifica(avvisa=accesa)
         self._valuta(contesto)
 
     def opzioni_lampadina(self) -> list[str]:
         """«Aggiorna Elenco Lampadine», poi le lampadine a colori (più quella scelta anche
-        se adesso manca: all'avvio la lampadina può arrivare dopo)."""
-        lampadine = set(lampadine_a_colori(self.hass))
+        se adesso manca: all'avvio la lampadina può arrivare dopo). 10.3.9 (richiesta del
+        proprietario): senza quelle che hanno qualcosa in comune (``coperte``) con la
+        lampadina scelta in un'altra VMC (``_scelte_altrove``); quella scelta in questa VMC
+        resta sempre, anche se l'ha scelta anche un'altra VMC prima della 10.3.9."""
+        occupate = self._scelte_altrove()
+        lampadine = {
+            lampadina
+            for lampadina in lampadine_a_colori(self.hass)
+            if not occupate or occupate.isdisjoint(coperte(self.hass, lampadina))
+        }
         if (scelta := self.valori[OGGETTO_LAMPADINA]) != AGGIORNA_ELENCO:
             lampadine.add(scelta)
         return [AGGIORNA_ELENCO, *sorted(lampadine)]
+
+    def _scelte_altrove(self) -> set[str]:
+        """10.3.9: le lampadine scelte nelle altre VMC con, per i gruppi, tutto quello che c'è
+        dentro (``coperte``, anche le lampadine della loro fotografia: valgono con il gruppo
+        non disponibile o dopo un riavvio), anche con Invio spento. Non quella della VMC
+        tolta (``lascia``), che resta nell'elenco dei segnali solo per rimettere com'erano le
+        sue lampadine."""
+        occupate: set[str] = set()
+        for altra in self._segnali():
+            scelta = altra.valori[OGGETTO_LAMPADINA]
+            if altra is self or altra._lasciata or scelta == AGGIORNA_ELENCO:
+                continue
+            occupate |= coperte(self.hass, scelta, altra._membri_fotografati(scelta))
+        return occupate
+
+    @callback
+    def avvisa_gli_elenchi(self, contesto: Context | None = None) -> None:
+        """10.3.9: gli elenchi delle lampadine delle altre VMC si riscrivono (la scelta di
+        questa VMC è cambiata, la VMC è partita o è stata tolta)."""
+        for altra in self._segnali():
+            if altra is not self:
+                altra._avvisa_entita(contesto)
 
     @callback
     def profilo(self, contesto: Context | None = None) -> None:
@@ -1141,11 +1198,15 @@ class SegnaleLuminoso:
         ):
             persistent_notification.async_dismiss(self.hass, self._id_notifica)
         elif avvisa and self._stato(self._ip) == ONLINE:
+            if not lampadine_a_colori(self.hass):
+                testo = NOTIFICA_NESSUNA
+            elif self.opzioni_lampadina() == [AGGIORNA_ELENCO]:
+                testo = NOTIFICA_TUTTE_USATE  # 10.3.9: tutte scelte in altre VMC
+            else:
+                testo = NOTIFICA_DA_SCEGLIERE
             persistent_notification.async_create(
                 self.hass,
-                NOTIFICA_DA_SCEGLIERE
-                if lampadine_a_colori(self.hass)
-                else NOTIFICA_NESSUNA,
+                testo,
                 f'VMC "{self._stato(self._nome_status)}"',
                 self._id_notifica,
             )
@@ -2101,7 +2162,8 @@ class InterruttoreSegnale(_ImpostazioneSegnale, SwitchEntity):
 class SceltaLampadina(_ImpostazioneSegnale, SelectEntity):
     """«Seleziona Lampadina Segnale Luminoso»: «Aggiorna Elenco Lampadine» e le lampadine a
     colori, aggiornate da sole; la scelta resta fra le opzioni anche se la sua lampadina
-    manca per un momento."""
+    manca per un momento. 10.3.9: senza le lampadine scelte in altre VMC (e quelle che hanno
+    qualcosa in comune con loro, ``SegnaleLuminoso.opzioni_lampadina``)."""
 
     def __init__(self, segnale: SegnaleLuminoso) -> None:
         """La scelta della lampadina del segnale."""
@@ -2117,7 +2179,7 @@ class SceltaLampadina(_ImpostazioneSegnale, SelectEntity):
 
     @property
     def options(self) -> list[str]:
-        """«Aggiorna Elenco Lampadine» e le lampadine a colori."""
+        """«Aggiorna Elenco Lampadine» e le lampadine a colori libere (10.3.9)."""
         return self.segnale.opzioni_lampadina()
 
     @property
