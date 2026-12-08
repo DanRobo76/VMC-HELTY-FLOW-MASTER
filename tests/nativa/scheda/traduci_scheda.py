@@ -943,9 +943,13 @@ def _voce_segnale() -> tuple[str, ...]:
         # 10.3.7: colore e ritmo lampadina per lampadina (M2, M3), lampadina aggiunta al
         # gruppo (B5), gruppo eliminato o disattivato (B6); 10.3.10 (richiesta del
         # proprietario): lampadina tolta dal gruppo durante il segnale, lampadina aggiunta con
-        # il colore fisso
-        "Con un gruppo il colore e il ritmo vanno a ogni sua lampadina: una lampadina lenta o"
-        " che non risponde non ferma le altre. Alla fine ogni lampadina torna com'era. Una"
+        # il colore fisso; 10.3.11 (audit della 10.3.9, F3 e chiamate per battito): un solo
+        # comando al gruppo di un'integrazione, lampadina per lampadina con una spenta a mano
+        "Con un gruppo di Home Assistant il colore e il ritmo vanno a ogni sua lampadina: una"
+        " lampadina lenta o che non risponde non ferma le altre. A un gruppo di Hue, ZHA, MQTT"
+        " o di un'altra integrazione va un solo comando, che arriva anche alle lampadine"
+        " disattivate in Home Assistant; con una sua lampadina spenta a mano, lampadina per"
+        " lampadina. Alla fine ogni lampadina torna com'era. Una"
         " lampadina aggiunta al gruppo durante il segnale prende subito il segnale; una"
         " lampadina tolta dal gruppo torna subito com'era (se è senza corrente, appena torna) e"
         " subito negli elenchi delle altre VMC. Eliminando o disattivando il gruppo le sue"
