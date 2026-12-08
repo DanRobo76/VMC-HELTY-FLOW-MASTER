@@ -915,14 +915,22 @@ def _voce_segnale() -> tuple[str, ...]:
         "del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una"
         f" VMC nuova il Profilo Inizializzazione automatico accende [{s.NOME_INVIO}]: chi non lo"
         " usa lo spegne.",
+        # 10.3.9 (richiesta del proprietario): l'elenco non mostra le lampadine che hanno
+        # qualcosa in comune con quella scelta in un'altra VMC (``opzioni_lampadina``), anche
+        # con Invio spento; 10.3.3: un gruppo e le sue lampadine (``coperte``)
+        f"Ogni VMC ha la sua lampadina: una lampadina o un gruppo scelto in una VMC sparisce"
+        f" dagli elenchi delle altre VMC, anche con [{invio}] su OFF. Un gruppo e una lampadina"
+        " che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa"
+        " lampadina: scelto un gruppo, le sue lampadine spariscono dagli altri elenchi; scelta"
+        " una lampadina, spariscono i gruppi che la contengono. Per liberare una lampadina,"
+        " nella VMC che la usa scegliere un'altra lampadina o"
+        f" «{s.AGGIORNA_ELENCO}».",
         # 10.3.1: la stessa lampadina scelta in più VMC è di quella che la prende per prima;
-        # 10.3.2: quando la lascia, passa all'altra dopo RILASCIO_SECONDI in tutti i casi
-        "Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella"
-        f" e passa a questa {s.RILASCIO_SECONDI:g} s dopo che quella la lascia.",
-        # 10.3.3: il blocco guarda dentro i gruppi di lampadine (``coperte``) e alla fine ogni
-        # lampadina del gruppo torna com'era lei (``MEMBRI``)
-        "Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due"
-        " gruppi con una lampadina in comune, contano come la stessa lampadina.",
+        # 10.3.2: quando la lascia, passa all'altra dopo RILASCIO_SECONDI in tutti i casi;
+        # 10.3.9: resta solo per le scelte doppie di prima e per la lampadina aggiunta dopo
+        "Se due VMC hanno già la stessa lampadina (scelta prima della versione 10.3.9, o"
+        " aggiunta dopo a un gruppo già scelto), la lampadina resta a quella che la sta usando"
+        f" e passa all'altra {s.RILASCIO_SECONDI:g} s dopo che quella la lascia.",
         # 10.3.7: colore e ritmo lampadina per lampadina (M2, M3), lampadina aggiunta al
         # gruppo (B5), gruppo eliminato o disattivato (B6)
         "Con un gruppo il colore e il ritmo vanno a ogni sua lampadina: una lampadina lenta o"
@@ -946,8 +954,9 @@ def _voce_segnale() -> tuple[str, ...]:
         f'<br>1. premere il pulsante <ha-icon icon="{s.ICONA_FINESTRA}"></ha-icon>'
         f" [{s.NOME_FINESTRA}] in fondo alla scheda Opzioni: si apre la finestra «Opzioni -"
         " Segnale Luminoso»;",
+        # 10.3.9: senza le lampadine scelte in un'altra VMC
         f"<br>2. in [{s.NOME_LAMPADINA}] scegliere la lampadina (l'elenco mostra solo le"
-        " lampadine a colori);",
+        " lampadine a colori non scelte in un'altra VMC);",
         f"<br>3. impostare [{_breve(s.NOME_INIZIO)}];",
         f"<br>4. impostare [{_breve(s.NOME_FINE)}]: la fascia oraria può andare oltre la"
         " mezzanotte; con Inizio uguale a Fine il segnale resta attivo tutto il giorno;",
@@ -1058,9 +1067,10 @@ COMMENTI = (
     # della VMC OFF-Line nella voce 23, «?v=» delle immagini nuove), con la 10.3.7 (viola
     # anche con il Comando non eseguito nel Calendario nelle voci 22 e 23, gruppi di
     # lampadine lampadina per lampadina nella voce 23) e con la 10.3.8 (valori orari dei due
-    # totali dell'aria scambiata nella voce 20 e in «Pulisci cronologia Entità»): la sua
+    # totali dell'aria scambiata nella voce 20 e in «Pulisci cronologia Entità») e con la
+    # 10.3.9 (elenco delle lampadine senza quelle scelte in altre VMC nella voce 23): la sua
     # versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.8]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.9]"),
 )
 _CORNICE = re.compile(r"( +)#")
 

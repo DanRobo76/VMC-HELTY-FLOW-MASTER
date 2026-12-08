@@ -1,5 +1,5 @@
 riga;colonna;tipo;posto;prima;dopo
-3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.3.8]
+3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.3.9]
 11;45;intestazione;commento;(https://github.com/DanRobo76/VMC-HELTY-FLOW-MARKETPLACE);(https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER)
 47;21;nome;condizione;timer.vmc_master_countdown_riattivazione_allerte;sensor.vmc_master_countdown_riattivazione_allerte
 48;13;condizione timer;condizione;state: active;state_not: [unknown, unavailable]
@@ -2656,8 +2656,8 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 <table><tr><td align=""justify"">
 <b>Che cos'è.</b> Una lampadina smart a colori o un gruppo di luci, a scelta, ripete lo stato della VMC con il colore e il ritmo
 del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico accende [Invio Segnale Luminoso]: chi non lo usa lo spegne.
-Ogni VMC ha la sua lampadina: una lampadina già usata da un'altra VMC resta a quella e passa a questa 1 s dopo che quella la lascia.
-Vale anche per i gruppi di lampadine: un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina.
+Ogni VMC ha la sua lampadina: una lampadina o un gruppo scelto in una VMC sparisce dagli elenchi delle altre VMC, anche con [Invio Segnale Luminoso] su OFF. Un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina: scelto un gruppo, le sue lampadine spariscono dagli altri elenchi; scelta una lampadina, spariscono i gruppi che la contengono. Per liberare una lampadina, nella VMC che la usa scegliere un'altra lampadina o «Aggiorna Elenco Lampadine».
+Se due VMC hanno già la stessa lampadina (scelta prima della versione 10.3.9, o aggiunta dopo a un gruppo già scelto), la lampadina resta a quella che la sta usando e passa all'altra 1 s dopo che quella la lascia.
 Con un gruppo il colore e il ritmo vanno a ogni sua lampadina: una lampadina lenta o che non risponde non ferma le altre. Alla fine ogni lampadina torna com'era, anche quella aggiunta al gruppo durante il segnale; eliminando o disattivando il gruppo le sue lampadine tornano subito com'erano.
 <br><br>
 <b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; il viola lampeggia sempre.
@@ -2676,7 +2676,7 @@ Con un gruppo il colore e il ritmo vanno a ogni sua lampadina: una lampadina len
 <table><tr><td align=""justify"">
 <b>Come si imposta.</b>
 <br>1. premere il pulsante <ha-icon icon=""mdi:lightbulb-on""></ha-icon> [Finestra Segnale Luminoso] in fondo alla scheda Opzioni: si apre la finestra «Opzioni - Segnale Luminoso»;
-<br>2. in [Seleziona Lampadina Segnale Luminoso] scegliere la lampadina (l'elenco mostra solo le lampadine a colori);
+<br>2. in [Seleziona Lampadina Segnale Luminoso] scegliere la lampadina (l'elenco mostra solo le lampadine a colori non scelte in un'altra VMC);
 <br>3. impostare [Ora Inizio];
 <br>4. impostare [Ora Fine]: la fascia oraria può andare oltre la mezzanotte; con Inizio uguale a Fine il segnale resta attivo tutto il giorno;
 <br>5. in [Stati Segnalati] scegliere «Tutti gli Stati» o «Solo Allerte»: con «Solo Allerte» la lampadina mostra il segnale solo con un'allerta o con il viola lampeggiante (VMC OFF-Line, anche nel ripristino della velocità dopo un Black-Out, o Comando non eseguito nel Calendario);
