@@ -349,6 +349,19 @@ ZHA). 10.3.7: tolto WLED dagli esempi (la luce principale di WLED ha solo la lum
 DATI_MEMBRI: HassKey[dict[str, tuple[str, ...]]] = HassKey("vmc_master_membri_gruppi")
 """10.3.3: in ``hass.data``, per gruppo, le lampadine dentro viste l'ultima volta: valgono
 quando il gruppo non è disponibile (Home Assistant allora non scrive «entity_id»)."""
+DATI_MEMBRI_SALVATI: HassKey[dict[str, tuple[str, ...]]] = HassKey(
+    "vmc_master_membri_gruppi_salvati"
+)
+"""10.3.9: le lampadine dei gruppi viste prima dell'ultimo riavvio (dati di ripristino della
+scelta della lampadina, ``CHIAVE_MEMBRI_SALVATI``): per l'elenco delle lampadine valgono per
+un gruppo non disponibile, sconosciuto o non ancora creato dopo un riavvio, finché Home
+Assistant non dice le sue (``membri_per_elenco``)."""
+CHIAVE_MEMBRI_SALVATI = "membri_gruppi"
+DATI_GIRO_ELENCHI: HassKey[list[int]] = HassKey("vmc_master_giro_elenchi_lampadine")
+"""10.3.9: cresce a ogni cambio delle lampadine che può cambiare gli elenchi delle lampadine
+(``cambio_per_elenco``), all'avvio di un motore e con le lampadine dei gruppi riprese dopo un
+riavvio: ``SegnaleLuminoso.opzioni_lampadina`` rifà l'elenco solo allora o quando cambiano
+le scelte delle VMC (non a ogni battito di un respiro o di un lampeggio)."""
 
 # --- colori e ritmi ---------------------------------------------------------------------
 
@@ -634,20 +647,97 @@ def membri_diretti(hass: HomeAssistant, lampadina: str) -> tuple[str, ...]:
 
 
 def coperte(
-    hass: HomeAssistant, lampadina: str, dentro: Iterable[str] = ()
+    hass: HomeAssistant,
+    lampadina: str,
+    dentro: Iterable[str] = (),
+    membri: Callable[[HomeAssistant, str], tuple[str, ...]] | None = None,
 ) -> set[str]:
     """10.3.3: la lampadina e, se è un gruppo, tutto quello che c'è dentro: lampadine e
     gruppi, anche dentro i gruppi che contiene (``dentro``: altre lampadine che si sa che
     sono dentro, quelle della sua fotografia). Due lampadine si accavallano se hanno qualcosa
     in comune: la stessa, un gruppo e una sua lampadina, due gruppi con una lampadina in
-    comune."""
+    comune. ``membri``: chi dice le lampadine di un gruppo (``membri_diretti``; 10.3.9 per
+    l'elenco ``membri_per_elenco``)."""
+    trova = membri_diretti if membri is None else membri
     viste: set[str] = set()
     da_vedere = [lampadina, *dentro]
     while da_vedere:
         if (una := da_vedere.pop()) not in viste:
             viste.add(una)
-            da_vedere.extend(membri_diretti(hass, una))
+            da_vedere.extend(trova(hass, una))
     return viste
+
+
+def cambio_per_elenco(vecchio: State | None, nuovo: State | None) -> bool:
+    """10.3.9: il cambio di una lampadina può cambiare gli elenchi: lampadina nuova o tolta,
+    che diventa disponibile o non disponibile, colori che sa fare o lampadine del gruppo
+    (non luminosità, colore o acceso/spento)."""
+    if vecchio is None or nuovo is None:
+        return True
+    ignoti = (STATE_UNAVAILABLE, STATE_UNKNOWN)
+    if (vecchio.state in ignoti) != (nuovo.state in ignoti):
+        return True
+    return any(
+        vecchio.attributes.get(attributo) != nuovo.attributes.get(attributo)
+        for attributo in (ATTR_SUPPORTED_COLOR_MODES, *ATTRIBUTI_MEMBRI)
+    )
+
+
+def nuovo_giro_elenchi(hass: HomeAssistant) -> None:
+    """10.3.9: gli elenchi delle lampadine di tutte le VMC si rifanno (``DATI_GIRO_ELENCHI``)."""
+    hass.data.setdefault(DATI_GIRO_ELENCHI, [0])[0] += 1
+
+
+def membri_per_elenco(hass: HomeAssistant, lampadina: str) -> tuple[str, ...]:
+    """10.3.9: per l'elenco delle lampadine, ``membri_diretti`` o, se non si sanno (gruppo
+    non disponibile, sconosciuto o non ancora creato dopo un riavvio, che da allora Home
+    Assistant non ha ancora mostrato con le sue lampadine), quelle salvate prima del riavvio
+    (``DATI_MEMBRI_SALVATI``): un gruppo scelto in un'altra VMC con le lampadine senza
+    corrente all'avvio nasconde lo stesso le sue lampadine."""
+    if membri := membri_diretti(hass, lampadina):
+        return membri
+    stato = hass.states.get(lampadina)
+    if stato is None or stato.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+        return hass.data.get(DATI_MEMBRI_SALVATI, {}).get(lampadina, ())
+    return ()
+
+
+def membri_da_salvare(hass: HomeAssistant) -> dict[str, list[str]]:
+    """10.3.9: le lampadine di ogni gruppo che si sa (``membri_per_elenco``: i gruppi di
+    adesso, quelli visti da questo avvio e quelli salvati prima), per i dati di ripristino
+    della scelta della lampadina; non i gruppi eliminati (senza stato e tolti, o disattivati,
+    nel registro delle entità)."""
+    registro = er.async_get(hass)
+    gruppi = {stato.entity_id for stato in hass.states.async_all(DOMINIO_LUCE)}
+    gruppi |= set(hass.data.get(DATI_MEMBRI, {})) | set(hass.data.get(DATI_MEMBRI_SALVATI, {}))
+    salvare: dict[str, list[str]] = {}
+    for gruppo in sorted(gruppi):
+        if hass.states.get(gruppo) is None and (
+            (voce := registro.async_get(gruppo)) is None or voce.disabled
+        ):
+            continue
+        if membri := membri_per_elenco(hass, gruppo):
+            salvare[gruppo] = list(membri)
+    return salvare
+
+
+def membri_salvati_validi(dati: Any) -> dict[str, tuple[str, ...]]:
+    """10.3.9: le lampadine dei gruppi riprese dopo un riavvio: solo gruppi ``light.*`` con
+    un elenco di ``light.*``."""
+    if not isinstance(dati, dict):
+        return {}
+    validi: dict[str, tuple[str, ...]] = {}
+    for gruppo, membri in dati.items():
+        if (
+            isinstance(gruppo, str)
+            and gruppo.startswith(f"{DOMINIO_LUCE}.")
+            and isinstance(membri, list)
+            and (buoni := tuple(
+                m for m in membri if isinstance(m, str) and m.startswith(f"{DOMINIO_LUCE}.")
+            ))
+        ):
+            validi[gruppo] = buoni
+    return validi
 
 
 def foglie(hass: HomeAssistant, lampadina: str) -> list[str]:
@@ -844,6 +934,11 @@ class SegnaleLuminoso:
         self._pannello = entity_id_nativo(PANNELLO_OPZIONI, nome)
         self._finestre = [entity_id_nativo(oggetto, nome) for oggetto in FINESTRE_OPZIONI]
         self._id_notifica = NOTIFICA_ID.format(nome=nome)
+        self._notifica_mostrata = False
+        """10.3.9: la notifica per scegliere la lampadina c'è (``_notifiche_cambiate``)."""
+        self._testo_notificato = ""
+        self._elenco: tuple[tuple[Any, ...], tuple[str, ...]] | None = None
+        """10.3.9: l'ultimo elenco delle lampadine con la sua chiave (``_chiave_elenco``)."""
         self._avviato = False
         self._mostrata: tuple[str, Situazione, int] | None = None
         self._ritmo: asyncio.Task[None] | None = None
@@ -964,8 +1059,19 @@ class SegnaleLuminoso:
         )
         self._togli.append(async_track_time_change(self.hass, self._minuto, second=0))
         self._togli.append(async_at_started(self.hass, self._partito))
+        nuovo_giro_elenchi(self.hass)  # 10.3.9: lampadine arrivate prima dell'avvio
+        # 10.3.9: se la sua notifica c'è (il testo si riscrive quando cambiano gli elenchi)
+        self._togli.append(
+            persistent_notification.async_register_callback(
+                self.hass, self._notifiche_cambiate
+            )
+        )
         self._segnali().append(self)
-        self.avvisa_gli_elenchi()  # 10.3.9: la sua lampadina sparisce dagli altri elenchi
+        # 10.3.9: la sua lampadina sparisce dagli altri elenchi e il suo elenco perde le
+        # lampadine delle VMC partite prima (all'avvio di Home Assistant le entità di tutte
+        # le VMC arrivano prima dei motori)
+        self.avvisa_gli_elenchi()
+        self._avvisa_entita()
 
     @callback
     def _partito(self, _hass: HomeAssistant) -> None:
@@ -1106,38 +1212,101 @@ class SegnaleLuminoso:
         se adesso manca: all'avvio la lampadina può arrivare dopo). 10.3.9 (richiesta del
         proprietario): senza quelle che hanno qualcosa in comune (``coperte``) con la
         lampadina scelta in un'altra VMC (``_scelte_altrove``); quella scelta in questa VMC
-        resta sempre, anche se l'ha scelta anche un'altra VMC prima della 10.3.9."""
-        occupate = self._scelte_altrove()
+        resta sempre, anche se l'ha scelta anche un'altra VMC prima della 10.3.9. L'elenco si
+        rifà solo quando può cambiare (``_chiave_elenco``): la revisione della 10.3.9 ha
+        misurato, a ogni cambio di una lampadina, 4-9 volte il tempo della 10.3.8 rifacendolo
+        sempre."""
+        chiave = self._chiave_elenco()
+        if self._elenco is not None and self._elenco[0] == chiave:
+            return list(self._elenco[1])
+        nascoste = self._nascoste()
         lampadine = {
             lampadina
             for lampadina in lampadine_a_colori(self.hass)
-            if not occupate or occupate.isdisjoint(coperte(self.hass, lampadina))
+            if lampadina not in nascoste
         }
         if (scelta := self.valori[OGGETTO_LAMPADINA]) != AGGIORNA_ELENCO:
             lampadine.add(scelta)
-        return [AGGIORNA_ELENCO, *sorted(lampadine)]
+        elenco = (AGGIORNA_ELENCO, *sorted(lampadine))
+        self._elenco = (chiave, elenco)
+        return list(elenco)
+
+    def _chiave_elenco(self) -> tuple[Any, ...]:
+        """10.3.9: tutto quello da cui dipende l'elenco, tranne le lampadine stesse: il giro
+        degli elenchi (``DATI_GIRO_ELENCHI``: cambi delle lampadine che contano), la scelta di
+        questa VMC e, per ogni altra VMC, motore, tolta o no, scelta e lampadine della sua
+        fotografia."""
+        return (
+            self.hass.data.setdefault(DATI_GIRO_ELENCHI, [0])[0],
+            self.valori[OGGETTO_LAMPADINA],
+            tuple(
+                (
+                    id(altra),
+                    altra._lasciata,
+                    (scelta := altra.valori[OGGETTO_LAMPADINA]),
+                    tuple(altra._membri_fotografati(scelta)),
+                )
+                for altra in self._segnali()
+                if altra is not self
+            ),
+        )
+
+    def _nascoste(self) -> set[str]:
+        """10.3.9: le lampadine che hanno qualcosa in comune con quelle scelte nelle altre VMC
+        (``_scelte_altrove``): quelle e i gruppi che le contengono, anche attraverso i gruppi
+        dentro i gruppi. Un solo giro sulle lampadine (le lampadine di ogni gruppo,
+        ``membri_per_elenco``), poi dalle lampadine scelte altrove si sale ai gruppi che le
+        contengono: costa come l'elenco di prima più poco (la revisione della 10.3.9 ha
+        misurato 7-9 volte di più a ogni cambio di una lampadina con il controllo gruppo per
+        gruppo, ``coperte`` di ogni lampadina)."""
+        if not (occupate := self._scelte_altrove()):
+            return set()
+        contenitori: dict[str, set[str]] = {}
+        gruppi = {stato.entity_id for stato in self.hass.states.async_all(DOMINIO_LUCE)}
+        gruppi |= set(self.hass.data.get(DATI_MEMBRI, {}))
+        gruppi |= set(self.hass.data.get(DATI_MEMBRI_SALVATI, {}))
+        for gruppo in gruppi:
+            for membro in membri_per_elenco(self.hass, gruppo):
+                contenitori.setdefault(membro, set()).add(gruppo)
+        nascoste = set(occupate)
+        da_vedere = list(occupate)
+        while da_vedere:
+            for gruppo in contenitori.get(da_vedere.pop(), ()):
+                if gruppo not in nascoste:
+                    nascoste.add(gruppo)
+                    da_vedere.append(gruppo)
+        return nascoste
 
     def _scelte_altrove(self) -> set[str]:
         """10.3.9: le lampadine scelte nelle altre VMC con, per i gruppi, tutto quello che c'è
         dentro (``coperte``, anche le lampadine della loro fotografia: valgono con il gruppo
         non disponibile o dopo un riavvio), anche con Invio spento. Non quella della VMC
         tolta (``lascia``), che resta nell'elenco dei segnali solo per rimettere com'erano le
-        sue lampadine."""
+        sue lampadine. Le lampadine di un gruppo non disponibile dopo un riavvio sono quelle
+        salvate prima (``membri_per_elenco``); quelle di un gruppo eliminato non contano più
+        (prima restavano nascoste fino al riavvio)."""
         occupate: set[str] = set()
         for altra in self._segnali():
             scelta = altra.valori[OGGETTO_LAMPADINA]
             if altra is self or altra._lasciata or scelta == AGGIORNA_ELENCO:
                 continue
-            occupate |= coperte(self.hass, scelta, altra._membri_fotografati(scelta))
+            if altra._eliminato(scelta):
+                occupate.add(scelta)
+                continue
+            occupate |= coperte(
+                self.hass, scelta, altra._membri_fotografati(scelta), membri_per_elenco
+            )
         return occupate
 
     @callback
     def avvisa_gli_elenchi(self, contesto: Context | None = None) -> None:
         """10.3.9: gli elenchi delle lampadine delle altre VMC si riscrivono (la scelta di
-        questa VMC è cambiata, la VMC è partita o è stata tolta)."""
+        questa VMC è cambiata, la VMC è partita o è stata tolta), e con loro il testo della
+        notifica per scegliere la lampadina, se c'è (``_riscrivi_notifica``)."""
         for altra in self._segnali():
             if altra is not self:
                 altra._avvisa_entita(contesto)
+                altra._riscrivi_notifica()
 
     @callback
     def profilo(self, contesto: Context | None = None) -> None:
@@ -1200,18 +1369,44 @@ class SegnaleLuminoso:
         ):
             persistent_notification.async_dismiss(self.hass, self._id_notifica)
         elif avvisa and self._stato(self._ip) == ONLINE:
-            if not lampadine_a_colori(self.hass):
-                testo = NOTIFICA_NESSUNA
-            elif self.opzioni_lampadina() == [AGGIORNA_ELENCO]:
-                testo = NOTIFICA_TUTTE_USATE  # 10.3.9: tutte scelte in altre VMC
-            else:
-                testo = NOTIFICA_DA_SCEGLIERE
-            persistent_notification.async_create(
-                self.hass,
-                testo,
-                f'VMC "{self._stato(self._nome_status)}"',
-                self._id_notifica,
-            )
+            self._crea_notifica()
+
+    def _testo_notifica(self) -> str:
+        """Il testo della notifica: nessuna lampadina a colori, 10.3.9 tutte scelte in altre
+        VMC (l'elenco è vuoto), o da scegliere."""
+        if not lampadine_a_colori(self.hass):
+            return NOTIFICA_NESSUNA
+        if self.opzioni_lampadina() == [AGGIORNA_ELENCO]:
+            return NOTIFICA_TUTTE_USATE
+        return NOTIFICA_DA_SCEGLIERE
+
+    @callback
+    def _crea_notifica(self) -> None:
+        self._testo_notificato = self._testo_notifica()
+        persistent_notification.async_create(
+            self.hass,
+            self._testo_notificato,
+            f'VMC "{self._stato(self._nome_status)}"',
+            self._id_notifica,
+        )
+
+    @callback
+    def _notifiche_cambiate(
+        self,
+        tipo: persistent_notification.UpdateType,
+        notifiche: Mapping[str, Any],
+    ) -> None:
+        """10.3.9: la notifica di questa VMC compare o si toglie (anche tolta dall'utente)."""
+        if self._id_notifica in notifiche:
+            self._notifica_mostrata = tipo != persistent_notification.UpdateType.REMOVED
+
+    @callback
+    def _riscrivi_notifica(self) -> None:
+        """10.3.9: la notifica che c'è ancora riprende il testo giusto quando cambiano gli
+        elenchi (un'altra VMC prende l'ultima lampadina libera o ne lascia una) o le
+        lampadine a colori. Una notifica tolta dall'utente non torna."""
+        if self._notifica_mostrata and self._testo_notifica() != self._testo_notificato:
+            self._crea_notifica()
 
     # --- cambi ----------------------------------------------------------------------------
 
@@ -1236,7 +1431,10 @@ class SegnaleLuminoso:
             self._controlla_notifica(avvisa=True)
         if entity_id.startswith(f"{DOMINIO_LUCE}."):
             self._luce_cambiata(entity_id, vecchio, nuovo)
+            if cambio_per_elenco(vecchio, nuovo):
+                nuovo_giro_elenchi(self.hass)  # 10.3.9
             self._avvisa_entita(evento.context)  # l'elenco delle lampadine
+            self._riscrivi_notifica()  # 10.3.9
         self._valuta(evento.context)
 
     @callback
@@ -2165,13 +2363,32 @@ class SceltaLampadina(_ImpostazioneSegnale, SelectEntity):
     """«Seleziona Lampadina Segnale Luminoso»: «Aggiorna Elenco Lampadine» e le lampadine a
     colori, aggiornate da sole; la scelta resta fra le opzioni anche se la sua lampadina
     manca per un momento. 10.3.9: senza le lampadine scelte in altre VMC (e quelle che hanno
-    qualcosa in comune con loro, ``SegnaleLuminoso.opzioni_lampadina``)."""
+    qualcosa in comune con loro, ``SegnaleLuminoso.opzioni_lampadina``); nei suoi dati di
+    ripristino le lampadine dei gruppi (``membri_da_salvare``), per l'elenco dopo un riavvio
+    con un gruppo non disponibile."""
 
     def __init__(self, segnale: SegnaleLuminoso) -> None:
         """La scelta della lampadina del segnale."""
         super().__init__(
             segnale, "select", OGGETTO_LAMPADINA, NOME_LAMPADINA, ICONA_LAMPADINA
         )
+
+    @property
+    def extra_restore_state_data(self) -> MembriGruppi:
+        """10.3.9: le lampadine dei gruppi che si sanno adesso."""
+        return MembriGruppi(membri_da_salvare(self.hass))
+
+    async def async_added_to_hass(self) -> None:
+        """10.3.9: prima le lampadine dei gruppi salvate (senza cambiare quelle già riprese
+        da un'altra VMC), poi la scelta salvata."""
+        if (dati := await self.async_get_last_extra_data()) is not None:
+            salvati = self.hass.data.setdefault(DATI_MEMBRI_SALVATI, {})
+            for gruppo, membri in membri_salvati_validi(
+                dati.as_dict().get(CHIAVE_MEMBRI_SALVATI)
+            ).items():
+                salvati.setdefault(gruppo, membri)
+            nuovo_giro_elenchi(self.hass)
+        await super().async_added_to_hass()
 
     def _dal_testo(self, testo: str) -> str | None:
         return testo if testo.startswith(f"{DOMINIO_LUCE}.") else None
@@ -2267,6 +2484,18 @@ class OraSegnale(_ImpostazioneSegnale, TimeEntity):
     async def async_set_value(self, value: dt.time) -> None:
         """L'ora scelta dall'utente."""
         self._imposta(value)
+
+
+@dataclass
+class MembriGruppi(ExtraStoredData):
+    """10.3.9: le lampadine dei gruppi, nei dati di ripristino della scelta della lampadina
+    (``CHIAVE_MEMBRI_SALVATI``)."""
+
+    membri: dict[str, list[str]]
+
+    def as_dict(self) -> dict[str, Any]:
+        """Per l'archivio degli stati da ripristinare."""
+        return {CHIAVE_MEMBRI_SALVATI: self.membri}
 
 
 @dataclass

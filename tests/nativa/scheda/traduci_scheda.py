@@ -928,8 +928,9 @@ def _voce_segnale() -> tuple[str, ...]:
         # 10.3.1: la stessa lampadina scelta in più VMC è di quella che la prende per prima;
         # 10.3.2: quando la lascia, passa all'altra dopo RILASCIO_SECONDI in tutti i casi;
         # 10.3.9: resta solo per le scelte doppie di prima e per la lampadina aggiunta dopo
-        "Se due VMC hanno già la stessa lampadina (scelta prima della versione 10.3.9, o"
-        " aggiunta dopo a un gruppo già scelto), la lampadina resta a quella che la sta usando"
+        "Se due VMC hanno già la stessa lampadina (per esempio scelta prima della versione"
+        " 10.3.9, o aggiunta dopo a un gruppo già scelto), la lampadina resta a quella che la"
+        " sta usando"
         f" e passa all'altra {s.RILASCIO_SECONDI:g} s dopo che quella la lascia.",
         # 10.3.7: colore e ritmo lampadina per lampadina (M2, M3), lampadina aggiunta al
         # gruppo (B5), gruppo eliminato o disattivato (B6)

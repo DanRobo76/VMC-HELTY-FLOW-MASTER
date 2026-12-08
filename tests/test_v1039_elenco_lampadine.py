@@ -43,15 +43,20 @@ import pytest
 from homeassistant.components.persistent_notification.helpers import (
     _async_get_or_create_notifications,
 )
+from homeassistant.components import persistent_notification
 from homeassistant.const import STATE_ON, STATE_UNAVAILABLE
-from homeassistant.core import HomeAssistant, State
+from homeassistant.core import CoreState, HomeAssistant, State
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
 from custom_components.vmc_master.nativa import segnale as modulo
+from custom_components.vmc_master.nativa.assemblaggio import aggiungi_con_piattaforme
+from custom_components.vmc_master.nativa.comandi import ScritturaComandi
 from custom_components.vmc_master.nativa.segnale import (
     AGGIORNA_ELENCO,
+    CHIAVE_MEMBRI_SALVATI,
     MEMBRI,
     NOTIFICA_DA_SCEGLIERE,
     NOTIFICA_TUTTE_USATE,
@@ -59,7 +64,9 @@ from custom_components.vmc_master.nativa.segnale import (
     OGGETTO_INVIO,
     OGGETTO_LAMPADINA,
     USATA,
+    SegnaleLuminoso,
     entity_id,
+    membri_salvati_validi,
 )
 from tests.test_v101_voce_notifiche import _ricorda
 from tests.test_v103_segnale_luminoso import (  # noqa: F401  (banco: fixture)
@@ -358,3 +365,163 @@ async def test_prima_la_vmc_in_attesa_perdeva_la_lampadina(
     assert hass.states.get(_della("sensor", OGGETTO_IN_CORSO)).state == "Verde fisso"
     assert hass.states.get(_della("sensor", OGGETTO_IN_CORSO, "seconda")).state != USATA
 
+
+
+# ========================== correzioni della revisione indipendente della 10.3.9
+async def test_avvio_intrecciato_elenco_giusto_subito(hass: HomeAssistant, freezer) -> None:
+    """All'avvio di Home Assistant le entità di tutte le VMC arrivano prima dei motori: anche
+    la VMC che parte per ultima ha subito l'elenco senza le lampadine delle altre (prima lo
+    sistemava solo Home Assistant avviato o il prossimo cambio di una lampadina)."""
+    freezer.move_to(_ora(10))
+    await _casa(hass)
+    hass.set_state(CoreState.starting)
+    _ricorda(hass, State(_della("select", OGGETTO_LAMPADINA, "prova"), DELTA), None)
+    _ricorda(hass, State(_della("select", OGGETTO_LAMPADINA, "seconda"), GAMMA), None)
+    segnali = [
+        SegnaleLuminoso(hass, nome, ScritturaComandi(hass, [])) for nome in ("prova", "seconda")
+    ]
+    for segnale in segnali:
+        aggiungi = await aggiungi_con_piattaforme(hass)
+        for dominio, gruppo in segnale.entita().items():
+            await aggiungi(dominio, gruppo)
+    for segnale in segnali:
+        segnale.avvia()
+    await hass.async_block_till_done()
+    assert _elenco(hass) == [ALFA, BETA, DELTA, ESTERNO, GRUPPO]
+    assert _elenco(hass, "seconda") == [ALFA, BETA, GAMMA, GRUPPO, GRUPPO_DUE]
+    for segnale in segnali:
+        segnale.ferma()
+    await hass.async_block_till_done()
+
+
+def _membri_salvati(hass: HomeAssistant, nome: str, scelta: str, membri: dict) -> None:
+    """La scelta della VMC ``nome`` e le lampadine dei gruppi salvate prima del riavvio."""
+    _ricorda(
+        hass,
+        State(_della("select", OGGETTO_LAMPADINA, nome), scelta),
+        {CHIAVE_MEMBRI_SALVATI: membri},
+    )
+
+
+async def test_gruppo_non_disponibile_dopo_il_riavvio(hass: HomeAssistant, banco, freezer) -> None:
+    """Il gruppo scelto nella «prova» non disponibile dopo un riavvio (lampadine senza
+    corrente), Invio spento, nessuna fotografia: le sue lampadine salvate prima del riavvio
+    restano fuori dall'elenco della «seconda», e anche un altro gruppo non disponibile che
+    contiene una di loro. Tornato disponibile, il gruppo dice le sue (anche cambiate)."""
+    freezer.move_to(_ora(10))
+    colori = {"supported_color_modes": ["hs"]}
+    for luce in (ALFA, BETA, GAMMA, GRUPPO, GRUPPO_DUE):
+        hass.states.async_set(luce, STATE_UNAVAILABLE, colori)
+    _membri_salvati(
+        hass, "prova", GRUPPO, {GRUPPO: [ALFA, BETA], GRUPPO_DUE: [ALFA, GAMMA]}
+    )
+    await banco()
+    await banco("seconda")
+    assert _elenco(hass, "seconda") == [GAMMA]
+    with pytest.raises(ServiceValidationError):
+        await _scegli_in(hass, "seconda", ALFA)
+    hass.states.async_set(GRUPPO, STATE_ON, {**colori, "entity_id": [BETA]})
+    await hass.async_block_till_done()
+    assert _elenco(hass, "seconda") == [ALFA, GAMMA, GRUPPO_DUE]
+
+
+async def test_lampadine_dei_gruppi_nei_dati_di_ripristino(
+    hass: HomeAssistant, banco, freezer
+) -> None:
+    """La scelta della lampadina salva le lampadine di ogni gruppo che si sa (anche di un
+    gruppo non disponibile, da prima del riavvio), non quelle dei gruppi eliminati o
+    disattivati; i dati salvati non validi non contano."""
+    freezer.move_to(_ora(10))
+    await _casa(hass)
+    registro = er.async_get(hass)
+    for gruppo in ("light.spento", "light.disattivato"):
+        registro.async_get_or_create("light", "prova", gruppo, suggested_object_id=gruppo[6:])
+    registro.async_update_entity(
+        "light.disattivato", disabled_by=er.RegistryEntryDisabler.USER
+    )
+    hass.states.async_set("light.spento", STATE_UNAVAILABLE, {"supported_color_modes": ["hs"]})
+    _membri_salvati(
+        hass,
+        "prova",
+        AGGIORNA_ELENCO,
+        {
+            "light.spento": [DELTA, "sensor.x", 3],
+            "light.disattivato": [ALFA],
+            "light.eliminato": [BETA],
+            "light.vuoto": ["switch.y"],
+            "sensor.non_luce": [ALFA],
+            "light.non_elenco": "light.alfa",
+        },
+    )
+    await banco()
+    scelta = next(
+        e for e in _segnale(hass, "prova").entita()["select"] if e.entity_id.endswith(
+            OGGETTO_LAMPADINA
+        )
+    )
+    assert scelta.extra_restore_state_data.as_dict() == {
+        CHIAVE_MEMBRI_SALVATI: {
+            ESTERNO: [GRUPPO, DELTA],
+            GRUPPO: [ALFA, BETA],
+            GRUPPO_DUE: [ALFA, GAMMA],
+            "light.spento": [DELTA],
+        }
+    }
+    assert membri_salvati_validi(["light.alfa"]) == {}
+
+
+async def test_gruppo_eliminato_scelto_altrove(hass: HomeAssistant, banco, freezer) -> None:
+    """Il gruppo scelto nella «prova» viene eliminato: le sue lampadine tornano subito
+    nell'elenco della «seconda» (prima restavano nascoste fino al riavvio); il gruppo resta
+    la scelta della «prova»."""
+    await _due_vmc(hass, banco, freezer)
+    voce = MockConfigEntry(
+        domain="group",
+        title="lampadine",
+        options={"group_type": "light", "name": "lampadine", "entities": [ALFA, DELTA],
+                 "hide_members": False, "all": False},
+    )
+    voce.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(voce.entry_id)
+    await hass.async_block_till_done()
+    await _scegli_in(hass, "prova", "light.lampadine")
+    assert ALFA not in _elenco(hass, "seconda")
+    assert await hass.config_entries.async_remove(voce.entry_id)
+    await hass.async_block_till_done()
+    assert _elenco(hass, "seconda") == TUTTE
+    assert hass.states.get(_della("select", OGGETTO_LAMPADINA)).state == "light.lampadine"
+
+
+async def test_testo_della_notifica_si_aggiorna(hass: HomeAssistant, banco, freezer) -> None:
+    """La notifica della «seconda» (Invio acceso, nessuna lampadina, ON-Line) riprende il
+    testo giusto quando un'altra VMC prende l'ultima lampadina libera o ne lascia una, o
+    quando la lampadina libera sparisce; tolta dall'utente non torna."""
+    await _due_vmc(hass, banco, freezer)
+    notifiche = _async_get_or_create_notifications(hass)
+    notifica = "vmc_seconda_aggiorna_entita_lampadina_segnale_luminoso"
+    hass.states.async_set("sensor.vmc_seconda_status_ip_interfaccia", "ON-Line")
+    await hass.async_block_till_done()
+    await _scegli_in(hass, "prova", ESTERNO)  # libera solo gamma
+    await banco("terza")
+    await _servizio(hass, "switch", "turn_on", _della("switch", OGGETTO_INVIO, "seconda"))
+    assert notifiche[notifica]["message"] == NOTIFICA_DA_SCEGLIERE
+    await _scegli_in(hass, "terza", GAMMA)
+    assert notifiche[notifica]["message"] == NOTIFICA_TUTTE_USATE
+    await _scegli_in(hass, "terza", AGGIORNA_ELENCO)
+    assert notifiche[notifica]["message"] == NOTIFICA_DA_SCEGLIERE
+    # gamma tolta da Home Assistant: nessuna lampadina libera
+    stato_gamma = hass.states.get(GAMMA)
+    hass.states.async_remove(GAMMA)
+    await hass.async_block_till_done()
+    assert notifiche[notifica]["message"] == NOTIFICA_TUTTE_USATE
+    hass.states.async_set(GAMMA, stato_gamma.state, stato_gamma.attributes)
+    await hass.async_block_till_done()
+    assert notifiche[notifica]["message"] == NOTIFICA_DA_SCEGLIERE
+    # tolta dall'utente: non torna
+    persistent_notification.async_dismiss(hass, notifica)
+    await _scegli_in(hass, "terza", GAMMA)
+    assert notifica not in notifiche
+    # un'altra notifica non conta
+    persistent_notification.async_create(hass, "altro", "altro", "altra_notifica")
+    await _scegli_in(hass, "terza", AGGIORNA_ELENCO)
+    assert notifica not in notifiche
