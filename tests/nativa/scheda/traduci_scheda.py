@@ -933,11 +933,15 @@ def _voce_segnale() -> tuple[str, ...]:
         " sta usando"
         f" e passa all'altra {s.RILASCIO_SECONDI:g} s dopo che quella la lascia.",
         # 10.3.7: colore e ritmo lampadina per lampadina (M2, M3), lampadina aggiunta al
-        # gruppo (B5), gruppo eliminato o disattivato (B6)
+        # gruppo (B5), gruppo eliminato o disattivato (B6); 10.3.10 (richiesta del
+        # proprietario): lampadina tolta dal gruppo durante il segnale, lampadina aggiunta con
+        # il colore fisso
         "Con un gruppo il colore e il ritmo vanno a ogni sua lampadina: una lampadina lenta o"
-        " che non risponde non ferma le altre. Alla fine ogni lampadina torna com'era, anche"
-        " quella aggiunta al gruppo durante il segnale; eliminando o disattivando il gruppo le"
-        " sue lampadine tornano subito com'erano.",
+        " che non risponde non ferma le altre. Alla fine ogni lampadina torna com'era. Una"
+        " lampadina aggiunta al gruppo durante il segnale prende subito il segnale; una"
+        " lampadina tolta dal gruppo torna subito com'era (se è senza corrente, appena torna) e"
+        " subito negli elenchi delle altre VMC. Eliminando o disattivando il gruppo le sue"
+        " lampadine tornano subito com'erano.",
         "<br><br>",
         # 10.3.7: il viola lampeggia anche nel ripristino e con il Comando non eseguito
         "<b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira»"
@@ -1073,9 +1077,10 @@ COMMENTI = (
     # anche con il Comando non eseguito nel Calendario nelle voci 22 e 23, gruppi di
     # lampadine lampadina per lampadina nella voce 23) e con la 10.3.8 (valori orari dei due
     # totali dell'aria scambiata nella voce 20 e in «Pulisci cronologia Entità») e con la
-    # 10.3.9 (elenco delle lampadine senza quelle scelte in altre VMC nella voce 23): la sua
+    # 10.3.9 (elenco delle lampadine senza quelle scelte in altre VMC nella voce 23) e con la
+    # 10.3.10 (lampadina tolta dal gruppo o aggiunta durante il segnale nella voce 23): la sua
     # versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.9]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.10]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
