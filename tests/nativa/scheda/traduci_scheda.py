@@ -322,8 +322,10 @@ IMMAGINI_LED_NUOVO = "20261203"
 IMMAGINE_23_NUOVA = "20261208"
 # 10.3.7: il «?v=» dell'anteprima del video v12 (schermate della scheda con il LED verde,
 # legenda con il Free e il comando non eseguito, sottotitolo del Segnale Luminoso, riga «Associa
-# una lampadina o un gruppo» nelle Allerte, testi fuori dalle linee del flusso), come nei README
-ANTEPRIMA_VIDEO_NUOVA = "20261204"
+# una lampadina o un gruppo» nelle Allerte, testi fuori dalle linee del flusso), come nei README;
+# 10.3.11: video v13 (riquadro «Rischio Muffa: Status Medie» di oggi nella slide 12, Pannello
+# Informazioni con 23 voci nella slide 15, «LED azzurro» nella slide 9)
+ANTEPRIMA_VIDEO_NUOVA = "20261208"
 
 # I testi da aggiornare (regola del progetto: quando il comportamento cambia, si aggiornano
 # tutte le descrizioni). Domani non ci sono il package né i suoi file (vmc_master.yaml, le
@@ -790,7 +792,7 @@ TESTI = (
         )
     ),
     # il video di presentazione (come nei README): v11 con i LED nuovi della 10.3.5, v12 della
-    # 10.3.7 (vedi ANTEPRIMA_VIDEO_NUOVA)
+    # 10.3.7, v13 della 10.3.11 (vedi ANTEPRIMA_VIDEO_NUOVA)
     Testo(
         "anteprima_scene_IT.webp?v=20261201",
         f"anteprima_scene_IT.webp?v={ANTEPRIMA_VIDEO_NUOVA}",

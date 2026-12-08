@@ -2178,7 +2178,7 @@ riga;colonna;tipo;posto;prima;dopo
 11594;29;nome;condizione;input_boolean.vmc_master_opzioni_avvisi_grafici;switch.vmc_master_opzioni_avvisi_grafici
 11673;27;nome;condizione;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
 11684;83;testo;modello markdown;/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MARKETPLACE&;/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&
-11684;263;testo;modello markdown;anteprima_scene_IT.webp?v=20261201;anteprima_scene_IT.webp?v=20261204
+11684;263;testo;modello markdown;anteprima_scene_IT.webp?v=20261201;anteprima_scene_IT.webp?v=20261208
 11688;157;testo;modello markdown;"<a href=""https://github.com/DanRobo76/VMC-HELTY-FLOW"">GitHub</a>";"<a href=""https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER"">GitHub</a>"
 11711;54;testo;modello markdown;Se il Package ti è utile;Se l'integrazione ti è utile
 11729;19;sottomenu;voce 1;<b>Che cosa mostra.</b>;<blockquote><details><summary>Che cosa mostra</summary>
