@@ -10,6 +10,8 @@ Le prove dell'audit (``a5-scratch/prove``) diventate test permanenti: falliscono
 - R4: Prima Installazione, collegamento non riuscito a finestra chiusa: una notifica.
 - R6: VMC aggiunta spenta: il titolo diventa il nome della VMC quando torna ON-Line.
 - R8: nessun nome di entità con spazi in testa o in coda.
+- R10: aperto il pannello «Informazioni» le release si controllano (al massimo una volta al
+  minuto).
 - R11: l'avviso «package della VMC ‹nome› ancora presente» sparisce dopo i due passi che chiede.
 """
 
@@ -617,6 +619,156 @@ async def test_r8_nomi_senza_spazi_in_testa_o_in_coda(hass: HomeAssistant) -> No
     finally:
         await hass.config_entries.async_unload(entry.entry_id)
         await hass.async_block_till_done()
+
+
+# --- R10: release controllate all'apertura del pannello «Informazioni» ---------------------
+
+
+def _letture_versione() -> int:
+    return LetturaVersione._async_update_data.await_count  # AsyncMock del banco
+
+
+class Orologio:
+    """Il tempo dei timer, un secondo alla volta (``async_fire_time_changed``; l'orologio
+    di Home Assistant resta quello vero, come nella prova dell'audit)."""
+
+    def __init__(self) -> None:
+        self.ora = dt_util.utcnow()
+
+    async def avanza(self, hass: HomeAssistant, secondi: int) -> None:
+        for _ in range(secondi):
+            self.ora += timedelta(seconds=1)
+            async_fire_time_changed(hass, self.ora)
+            await hass.async_block_till_done()
+
+
+async def _apri_o_chiudi_pannello(hass: HomeAssistant) -> None:
+    """Come la scheda: ``switch.toggle`` sull'interruttore del pannello."""
+    await hass.services.async_call(
+        "switch", "toggle", {"entity_id": PANNELLO}, blocking=True
+    )
+    await hass.async_block_till_done()
+
+
+async def _avvia_con_pannello(hass: HomeAssistant) -> None:
+    await _base(hass)
+    with patch.object(cf, "async_nome_vmc", AsyncMock(return_value=None)):
+        await aggiungi_e_avvia(hass, [voce("master")])
+    assert hass.states.get(PANNELLO).state == "off"
+
+
+async def test_r10_controllo_all_avvio(hass: HomeAssistant) -> None:
+    """Controllo (prova dell'audit): «controllate all'avvio di Home Assistant»."""
+    prima = _letture_versione()
+    await _avvia_con_pannello(hass)
+    assert _letture_versione() - prima == 1
+
+
+async def test_r10_apertura_pannello_informazioni(hass: HomeAssistant) -> None:
+    """Prova dell'audit. README: «… e all'apertura del pannello «Informazioni» (in questo
+    caso al massimo una volta al minuto)»: aperto 70 s dopo l'avvio, una lettura in più,
+    anche un minuto dopo l'apertura; chiuderlo non legge; riaperto più di un minuto dopo la
+    lettura, un'altra."""
+    orologio = Orologio()
+    await _avvia_con_pannello(hass)
+    await orologio.avanza(hass, 70)
+    prima = _letture_versione()
+    await _apri_o_chiudi_pannello(hass)
+    assert hass.states.get(PANNELLO).state == "on"
+    await orologio.avanza(hass, 65)  # anche un minuto dopo l'apertura: una sola
+    assert _letture_versione() - prima == 1
+    await _apri_o_chiudi_pannello(hass)  # chiuso: nessuna lettura
+    assert hass.states.get(PANNELLO).state == "off"
+    assert _letture_versione() - prima == 1
+    await _apri_o_chiudi_pannello(hass)  # riaperto 65 s dopo la lettura: una
+    assert _letture_versione() - prima == 2
+
+
+def _minuto_della_versione(hass: HomeAssistant) -> list[float]:
+    """I secondi che mancano alla fine del minuto dopo l'ultima lettura della versione
+    (il timer di ``LetturaVersione``), uno per timer in attesa."""
+    return [
+        h.when() - hass.loop.time()
+        for h in hass.loop._scheduled  # noqa: SLF001
+        if not h.cancelled()
+        and any(
+            getattr(getattr(a, "target", None), "__name__", "") == "_non_piu_recente"
+            for a in h._args  # noqa: SLF001
+        )
+    ]
+
+
+async def _fine_del_minuto(hass: HomeAssistant) -> None:
+    """Il minuto dopo l'ultima lettura passa (e con lui i timer più brevi)."""
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=61))
+    await hass.async_block_till_done()
+
+
+async def test_r10_al_massimo_una_volta_al_minuto(hass: HomeAssistant) -> None:
+    """Ogni lettura (qui quella dell'avvio e quella del pannello) apre un minuto in cui il
+    pannello aperto non rilegge: il timer è di 60 s; finito il minuto il pannello rilegge;
+    il pannello che resta acceso o sparisce non legge."""
+    await _avvia_con_pannello(hass)
+    prima = _letture_versione()
+    (resta,) = _minuto_della_versione(hass)
+    assert 0 < resta <= 60
+    await _apri_o_chiudi_pannello(hass)  # aperto entro il minuto della lettura dell'avvio
+    assert _letture_versione() == prima
+    await _apri_o_chiudi_pannello(hass)
+    await _fine_del_minuto(hass)
+    assert not _minuto_della_versione(hass)
+    await _apri_o_chiudi_pannello(hass)  # finito il minuto: una lettura
+    assert _letture_versione() - prima == 1
+    (resta,) = _minuto_della_versione(hass)
+    assert 59 < resta <= 60
+    await _apri_o_chiudi_pannello(hass)
+    await _apri_o_chiudi_pannello(hass)  # riaperto subito: nessuna
+    assert _letture_versione() - prima == 1
+    await _fine_del_minuto(hass)
+    hass.states.async_set(
+        PANNELLO, "on", {**hass.states.get(PANNELLO).attributes, "prova": 1}
+    )  # resta acceso: nessuna nuova apertura
+    hass.states.async_remove(PANNELLO)  # tolto: nessuna lettura
+    await hass.async_block_till_done()
+    assert _letture_versione() - prima == 1
+
+
+async def test_r10_agg_sensori_resta_una_lettura(hass: HomeAssistant) -> None:
+    """Prova dell'audit: «Agg. Sensori» legge una volta; il pannello aperto entro un minuto
+    da quella lettura non rilegge, dopo sì."""
+    await _avvia_con_pannello(hass)
+    await _fine_del_minuto(hass)  # il minuto della lettura dell'avvio
+    prima = _letture_versione()
+    await hass.services.async_call(
+        "button", "press", {"entity_id": "button.vmc_master_upgrade_sensors"}, blocking=True
+    )
+    for _ in range(30):  # le pause di 2 s dello script (il minuto non passa)
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2.5))
+        await hass.async_block_till_done()
+    assert _letture_versione() - prima == 1
+    await _apri_o_chiudi_pannello(hass)
+    assert _letture_versione() - prima == 1
+    await _apri_o_chiudi_pannello(hass)
+    await _fine_del_minuto(hass)
+    await _apri_o_chiudi_pannello(hass)
+    assert _letture_versione() - prima == 2
+
+
+async def test_r10_nessun_timer_dopo_lo_scaricamento(hass: HomeAssistant) -> None:
+    """Il minuto dopo una lettura della versione si conta con un timer: fermando la VMC
+    (scaricando la voce) non resta nel ciclo degli eventi."""
+    await _avvia_con_pannello(hass)
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+    versione = entry.runtime_data.vmc.vmc.versione
+    assert versione.recente and _minuto_della_versione(hass)
+    versione.ferma_periodica()
+    versione.ferma_periodica()  # già fermata: niente da fare
+    assert not _minuto_della_versione(hass)
+    await versione.async_refresh()
+    assert versione.recente and _minuto_della_versione(hass)
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert not _minuto_della_versione(hass)
 
 
 # --- R11: avviso «package della VMC ‹nome› ancora presente» --------------------------------
