@@ -111,8 +111,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.1: +4, le due condizioni e i due titoli della notifica del Media Player; 10.3.2: +7,
     # ``senza_avvisi`` dei 7 rilanci «Save Selected … Entity», +1 il notification_id
     # ``{{ repeat.item }}`` delle notifiche tolte spegnendo Invio Notifica; 10.3.7: +1, il valore
-    # con i contesti delle ultime corse della finestra Opzioni
-    assert sum(inv.modelli.values()) == 3254
+    # con i contesti delle ultime corse della finestra Opzioni; 10.3.12: +215, la variabile
+    # ``ora_prima_del_comando`` accanto a ogni ``vel_prima_del_comando`` (213 + 2): la scelta
+    # dell'utente registrata dopo il comando ferma il ciclo di conferma (A1-R2)
+    assert sum(inv.modelli.values()) == 3469
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7

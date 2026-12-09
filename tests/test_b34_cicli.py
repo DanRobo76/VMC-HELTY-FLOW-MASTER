@@ -22,6 +22,8 @@ from typing import Any
 from homeassistant.util import yaml as hay
 
 from tests.test_b40 import FASCIA58
+from tests.test_v10312_conferma import DOPO_RAGGIUNTA
+from tests.test_v10312_conferma import MEMORIA as MEMORIA_10312
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 LETTURA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
@@ -31,7 +33,8 @@ ETICHETTA = {
     "velocita_4": "Velocità 4", "notturna": "Notturna", "iperventilazione": "Iperventilazione",
     "freecooling": "Free Cooling",
 }
-MEMORIA = {"vel_prima_del_comando": f"{{{{ states('{LETTURA}') }}}}"}
+# 10.3.12 (A1-R2): con la velocita' anche l'ora del comando (tests/test_v10312_conferma.py)
+MEMORIA = MEMORIA_10312
 UNO = {"delay": {"hours": 0, "minutes": 0, "seconds": 1, "milliseconds": 0}}
 TRE = {"delay": {"hours": 0, "minutes": 0, "seconds": 3, "milliseconds": 0}}
 QUATTRO = {"delay": {"hours": 0, "minutes": 0, "seconds": 4, "milliseconds": 0}}
@@ -58,7 +61,9 @@ LETTURA_PERSA_IN_FASCIA = (
 def _fine(etichetta: str, fascia: bool = True) -> str:
     # b40 (fascia58): i cicli fuori Fascia si fermano quando inizia una Fascia con la velocita' non leggibile
     persa = f" or {LETTURA_PERSA_IN_FASCIA}" if fascia else f" or {FASCIA58}"
-    return f"{{{{ states('{LETTURA}') == '{etichetta}' or {UTENTE} or {BLACK_OUT}{persa} }}}}"
+    # 10.3.12: velocita' raggiunta letta dopo il comando, scelta dell'utente registrata dopo il comando (A2-R2, A1-R2)
+    assert DOPO_RAGGIUNTA.startswith(" and ") and f" or {UTENTE} or " in DOPO_RAGGIUNTA
+    return f"{{{{ states('{LETTURA}') == '{etichetta}'{DOPO_RAGGIUNTA} or {BLACK_OUT}{persa} }}}}"
 
 
 def _automazione() -> dict[str, Any]:

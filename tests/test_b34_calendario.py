@@ -117,7 +117,9 @@ async def test_b1_1_uscita_dal_ciclo(hass, stato_tcp, secondi_fa, attesa, atteso
     hass.states.async_set(ATTESA, attesa)
     if stato_tcp is not None:
         hass.states.async_set(TCP, stato_tcp, timestamp=time.time() - secondi_fa)
-    reso = Template(_until_fascia(), hass).async_render({"vel_prima_del_comando": "Velocità 0"}, parse_result=False)
+    # 10.3.12: anche l'ora del comando (nessuna scelta dell'utente registrata nella prova)
+    reso = Template(_until_fascia(), hass).async_render({"vel_prima_del_comando": "Velocità 0", "ora_prima_del_comando": 0},
+                                                       parse_result=False)
     assert reso == atteso
 
 

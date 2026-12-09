@@ -53,15 +53,14 @@ from .motore_01 import (
     k0654, k0655, k0656, k0657, k0658, k0659, k0661, k0690, k0702,
 )
 from .motore_03 import (
-    s0359, s0360, s0361, s0362, s0363, s0364, s0365, s0372, s0376, s0383,
-    s0387, s0393, s0399, s0405, s0411, s0420, s0429, s0438, s0447, s0454,
-    s0460, s0466, s0469, s0477, s0478, s0481, s0506, s0507, s0508, s0511,
-    s0516, s0517, s0522, s0523, s0528, s0529, s0534, s0535, s0540, s0541,
-    s0546, s0547, s0564, s0565, s0570, s0575, s0586, s0590, s0591, s0596,
-    s0597, s0602, s0603, s0608, s0609, s0614, s0615, s0620, s0621, s0626,
-    s0627, s0632, s0633, s0638, s0639, s0644, s0645, s0650, s0651, s0656,
-    s0657, s0662, s0663, s0668, s0669, s0674, s0675, s0676, s0677, s0678,
-    s0679,
+    s0354, s0355, s0356, s0357, s0364, s0365, s0372, s0376, s0383, s0387,
+    s0393, s0399, s0405, s0411, s0420, s0429, s0438, s0447, s0454, s0460,
+    s0466, s0469, s0477, s0478, s0481, s0506, s0507, s0508, s0511, s0516,
+    s0517, s0522, s0523, s0528, s0529, s0534, s0535, s0540, s0541, s0546,
+    s0547, s0564, s0565, s0570, s0575, s0586, s0590, s0591, s0596, s0597,
+    s0602, s0603, s0608, s0609, s0614, s0615, s0620, s0621, s0626, s0627,
+    s0632, s0633, s0638, s0639, s0644, s0645, s0650, s0651, s0656, s0657,
+    s0662, s0663, s0668, s0669, s0674, s0675, s0676, s0677, s0678, s0679,
 )
 from .motore_04 import (
     s0740, s0807, s0889, s0898, s0900, s0902, s0904, s0906, s0908, s0924,
@@ -1332,7 +1331,7 @@ async def s0107(r):
 async def s0108(r):
     # automazione Automazione VMC Master > 2 choose 26 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0109, (k0136, ))
     r.verifica()
@@ -1369,7 +1368,7 @@ async def s0112(r):
     # automazione Automazione VMC Master > 2 choose 26 > 1 else
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')]})
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias='Memoria Inquinanti/PdR senza Inquinanti in corso -> spenta la memoria, si arresta la VMC come nel ramo principale (correzione O3)')
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias='Memoria Inquinanti/PdR senza Inquinanti in corso -> spenta la memoria, si arresta la VMC come nel ramo principale (correzione O3)')
     r.verifica()
     await r.ripeti_finche(s0113, (k0136, ))
     r.verifica()
@@ -1422,7 +1421,7 @@ async def s0117(r):
 async def s0118(r):
     # automazione Automazione VMC Master > 2 choose 27 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0119, (k0136, ))
     r.verifica()
@@ -1475,7 +1474,7 @@ async def s0123(r):
 async def s0124(r):
     # automazione Automazione VMC Master > 2 choose 28 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0125, (k0136, ))
     r.verifica()
@@ -1528,7 +1527,7 @@ async def s0129(r):
 async def s0130(r):
     # automazione Automazione VMC Master > 2 choose 29 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0131, (k0136, ))
     r.verifica()
@@ -1581,7 +1580,7 @@ async def s0135(r):
 async def s0136(r):
     # automazione Automazione VMC Master > 2 choose 30 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0137, (k0136, ))
     r.verifica()
@@ -1625,7 +1624,7 @@ async def s0140(r):
 async def s0141(r):
     # automazione Automazione VMC Master > 2 choose 31 > 0 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0142, (k0136, ))
     r.verifica()
@@ -1678,7 +1677,7 @@ async def s0146(r):
 async def s0147(r):
     # automazione Automazione VMC Master > 2 choose 32 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0148, (k0136, ))
     r.verifica()
@@ -1734,7 +1733,7 @@ async def s0152(r):
 async def s0153(r):
     # automazione Automazione VMC Master > 2 choose 33 > 0 then > 0 choose 0
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0154, (k0151, ))
     r.verifica()
@@ -1770,7 +1769,7 @@ async def s0156(r):
 async def s0157(r):
     # automazione Automazione VMC Master > 2 choose 33 > 0 then > 0 choose 1
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0158, (k0151, ))
     r.verifica()
@@ -1806,7 +1805,7 @@ async def s0160(r):
 async def s0161(r):
     # automazione Automazione VMC Master > 2 choose 33 > 0 then > 0 choose 2
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0162, (k0151, ))
     r.verifica()
@@ -1850,7 +1849,7 @@ async def s0165(r):
 async def s0166(r):
     # automazione Automazione VMC Master > 2 choose 34 > 0 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0167, (k0158, ))
     r.verifica()
@@ -1894,7 +1893,7 @@ async def s0170(r):
 async def s0171(r):
     # automazione Automazione VMC Master > 2 choose 35 > 0 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0172, (k0161, ))
     r.verifica()
@@ -1938,7 +1937,7 @@ async def s0175(r):
 async def s0176(r):
     # automazione Automazione VMC Master > 2 choose 36 > 0 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0177, (k0164, ))
     r.verifica()
@@ -1982,7 +1981,7 @@ async def s0180(r):
 async def s0181(r):
     # automazione Automazione VMC Master > 2 choose 37 > 0 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0182, (k0167, ))
     r.verifica()
@@ -2034,7 +2033,7 @@ async def s0185(r):
 async def s0186(r):
     # automazione Automazione VMC Master > 2 choose 38 > 0 choose 0
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0187, (k0151, ))
     r.verifica()
@@ -2072,7 +2071,7 @@ async def s0189(r):
 async def s0190(r):
     # automazione Automazione VMC Master > 2 choose 38 > 0 choose 1
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0191, (k0151, ))
     r.verifica()
@@ -2110,7 +2109,7 @@ async def s0193(r):
 async def s0194(r):
     # automazione Automazione VMC Master > 2 choose 38 > 0 choose 2
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0195, (k0172, ))
     r.verifica()
@@ -2148,7 +2147,7 @@ async def s0197(r):
 async def s0198(r):
     # automazione Automazione VMC Master > 2 choose 38 > 0 choose 3
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0199, (k0172, ))
     r.verifica()
@@ -2186,7 +2185,7 @@ async def s0201(r):
 async def s0202(r):
     # automazione Automazione VMC Master > 2 choose 38 > 0 choose 4
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0203, (k0172, ))
     r.verifica()
@@ -2232,7 +2231,7 @@ async def s0206(r):
 async def s0207(r):
     # automazione Automazione VMC Master > 2 choose 39 > 0 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0208, (k0178, ))
     r.verifica()
@@ -2274,7 +2273,7 @@ async def s0211(r):
 async def s0212(r):
     # automazione Automazione VMC Master > 2 choose 41
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0182, )):
         await r.sotto(s0213)
@@ -2339,7 +2338,7 @@ async def s0218(r):
 async def s0219(r):
     # automazione Automazione VMC Master > 2 choose 42 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0220, (k0151, ))
     r.verifica()
@@ -2374,7 +2373,7 @@ async def s0222(r):
 async def s0223(r):
     # automazione Automazione VMC Master > 2 choose 43
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0187, )):
         await r.sotto(s0224)
@@ -2434,7 +2433,7 @@ async def s0229(r):
     r.verifica()
     if r.prova((k0189, )):
         await r.sotto(s0230)
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0187, )):
         await r.sotto(s0231)
@@ -2503,7 +2502,7 @@ async def s0236(r):
         await r.sotto(s0237)
     r.verifica()
     await r.ripeti_finche(s0238, (k0192, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0193, )):
         await r.sotto(s0239)
@@ -2577,7 +2576,7 @@ async def s0244(r):
         await r.sotto(s0245)
     r.verifica()
     await r.ripeti_finche(s0246, (k0192, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0196, )):
         await r.sotto(s0247)
@@ -2651,7 +2650,7 @@ async def s0252(r):
         await r.sotto(s0253)
     r.verifica()
     await r.ripeti_finche(s0254, (k0192, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0199, )):
         await r.sotto(s0255)
@@ -2725,7 +2724,7 @@ async def s0260(r):
         await r.sotto(s0261)
     r.verifica()
     await r.ripeti_finche(s0262, (k0192, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0202, )):
         await r.sotto(s0263)
@@ -2799,7 +2798,7 @@ async def s0268(r):
         await r.sotto(s0269)
     r.verifica()
     await r.ripeti_finche(s0270, (k0205, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0206, )):
         await r.sotto(s0271)
@@ -2900,7 +2899,7 @@ async def s0279(r):
         await r.sotto(s0280)
     r.verifica()
     await r.ripeti_finche(s0281, (k0192, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0213, )):
         await r.sotto(s0282)
@@ -2984,7 +2983,7 @@ async def s0289(r):
     c, V = r.c, r.V
     r.verifica()
     await r.ripeti_finche(s0290, (k0192, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0218, )):
         await r.sotto(s0291)
@@ -3047,7 +3046,7 @@ async def s0296(r):
     c, V = r.c, r.V
     r.verifica()
     await r.ripeti_finche(s0297, (k0192, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0220, )):
         await r.sotto(s0298)
@@ -3110,7 +3109,7 @@ async def s0303(r):
     c, V = r.c, r.V
     r.verifica()
     await r.ripeti_finche(s0304, (k0192, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0222, )):
         await r.sotto(s0305)
@@ -3173,7 +3172,7 @@ async def s0310(r):
     c, V = r.c, r.V
     r.verifica()
     await r.ripeti_finche(s0311, (k0192, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0224, )):
         await r.sotto(s0312)
@@ -3252,7 +3251,7 @@ async def s0318(r):
     c, V = r.c, r.V
     r.verifica()
     await r.ripeti_finche(s0319, (k0205, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0226, )):
         await r.sotto(s0320)
@@ -3315,7 +3314,7 @@ async def s0325(r):
     c, V = r.c, r.V
     r.verifica()
     await r.ripeti_finche(s0326, (k0205, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0226, )):
         await r.sotto(s0327)
@@ -3378,7 +3377,7 @@ async def s0332(r):
     c, V = r.c, r.V
     r.verifica()
     await r.ripeti_finche(s0333, (k0205, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0226, )):
         await r.sotto(s0334)
@@ -3467,7 +3466,7 @@ async def s0343(r):
     c, V = r.c, r.V
     r.verifica()
     await r.ripeti_finche(s0344, (k0192, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     if r.prova((k0234, )):
         await r.sotto(s0345)
@@ -3538,7 +3537,7 @@ async def s0350(r):
 async def s0351(r):
     # automazione Automazione VMC Master > 2 choose 58 > 0 choose 0
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0365)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0352, (k0136, ))
     r.verifica()
@@ -3565,48 +3564,3 @@ async def s0353(r):
     # automazione Automazione VMC Master > 2 choose 58 > 0 choose 0 > 2 then
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': Modello(M.m0420)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
-
-
-async def s0354(r):
-    # automazione Automazione VMC Master > 2 choose 58 > 0 choose 0 > 2 else
-    c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
-
-
-async def s0355(r):
-    # automazione Automazione VMC Master > 2 choose 58 > 0 choose 0 > 3 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_1'), c.N('input_boolean.vmc_master_spia_velocita_2'), c.N('input_boolean.vmc_master_spia_velocita_3'), c.N('input_boolean.vmc_master_spia_velocita_4'), c.N('input_boolean.vmc_master_spia_velocita_notturna'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione'), c.N('input_boolean.vmc_master_spia_velocita_freecooling')]})
-
-
-async def s0356(r):
-    # automazione Automazione VMC Master > 2 choose 58 > 0 choose 1
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr')]})
-
-
-async def s0357(r):
-    # automazione Automazione VMC Master > 2 choose 59
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0236, )):
-        await r.sotto(s0358)
-    elif r.prova((k0237, )):
-        await r.sotto(s0363)
-
-
-async def s0358(r):
-    # automazione Automazione VMC Master > 2 choose 59 > 0 choose 0
-    c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001)}, alias="Memorizza la velocità prima del comando (un cambio fatto dall'utente ferma il ciclo di conferma)")
-    r.verifica()
-    await r.ripeti_finche(s0359, (k0151, ))
-    r.verifica()
-    if r.prova((k0152, )):
-        await r.sotto(s0360)
-    else:
-        await r.sotto(s0361)
-    r.verifica()
-    if r.prova((k0190, )):
-        await r.sotto(s0362)

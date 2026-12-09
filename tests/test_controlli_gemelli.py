@@ -641,8 +641,11 @@ CLASSE_B = {
     # b36 (b36-umi, Foglio A21): nella protezione della scelta a fine Umidita' ogni velocita' memorizzata (2, 3, 4,
     # Notturna, Iperventilazione) esclude solo se stessa (la Velocita' 1 era gia' in classe A): differenza voluta
     "[opzioni annidate] automazione «spia_umidita_off»: «Velocità 0»": (5, 5),
-    "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «Programmato Mese Free Heating»": (7, 61),
-    "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «Programmato Mese Free Heating»": (7, 61),
+    # 10.3.12 (A1-R2, A2-R2): 61 -> 67 pezzi, stessi 7 gruppi: i cicli che esistono solo nella copia Free Heating
+    # (riscrittura compatta B1-3) hanno nell'«until» 3 pezzi in più (lettura dopo il comando, velocità leggibile, scelta
+    # dell'utente registrata dopo il comando), uguali in tutti i cicli: nessuna differenza nuova tra le copie
+    "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «Programmato Mese Free Heating»": (7, 67),
+    "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «Programmato Mese Free Heating»": (7, 67),
 }
 
 

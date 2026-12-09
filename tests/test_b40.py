@@ -210,7 +210,8 @@ async def test_fascia58_uscita_valutata_con_il_motore_di_home_assistant(hass: Ho
         fine = Template(testo, hass)
 
         def esce() -> bool:
-            return result_as_boolean(fine.async_render({"vel_prima_del_comando": "Velocità 0"}))
+            # 10.3.12: anche l'ora del comando (nessuna scelta dell'utente registrata nella prova)
+            return result_as_boolean(fine.async_render({"vel_prima_del_comando": "Velocità 0", "ora_prima_del_comando": 0}))
 
         assert esce() is True, ids
         imposta(sensor__vmc_master_status_ventola="VMGH,0,0")
