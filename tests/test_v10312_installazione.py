@@ -9,6 +9,7 @@ Le prove dell'audit (``a5-scratch/prove``) diventate test permanenti: falliscono
 - R3: «Password della rete VMC» con la regola della VMC (da 8 a 32 caratteri ASCII).
 - R4: Prima Installazione, collegamento non riuscito a finestra chiusa: una notifica.
 - R6: VMC aggiunta spenta: il titolo diventa il nome della VMC quando torna ON-Line.
+- R8: nessun nome di entità con spazi in testa o in coda.
 - R11: l'avviso «package della VMC ‹nome› ancora presente» sparisce dopo i due passi che chiede.
 """
 
@@ -585,6 +586,37 @@ async def test_r6_voce_rinominata_dall_utente(hass: HomeAssistant) -> None:
         finally:
             await hass.config_entries.async_unload(entry.entry_id)
             await hass.async_block_till_done()
+
+
+# --- R8: nomi delle entità ------------------------------------------------------------------
+
+
+async def test_r8_nomi_senza_spazi_in_testa_o_in_coda(hass: HomeAssistant) -> None:
+    """Nessuna delle 379 entità di una VMC ha un nome con spazi in testa o in coda
+    (10.3.11: «Spia di Richiamo Vel. 0 CO₂ e/o VOC␠»); l'entity_id non cambia."""
+    await _base(hass)
+    entry = voce("master")
+    with patch.object(cf, "async_nome_vmc", AsyncMock(return_value=None)):
+        await aggiungi_e_avvia(hass, [entry])
+    try:
+        voci = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
+        assert {v.entity_id for v in voci} == entity_id_attesi("master")
+        con_spazi = [
+            (v.entity_id, nome)
+            for v in voci
+            if (nome := hass.states.get(v.entity_id).attributes["friendly_name"])
+            != nome.strip()
+        ]
+        assert not con_spazi, con_spazi
+        assert (
+            hass.states.get(
+                "binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0"
+            ).attributes["friendly_name"]
+            == "Spia di Richiamo Vel. 0 CO₂ e/o VOC"
+        )
+    finally:
+        await hass.config_entries.async_unload(entry.entry_id)
+        await hass.async_block_till_done()
 
 
 # --- R11: avviso «package della VMC ‹nome› ancora presente» --------------------------------
