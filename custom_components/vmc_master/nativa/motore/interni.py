@@ -74,7 +74,7 @@ from homeassistant.helpers.script import script_stack_cv
 from homeassistant.helpers.template import Template
 from homeassistant.util.async_ import create_eager_task
 
-from ..client import ErroreVMC
+from ..client import ErroreVMC, motivo_errore
 from .definizioni import COMANDO_NESSUNO, COMANDO_NOME, COMANDO_VMC, Comando
 from .seguire import cambi_interni
 
@@ -508,6 +508,9 @@ class ComandiVMC:
         try:
             uscita = await self.invia(testo)
         except (ErroreVMC, TimeoutError, OSError) as err:
-            _LOGGER.error("%s: comando %r non inviato alla VMC: %s", nome, testo, err)
+            # 10.3.12: il motivo mai vuoto (un'attesa scaduta non ha testo)
+            _LOGGER.error(
+                "%s: comando %r non inviato alla VMC: %s", nome, testo, motivo_errore(err)
+            )
             return "", False
         return str(uscita or ""), True
