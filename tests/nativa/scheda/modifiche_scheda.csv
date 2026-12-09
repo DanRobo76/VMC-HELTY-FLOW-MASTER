@@ -2637,7 +2637,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13989;19;sottomenu;voce 20;<b>Esempio.</b>;</details><details><summary>Esempio</summary>
 13999;19;sottomenu;voce 20;<b>Ricambio in corso.</b>;</details><details><summary>Ricambio in corso</summary>
 14004;19;sottomenu;voce 20;<b>Totali del giorno.</b>;"</td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align=""justify"">"
-14007;75;testo;modello markdown;(statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella).;(statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella). «Pulisci cronologia Entità» cancella anche i valori orari.
+14006;59;testo;modello markdown;30 secondi dopo l'azzeramento il dettaglio al secondo si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella).;30 secondi dopo l'azzeramento (o al riavvio, se Home Assistant si riavvia prima) il dettaglio al secondo si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella). «Pulisci cronologia Entità» cancella anche i valori orari.
 14014;19;sottomenu;voce 20;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
 14019;19;sottomenu;voce 20;;</details></blockquote>
 14064;19;sottomenu;voce 22;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>

@@ -407,10 +407,16 @@ TESTI = (
         " Ricambi Aria. Le entità, i loro valori attuali e le impostazioni restano"
         " invariati. L'operazione non si può annullare. <table",
     ),
+    # con la 10.3.11 (nota S2 dell'audit a1) anche: con Home Assistant riavviato nei 30
+    # secondi dopo l'azzeramento il dettaglio al secondo si cancella al riavvio
+    # (StatisticheTotali.avvia)
     Testo(
-        "(statistiche a lungo termine di Home Assistant, che la pulizia periodica del"
-        " database non cancella).",
-        "(statistiche a lungo termine di Home Assistant, che la pulizia periodica del"
+        "30 secondi dopo l'azzeramento il dettaglio al secondo si cancella dal database,"
+        " mentre i valori orari restano (statistiche a lungo termine di Home Assistant, che"
+        " la pulizia periodica del database non cancella).",
+        "30 secondi dopo l'azzeramento (o al riavvio, se Home Assistant si riavvia prima) il"
+        " dettaglio al secondo si cancella dal database, mentre i valori orari restano"
+        " (statistiche a lungo termine di Home Assistant, che la pulizia periodica del"
         " database non cancella). «Pulisci cronologia Entità» cancella anche i valori"
         " orari.",
     ),

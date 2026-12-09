@@ -13897,10 +13897,10 @@ cards:
                   <br><br>
                   </td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align="justify"><b>Totali del giorno.</b> Totale Aria Scambiata [m³] e Totale N° Ricambi Aria si azzerano a mezzanotte
                   (o con «Azzera Totale Aria Scambiata»). Il loro grafico mostra il giorno in corso secondo per
-                  secondo e i giorni passati ora per ora: 30 secondi dopo l'azzeramento il dettaglio al secondo
-                  si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home
-                  Assistant, che la pulizia periodica del database non cancella). «Pulisci cronologia Entità»
-                  cancella anche i valori orari.
+                  secondo e i giorni passati ora per ora: 30 secondi dopo l'azzeramento (o al riavvio, se Home
+                  Assistant si riavvia prima) il dettaglio al secondo si cancella dal database, mentre i valori
+                  orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del
+                  database non cancella). «Pulisci cronologia Entità» cancella anche i valori orari.
                   </td></tr></table>
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_numero_ricambi.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_numero_ricambi.png?v=20261107" alt="Numero di ricambi d'aria del giorno" width="75%"></a>
 

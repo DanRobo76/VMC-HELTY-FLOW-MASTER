@@ -942,8 +942,9 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # righe della voce 20 con i valori orari, che «Pulisci cronologia Entità» cancella; 10.3.11:
     # +6 righe, +3 gruppi, la riga Blu della tabella dei colori della voce 22, le 3 righe delle
     # medie del riquadro «Rischio Muffa: Status Medie», di seguito, e le 2 righe dell'esempio
-    # dell'85° giorno della voce 19)
-    assert (len(coperte), len(gruppi)) == (162, 75)
+    # dell'85° giorno della voce 19; +1 riga, la riga della voce 20 con «30 secondi dopo
+    # l'azzeramento (o al riavvio, ...)», nel gruppo delle 2 righe dei valori orari)
+    assert (len(coperte), len(gruppi)) == (163, 75)
     # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: il
     # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più, e la
     # frase della finestra «Timer Lettura Dati VMC», 6 righe in più: -21; 10.3.2: le 3

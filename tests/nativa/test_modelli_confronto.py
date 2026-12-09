@@ -2,7 +2,9 @@
 
 I modelli del package girano nel vero Home Assistant (integrazione template). A ogni giro
 si cambiano a caso alcuni ingressi (spie, impostazioni, letture della VMC, sensori scelti,
-ora) e si confrontano stato, disponibilita' e icona di ogni modello portato.
+ora) e si confrontano stato, disponibilita' e icona di ogni modello portato. I modelli che
+leggono il proprio stato (extra, ``PASSO_PASSO``) si calcolano anche dopo ogni ingresso
+cambiato che leggono, come li rende Home Assistant.
 """
 
 from __future__ import annotations
@@ -59,6 +61,35 @@ async def test_modelli_uguali_al_package(hass: HomeAssistant, freezer) -> None:
     differenze: list[str] = []
     visti: dict[str, set[str]] = {k: set() for k in portati}
     memoria: dict = {}  # ultimo risultato di ogni modello, da un giro all'altro
+
+    def attributo(eid: str, nome: str):
+        s = hass.states.get(eid)
+        return None if s is None else s.attributes.get(nome)
+
+    def nuovo_calcolo() -> tuple[Calcolo, Lettore]:
+        def ingresso(chiave: str) -> str | None:
+            s = hass.states.get(lettore.entity_id(chiave))
+            return None if s is None else s.state
+
+        calcolo = Calcolo(ingresso)
+        lettore = Lettore(
+            c.NOME,
+            calcolo.valore,
+            lambda eid: (s.state if (s := hass.states.get(eid)) else None),
+            dt_util.now,
+            lambda chiave, nome: attributo(lettore.entity_id(chiave), nome),
+            attributo,
+            ip=c.IP,
+            elenca=hass.states.async_all,
+            memoria=memoria,
+        )
+        calcolo.lettore = lettore
+        return calcolo, lettore
+
+    passo_passo: dict[str, list[str]] = {}
+    for chiave, ingressi in c.extra.PASSO_PASSO.items():
+        for eid in ingressi:
+            passo_passo.setdefault(eid, []).append(chiave)
     for giro in range(GIRI):
         if giro:
             stati = c.campione(rng, stati, rng.randint(1, 10))
@@ -78,31 +109,17 @@ async def test_modelli_uguali_al_package(hass: HomeAssistant, freezer) -> None:
             attuale = hass.states.get(eid)
             if attuale is None or attuale.state != valore:
                 imposta(eid, valore)
+                if eid in passo_passo:
+                    # Home Assistant lo ha appena reso con questo ingresso cambiato
+                    await hass.async_block_till_done()
+                    intermedio = nuovo_calcolo()[0]
+                    for chiave in passo_passo[eid]:
+                        intermedio.valore(chiave)
         await hass.async_block_till_done()
         await hass.services.async_call("homeassistant", "update_entity", {"entity_id": tutti}, blocking=True)
         await hass.async_block_till_done()
 
-        def ingresso(chiave: str) -> str | None:
-            s = hass.states.get(lettore.entity_id(chiave))
-            return None if s is None else s.state
-
-        calcolo = Calcolo(ingresso)
-        def attributo(eid: str, nome: str):
-            s = hass.states.get(eid)
-            return None if s is None else s.attributes.get(nome)
-
-        lettore = Lettore(
-            c.NOME,
-            calcolo.valore,
-            lambda eid: (s.state if (s := hass.states.get(eid)) else None),
-            dt_util.now,
-            lambda chiave, nome: attributo(lettore.entity_id(chiave), nome),
-            attributo,
-            ip=c.IP,
-            elenca=hass.states.async_all,
-            memoria=memoria,
-        )
-        calcolo.lettore = lettore
+        calcolo, lettore = nuovo_calcolo()
         for chiave in portati:
             eid = lettore.entity_id(chiave)
             atteso = hass.states.get(eid)
