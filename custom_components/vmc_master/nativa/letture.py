@@ -69,6 +69,17 @@ salta senza l'avviso «più lunga dell'intervallo»; il giro che arriva durante 
 ripetizione non si perde: se la ripetizione non riesce, la lettura riparte subito. Fermando
 il giro (VMC scaricata o tolta) si ferma anche la lettura del giro in corso, con la sua
 Sentinella.
+
+10.3.11: la seconda metà si conta dall'inizio dell'attesa scaduta (``Sentinella.attesa``:
+per le letture TCP l'invio della richiesta, o il collegamento), non dall'inizio della
+lettura: con due blocchi lunghi e un tratto libero breve fra i due (la richiesta parte nel
+tratto libero, la risposta arriva durante il secondo blocco) la lettura si ripete. Il ping
+rifatto sui blocchi (``LetturaPing.ritardato``) conta anche un blocco breve che la Sentinella
+può non vedere (al più ``BLOCCO_NON_VISTO``, fra due battiti) in uno qualsiasi dei 3 ping,
+finito prima del blocco visto che segue: un blocco lungo a metà controllo che, con un blocco
+non visto, avrebbe fatto finire il ping della VMC accesa dopo il tetto fa ripetere il
+controllo (con la VMC spenta davvero OFF-Line arriva dopo la ripetizione); con Home Assistant
+che gira, o occupato a tratti, i tempi restano quelli della 10.3.3.
 """
 
 from __future__ import annotations
@@ -77,6 +88,7 @@ import asyncio
 import json
 import logging
 from collections.abc import Awaitable, Callable
+from contextvars import Token
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any, Self
@@ -92,7 +104,7 @@ from homeassistant.helpers.script import CONFIGURATION_ERRORS
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .client import ClientVMC, ErroreVMC, maschera_lan, motivo_errore
+from .client import INIZIO_ATTESA, ClientVMC, ErroreVMC, maschera_lan, motivo_errore
 from .memoria import (
     GIORNI_STATISTICHE,
     STATISTICA_TEMPERATURA,
@@ -127,6 +139,9 @@ PING_PAUSA = 1  # secondi di pausa dopo ogni risposta (interval=1 di async_ping)
 # 10.3.7: secondi concessi alla risposta della VMC accesa a un ping, nel ping rifatto sui
 # blocchi (``LetturaPing.ritardato``): in una rete di casa arriva in pochi millesimi
 RISPOSTA_PING = 0.1
+# 10.3.11: il blocco più lungo che la Sentinella può non vedere (fra due battiti puntuali,
+# finito entro ``PASSO_RIPARTENZA`` dal battito che doveva arrivare)
+BLOCCO_NON_VISTO = PASSO_SENTINELLA + PASSO_RIPARTENZA
 
 
 @dataclass(frozen=True)
@@ -166,7 +181,12 @@ class Sentinella:
     dopo, o alla fine della lettura. All'uscita ``coperta`` dice se la risposta può essere
     andata persa per il blocco: alla fine della lettura Home Assistant ancora fermo, o non
     ancora libero dopo un ritardo di più di ``SOGLIA_FERMO`` s, con un blocco solo di quelli
-    o nessun istante libero nella seconda metà della lettura."""
+    o nessun istante libero nella seconda metà dell'attesa scaduta.
+
+    10.3.11: l'attesa scaduta è l'ultima partita (``attesa``: la lettura TCP la segna al
+    collegamento e all'invio della richiesta, attraverso ``client.INIZIO_ATTESA``); senza,
+    l'inizio della lettura. La VMC accesa risponde nella prima metà dell'attesa, contata da
+    quando la richiesta è partita."""
 
     def __init__(self, loop: asyncio.AbstractEventLoop) -> None:
         """Una sentinella ferma: batte dentro ``with``."""
@@ -180,26 +200,36 @@ class Sentinella:
         self._fermi = 0  # blocchi con un ritardo di più di SOGLIA_FERMO
         self.inizio = 0.0  # inizio e fine della lettura
         self.fine = 0.0
+        self._attesa = 0.0  # inizio dell'ultima attesa partita (10.3.11)
+        self._segno: Token[Callable[[], None] | None] | None = None
         self.blocchi: list[tuple[float, float]] = []
         self.fermo = False
         self.coperta = False
 
     def __enter__(self) -> Self:
-        self.inizio = self._libero = self._loop.time()
+        self.inizio = self._libero = self._attesa = self._loop.time()
+        self._segno = INIZIO_ATTESA.set(self.attesa)
         self._programma(PASSO_SENTINELLA)
         return self
 
     def __exit__(self, *_: object) -> None:
+        INIZIO_ATTESA.reset(self._segno)
+        self._segno = None
         self.fine = fine = self._loop.time()
         self._ritardo(fine - self._atteso)
         if self._ripartenza:
             self.blocchi.append((self._inizio_blocco, fine))
             self.coperta = self._grande and (
                 self._fermi == 1
-                or 2 * (self._libero - self.inizio) <= fine - self.inizio
+                or 2 * (self._libero - self._attesa) <= fine - self._attesa
             )
         self._battito.cancel()  # dentro ``with`` c'è sempre il prossimo battito
         self._battito = None
+
+    def attesa(self) -> None:
+        """10.3.11: da adesso parte un'altra attesa della lettura (il collegamento, l'invio
+        della richiesta): ``coperta`` conta la seconda metà da qui."""
+        self._attesa = self._loop.time()
 
     def _programma(self, passo: float) -> None:
         self._atteso = self._loop.time() + passo
@@ -384,7 +414,7 @@ class LetturaPeriodica[T](DataUpdateCoordinator[T]):
         """La lettura, con la ``Sentinella``. Se non riesce (``ErroreVMC`` o un risultato
         non ``riuscita``) e il blocco di Home Assistant può aver fatto perdere la risposta
         (``Sentinella.coperta``: fermo fino alla fine, con un blocco solo o per tutta la
-        seconda metà della lettura; per il ping anche ``LetturaPing.ritardato``), si ripete
+        seconda metà dell'attesa scaduta; per il ping anche ``LetturaPing.ritardato``), si ripete
         subito, con la stessa regola, al massimo ``RIPETIZIONI_FERMO`` volte (mai con il
         giro fermato); poi l'ultimo risultato o l'ultimo errore. Con Home Assistant che
         gira, fermo solo a metà lettura o occupato a tratti, la lettura non riuscita resta
@@ -549,13 +579,32 @@ class LetturaPing(LetturaPeriodica[str]):
         arrivate. Il ping della VMC accesa rifatto sui blocchi visti: ogni ping aspetta la
         risposta ``RISPOSTA_PING`` s, poi ``PING_PAUSA`` s di pausa; un ping la cui attesa
         tocca un blocco riparte alla fine del blocco, cioè nell'istante libero dopo il
-        blocco (non si sposta al blocco che parte da lì)."""
+        blocco (non si sposta al blocco che parte da lì).
+
+        10.3.11: rifatto anche con un blocco breve che la Sentinella può non vedere (fra due
+        battiti, al più ``BLOCCO_NON_VISTO`` s) in uno qualsiasi dei 3 ping, la cui risposta
+        arriva così fino a ``BLOCCO_NON_VISTO`` s più tardi (non oltre l'inizio del blocco
+        visto che segue): un blocco breve dopo un blocco visto, o vicino al tetto, poteva far
+        finire la VMC accesa dopo il tetto anche con il ping rifatto in tempo."""
         if not sentinella.blocchi:
             return False
+        tetto = min(sentinella.fine, sentinella.inizio + PING_DURATA + 1)
+        return any(
+            self._fine_ping(sentinella, lento) >= tetto
+            for lento in range(PING_TENTATIVI)
+        )
+
+    @staticmethod
+    def _fine_ping(sentinella: Sentinella, lento: int) -> float:
+        """La fine del ping della VMC accesa rifatto sui blocchi visti, con il ping
+        ``lento`` (10.3.11) la cui risposta arriva fino a ``BLOCCO_NON_VISTO`` s più tardi:
+        al più fino all'inizio del blocco visto che segue, perché lì la Sentinella ha
+        battuto in tempo (un blocco non visto è finito prima)."""
         invio = sentinella.inizio
+        risposta = invio + RISPOSTA_PING
         for tentativo in range(PING_TENTATIVI):
             if tentativo:
-                invio += RISPOSTA_PING + PING_PAUSA
+                invio = risposta + PING_PAUSA
             libero = False  # invio alla fine di un blocco
             for inizio, fine in sentinella.blocchi:
                 if libero and invio == inizio:
@@ -563,8 +612,13 @@ class LetturaPing(LetturaPeriodica[str]):
                 if inizio < invio + RISPOSTA_PING and invio < fine:
                     invio = fine
                     libero = True
-        tetto = min(sentinella.fine, sentinella.inizio + PING_DURATA + 1)
-        return invio + RISPOSTA_PING >= tetto
+            risposta = invio + RISPOSTA_PING
+            if tentativo == lento:
+                risposta = min(
+                    [risposta + BLOCCO_NON_VISTO]
+                    + [inizio for inizio, _ in sentinella.blocchi if inizio >= risposta]
+                )
+        return risposta
 
     async def _async_update_data(self) -> str:
         """Un ping: ON-Line se arriva almeno una risposta, altrimenti OFF-Line. Ripetuto
