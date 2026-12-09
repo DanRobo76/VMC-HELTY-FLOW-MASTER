@@ -1125,9 +1125,10 @@ COMMENTI = (
     # lampadine lampadina per lampadina nella voce 23) e con la 10.3.8 (valori orari dei due
     # totali dell'aria scambiata nella voce 20 e in «Pulisci cronologia Entità») e con la
     # 10.3.9 (elenco delle lampadine senza quelle scelte in altre VMC nella voce 23) e con la
-    # 10.3.10 (lampadina tolta dal gruppo o aggiunta durante il segnale nella voce 23): la sua
+    # 10.3.10 (lampadina tolta dal gruppo o aggiunta durante il segnale nella voce 23) e con la
+    # 10.3.11 (correzioni dell'audit della 10.3.9: voci 1, 19, 20, 22, 23, immagine 23): la sua
     # versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.10]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.11]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
