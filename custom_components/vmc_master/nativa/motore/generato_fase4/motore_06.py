@@ -67,7 +67,7 @@ async def s1303(r):
 async def s1304(r):
     # automazione Automazione VMC Master > 2 choose 197 > 3 choose 4 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0442)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0443)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s1305(r):
@@ -122,7 +122,7 @@ async def s1309(r):
 async def s1310(r):
     # automazione Automazione VMC Master > 2 choose 197 > 3 choose 5 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0456)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0457)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s1311(r):
@@ -177,7 +177,7 @@ async def s1315(r):
 async def s1316(r):
     # automazione Automazione VMC Master > 2 choose 197 > 3 choose 6 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0446)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s1317(r):
@@ -232,7 +232,7 @@ async def s1321(r):
 async def s1322(r):
     # automazione Automazione VMC Master > 2 choose 197 > 3 choose 7 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0450)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0451)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s1323(r):
@@ -251,7 +251,7 @@ async def s1324(r):
 async def s1325(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_esterna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m0900)}, {'entity_id': [c.N('select.vmc_master_selected_temp_external_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m0901)}, {'entity_id': [c.N('select.vmc_master_selected_temp_external_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
     if r.prova((k0707, )):
@@ -279,7 +279,7 @@ async def s1326(r):
 async def s1327(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_esterna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m0901)}, {'entity_id': [c.N('select.vmc_master_selected_temp_external_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m0902)}, {'entity_id': [c.N('select.vmc_master_selected_temp_external_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_esterna')})
 
 
@@ -295,26 +295,26 @@ async def s1328(r):
 async def s1329(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_esterna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_esterna'), 'title': Modello(M.m0724), 'message': "Aggiornare Manualmente l'Entità Temperatura Esterna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_esterna'), 'title': Modello(M.m0725), 'message': "Aggiornare Manualmente l'Entità Temperatura Esterna"})
 
 
 async def s1330(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_esterna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0905)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_external_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0906)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_external_entity')]})
 
 
 async def s1331(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_esterna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0905)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_external_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0906)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_external_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_esterna')})
 
 
 async def s1332(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m0908)}, {'entity_id': [c.N('select.vmc_master_selected_temp_internal_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m0909)}, {'entity_id': [c.N('select.vmc_master_selected_temp_internal_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
     if r.prova((k0712, )):
@@ -342,7 +342,7 @@ async def s1333(r):
 async def s1334(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m0909)}, {'entity_id': [c.N('select.vmc_master_selected_temp_internal_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m0910)}, {'entity_id': [c.N('select.vmc_master_selected_temp_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_interna')})
 
 
@@ -358,26 +358,26 @@ async def s1335(r):
 async def s1336(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_interna'), 'title': Modello(M.m0724), 'message': "Aggiornare Manualmente l'Entità Temperatura Interna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_interna'), 'title': Modello(M.m0725), 'message': "Aggiornare Manualmente l'Entità Temperatura Interna"})
 
 
 async def s1337(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0913)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0914)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_internal_entity')]})
 
 
 async def s1338(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0913)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0914)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_interna')})
 
 
 async def s1339(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m0916)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_external_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m0917)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_external_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
     if r.prova((k0717, )):
@@ -405,7 +405,7 @@ async def s1340(r):
 async def s1341(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m0917)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_external_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m0918)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_external_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_esterna')})
 
 
@@ -421,26 +421,26 @@ async def s1342(r):
 async def s1343(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_esterna'), 'title': Modello(M.m0724), 'message': "Aggiornare Manualmente l'Entità Umidità Esterna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_esterna'), 'title': Modello(M.m0725), 'message': "Aggiornare Manualmente l'Entità Umidità Esterna"})
 
 
 async def s1344(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0921)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_external_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0922)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_external_entity')]})
 
 
 async def s1345(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0921)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_external_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0922)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_external_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_esterna')})
 
 
 async def s1346(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m0924)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_internal_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m0925)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_internal_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
     if r.prova((k0722, )):
@@ -468,7 +468,7 @@ async def s1347(r):
 async def s1348(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m0925)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_internal_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m0926)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_interna')})
 
 
@@ -484,26 +484,26 @@ async def s1349(r):
 async def s1350(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_interna'), 'title': Modello(M.m0724), 'message': "Aggiornare Manualmente l'Entità Umidità Interna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_interna'), 'title': Modello(M.m0725), 'message': "Aggiornare Manualmente l'Entità Umidità Interna"})
 
 
 async def s1351(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0929)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0930)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_internal_entity')]})
 
 
 async def s1352(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0929)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0930)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_interna')})
 
 
 async def s1353(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m0932)}, {'entity_id': [c.N('select.vmc_master_selected_co2_internal_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m0933)}, {'entity_id': [c.N('select.vmc_master_selected_co2_internal_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
     if r.prova((k0727, )):
@@ -531,7 +531,7 @@ async def s1354(r):
 async def s1355(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m0933)}, {'entity_id': [c.N('select.vmc_master_selected_co2_internal_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m0934)}, {'entity_id': [c.N('select.vmc_master_selected_co2_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_co2_interna')})
 
 
@@ -547,26 +547,26 @@ async def s1356(r):
 async def s1357(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_co2_interna'), 'title': Modello(M.m0724), 'message': "Aggiornare Manualmente l'Entità CO2 Interna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_co2_interna'), 'title': Modello(M.m0725), 'message': "Aggiornare Manualmente l'Entità CO2 Interna"})
 
 
 async def s1358(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0937)}, {'entity_id': [c.N('input_text.vmc_master_last_co2_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0938)}, {'entity_id': [c.N('input_text.vmc_master_last_co2_internal_entity')]})
 
 
 async def s1359(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0937)}, {'entity_id': [c.N('input_text.vmc_master_last_co2_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0938)}, {'entity_id': [c.N('input_text.vmc_master_last_co2_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_co2_interna')})
 
 
 async def s1360(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m0940)}, {'entity_id': [c.N('select.vmc_master_selected_notification_device')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m0941)}, {'entity_id': [c.N('select.vmc_master_selected_notification_device')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
     if r.prova((k0733, )):
@@ -594,7 +594,7 @@ async def s1361(r):
 async def s1362(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m0941)}, {'entity_id': [c.N('select.vmc_master_selected_notification_device')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m0942)}, {'entity_id': [c.N('select.vmc_master_selected_notification_device')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica')})
 
 
@@ -620,32 +620,32 @@ async def s1364(r):
 async def s1365(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 1 choose 0 > 1 then > 0 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica'), 'title': Modello(M.m0724), 'message': "Aggiornare Manualmente l'Entità Dispositivo di Notifica"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica'), 'title': Modello(M.m0725), 'message': "Aggiornare Manualmente l'Entità Dispositivo di Notifica"})
 
 
 async def s1366(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 1 choose 0 > 1 then > 0 else
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica'), 'title': Modello(M.m0724), 'message': "Nessun cellulare con l'app Home Assistant: installare l'app sul cellulare, accedere a Home Assistant e poi scegliere il cellulare nella finestra «Opzioni - Sensori da Selezionare», «Seleziona Dispositivo per Invio Notifica»"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica'), 'title': Modello(M.m0725), 'message': "Nessun cellulare con l'app Home Assistant: installare l'app sul cellulare, accedere a Home Assistant e poi scegliere il cellulare nella finestra «Opzioni - Sensori da Selezionare», «Seleziona Dispositivo per Invio Notifica»"})
 
 
 async def s1367(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0946)}, {'entity_id': [c.N('input_text.vmc_master_last_notification_device')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0947)}, {'entity_id': [c.N('input_text.vmc_master_last_notification_device')]})
 
 
 async def s1368(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0946)}, {'entity_id': [c.N('input_text.vmc_master_last_notification_device')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0947)}, {'entity_id': [c.N('input_text.vmc_master_last_notification_device')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica')})
 
 
 async def s1369(r):
     # script vmc_master_aggiorna_elenco_entita_media_player
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m0949)}, {'entity_id': [c.N('select.vmc_master_selected_media_player_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m0950)}, {'entity_id': [c.N('select.vmc_master_selected_media_player_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
     if r.prova((k0738, )):
@@ -673,7 +673,7 @@ async def s1370(r):
 async def s1371(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m0950)}, {'entity_id': [c.N('select.vmc_master_selected_media_player_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m0951)}, {'entity_id': [c.N('select.vmc_master_selected_media_player_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player')})
 
 
@@ -699,25 +699,25 @@ async def s1373(r):
 async def s1374(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 1 choose 0 > 1 then > 0 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player'), 'title': Modello(M.m0724), 'message': "Aggiornare Manualmente l'Entità Media Player"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player'), 'title': Modello(M.m0725), 'message': "Aggiornare Manualmente l'Entità Media Player"})
 
 
 async def s1375(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 1 choose 0 > 1 then > 0 else
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player'), 'title': Modello(M.m0724), 'message': 'Nessun media player in Home Assistant: aggiungere il media player (per esempio un altoparlante smart) a Home Assistant e poi sceglierlo nella finestra «Opzioni - Audio», «Seleziona Media Player»'})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player'), 'title': Modello(M.m0725), 'message': 'Nessun media player in Home Assistant: aggiungere il media player (per esempio un altoparlante smart) a Home Assistant e poi sceglierlo nella finestra «Opzioni - Audio», «Seleziona Media Player»'})
 
 
 async def s1376(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0954)}, {'entity_id': [c.N('input_text.vmc_master_last_media_player_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0955)}, {'entity_id': [c.N('input_text.vmc_master_last_media_player_entity')]})
 
 
 async def s1377(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0954)}, {'entity_id': [c.N('input_text.vmc_master_last_media_player_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0955)}, {'entity_id': [c.N('input_text.vmc_master_last_media_player_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player')})
 
 
@@ -732,7 +732,7 @@ async def s1378(r):
 async def s1379(r):
     # script vmc_master_notifica_errore_temp_esterna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m0957), {'title': Modello(M.m0958), 'message': Modello(M.m0959)})
+    await r.servizio(Modello(M.m0958), {'title': Modello(M.m0959), 'message': Modello(M.m0960)})
 
 
 async def s1380(r):
@@ -746,7 +746,7 @@ async def s1380(r):
 async def s1381(r):
     # script vmc_master_notifica_errore_temp_interna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m0957), {'title': Modello(M.m0958), 'message': Modello(M.m0961)})
+    await r.servizio(Modello(M.m0958), {'title': Modello(M.m0959), 'message': Modello(M.m0962)})
 
 
 async def s1382(r):
@@ -760,7 +760,7 @@ async def s1382(r):
 async def s1383(r):
     # script vmc_master_notifica_errore_umidita_esterna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m0957), {'title': Modello(M.m0958), 'message': Modello(M.m0962)})
+    await r.servizio(Modello(M.m0958), {'title': Modello(M.m0959), 'message': Modello(M.m0963)})
 
 
 async def s1384(r):
@@ -774,7 +774,7 @@ async def s1384(r):
 async def s1385(r):
     # script vmc_master_notifica_errore_umidita_interna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m0957), {'title': Modello(M.m0958), 'message': Modello(M.m0963)})
+    await r.servizio(Modello(M.m0958), {'title': Modello(M.m0959), 'message': Modello(M.m0964)})
 
 
 async def s1386(r):
@@ -788,7 +788,7 @@ async def s1386(r):
 async def s1387(r):
     # script vmc_master_notifica_errore_co2_interna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m0957), {'title': Modello(M.m0958), 'message': Modello(M.m0964)})
+    await r.servizio(Modello(M.m0958), {'title': Modello(M.m0959), 'message': Modello(M.m0965)})
 
 
 async def s1388(r):
@@ -802,7 +802,7 @@ async def s1388(r):
 async def s1389(r):
     # script vmc_master_notifica_cambio_filtro > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m0957), {'title': Modello(M.m0958), 'message': Modello(M.m0965)})
+    await r.servizio(Modello(M.m0958), {'title': Modello(M.m0959), 'message': Modello(M.m0966)})
 
 
 async def s1390(r):
@@ -816,7 +816,7 @@ async def s1390(r):
 async def s1391(r):
     # script vmc_master_notifica_velocita_0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m0957), {'title': Modello(M.m0958), 'message': Modello(M.m0966)})
+    await r.servizio(Modello(M.m0958), {'title': Modello(M.m0959), 'message': Modello(M.m0967)})
 
 
 async def s1392(r):
@@ -830,7 +830,7 @@ async def s1392(r):
 async def s1393(r):
     # script vmc_master_notifica_velocita_diversa_da_0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m0957), {'title': Modello(M.m0958), 'message': Modello(M.m0966)})
+    await r.servizio(Modello(M.m0958), {'title': Modello(M.m0959), 'message': Modello(M.m0967)})
 
 
 async def s1394(r):
@@ -844,7 +844,7 @@ async def s1394(r):
 async def s1395(r):
     # script vmc_master_notifica_errore_media_player > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m0957), {'title': Modello(M.m0958), 'message': Modello(M.m0969)})
+    await r.servizio(Modello(M.m0958), {'title': Modello(M.m0959), 'message': Modello(M.m0970)})
 
 
 async def s1396(r):
@@ -1035,11 +1035,11 @@ async def s1411(r):
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
     await r.servizio('motore_timer.start', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_panic_button')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_accendi_spegni_avvisi'), c.N('switch.vmc_master_notifica_status_vmc'), c.N('switch.vmc_master_notifica_audio'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc'), c.N('binary_sensor.vmc_master_avvio_home_assistant_in_corso_per_audio')]})
-    await r.attendi(M.m0972, timeout=timedelta(days=0, seconds=60, microseconds=0))
+    await r.attendi(M.m0973, timeout=timedelta(days=0, seconds=60, microseconds=0))
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]})
-    r.variabili({'delta_in_corso': Modello(M.m0973), 'congelamento_in_corso': Modello(M.m0974)})
+    r.variabili({'delta_in_corso': Modello(M.m0974), 'congelamento_in_corso': Modello(M.m0975)})
     await r.servizio(c.N('script.vmc_master_azzera_booleans'), {})
     r.verifica()
     if r.prova((k0744, )):
@@ -1047,7 +1047,7 @@ async def s1411(r):
     r.verifica()
     if r.prova((k0745, )):
         await r.sotto(s1413)
-    await r.attendi(M.m0977, timeout=timedelta(days=0, seconds=10, microseconds=0))
+    await r.attendi(M.m0978, timeout=timedelta(days=0, seconds=10, microseconds=0))
     r.verifica()
     if r.prova((k0746, )):
         await r.sotto(s1414)

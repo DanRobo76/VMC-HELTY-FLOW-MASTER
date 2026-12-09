@@ -111,13 +111,14 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.1: +4, le due condizioni e i due titoli della notifica del Media Player; 10.3.2: +7,
     # ``senza_avvisi`` dei 7 rilanci «Save Selected … Entity», +1 il notification_id
     # ``{{ repeat.item }}`` delle notifiche tolte spegnendo Invio Notifica; 10.3.7: +1, il valore
-    # con i contesti delle ultime corse della finestra Opzioni
-    assert sum(inv.modelli.values()) == 3254
+    # con i contesti delle ultime corse della finestra Opzioni; 10.3.12: +1, la variabile ``ultima``
+    # del Registro Comandi e Scelte (l'ultima velocità letta, per la prima lettura dopo letture fallite)
+    assert sum(inv.modelli.values()) == 3255
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
-    # rilanci cambia, resta uno)
-    assert len(inv.posti) == 1037
+    # rilanci cambia, resta uno); 10.3.12: +1 la variabile ``ultima`` del Registro Comandi e Scelte
+    assert len(inv.posti) == 1038
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -137,9 +138,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # il contesto si legge dall'evento call_service (3), dalla 10.3.2 nei 7 rilanci «Save
     # Selected … Entity» (dalla 10.3.7 il contesto del cambio dell'elenco, 7) e, dalla 10.3.7,
     # come variabile ``context`` (1: la corsa della finestra Opzioni memorizza il suo); mai
-    # ``this``
+    # ``this``; 10.3.12: +2 ``last_changed``, la lettura fallita e la fine del riallineamento nella
+    # scelta letta dopo letture fallite del Registro Comandi e Scelte
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1005,
+        "last_changed": 1007,
         "context": 11,
         "last_reported": 1,
     }

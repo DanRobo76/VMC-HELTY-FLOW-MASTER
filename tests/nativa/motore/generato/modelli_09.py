@@ -9,7 +9,7 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
-def m1032(c, V):
+def m1033(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -41,21 +41,21 @@ def m1032(c, V):
     return ''.join(_o)
 
 
-def m1033(c, V):
+def m1034(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} Nessuna Allerta Umidità Interna
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  Nessuna Allerta Umidità Interna'))
     return ''.join(_o)
 
 
-def m1034(c, V):
+def m1035(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} Allerta Black-Out
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  Allerta Black-Out'))
     return ''.join(_o)
 
 
-def m1035(c, V):
+def m1036(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -87,14 +87,14 @@ def m1035(c, V):
     return ''.join(_o)
 
 
-def m1036(c, V):
+def m1037(c, V):
     # VMC {{ states('sensor.vmc_master_nome_status') }} in Linea
     _o = []
     _o.extend(('VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  in Linea'))
     return ''.join(_o)
 
 
-def m1037(c, V):
+def m1038(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []

@@ -55,10 +55,10 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        2  repeat while
-  modelli: 3254 in tutto, 1037 testi distinti
+  modelli: 3255 in tutto, 1038 testi distinti
     2027  condizione
      433  trigger
-     300  variabili
+     301  variabili
      263  dati del servizio
      133  trigger (for)
       76  bersaglio del servizio
@@ -66,31 +66,31 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   20884  states
+   20886  states
     4277  is_state
     2118  now
      270  strptime
-     191  as_timestamp
+     193  as_timestamp
       56  state_attr
       22  expand
+      12  namespace
       11  device_name
       11  entity_name
-      11  namespace
        3  integration_entities
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 26038
+  totale: 26041
   per tipo di lettura:
-     20563  states()
+     20565  states()
       4263  is_state()
-       956  states.dominio.oggetto
+       957  states.dominio.oggetto
        182  expand()
         54  state_attr()
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     15320  condizione
+     15323  condizione
       9860  trigger
        294  variabili
        206  bersaglio del servizio
@@ -101,8 +101,8 @@ Letture nei modelli (entity_id costante)
   per entità letta:
      14791  aiutanti: input_boolean
       6455  altre entità del package: template sensor
-      2178  aiutanti: input_number
-      1199  altre entità del package: sensor tcp
+      2179  aiutanti: input_number
+      1201  altre entità del package: sensor tcp
        809  altre entità del package: template binary_sensor
        270  aiutanti: input_datetime
        258  aiutanti: input_select
@@ -310,21 +310,21 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
            0  indicabili da un nome composto
            0  mai toccate
-    letture: 1113  (states()=1104; states.dominio.oggetto=9)
-      per posizione: condizione=305; trigger=808
-      states.dominio.oggetto: (oggetto)=9
+    letture: 1114  (states()=1104; states.dominio.oggetto=10)
+      per posizione: condizione=306; trigger=808
+      states.dominio.oggetto: (oggetto)=10
       usi del valore letto:
           1104  states() | float
-             9  states.dominio.oggetto assegnato a una variabile
+            10  states.dominio.oggetto assegnato a una variabile
     trigger di stato: 0
     trigger a modello che le leggono: 404
     attese che le leggono: 0
     condizioni di stato: 0
-    condizioni a modello che le leggono: 13
+    condizioni a modello che le leggono: 14
     servizi chiamati: 6
            5  input_number.set_value [value=<costante>]
            1  recorder.purge_entities [keep_days=<costante>]
-    istanti letti: last_changed=9
+    istanti letti: last_changed=10
   input_select -> select: 14 voci
     voci:
            8  lette in un modello
@@ -772,12 +772,12 @@ Entity_id e nomi di servizio dinamici
         43  nome non di entità
         25  nome
   catene da trigger/this/repeat/wait/context:
-       198  trigger.id
+       199  trigger.id
         25  trigger.entity_id
         23  trigger.to_state.last_changed
         21  trigger.to_state.state
         15  trigger.to_state
-        12  trigger.from_state
+        13  trigger.from_state
         10  trigger.platform
         10  trigger.to_state.state.split
          8  repeat.item
@@ -786,31 +786,31 @@ Entity_id e nomi di servizio dinamici
          7  trigger.to_state.context.id
          4  repeat.index
          3  trigger.event.context.user_id
+         3  trigger.from_state.last_changed
          3  trigger.from_state.state.split
          2  trigger.event.data.entity_id
          2  trigger.event.data.service
-         2  trigger.from_state.last_changed
+         2  trigger.from_state.state
          1  context.id
          1  trigger.for
-         1  trigger.from_state.state
          1  trigger.id.split
          1  trigger.id.startswith
 
 Contesto e istanti
 ------------------
-  usi: 1017  (context=11; last_changed=1005; last_reported=1)
+  usi: 1019  (context=11; last_changed=1007; last_reported=1)
        917  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
         21  last_changed in bersaglio del servizio: trigger.to_state.last_changed
         20  last_changed in condizione: vel.last_changed
-         9  last_changed in condizione: fase.last_changed
+        10  last_changed in condizione: fase.last_changed
          9  last_changed in condizione: rete.last_changed
          7  context in dati del servizio: trigger.to_state.context.id
          7  last_changed in bersaglio del servizio: expand(['input_boolean.vmc_master_opzioni_calendario_main', 'input_boolean.vm...
          4  last_changed in bersaglio del servizio: expand(['input_boolean.vmc_master_opzioni_avvisi', 'input_boolean.vmc_master_...
          3  context in condizione: trigger.event.context.user_id
          3  last_changed in bersaglio del servizio: expand(['input_boolean.vmc_master_opzioni_interruttore_monitoraggio_sensori_e...
+         3  last_changed in condizione: trigger.from_state.last_changed
          2  last_changed in bersaglio del servizio: expand(['input_boolean.vmc_master_opzioni_free_heating_o_free_cooling', 'inpu...
-         2  last_changed in condizione: trigger.from_state.last_changed
          2  last_changed in condizione: trigger.to_state.last_changed
          1  context in dati del servizio: context.id
          1  last_changed in bersaglio del servizio: expand(['input_boolean.vmc_master_opzione_finestra_prossime_letture']) | sele...
@@ -826,10 +826,10 @@ Contesto e istanti
   per entità:
        551  last_changed: sensor.vmc_master_status_ventola
        369  last_changed: sensor.vmc_master_status_ip_interfaccia
-        47  last_changed: (da trigger o da una variabile)
+        48  last_changed: (da trigger o da una variabile)
         25  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
         11  context: (da trigger o da una variabile)
-         9  last_changed: input_number.vmc_master_fase_riallineamento_al_riavvio
+        10  last_changed: input_number.vmc_master_fase_riallineamento_al_riavvio
          1  last_changed: input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
          1  last_changed: input_boolean.vmc_master_spia_calendario_comando_non_eseguito
          1  last_changed: input_boolean.vmc_master_spia_co2_o_voc

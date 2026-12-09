@@ -126,7 +126,8 @@ def test_registro_copre_tutti_i_comandi_di_velocita() -> None:
                and t["id"] == "comando" for t in eventi)
     (lettura,) = [t for t in registro["triggers"] if t["trigger"] == "state"]
     assert lettura["entity_id"] == GREZZA and lettura["id"] == "lettura"
-    assert lettura["not_from"] == ["unavailable", "unknown"] and lettura["not_to"] == ["unavailable", "unknown"]
+    # dalla 10.3.12 anche i cambi da «non disponibile» (prima velocità letta dopo letture fallite, A2-R1)
+    assert "not_from" not in lettura and lettura["not_to"] == ["unavailable", "unknown"]
     mappa = eval(re.search(r"\{\{ (\{.*\}) \}\}", registro["variables"]["codici"]).group(1))  # noqa: S307
     assert mappa == servizi
 
@@ -178,8 +179,9 @@ def test_nuove_entita_nelle_copie_gemelle() -> None:
 
 # ------------------------------------------------------------------ D: letture ravvicinate dopo un comando
 def test_letture_ravvicinate_dopo_ogni_comando_dell_automazione() -> None:
-    """Un trigger per OGNI shell_command di velocità; solo i comandi senza utente (dell'automazione) con la VMC ON-Line;
-    7 letture, una al secondo, interrotte se la VMC va OFF-Line; un nuovo comando fa ripartire le letture (restart)."""
+    """Un trigger per OGNI shell_command di velocità; solo i comandi senza utente (dell'automazione) con la VMC ON-Line
+    (dalla 10.3.12 anche con la velocità leggibile); 7 letture, una al secondo, interrotte se la VMC va OFF-Line (dalla
+    10.3.12 con la velocità non leggibile); un nuovo comando fa ripartire le letture (restart)."""
     letture = _auto("VMC Master - Letture Ravvicinate")
     assert letture["mode"] == "restart"
     eventi = letture["triggers"]

@@ -231,7 +231,7 @@ command_line:
 ################### Inizio Creazione Sensori Principali della VMC  ########################################################################################################################################################
 sensor:
   - platform: tcp
-    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1101 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 683 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
+    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1103 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 683 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
     host: 999.999.999.999                        # INDIRIZZO IP DELLA VMC MASTER
     port: 5001                                 # PORTA 5001 DELLA VMC IMPOSTAZIONE DI DEFAULT
     timeout: 3
@@ -4859,7 +4859,7 @@ input_number:
     icon: mdi:knob
 
 ################### Inizio Creazione Fase di Riallineamento delle Allerte al Riavvio di Home Assistant ###################
-  vmc_master_fase_riallineamento_al_riavvio:                                    # [CONFIGURAZIONE, 529 RICHIAMI] [INTERFACCIA, 18 RICHIAMI] [AUTOMAZIONE, 591 RICHIAMI] FASE DEL RIALLINEAMENTO DELLE ALLERTE FINITE A HOME ASSISTANT SPENTO (0 = FUNZIONAMENTO NORMALE)
+  vmc_master_fase_riallineamento_al_riavvio:                                    # [CONFIGURAZIONE, 530 RICHIAMI] [INTERFACCIA, 18 RICHIAMI] [AUTOMAZIONE, 591 RICHIAMI] FASE DEL RIALLINEAMENTO DELLE ALLERTE FINITE A HOME ASSISTANT SPENTO (0 = FUNZIONAMENTO NORMALE)
     name: "Fase Riallineamento Allerte al Riavvio"
     min: 0
     max: 4
@@ -34996,10 +34996,12 @@ automation:
       (Automazione VMC Master, Calendario, Rimando della Scelta) è un comando dell'automazione e ne annota l'ora per
       ogni velocità. Annota l'ora in cui la lettura passa a ogni velocità (un comando non ancora letto dopo l'invio è
       ancora in viaggio verso la VMC) e, come scelta dell'utente, una velocità letta che cambia senza un comando
-      dell'automazione con quella velocità negli ultimi 20 secondi (App Air Guard o telecomando della VMC). Serve
-      all'Automazione VMC Master, che allo scadere di un'attesa aspetta che la VMC esegua un comando ancora in viaggio,
-      e al Rimando della Scelta. È separata dall'Automazione VMC Master per non accodarle un evento (mode: queued) a ogni
-      comando.
+      dell'automazione con quella velocità negli ultimi 20 secondi (App Air Guard o telecomando della VMC), anche quando
+      è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima, salvo la Velocità 1 (la VMC può
+      ripartire da sola a Velocità 1 dopo un taglio della corrente) e salvo le letture fallite iniziate prima della fine
+      del riallineamento delle allerte dopo un avvio di Home Assistant. Serve all'Automazione VMC Master, che allo
+      scadere di un'attesa aspetta che la VMC esegua un comando ancora in viaggio, e al Rimando della Scelta. È separata
+      dall'Automazione VMC Master per non accodarle un evento (mode: queued) a ogni comando.
     mode: queued
     max: 50
     triggers:
@@ -35053,9 +35055,6 @@ automation:
         id: comando
       - trigger: state
         entity_id: sensor.vmc_master_status_ventola
-        not_from:
-          - unavailable
-          - unknown
         not_to:
           - unavailable
           - unknown
@@ -35070,14 +35069,21 @@ automation:
       letture: >-
         {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
         {{ (r if r | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list }}
+      ultima: >-
+        {%- set ns = namespace(i=-1, ts=0) -%}
+        {%- for t in letture -%}{%- if t > ns.ts -%}{%- set ns.i = loop.index0 -%}{%- set ns.ts = t -%}{%- endif -%}{%- endfor -%}
+        {{ ns.i }}
     actions:
-      - alias: Lettura passata a un'altra velocità -> ora annotata per quella velocità
+      - alias: >-
+          Lettura passata a un'altra velocità (anche dopo letture fallite o all'avvio, se diversa dall'ultima velocità
+          letta) -> ora annotata per quella velocità
         if:
           - condition: template
             value_template: >-
               {%- set da = trigger.from_state.state.split(',') if trigger.id == 'lettura' and trigger.from_state is not none else [] -%}
               {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
-              {{ da | length > 1 and a | length > 1 and a[1] != da[1] and a[1] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] }}
+              {{ trigger.id == 'lettura' and a | length > 1 and a[1] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              and ((da | length > 1 and a[1] != da[1]) or (da | length < 2 and (a[1] | int) != ultima)) }}
         then:
           - action: input_text.set_value
             target:
@@ -35116,13 +35122,23 @@ automation:
           - alias: >-
               Velocità letta cambiata senza un comando dell'automazione con quella velocità negli ultimi 20 secondi e
               senza un tasto della finestra Telecomando con quella velocità negli ultimi 20 secondi -> scelta dall'App Air Guard o dal
-              telecomando della VMC
+              telecomando della VMC; vale anche per la prima velocità letta dopo letture fallite, se diversa dall'ultima letta
+              prima, salvo la Velocità 1 (la VMC può ripartire da sola a Velocità 1 dopo un taglio della corrente) e salvo le
+              letture fallite iniziate prima della fine del riallineamento delle allerte dopo un avvio di Home Assistant (la
+              prima lettura dopo l'avvio non è una scelta) [Foglio Logiche A23 e A27]
             conditions:
               - condition: template
                 value_template: >-
                   {%- set da = trigger.from_state.state.split(',') if trigger.id == 'lettura' and trigger.from_state is not none else [] -%}
                   {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
+                  {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
                   {%- if da | length > 1 and a | length > 1 and a[1] != da[1] and a[1] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] -%}
+                    {{ ora - comandi[a[1] | int] >= 20 and not (scelta[0] == a[1] and scelta[2] == 'scheda' and ora - (scelta[1] | float(0)) < 20) }}
+                  {%- elif a | length > 1 and a[1] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007']
+                        and trigger.from_state is not none and trigger.from_state.state == 'unavailable'
+                        and ultima >= 0 and (a[1] | int) != ultima
+                        and (fase is none or (fase.state | float(0) == 0
+                             and as_timestamp(trigger.from_state.last_changed) > as_timestamp(fase.last_changed))) -%}
                     {{ ora - comandi[a[1] | int] >= 20 and not (scelta[0] == a[1] and scelta[2] == 'scheda' and ora - (scelta[1] | float(0)) < 20) }}
                   {%- else -%}
                     false
@@ -35273,9 +35289,11 @@ automation:
       velocità della VMC ogni secondo per 7 secondi, oltre alla lettura normale ogni 5 secondi. Una VMC lenta può
       metterci circa 6 secondi a eseguire un comando: una velocità scelta in quei secondi dall'App Air Guard o dal
       telecomando della VMC, che Home Assistant non vede, viene così letta prima che il comando in viaggio la cancelli e
-      il Rimando della Scelta la può rimandare. Un nuovo comando fa ripartire i 7 secondi; con la VMC OFF-Line le letture
-      si fermano. I tasti della finestra Telecomando non servono: Home Assistant li vede subito. I tempi
-      dell'automazione non cambiano.
+      il Rimando della Scelta la può rimandare. Un nuovo comando fa ripartire i 7 secondi. Le letture partono e
+      continuano con la VMC ON-Line o con la sua velocità leggibile (dopo il ritorno della VMC la velocità si legge prima
+      che il controllo Ping la veda di nuovo ON-Line); si fermano solo con la VMC OFF-Line e la velocità non leggibile.
+      I tasti della finestra Telecomando non servono: Home Assistant li vede subito. I tempi dell'automazione non
+      cambiano.
     mode: restart
     triggers:
       - trigger: event
@@ -35319,16 +35337,19 @@ automation:
           domain: shell_command
           service: vmc_master_freecooling
     conditions:
-      - alias: Comando dell'automazione (senza utente) con la VMC ON-Line
+      - alias: Comando dell'automazione (senza utente) con la VMC ON-Line o con la sua velocità leggibile [Foglio Logiche A27]
         condition: template
         value_template: >-
-          {{ trigger.event.context.user_id is none and states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line' }}
+          {{ trigger.event.context.user_id is none and (states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line'
+          or states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']) }}
     actions:
       - alias: Lettura della velocità ogni secondo per 7 secondi
         repeat:
           while:
             - condition: template
-              value_template: "{{ repeat.index <= 7 and states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line' }}"
+              value_template: >-
+                {{ repeat.index <= 7 and (states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line'
+                or states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']) }}
           sequence:
             - delay:
                 seconds: 1

@@ -9,7 +9,7 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
-def m0403(c, V):
+def m0404(c, V):
     # {%- if trigger.platform != 'template' -%} true {%- elif trigger.id == 'PdR Vel. 1-> Imp...
     v__i = V.get('_i', J.MANCANTE)
     v__r = V.get('_r', J.MANCANTE)
