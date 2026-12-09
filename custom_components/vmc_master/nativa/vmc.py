@@ -31,7 +31,6 @@ from homeassistant.core import (
     HomeAssistant,
     callback,
 )
-from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.restore_state import async_get as restore_state
 
 from .client import ClientVMC
@@ -64,9 +63,6 @@ MEMORIZZATE = {
 }
 CHIAVE_PING = "sensor.status_ip"
 CHIAVE_VERSIONE = "sensor.versione_repository"
-# 10.3.12: aperto il pannello «Informazioni» della scheda si controllano le release (README),
-# al massimo una volta al minuto (``LetturaVersione.recente``)
-PANNELLO_INFORMAZIONI = "switch.opzioni_lettura_sensori"
 
 
 def _testo(valore: Any) -> str:
@@ -145,14 +141,6 @@ class VMCNativa:
             await coordinatore.async_refresh()
             self._annulla.append(coordinatore.avvia_periodica())
         self._annulla.append(self.medie.async_add_listener(self._medie))
-        if self.versione is not None:
-            self._annulla.append(
-                async_track_state_change_event(
-                    self.hass,
-                    [self.stato.entity_id(PANNELLO_INFORMAZIONI)],
-                    self._pannello_informazioni,
-                )
-            )
         self.stato.avvia()
         if self.hass.state is CoreState.running:
             self._attiva_trigger()
@@ -160,28 +148,6 @@ class VMCNativa:
             self._annulla_via = cambi_interni(self.hass).ascolta(
                 EVENT_HOMEASSISTANT_START, self._al_via, una_volta=True
             )
-
-    @callback
-    def _pannello_informazioni(self, evento: Event[EventStateChangedData]) -> None:
-        """10.3.12: aperto il pannello «Informazioni» (interruttore da spento ad acceso) la
-        versione dell'ultima release si rilegge, se l'ultima lettura (all'avvio, ogni 24
-        ore, «Agg. Sensori» o un'altra apertura) è partita più di un minuto fa."""
-        nuovo, vecchio = evento.data["new_state"], evento.data["old_state"]
-        if (
-            nuovo is None
-            or nuovo.state != "on"
-            or (vecchio is not None and vecchio.state == "on")
-        ):
-            return
-        versione = self.versione
-        assert versione is not None  # ascoltato solo con la lettura della versione
-        if versione.recente:
-            return
-        # come «Agg. Sensori» (``async_update`` dell'entità): ``async_refresh``
-        self.hass.async_create_task(
-            versione.async_refresh(),
-            f"VMC {self.nome}: versione all'apertura del pannello Informazioni",
-        )
 
     @callback
     def _al_via(self, _evento: Event) -> None:

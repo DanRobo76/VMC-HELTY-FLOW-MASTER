@@ -90,7 +90,7 @@ import logging
 from collections.abc import Awaitable, Callable
 from contextvars import Token
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import timedelta
 from typing import Any, Self
 
 import aiohttp
@@ -99,7 +99,7 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.debounce import Debouncer
-from homeassistant.helpers.event import async_call_later, async_track_time_change
+from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.script import CONFIGURATION_ERRORS
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
@@ -126,9 +126,6 @@ INTESTAZIONI_VERSIONE = {
     "User-Agent": "Home Assistant REST sensor",
 }
 ATTESA_VERSIONE = 30  # secondi, come timeout: 30 del sensore rest
-# 10.3.12: secondi dall'inizio di una lettura della versione in cui l'apertura del pannello
-# «Informazioni» non la rilegge (README: «al massimo una volta al minuto»)
-ATTESA_PANNELLO_INFORMAZIONI = 60
 PING_TENTATIVI = 3
 PING_DURATA = 4  # secondi, come ping -w 4
 # 10.3.4, Home Assistant fermo durante una lettura (vedi in alto)
@@ -647,38 +644,6 @@ class LetturaVersione(LetturaPeriodica[str]):
         """Prepara la lettura giornaliera della versione."""
         super().__init__(hass, entry, "VMC versione repository", 86400)
         self.url = url
-        # 10.3.12: vero per un minuto dall'inizio di ogni lettura (all'avvio, ogni 24 ore,
-        # «Agg. Sensori», pannello «Informazioni»): il pannello allora non rilegge (README:
-        # «al massimo una volta al minuto»)
-        self.recente = False
-        self._fine_recente: CALLBACK_TYPE | None = None
-
-    async def async_refresh(self) -> None:
-        """Una lettura; ``recente`` per un minuto da adesso."""
-        self._annulla_fine_recente()
-        self.recente = True
-        self._fine_recente = async_call_later(
-            self.hass, ATTESA_PANNELLO_INFORMAZIONI, self._non_piu_recente
-        )
-        await super().async_refresh()
-
-    @callback
-    def _non_piu_recente(self, _ora: datetime) -> None:
-        self._fine_recente = None
-        self.recente = False
-
-    @callback
-    def _annulla_fine_recente(self) -> None:
-        if self._fine_recente is not None:
-            self._fine_recente()
-            self._fine_recente = None
-
-    @callback
-    def ferma_periodica(self) -> None:
-        """Ferma il giro delle letture e (10.3.12) il minuto di ``recente``: scaricando la
-        VMC non resta nessun timer."""
-        super().ferma_periodica()
-        self._annulla_fine_recente()
 
     async def _async_update_data(self) -> str:
         """Il tag dell'ultima release; non disponibile se GitHub non risponde."""

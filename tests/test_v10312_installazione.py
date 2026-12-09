@@ -1,7 +1,7 @@
 """10.3.12: installazione e ciclo di vita della voce (audit A5 della 10.3.11).
 
 Le prove dell'audit (``a5-scratch/prove``) diventate test permanenti: falliscono sulla
-10.3.11 e passano dalla 10.3.12.
+10.3.11 e passano dalla 10.3.12 (tranne i controlli, che passano sempre, e R10).
 
 - R1: il Profilo Inizializzazione automatico di una VMC nuova non si perde scaricando la voce
   (Ricarica, Cambia IP, Disattiva) con la VMC OFF-Line dopo i 140 s, senza errori nel registro;
@@ -10,18 +10,22 @@ Le prove dell'audit (``a5-scratch/prove``) diventate test permanenti: falliscono
 - R4: Prima Installazione, collegamento non riuscito a finestra chiusa: una notifica.
 - R6: VMC aggiunta spenta: il titolo diventa il nome della VMC quando torna ON-Line.
 - R8: nessun nome di entità con spazi in testa o in coda.
-- R10: aperto il pannello «Informazioni» le release si controllano (al massimo una volta al
-  minuto).
+- R10 (rilievo non confermato, nessuna correzione): aperto il Pannello Informazioni la scheda
+  controlla le release (al massimo una volta al minuto), come dicono i README.
 - R11: l'avviso «package della VMC ‹nome› ancora presente» sparisce dopo i due passi che chiede.
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
+import re
 import shutil
+import subprocess
 import threading
 from contextlib import ExitStack
 from datetime import timedelta
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -58,7 +62,6 @@ from tests.nativa.passaggio.banco import (
 
 INVIO = "switch.vmc_master_segnale_luminoso"
 STATUS_VMC = "sensor.vmc_master_status_ip_interfaccia"
-PANNELLO = "switch.vmc_master_opzioni_lettura_sensori"
 
 
 async def _base(hass: HomeAssistant) -> None:
@@ -711,171 +714,159 @@ async def test_r8_nomi_senza_spazi_in_testa_o_in_coda(hass: HomeAssistant) -> No
         await hass.async_block_till_done()
 
 
-# --- R10: release controllate all'apertura del pannello «Informazioni» ---------------------
+# --- R10: release controllate all'apertura del Pannello Informazioni ----------------------
+#
+# Rilievo dell'audit non confermato: il controllo all'apertura del Pannello Informazioni c'è
+# già, nella scheda (vmc-master-card.js, ``_clicInformazioni`` → ``_controllaAggiornamenti``,
+# dalla 9.0.0b19, lo stesso commit della frase dei README). La prova dell'audit apriva la
+# finestra «Informazioni» (interruttore ``opzioni_lettura_sensori``), non il pannello
+# ``<details>`` «Informazioni» al suo interno (quello delle 23 voci). Questi test tengono vera la
+# frase dei README: passano sulla 10.3.11 e dopo (nessuna correzione).
 
 
 def _letture_versione() -> int:
     return LetturaVersione._async_update_data.await_count  # AsyncMock del banco
 
 
-class Orologio:
-    """Il tempo dei timer, un secondo alla volta (``async_fire_time_changed``; l'orologio
-    di Home Assistant resta quello vero, come nella prova dell'audit)."""
-
-    def __init__(self) -> None:
-        self.ora = dt_util.utcnow()
-
-    async def avanza(self, hass: HomeAssistant, secondi: int) -> None:
-        for _ in range(secondi):
-            self.ora += timedelta(seconds=1)
-            async_fire_time_changed(hass, self.ora)
-            await hass.async_block_till_done()
-
-
-async def _apri_o_chiudi_pannello(hass: HomeAssistant) -> None:
-    """Come la scheda: ``switch.toggle`` sull'interruttore del pannello."""
-    await hass.services.async_call(
-        "switch", "toggle", {"entity_id": PANNELLO}, blocking=True
-    )
-    await hass.async_block_till_done()
-
-
-async def _avvia_con_pannello(hass: HomeAssistant) -> None:
+async def test_r10_controllo_all_avvio(hass: HomeAssistant) -> None:
+    """Prova dell'audit: «controllate all'avvio di Home Assistant»."""
+    prima = _letture_versione()
     await _base(hass)
     with patch.object(cf, "async_nome_vmc", AsyncMock(return_value=None)):
         await aggiungi_e_avvia(hass, [voce("master")])
-    assert hass.states.get(PANNELLO).state == "off"
-
-
-async def test_r10_controllo_all_avvio(hass: HomeAssistant) -> None:
-    """Controllo (prova dell'audit): «controllate all'avvio di Home Assistant»."""
-    prima = _letture_versione()
-    await _avvia_con_pannello(hass)
     assert _letture_versione() - prima == 1
 
 
-async def test_r10_apertura_pannello_informazioni(hass: HomeAssistant) -> None:
-    """Prova dell'audit. README: «… e all'apertura del pannello «Informazioni» (in questo
-    caso al massimo una volta al minuto)»: aperto 70 s dopo l'avvio, una lettura in più,
-    anche un minuto dopo l'apertura; chiuderlo non legge; riaperto più di un minuto dopo la
-    lettura, un'altra."""
-    orologio = Orologio()
-    await _avvia_con_pannello(hass)
-    await orologio.avanza(hass, 70)
-    prima = _letture_versione()
-    await _apri_o_chiudi_pannello(hass)
-    assert hass.states.get(PANNELLO).state == "on"
-    await orologio.avanza(hass, 65)  # anche un minuto dopo l'apertura: una sola
-    assert _letture_versione() - prima == 1
-    await _apri_o_chiudi_pannello(hass)  # chiuso: nessuna lettura
-    assert hass.states.get(PANNELLO).state == "off"
-    assert _letture_versione() - prima == 1
-    await _apri_o_chiudi_pannello(hass)  # riaperto 65 s dopo la lettura: una
-    assert _letture_versione() - prima == 2
-
-
-def _minuto_della_versione(hass: HomeAssistant) -> list[float]:
-    """I secondi che mancano alla fine del minuto dopo l'ultima lettura della versione
-    (il timer di ``LetturaVersione``), uno per timer in attesa."""
-    return [
-        h.when() - hass.loop.time()
-        for h in hass.loop._scheduled  # noqa: SLF001
-        if not h.cancelled()
-        and any(
-            getattr(getattr(a, "target", None), "__name__", "") == "_non_piu_recente"
-            for a in h._args  # noqa: SLF001
-        )
-    ]
-
-
-async def _fine_del_minuto(hass: HomeAssistant) -> None:
-    """Il minuto dopo l'ultima lettura passa (e con lui i timer più brevi)."""
-    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=61))
-    await hass.async_block_till_done()
-
-
-async def test_r10_al_massimo_una_volta_al_minuto(hass: HomeAssistant) -> None:
-    """Ogni lettura (qui quella dell'avvio e quella del pannello) apre un minuto in cui il
-    pannello aperto non rilegge: il timer è di 60 s; finito il minuto il pannello rilegge;
-    il pannello che resta acceso o sparisce non legge."""
-    await _avvia_con_pannello(hass)
-    prima = _letture_versione()
-    (resta,) = _minuto_della_versione(hass)
-    assert 0 < resta <= 60
-    await _apri_o_chiudi_pannello(hass)  # aperto entro il minuto della lettura dell'avvio
-    assert _letture_versione() == prima
-    await _apri_o_chiudi_pannello(hass)
-    await _fine_del_minuto(hass)
-    assert not _minuto_della_versione(hass)
-    await _apri_o_chiudi_pannello(hass)  # finito il minuto: una lettura
-    assert _letture_versione() - prima == 1
-    (resta,) = _minuto_della_versione(hass)
-    assert 59 < resta <= 60
-    await _apri_o_chiudi_pannello(hass)
-    await _apri_o_chiudi_pannello(hass)  # riaperto subito: nessuna
-    assert _letture_versione() - prima == 1
-    await _fine_del_minuto(hass)
-    hass.states.async_set(
-        PANNELLO, "on", {**hass.states.get(PANNELLO).attributes, "prova": 1}
-    )  # resta acceso: nessuna nuova apertura
-    hass.states.async_remove(PANNELLO)  # tolto: nessuna lettura
-    await hass.async_block_till_done()
-    assert _letture_versione() - prima == 1
-
-
-async def test_r10_agg_sensori_resta_una_lettura(hass: HomeAssistant) -> None:
-    """Prova dell'audit: «Agg. Sensori» legge una volta; il pannello aperto entro un minuto
-    da quella lettura non rilegge, dopo sì."""
-    await _avvia_con_pannello(hass)
-    await _fine_del_minuto(hass)  # il minuto della lettura dell'avvio
+async def test_r10_agg_sensori_una_lettura(hass: HomeAssistant) -> None:
+    """Prova dell'audit: «con «Agg. Sensori»», una lettura in più."""
+    await _base(hass)
+    with patch.object(cf, "async_nome_vmc", AsyncMock(return_value=None)):
+        await aggiungi_e_avvia(hass, [voce("master")])
     prima = _letture_versione()
     await hass.services.async_call(
         "button", "press", {"entity_id": "button.vmc_master_upgrade_sensors"}, blocking=True
     )
-    for _ in range(30):  # le pause di 2 s dello script (il minuto non passa)
+    for _ in range(30):  # le pause di 2 s dello script
         async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=2.5))
         await hass.async_block_till_done()
     assert _letture_versione() - prima == 1
-    await _apri_o_chiudi_pannello(hass)
-    assert _letture_versione() - prima == 1
-    await _apri_o_chiudi_pannello(hass)
-    await _fine_del_minuto(hass)
-    await _apri_o_chiudi_pannello(hass)
-    assert _letture_versione() - prima == 2
 
 
-async def test_r10_senza_lettura_della_versione(hass: HomeAssistant) -> None:
-    """Senza la lettura della versione (simulatore) il pannello non si segue."""
-    from custom_components.vmc_master.nativa.vmc import VMCNativa
+SCHEDA_JS = (
+    Path(__file__).parent.parent
+    / "custom_components"
+    / "vmc_master"
+    / "frontend"
+    / "vmc-master-card.js"
+)
 
-    nativa = VMCNativa(hass, None, "senza", "192.0.2.1", versione=False)
-    with patch(
-        "custom_components.vmc_master.nativa.vmc.async_track_state_change_event"
-    ) as segui:
-        await nativa.avvia()
-    try:
-        assert nativa.versione is None
-        segui.assert_not_called()
-    finally:
-        nativa.ferma()
-        await hass.async_block_till_done()
+# La scheda vera caricata in node; i clic arrivano come dal browser (evento «click» sulla
+# scheda, con il percorso <b> → <summary> → <details>). Per ogni passo: ora (ms), testo del
+# titolo, pannello già aperto?, la chiamata va in errore?; esce l'elenco delle chiamate.
+PROVA_PANNELLO = r"""
+const classi = {};
+globalThis.window = globalThis;
+globalThis.document = {};
+globalThis.HTMLElement = class extends EventTarget {};
+globalThis.customElements = { get: (n) => classi[n], define: (n, c) => { classi[n] = c; } };
+await import(new URL("./scheda.mjs?v=prova", import.meta.url).href);
+console.info = () => {};
+console.warn = () => {};
+const [stati, passi] = [JSON.parse(process.argv[2]), JSON.parse(process.argv[3])];
+const scheda = new (classi["vmc-master-card"])();
+const chiamate = [];
+let errore = false;
+scheda._hass = {
+  states: Object.fromEntries(stati.map((id) => [id, { state: "v.10.3.11" }])),
+  callService: (dominio, azione, dati) => {
+    chiamate.push([dominio, azione, dati]);
+    return errore ? Promise.reject(new Error("rete assente")) : Promise.resolve();
+  },
+};
+let adesso = 0;
+Date.now = () => adesso;
+const esiti = [];
+for (const [ora, titolo, aperto, inErrore] of passi) {
+  adesso = ora;
+  errore = inErrore;
+  const pannello = { tagName: "DETAILS", open: aperto };
+  const sommario = { tagName: "SUMMARY", textContent: titolo, parentElement: pannello,
+                     getRootNode: () => ({}) };
+  const evento = new Event("click");
+  evento.composedPath = () => [{ tagName: "B" }, sommario, pannello];
+  const prima = chiamate.length;
+  scheda.dispatchEvent(evento);
+  await new Promise((fatto) => setTimeout(fatto, 0));
+  esiti.push(chiamate.slice(prima));
+}
+console.log(JSON.stringify(esiti));
+"""
+
+SENSORI = ["sensor.vmc_master_versione_repository", "sensor.vmc_zona_versione_repository"]
 
 
-async def test_r10_nessun_timer_dopo_lo_scaricamento(hass: HomeAssistant) -> None:
-    """Il minuto dopo una lettura della versione si conta con un timer: fermando la VMC
-    (scaricando la voce) non resta nel ciclo degli eventi."""
-    await _avvia_con_pannello(hass)
-    entry = hass.config_entries.async_entries(DOMAIN)[0]
-    versione = entry.runtime_data.vmc.vmc.versione
-    assert versione.recente and _minuto_della_versione(hass)
-    versione.ferma_periodica()
-    versione.ferma_periodica()  # già fermata: niente da fare
-    assert not _minuto_della_versione(hass)
-    await versione.async_refresh()
-    assert versione.recente and _minuto_della_versione(hass)
-    await hass.config_entries.async_unload(entry.entry_id)
-    await hass.async_block_till_done()
-    assert not _minuto_della_versione(hass)
+def _clic_sul_pannello(
+    tmp_path: Path, stati: list[str], passi: list[tuple[int, str, bool, bool]]
+) -> list[list[list]]:
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node non installato")
+    shutil.copyfile(SCHEDA_JS, tmp_path / "scheda.mjs")
+    (tmp_path / "prova.mjs").write_text(PROVA_PANNELLO, encoding="utf-8")
+    uscita = subprocess.run(
+        [node, str(tmp_path / "prova.mjs"), json.dumps(stati), json.dumps(passi)],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    )
+    return json.loads(uscita.stdout)
+
+
+def test_r10_scheda_controlla_all_apertura_del_pannello_informazioni(
+    tmp_path: Path,
+) -> None:
+    """README: «controllate … all'apertura del pannello «Informazioni» (in questo caso al
+    massimo una volta al minuto)». Aprendo il pannello la scheda aggiorna «Versione
+    Repository» di tutte le VMC (come «Agg. Sensori»); non chiudendolo, non per gli altri
+    pannelli, non due volte nello stesso minuto; dopo un controllo non riuscito, subito."""
+    controllo = [["homeassistant", "update_entity", {"entity_id": SENSORI}]]
+    passi = [
+        (1_000_000, " Informazioni ", False, False),  # aperto: un controllo
+        (1_030_000, "Informazioni", True, False),  # chiuso: nessuno
+        (1_040_000, "Informazioni", False, False),  # riaperto entro il minuto: nessuno
+        (1_061_000, "Informazioni", False, False),  # dopo il minuto: uno
+        (1_200_000, "Schemi", False, False),  # un altro pannello: nessuno
+        (1_300_000, "Informazioni", False, True),  # controllo non riuscito
+        (1_301_000, "Informazioni", False, False),  # si riprova subito
+    ]
+    esiti = _clic_sul_pannello(tmp_path, SENSORI, passi)
+    assert esiti == [controllo, [], [], controllo, [], controllo, controllo]
+
+
+def test_r10_scheda_senza_sensore_della_versione(tmp_path: Path) -> None:
+    """Senza nessun sensore «Versione Repository» la scheda non chiama niente."""
+    assert _clic_sul_pannello(tmp_path, [], [(1_000_000, "Informazioni", False, False)]) == [
+        []
+    ]
+
+
+@pytest.mark.parametrize(
+    "scheda",
+    [
+        "custom_components/vmc_master/nativa/scheda_nativa.txt",
+        "custom_components/vmc_master/package/vmc_master_scheda_manuale_interfaccia.txt",
+    ],
+)
+def test_r10_pannello_informazioni_nella_scheda(scheda: str) -> None:
+    """Il titolo che la scheda segue è quello del Pannello Informazioni (testo del titolo
+    «Informazioni»), nella finestra «Informazioni» della scheda."""
+    testo = (Path(__file__).parent.parent / scheda).read_text(encoding="utf-8")
+    titoli = re.findall(r"<details><summary>(.*?)</summary>", testo)
+    informazioni = [t for t in titoli if re.sub(r"<[^>]+>", "", t).strip() == "Informazioni"]
+    assert informazioni == ["<b>Informazioni</b>"]
+    finestra = testo.rindex("opzioni_lettura_sensori", 0, testo.index("<summary><b>Informazioni"))
+    assert testo.index("<summary><b>Informazioni") - finestra < 5000
 
 
 # --- R11: avviso «package della VMC ‹nome› ancora presente» --------------------------------
