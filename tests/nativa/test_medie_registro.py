@@ -81,7 +81,8 @@ async def test_statistiche_uguali_al_servizio(
                 f"sensor.vmc_{NOME}_temp_interna_numeric",
                 f"sensor.vmc_{NOME}_hum_interna_numeric",
             ],
-            "start_time": (dt_util.now() - timedelta(days=84))
+            # 10.3.12: «84 giorni fa» in UTC, come il package (audit A4-R3)
+            "start_time": (dt_util.utcnow() - timedelta(days=84))
             .replace(microsecond=0)
             .isoformat(),
             "period": "hour",

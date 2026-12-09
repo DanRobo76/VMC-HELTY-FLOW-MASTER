@@ -2347,7 +2347,7 @@ template:
           statistic_ids:
             - sensor.vmc_master_temp_interna_numeric
             - sensor.vmc_master_hum_interna_numeric
-          start_time: "{{ (now() - timedelta(days=84)).replace(microsecond=0).isoformat() }}"
+          start_time: "{{ (utcnow() - timedelta(days=84)).replace(microsecond=0).isoformat() }}"
           period: hour
           types:
             - mean
