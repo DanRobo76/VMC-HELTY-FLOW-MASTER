@@ -3,6 +3,7 @@
   "name": "VMC Master",
   "after_dependencies": [
     "logger",
+    "recorder",
     "template"
   ],
   "categories": [

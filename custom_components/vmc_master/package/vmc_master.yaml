@@ -2648,14 +2648,13 @@ template:
         icon: mdi:home-clock-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_calcolo_aria_scambiata_totale # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 0 RICHIAMI]
+      - default_entity_id: sensor.vmc_master_status_calcolo_aria_scambiata_totale # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 0 RICHIAMI]
         name: "Totale Aria Scambiata al Giorno"
         unit_of_measurement: 'm³'
-        state_class: total_increasing                                           # STATISTICHE ORARIE A LUNGO TERMINE (MAI CANCELLATE DALLA PULIZIA PERIODICA DEL DATABASE): IL GRAFICO MOSTRA ANCHE I GIORNI PASSATI, ORA PER ORA, ANCHE SE A MEZZANOTTE LO SCRIPT «AZZERA TOTALE ARIA SCAMBIATA» CANCELLA IL DETTAGLIO AL SECONDO; total_increasing: IL TOTALE CRESCE E A MEZZANOTTE RIPARTE DA 0
+        state_class: total_increasing                                           # STATISTICHE ORARIE A LUNGO TERMINE (MAI CANCELLATE DALLA PULIZIA PERIODICA DEL DATABASE): IL GRAFICO MOSTRA ANCHE I GIORNI PASSATI, ORA PER ORA, ANCHE SE A MEZZANOTTE LO SCRIPT «AZZERA TOTALE ARIA SCAMBIATA» CANCELLA IL DETTAGLIO AL SECONDO; total_increasing: IL TOTALE CRESCE E A MEZZANOTTE RIPARTE DA 0; 10.3.11: IL TOTALE NON SCENDE MAI, TRANNE QUANDO TORNA A 0: LO SCRIPT «AZZERA TOTALE ARIA SCAMBIATA» AZZERA I CONTATORI UNO ALLA VOLTA E IL TOTALE RESTA AL VALORE DI PRIMA FINCHE' NON SONO TUTTI A 0 (UN SOLO CAMBIO, PER ESEMPIO 30 -> 0): A SCALINI (30 -> 20 -> 10 -> 0) LE STATISTICHE CONTEREBBERO ARIA MAI SCAMBIATA E IL REGISTRO DI HOME ASSISTANT SCRIVEREBBE «not strictly increasing»
         unique_id: vmc_master_status_calcolo_aria_scambiata_totale
         state: >
-          {{
-            (
+          {% set totale = (
               states('input_number.vmc_master_aria_scambiata_v1') | float(0) +
               states('input_number.vmc_master_aria_scambiata_v2') | float(0) +
               states('input_number.vmc_master_aria_scambiata_v3') | float(0) +
@@ -2663,8 +2662,9 @@ template:
               states('input_number.vmc_master_aria_scambiata_iperventilazione') | float(0) +
               states('input_number.vmc_master_aria_scambiata_notte') | float(0) +
               states('input_number.vmc_master_aria_scambiata_freecooling') | float(0)
-            ) | round(3)
-          }}
+            ) | round(3) %}
+          {% set prima = states('sensor.vmc_master_status_calcolo_aria_scambiata_totale') | float(0) %}
+          {{ totale if totale == 0 or totale >= prima else prima }}
         icon: mdi:home-clock-outline
 
   - sensor:

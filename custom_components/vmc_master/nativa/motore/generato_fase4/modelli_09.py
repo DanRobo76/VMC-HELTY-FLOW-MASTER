@@ -2114,9 +2114,13 @@ def m1151(c, V):
 
 
 def m1152(c, V):
-    # {{ ( states('input_number.vmc_master_aria_scambiata_v1') | float(0) + states('input_num...
+    # {% set totale = ( states('input_number.vmc_master_aria_scambiata_v1') | float(0) + stat...
+    v_totale = v_prima = J.MANCANTE
     _o = []
-    _o.append(J.testo(J.f_round(((((((J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v1')), 0) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v2')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v3')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v4')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_iperventilazione')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_notte')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_freecooling')), 0)), 3)))
+    v_totale = J.f_round(((((((J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v1')), 0) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v2')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v3')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v4')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_iperventilazione')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_notte')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_freecooling')), 0)), 3)
+    _o.append('\n')
+    v_prima = J.f_float(c.states(c.N('sensor.vmc_master_status_calcolo_aria_scambiata_totale')), 0)
+    _o.extend((' ', J.testo((J.leggi(v_totale, 'totale') if ((J.leggi(v_totale, 'totale') == 0) or (J.leggi(v_totale, 'totale') >= J.leggi(v_prima, 'prima'))) else J.leggi(v_prima, 'prima')))))
     return ''.join(_o)
 
 

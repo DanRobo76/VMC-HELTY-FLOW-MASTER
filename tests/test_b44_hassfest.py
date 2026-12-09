@@ -110,12 +110,13 @@ def test_integrazioni_importate_nel_manifest() -> None:
 
 
 def test_after_dependencies_senza_doppioni() -> None:
-    """after_dependencies: l'integrazione importata (logger) e template, mai ripetute fra le
-    dependencies. Template non è più importata dalla b46: nel manifest resta l'ordine di avvio
-    dopo l'integrazione template (il package della beta) che c'era dalla b44; trace non serve
-    più (dalla b46 il motore non ha automazioni né tracce)."""
+    """after_dependencies: le integrazioni importate (logger; dalla 10.3.11 recorder, per la
+    cancellazione dello storico dei due totali rimasta da fare all'avvio) e template, mai
+    ripetute fra le dependencies. Template non è più importata dalla b46: nel manifest resta
+    l'ordine di avvio dopo l'integrazione template (il package della beta) che c'era dalla b44;
+    trace non serve più (dalla b46 il motore non ha automazioni né tracce)."""
     manifest = json.loads((CC / "manifest.json").read_text(encoding="utf-8"))
-    assert manifest["after_dependencies"] == ["logger", "template"]
+    assert manifest["after_dependencies"] == ["logger", "recorder", "template"]
     assert not set(manifest["after_dependencies"]) & set(manifest["dependencies"])
     # hassfest vuole domain e name per primi, poi le chiavi in ordine alfabetico
     chiavi = list(manifest)

@@ -30,7 +30,9 @@ template, tcp, ping e rest):
   il suo motore (una lampadina a colori mostra lo stato della VMC), agganciato agli script
   del motore (``ScriptInterno.aggancia``);
 - le statistiche orarie dei due totali dell'aria scambiata (10.3.8, statistiche.py):
-  «Pulisci cronologia Entità» cancella anche quelle (``ScriptInterno.aggancia``).
+  «Pulisci cronologia Entità» cancella anche quelle (``ScriptInterno.aggancia``); dalla
+  10.3.11 all'avvio la cancellazione dello storico dei due totali rimasta da fare
+  (``StatisticheTotali.avvia``).
 
 Il collegamento con la voce di configurazione dell'integrazione è della fase 5:
 ``VMCAssemblata.avvia`` riceve chi aggiunge le entità a Home Assistant (``aggiungi``),
@@ -265,6 +267,9 @@ class VMCAssemblata:
             self._annulla.append(
                 interni.script[f"vmc_{self.nome}_{chiave}"].aggancia(aggancio)
             )
+        # 10.3.11: la cancellazione dello storico dei due totali rimasta da fare (Home
+        # Assistant riavviato o VMC ricaricata nei 30 s dopo l'azzeramento)
+        self._annulla.append(self.statistiche.avvia())
         # 10.3.1: VMC tolta (eliminata, disattivata o ricaricata): la lampadina torna com'era
         self._annulla.append(self.segnale.lascia)
 

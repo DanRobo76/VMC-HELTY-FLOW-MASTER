@@ -204,7 +204,8 @@ def test_readme_ping_e_timer(percorso: Path) -> None:
         f" nessun ping riceve risposta, OFF-Line compare circa {spento} secondi dopo l'inizio"
         " del controllo. Il conto alla rovescia del Ping parte dalla fine del controllo"
         " precedente: il controllo successivo comincia di solito quando il conto segna circa"
-        f" {acceso}-{acceso + 1} secondi.</sub>"
+        # 10.3.11: dopo, la frase sulla ripetizione (tests/nativa/test_v10311_letture.py)
+        f" {acceso}-{acceso + 1} secondi. Se Home Assistant resta fermo"
     ) == 1
     assert testo.count(
         "[Sensori - Selezionati → Timer Lettura Dati VMC]. Sensori Ventilazione reads"
@@ -219,5 +220,6 @@ def test_readme_ping_e_timer(percorso: Path) -> None:
         f" the unit to be ON-Line, and the check takes about {acceso} seconds; if no ping gets"
         f" a reply, OFF-Line appears about {spento} seconds after the check starts. The Ping"
         " countdown starts from the end of the previous check: the next check usually begins"
-        f" when the countdown shows about {acceso}-{acceso + 1} seconds.</sub>"
+        f" when the countdown shows about {acceso}-{acceso + 1} seconds. If Home Assistant"
+        " stays stopped"
     ) == 1
