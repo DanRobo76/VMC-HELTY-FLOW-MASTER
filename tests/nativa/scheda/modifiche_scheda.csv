@@ -1684,6 +1684,9 @@ riga;colonna;tipo;posto;prima;dopo
 10899;28;nome;elenco;input_select.vmc_master_selected_notification_device;select.vmc_master_selected_notification_device
 10900;28;nome;elenco;input_select.vmc_master_speed_umidita;select.vmc_master_speed_umidita
 10901;28;nome;elenco;input_select.vmc_master_selected_media_player_entity;select.vmc_master_selected_media_player_entity
+10902;1;voce nuova;elenco;input_select.vmc_master_selected_media_player_entity;select.vmc_master_selected_tts_engine
+10902;1;voce nuova;elenco;input_select.vmc_master_selected_media_player_entity;select.vmc_master_selected_tts_voice
+10902;1;voce nuova;elenco;input_select.vmc_master_selected_media_player_entity;sensor.vmc_master_entita_escluse_recorder
 10902;28;nome;elenco;input_number.vmc_master_offset_temp_interna;number.vmc_master_offset_temp_interna
 10903;28;nome;elenco;input_number.vmc_master_offset_temp_esterna;number.vmc_master_offset_temp_esterna
 10904;28;nome;elenco;input_number.vmc_master_offset_umidita_interna;number.vmc_master_offset_umidita_interna
@@ -1887,6 +1890,19 @@ riga;colonna;tipo;posto;prima;dopo
 11092;28;nome;elenco;script.vmc_master_azzera_aria_scambiata;button.vmc_master_azzera_aria_scambiata
 11093;28;nome;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_pulisci_cronologia_audio
 11094;1;elenco;elenco;script.vmc_master_audio_status_velocita;
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_pulisci_cronologia_entita
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_velocita_0
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_velocita_1
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_velocita_2
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_velocita_3
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_velocita_4
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_notturna
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_iperventilazione
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_freecooling
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_sensori_on
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_sensori_off
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_pannello_led_on
+11094;1;voce nuova;elenco;script.vmc_master_pulisci_cronologia_audio;button.vmc_master_pannello_led_off
 11095;1;elenco;elenco;script.vmc_master_audio_allerta_umidita_interna;
 11096;1;elenco;elenco;script.vmc_master_audio_nessuna_allerta_umidita_interna;
 11097;1;elenco;elenco;script.vmc_master_audio_allerta_co2;

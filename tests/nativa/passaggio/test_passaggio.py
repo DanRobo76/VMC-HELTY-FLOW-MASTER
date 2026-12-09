@@ -106,6 +106,17 @@ AIUTANTI = [
 ]
 
 
+# 10.3.12 (audit A4-R2): «Entità escluse dal Recorder» non porta il valore dell'aiutante della
+# beta (le entità che il package escludeva dal Recorder): dice quali entità della VMC il
+# Recorder non registra; qui il Recorder non c'è, quindi «unknown»
+ESCLUSE = "input_select.entita_escluse_recorder"
+
+
+def _senza_escluse(valori: dict[str, str]) -> dict[str, str]:
+    """I valori senza «Entità escluse dal Recorder», che nella nativa non viene dalla beta."""
+    return {k: v for k, v in valori.items() if k != ESCLUSE}
+
+
 def _tolte(nome: str) -> set[str]:
     """Gli entity_id della beta tolti dalla b46: il campo dell'IP, il suo esito, il
     comando, il sensore che lo verificava e l'automazione «Cambio IP VMC»."""
@@ -289,7 +300,8 @@ async def test_passaggio_di_una_vmc(
 
             # i 240 aiutanti: stesso valore di B
             valori_c = _valori_nativi(nativa, vmc, "master", aiutanti)
-            assert valori_c == oracolo
+            assert valori_c[ESCLUSE] == "unknown"
+            assert _senza_escluse(valori_c) == _senza_escluse(oracolo)
 
             # i 10 sensori con memoria
             for chiave, stato_b in memorie_b.items():
@@ -534,7 +546,8 @@ async def test_passaggio_di_tre_vmc(
                     valori = _valori_nativi(
                         nativa, voce_c.runtime_data.vmc, nome, aiutanti
                     )
-                    assert valori == oracoli[nome]
+                    assert valori[ESCLUSE] == "unknown"
+                    assert _senza_escluse(valori) == _senza_escluse(oracoli[nome])
                 assert "switch.vmc_master_notifica_audio" in await _scheda(
                     nativa, voci[0].entry_id
                 )
@@ -626,7 +639,8 @@ async def test_cartella_gia_tolta_con_voci_rimaste(
             else scritti[k]
             for k in aiutanti
         }
-        assert valori == attesi
+        assert valori[ESCLUSE] == "unknown"
+        assert _senza_escluse(valori) == _senza_escluse(attesi)
         for chiave, stato_a in memorie_a.items():
             stato = beta.states.get(stato_a.entity_id)
             assert stato.state == stato_a.state, chiave

@@ -538,4 +538,5 @@ def test_riga_nella_scheda(nome: str) -> None:
         "entity": f"select.vmc_{nome}_selected_tts_engine",
         "secondary_info": "last-updated",
     }
-    assert testo.count("select.vmc_master_selected_tts_engine") == 1
+    # la riga e (10.3.12) la voce dell'elenco di «Pulisci cronologia Entità»
+    assert testo.count("select.vmc_master_selected_tts_engine") == 2
