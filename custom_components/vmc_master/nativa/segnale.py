@@ -182,7 +182,6 @@ from homeassistant.components.light import (
     EFFECT_OFF,
     ColorMode,
 )
-from homeassistant.components.light import DATA_COMPONENT as COMPONENTE_LUCI
 from homeassistant.components.number import NumberMode, RestoreNumber
 from homeassistant.components.select import SelectEntity
 from homeassistant.components.sensor import SensorEntity
@@ -212,6 +211,7 @@ from homeassistant.core import (
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import CONTEXT_RECENT_TIME_SECONDS, Entity
+from homeassistant.helpers.entity_platform import async_get_platforms
 from homeassistant.helpers.event import (
     TrackStates,
     async_call_later,
@@ -730,13 +730,14 @@ def membri_configurati(
             return _membri_scritti(gruppo, {ATTR_ENTITY_ID: [
                 er.async_resolve_entity_id(registro, m) for m in elenco if isinstance(m, str)
             ]})
-    componente = hass.data.get(COMPONENTE_LUCI)
-    entita = componente.get_entity(gruppo) if componente is not None else None
-    if (
-        entita is None
-        or getattr(getattr(entita, "platform", None), "platform_name", None) != PIATTAFORMA_GRUPPI
-        or not isinstance(attributi := entita.extra_state_attributes, Mapping)
-    ):
+    # gruppo YAML: la sua entità fra quelle delle piattaforme luce dell'integrazione dei gruppi
+    # (funzione pubblica di Home Assistant, niente chiavi di hass.data di altre integrazioni)
+    entita = None
+    for piattaforma in async_get_platforms(hass, PIATTAFORMA_GRUPPI):
+        if piattaforma.domain == DOMINIO_LUCE and gruppo in piattaforma.entities:
+            entita = piattaforma.entities[gruppo]
+            break
+    if entita is None or not isinstance(attributi := entita.extra_state_attributes, Mapping):
         return ()
     return _membri_scritti(gruppo, attributi)
 
