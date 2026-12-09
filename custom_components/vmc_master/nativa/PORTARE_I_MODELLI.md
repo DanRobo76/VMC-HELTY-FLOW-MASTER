@@ -12,7 +12,8 @@ senza `vmc_master_`: `sensor.vmc_master_co2_status` → `"sensor.co2_status"`.
 - `stato`: la funzione stessa. Restituisce lo **stato finale** come lo mostra Home
   Assistant: testo già senza spazi all'inizio e alla fine; `on`/`off` per i sensori binari.
 - `icona=`: funzione per un'icona scritta con un modello (un'icona fissa non si porta).
-- `disponibile=`: funzione per `availability` (False → stato `unavailable`).
+- `disponibile=`: funzione per `availability` (False → stato `unavailable`; l'icona resta
+  quella di prima, come in Home Assistant).
 - `ritardo_on=`: funzione per `delay_on` (secondi); la funzione `stato` restituisce allora
   la condizione prima del ritardo.
 

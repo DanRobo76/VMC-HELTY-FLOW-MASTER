@@ -125,15 +125,29 @@ class Calcolo:
             return _ERRORE_STATO
 
     def icona(self, chiave: str) -> str | None:
-        """Icona calcolata; se il template dell'icona va in errore l'icona manca (None)."""
+        """Icona calcolata; se il template dell'icona va in errore l'icona manca (None).
+
+        10.3.12: come Home Assistant, un modello con la disponibilità non rende l'icona
+        mentre non è disponibile: resta quella di prima (ricordata nella memoria del
+        lettore; la prima volta si rende, come all'avvio del sensore)."""
         m = MODELLI[chiave]
         assert self.lettore is not None and m.icona is not None
+        ricordo = f"{chiave}|icona"
+        if (
+            m.disponibile is not None
+            and ricordo in self.lettore.memoria
+            and not self._disponibile(m)
+        ):
+            return self.lettore.memoria[ricordo]
         try:
-            return m.icona(self.lettore)
+            icona = m.icona(self.lettore)
         except RuntimeError:
             raise
         except Exception:  # noqa: BLE001
-            return None
+            icona = None
+        if m.disponibile is not None:
+            self.lettore.memoria[ricordo] = icona
+        return icona
 
     def condizione(self, chiave: str) -> str:
         """Per un sensore con «delay_on»: la condizione prima del ritardo (on/off)."""

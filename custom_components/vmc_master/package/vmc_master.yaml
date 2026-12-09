@@ -216,7 +216,7 @@ command_line:
         - wifi_networks
 # >>> FINE SEZIONE INSTALLA VMC (SOLO MASTER, RIMOSSA DA VMC_SCRIPT_CLONA.SH) <<<
   - sensor:
-      name: vmc_master_status_ip                                                # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 0 RICHIAMI] SENSORE DI RAGGIUNGIBILITA' DELLA VMC: UN SOLO PING OGNI 10 S (3 TENTATIVI A 1 S, DURATA MASSIMA 4 S); USA IL PROTOCOLLO ICMP E NON LA PORTA 5001, QUINDI NON ENTRA IN CONFLITTO CON LE LETTURE TCP DEI SENSORI
+      name: vmc_master_status_ip                                                # [CONFIGURAZIONE, 7 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 0 RICHIAMI] SENSORE DI RAGGIUNGIBILITA' DELLA VMC: UN SOLO PING OGNI 10 S (3 TENTATIVI A 1 S, DURATA MASSIMA 4 S); USA IL PROTOCOLLO ICMP E NON LA PORTA 5001, QUINDI NON ENTRA IN CONFLITTO CON LE LETTURE TCP DEI SENSORI
       unique_id: vmc_master_status_ip
       # Un solo ping: 3 tentativi a 1 s di distanza, durata massima 4 s (prima: lock + 3 tentativi fino a 12 s, causa dei timeout)
       command: >-
@@ -642,6 +642,9 @@ template:
           {% else %}
             mdi:fan-chevron-down
           {% endif %}
+        # 10.3.12: senza un ping (sensore non disponibile, per esempio mentre la VMC si ricarica) non disponibile, mai «ON-Line»
+        availability: >
+          {{ states('sensor.vmc_master_status_ip') in ['ON-Line', 'OFF-Line'] }}
 
   - binary_sensor:
       - default_entity_id: binary_sensor.vmc_master_black_out_rilevato          # [CONFIGURAZIONE, 367 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 446 RICHIAMI] BLACK-OUT RILEVATO: ON QUANDO UNA DELLE CONDIZIONI DEI TRIGGER «BLACK-OUT» DELL'AUTOMAZIONE (STESSO TESTO, 1:1) E' VERA DA ALMENO «ATTESA BLACK-OUT RILEVAZIONE» SECONDI; CON L'AUTOMAZIONE IN MODALITA' QUEUED FA USCIRE I CICLI DI CONFERMA DELLA VELOCITA', COME FACEVA IL RIAVVIO DELLA MODALITA' RESTART
