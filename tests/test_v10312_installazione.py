@@ -6,6 +6,8 @@ Le prove dell'audit (``a5-scratch/prove``) diventate test permanenti: falliscono
 - R1: il Profilo Inizializzazione automatico di una VMC nuova non si perde scaricando la voce
   (Ricarica, Cambia IP, Disattiva) con la VMC OFF-Line dopo i 140 s, senza errori nel registro;
   «Status VMC» non passa per «ON-Line» con la VMC spenta mentre la voce si scarica.
+- R3: «Password della rete VMC» con la regola della VMC (da 8 a 32 caratteri ASCII).
+- R4: Prima Installazione, collegamento non riuscito a finestra chiusa: una notifica.
 - R6: VMC aggiunta spenta: il titolo diventa il nome della VMC quando torna ON-Line.
 - R11: l'avviso «package della VMC ‹nome› ancora presente» sparisce dopo i due passi che chiede.
 """
@@ -233,6 +235,270 @@ def test_r1_icona_status_vmc_non_disponibile() -> None:
     assert calcolo().icona(chiave) == "mdi:fan-alert"  # resta quella di prima
     ping["valore"] = "ON-Line"
     assert calcolo().icona(chiave) == "mdi:fan-chevron-down"
+
+
+# --- R3: «Password della rete VMC» con la regola della VMC --------------------------------
+
+
+def _richiesta(password_vmc: str) -> dict[str, str]:
+    return {
+        "ap_ssid": "VMC_00AA11BB",
+        "ap_password": password_vmc,
+        "home_ssid": "CasaWiFi",
+        "home_password": "passwordcasa",
+        "final_ip": "",
+    }
+
+
+@pytest.mark.parametrize(
+    ("password_vmc", "codice"),
+    [
+        ("a" * 33, "invalid_ap_password"),
+        ("b" * 40, "invalid_ap_password"),
+        ("c" * 63, "invalid_ap_password"),
+        ("0123456789abcdef" * 4, "invalid_ap_password"),  # 64 cifre esadecimali
+        ("1234567", "invalid_ap_password"),
+        ("", "invalid_ap_password"),
+        ("pässwörd", "unsupported_encoding"),  # come la password del Wi-Fi di casa
+        ("12345678*", "ambiguous_padding"),
+    ],
+)
+def test_r3_password_rete_vmc_rifiutata(password_vmc: str, codice: str) -> None:
+    """Il testo dice «da 8 a 32 caratteri»: fuori dalla regola della VMC, errore."""
+    with pytest.raises(motore.Failure) as errore:
+        motore.normalize_request(_richiesta(password_vmc))
+    assert errore.value.code == codice
+
+
+def test_r3_messaggio_della_lunghezza() -> None:
+    """Il messaggio del motore (mostrato in italiano) dice i limiti, come la traduzione."""
+    with pytest.raises(motore.Failure) as errore:
+        motore.normalize_request(_richiesta("a" * 40))
+    assert errore.value.message == (
+        "Password della rete VMC non valida: da 8 a 32 caratteri (quella di fabbrica è "
+        "12345678)."
+    )
+
+
+@pytest.mark.parametrize("password_vmc", ["12345678", "x" * 32, "A1$@!%?&-_ .,;:#"])
+def test_r3_password_rete_vmc_accettata(password_vmc: str) -> None:
+    motore.normalize_request(_richiesta(password_vmc))
+
+
+# --- R4: Prima Installazione, collegamento non riuscito a finestra chiusa ------------------
+
+
+class MotoreFinto:
+    """Il motore: la ricerca trova la rete VMC; il collegamento (o la verifica) aspetta
+    ``via`` e non riesce (la VMC torna in Access Point: password di casa sbagliata), oppure
+    riesce con ``riesce``."""
+
+    def __init__(self, riesce: bool = False) -> None:
+        self.via = threading.Event()
+        self.finito = threading.Event()
+        self.riesce = riesce
+
+    def esegui(self, config_dir, azione, dati=None, avanzamento=None):
+        if azione == "scan":
+            return {}
+        self.via.wait(10)
+        try:
+            if self.riesce:
+                return {"ip": "192.168.1.50"}
+            raise pi.Failure(
+                "back_to_access_point", "La VMC è tornata in Access Point."
+            )
+        finally:
+            self.finito.set()
+
+    def stato(self, config_dir):
+        return {
+            "vmc_networks": [{"ssid": "VMC_00AA11BB", "signal": 70, "band": "2.4 GHz"}],
+            "wifi_networks": [{"ssid": "CasaWiFi", "signal": 50}],
+        }
+
+    def rete_del_server(self, config_dir):
+        return "CasaWiFi"
+
+    def rete_da_ripristinare(self, config_dir):
+        return "CasaWiFi"
+
+    def ultima_vmc(self, config_dir):
+        return {}
+
+
+def _motore_finto(m: MotoreFinto) -> ExitStack:
+    pila = ExitStack()
+    pila.enter_context(patch.object(cf, "is_hassio", lambda _h: True))
+    for nome in ("esegui", "stato", "rete_del_server", "rete_da_ripristinare", "ultima_vmc"):
+        pila.enter_context(patch.object(pi, nome, getattr(m, nome)))
+    return pila
+
+
+async def _fino_al_collegamento(hass: HomeAssistant) -> str:
+    assert await async_setup_component(hass, "persistent_notification", {})
+    r = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    fid = r["flow_id"]
+    r = await hass.config_entries.flow.async_configure(fid, {"next_step_id": "da_installare"})
+    for _ in range(5):  # ricerca delle reti
+        if r["type"].value != "progress":
+            break
+        await hass.async_block_till_done()
+        r = await hass.config_entries.flow.async_configure(fid)
+    assert r["type"].value == "form" and r["step_id"] == "rete_vmc", r
+    r = await hass.config_entries.flow.async_configure(
+        fid,
+        {
+            "rete_vmc": "VMC_00AA11BB",
+            "password_vmc": "12345678",
+            "rete_casa": "CasaWiFi",
+            "password_casa": "sbagliata1",
+        },
+    )
+    assert r["type"].value == "progress" and r["step_id"] == "collega", r
+    return fid
+
+
+def _notifiche_vmc(hass: HomeAssistant) -> dict[str, dict]:
+    return {
+        k: v
+        for k, v in _async_get_or_create_notifications(hass).items()
+        if k.startswith(DOMAIN)
+    }
+
+
+async def _motore_finito(hass: HomeAssistant, m: MotoreFinto) -> None:
+    m.via.set()
+    await hass.async_add_executor_job(m.finito.wait, 10)
+    for _ in range(5):
+        await hass.async_block_till_done(wait_background_tasks=True)
+        await asyncio.sleep(0.01)
+
+
+async def test_r4_collegamento_non_riuscito_a_finestra_aperta_si_vede(
+    hass: HomeAssistant,
+) -> None:
+    """Controllo: con la finestra aperta l'errore compare nella finestra «errore», nessuna
+    notifica."""
+    m = MotoreFinto()
+    with _motore_finto(m):
+        fid = await _fino_al_collegamento(hass)
+        await _motore_finito(hass, m)
+        r = await hass.config_entries.flow.async_configure(fid)
+        assert r["type"].value == "menu" and r["step_id"] == "errore", r
+        assert "Access Point" in r["description_placeholders"]["errore"]
+        hass.config_entries.flow.async_abort(fid)
+        await hass.async_block_till_done()
+    assert not _notifiche_vmc(hass)
+
+
+@pytest.mark.parametrize(
+    ("lingua", "titolo", "pezzi"),
+    [
+        (
+            "en",
+            "VMC Master: Connection failed",
+            ("Filter alarm LED", "To try again: *Settings → Devices & services"),
+        ),
+        (
+            "it",
+            "VMC Master: Collegamento non riuscito",
+            (
+                "La VMC è tornata in Access Point.",
+                "LED Allarme filtri",
+                "Per riprovare: *Impostazioni → Dispositivi e servizi",
+            ),
+        ),
+    ],
+)
+async def test_r4_collegamento_non_riuscito_a_finestra_chiusa_si_segnala(
+    hass: HomeAssistant, caplog, lingua: str, titolo: str, pezzi: tuple[str, ...]
+) -> None:
+    """Finestra chiusa durante il collegamento, collegamento non riuscito: una notifica
+    con il messaggio del motore e la tabella dei lampeggi (come l'Access Point
+    dell'ingranaggio), niente errori nel registro."""
+    hass.config.language = lingua
+    m = MotoreFinto()
+    with _motore_finto(m):
+        fid = await _fino_al_collegamento(hass)
+        hass.config_entries.flow.async_abort(fid)  # l'utente chiude la finestra
+        await hass.async_block_till_done()
+        await _motore_finito(hass, m)
+    notifiche = _notifiche_vmc(hass)
+    assert list(notifiche) == [f"{DOMAIN}_collegamento"], notifiche
+    notifica = notifiche[f"{DOMAIN}_collegamento"]
+    assert notifica["title"] == titolo
+    for pezzo in pezzi:
+        assert pezzo in notifica["message"], notifica["message"]
+    assert "{errore}" not in notifica["message"]
+    assert not [r for r in caplog.records if r.levelname == "ERROR"]
+
+
+async def test_r4_nuovo_collegamento_toglie_la_notifica(hass: HomeAssistant) -> None:
+    """Un nuovo collegamento toglie la notifica del collegamento non riuscito di prima."""
+    m = MotoreFinto()
+    with _motore_finto(m):
+        fid = await _fino_al_collegamento(hass)
+        hass.config_entries.flow.async_abort(fid)
+        await hass.async_block_till_done()
+        await _motore_finito(hass, m)
+        assert _notifiche_vmc(hass)
+        m2 = MotoreFinto(riesce=True)
+        with _motore_finto(m2):
+            fid = await _fino_al_collegamento(hass)
+            assert not _notifiche_vmc(hass)
+            hass.config_entries.flow.async_abort(fid)
+            await hass.async_block_till_done()
+            await _motore_finito(hass, m2)
+    # collegamento riuscito a finestra chiusa: nessuna notifica (si riprende con
+    # «Continua con la VMC appena collegata»)
+    assert not _notifiche_vmc(hass)
+
+
+async def test_r4_errore_gia_arrivato_e_finestra_chiusa(hass: HomeAssistant) -> None:
+    """Il collegamento è finito con un errore che la finestra non ha ancora mostrato e la
+    finestra si chiude: la notifica arriva lo stesso (l'errore non resta in un compito che
+    nessuno legge)."""
+    assert await async_setup_component(hass, "persistent_notification", {})
+    with patch.object(pi, "ultima_vmc", lambda _c: {}):
+        r = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+    flusso = hass.config_entries.flow._progress[r["flow_id"]]
+    finito = hass.loop.create_future()
+    finito.set_exception(pi.Failure("back_to_access_point", "La VMC è tornata in Access Point."))
+    flusso._azione, flusso._task = "configure", finito
+    hass.config_entries.flow.async_abort(r["flow_id"])
+    await hass.async_block_till_done()
+    assert list(_notifiche_vmc(hass)) == [f"{DOMAIN}_collegamento"]
+
+
+async def test_r4_ricerca_non_riuscita_dopo_la_chiusura_nessuna_notifica(
+    hass: HomeAssistant,
+) -> None:
+    """Un altro lavoro del motore (ricerca, verifica) non riuscito a finestra chiusa: nessuna
+    notifica (riaprendo si rifà), niente errori non letti."""
+    assert await async_setup_component(hass, "persistent_notification", {})
+    with patch.object(pi, "ultima_vmc", lambda _c: {}):
+        r = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+    flusso = hass.config_entries.flow._progress[r["flow_id"]]
+    via = threading.Event()
+
+    def esegui(*_args, **_kwargs):
+        via.wait(10)
+        raise pi.Failure("verification_timeout", "Nessuna risposta.")
+
+    with patch.object(pi, "esegui", esegui):
+        compito = flusso._avvia("verify", {"ip": "192.168.1.50"})
+        hass.config_entries.flow.async_abort(r["flow_id"])
+        via.set()
+        assert await compito == {}
+    await hass.async_block_till_done()
+    assert not _notifiche_vmc(hass)
 
 
 # --- R6: VMC aggiunta spenta, titolo quando si accende -------------------------------------

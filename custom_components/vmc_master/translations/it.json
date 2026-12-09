@@ -92,7 +92,7 @@
     },
     "progress": {
       "cerca": "Ricerca delle reti Wi-Fi VMC_xxxxxxxx in corso: pochi secondi.",
-      "collega": "Collegamento della VMC alla rete {rete_casa} in corso: da 1 a 3 minuti.\n\nIl Wi-Fi del server passa per circa un minuto sulla rete {rete_vmc}, poi torna com'era. Se Home Assistant è collegato alla rete di casa solo via Wi-Fi, questa pagina può perdere la connessione per quel tempo: la procedura continua lo stesso. Se la finestra si chiude, riaprire *Impostazioni → Dispositivi e servizi → pulsante «Aggiungi integrazione» in basso a destra → VMC Master* e scegliere «Continua con la VMC appena collegata».",
+      "collega": "Collegamento della VMC alla rete {rete_casa} in corso: da 1 a 3 minuti.\n\nIl Wi-Fi del server passa per circa un minuto sulla rete {rete_vmc}, poi torna com'era. Se Home Assistant è collegato alla rete di casa solo via Wi-Fi, questa pagina può perdere la connessione per quel tempo: la procedura continua lo stesso. Se la finestra si chiude, riaprire *Impostazioni → Dispositivi e servizi → pulsante «Aggiungi integrazione» in basso a destra → VMC Master* e scegliere «Continua con la VMC appena collegata». Se il collegamento non riesce, lo dice una notifica.",
       "verifica": "Verifica dell'IP {ip} in corso: deve rispondere la stessa VMC (fino a 30 secondi)."
     },
     "error": {
