@@ -18,7 +18,8 @@
 La correzione è meccanica e uguale in tutta la classe: 215 memorie della velocità (213 nell'automazione, 2 negli script
 delle Fasce), 571 cicli (211 nell'automazione, 360 negli script delle Fasce) e i 135 controlli «Comando non eseguito»
 dopo i cicli, più la traduzione nel motore nativo (generato_fase4, rigenerato; fedeltà in test_traduzione_fase4 e
-test_modelli_motore). Le prove col simulatore (Home Assistant vero, motore nativo) sono nel rapporto della correzione.
+test_modelli_motore; i 48 modelli della classe resi qui con il motore nativo e con Home Assistant). Le prove col
+simulatore (Home Assistant vero, motore nativo) sono nel rapporto della correzione.
 """
 
 from __future__ import annotations
