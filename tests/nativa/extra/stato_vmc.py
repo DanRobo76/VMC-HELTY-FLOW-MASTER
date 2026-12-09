@@ -74,6 +74,16 @@ EXTRA: dict[str, set[str]] = {
     "input_number.vmc_master_aria_scambiata_ricomincio": {"10", "9.5", "4.2", "none"},
 }
 
+# Dalla 10.3.11 il Totale Aria Scambiata legge il proprio stato (non scende se non a 0):
+# Home Assistant lo rende a ogni voce cambiata, e con due voci cambiate nello stesso giro il
+# risultato dipende dall'ordine (una somma intermedia piu' alta resta).
+PASSO_PASSO: dict[str, tuple[str, ...]] = {
+    "sensor.status_calcolo_aria_scambiata_totale": tuple(
+        f"input_number.vmc_master_aria_scambiata_{voce}"
+        for voce in ("v1", "v2", "v3", "v4", "iperventilazione", "notte", "freecooling")
+    ),
+}
+
 UN_SOLO_RISULTATO: dict[str, str] = {
     "sensor.versione_corrente": "testo fisso: «v.» e la versione dell'integrazione",
     "sensor.ip": "testo fisso: l'IP configurato della VMC (scritto nel package all'installazione)",

@@ -1,6 +1,6 @@
 ###########################################################################################################################################################################################################################
 #                                                                                                                                                                                                                         #
-#                                                          SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.10]                                                                                          #
+#                                                          SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.11]                                                                                          #
 #                                                                                                                                                                                                                         #
 # SVILUPPATO DA ING. DANILO ROBOTTI, ALLE PRIME ARMI CON HOME ASSISTANT :)                                                                                                                                                #
 #                                                                                                                                                                                                                         #
@@ -10413,9 +10413,9 @@ cards:
                         {%- if g < 84 -%}
                         <ha-icon icon="mdi:calendar-clock"></ha-icon><span style="padding-right: 10px;"></span> <strong>RISCHIO MUFFA: STATUS MEDIE</strong>
 
-                        - Media 4 Settimane: {{ [g, 28] | min | round(0) | int }} / 28 giorni{% if g >= 28 %} (completa){% endif %}
-                        - Media 8 Settimane: {{ [g, 56] | min | round(0) | int }} / 56 giorni{% if g >= 56 %} (completa){% endif %}
-                        - Media 12 Settimane: {{ [g, 84] | min | round(0) | int }} / 84 giorni
+                        - Media 4 Settimane: {{ [g, 28] | min | int }} / 28 giorni{% if g >= 28 %} (completa){% endif %}
+                        - Media 8 Settimane: {{ [g, 56] | min | int }} / 56 giorni{% if g >= 56 %} (completa){% endif %}
+                        - Media 12 Settimane: {{ [g, 84] | min | int }} / 84 giorni
 
                         Finché una media non è completa è calcolata sui soli giorni disponibili. Quando sono complete tutte e tre questo riquadro sparisce. Vedere Pannello Informazioni, voce 19.
                         {%- endif -%}
@@ -11545,7 +11545,7 @@ cards:
             cards:
               - type: markdown
                 content: >-
-                  <table align="center" width="100%"><tr><td width="45%"><a href="/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&category=integration"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/Video/anteprima_scene_IT.webp?v=20261204" width="100%" alt="Apri la pagina del Marketplace"></a></td><td>
+                  <table align="center" width="100%"><tr><td width="45%"><a href="/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&category=integration"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/Video/anteprima_scene_IT.webp?v=20261208" width="100%" alt="Apri la pagina del Marketplace"></a></td><td>
                   <b>VMC HELTY FLOW Plus/Elite</b><br>
                   Release installata: <b>{{ states('sensor.vmc_master_versione_corrente') }}</b><br>
                   {% set _i = states('sensor.vmc_master_versione_corrente') | trim | regex_replace('^[^0-9]*', '') %}{% set _rr = states('sensor.vmc_master_versione_repository') | trim %}{% set _r = _rr | regex_replace('^[^0-9]*', '') %}{% if not (_i is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$') and _r is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$')) %}<ha-icon icon="mdi:cloud-alert-outline"></ha-icon> {% if _i is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$') and _rr in ['Errore Connessione', 'unavailable'] %}Controllo aggiornamenti non riuscito (nessuna connessione a GitHub){% else %}Controllo aggiornamenti non riuscito{% endif %}{% else %}{% set _nr = (_r.split('b'))[0].split('.') | map('int') | list %}{% set _ni = (_i.split('b'))[0].split('.') | map('int') | list %}{% if _nr + [0] * (3 - _nr | length) + ([0, (_r.split('b'))[1] | int] if 'b' in _r else [1, 0]) > _ni + [0] * (3 - _ni | length) + ([0, (_i.split('b'))[1] | int] if 'b' in _i else [1, 0]) %}<ha-icon icon="mdi:arrow-up-bold-circle-outline"></ha-icon> <b>Aggiornamento disponibile: {{ states('sensor.vmc_master_versione_repository') }}</b>{% else %}<ha-icon icon="mdi:check-circle-outline"></ha-icon> Nessun aggiornamento{% endif %}{% endif %}<br>
@@ -13673,8 +13673,8 @@ cards:
                   tre, dopo 84 giorni, il riquadro sparisce; ricompare da solo se i dati ripartono da zero (per
                   esempio con una VMC nuova). Dopo il periodo di avvio le medie diventano mobili: a ogni
                   ricalcolo le ore più vecchie escono ed entrano le nuove, così ogni media usa sempre gli
-                  ultimi 28, 56 e 84 giorni (per esempio all'85° giorno la media di 12 Settimane va dal 2°
-                  all'85° giorno).
+                  ultimi 28, 56 e 84 giorni (per esempio dopo 85 giorni la media di 12 Settimane non
+                  contiene più il 1° giorno).
                   </td></tr></table>
 
 
@@ -13897,10 +13897,10 @@ cards:
                   <br><br>
                   </td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align="justify"><b>Totali del giorno.</b> Totale Aria Scambiata [m³] e Totale N° Ricambi Aria si azzerano a mezzanotte
                   (o con «Azzera Totale Aria Scambiata»). Il loro grafico mostra il giorno in corso secondo per
-                  secondo e i giorni passati ora per ora: 30 secondi dopo l'azzeramento il dettaglio al secondo
-                  si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home
-                  Assistant, che la pulizia periodica del database non cancella). «Pulisci cronologia Entità»
-                  cancella anche i valori orari.
+                  secondo e i giorni passati ora per ora: 30 secondi dopo l'azzeramento (o al riavvio, se Home
+                  Assistant si riavvia prima) il dettaglio al secondo si cancella dal database, mentre i valori
+                  orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del
+                  database non cancella). «Pulisci cronologia Entità» cancella anche i valori orari.
                   </td></tr></table>
                   <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_numero_ricambi.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_numero_ricambi.png?v=20261107" alt="Numero di ricambi d'aria del giorno" width="75%"></a>
 
@@ -13974,10 +13974,10 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#c8b33d">■</font> Giallo</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">ferma, senza flussi, LED lampeggiante</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Velocità 0 con un'allerta che blocca la VMC: Congelamento, Punto di Rugiada sfavorevole (interruttore PdR su ON), Free programmato sfavorevole, Diff. Temp. > 23 °C</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#c8b33d">■</font> Giallo</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">ferma, senza flussi, LED che respira</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">Velocità 0 con Avvisi presenti (Status Monitoraggio in Allerta: Free, Inquinanti, Umidità, sensori non calcolabili, Black-Out...) che non hanno fermato la VMC, anche se gli Avvisi sono disabilitati</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#c8b33d">■</font> Giallo</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC portata a Velocità 1 dalla Diff. Temp. > 23 °C</td></tr>
-                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#6dbccb">■</font> Blu</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC in funzione per allarme Umidità</td></tr>
+                  <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#6dbccb">■</font> Azzurro</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC in funzione per allarme Umidità</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#d45b5b">■</font> Rosso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC in funzione per allarme Inquinanti, anche insieme all'Umidità o con Punto di Rugiada / Free sfavorevoli</td></tr>
                   </table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/23_intestazione.png?v=20261203" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/23_intestazione.png?v=20261203" alt="Colore del LED e del flusso" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/23_intestazione.png?v=20261208" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/23_intestazione.png?v=20261208" alt="Colore del LED e del flusso" width="100%"></a>
                   </details><details><summary>Scritte Alert sotto i tasti</summary><table><tr><td align="justify">
                   <b>Scritte Alert sotto i tasti.</b> Sotto un tasto di velocità compare la scritta Alert quando, premendolo,
                   la VMC viene subito bloccata o ridotta da un'allerta già presente. Il tasto Velocità 0 non mostra mai
@@ -14005,8 +14005,8 @@ cards:
                   <b>Che cos'è.</b> Una lampadina smart a colori o un gruppo di luci, a scelta, ripete lo stato della VMC con il colore e il ritmo
                   del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico accende [Invio Segnale Luminoso]: chi non lo usa lo spegne.
                   Ogni VMC ha la sua lampadina: una lampadina o un gruppo scelto in una VMC sparisce dagli elenchi delle altre VMC, anche con [Invio Segnale Luminoso] su OFF. Un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina: scelto un gruppo, le sue lampadine spariscono dagli altri elenchi; scelta una lampadina, spariscono i gruppi che la contengono. Per liberare una lampadina, nella VMC che la usa scegliere un'altra lampadina o «Aggiorna Elenco Lampadine».
-                  Se due VMC hanno già la stessa lampadina (per esempio scelta prima della versione 10.3.9, o aggiunta dopo a un gruppo già scelto), la lampadina resta a quella che la sta usando e passa all'altra 1 s dopo che quella la lascia.
-                  Con un gruppo il colore e il ritmo vanno a ogni sua lampadina: una lampadina lenta o che non risponde non ferma le altre. Alla fine ogni lampadina torna com'era. Una lampadina aggiunta al gruppo durante il segnale prende subito il segnale; una lampadina tolta dal gruppo torna subito com'era (se è senza corrente, appena torna) e subito negli elenchi delle altre VMC. Eliminando o disattivando il gruppo le sue lampadine tornano subito com'erano.
+                  Se due VMC hanno già la stessa lampadina (per esempio scelta prima della versione 10.3.9, o aggiunta dopo a un gruppo già scelto), la lampadina resta a quella che la sta usando e passa all'altra 1 s dopo che quella la lascia. Succede anche riattivando una VMC disattivata, se intanto un'altra VMC ha scelto la sua lampadina (disattivando una VMC, la sua lampadina torna libera), e con un gruppo non disponibile di un'altra integrazione (non un gruppo di Home Assistant) mai visto disponibile con la versione 10.3.9 o successive: le sue lampadine restano negli elenchi delle altre VMC finché il gruppo non torna disponibile.
+                  Con un gruppo di Home Assistant il colore e il ritmo vanno a ogni sua lampadina: una lampadina lenta o che non risponde non ferma le altre. A un gruppo di Hue, ZHA, MQTT o di un'altra integrazione va un solo comando, che arriva anche alle lampadine disattivate in Home Assistant; con una sua lampadina spenta a mano, lampadina per lampadina. Alla fine ogni lampadina torna com'era. Una lampadina aggiunta al gruppo durante il segnale prende subito il segnale; una lampadina tolta dal gruppo torna subito com'era (se è senza corrente, appena torna) e subito negli elenchi delle altre VMC. Eliminando o disattivando il gruppo le sue lampadine tornano subito com'erano.
                   <br><br>
                   </td></tr></table></details><details><summary>Colori</summary><table><tr><td align="justify"><b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; il viola lampeggia sempre.
                   </td></tr></table>

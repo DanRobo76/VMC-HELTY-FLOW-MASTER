@@ -3,6 +3,7 @@
   "name": "VMC Master",
   "after_dependencies": [
     "logger",
+    "recorder",
     "template"
   ],
   "categories": [
@@ -25,5 +26,5 @@
   "requirements": [
     "icmplib>=3.0.4"
   ],
-  "version": "10.3.10"
+  "version": "10.3.11"
 }

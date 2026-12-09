@@ -1,5 +1,5 @@
 riga;colonna;tipo;posto;prima;dopo
-3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.3.10]
+3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.3.11]
 11;45;intestazione;commento;(https://github.com/DanRobo76/VMC-HELTY-FLOW-MARKETPLACE);(https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER)
 47;21;nome;condizione;timer.vmc_master_countdown_riattivazione_allerte;sensor.vmc_master_countdown_riattivazione_allerte
 48;13;condizione timer;condizione;state: active;state_not: [unknown, unavailable]
@@ -1571,6 +1571,9 @@ riga;colonna;tipo;posto;prima;dopo
 10287;31;nome;entity;input_boolean.vmc_master_opzione_finestra_prossime_letture;switch.vmc_master_opzione_finestra_prossime_letture
 10356;107;testo;modello markdown;Vedere Pannello Informazioni, Nota Entità Scelte non Disponibili.;Vedere Pannello Informazioni, voce 15, Nota Entità Scelte non Disponibili.
 10361;23;nome;condizione;input_boolean.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra;switch.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra
+10406;46;testo;modello markdown;{{ [g, 28] | min | round(0) | int }} / 28 giorni;{{ [g, 28] | min | int }} / 28 giorni
+10407;46;testo;modello markdown;{{ [g, 56] | min | round(0) | int }} / 56 giorni;{{ [g, 56] | min | int }} / 56 giorni
+10408;47;testo;modello markdown;{{ [g, 84] | min | round(0) | int }} / 84 giorni;{{ [g, 84] | min | int }} / 84 giorni
 10416;23;nome;condizione;input_boolean.vmc_master_opzioni_interruttore_sensori_vmc_interni;switch.vmc_master_opzioni_interruttore_sensori_vmc_interni
 10457;23;nome;condizione;input_boolean.vmc_master_opzioni_interruttore_offset_sensori;switch.vmc_master_opzioni_interruttore_offset_sensori
 10464;35;nome;entity;input_number.vmc_master_offset_temp_esterna;number.vmc_master_offset_temp_esterna
@@ -2175,7 +2178,7 @@ riga;colonna;tipo;posto;prima;dopo
 11594;29;nome;condizione;input_boolean.vmc_master_opzioni_avvisi_grafici;switch.vmc_master_opzioni_avvisi_grafici
 11673;27;nome;condizione;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
 11684;83;testo;modello markdown;/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MARKETPLACE&;/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&
-11684;263;testo;modello markdown;anteprima_scene_IT.webp?v=20261201;anteprima_scene_IT.webp?v=20261204
+11684;263;testo;modello markdown;anteprima_scene_IT.webp?v=20261201;anteprima_scene_IT.webp?v=20261208
 11688;157;testo;modello markdown;"<a href=""https://github.com/DanRobo76/VMC-HELTY-FLOW"">GitHub</a>";"<a href=""https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER"">GitHub</a>"
 11711;54;testo;modello markdown;Se il Package ti è utile;Se l'integrazione ti è utile
 11729;19;sottomenu;voce 1;<b>Che cosa mostra.</b>;<blockquote><details><summary>Che cosa mostra</summary>
@@ -2622,6 +2625,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13774;19;sottomenu;voce 19;<b>Fonte.</b>;"</td></tr></table></details><details><summary>Fonte</summary><table><tr><td align=""justify"">"
 13777;19;sottomenu;voce 19;<b>Come si calcolano le medie.</b>;"</td></tr></table></details><details><summary>Come si calcolano le medie</summary><table><tr><td align=""justify"">"
 13785;19;sottomenu;voce 19;<b>Periodo di avvio.</b>;"</td></tr></table></details><details><summary>Periodo di avvio</summary><table><tr><td align=""justify"">"
+13794;45;testo;modello markdown;(per esempio all'85° giorno la media di 12 Settimane va dal 2° all'85° giorno).;(per esempio dopo 85 giorni la media di 12 Settimane non contiene più il 1° giorno).
 13799;19;sottomenu;voce 19;--- ### Tabella Livelli;</details><details><summary>Tabella Livelli</summary>
 13831;19;sottomenu;voce 19;--- ### Logica dell'Andamento;</details><details><summary>Logica dell'Andamento</summary>
 13889;19;sottomenu;voce 19;--- ### Soglie di Rischio;</details><details><summary>Soglie di Rischio</summary>
@@ -2633,7 +2637,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13989;19;sottomenu;voce 20;<b>Esempio.</b>;</details><details><summary>Esempio</summary>
 13999;19;sottomenu;voce 20;<b>Ricambio in corso.</b>;</details><details><summary>Ricambio in corso</summary>
 14004;19;sottomenu;voce 20;<b>Totali del giorno.</b>;"</td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align=""justify"">"
-14007;75;testo;modello markdown;(statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella).;(statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella). «Pulisci cronologia Entità» cancella anche i valori orari.
+14006;59;testo;modello markdown;30 secondi dopo l'azzeramento il dettaglio al secondo si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella).;30 secondi dopo l'azzeramento (o al riavvio, se Home Assistant si riavvia prima) il dettaglio al secondo si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella). «Pulisci cronologia Entità» cancella anche i valori orari.
 14014;19;sottomenu;voce 20;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
 14019;19;sottomenu;voce 20;;</details></blockquote>
 14064;19;sottomenu;voce 22;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
@@ -2644,8 +2648,9 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 14076;200;testo;modello markdown;"LED lampeggiante</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile</td>";"LED lampeggiante</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out; VMC ON-Line con la Spia Comando non eseguito del Calendario accesa: la VMC risponde in rete ma la sua velocità non si legge, la Fascia riparte da sola appena la velocità torna leggibile (voce 12), non serve fare nulla</td>"
 14077;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
 14078;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
-14085;114;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261203
-14085;259;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261203
+14082;80;testo;modello markdown;"<font color=""#6dbccb"">■</font> Blu</td>";"<font color=""#6dbccb"">■</font> Azzurro</td>"
+14085;114;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261208
+14085;259;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261208
 14086;19;sottomenu;voce 22;<b>Scritte Alert sotto i tasti.</b>;</details><details><summary>Scritte Alert sotto i tasti</summary>
 14098;19;sottomenu;voce 22;<b>Come funziona.</b>;</details><details><summary>Come funziona</summary>
 14100;33;testo;modello markdown;che leggono le spie e le allerte dell'automazione. Servono solo all'interfaccia: non comandano la VMC e non registrano storico. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli.;che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia: non comandano la VMC. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. Nel sensore [Stato LED Interfaccia] il LED verde ha il valore «bianco» e il LED viola il valore «grigio».
@@ -2657,8 +2662,8 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 <b>Che cos'è.</b> Una lampadina smart a colori o un gruppo di luci, a scelta, ripete lo stato della VMC con il colore e il ritmo
 del LED dell'immagine in cima alla scheda (voce 22). È un'opzione facoltativa; in una VMC nuova il Profilo Inizializzazione automatico accende [Invio Segnale Luminoso]: chi non lo usa lo spegne.
 Ogni VMC ha la sua lampadina: una lampadina o un gruppo scelto in una VMC sparisce dagli elenchi delle altre VMC, anche con [Invio Segnale Luminoso] su OFF. Un gruppo e una lampadina che c'è dentro, o due gruppi con una lampadina in comune, contano come la stessa lampadina: scelto un gruppo, le sue lampadine spariscono dagli altri elenchi; scelta una lampadina, spariscono i gruppi che la contengono. Per liberare una lampadina, nella VMC che la usa scegliere un'altra lampadina o «Aggiorna Elenco Lampadine».
-Se due VMC hanno già la stessa lampadina (per esempio scelta prima della versione 10.3.9, o aggiunta dopo a un gruppo già scelto), la lampadina resta a quella che la sta usando e passa all'altra 1 s dopo che quella la lascia.
-Con un gruppo il colore e il ritmo vanno a ogni sua lampadina: una lampadina lenta o che non risponde non ferma le altre. Alla fine ogni lampadina torna com'era. Una lampadina aggiunta al gruppo durante il segnale prende subito il segnale; una lampadina tolta dal gruppo torna subito com'era (se è senza corrente, appena torna) e subito negli elenchi delle altre VMC. Eliminando o disattivando il gruppo le sue lampadine tornano subito com'erano.
+Se due VMC hanno già la stessa lampadina (per esempio scelta prima della versione 10.3.9, o aggiunta dopo a un gruppo già scelto), la lampadina resta a quella che la sta usando e passa all'altra 1 s dopo che quella la lascia. Succede anche riattivando una VMC disattivata, se intanto un'altra VMC ha scelto la sua lampadina (disattivando una VMC, la sua lampadina torna libera), e con un gruppo non disponibile di un'altra integrazione (non un gruppo di Home Assistant) mai visto disponibile con la versione 10.3.9 o successive: le sue lampadine restano negli elenchi delle altre VMC finché il gruppo non torna disponibile.
+Con un gruppo di Home Assistant il colore e il ritmo vanno a ogni sua lampadina: una lampadina lenta o che non risponde non ferma le altre. A un gruppo di Hue, ZHA, MQTT o di un'altra integrazione va un solo comando, che arriva anche alle lampadine disattivate in Home Assistant; con una sua lampadina spenta a mano, lampadina per lampadina. Alla fine ogni lampadina torna com'era. Una lampadina aggiunta al gruppo durante il segnale prende subito il segnale; una lampadina tolta dal gruppo torna subito com'era (se è senza corrente, appena torna) e subito negli elenchi delle altre VMC. Eliminando o disattivando il gruppo le sue lampadine tornano subito com'erano.
 <br><br>
 <b>Colori.</b> Con la VMC in funzione la luce è fissa; con la VMC ferma «respira» (sale e scende piano) o lampeggia; il viola lampeggia sempre.
 </td></tr></table>

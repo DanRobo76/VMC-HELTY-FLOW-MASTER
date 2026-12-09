@@ -35,15 +35,18 @@ from tests.versioni import almeno
 RADICE = Path(__file__).resolve().parents[1]
 VIDEO = RADICE / "Video"
 
+# 10.3.11: i 4 file sono quelli del video v13 (correzioni dell'audit della 10.3.9: slide 9, 12 e
+# 15, vedi tests/test_v10311_video.py); fuori da quelle slide il v13 è il v12 (stessi byte negli
+# mp4 e nelle anteprime), quindi le altre prove di questo file valgono anche per il v13
 IMPRONTE = {
-    "VMC_MASTER_promo_IT.mp4": "6a922bfa2ddd0ccffff0c783c1b355f55e520fbba1202332b23630899bb91457",
-    "VMC_MASTER_promo_EN.mp4": "e2a3c4820d43e09fc0525a44f6c0be11bda6a92c9eaeab0e6bbaeb583a870e0b",
-    "anteprima_scene_IT.webp": "b3f06f6dee9bcb775e2f1ae0407aae127c253b150a8c28663d2c4d01844e994e",
-    "anteprima_scene_EN.webp": "7c1f66a4fa38348e2e1c6b38d401ac23581853b10132bde4a699312a789661fc",
+    "VMC_MASTER_promo_IT.mp4": "38eb99fcb65d84035e083a062d4068ea71a09655af1e8c59ef49703979540b87",
+    "VMC_MASTER_promo_EN.mp4": "793be026b5fc60db8030865632ec7925b025694cf9ab6bec62c9b5880eeccaca",
+    "anteprima_scene_IT.webp": "4d8d7bfae98eebb35dd99dc2abfc43eb62d1ad01920eaadd30fe02b245fcecd5",
+    "anteprima_scene_EN.webp": "d47506fd1bddd513089489936511f46295c8cfbf61740f9070254c1afa926e8f",
 }
 # SHA-256 dei campioni della traccia audio: la musica della v10/v11, copiata senza ricodifica
 MUSICA = "f4431c17a67862307591c74caf80664edf7f5ab41f5009fbacd6cef03c9196fa"
-ANTEPRIMA_V = "20261204"
+ANTEPRIMA_V = "20261208"  # 10.3.11: video v13 (10.3.7, v12: «20261204»)
 
 VERDE = 82  # tinta del LED verde della gif (e del flusso dell'aria pulita)
 # riquadri nell'anteprima 1024x576 (il video 1920x1080 ridotto): LED della schermata della scheda
@@ -234,7 +237,7 @@ def _mp4(percorso: Path) -> dict:
 
 # ------------------------------------------------------------------ prove
 def test_impronte_del_video() -> None:
-    """I 4 file sono esattamente quelli della v12."""
+    """I 4 file sono esattamente quelli della v13 (10.3.11; prima quelli della v12)."""
     impronte = {n: hashlib.sha256((VIDEO / n).read_bytes()).hexdigest() for n in IMPRONTE}
     assert impronte == IMPRONTE
 
@@ -344,8 +347,9 @@ def test_mp4_121_secondi_3630_fotogrammi_stessa_musica() -> None:
 
 
 def test_v_dell_anteprima() -> None:
-    """L'anteprima nuova ha «?v=20261204» nella scheda nativa e nei due README (il browser non
-    mostra quella di prima dalla sua cache); la scheda della beta resta com'era."""
+    """L'anteprima nuova ha «?v=20261208» (10.3.11, video v13; v12: «20261204») nella scheda
+    nativa e nei due README (il browser non mostra quella di prima dalla sua cache); la scheda
+    della beta resta com'era."""
     scheda = (RADICE / "custom_components/vmc_master/nativa/scheda_nativa.txt").read_text(encoding="utf-8")
     assert re.findall(r"anteprima_scene_(IT|EN)\.webp\?v=(\w+)", scheda) == [("IT", ANTEPRIMA_V)]
     for readme in ("README.md", ".github/README.md"):

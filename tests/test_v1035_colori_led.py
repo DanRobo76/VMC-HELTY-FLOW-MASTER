@@ -63,7 +63,9 @@ NUOVE = {
 
 
 # SHA-256 delle 24 gif e dell'immagine della voce 22 della 10.3.5: una gif ricompressa o
-# cambiata per sbaglio (anche una delle 17 che restano come prima) non passa
+# cambiata per sbaglio (anche una delle 17 che restano come prima) non passa. 10.3.11:
+# l'immagine della voce 22 con la scritta «Azzurro» al posto di «Blu» (stesso LED,
+# strumenti/intestazione/ricolora_immagine_23.py --scritte; test_v10311_testi.py)
 IMPRONTE = {
     "allerta_iperventilazione.webp": "3d232969cae60cf8208a8841514dd0cfff62023b396247513a29d01c8ba25d51",
     "allerta_velocita_1_notturna.webp": "49f57b542e591dd4b44e0377488a7af5a9df6a67be30052c2ef2a5f271deff55",
@@ -89,7 +91,7 @@ IMPRONTE = {
     "umidita_velocita_2.webp": "a4c0ed64aa5a74a09c9a3ea4dee85256b7f9eb1413e6d0eb273cd6e9a5d4babf",
     "umidita_velocita_3_free.webp": "3208774b183e9200e6afc0030455eeec8eb34ef37580907bdf559f07286eba7c",
     "umidita_velocita_4.webp": "387408922d5c0e2ff6d557f87943a4ce45d22870edfcfcff8661abbca33bf9e5",
-    "23_intestazione.png": "f7753e7a1b2a6a7b70f74c817ed087eedfaff253bd88f12e5764152b995a089e",
+    "23_intestazione.png": "d93278b01ef3eaeb621f3fb4578c57a8727f096bf8ed29e6e361f332e505ff81",
 }
 
 
@@ -146,7 +148,8 @@ def _durate(nome: str) -> list[int]:
 
 
 def test_impronte_delle_immagini() -> None:
-    """Le 24 gif e l'immagine della voce 22 sono esattamente quelle della 10.3.5."""
+    """Le 24 gif e l'immagine della voce 22 sono esattamente quelle della 10.3.5 (l'immagine
+    con la scritta «Azzurro» della 10.3.11)."""
     percorsi = [*sorted(GIF.glob("*.webp")), RADICE / "immagini/Informazioni/23_intestazione.png"]
     impronte = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in percorsi}
     assert impronte == IMPRONTE
@@ -186,7 +189,7 @@ def test_gif_nuove_con_i_fotogrammi_della_gif_gialla() -> None:
 
 def test_immagine_della_voce_22() -> None:
     """Nell'immagine della voce 22 gli esempi Viola, Verde fermo e Verde hanno il LED nuovo;
-    gli altri 4 (giallo, giallo, blu, rosso) restano com'erano."""
+    gli altri 4 (giallo, giallo, azzurro, rosso) restano com'erano."""
     tavola = Image.open(RADICE / "immagini/Informazioni/23_intestazione.png").convert("RGBA")
     # angolo dell'esempio (560x199, il fotogramma ridotto a 0,368) -> tinta del LED
     esempi = {
@@ -212,14 +215,15 @@ def test_immagine_della_voce_22() -> None:
 
 
 def test_v_nuovi_nella_scheda() -> None:
-    """Nella scheda nativa le 7 gif nuove e l'immagine della voce 22 hanno «?v=20261203» (il
-    browser non mostra quelle di prima dalla sua cache); le altre gif il «?v=» di prima."""
+    """Nella scheda nativa le 7 gif nuove hanno «?v=20261203» (il browser non mostra quelle di
+    prima dalla sua cache); le altre gif il «?v=» di prima. L'immagine della voce 22 ha
+    «?v=20261208» dalla 10.3.11 (scritta «Azzurro»; prima «?v=20261203»)."""
     testo = SCHEDA.read_text(encoding="utf-8")
     trovati = re.findall(r"Intestazione/(\w+)\.webp\?v=(\w+)", testo)
     assert {n for n, v in trovati if v == "20261203"} == set(NUOVE)
     assert {n for n, v in trovati if v != "20261203"} == set(TINTE) - set(NUOVE)
     assert {v for n, v in trovati if n not in NUOVE} <= {"20261107", "20261107b"}
-    assert re.findall(r"23_intestazione\.png\?v=(\w+)", testo) == ["20261203"] * 2
+    assert re.findall(r"23_intestazione\.png\?v=(\w+)", testo) == ["20261208"] * 2
 
 
 def test_colore_della_lampadina() -> None:

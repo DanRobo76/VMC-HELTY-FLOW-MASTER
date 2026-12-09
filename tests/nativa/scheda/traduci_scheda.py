@@ -318,10 +318,14 @@ COLORE_VERDE = "#9ac74c"
 COLORE_VIOLA = "#a669d1"
 # 10.3.5: il «?v=» delle immagini con il LED verde e il LED viola
 IMMAGINI_LED_NUOVO = "20261203"
+# 10.3.11: il «?v=» dell'immagine della voce 22 con la scritta «Azzurro» (prima «Blu»)
+IMMAGINE_23_NUOVA = "20261208"
 # 10.3.7: il «?v=» dell'anteprima del video v12 (schermate della scheda con il LED verde,
 # legenda con il Free e il comando non eseguito, sottotitolo del Segnale Luminoso, riga «Associa
-# una lampadina o un gruppo» nelle Allerte, testi fuori dalle linee del flusso), come nei README
-ANTEPRIMA_VIDEO_NUOVA = "20261204"
+# una lampadina o un gruppo» nelle Allerte, testi fuori dalle linee del flusso), come nei README;
+# 10.3.11: video v13 (riquadro «Rischio Muffa: Status Medie» di oggi nella slide 12, Pannello
+# Informazioni con 23 voci nella slide 15, «LED azzurro» nella slide 9)
+ANTEPRIMA_VIDEO_NUOVA = "20261208"
 
 # I testi da aggiornare (regola del progetto: quando il comportamento cambia, si aggiornano
 # tutte le descrizioni). Domani non ci sono il package né i suoi file (vmc_master.yaml, le
@@ -405,10 +409,16 @@ TESTI = (
         " Ricambi Aria. Le entità, i loro valori attuali e le impostazioni restano"
         " invariati. L'operazione non si può annullare. <table",
     ),
+    # con la 10.3.11 (nota S2 dell'audit a1) anche: con Home Assistant riavviato nei 30
+    # secondi dopo l'azzeramento il dettaglio al secondo si cancella al riavvio
+    # (StatisticheTotali.avvia)
     Testo(
-        "(statistiche a lungo termine di Home Assistant, che la pulizia periodica del"
-        " database non cancella).",
-        "(statistiche a lungo termine di Home Assistant, che la pulizia periodica del"
+        "30 secondi dopo l'azzeramento il dettaglio al secondo si cancella dal database,"
+        " mentre i valori orari restano (statistiche a lungo termine di Home Assistant, che"
+        " la pulizia periodica del database non cancella).",
+        "30 secondi dopo l'azzeramento (o al riavvio, se Home Assistant si riavvia prima) il"
+        " dettaglio al secondo si cancella dal database, mentre i valori orari restano"
+        " (statistiche a lungo termine di Home Assistant, che la pulizia periodica del"
         " database non cancella). «Pulisci cronologia Entità» cancella anche i valori"
         " orari.",
     ),
@@ -764,27 +774,52 @@ TESTI = (
         f'<font color="{COLORE_VERDE}">■</font> Verde</td>',
         2,
     ),
+    # 10.3.11 (nota N5 dell'audit): il LED dell'Umidità ha un nome solo, «Azzurro», come nella
+    # voce 23, nei README, nel sensore «Segnale Luminoso in Corso», nell'immagine e nel video
+    # (i valori del sensore Stato LED Interfaccia restano quelli di sempre: «blu»)
+    Testo(
+        '<font color="#6dbccb">■</font> Blu</td>',
+        '<font color="#6dbccb">■</font> Azzurro</td>',
+    ),
     # 10.3.5: le 7 gif con il LED nuovo, l'immagine della voce 22 e l'anteprima del video
     # hanno un «?v=» nuovo (con quello di prima il browser può mostrare l'immagine vecchia
-    # dalla sua cache)
+    # dalla sua cache); 10.3.11: l'immagine della voce 22 un altro (scritta «Azzurro»)
     *(
-        Testo(f"{nome}?v={prima}", f"{nome}?v={IMMAGINI_LED_NUOVO}", volte)
-        for nome, prima, volte in (
-            ("ferma_normale.webp", "20261107b", 1),
-            ("ferma_off_line.webp", "20261107b", 2),
-            ("normale_iperventilazione.webp", "20261107", 1),
-            ("normale_velocita_1_notturna.webp", "20261107", 1),
-            ("normale_velocita_2.webp", "20261107", 1),
-            ("normale_velocita_3_free.webp", "20261107", 1),
-            ("normale_velocita_4.webp", "20261107", 1),
-            ("23_intestazione.png", "20261107b", 2),
+        Testo(f"{nome}?v={prima}", f"{nome}?v={dopo}", volte)
+        for nome, prima, dopo, volte in (
+            ("ferma_normale.webp", "20261107b", IMMAGINI_LED_NUOVO, 1),
+            ("ferma_off_line.webp", "20261107b", IMMAGINI_LED_NUOVO, 2),
+            ("normale_iperventilazione.webp", "20261107", IMMAGINI_LED_NUOVO, 1),
+            ("normale_velocita_1_notturna.webp", "20261107", IMMAGINI_LED_NUOVO, 1),
+            ("normale_velocita_2.webp", "20261107", IMMAGINI_LED_NUOVO, 1),
+            ("normale_velocita_3_free.webp", "20261107", IMMAGINI_LED_NUOVO, 1),
+            ("normale_velocita_4.webp", "20261107", IMMAGINI_LED_NUOVO, 1),
+            ("23_intestazione.png", "20261107b", IMMAGINE_23_NUOVA, 2),
         )
     ),
     # il video di presentazione (come nei README): v11 con i LED nuovi della 10.3.5, v12 della
-    # 10.3.7 (vedi ANTEPRIMA_VIDEO_NUOVA)
+    # 10.3.7, v13 della 10.3.11 (vedi ANTEPRIMA_VIDEO_NUOVA)
     Testo(
         "anteprima_scene_IT.webp?v=20261201",
         f"anteprima_scene_IT.webp?v={ANTEPRIMA_VIDEO_NUOVA}",
+    ),
+    # 10.3.11 (nota A5-2 dell'audit): il riquadro «Rischio Muffa: Status Medie» scrive i giorni
+    # interi già passati (per difetto): con ``round(0)`` da 27,5 a 27,9 giorni scriveva
+    # «28 / 28 giorni» senza «(completa)» (e così per 56 e 84); così «N / N» c'è solo con
+    # «(completa)» e la riga delle 12 Settimane arriva al massimo a «83 / 84»
+    *(
+        Testo(
+            f"{{{{ [g, {n}] | min | round(0) | int }}}} / {n} giorni",
+            f"{{{{ [g, {n}] | min | int }}}} / {n} giorni",
+        )
+        for n in (28, 56, 84)
+    ),
+    # 10.3.11 (nota A5-3 dell'audit): la media è mobile ora per ora (finestra «adesso - 84
+    # giorni», memoria.media): alla prima ora dell'85° giorno contiene ancora 23 ore del 1°;
+    # nessuna ora del 1° giorno solo dopo 85 giorni
+    Testo(
+        "(per esempio all'85° giorno la media di 12 Settimane va dal 2° all'85° giorno).",
+        "(per esempio dopo 85 giorni la media di 12 Settimane non contiene più il 1° giorno).",
     ),
 )
 # Fra due parole del testo: uno spazio, oppure un a capo con il rientro (mai una riga vuota)
@@ -927,17 +962,29 @@ def _voce_segnale() -> tuple[str, ...]:
         f" «{s.AGGIORNA_ELENCO}».",
         # 10.3.1: la stessa lampadina scelta in più VMC è di quella che la prende per prima;
         # 10.3.2: quando la lascia, passa all'altra dopo RILASCIO_SECONDI in tutti i casi;
-        # 10.3.9: resta solo per le scelte doppie di prima e per la lampadina aggiunta dopo
+        # 10.3.9: resta solo per le scelte doppie di prima e per la lampadina aggiunta dopo;
+        # 10.3.11: anche la VMC disattivata e riattivata (N3: una VMC disattivata non conta) e
+        # il gruppo di un'altra integrazione non disponibile mai visto con le sue lampadine
+        # (B1: limite, ``membri_per_elenco``)
         "Se due VMC hanno già la stessa lampadina (per esempio scelta prima della versione"
         " 10.3.9, o aggiunta dopo a un gruppo già scelto), la lampadina resta a quella che la"
         " sta usando"
-        f" e passa all'altra {s.RILASCIO_SECONDI:g} s dopo che quella la lascia.",
+        f" e passa all'altra {s.RILASCIO_SECONDI:g} s dopo che quella la lascia. Succede anche"
+        " riattivando una VMC disattivata, se intanto un'altra VMC ha scelto la sua lampadina"
+        " (disattivando una VMC, la sua lampadina torna libera), e con un gruppo non"
+        " disponibile di un'altra integrazione (non un gruppo di Home Assistant) mai visto"
+        " disponibile con la versione 10.3.9 o successive: le sue lampadine restano negli"
+        " elenchi delle altre VMC finché il gruppo non torna disponibile.",
         # 10.3.7: colore e ritmo lampadina per lampadina (M2, M3), lampadina aggiunta al
         # gruppo (B5), gruppo eliminato o disattivato (B6); 10.3.10 (richiesta del
         # proprietario): lampadina tolta dal gruppo durante il segnale, lampadina aggiunta con
-        # il colore fisso
-        "Con un gruppo il colore e il ritmo vanno a ogni sua lampadina: una lampadina lenta o"
-        " che non risponde non ferma le altre. Alla fine ogni lampadina torna com'era. Una"
+        # il colore fisso; 10.3.11 (audit della 10.3.9, F3 e chiamate per battito): un solo
+        # comando al gruppo di un'integrazione, lampadina per lampadina con una spenta a mano
+        "Con un gruppo di Home Assistant il colore e il ritmo vanno a ogni sua lampadina: una"
+        " lampadina lenta o che non risponde non ferma le altre. A un gruppo di Hue, ZHA, MQTT"
+        " o di un'altra integrazione va un solo comando, che arriva anche alle lampadine"
+        " disattivate in Home Assistant; con una sua lampadina spenta a mano, lampadina per"
+        " lampadina. Alla fine ogni lampadina torna com'era. Una"
         " lampadina aggiunta al gruppo durante il segnale prende subito il segnale; una"
         " lampadina tolta dal gruppo torna subito com'era (se è senza corrente, appena torna) e"
         " subito negli elenchi delle altre VMC. Eliminando o disattivando il gruppo le sue"
@@ -1078,9 +1125,10 @@ COMMENTI = (
     # lampadine lampadina per lampadina nella voce 23) e con la 10.3.8 (valori orari dei due
     # totali dell'aria scambiata nella voce 20 e in «Pulisci cronologia Entità») e con la
     # 10.3.9 (elenco delle lampadine senza quelle scelte in altre VMC nella voce 23) e con la
-    # 10.3.10 (lampadina tolta dal gruppo o aggiunta durante il segnale nella voce 23): la sua
+    # 10.3.10 (lampadina tolta dal gruppo o aggiunta durante il segnale nella voce 23) e con la
+    # 10.3.11 (correzioni dell'audit della 10.3.9: voci 1, 19, 20, 22, 23, immagine 23): la sua
     # versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.10]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.11]"),
 )
 _CORNICE = re.compile(r"( +)#")
 

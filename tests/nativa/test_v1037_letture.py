@@ -894,8 +894,10 @@ def test_testo_timer_lettura_dati_vmc() -> None:
     """Voce 1 del Pannello Informazioni, sottomenu «Timer Lettura Dati VMC»: la frase della
     10.3.7 dice quando si ripete, solo quale lettura, fino a quante volte e che cosa succede
     se Home Assistant si ferma ancora, con i numeri del codice; la frase della 10.3.4 («si ripete subito»
-    durante qualsiasi lettura in corso) non c'è più in nessun file. I README non parlano
-    delle ripetizioni (la frase sui tempi del Ping vale con Home Assistant che gira).
+    durante qualsiasi lettura in corso) non c'è più in nessun file. Dalla 10.3.11 i README
+    spiegano la ripetizione con una frase sola come la voce 1 (release 10.3.7: «README:
+    stesse spiegazioni»; nota T2-README dell'audit a1; la frase sui tempi del Ping vale con
+    Home Assistant che gira).
     FALLISCE sulla 10.3.6 (frase della 10.3.4)."""
     assert (letture.RIPETIZIONI_FERMO, letture.PING_TENTATIVI) == (3, 3)
     scheda = _spazi(
@@ -916,7 +918,9 @@ def test_testo_timer_lettura_dati_vmc() -> None:
         assert FRASE_10_3_4 not in testo, percorso.name
     for percorso in sorgenti[3:]:
         testo = percorso.read_text(encoding="utf-8")
-        assert "si ripete subito" not in testo and "repeated at once" not in testo
+        assert testo.count("si ripete subito") == testo.count("repeated at once") == 1
+        assert testo.count("si ripete subito solo la lettura o il controllo non riuscito") == 1
+        assert testo.count("only the failed read or check is repeated at once") == 1
         for frase in (
             "OFF-Line compare circa 5 secondi dopo l'inizio del controllo",
             "OFF-Line appears about 5 seconds after the check starts",

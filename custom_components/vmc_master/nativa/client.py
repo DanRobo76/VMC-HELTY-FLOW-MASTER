@@ -11,17 +11,36 @@ Riproduce i due modi in cui il Package parla oggi con la VMC:
 
 Differenza voluta rispetto al Package: un solo scambio alla volta per ogni VMC
 (un lucchetto per VMC), così una lettura non si sovrappone mai a un comando.
+
+10.3.11: una lettura segna l'inizio di ogni sua attesa (``INIZIO_ATTESA``: il collegamento,
+poi l'invio della richiesta con l'attesa della risposta) per chi la sta misurando, la
+``Sentinella`` delle letture (``letture.py``): un blocco di Home Assistant si giudica
+dall'attesa che è scaduta, non dall'inizio della lettura.
 """
 
 from __future__ import annotations
 
 import asyncio
 import contextlib
+from collections.abc import Callable
+from contextvars import ContextVar
 
 PORTA = 5001
 ATTESA = 3  # secondi: timeout: 3 dei sensori tcp e nc -w 3 dei comandi
 DURATA_COMANDO = 5  # secondi: timeout 5 davanti a nc
 DIMENSIONE = 1024  # byte letti, come buffer_size predefinito dei sensori tcp
+
+# 10.3.11: chi misura la lettura in corso (la Sentinella delle letture, nel compito della
+# lettura); nessuno per i comandi e per le letture senza Sentinella
+INIZIO_ATTESA: ContextVar[Callable[[], None] | None] = ContextVar(
+    "vmc_inizio_attesa", default=None
+)
+
+
+def _inizio_attesa() -> None:
+    """Da adesso parte un'attesa della lettura: lo sa chi la misura, se c'è."""
+    if (segna := INIZIO_ATTESA.get()) is not None:
+        segna()
 
 
 class ErroreVMC(Exception):
@@ -58,9 +77,11 @@ class ClientVMC:
         l'attesa. Una risposta vuota (la VMC chiude senza scrivere) vale «».
         """
         async with self._lucchetto:
+            _inizio_attesa()  # il collegamento (dopo un comando in corso)
             lettore, scrittore = await self._collega()
             try:
                 try:
+                    _inizio_attesa()  # l'invio e l'attesa della risposta
                     scrittore.write(richiesta.encode())
                     await asyncio.wait_for(scrittore.drain(), self.attesa)
                 except (OSError, TimeoutError) as err:

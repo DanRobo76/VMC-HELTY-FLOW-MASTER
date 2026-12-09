@@ -430,12 +430,19 @@ _ARIA_SCAMBIATA = (
 
 @modello("sensor.status_calcolo_aria_scambiata_totale")
 def status_calcolo_aria_scambiata_totale(L: Lettore) -> str:
-    """Somma dell'aria scambiata oggi alle varie velocita' [m³]."""
+    """Somma dell'aria scambiata oggi alle varie velocita' [m³].
+
+    Dalla 10.3.11 non scende mai, se non fino a 0: l'azzeramento porta a 0 le sette voci una
+    alla volta, e le somme intermedie lascerebbero nelle statistiche un calo finto. Finche'
+    la somma e' sotto lo stato di prima (l'ultimo risultato, in ``L.memoria``) resta quello.
+    """
     valori = [fl(L.v(voce), 0) for voce in _ARIA_SCAMBIATA]
     totale = valori[0]
     for valore in valori[1:]:
         totale = totale + valore
-    return _come_stato_numerico(testo(rnd(totale, 3)))
+    totale = rnd(totale, 3)
+    prima = fl(L.memoria.get("sensor.status_calcolo_aria_scambiata_totale"), 0)
+    return _come_stato_numerico(testo(totale if totale == 0 or totale >= prima else prima))
 
 
 @modello("sensor.cicli_ricambio_aria")

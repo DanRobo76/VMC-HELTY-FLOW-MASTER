@@ -9,6 +9,7 @@ import pytest
 from custom_components.vmc_master.nativa import segnale
 
 from .genera_elenco_nomi import (
+    DOPO_LA_BETA,
     INTERNA,
     PAGINA,
     README,
@@ -48,7 +49,8 @@ def test_conteggi() -> None:
     """343 voci: 172 impostazioni che cambiano dominio, 34 timer che diventano sensori,
     25 pulsanti (13 script e 12 comandi), 109 interne (68 valori e 38 script, cioè le 106
     del solo elenco «Pulisci cronologia», più 3 comandi di shell; 10.3.7: +1 valore, i
-    contesti delle ultime corse della finestra Opzioni), 3 tolte; con le tolte
+    contesti delle ultime corse della finestra Opzioni, che nessuna beta ha avuto: 10.3.11,
+    nella pagina 108 e 67 valori, ``DOPO_LA_BETA``), 3 tolte; con le tolte
     anche un sensore e un'automazione, che non sono fra le 343 (b46: il campo «Cambia IP
     VMC» e chi lo serve); 12 nuove, che prima non c'erano (10.1: «Seleziona Voce Notifiche
     Audio»; 10.2: «Seleziona Nome Voce»; 10.3: le 10 entità del Segnale Luminoso)."""
@@ -71,7 +73,7 @@ def test_conteggi() -> None:
     assert Counter(v.dominio for v in pulsanti) == {"script": 13, "shell_command": 12}
     assert Counter(v.dominio for v in interne) == {
         "input_number": 32,
-        "input_text": 35,
+        "input_text": 34,
         "input_boolean": 1,
         "script": 38,
         "shell_command": 3,
@@ -79,11 +81,17 @@ def test_conteggi() -> None:
     valori = [v for v in interne if v.dominio not in ("script", "shell_command")]
     script = [v for v in interne if v.dominio == "script"]
     assert (len(valori), len(script), len(valori) + len(script), len(interne)) == (
-        68,
+        67,
         38,
-        106,
-        109,
+        105,
+        108,
     )
+    # con le voci che nessuna beta ha avuto (10.3.7, solo interne): le 109 della fase 1
+    dopo = [v for v in tutte if v.chiave in DOPO_LA_BETA]
+    assert [v.oggi_per_vmc("zeta") for v in dopo] == [
+        "input_text.vmc_zeta_ultime_aperture_finestra_opzioni"
+    ]
+    assert all(v.interna for v in dopo) and sum(v.interna for v in tutte) == 109
     assert sum(v.tolta for v in tutte) == 3
     assert sorted(v.oggi_per_vmc("zeta") for v in tolte) == [
         "automation.vmc_zeta_cambio_ip_vmc_riavvio_di_h_a",
@@ -184,10 +192,10 @@ def test_voci_tolte_tutte_in_tabelle() -> None:
 
 def test_ogni_voce_in_un_solo_gruppo() -> None:
     """I gruppi coprono tutte le voci, ognuna una volta sola (con le tolte che non sono
-    nella fase 1)."""
+    nella fase 1; 10.3.11: senza quelle che nessuna beta ha avuto)."""
     chiavi = [v.chiave for g in gruppi() for v in g.voci]
     tutte = (
-        {v.chiave for v in voci()}
+        {v.chiave for v in voci()} - DOPO_LA_BETA
         | {v.chiave for v in voci_tolte()}
         | {v.chiave for v in voci_nuove()}
     )

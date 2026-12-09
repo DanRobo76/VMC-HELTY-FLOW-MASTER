@@ -55,6 +55,13 @@ MOTORE (sotto le costanti):
   per un gruppo di lampadine, il colore fisso e ogni battito vanno a ogni sua lampadina
   (``_bersagli``), ognuna con il suo «battito finito»: una lampadina lenta o che non
   risponde non rallenta e non ferma le altre (prima un battito era una chiamata al gruppo).
+  Dalla 10.3.11 (audit della 10.3.9) un cambio della lampadina è del segnale solo se va
+  d'accordo con quello che una sua chiamata ha mandato o con una chiamata ancora in corso
+  (``Chiamata``, ``_nostro``: prima bastava il Context, che Home Assistant mette anche sullo
+  stato scritto dalla lampadina fino a 5 s dopo la chiamata, per esempio spenta dalla sua
+  app); una lampadina lenta riceve il punto di adesso appena risponde (alterna più piano);
+  a un gruppo di un'integrazione (Hue, ZHA, MQTT) colore fisso e battiti vanno con un solo
+  comando, lampadina per lampadina solo con una sua lampadina spenta a mano (``_comandi``).
 - Fotografia: quando il segnale parte la lampadina si fotografa (acceso/spento, luminosità,
   modo e colore del modo, effetto) e quando finisce (fine fascia, «Solo Allerte» senza
   allerta, fine della Prova, altra lampadina) si rimette com'era. Dalla 10.3.1 Invio su OFF
@@ -76,7 +83,10 @@ MOTORE (sotto le costanti):
   da un gruppo dentro il gruppo, o a Home Assistant spento) torna subito com'era ed esce dalla
   fotografia (``_gruppo_cambiato``: prima restava del colore del segnale fino alla fine, e
   fino ad allora della VMC); con il colore fisso una lampadina aggiunta lo riceve subito
-  (prima, con un gruppo di un'integrazione, solo al prossimo cambio di situazione).
+  (prima, con un gruppo di un'integrazione, solo al prossimo cambio di situazione). Dalla
+  10.3.11 la fotografia di un gruppo ancora vuoto ha ``MEMBRI`` vuoto (alla fine ogni
+  lampadina entrata torna com'era) e un gruppo di un'integrazione con lampadine disattivate
+  in Home Assistant torna prima tutto com'era, poi ogni lampadina (``_rimetti``).
 - Pausa: la lampadina spenta da altri mentre era accesa ferma il segnale senza rimetterla
   com'era, fino al prossimo cambio di situazione (o di interruttore, lampadina, fascia
   oraria). Dalla 10.3.1 una lampadina che torna (da non disponibile o sconosciuta, per
@@ -85,18 +95,21 @@ MOTORE (sotto le costanti):
   spenta da altri resta spenta fino alla fine del segnale (``SPENTE``, anche nei dati di
   ripristino) e alla fine resta come l'ha lasciata chi l'ha spenta; le altre continuano e
   tornano com'erano. Spente tutte le lampadine del gruppo (o il gruppo) è la pausa di prima;
-  vale anche per un gruppo «Tutte le entità» (spento appena se ne spegne una).
+  vale anche per un gruppo «Tutte le entità» (spento appena se ne spegne una). Dalla 10.3.11
+  una lampadina spenta a mano che un battito già partito riaccende si rispegne subito
+  (``_battito_in_volo``, ``_riaccesa_in_pausa``).
 - Dopo un Black-Out (10.3.1): una chiamata non riuscita (la lampadina non risponde, dalla
   10.3.2 con qualsiasi errore) si ripete dopo ``RIPROVA_SECONDI`` finché riesce, anche quella
   che la rimette o la spegne; il colore fisso che la lampadina non mostra più (riaccesa con
   il suo colore di partenza, un'altra automazione: ``come_mandata``) si rimanda, al massimo
-  ``CORREZIONI_MAX`` volte per colore. Dalla 10.3.7 una chiamata senza risposta dopo
-  ``TEMPO_MASSIMO_SECONDI`` vale come non riuscita (si ripete, prima restava in corso per
-  sempre); in un gruppo il colore fisso si controlla lampadina per lampadina: quella che
+  ``CORREZIONI_MAX`` volte per colore (dalla 10.3.11 per lampadina). Dalla 10.3.7 una
+  chiamata senza risposta dopo ``TEMPO_MASSIMO_SECONDI`` vale come non riuscita (si ripete,
+  prima restava in corso per sempre); in un gruppo il colore fisso si controlla lampadina per lampadina: quella che
   torna lo riprende subito, quella cambiata da altri conta per ``CORREZIONI_MAX`` (prima si
   guardava solo il colore medio del gruppo).
 - Prova (pulsante): le 8 situazioni in ordine, ``PROVA_SECONDI`` ciascuna (dalla 10.3.7 il
-  sensore scrive a ogni passo «Prova in corso · » e il nome del passo); Profilo
+  sensore scrive a ogni passo «Prova in corso · » e il nome del passo; dalla 10.3.11 Invio
+  su OFF la ferma, come il Panic Button); Profilo
   (pulsante e Profilo Inizializzazione): accende Invio (10.3.1, come il Profilo Audio con
   Invio Notifica Audio) e rimette fascia, luminosità e stati di ``PROFILO``.
 - Una lampadina, una VMC (10.3.1): la stessa lampadina scelta in più VMC è di quella che la
@@ -143,9 +156,9 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import logging
-from collections import deque
 from collections.abc import Awaitable, Callable, Iterable, Mapping
 from dataclasses import dataclass, field
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
 import probatio
@@ -177,6 +190,7 @@ from homeassistant.components.time import TimeEntity
 from homeassistant.const import (
     ATTR_ENTITY_ID,
     ATTR_GROUP_ENTITIES,
+    ATTR_RESTORED,
     EVENT_HOMEASSISTANT_STOP,
     PERCENTAGE,
     STATE_OFF,
@@ -187,6 +201,7 @@ from homeassistant.const import (
 from homeassistant.core import (
     CALLBACK_TYPE,
     Context,
+    CoreState,
     Event,
     EventStateChangedData,
     HomeAssistant,
@@ -195,7 +210,8 @@ from homeassistant.core import (
 )
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.entity import Entity
+from homeassistant.helpers.entity import CONTEXT_RECENT_TIME_SECONDS, Entity
+from homeassistant.helpers.entity_platform import async_get_platforms
 from homeassistant.helpers.event import (
     TrackStates,
     async_call_later,
@@ -353,20 +369,46 @@ ZHA). 10.3.7: tolto WLED dagli esempi (la luce principale di WLED ha solo la lum
 è una lampadina a colori e non si può scegliere)."""
 DATI_MEMBRI: HassKey[dict[str, tuple[str, ...]]] = HassKey("vmc_master_membri_gruppi")
 """10.3.3: in ``hass.data``, per gruppo, le lampadine dentro viste l'ultima volta: valgono
-quando il gruppo non è disponibile (Home Assistant allora non scrive «entity_id»)."""
+quando il gruppo non è disponibile (Home Assistant allora non scrive «entity_id»). 10.3.11:
+anche quelle dell'ultimo stato di un gruppo che diventa non disponibile o si toglie
+(``impara_membri``: prima solo se qualcuno le aveva chieste con il gruppo disponibile),
+spostate sul nome nuovo quando il gruppo si rinomina e tolte quando il gruppo è tolto dal
+registro delle entità (``membri_nel_registro``); non valgono mai per un gruppo eliminato
+(``eliminata``: prima valevano fino al riavvio)."""
+PIATTAFORMA_GRUPPI = "group"
+"""10.3.11: la piattaforma dei gruppi di luci di Home Assistant (aiutante «Gruppo» e gruppi
+YAML ``platform: group``), di cui si sanno le lampadine anche con il gruppo non disponibile
+(``membri_configurati``)."""
 DATI_MEMBRI_SALVATI: HassKey[dict[str, tuple[str, ...]]] = HassKey(
     "vmc_master_membri_gruppi_salvati"
 )
 """10.3.9: le lampadine dei gruppi viste prima dell'ultimo riavvio (dati di ripristino della
 scelta della lampadina, ``CHIAVE_MEMBRI_SALVATI``): per l'elenco delle lampadine valgono per
 un gruppo non disponibile, sconosciuto o non ancora creato dopo un riavvio, finché Home
-Assistant non dice le sue (``membri_per_elenco``)."""
+Assistant non dice le sue (``membri_per_elenco``). 10.3.11: spostate sul nome nuovo quando
+il gruppo si rinomina e tolte quando il gruppo è eliminato."""
 CHIAVE_MEMBRI_SALVATI = "membri_gruppi"
 DATI_GIRO_ELENCHI: HassKey[list[int]] = HassKey("vmc_master_giro_elenchi_lampadine")
 """10.3.9: cresce a ogni cambio delle lampadine che può cambiare gli elenchi delle lampadine
 (``cambio_per_elenco``), all'avvio di un motore e con le lampadine dei gruppi riprese dopo un
 riavvio: ``SegnaleLuminoso.opzioni_lampadina`` rifà l'elenco solo allora o quando cambiano
-le scelte delle VMC (non a ogni battito di un respiro o di un lampeggio)."""
+le scelte delle VMC (non a ogni battito di un respiro o di un lampeggio). 10.3.11: una volta
+sola per evento anche con più VMC (``conta_per_elenco``; prima ogni VMC lo alzava a turno e
+le VMC passate prima rifacevano l'elenco anche all'evento dopo: 2N-1 elenchi invece di N),
+anche con una luce eliminata, disattivata o rinominata nel registro delle entità e a Home
+Assistant avviato."""
+DATI_EVENTO_CONTATO: HassKey[tuple[Event[Any], bool]] = HassKey(
+    "vmc_master_evento_elenchi_lampadine"
+)
+"""10.3.11: l'ultimo evento di una luce già contato per gli elenchi (``conta_per_elenco``) e se
+conta: le altre VMC che lo ricevono non lo contano di nuovo."""
+DATI_GIRO_CALCOLATO: HassKey[list[Any]] = HassKey(
+    "vmc_master_giro_calcolato_lampadine"
+)
+"""10.3.11: per il giro degli elenchi (``DATI_GIRO_ELENCHI``), le lampadine a colori, per
+lampadina i gruppi che la contengono e, per le lampadine scelte nelle VMC, tutto quello che
+hanno dentro (``_giro_calcolato``): calcolati una volta per giro per tutte le VMC (prima ogni
+VMC rifaceva il giro su tutte le luci di Home Assistant e sulle scelte delle altre VMC)."""
 
 # --- colori e ritmi ---------------------------------------------------------------------
 
@@ -468,6 +510,14 @@ TOLLERANZA_TINTA = 30.0
 lampadine arrotondano il colore)."""
 TOLLERANZA_LUMINOSITA = 26
 """Luminosità (0-255, circa il 10 %) entro cui la lampadina vale come quella mandata."""
+RICORDO_CHIAMATE_SECONDI = CONTEXT_RECENT_TIME_SECONDS
+"""10.3.11: per quanto, dopo la sua fine, il segnale ricorda una sua chiamata alla lampadina
+(``SegnaleLuminoso._nostro``): Home Assistant dà agli stati che la lampadina scrive fino a 5 s
+dopo l'ultima chiamata il Context di quella chiamata (``CONTEXT_RECENT_TIME_SECONDS``)."""
+PIATTAFORMA_GRUPPI = "group"
+"""10.3.11: la piattaforma dei gruppi di luci di Home Assistant (aiutante o YAML): Home
+Assistant manda comunque un comando al gruppo a ogni sua lampadina, una chiamata ciascuna
+(``gruppo_di_un_integrazione``)."""
 
 
 # --- le regole ---------------------------------------------------------------------------
@@ -619,15 +669,14 @@ def lampadine_a_colori(hass: HomeAssistant) -> list[str]:
     )
 
 
-def membri_diretti(hass: HomeAssistant, lampadina: str) -> tuple[str, ...]:
-    """10.3.3: le lampadine direttamente dentro il gruppo ``lampadina`` (``ATTRIBUTI_MEMBRI``),
-    nessuna se non è un gruppo. Con il gruppo non disponibile o sconosciuto senza l'elenco
-    valgono quelle viste l'ultima volta (``DATI_MEMBRI``). L'elenco può essere una lista, una
-    tupla o un insieme (i gruppi Hue: ``entity_id`` è un set, messo in ordine)."""
-    noti = hass.data.setdefault(DATI_MEMBRI, {})
-    stato = hass.states.get(lampadina)
+def _membri_scritti(lampadina: str, attributi: Mapping[str, Any]) -> tuple[str, ...]:
+    """10.3.3: le lampadine scritte negli attributi ``ATTRIBUTI_MEMBRI`` del gruppo
+    ``lampadina``: solo lampadine, senza sé stesso e senza doppioni. L'elenco può essere una
+    lista, una tupla o un insieme (i gruppi Hue: ``entity_id`` è un set, messo in ordine).
+    10.3.11 (N2): subito nessuna per una luce senza quegli attributi (le lampadine)."""
+    if all(attributo not in attributi for attributo in ATTRIBUTI_MEMBRI):
+        return ()
     membri: list[str] = []
-    attributi = stato.attributes if stato is not None else {}
     for attributo in ATTRIBUTI_MEMBRI:
         elenco = attributi.get(attributo)
         if isinstance(elenco, set | frozenset):
@@ -642,13 +691,81 @@ def membri_diretti(hass: HomeAssistant, lampadina: str) -> tuple[str, ...]:
                 and membro not in membri
             ):
                 membri.append(membro)
-    if membri:
-        noti[lampadina] = tuple(membri)
-        return tuple(membri)
-    if stato is None or stato.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
-        return noti.get(lampadina, ())
-    noti.pop(lampadina, None)  # disponibile senza elenco: non è (più) un gruppo
-    return ()
+    return tuple(membri)
+
+
+def eliminata(
+    hass: HomeAssistant, lampadina: str, voce: er.RegistryEntry | None = None
+) -> bool:
+    """10.3.11: la luce senza stato non c'è più: senza voce (``voce``, se già cercata) o con la
+    voce disattivata nel registro delle entità (la stessa prova di
+    ``SegnaleLuminoso._eliminato``). Non una luce che si ricarica o si rinomina (la voce c'è)."""
+    if hass.states.get(lampadina) is not None:
+        return False
+    if voce is None:
+        voce = er.async_get(hass).async_get(lampadina)
+    return voce is None or voce.disabled
+
+
+def membri_configurati(
+    hass: HomeAssistant, gruppo: str, voce: er.RegistryEntry | None
+) -> tuple[str, ...]:
+    """10.3.11 (B1): le lampadine di un gruppo di luci di Home Assistant (``PIATTAFORMA_GRUPPI``:
+    aiutante «Gruppo» o gruppo YAML) come sono configurate, che Home Assistant tiene anche con
+    il gruppo non disponibile (che allora non scrive «entity_id»), non ancora creato o che si
+    sta ricaricando: per l'aiutante quelle delle opzioni della sua voce di configurazione
+    (``voce``: la voce del gruppo nel registro delle entità; valgono subito anche cambiate
+    mentre il gruppo non è disponibile), per il gruppo YAML quelle della sua entità (sono
+    quelle che scrive in «entity_id» da disponibile). Nessuna per i gruppi delle altre
+    integrazioni."""
+    if voce is not None and voce.platform == PIATTAFORMA_GRUPPI and voce.config_entry_id:
+        configurazione = hass.config_entries.async_get_entry(voce.config_entry_id)
+        if (
+            configurazione is not None
+            and configurazione.domain == PIATTAFORMA_GRUPPI
+            and configurazione.options.get("group_type") == DOMINIO_LUCE
+            and isinstance(elenco := configurazione.options.get("entities"), list)
+        ):
+            registro = er.async_get(hass)
+            return _membri_scritti(gruppo, {ATTR_ENTITY_ID: [
+                er.async_resolve_entity_id(registro, m) for m in elenco if isinstance(m, str)
+            ]})
+    # gruppo YAML: la sua entità fra quelle delle piattaforme luce dell'integrazione dei gruppi
+    # (funzione pubblica di Home Assistant, niente chiavi di hass.data di altre integrazioni)
+    entita = None
+    for piattaforma in async_get_platforms(hass, PIATTAFORMA_GRUPPI):
+        if piattaforma.domain == DOMINIO_LUCE and gruppo in piattaforma.entities:
+            entita = piattaforma.entities[gruppo]
+            break
+    if entita is None or not isinstance(attributi := entita.extra_state_attributes, Mapping):
+        return ()
+    return _membri_scritti(gruppo, attributi)
+
+
+def membri_diretti(hass: HomeAssistant, lampadina: str) -> tuple[str, ...]:
+    """10.3.3: le lampadine direttamente dentro il gruppo ``lampadina`` (``ATTRIBUTI_MEMBRI``,
+    ``_membri_scritti``), nessuna se non è un gruppo. Con il gruppo non disponibile o
+    sconosciuto senza l'elenco valgono quelle viste l'ultima volta (``DATI_MEMBRI``).
+    10.3.11: prima di quelle viste l'ultima volta, per un gruppo di Home Assistant quelle
+    configurate (``membri_configurati``: valgono anche se il gruppo non è mai stato visto
+    disponibile, B1, e se è cambiato mentre non era disponibile); per un gruppo eliminato
+    nessuna (``eliminata``: prima restavano quelle viste l'ultima volta fino al riavvio, B3:
+    con un gruppo eliminato dentro un altro gruppo le sue lampadine restavano nascoste negli
+    elenchi, prese dal segnale dell'altro gruppo e «usate» per le altre VMC)."""
+    noti = hass.data.setdefault(DATI_MEMBRI, {})
+    stato = hass.states.get(lampadina)
+    if membri := _membri_scritti(lampadina, stato.attributes if stato is not None else {}):
+        noti[lampadina] = membri
+        return membri
+    if stato is not None and stato.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+        noti.pop(lampadina, None)  # disponibile senza elenco: non è (più) un gruppo
+        return ()
+    voce = er.async_get(hass).async_get(lampadina)
+    if stato is None and eliminata(hass, lampadina, voce):
+        return ()
+    if configurati := membri_configurati(hass, lampadina, voce):
+        return configurati
+    return noti.get(lampadina, ())
 
 
 def coperte(
@@ -676,7 +793,10 @@ def coperte(
 def cambio_per_elenco(vecchio: State | None, nuovo: State | None) -> bool:
     """10.3.9: il cambio di una lampadina può cambiare gli elenchi: lampadina nuova o tolta,
     che diventa disponibile o non disponibile, colori che sa fare o lampadine del gruppo
-    (non luminosità, colore o acceso/spento)."""
+    (non luminosità, colore o acceso/spento). 10.3.11: anche la luce che si ricarica (Home
+    Assistant la scrive «ripristinata», ``ATTR_RESTORED``, e poi di nuovo com'è): un gruppo
+    di Home Assistant non disponibile ricaricato con lampadine nuove non cambia altro nel suo
+    stato (``membri_configurati``)."""
     if vecchio is None or nuovo is None:
         return True
     ignoti = (STATE_UNAVAILABLE, STATE_UNKNOWN)
@@ -684,7 +804,7 @@ def cambio_per_elenco(vecchio: State | None, nuovo: State | None) -> bool:
         return True
     return any(
         vecchio.attributes.get(attributo) != nuovo.attributes.get(attributo)
-        for attributo in (ATTR_SUPPORTED_COLOR_MODES, *ATTRIBUTI_MEMBRI)
+        for attributo in (ATTR_SUPPORTED_COLOR_MODES, *ATTRIBUTI_MEMBRI, ATTR_RESTORED)
     )
 
 
@@ -702,18 +822,148 @@ def nuovo_giro_elenchi(hass: HomeAssistant) -> None:
     hass.data.setdefault(DATI_GIRO_ELENCHI, [0])[0] += 1
 
 
+def impara_membri(
+    hass: HomeAssistant, entity_id: str, vecchio: State | None, nuovo: State | None
+) -> None:
+    """10.3.11 (B1): il gruppo che diventa non disponibile o sconosciuto, o si toglie (si
+    ricarica, si rinomina, è eliminato), lascia le lampadine del suo ultimo stato fra quelle
+    viste l'ultima volta (``DATI_MEMBRI``): prima si ricordavano solo se qualcuno le aveva
+    chieste con il gruppo disponibile (una VMC con una lampadina scelta, il salvataggio dei dati
+    di ripristino) e un gruppo creato o cambiato a Home Assistant avviato, diventato non
+    disponibile prima, lasciava le sue lampadine negli elenchi delle altre VMC. Finché il
+    gruppo non c'è (``eliminata``) non contano (``membri_diretti``); tolto dal registro delle
+    entità si dimentica (``membri_nel_registro``)."""
+    if (
+        vecchio is not None
+        and (nuovo is None or nuovo.state in (STATE_UNAVAILABLE, STATE_UNKNOWN))
+        and (membri := _membri_scritti(entity_id, vecchio.attributes))
+    ):
+        hass.data.setdefault(DATI_MEMBRI, {})[entity_id] = membri
+
+
+@callback
+def _di_una_luce(dati: Mapping[str, Any]) -> bool:
+    """10.3.11: l'evento del registro delle entità è di una luce (``light.*``)."""
+    return str(dati["entity_id"]).startswith(f"{DOMINIO_LUCE}.")
+
+
+def membri_nel_registro(hass: HomeAssistant, dati: Mapping[str, Any]) -> bool:
+    """10.3.11: una luce rinominata, eliminata o disattivata nel registro delle entità (dati
+    dell'evento ``dati``): le lampadine ricordate del gruppo (``DATI_MEMBRI`` e quelle salvate
+    prima del riavvio, ``DATI_MEMBRI_SALVATI``) passano al nome nuovo (B2: prima un gruppo
+    scelto in un'altra VMC rinominato mentre non era disponibile perdeva le sue lampadine, che
+    tornavano negli altri elenchi) o, con la luce eliminata, si tolgono (B3: una luce nuova con
+    lo stesso nome è un'altra luce). True se gli elenchi possono cambiare (non per le altre
+    modifiche della voce, come il nome visibile)."""
+    memorie = (hass.data.setdefault(DATI_MEMBRI, {}), hass.data.get(DATI_MEMBRI_SALVATI, {}))
+    if dati["action"] == "remove":
+        for memoria in memorie:
+            memoria.pop(dati["entity_id"], None)
+        return True
+    if dati["action"] != "update":
+        return False
+    if (vecchio := dati.get("old_entity_id")) is not None:
+        for memoria in memorie:
+            if vecchio in memoria:
+                memoria[dati["entity_id"]] = memoria.pop(vecchio)
+        return True
+    return "disabled_by" in dati.get("changes", {})
+
+
+def conta_per_elenco(hass: HomeAssistant, evento: Event[Any]) -> bool:
+    """10.3.11 (N1): l'evento di una luce (cambio di stato, o della sua voce nel registro delle
+    entità) si guarda per gli elenchi delle lampadine una volta sola, nella prima VMC che lo
+    riceve: le lampadine dei gruppi (``impara_membri``, ``membri_nel_registro``) e, se il cambio
+    può cambiare gli elenchi, il giro (``nuovo_giro_elenchi``). Le altre VMC ricevono lo stesso
+    evento e hanno solo la risposta (True: conta). Prima ogni VMC alzava il giro a turno: con N
+    VMC gli elenchi si rifacevano 2N-1 volte invece di N (anche all'evento dopo)."""
+    if (contato := hass.data.get(DATI_EVENTO_CONTATO)) is not None and contato[0] is evento:
+        return contato[1]
+    if evento.event_type == er.EVENT_ENTITY_REGISTRY_UPDATED:
+        conta = membri_nel_registro(hass, evento.data)
+    else:
+        vecchio, nuovo = evento.data["old_state"], evento.data["new_state"]
+        impara_membri(hass, evento.data["entity_id"], vecchio, nuovo)
+        conta = cambio_per_elenco(vecchio, nuovo)
+    if conta:
+        nuovo_giro_elenchi(hass)
+    hass.data[DATI_EVENTO_CONTATO] = (evento, conta)
+    return conta
+
+
+def _giro_calcolato(hass: HomeAssistant) -> list[Any]:
+    """10.3.11 (N2): [chiave, lampadine a colori, gruppi che contengono ogni lampadina o None
+    se non ancora calcolati, ``coperte`` delle lampadine scelte] del giro degli elenchi
+    (``DATI_GIRO_CALCOLATO``); la chiave è il giro e se Home Assistant è avviato
+    (``membri_per_elenco``)."""
+    chiave = (hass.data.setdefault(DATI_GIRO_ELENCHI, [0])[0], hass.state is CoreState.running)
+    calcolato = hass.data.get(DATI_GIRO_CALCOLATO)
+    if calcolato is None or calcolato[0] != chiave:
+        calcolato = hass.data[DATI_GIRO_CALCOLATO] = [chiave, lampadine_a_colori(hass), None, {}]
+    return calcolato
+
+
+def a_colori_del_giro(hass: HomeAssistant) -> list[str]:
+    """10.3.11 (N2): ``lampadine_a_colori``, una volta per giro degli elenchi per tutte le VMC
+    (non si cambia)."""
+    a_colori: list[str] = _giro_calcolato(hass)[1]
+    return a_colori
+
+
+def contenitori_del_giro(hass: HomeAssistant) -> dict[str, set[str]]:
+    """10.3.11 (N2): per lampadina, i gruppi che la contengono direttamente (``membri_per_elenco``
+    di ogni luce di Home Assistant, di quelle viste da questo avvio e di quelle salvate prima),
+    una volta per giro degli elenchi per tutte le VMC (prima ogni VMC rifaceva questo giro su
+    tutte le luci, il costo più grande dell'elenco; non si cambia)."""
+    calcolato = _giro_calcolato(hass)
+    if calcolato[2] is None:
+        contenitori: dict[str, set[str]] = {}
+        gruppi = {stato.entity_id for stato in hass.states.async_all(DOMINIO_LUCE)}
+        gruppi |= set(hass.data.get(DATI_MEMBRI, {}))
+        gruppi |= set(hass.data.get(DATI_MEMBRI_SALVATI, {}))
+        for gruppo in gruppi:
+            for membro in membri_per_elenco(hass, gruppo):
+                contenitori.setdefault(membro, set()).add(gruppo)
+        calcolato[2] = contenitori
+    risultato: dict[str, set[str]] = calcolato[2]
+    return risultato
+
+
+def coperte_del_giro(hass: HomeAssistant, lampadina: str, dentro: tuple[str, ...]) -> set[str]:
+    """10.3.11 (N2): ``coperte`` con ``membri_per_elenco`` della lampadina scelta in una VMC
+    (``dentro``: le lampadine della sua fotografia), una volta per giro degli elenchi per
+    tutte le VMC (prima ogni VMC la rifaceva per le scelte di tutte le altre; non si cambia)."""
+    gia: dict[tuple[str, tuple[str, ...]], set[str]] = _giro_calcolato(hass)[3]
+    if (viste := gia.get((lampadina, dentro))) is None:
+        viste = gia[(lampadina, dentro)] = coperte(hass, lampadina, dentro, membri_per_elenco)
+    return viste
+
+
 def membri_per_elenco(hass: HomeAssistant, lampadina: str) -> tuple[str, ...]:
     """10.3.9: per l'elenco delle lampadine, ``membri_diretti`` o, se non si sanno (gruppo
     non disponibile, sconosciuto o non ancora creato dopo un riavvio, che da allora Home
     Assistant non ha ancora mostrato con le sue lampadine), quelle salvate prima del riavvio
     (``DATI_MEMBRI_SALVATI``): un gruppo scelto in un'altra VMC con le lampadine senza
-    corrente all'avvio nasconde lo stesso le sue lampadine."""
+    corrente all'avvio nasconde lo stesso le sue lampadine. 10.3.11 (B3): non per un gruppo
+    che a Home Assistant avviato non c'è più (``eliminata``, anche eliminato a Home Assistant
+    spento: prima le lampadine salvate valevano fino al riavvio dopo).
+
+    Limite (N4): per un gruppo di un'altra integrazione (non ``PIATTAFORMA_GRUPPI``) non
+    disponibile valgono le lampadine viste l'ultima volta o salvate prima del riavvio: se
+    cambiano mentre il gruppo non è disponibile, Home Assistant non lo dice finché il gruppo
+    non torna; se non si sono mai viste (gruppo non disponibile da prima della 10.3.9, o da
+    prima che Home Assistant lo mostri con le sue lampadine) non se ne sa nessuna e le
+    lampadine restano negli altri elenchi finché il gruppo non torna (vale il blocco
+    «Lampadina usata da un'altra VMC», ``USATA``): la scelta più sicura che resta, perché
+    nascondere lampadine che forse non sono nel gruppo toglierebbe lampadine libere."""
     if membri := membri_diretti(hass, lampadina):
         return membri
     stato = hass.states.get(lampadina)
-    if stato is None or stato.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
-        return hass.data.get(DATI_MEMBRI_SALVATI, {}).get(lampadina, ())
-    return ()
+    if stato is not None and stato.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+        return ()
+    if stato is None and hass.state is CoreState.running and eliminata(hass, lampadina):
+        return ()
+    return hass.data.get(DATI_MEMBRI_SALVATI, {}).get(lampadina, ())
 
 
 def membri_da_salvare(hass: HomeAssistant) -> dict[str, list[str]]:
@@ -783,6 +1033,17 @@ def luminosita_bassa(alta: int) -> int:
     return max(1, round(alta * FRAZIONE_BASSA))
 
 
+def tinta_vicina(tinta: Any, colore: tuple[int, int, int]) -> bool:
+    """La tinta ``tinta`` (``hs_color``) è entro ``TOLLERANZA_TINTA`` da quella di ``colore``."""
+    distanza = abs(float(tinta[0]) - color_util.color_RGB_to_hs(*colore)[0]) % 360
+    return min(distanza, 360 - distanza) <= TOLLERANZA_TINTA
+
+
+def luce_vicina(luce: Any, luminosita: int) -> bool:
+    """La luminosità ``luce`` (0-255) è entro ``TOLLERANZA_LUMINOSITA`` da ``luminosita`` %."""
+    return abs(float(luce) - round(luminosita * 255 / 100)) <= TOLLERANZA_LUMINOSITA
+
+
 def come_mandata(stato: State, colore: tuple[int, int, int], luminosita: int) -> bool:
     """Se la lampadina mostra il colore fisso mandato (``colore`` alla ``luminosita`` %):
     accesa, in un modo a colori, con la tinta e la luminosità vicine (``TOLLERANZA_TINTA``,
@@ -793,10 +1054,26 @@ def come_mandata(stato: State, colore: tuple[int, int, int], luminosita: int) ->
     tinta, luce = attributi.get(ATTR_HS_COLOR), attributi.get(ATTR_BRIGHTNESS)
     if tinta is None or luce is None:
         return True
-    distanza = abs(float(tinta[0]) - color_util.color_RGB_to_hs(*colore)[0]) % 360
-    return (
-        min(distanza, 360 - distanza) <= TOLLERANZA_TINTA
-        and abs(float(luce) - round(luminosita * 255 / 100)) <= TOLLERANZA_LUMINOSITA
+    return tinta_vicina(tinta, colore) and luce_vicina(luce, luminosita)
+
+
+def gruppo_di_un_integrazione(hass: HomeAssistant, lampadina: str) -> bool:
+    """10.3.11: il gruppo ``lampadina`` è di un'integrazione (Hue, ZHA, MQTT...): un comando al
+    gruppo arriva al bridge come un solo messaggio per tutte le sue lampadine, anche per quelle
+    disattivate in Home Assistant. Non un gruppo di luci di Home Assistant (``PIATTAFORMA_GRUPPI``,
+    che Home Assistant manda comunque a ogni sua lampadina) né un gruppo senza voce nel registro
+    delle entità (senza unique_id: non si sa di chi è)."""
+    voce = er.async_get(hass).async_get(lampadina)
+    return voce is not None and voce.platform != PIATTAFORMA_GRUPPI
+
+
+def gruppo_vuoto(stato: State | None) -> bool:
+    """10.3.11: ``stato`` è di un gruppo che adesso non ha lampadine (l'elenco delle sue
+    lampadine c'è, vuoto: per esempio un gruppo ZHA o MQTT a cui l'utente non ha ancora
+    aggiunto lampadine)."""
+    return stato is not None and any(
+        isinstance(stato.attributes.get(attributo), list | tuple | set | frozenset)
+        for attributo in ATTRIBUTI_MEMBRI
     )
 
 
@@ -913,6 +1190,52 @@ def _vero(valore: Any) -> bool:
 # --- il motore -----------------------------------------------------------------------------
 
 
+@dataclass
+class Chiamata:
+    """10.3.11: una chiamata del segnale alla lampadina (``SegnaleLuminoso._luce``), per
+    riconoscere i cambi che ne vengono (``SegnaleLuminoso._nostro``): il servizio, i dati, le
+    lampadine che raggiunge (la lampadina e, per un gruppo, le sue lampadine) e quando è
+    finita (None: in corso)."""
+
+    servizio: str
+    dati: dict[str, Any]
+    lampadine: frozenset[str]
+    finita: float | None = None
+
+    def coerente(self, vecchio: State | None, nuovo: State) -> bool:
+        """Il cambio da ``vecchio`` a ``nuovo`` può venire dalla chiamata: spenta per uno
+        spegnimento, accesa per un'accensione e, per un colore del segnale, niente che si
+        allontani da quello mandato: il modo, la tinta e (senza transizione: nel respiro la
+        luminosità è di passaggio) la luminosità, se cambiano, vanno a quelli mandati
+        (``tinta_vicina``, ``luce_vicina``; una lampadina può dire il suo stato a pezzi, prima
+        acceso e poi luminosità e colore). Il modo e la tinta solo per una lampadina a colori:
+        una lampadina bianca dentro un gruppo riceve il colore come una temperatura di bianco
+        (Home Assistant lo converte)."""
+        if self.servizio == "turn_off":
+            return nuovo.state == STATE_OFF
+        if nuovo.state != STATE_ON:
+            return False
+        if (colore := self.dati.get(ATTR_RGB_COLOR)) is None:
+            return True  # la lampadina rimessa com'era
+        prima, dopo = (vecchio.attributes if vecchio is not None else {}), nuovo.attributes
+
+        def cambiato(chiave: str) -> Any:
+            valore = dopo.get(chiave)
+            return valore if valore is not None and valore != prima.get(chiave) else None
+
+        if a_colori(nuovo):
+            modo, tinta = cambiato(ATTR_COLOR_MODE), cambiato(ATTR_HS_COLOR)
+            if (modo is not None and modo not in MODI_A_COLORI) or (
+                tinta is not None and not tinta_vicina(tinta, colore)
+            ):
+                return False
+        return (
+            ATTR_TRANSITION in self.dati
+            or (luce := cambiato(ATTR_BRIGHTNESS)) is None
+            or luce_vicina(luce, self.dati[ATTR_BRIGHTNESS_PCT])
+        )
+
+
 class SegnaleLuminoso:
     """Il Segnale Luminoso di una VMC: impostazioni, lampadina, ritmo, avvisi."""
 
@@ -959,8 +1282,10 @@ class SegnaleLuminoso:
         self._prova: asyncio.Task[None] | None = None
         self._lampadina_prova: str | None = None
         self._pausa: tuple[str, str] | None = None
-        self._correzioni = 0
-        """Le volte che il colore fisso mostrato è stato rimesso (``CORREZIONI_MAX``)."""
+        self._correzioni: dict[str, int] = {}
+        """Le volte che il colore fisso mostrato è stato rimesso (``CORREZIONI_MAX``), per
+        lampadina (10.3.11: prima una sola volta per tutto il gruppo: un cambio d'altri su un
+        gruppo di 4 lampadine ne lasciava una del colore sbagliato)."""
         self._riprova: CALLBACK_TYPE | None = None
         self._rimettendo: dict[str, int] = {}
         """Per lampadina: le chiamate che la rimettono com'era non ancora finite (più
@@ -981,8 +1306,12 @@ class SegnaleLuminoso:
         self._ultima: tuple[str, Situazione, int] | None = None
         """L'ultimo colore mostrato (anche dopo un ritmo fermato), per il conto delle
         correzioni."""
-        # i Context delle ultime chiamate alla lampadina (i suoi cambi fatti dal segnale)
-        self._nostri: deque[str] = deque(maxlen=50)
+        self._chiamate: dict[str, Chiamata] = {}
+        """10.3.11: le chiamate alla lampadina in corso o finite da meno di
+        ``RICORDO_CHIAMATE_SECONDI``, per Context, nell'ordine (``_nostro``; prima solo i
+        Context delle ultime 50)."""
+        self._in_corso: dict[str, list[Chiamata]] = {}
+        """10.3.11: per lampadina (anche di un gruppo chiamato), le chiamate in corso."""
         self._coda = asyncio.Lock()
         self._avvisi: set[tuple[str, ...]] = set()
         self._ascoltatori: list[Callable[[Context | None], None]] = []
@@ -1061,6 +1390,14 @@ class SegnaleLuminoso:
         )
         self._togli.append(
             async_track_state_change_filtered(self.hass, seguiti, self._cambio).async_remove
+        )
+        # 10.3.11: ogni luce rinominata, eliminata o disattivata nel registro delle entità (le
+        # lampadine ricordate dei gruppi e gli elenchi; prima di _cambio_nel_registro, che
+        # trova le lampadine dei gruppi già sul nome nuovo)
+        self._togli.append(
+            self.hass.bus.async_listen(
+                er.EVENT_ENTITY_REGISTRY_UPDATED, self._luce_nel_registro, _di_una_luce
+            )
         )
         # 10.3.2: una lampadina del segnale rinominata nel registro delle entità (10.3.7: o
         # il gruppo della fotografia eliminato)
@@ -1205,6 +1542,11 @@ class SegnaleLuminoso:
         accesa = valori.get(OGGETTO_INVIO) is True and not self.valori[OGGETTO_INVIO]
         spenta = valori.get(OGGETTO_INVIO) is False and self.valori[OGGETTO_INVIO]
         self.valori.update(valori)
+        if spenta:
+            # 10.3.11 (audit della 10.3.9, N1): Invio su OFF dall'interruttore ferma anche la
+            # Prova, come il Panic Button (prima la Prova andava avanti fino alla fine e la
+            # lampadina si spegneva solo allora, fino a 24 s dopo)
+            self._ferma_prova()
         if spenta and (foto := self.fotografia) is not None:
             # 10.3.1: Invio Segnale Luminoso su OFF (anche dal Panic Button) spegne la
             # lampadina del segnale invece di rimetterla com'era (se ora non risponde, si
@@ -1219,6 +1561,8 @@ class SegnaleLuminoso:
                     {ATTR_ENTITY_ID: membro[ATTR_ENTITY_ID], ACCESA: False}
                     for membro in foto[MEMBRI]
                 ]
+            if SPENTE in foto:  # 10.3.11: per il comando al gruppo (``_rimetti``)
+                self.fotografia[SPENTE] = list(foto[SPENTE])
         self._avvisa_entita(contesto)
         if OGGETTO_LAMPADINA in valori:
             self.avvisa_gli_elenchi(contesto)  # 10.3.9
@@ -1234,14 +1578,14 @@ class SegnaleLuminoso:
         resta sempre, anche se l'ha scelta anche un'altra VMC prima della 10.3.9. L'elenco si
         rifà solo quando può cambiare (``_chiave_elenco``): la revisione della 10.3.9 ha
         misurato, a ogni cambio di una lampadina, 4-9 volte il tempo della 10.3.8 rifacendolo
-        sempre."""
+        sempre (il costo misurato di adesso: ``_nascoste``)."""
         chiave = self._chiave_elenco()
         if self._elenco is not None and self._elenco[0] == chiave:
             return list(self._elenco[1])
         nascoste = self._nascoste()
         lampadine = {
             lampadina
-            for lampadina in lampadine_a_colori(self.hass)
+            for lampadina in a_colori_del_giro(self.hass)  # 10.3.11: una volta per giro
             if lampadina not in nascoste
         }
         if (scelta := self.valori[OGGETTO_LAMPADINA]) != AGGIORNA_ELENCO:
@@ -1254,9 +1598,10 @@ class SegnaleLuminoso:
         """10.3.9: tutto quello da cui dipende l'elenco, tranne le lampadine stesse: il giro
         degli elenchi (``DATI_GIRO_ELENCHI``: cambi delle lampadine che contano), la scelta di
         questa VMC e, per ogni altra VMC, motore, tolta o no, scelta e lampadine della sua
-        fotografia."""
+        fotografia. 10.3.11: e se Home Assistant è avviato (``membri_per_elenco``)."""
         return (
             self.hass.data.setdefault(DATI_GIRO_ELENCHI, [0])[0],
+            self.hass.state is CoreState.running,
             self.valori[OGGETTO_LAMPADINA],
             tuple(
                 (
@@ -1273,20 +1618,22 @@ class SegnaleLuminoso:
     def _nascoste(self) -> set[str]:
         """10.3.9: le lampadine che hanno qualcosa in comune con quelle scelte nelle altre VMC
         (``_scelte_altrove``): quelle e i gruppi che le contengono, anche attraverso i gruppi
-        dentro i gruppi. Un solo giro sulle lampadine (le lampadine di ogni gruppo,
-        ``membri_per_elenco``), poi dalle lampadine scelte altrove si sale ai gruppi che le
-        contengono: costa come l'elenco di prima più poco (la revisione della 10.3.9 ha
-        misurato 7-9 volte di più a ogni cambio di una lampadina con il controllo gruppo per
-        gruppo, ``coperte`` di ogni lampadina)."""
+        dentro i gruppi: dalle lampadine scelte altrove si sale ai gruppi che le contengono
+        (``contenitori_del_giro``: un giro sulle lampadine di ogni gruppo,
+        ``membri_per_elenco``).
+
+        Costo misurato (revisione della 10.3.11: 200 luci, 30 gruppi, 5 VMC, tempo di CPU per
+        evento con i 5 motori, mediana di 4 prove): nella 10.3.9 e nella 10.3.10 il cambio di
+        una lampadina rifaceva gli elenchi 2N-1 volte (N VMC) e ogni elenco rifaceva il giro su
+        tutte le luci e sulle scelte delle altre VMC: 3,0 ms per una lampadina che diventa (non)
+        disponibile, 3,9 ms per un gruppo che cambia lampadine, 5,0 ms per una scelta. Dalla
+        10.3.11 una volta per VMC (``conta_per_elenco``) e il giro una volta per tutte
+        (``contenitori_del_giro``, ``coperte_del_giro``): 0,7 ms, 0,9 ms e 1,5 ms (la 10.3.8,
+        che non nascondeva nulla: 0,6 ms). Un cambio di luminosità o di colore non rifà
+        l'elenco: 0,1 ms in tutto (10.3.8: 0,6 ms)."""
         if not (occupate := self._scelte_altrove()):
             return set()
-        contenitori: dict[str, set[str]] = {}
-        gruppi = {stato.entity_id for stato in self.hass.states.async_all(DOMINIO_LUCE)}
-        gruppi |= set(self.hass.data.get(DATI_MEMBRI, {}))
-        gruppi |= set(self.hass.data.get(DATI_MEMBRI_SALVATI, {}))
-        for gruppo in gruppi:
-            for membro in membri_per_elenco(self.hass, gruppo):
-                contenitori.setdefault(membro, set()).add(gruppo)
+        contenitori = contenitori_del_giro(self.hass)
         nascoste = set(occupate)
         da_vedere = list(occupate)
         while da_vedere:
@@ -1312,8 +1659,8 @@ class SegnaleLuminoso:
             if altra._eliminato(scelta):
                 occupate.add(scelta)
                 continue
-            occupate |= coperte(
-                self.hass, scelta, altra._membri_fotografati(scelta), membri_per_elenco
+            occupate |= coperte_del_giro(  # 10.3.11: una volta per giro
+                self.hass, scelta, tuple(altra._membri_fotografati(scelta))
             )
         return occupate
 
@@ -1393,7 +1740,7 @@ class SegnaleLuminoso:
     def _testo_notifica(self) -> str:
         """Il testo della notifica: nessuna lampadina a colori, 10.3.9 tutte scelte in altre
         VMC (l'elenco è vuoto), o da scegliere."""
-        if not lampadine_a_colori(self.hass):
+        if not a_colori_del_giro(self.hass):
             return NOTIFICA_NESSUNA
         if self.opzioni_lampadina() == [AGGIORNA_ELENCO]:
             return NOTIFICA_TUTTE_USATE
@@ -1449,12 +1796,51 @@ class SegnaleLuminoso:
             # la VMC di nuovo ON-Line (anche all'avvio, quando prima non era in rete)
             self._controlla_notifica(avvisa=True)
         if entity_id.startswith(f"{DOMINIO_LUCE}."):
+            # 10.3.9 (10.3.11: una volta per evento, prima del segnale)
+            conta_per_elenco(self.hass, evento)
             self._luce_cambiata(entity_id, vecchio, nuovo)
-            if cambio_per_elenco(vecchio, nuovo):
-                nuovo_giro_elenchi(self.hass)  # 10.3.9
+            if nuovo is None and vecchio is not None:
+                self._luce_sparita(entity_id, vecchio)  # 10.3.11
             self._avvisa_entita(evento.context)  # l'elenco delle lampadine
             self._riscrivi_notifica()  # 10.3.9
         self._valuta(evento.context)
+
+    @callback
+    def _luce_nel_registro(self, evento: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        """10.3.11: una luce rinominata, eliminata o disattivata nel registro delle entità: le
+        lampadine ricordate dei gruppi (``conta_per_elenco``, ``membri_nel_registro``), poi
+        l'elenco delle lampadine e il testo della notifica e, per un gruppo dentro il gruppo
+        della fotografia, le sue lampadine (``_luce_sparita``)."""
+        if conta_per_elenco(self.hass, evento):  # non una voce nuova o un nome visibile
+            dati = evento.data
+            self._luce_sparita(dati.get("old_entity_id", dati["entity_id"]))
+            self._avvisa_entita(evento.context)
+            self._riscrivi_notifica()
+
+    @callback
+    def _luce_sparita(self, entity_id: str, vecchio: State | None = None) -> None:
+        """10.3.11 (B3, gemella nel segnale): una luce tolta da Home Assistant (eliminata,
+        disattivata, rinominata; ``vecchio``: il suo ultimo stato, se è tolto lo stato, None
+        per la voce tolta dal registro delle entità). Se era un gruppo dentro il gruppo della
+        fotografia (con lampadine nell'ultimo stato; dal registro: non una lampadina della
+        fotografia), le sue lampadine non sono più nel gruppo (Home Assistant scrive ancora il
+        suo nome fra quelle del gruppo, ma senza lampadine dentro): tornano subito com'erano ed
+        escono dalla fotografia come una lampadina tolta dal gruppo (``_gruppo_cambiato``,
+        10.3.10). Prima restavano del colore del segnale fino alla fine, e fino ad allora della
+        VMC. Non una lampadina del gruppo rinominata o eliminata (resta nella fotografia, come
+        prima)."""
+        foto = self.fotografia
+        if foto is None or MEMBRI not in foto:
+            return
+        lampadina = foto[ATTR_ENTITY_ID]
+        if vecchio is not None:
+            gruppo = bool(_membri_scritti(entity_id, vecchio.attributes))
+        else:
+            gruppo = entity_id not in {m[ATTR_ENTITY_ID] for m in foto[MEMBRI]}.union(
+                foto.get(SPENTE, ())
+            )
+        if gruppo and entity_id != lampadina and entity_id in coperte(self.hass, lampadina):
+            self._gruppo_cambiato(lampadina)
 
     @callback
     def _minuto(self, _adesso: dt.datetime) -> None:
@@ -1474,9 +1860,16 @@ class SegnaleLuminoso:
         una per una (``_foglia_cambiata``): il gruppo spento o con un altro colore medio non
         conta da solo (un gruppo «Tutte le entità» è spento appena se ne spegne una).
         10.3.10: cambiate le lampadine del gruppo della fotografia (o di un gruppo dentro),
-        ``_gruppo_cambiato``."""
+        ``_gruppo_cambiato``. 10.3.11 (audit della 10.3.9, F1): «del segnale» lo decide
+        ``_nostro`` (lo stato confrontato con quello che il segnale ha mandato, non solo il
+        Context); un gruppo senza nessuna lampadina con uno stato (tutte disattivate in Home
+        Assistant) decide come una lampadina sola; con il segnale in pausa una lampadina
+        riaccesa da un battito partito prima si rispegne (``_riaccesa_in_pausa``)."""
         foto = self.fotografia
-        if foto is None or nuovo is None:
+        if nuovo is None:
+            return
+        if foto is None:
+            self._riaccesa_in_pausa(entity_id, vecchio, nuovo)
             return
         lampadina = foto[ATTR_ENTITY_ID]
         if (
@@ -1485,28 +1878,77 @@ class SegnaleLuminoso:
             and entity_id in coperte(self.hass, lampadina)
         ):
             self._gruppo_cambiato(lampadina)
-        if dentro := foglie(self.hass, lampadina):
+        if dentro := [
+            f for f in foglie(self.hass, lampadina) if self.hass.states.get(f) is not None
+        ]:
             if entity_id in dentro:
                 self._foglia_cambiata(lampadina, entity_id, vecchio, nuovo)
             return
-        if entity_id != lampadina or nuovo.context.id in self._nostri:
+        if entity_id != lampadina or self._nostro(entity_id, vecchio, nuovo):
             return
         if vecchio is not None and vecchio.state == STATE_ON and nuovo.state == STATE_OFF:
             self._in_pausa(lampadina)
             return
         mostrata = self._mostrata
+        fatte = self._correzioni.get(entity_id, 0)
         if (
             mostrata is not None
             and mostrata[0] == entity_id
             and mostrata[1].ritmo == FISSO
             and self._prova is None
-            and self._correzioni < CORREZIONI_MAX
+            and fatte < CORREZIONI_MAX
             and nuovo.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
             and not come_mandata(nuovo, mostrata[1].colore, mostrata[2])
         ):
             # al prossimo _valuta (subito dopo, in _cambio) il colore si rimanda
-            self._correzioni += 1
+            self._correzioni[entity_id] = fatte + 1
             self._mostrata = None
+
+    def _nostro(self, lampadina: str, vecchio: State | None, nuovo: State) -> bool:
+        """10.3.11 (audit della 10.3.9, F1): il cambio ``nuovo`` della lampadina ``lampadina``
+        viene da una chiamata del segnale (``Chiamata.coerente``): quella del suo Context, se
+        lo stato è quello che la chiamata manda, o una chiamata ancora in corso alla lampadina
+        (anche al suo gruppo: Home Assistant non dà il Context del gruppo alle sue lampadine).
+        Prima bastava il Context, ma Home Assistant lo dà a ogni stato che la lampadina scrive
+        entro 5 s dall'ultima chiamata (``CONTEXT_RECENT_TIME_SECONDS``), anche a un cambio
+        fatto dalla sua app, dal suo telecomando o da una scena del bridge: durante il respiro
+        e il lampeggio (una chiamata ogni 2 s o 0,5 s) la lampadina spenta così sembrava del
+        segnale e si riaccendeva, e con il colore fisso un altro colore entro 5 s restava. Uno
+        spegnimento mentre il segnale non ha mandato «spento» non è mai del segnale."""
+        chiamata = self._chiamate.get(nuovo.context.id)
+        if (
+            chiamata is not None
+            and lampadina in chiamata.lampadine
+            and chiamata.coerente(vecchio, nuovo)
+        ):
+            return True
+        return any(c.coerente(vecchio, nuovo) for c in self._in_corso.get(lampadina, ()))
+
+    @callback
+    def _battito_in_volo(
+        self, lampadina: str, vecchio: State | None, nuovo: State
+    ) -> None:
+        """10.3.11 (audit della 10.3.9, F1): la lampadina ``lampadina``, spenta da altri, si è
+        riaccesa per una chiamata del segnale partita prima dello spegnimento (un battito del
+        respiro o del lampeggio, con la lampadina che risponde in qualche decimo di secondo):
+        si rispegne. Prima restava accesa del colore del segnale, anche dopo la fine."""
+        if nuovo.state == STATE_ON and self._nostro(lampadina, vecchio, nuovo):
+            self._luce("turn_off", {ATTR_ENTITY_ID: lampadina})
+
+    @callback
+    def _riaccesa_in_pausa(
+        self, lampadina: str, vecchio: State | None, nuovo: State
+    ) -> None:
+        """10.3.11: con il segnale in pausa, la lampadina della pausa (o una sua lampadina, per
+        un gruppo) riaccesa da un battito partito prima che la spegnessero
+        (``_battito_in_volo``)."""
+        if (
+            (pausa := self._pausa) is not None
+            and nuovo.state == STATE_ON
+            and self._nostro(lampadina, vecchio, nuovo)
+            and (lampadina == pausa[0] or lampadina in foglie(self.hass, pausa[0]))
+        ):
+            self._luce("turn_off", {ATTR_ENTITY_ID: lampadina})
 
     @callback
     def _gruppo_cambiato(self, lampadina: str) -> None:
@@ -1583,21 +2025,32 @@ class SegnaleLuminoso:
           (``SPENTE``); le altre continuano. Spente tutte, è la pausa (``_in_pausa``).
         - Con un altro colore (un'altra automazione): il colore fisso si rimette su di lei,
           al massimo ``CORREZIONI_MAX`` volte per colore (prima si guardava solo il colore
-          medio del gruppo, che restava vicino al colore del segnale)."""
+          medio del gruppo, che restava vicino al colore del segnale).
+
+        10.3.11 (audit della 10.3.9, F1 e F4): «del segnale» lo decide ``_nostro`` (prima il
+        solo Context: spenta o cambiata dalla sua app entro 5 s da un comando sembrava del
+        segnale); una spenta a mano riaccesa da un battito partito prima si rispegne
+        (``_battito_in_volo``); ``CORREZIONI_MAX`` vale per ogni lampadina (prima per tutto
+        il gruppo)."""
         foto = self.fotografia
         assert foto is not None
-        if foglia in foto.get(SPENTE, ()) or nuovo.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
+        if foglia in foto.get(SPENTE, ()):
+            self._battito_in_volo(foglia, vecchio, nuovo)
+            return
+        if nuovo.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             return
         if vecchio is None or vecchio.state in (STATE_UNAVAILABLE, STATE_UNKNOWN):
             self._completa([foglia])
             self._rimanda(foglia, nuovo)
             return
-        if nuovo.context.id in self._nostri:
+        if self._nostro(foglia, vecchio, nuovo):
             return
         if vecchio.state == STATE_ON and nuovo.state == STATE_OFF:
             self._spenta_a_mano(lampadina, foglia)
-        elif self._correzioni < CORREZIONI_MAX and self._rimanda(foglia, nuovo):
-            self._correzioni += 1
+        elif (fatte := self._correzioni.get(foglia, 0)) < CORREZIONI_MAX and self._rimanda(
+            foglia, nuovo
+        ):
+            self._correzioni[foglia] = fatte + 1
 
     @callback
     def _rimanda(self, foglia: str, nuovo: State) -> bool:
@@ -1989,7 +2442,8 @@ class SegnaleLuminoso:
     def _mostra(self, lampadina: str, situazione: Situazione) -> None:
         """Colore e ritmo della situazione (solo se sono cambiati, o è cambiata la
         luminosità): il ritmo di prima si ferma. 10.3.7: il colore fisso va a ogni lampadina
-        di un gruppo (``_bersagli``)."""
+        di un gruppo (``_bersagli``); 10.3.11: a un gruppo di un'integrazione con un solo
+        comando (``_comandi``)."""
         alta = luminosita_alta(self.valori[OGGETTO_LUMINOSITA])
         if (lampadina, situazione, alta) == self._mostrata:
             return
@@ -1997,10 +2451,10 @@ class SegnaleLuminoso:
         self._ferma_ritmo()
         self._mostrata = (lampadina, situazione, alta)
         # una correzione (o un nuovo tentativo) rimanda lo stesso colore: il conto resta
-        self._correzioni = correzioni if (lampadina, situazione, alta) == self._ultima else 0
+        self._correzioni = correzioni if (lampadina, situazione, alta) == self._ultima else {}
         self._ultima = (lampadina, situazione, alta)
         if situazione.ritmo == FISSO:
-            for bersaglio in self._bersagli(lampadina):
+            for bersaglio in self._comandi(lampadina):
                 self._accendi(bersaglio, situazione.colore, alta)
             return
         self._ritmo = self.hass.async_create_background_task(
@@ -2019,18 +2473,43 @@ class SegnaleLuminoso:
         (``_bersagli``, ricontrollate a ogni mezzo periodo), ognuna con il suo «battito
         finito»: una lampadina lenta o che non risponde salta i suoi battiti senza fermare
         le altre (prima il battito era una chiamata al gruppo, che finiva solo quando
-        rispondeva l'ultima lampadina)."""
+        rispondeva l'ultima lampadina). 10.3.11 (audit della 10.3.9, F2): quando una lampadina
+        lenta risponde al suo battito, se intanto il punto è cambiato le si manda subito quello
+        di adesso (dopo una chiamata senza risposta il battito riparte al mezzo periodo, come
+        prima): lampeggia (o respira) più piano ma alterna punto alto e punto basso, sempre
+        con una sola chiamata alla volta (prima, con una risposta fra mezzo periodo e un
+        periodo, riceveva solo il punto alto e restava fissa); a un gruppo di
+        un'integrazione un solo comando per battito (``_comandi``)."""
         bassa = luminosita_bassa(alta)
         meta = PERIODO[situazione.ritmo] / 2
         transizione = meta if situazione.ritmo == RESPIRO else None
-        battiti: dict[str, asyncio.Task[None]] = {}
+        ritmo = asyncio.current_task()
+        battiti: dict[str, asyncio.Task[bool]] = {}
+        mandati: dict[str, int] = {}
+        voluta = alta
+
+        def manda(bersaglio: str) -> None:
+            mandati[bersaglio] = voluta
+            battiti[bersaglio] = self._accendi(
+                bersaglio, situazione.colore, voluta, transizione
+            )
+            battiti[bersaglio].add_done_callback(partial(finito, bersaglio))
+
+        def finito(bersaglio: str, battito: asyncio.Task[bool]) -> None:
+            if (
+                not battito.cancelled()
+                and battito.result()
+                and self._ritmo is ritmo
+                and mandati[bersaglio] != voluta
+                and bersaglio in self._comandi(lampadina)
+            ):
+                manda(bersaglio)
+
         while True:
-            for luminosita in (alta, bassa):
-                for bersaglio in self._bersagli(lampadina):
+            for voluta in (alta, bassa):  # voluta: letta anche da manda e finito
+                for bersaglio in self._comandi(lampadina):
                     if (battito := battiti.get(bersaglio)) is None or battito.done():
-                        battiti[bersaglio] = self._accendi(
-                            bersaglio, situazione.colore, luminosita, transizione
-                        )
+                        manda(bersaglio)
                 await asyncio.sleep(meta)
 
     @callback
@@ -2054,12 +2533,17 @@ class SegnaleLuminoso:
         com'era: prima la fotografia nuova prendeva il colore del segnale appena finito
         (un'allerta che finisce e un'altra che parte nello stesso istante) e alla fine la
         lampadina restava di quel colore. 10.3.3: la fotografia di un gruppo ha quella di
-        ogni sua lampadina (``MEMBRI``), ognuna presa allo stesso modo (``_foto_foglie``)."""
+        ogni sua lampadina (``MEMBRI``), ognuna presa allo stesso modo (``_foto_foglie``).
+        10.3.11 (nota dell'audit della 10.3.9): anche quella di un gruppo ancora vuoto
+        (``gruppo_vuoto``), con ``MEMBRI`` vuoto: le lampadine che entrano durante il segnale
+        si fotografano (``_completa``) e alla fine tornano ognuna com'era (prima la fotografia
+        era del gruppo come di una lampadina sola e alla fine tornava tutto il gruppo, con lo
+        stato del gruppo vuoto)."""
         if (foto := self._in_volo.get(lampadina)) is not None:
             return foto
         stato = self.hass.states.get(lampadina)
         if not (dentro := foglie(self.hass, lampadina)):
-            return fotografia(lampadina, stato)
+            return fotografia(lampadina, stato, [] if gruppo_vuoto(stato) else None)
         return fotografia(lampadina, stato, self._foto_foglie(dentro))
 
     def _foto_foglie(self, dentro: Iterable[str]) -> list[Fotografia]:
@@ -2087,6 +2571,27 @@ class SegnaleLuminoso:
         spente = (self.fotografia or {}).get(SPENTE, ())
         return [f for f in dentro if f not in spente and self._disponibile(f)]
 
+    def _comandi(self, lampadina: str) -> list[str]:
+        """10.3.11 (audit della 10.3.9, nota sulle chiamate per battito e F3): a chi vanno il
+        colore fisso e ogni battito. Un gruppo di un'integrazione (Hue, ZHA, MQTT:
+        ``gruppo_di_un_integrazione``) riceve un solo comando, che il bridge manda come un solo
+        messaggio a tutte le sue lampadine, anche a quelle disattivate in Home Assistant;
+        lampadina per lampadina (``_bersagli``) solo con una sua lampadina spenta a mano (il
+        comando al gruppo la riaccenderebbe). La correzione di una lampadina e il colore fisso
+        a una lampadina appena entrata vanno solo a lei. Un gruppo di Home Assistant resta
+        lampadina per lampadina: Home Assistant lo manda comunque a ogni lampadina, una
+        chiamata ciascuna. Prima (10.3.7-10.3.10) sempre una chiamata per lampadina: con il
+        lampeggio 2 al secondo per lampadina (100 al secondo con 50 lampadine) e le lampadine
+        disattivate in Home Assistant non ricevevano nulla."""
+        bersagli = self._bersagli(lampadina)
+        if (
+            bersagli != [lampadina]
+            and gruppo_di_un_integrazione(self.hass, lampadina)
+            and not (self.fotografia or {}).get(SPENTE)
+        ):
+            return [lampadina]
+        return bersagli
+
     @callback
     def _completa(self, dentro: Iterable[str]) -> None:
         """10.3.7: le lampadine ``dentro`` il gruppo della fotografia senza una fotografia
@@ -2110,14 +2615,39 @@ class SegnaleLuminoso:
         lampadina del gruppo non disponibile resta in attesa (``in_attesa``). 10.3.7: ogni
         lampadina del gruppo è di questa VMC fino alla fine della sua chiamata (prima tutto
         il gruppo, fino alla fine dell'ultima: una lampadina che non rispondeva tratteneva
-        anche le altre)."""
+        anche le altre). 10.3.11 (audit della 10.3.9, F3): un gruppo di un'integrazione con
+        lampadine disattivate in Home Assistant (le raggiunge solo il comando al gruppo,
+        ``_comandi``) torna prima tutto com'era il gruppo, poi ogni lampadina com'era lei e
+        quelle spente a mano come sono adesso (prima le disattivate non ricevevano il segnale;
+        nella 10.3.6 lo ricevevano ma alla fine restavano del suo colore)."""
         if (membri := foto.get(MEMBRI)) is not None:
+            gruppo = foto[ATTR_ENTITY_ID]
+            if (
+                self._disponibile(gruppo)
+                and gruppo_di_un_integrazione(self.hass, gruppo)
+                and any(self.hass.states.get(f) is None for f in foglie(self.hass, gruppo))
+            ):
+                self._rimetti_una(foto)
+                membri = [
+                    *membri,
+                    *(
+                        fotografia(spenta, self.hass.states.get(spenta))
+                        for spenta in foto.get(SPENTE, ())
+                        if self._disponibile(spenta)
+                    ),
+                ]
             for membro in membri:
                 if self._disponibile(membro[ATTR_ENTITY_ID]):
                     self._rimetti(membro)
                 else:
                     self.in_attesa.setdefault(membro[ATTR_ENTITY_ID], membro)
             return
+        self._rimetti_una(foto)
+
+    @callback
+    def _rimetti_una(self, foto: Fotografia) -> None:
+        """La chiamata che rimette com'era la lampadina della fotografia ``foto`` (10.3.11:
+        anche un gruppo intero, ``_rimetti``)."""
         lampadina = foto[ATTR_ENTITY_ID]
         self._rimettendo[lampadina] = self._rimettendo.get(lampadina, 0) + 1
         self._in_volo[lampadina] = foto
@@ -2130,7 +2660,7 @@ class SegnaleLuminoso:
         colore: tuple[int, int, int],
         luminosita: int,
         transizione: float | None = None,
-    ) -> asyncio.Task[None]:
+    ) -> asyncio.Task[bool]:
         dati: dict[str, Any] = {
             ATTR_ENTITY_ID: lampadina,
             ATTR_RGB_COLOR: list(colore),
@@ -2151,18 +2681,42 @@ class SegnaleLuminoso:
     @callback
     def _luce(
         self, servizio: str, dati: dict[str, Any], foto: Fotografia | None = None
-    ) -> asyncio.Task[None]:
+    ) -> asyncio.Task[bool]:
         """Una chiamata alla lampadina, con un Context suo (i cambi che ne vengono sono
         del segnale). Parte al prossimo giro del ciclo degli eventi, nell'ordine: i cambi
         della lampadina arrivano dopo che il motore ha finito di decidere (10.3.3: le
         chiamate che rimettono com'erano le lampadine di un gruppo partono prima di quelle
         decise dopo). ``foto``: la fotografia che la chiamata rimette. Restituisce il task
-        della chiamata."""
+        della chiamata. 10.3.11: la chiamata si ricorda (``Chiamata``, con le lampadine che
+        raggiunge) finché è in corso e fino a ``RICORDO_CHIAMATE_SECONDI`` dopo (``_nostro``)."""
+        adesso = self.hass.loop.time()
+        while self._chiamate:
+            vecchia = next(iter(self._chiamate))
+            finita = self._chiamate[vecchia].finita
+            if finita is None or adesso - finita <= RICORDO_CHIAMATE_SECONDI:
+                break
+            del self._chiamate[vecchia]
         contesto = Context()
-        self._nostri.append(contesto.id)
+        lampadina = dati[ATTR_ENTITY_ID]
+        chiamata = Chiamata(
+            servizio, dati, frozenset((lampadina, *foglie(self.hass, lampadina)))
+        )
+        self._chiamate[contesto.id] = chiamata
+        for raggiunta in chiamata.lampadine:
+            self._in_corso.setdefault(raggiunta, []).append(chiamata)
         return self.hass.async_create_task(
             self._chiama(servizio, dati, contesto, foto), eager_start=False
         )
+
+    @callback
+    def _finita(self, chiamata: Chiamata) -> None:
+        """10.3.11: la chiamata ``chiamata`` è finita (``_nostro``)."""
+        chiamata.finita = self.hass.loop.time()
+        for raggiunta in chiamata.lampadine:
+            in_corso = self._in_corso[raggiunta]
+            in_corso.remove(chiamata)
+            if not in_corso:
+                del self._in_corso[raggiunta]
 
     async def _chiama(
         self,
@@ -2170,7 +2724,7 @@ class SegnaleLuminoso:
         dati: dict[str, Any],
         contesto: Context,
         foto: Fotografia | None = None,
-    ) -> None:
+    ) -> bool:
         """In un task suo (il ritmo resta puntuale), aspettando la risposta della lampadina
         (10.3.1: ``blocking``, così una lampadina che non risponde si vede e si riprova); un
         errore si annota una volta sola per lampadina e servizio. 10.3.2: qualsiasi errore
@@ -2178,7 +2732,8 @@ class SegnaleLuminoso:
         di un'integrazione), così il nuovo tentativo e la fine della chiamata che rimette la
         lampadina (``_rilascia``) ci sono sempre. 10.3.7: anche nessuna risposta dopo
         ``TEMPO_MASSIMO_SECONDI``; una chiamata per lampadina (anche per le lampadine di un
-        gruppo, ognuna con la sua fine)."""
+        gruppo, ognuna con la sua fine). 10.3.11: restituisce se la lampadina ha risposto
+        (il recupero del ritmo, ``_ripeti``)."""
         try:
             async with asyncio.timeout(TEMPO_MASSIMO_SECONDI):
                 await self.hass.services.async_call(
@@ -2199,19 +2754,21 @@ class SegnaleLuminoso:
             riuscita = False
         else:
             riuscita = True
+        finally:
+            self._finita(self._chiamate[contesto.id])  # 10.3.11
         if foto is None:
             if not riuscita:
                 self._non_riuscita(dati, None)
-            return
+            return riuscita
         lampadina = foto[ATTR_ENTITY_ID]
         self._in_volo.pop(lampadina, None)
         if not riuscita:
             self._non_riuscita(dati, foto)
             self._rilascia(lampadina)
-            return
+            return riuscita
         if not (self._avviato or self._lasciata):
             self._rilascia(lampadina)  # la VMC si è fermata: la lascia subito
-            return
+            return riuscita
         # rimessa com'era: ancora di questa VMC per RILASCIO_SECONDI
         annulla: CALLBACK_TYPE | None = None
 
@@ -2222,6 +2779,7 @@ class SegnaleLuminoso:
 
         annulla = async_call_later(self.hass, RILASCIO_SECONDI, dopo)
         self._rilasci.add(annulla)
+        return riuscita
 
     @callback
     def _non_riuscita(self, dati: dict[str, Any], foto: Fotografia | None) -> None:

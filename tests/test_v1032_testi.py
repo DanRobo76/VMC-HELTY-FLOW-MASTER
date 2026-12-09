@@ -418,16 +418,16 @@ async def test_invio_off_spegne_solo_la_lampadina_del_segnale(
         assert "spegnendo **Invio Segnale Luminoso** si spegne" not in it
         assert "Turning off **Invio Segnale Luminoso** turns the bulb off" not in en
         assert "turning off **Invio Segnale Luminoso** turns it off" not in en
-        assert it.count(
-            "Spegnendo **Invio Segnale Luminoso** mentre la lampadina mostra il segnale, la"
-            " lampadina si spegne."
+        assert it.count(  # 10.3.11 (N1): anche durante la Prova
+            "Spegnendo **Invio Segnale Luminoso** mentre la lampadina mostra il segnale o la"
+            " Prova, la lampadina si spegne."
         ) == 1
         assert it.count(
             "spegnendo **Invio Segnale Luminoso** mentre mostra il segnale si spegne"
         ) == 1
-        assert en.count(
-            "Turning off **Invio Segnale Luminoso** while the bulb shows the signal turns the"
-            " bulb off."
+        assert en.count(  # 10.3.11 (N1): also during the test
+            "Turning off **Invio Segnale Luminoso** while the bulb shows the signal or the test"
+            " turns the bulb off."
         ) == 1
         assert en.count(
             "turning off **Invio Segnale Luminoso** while it shows the signal turns it off"
@@ -784,9 +784,8 @@ SCHEDA_PACKAGE = (
 
 def test_anteprima_del_video_come_nei_readme() -> None:
     """L'anteprima del video in Informazioni della scheda nativa ha lo stesso «?v=» dei README
-    (il video v12 del 04-12-2026 della 10.3.7, con il LED verde anche nelle schermate della
-    scheda e i testi nuovi del Segnale Luminoso): con quello di prima il browser può mostrare
-    l'anteprima vecchia dalla sua cache.
+    (il video v13 dell'08-12-2026 della 10.3.11, prima il v12 del 04-12-2026 della 10.3.7): con
+    quello di prima il browser può mostrare l'anteprima vecchia dalla sua cache.
     La scheda del package (quella della beta, finché una VMC aspetta il passaggio) resta quella
     della 9.0.0b44 con il «?v=» del video v10 del 01-12-2026."""
     trovate = {
@@ -799,7 +798,7 @@ def test_anteprima_del_video_come_nei_readme() -> None:
         SCHEDA: 1, SCHEDA_PACKAGE: 1, README[0]: 2, README[1]: 2
     }
     assert {v for p, t in trovate.items() if p != SCHEDA_PACKAGE for _lingua, v in t} == {
-        "20261204"
+        "20261208"
     }
     assert trovate[SCHEDA_PACKAGE] == [("IT", "20261201")]
 
