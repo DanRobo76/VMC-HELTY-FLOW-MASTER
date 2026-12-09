@@ -16997,8 +16997,8 @@ script:
       rilevazione del Black-Out, la VMC resta OFF-Line (al ritorno della corrente la Fascia riparte con la
       Spia Black-Out del Calendario) o la sua velocità non si riesce a leggere (la VMC risponde al ping ma
       non alle letture: si accende la Spia Comando non eseguito del Calendario e, appena la VMC torna a
-      rispondere, la Fascia riparte, salvo se nel frattempo la velocità è cambiata, per esempio con il
-      telecomando).
+      rispondere, la Fascia riparte, salvo se nel frattempo la velocità è cambiata, per esempio con la
+      finestra Telecomando).
       Anche la Velocità 0 che l'Automazione manda alla fine della Fascia smette di essere ripetuta se la
       velocità non si legge: si accende la stessa Spia e, appena la VMC torna a rispondere, la Velocità 0
       viene ripetuta, salvo se nel frattempo la velocità è cambiata (con un'allerta Congelamento o Δ Temp.
@@ -25278,8 +25278,8 @@ script:
       rilevazione del Black-Out, la VMC resta OFF-Line (al ritorno della corrente la Fascia riparte con la
       Spia Black-Out del Calendario) o la sua velocità non si riesce a leggere (la VMC risponde al ping ma
       non alle letture: si accende la Spia Comando non eseguito del Calendario e, appena la VMC torna a
-      rispondere, la Fascia riparte, salvo se nel frattempo la velocità è cambiata, per esempio con il
-      telecomando).
+      rispondere, la Fascia riparte, salvo se nel frattempo la velocità è cambiata, per esempio con la
+      finestra Telecomando).
       Anche la Velocità 0 che l'Automazione manda alla fine della Fascia smette di essere ripetuta se la
       velocità non si legge: si accende la stessa Spia e, appena la VMC torna a rispondere, la Velocità 0
       viene ripetuta, salvo se nel frattempo la velocità è cambiata (con un'allerta Congelamento o Δ Temp.
@@ -35351,7 +35351,7 @@ automation:
       Secondi con la VMC ON-Line (dopo un riavvio di Home Assistant, a 1° gruppo del riallineamento riattivato),
       ripetendo il comando finché la VMC lo esegue; durante una Fascia del Calendario si accende invece la Spia Black-Out
       del Calendario e dopo 32 Secondi riparte la Fascia. Fino al ripristino le allerte restano ferme, come dopo un
-      Black-Out, e non prendono la Velocità 1 di ripartenza né la velocità rimandata come una scelta dell'utente; una
+      Black-Out, e non prendono la velocità della ripartenza né la velocità rimandata come una scelta dell'utente; una
       velocità scelta dall'utente prima del ripristino resta. Non scatta se la VMC era già a Velocità 1, con un Black-Out
       già rilevato o un ripristino già in attesa, con la Fascia già in ripartenza o con un Comando non eseguito in
       attesa. Limite: una Velocità 1 scelta dall'App Air Guard o dal telecomando della VMC mentre la velocità non si

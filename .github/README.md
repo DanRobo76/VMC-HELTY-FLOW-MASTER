@@ -82,7 +82,7 @@
   > <sub>**Nota:** per impostazione firmware, la priorità è assegnata al sensore interno della VMC rispetto al valore rilevato dal sensore esterno dell'entità selezionata.</sub>
 - <sub>Permette l'avvio automatico a Velocità 1 in funzione della Differenza Temperatura Interna - Temperatura Esterna se > 23 °C e successiva ripresa.</sub>
   > <sub>**Nota:** per impostazione firmware, la priorità è assegnata ai sensori interni della VMC rispetto ai valori rilevati dal sensore esterno dell'entità selezionata.</sub>
-- <sub>Ripristina la velocità in caso di Black-Out (se la VMC ha linea dedicata al quadro elettrico e/o è installato un relè domotico), anche quando la VMC riparte da sola a velocità 1 dopo un taglio della corrente troppo breve per essere rilevato come Black-Out o avvenuto con Home Assistant spento; durante una fascia del Calendario, al ritorno della corrente, la VMC riparte con la velocità della fascia in corso (se nel frattempo la fascia è finita, si arresta; una velocità scelta prima resta), poi ripartono le allerte in corso (con un'allerta Congelamento o Δ Temp. in corso la fascia riparte alla fine dell'allerta).</sub>
+- <sub>Ripristina la velocità in caso di Black-Out (se la VMC ha linea dedicata al quadro elettrico e/o è installato un relè domotico), anche dopo un taglio della corrente troppo breve per essere rilevato come Black-Out o avvenuto con Home Assistant spento; durante una fascia del Calendario, al ritorno della corrente, la VMC riparte con la velocità della fascia in corso (se nel frattempo la fascia è finita, si arresta; una velocità scelta prima resta), poi ripartono le allerte in corso (con un'allerta Congelamento o Δ Temp. in corso la fascia riparte alla fine dell'allerta).</sub>
 - <sub>Calcola il tempo di ricambio d'aria in funzione della velocità.</sub>
 - <sub>Calcola la portata d'aria (m³/h) in funzione della velocità.</sub>
 - <sub>Calcola l'umidità assoluta esterna e interna (g/m³).</sub>
@@ -172,7 +172,10 @@ actions:
      2. scrivere l'IP: si legge nell'elenco dei dispositivi del router (l'App Air Guard non lo mostra);
      3. premere **Invia**;
      4. se la VMC è spenta compare «VMC non raggiungibile»: scegliere **Aggiungi comunque**;
-     5. premere **Finito**.
+     5. dalla seconda VMC compare «Nome della VMC nell'integrazione»:
+        1. confermare il nome proposto o scriverlo (con la VMC spenta va scritto);
+        2. premere **Invia**;
+     6. premere **Finito**.
 
      Suggerimento: usare lo stesso nome della VMC per conservare la cronologia.
 
@@ -201,8 +204,10 @@ actions:
 3. scegliere la rete `VMC_xxxxxxxx` (password `12345678`);
 4. scegliere la **Rete Wi-Fi di casa**;
 5. scrivere la **Password del Wi-Fi di casa**;
-6. solo se il server di Home Assistant è collegato a una rete Wi-Fi diversa dalla «Rete Wi-Fi di casa», scrivere anche la **«Password del Wi-Fi attuale del server»**;
-7. premere **Invia**;
+6. premere **Invia**;
+7. solo se il server di Home Assistant è collegato a una rete Wi-Fi diversa dalla «Rete Wi-Fi di casa», compare «Password del Wi-Fi attuale del server»:
+   1. scrivere la password di quella rete;
+   2. premere **Invia**;
 8. attendere da 1 a 3 minuti;
 9. se la finestra si chiude:
    1. ripetere il punto 2 dell'Installazione;
@@ -285,6 +290,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 
   In tutti e due i casi:
   - le entità della VMC spariscono subito;
+  - una VMC aggiunta entro 7 giorni con lo stesso nome (la prima VMC si chiama sempre «master») riprende i valori di quella eliminata, senza il Profilo Inizializzazione automatico;
   - togliere la sua scheda dalla plancia;
   - per riaggiungere la VMC: *Impostazioni → Dispositivi e servizi → pulsante «Aggiungi integrazione» in basso a destra → VMC Master*.
 
@@ -361,7 +367,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 
 <p align="center">
   <a href="https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER/raw/main/Video/VMC_MASTER_promo_EN.mp4">
-    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261208" alt="VMC MASTER presentation video (2 minutes 1 second)" width="720">
+    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261208" alt="VMC MASTER presentation video (2 minutes 1 second)" width="100%">
   </a>
   <br>
   <sub>Presentation video · 2 minutes 1 second · click to download</sub>
@@ -419,7 +425,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
   > <sub>**Note:** by firmware design, priority goes to the unit's internal sensor over the value read by the selected outdoor entity.</sub>
 - <sub>Automatic start at Speed 1 when indoor temperature minus outdoor temperature is > 23 °C, and later recovery.</sub>
   > <sub>**Note:** by firmware design, priority goes to the unit's internal sensors over the values read by the selected outdoor entity.</sub>
-- <sub>Restores the speed after a power failure (if the unit has a dedicated line in the electrical panel and/or a home automation relay is installed), also when the unit restarts by itself at speed 1 after a power cut too short to be detected as a power failure or that happened while Home Assistant was off; during a Calendar slot, when the power comes back, the unit restarts at the speed of the current slot (if the slot has ended in the meantime, it stops; a speed picked before is kept), then the alerts in progress resume (with a freezing or Δ Temp. alert in progress the slot restarts when the alert ends).</sub>
+- <sub>Restores the speed after a power failure (if the unit has a dedicated line in the electrical panel and/or a home automation relay is installed), also after a power cut too short to be detected as a power failure or that happened while Home Assistant was off; during a Calendar slot, when the power comes back, the unit restarts at the speed of the current slot (if the slot has ended in the meantime, it stops; a speed picked before is kept), then the alerts in progress resume (with a freezing or Δ Temp. alert in progress the slot restarts when the alert ends).</sub>
 - <sub>Calculates the air change time based on the speed.</sub>
 - <sub>Calculates the airflow (m³/h) based on the speed.</sub>
 - <sub>Calculates outdoor and indoor absolute humidity (g/m³).</sub>
@@ -508,7 +514,10 @@ actions:
      2. type the IP: it is shown in the router's device list (the Air Guard app does not show it);
      3. press **Submit**;
      4. if the unit is off, «Unit not reachable» appears: choose **Add anyway**;
-     5. press **Finish**.
+     5. from the second unit on, «Unit name in the integration» appears:
+        1. confirm the proposed name or type it (with the unit off it must be typed);
+        2. press **Submit**;
+     6. press **Finish**.
 
      Tip: use the same VMC name to keep the history.
 
@@ -537,8 +546,10 @@ actions:
 3. pick the `VMC_xxxxxxxx` network (password `12345678`);
 4. pick the **Home Wi-Fi network**;
 5. enter the **Home Wi-Fi password**;
-6. only if the Home Assistant server is connected to a Wi-Fi network other than the «Home Wi-Fi network», also enter the **«Current server Wi-Fi password»**;
-7. press **Submit**;
+6. press **Submit**;
+7. only if the Home Assistant server is connected to a Wi-Fi network other than the «Home Wi-Fi network», «Current server Wi-Fi password» appears:
+   1. enter the password of that network;
+   2. press **Submit**;
 8. wait 1 to 3 minutes;
 9. if the window closes:
    1. repeat step 2 of the Installation;
@@ -621,6 +632,7 @@ Every button asks for confirmation with the «Vuoi Procedere?» popup. For detai
 
   In both cases:
   - the unit's entities disappear right away;
+  - a unit added within 7 days with the same name (the first unit is always «master») takes back the values of the deleted one, without the automatic Profilo Inizializzazione;
   - remove its card from the dashboard;
   - to add the unit again: *Settings → Devices & services → «Add integration» button at the bottom right → VMC Master*.
 

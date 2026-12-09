@@ -12,6 +12,7 @@ import re
 
 import pytest
 
+from tests.nativa.scheda.traduci_scheda import correggi_10312
 from tests.test_b35_allerte import PKG
 
 
@@ -39,7 +40,10 @@ def _norma(testo: str) -> str:
 
 
 def _scheda() -> str:
-    return (PKG / "vmc_master_scheda_manuale_interfaccia.txt").read_text(encoding="utf-8").replace("\r\n", "\n")
+    """La scheda della beta, che resta com'è (10.3.12), con le correzioni della 10.3.12 che hanno anche la descrizione
+    dell'automazione e la scheda nativa (Black-Out senza «riparte da sola a Velocità 1», finestra Telecomando)."""
+    testo = (PKG / "vmc_master_scheda_manuale_interfaccia.txt").read_text(encoding="utf-8").replace("\r\n", "\n")
+    return correggi_10312(testo)
 
 
 TABELLA = "CAMBIO DI VELOCITÀ DURANTE UN'ALLERTA (comportamento misurato):"

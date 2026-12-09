@@ -17,6 +17,8 @@ from typing import Any
 import pytest
 from homeassistant.util import yaml as hay
 
+from tests.nativa.scheda.traduci_scheda import correggi_10312
+
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 SPIA = "input_boolean.vmc_master_spia_calendario_comando_non_eseguito"
 SPIA_BO = "input_boolean.vmc_master_spia_calendario_black_out"
@@ -238,7 +240,7 @@ def test_descrizioni_e_scheda() -> None:
         testo = " ".join(script[nome]["description"].split())
         assert "e quando la VMC torna a rispondere dopo un comando non eseguito" in testo
         assert ("si accende la Spia Comando non eseguito del Calendario e, appena la VMC torna a rispondere, la Fascia "
-                "riparte, salvo se nel frattempo la velocità è cambiata, per esempio con il telecomando") in testo
+                "riparte, salvo se nel frattempo la velocità è cambiata, per esempio con la finestra Telecomando") in testo
         assert "(anche la Spia Comando non eseguito si spegne)" in testo
         for vietata in ("vmc_master", "master", "input_", "sensor.", "999.999"):
             assert vietata not in testo
@@ -246,7 +248,7 @@ def test_descrizioni_e_scheda() -> None:
     # b36 (C1-3, C1-5): l'attesa della fine di Congelamento/Δ e il comando dello spegnimento del Calendario
     frase = ("se invece la VMC risponde al ping ma la sua velocità non si legge (porta 5001), dopo 32 Secondi la Fascia "
              "smette di ripetere il comando e, appena la velocità torna leggibile, la Fascia riparte, salvo se nel "
-             "frattempo la Velocità è cambiata (per esempio con il Telecomando); lo stesso vale per la Velocità 0 di fine "
+             "frattempo la Velocità è cambiata (per esempio con la finestra Telecomando); lo stesso vale per la Velocità 0 di fine "
              "Fascia e per il comando dato spegnendo l'interruttore del Calendario durante una Fascia (Velocità 0, o "
              "Velocità 1 con Inquinanti): appena la velocità torna leggibile il comando viene ripetuto, anche con "
              "l'interruttore del Calendario spento, salvo se nel frattempo la Velocità è cambiata; "
@@ -262,4 +264,5 @@ def test_descrizioni_e_scheda() -> None:
              "l'interruttore del Calendario, al ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità "
              "1, se l'interruttore è stato spento con Inquinanti presenti);")
     assert frase in " ".join(_automazione()["description"].split())
-    assert frase + "<br>" in " ".join(_testo("vmc_master_scheda_manuale_interfaccia.txt").split())
+    # 10.3.12: la scheda della beta resta com'è; la sua voce 17 con le correzioni della 10.3.12 (finestra Telecomando)
+    assert frase + "<br>" in " ".join(correggi_10312(_testo("vmc_master_scheda_manuale_interfaccia.txt")).split())
