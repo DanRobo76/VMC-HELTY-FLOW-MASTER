@@ -65,7 +65,8 @@ MOTORE (sotto le costanti):
 - Fotografia: quando il segnale parte la lampadina si fotografa (acceso/spento, luminosità,
   modo e colore del modo, effetto) e quando finisce (fine fascia, «Solo Allerte» senza
   allerta, fine della Prova, altra lampadina) si rimette com'era. Dalla 10.3.1 Invio su OFF
-  (anche dal Panic Button) la spegne: la fotografia diventa «spenta». La fotografia sta nei
+  (anche dal Panic Button; dalla 10.3.12 il Panic Button anche durante la Prova con Invio
+  già spento) la spegne: la fotografia diventa «spenta». La fotografia sta nei
   dati di ripristino del sensore «Segnale Luminoso in Corso» e sopravvive a un riavvio.
   Dalla 10.3.2 un segnale che riparte mentre la lampadina si sta rimettendo com'era usa la
   fotografia di quella chiamata (``_fotografa``); la fotografia di una lampadina lasciata
@@ -136,7 +137,8 @@ MOTORE (sotto le costanti):
   della 10.3.9 e per una lampadina aggiunta dopo a un gruppo già scelto altrove.
 - Notifica persistente «Aggiornare Manualmente l'Entità Lampadina...» negli stessi momenti
   dell'avviso del cellulare (accendendo Invio, all'avvio e con la VMC di nuovo ON-Line,
-  con Agg. Sensori), tolta appena la lampadina è scelta o l'interruttore si spegne.
+  con Agg. Sensori; dalla 10.3.12 anche scegliendo «Aggiorna Elenco Lampadine» con Invio
+  acceso), tolta appena la lampadina è scelta o l'interruttore si spegne.
   Dalla 10.3.9, con le lampadine a colori tutte scelte in altre VMC, il testo lo dice
   (``NOTIFICA_TUTTE_USATE``) invece di chiedere di sceglierne una.
 - Agganci agli script del motore (``SegnaleLuminoso.agganci``, ``ScriptInterno.aggancia``):
@@ -1538,7 +1540,12 @@ class SegnaleLuminoso:
     @callback
     def imposta(self, valori: Mapping[str, Any], contesto: Context | None = None) -> None:
         """Nuovi valori delle impostazioni (dalle entità, dal Profilo, dagli agganci): le
-        entità si riscrivono, poi notifica e lampadina."""
+        entità si riscrivono, poi notifica e lampadina. La notifica per scegliere la lampadina
+        compare (con la VMC ON-Line, ``_controlla_notifica``) accendendo Invio senza una
+        lampadina e (10.3.12, audit della 10.3.11, A3-R1) scegliendo «Aggiorna Elenco
+        Lampadine» con Invio su ON: prima solo accendendo Invio, e la lampadina liberata
+        lasciava la VMC senza lampadina e senza notifica fino al prossimo avviso (VMC di nuovo
+        ON-Line, avvio, Aggiorna Sensori)."""
         accesa = valori.get(OGGETTO_INVIO) is True and not self.valori[OGGETTO_INVIO]
         spenta = valori.get(OGGETTO_INVIO) is False and self.valori[OGGETTO_INVIO]
         self.valori.update(valori)
@@ -1547,28 +1554,37 @@ class SegnaleLuminoso:
             # Prova, come il Panic Button (prima la Prova andava avanti fino alla fine e la
             # lampadina si spegneva solo allora, fino a 24 s dopo)
             self._ferma_prova()
-        if spenta and (foto := self.fotografia) is not None:
-            # 10.3.1: Invio Segnale Luminoso su OFF (anche dal Panic Button) spegne la
-            # lampadina del segnale invece di rimetterla com'era (se ora non risponde, si
-            # spegne appena torna: la «fotografia» diventa «spenta»). 10.3.7: per un gruppo
-            # lampadina per lampadina, anche quella che adesso non risponde (prima la
-            # fotografia «spenta» perdeva le lampadine del gruppo: quella senza corrente
-            # restava accesa del colore del segnale quando tornava); quelle spente a mano
-            # restano come le ha lasciate l'utente
-            self.fotografia = {ATTR_ENTITY_ID: foto[ATTR_ENTITY_ID], ACCESA: False}
-            if MEMBRI in foto:
-                self.fotografia[MEMBRI] = [
-                    {ATTR_ENTITY_ID: membro[ATTR_ENTITY_ID], ACCESA: False}
-                    for membro in foto[MEMBRI]
-                ]
-            if SPENTE in foto:  # 10.3.11: per il comando al gruppo (``_rimetti``)
-                self.fotografia[SPENTE] = list(foto[SPENTE])
+            self._fotografia_spenta()
         self._avvisa_entita(contesto)
         if OGGETTO_LAMPADINA in valori:
             self.avvisa_gli_elenchi(contesto)  # 10.3.9
         if OGGETTO_INVIO in valori or OGGETTO_LAMPADINA in valori:
-            self._controlla_notifica(avvisa=accesa)
+            self._controlla_notifica(
+                avvisa=accesa or valori.get(OGGETTO_LAMPADINA) == AGGIORNA_ELENCO
+            )
         self._valuta(contesto)
+
+    @callback
+    def _fotografia_spenta(self) -> None:
+        """10.3.1: Invio Segnale Luminoso su OFF (anche dal Panic Button) spegne la lampadina
+        del segnale invece di rimetterla com'era (se ora non risponde, si spegne appena torna:
+        la «fotografia» diventa «spenta»). 10.3.7: per un gruppo lampadina per lampadina,
+        anche quella che adesso non risponde (prima la fotografia «spenta» perdeva le
+        lampadine del gruppo: quella senza corrente restava accesa del colore del segnale
+        quando tornava); quelle spente a mano restano come le ha lasciate l'utente. Senza
+        fotografia (la lampadina non mostra il segnale né la Prova) non cambia nulla.
+        10.3.12: un metodo a sé (prima dentro ``imposta``), anche per il Panic Button durante
+        la Prova con Invio già su OFF (``_panico``)."""
+        if (foto := self.fotografia) is None:
+            return
+        self.fotografia = {ATTR_ENTITY_ID: foto[ATTR_ENTITY_ID], ACCESA: False}
+        if MEMBRI in foto:
+            self.fotografia[MEMBRI] = [
+                {ATTR_ENTITY_ID: membro[ATTR_ENTITY_ID], ACCESA: False}
+                for membro in foto[MEMBRI]
+            ]
+        if SPENTE in foto:  # 10.3.11: per il comando al gruppo (``_rimetti``)
+            self.fotografia[SPENTE] = list(foto[SPENTE])
 
     def opzioni_lampadina(self) -> list[str]:
         """«Aggiorna Elenco Lampadine», poi le lampadine a colori (più quella scelta anche
@@ -1699,8 +1715,11 @@ class SegnaleLuminoso:
     def _panico(self, _variabili: Mapping[str, Any]) -> None:
         """Panic Button: spegne Invio Segnale Luminoso (come Invio Notifica Audio) e la
         lampadina si spegne (10.3.1, ferma anche una Prova in corso); la finestra la chiude
-        il suo Booleans Off."""
-        self._ferma_prova()
+        il suo Booleans Off. 10.3.12 (audit della 10.3.11, A3-R2): la lampadina che mostra
+        la Prova si spegne anche con Invio già su OFF (prima tornava com'era: senza il
+        passaggio di Invio da ON a OFF ``imposta`` non rendeva «spenta» la fotografia)."""
+        if self._ferma_prova():
+            self._fotografia_spenta()
         self.imposta({OGGETTO_INVIO: False})
 
     def _pulisci_cronologia(self, _variabili: Mapping[str, Any]) -> Awaitable[Any] | None:
@@ -2875,10 +2894,13 @@ class SegnaleLuminoso:
         self._valuta()
 
     @callback
-    def _ferma_prova(self) -> None:
-        if self._prova is not None:
-            self._prova.cancel()
-            self._prova = None
+    def _ferma_prova(self) -> bool:
+        """Ferma la Prova in corso; True se c'era (10.3.12, per ``_panico``)."""
+        if self._prova is None:
+            return False
+        self._prova.cancel()
+        self._prova = None
+        return True
 
     # --- esclusività delle finestre --------------------------------------------------------
 
