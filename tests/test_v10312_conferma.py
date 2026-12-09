@@ -293,3 +293,87 @@ async def test_a2r2_fascia_dopo_32_secondi_esce_e_memorizza(hass: HomeAssistant,
     # dopo il ciclo (uscito per la lettura persa): Comando non eseguito memorizzato (il «not» è vero)
     dopo = [t for r, t in automazione if r == "dopo"]
     assert dopo and all(result_as_boolean(Template(t, hass).async_render(_variabili(velocita, ora))) for t in dopo)
+
+
+# ------------------------------------------------------------------------------------------------ motore nativo
+ETICHETTE = ("Velocità 0", "Velocità 1", "Velocità 2", "Velocità 3", "Velocità 4", "Iperventilazione", "Notturna",
+             "Free Cooling")
+_ENTITA = re.compile(r"\b(?:input_boolean|input_number|input_text|input_select|binary_sensor|sensor)\.vmc_master_\w+")
+
+
+def _modelli_nativi_della_classe() -> list[Any]:
+    """I modelli del motore nativo (generato_fase4, quello dell'integrazione) con l'uscita «lettura cambiata da quella
+    di prima del comando» (CAMBIO, anche dentro UTENTE): i controlli della classe tradotti in Python (con il loro testo
+    Jinja in ``sorgente``), sulla 10.3.11 come sulla 10.3.12."""
+    from custom_components.vmc_master.nativa.motore.generato_fase4 import modelli as M4
+
+    funzioni = [getattr(M4, n) for n in dir(M4) if n[:1] == "m" and n[1:].isdigit()]
+    return [f for f in funzioni if CAMBIO in getattr(f, "sorgente", "")]
+
+
+async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) -> None:
+    """Gli stessi controlli nel motore nativo (generato_fase4, rigenerato dal package): 48 modelli, 47 con la
+    velocità raggiunta (A2-R2) e 1 senza (umidita_velocita_0). Ogni modello si rende con il
+    motore nativo (``Contesto.testo``, nomi della fase 4: spie del Calendario binary_sensor) e con Home Assistant
+    (stesso testo Jinja con i nomi della fase 4) in quattro situazioni; i testi devono coincidere e:
+    - A1-R2: velocità di prima del comando di nuovo letta e scelta dell'utente registrata dopo il comando: si ferma;
+    - scelta registrata prima del comando: non si ferma (senza altre uscite);
+    - A2-R2: velocità non leggibile e ultima lettura valida uguale alla velocità del comando, già prima del comando:
+      non confermato;
+    - stessa lettura con la velocità leggibile: confermato."""
+    from custom_components.vmc_master.nativa.motore.contesto import Contesto
+    from tests.nativa.motore.traduci_fase4 import mappa_fase4
+
+    mappa = mappa_fase4().entita
+    c = Contesto(hass)
+    modelli = _modelli_nativi_della_classe()
+    assert len(modelli) == 48, len(modelli)
+    assert sum(UTENTE in f.sorgente for f in modelli) == 47
+    ora = 1_800_000_000.0
+
+    def imposta(stati: dict[str, str]) -> None:
+        for e, v in stati.items():
+            hass.states.async_set(mappa.get(e, e), v)
+
+    def rese(f: Any, variabili: dict[str, Any]) -> str:
+        nativa = c.testo(f, variabili)
+        testo = _ENTITA.sub(lambda m: mappa.get(m.group(0), m.group(0)), f.sorgente)
+        assert nativa == Template(testo, hass).async_render(variabili, parse_result=False), f.__name__
+        return nativa
+
+    def ferma(f: Any, variabili: dict[str, Any]) -> bool:
+        resa = rese(f, variabili)
+        return resa == ("False" if f.sorgente.startswith("{{ not (") else "True")
+
+    for f in modelli:
+        for e in set(_ENTITA.findall(f.sorgente)):
+            if e.startswith(("input_boolean.", "binary_sensor.")):
+                imposta({e: "off"})
+        imposta({"input_number.vmc_master_attesa_blackout_rilevazione": "32",
+                 "sensor.vmc_master_status_ip_interfaccia": "ON-Line"})
+    controllati = 0
+    for f in modelli:
+        # A1-R2: VMC di nuovo alla velocità di prima del comando, scelta dell'utente dopo il comando
+        imposta({LETTURA: "Velocità 2", STATUS: "unavailable", SCELTE: f"00002|{ora + 3.0}|scheda"})
+        assert ferma(f, _variabili("Velocità 2", ora)), f.__name__
+        imposta({SCELTE: f"00002|{ora}|lettura"})
+        assert not ferma(f, _variabili("Velocità 2", ora)), f.__name__
+        if UTENTE not in f.sorgente:
+            continue
+        # A2-R2: velocità non leggibile, ultima lettura valida = lettura di prima del comando: mai confermato,
+        # qualunque sia la velocità del comando (anche quelle calcolate da altre entità o con altre condizioni)
+        imposta({SCELTE: ""})
+        confermate = []
+        for x in ETICHETTE:
+            imposta({LETTURA: x, STATUS: "unavailable"})
+            assert not ferma(f, _variabili(x, ora)), (f.__name__, x)
+            imposta({STATUS: "VMGH,00002,0"})
+            if ferma(f, _variabili(x, ora)):
+                confermate.append(x)
+        # velocità del comando scritta nel controllo («== 'X'» o una variabile): confermata proprio quella
+        m = re.match(r"\{\{ (?:not \()?states\('" + re.escape(LETTURA) + r"'\) == (?:'([^']+)'|(velocita_\w+)) and ",
+                     f.sorgente)
+        if m is not None:
+            assert confermate == [m.group(1) or _variabili("", ora)[m.group(2)]], (f.__name__, confermate)
+            controllati += 1
+    assert controllati == 36, controllati
