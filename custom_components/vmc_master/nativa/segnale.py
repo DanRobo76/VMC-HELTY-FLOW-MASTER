@@ -102,7 +102,8 @@ MOTORE (sotto le costanti):
 - Dopo un Black-Out (10.3.1): una chiamata non riuscita (la lampadina non risponde, dalla
   10.3.2 con qualsiasi errore) si ripete dopo ``RIPROVA_SECONDI`` finché riesce, anche quella
   che la rimette o la spegne; il colore fisso che la lampadina non mostra più (riaccesa con
-  il suo colore di partenza, un'altra automazione: ``come_mandata``) si rimanda, al massimo
+  il suo colore di partenza, un'altra automazione: ``come_mandata``; dalla 10.3.12 anche
+  diventata bianca, con la saturazione: ``colore_vicino``) si rimanda, al massimo
   ``CORREZIONI_MAX`` volte per colore (dalla 10.3.11 per lampadina). Dalla 10.3.7 una
   chiamata senza risposta dopo ``TEMPO_MASSIMO_SECONDI`` vale come non riuscita (si ripete,
   prima restava in corso per sempre); in un gruppo il colore fisso si controlla lampadina per lampadina: quella che
@@ -510,6 +511,27 @@ partenza, un'altra automazione): oltre, la lampadina resta com'è fino al prossi
 TOLLERANZA_TINTA = 30.0
 """Gradi di tinta entro cui il colore della lampadina vale come quello mandato (le
 lampadine arrotondano il colore)."""
+SATURAZIONE_MIN = 60.0
+"""10.3.12 (audit della 10.3.11, A3-R3): saturazione (0-100) da cui il colore della lampadina
+vale come un colore del segnale (tutti saturi al 100 %). Prima si guardava solo la tinta, ma
+per Home Assistant il bianco ha la tinta del rosso (rgb (255, 255, 255) → hs (0, 0)) e un
+bianco freddo è vicino all'azzurro (hs (210, 15)): una lampadina diventata bianca valeva come
+il colore del segnale e il colore non si rimetteva. Da 60 valgono ancora i colori delle
+lampadine che non arrivano al colore pieno (Hue «gamut A»: viola hs (262, 67), azzurro
+(188, 72); «gamut C»: azzurro (188, 78), giallo (49, 79))."""
+TINTE_DEI_BIANCHI = (15.0, 45.0)
+"""10.3.12: le tinte (gradi) dei bianchi caldi, vicine al rosso e al giallo del segnale: per
+Home Assistant i bianchi da 1000 a 5000 K, anche quelli delle lampadine rgb, rgbw, rgbww e xy,
+hanno la tinta fra 16 e 46 gradi e la saturazione fino a 100 (2700 K → hs (28, 66); rgbww
+(0, 0, 0, 255, 255) → hs (28, 55); xy (0.5, 0.415) → hs (36, 66)); quelli più freddi hanno la
+saturazione sotto 15 o (da 8000 K) la tinta a più di 30 gradi dall'azzurro. Fra queste tinte
+vale ``SATURAZIONE_MIN_BIANCHI``."""
+SATURAZIONE_MIN_BIANCHI = 75.0
+"""10.3.12: saturazione da cui, fra le ``TINTE_DEI_BIANCHI``, il colore della lampadina vale
+come il rosso o il giallo del segnale (sulle lampadine stanno fuori da quelle tinte o sopra 75:
+Hue «gamut B» rosso hs (16.5, 100), «gamut C» giallo (49, 79)). Limite: un bianco più caldo di
+circa 2400 K (1900 K in xy; saturazione da 75 in su, già arancio) vale ancora come il giallo
+e, con la tinta entro ``TOLLERANZA_TINTA`` dal rosso, come il rosso."""
 TOLLERANZA_LUMINOSITA = 26
 """Luminosità (0-255, circa il 10 %) entro cui la lampadina vale come quella mandata."""
 RICORDO_CHIAMATE_SECONDI = CONTEXT_RECENT_TIME_SECONDS
@@ -1035,10 +1057,18 @@ def luminosita_bassa(alta: int) -> int:
     return max(1, round(alta * FRAZIONE_BASSA))
 
 
-def tinta_vicina(tinta: Any, colore: tuple[int, int, int]) -> bool:
-    """La tinta ``tinta`` (``hs_color``) è entro ``TOLLERANZA_TINTA`` da quella di ``colore``."""
+def colore_vicino(tinta: Any, colore: tuple[int, int, int]) -> bool:
+    """Il colore ``tinta`` (``hs_color``) vale come ``colore`` del segnale: la tinta entro
+    ``TOLLERANZA_TINTA`` dalla sua e (10.3.12, prima ``tinta_vicina``: solo la tinta) la
+    saturazione da ``SATURAZIONE_MIN`` in su, da ``SATURAZIONE_MIN_BIANCHI`` fra le
+    ``TINTE_DEI_BIANCHI``: un bianco non vale come un colore."""
     distanza = abs(float(tinta[0]) - color_util.color_RGB_to_hs(*colore)[0]) % 360
-    return min(distanza, 360 - distanza) <= TOLLERANZA_TINTA
+    minima = (
+        SATURAZIONE_MIN_BIANCHI
+        if TINTE_DEI_BIANCHI[0] <= float(tinta[0]) % 360 <= TINTE_DEI_BIANCHI[1]
+        else SATURAZIONE_MIN
+    )
+    return min(distanza, 360 - distanza) <= TOLLERANZA_TINTA and float(tinta[1]) >= minima
 
 
 def luce_vicina(luce: Any, luminosita: int) -> bool:
@@ -1048,15 +1078,16 @@ def luce_vicina(luce: Any, luminosita: int) -> bool:
 
 def come_mandata(stato: State, colore: tuple[int, int, int], luminosita: int) -> bool:
     """Se la lampadina mostra il colore fisso mandato (``colore`` alla ``luminosita`` %):
-    accesa, in un modo a colori, con la tinta e la luminosità vicine (``TOLLERANZA_TINTA``,
-    ``TOLLERANZA_LUMINOSITA``). Senza tinta o luminosità negli attributi vale come uguale."""
+    accesa, in un modo a colori, con il colore e la luminosità vicini (``colore_vicino``: tinta
+    e, dalla 10.3.12, saturazione; ``luce_vicina``). Senza tinta o luminosità negli attributi
+    vale come uguale."""
     attributi = stato.attributes
     if stato.state != STATE_ON or attributi.get(ATTR_COLOR_MODE) not in MODI_A_COLORI:
         return False
     tinta, luce = attributi.get(ATTR_HS_COLOR), attributi.get(ATTR_BRIGHTNESS)
     if tinta is None or luce is None:
         return True
-    return tinta_vicina(tinta, colore) and luce_vicina(luce, luminosita)
+    return colore_vicino(tinta, colore) and luce_vicina(luce, luminosita)
 
 
 def gruppo_di_un_integrazione(hass: HomeAssistant, lampadina: str) -> bool:
@@ -1209,7 +1240,8 @@ class Chiamata:
         spegnimento, accesa per un'accensione e, per un colore del segnale, niente che si
         allontani da quello mandato: il modo, la tinta e (senza transizione: nel respiro la
         luminosità è di passaggio) la luminosità, se cambiano, vanno a quelli mandati
-        (``tinta_vicina``, ``luce_vicina``; una lampadina può dire il suo stato a pezzi, prima
+        (``colore_vicino``, dalla 10.3.12 anche con la saturazione: un bianco non è il rosso
+        mandato; ``luce_vicina``; una lampadina può dire il suo stato a pezzi, prima
         acceso e poi luminosità e colore). Il modo e la tinta solo per una lampadina a colori:
         una lampadina bianca dentro un gruppo riceve il colore come una temperatura di bianco
         (Home Assistant lo converte)."""
@@ -1228,7 +1260,7 @@ class Chiamata:
         if a_colori(nuovo):
             modo, tinta = cambiato(ATTR_COLOR_MODE), cambiato(ATTR_HS_COLOR)
             if (modo is not None and modo not in MODI_A_COLORI) or (
-                tinta is not None and not tinta_vicina(tinta, colore)
+                tinta is not None and not colore_vicino(tinta, colore)
             ):
                 return False
         return (
