@@ -44,7 +44,7 @@ from custom_components.vmc_master import prima_installazione as pi
 from custom_components.vmc_master.const import DOMAIN
 from custom_components.vmc_master.nativa.letture import LetturaPing, LetturaVersione
 from custom_components.vmc_master.nativa.lettore import Lettore
-from custom_components.vmc_master.nativa.modelli import MODELLI, Calcolo
+from custom_components.vmc_master.nativa.modelli import MODELLI, Calcolo, Modello
 from custom_components.vmc_master.passaggio import cartella_package
 from tests.nativa.passaggio.banco import (
     IP_BASE,
@@ -238,6 +238,35 @@ def test_r1_icona_status_vmc_non_disponibile() -> None:
     assert calcolo().icona(chiave) == "mdi:fan-alert"  # resta quella di prima
     ping["valore"] = "ON-Line"
     assert calcolo().icona(chiave) == "mdi:fan-chevron-down"
+
+
+def test_r1_icona_in_errore_di_un_modello_con_disponibilita() -> None:
+    """Un'icona che va in errore manca (None), anche ricordata per quando il modello non è
+    disponibile."""
+    disponibile = {"si": True}
+
+    def _rotta(_l: Lettore) -> str:
+        raise ValueError("icona rotta")
+
+    prova = Modello(
+        "sensor.prova_icona", lambda _l: "x", _rotta, lambda _l: disponibile["si"]
+    )
+    memoria: dict = {}
+    with patch.dict(MODELLI, {prova.chiave: prova}):
+        for si in (True, False):
+            disponibile["si"] = si
+            calcolo = Calcolo(lambda _c: None)
+            calcolo.lettore = Lettore(
+                "master",
+                calcolo.valore,
+                lambda _e: None,
+                dt_util.utcnow,
+                lambda _c, _n: None,
+                lambda _e, _n: None,
+                memoria=memoria,
+            )
+            assert calcolo.icona(prova.chiave) is None
+    assert memoria["sensor.prova_icona|icona"] is None
 
 
 # --- R3: «Password della rete VMC» con la regola della VMC --------------------------------
@@ -478,6 +507,37 @@ async def test_r4_errore_gia_arrivato_e_finestra_chiusa(hass: HomeAssistant) -> 
     assert list(_notifiche_vmc(hass)) == [f"{DOMAIN}_collegamento"]
 
 
+@pytest.mark.parametrize(
+    ("azione", "esito"),
+    [
+        ("configure", None),  # collegamento riuscito, non ancora mostrato
+        ("verify", pi.Failure("verification_timeout", "Nessuna risposta.")),
+    ],
+    ids=["collegamento_riuscito", "verifica_non_riuscita"],
+)
+async def test_r4_lavoro_finito_e_finestra_chiusa_senza_notifica(
+    hass: HomeAssistant, azione: str, esito: pi.Failure | None
+) -> None:
+    """Chiusa la finestra con un lavoro finito e non ancora mostrato: notifica solo per un
+    collegamento non riuscito (un collegamento riuscito si riprende con «Continua con la VMC
+    appena collegata», una verifica si rifà riaprendo)."""
+    assert await async_setup_component(hass, "persistent_notification", {})
+    with patch.object(pi, "ultima_vmc", lambda _c: {}):
+        r = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+    flusso = hass.config_entries.flow._progress[r["flow_id"]]
+    finito = hass.loop.create_future()
+    if esito is None:
+        finito.set_result({"ip": "192.168.1.50"})
+    else:
+        finito.set_exception(esito)
+    flusso._azione, flusso._task = azione, finito
+    hass.config_entries.flow.async_abort(r["flow_id"])
+    await hass.async_block_till_done()
+    assert not _notifiche_vmc(hass)
+
+
 async def test_r4_ricerca_non_riuscita_dopo_la_chiusura_nessuna_notifica(
     hass: HomeAssistant,
 ) -> None:
@@ -567,6 +627,36 @@ async def test_r6_una_volta_sola(hass: HomeAssistant) -> None:
                 await _avanza(hass, 3)
             assert nome_letto.await_count == letture + 1
             assert entry.title == "VMC master"
+        finally:
+            await hass.config_entries.async_unload(entry.entry_id)
+            await hass.async_block_till_done()
+
+
+async def test_r6_nome_non_letto_con_la_vmc_accesa(hass: HomeAssistant) -> None:
+    """VMC accesa ma nome non letto all'avvio (errore di rete): il nome si rilegge al
+    prossimo ritorno ON-Line, non a un cambio che lascia «ON-Line»."""
+    nome_letto = AsyncMock(side_effect=OSError("rete"))
+    with patch.object(cf, "async_nome_vmc", nome_letto), _vmc_accesa():
+        await _base(hass)
+        entry = voce("master")
+        await aggiungi_e_avvia(hass, [entry])
+        try:
+            await hass.async_block_till_done()
+            assert hass.states.get(STATUS_VMC).state == "ON-Line"
+            assert entry.title == "VMC master"
+            letture = nome_letto.await_count
+            nome_letto.side_effect, nome_letto.return_value = None, "VMC Principale"
+            stato = hass.states.get(STATUS_VMC)
+            hass.states.async_set(
+                STATUS_VMC, "ON-Line", {**stato.attributes, "prova": 1}
+            )  # resta ON-Line: nessuna lettura
+            await hass.async_block_till_done()
+            assert nome_letto.await_count == letture
+            hass.states.async_set(STATUS_VMC, "OFF-Line", stato.attributes)
+            hass.states.async_set(STATUS_VMC, "ON-Line", stato.attributes)
+            await hass.async_block_till_done()
+            assert nome_letto.await_count == letture + 1
+            assert entry.title == "VMC Principale"
         finally:
             await hass.config_entries.async_unload(entry.entry_id)
             await hass.async_block_till_done()
@@ -754,6 +844,23 @@ async def test_r10_agg_sensori_resta_una_lettura(hass: HomeAssistant) -> None:
     assert _letture_versione() - prima == 2
 
 
+async def test_r10_senza_lettura_della_versione(hass: HomeAssistant) -> None:
+    """Senza la lettura della versione (simulatore) il pannello non si segue."""
+    from custom_components.vmc_master.nativa.vmc import VMCNativa
+
+    nativa = VMCNativa(hass, None, "senza", "192.0.2.1", versione=False)
+    with patch(
+        "custom_components.vmc_master.nativa.vmc.async_track_state_change_event"
+    ) as segui:
+        await nativa.avvia()
+    try:
+        assert nativa.versione is None
+        segui.assert_not_called()
+    finally:
+        nativa.ferma()
+        await hass.async_block_till_done()
+
+
 async def test_r10_nessun_timer_dopo_lo_scaricamento(hass: HomeAssistant) -> None:
     """Il minuto dopo una lettura della versione si conta con un timer: fermando la VMC
     (scaricando la voce) non resta nel ciclo degli eventi."""
@@ -846,6 +953,10 @@ async def test_r11_avviso_salvato_dalla_10_3_11(hass: HomeAssistant) -> None:
     più o se la VMC è di nuovo nell'integrazione, resta (non persistente) se la cartella c'è."""
     config_dir = hass.config.config_dir
     scrivi_package_beta(config_dir, "zona", f"{IP_BASE}1")
+    ir.async_create_issue(
+        hass, "altro_dominio", "package_della_beta_rimasto_zona", is_fixable=False,
+        severity=ir.IssueSeverity.WARNING, translation_key="x",
+    )  # di un'altra integrazione: non si tocca
     for nome in ("zona", "vecchia", "master"):
         ir.async_create_issue(
             hass,
@@ -870,3 +981,4 @@ async def test_r11_avviso_salvato_dalla_10_3_11(hass: HomeAssistant) -> None:
     assert zona is not None and zona.active and not zona.is_persistent
     assert registro.async_get_issue(DOMAIN, "package_della_beta_rimasto_vecchia") is None
     assert registro.async_get_issue(DOMAIN, "package_della_beta_rimasto_master") is None
+    assert registro.async_get_issue("altro_dominio", "package_della_beta_rimasto_zona")

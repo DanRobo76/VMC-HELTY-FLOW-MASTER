@@ -743,7 +743,8 @@ def _aggiorna_titolo_dopo_avvio(hass: HomeAssistant, entry: ConfigEntry) -> None
         nuovo, vecchio = evento.data["new_state"], evento.data["old_state"]
         if nuovo is None or nuovo.state != "ON-Line":
             return
-        if vecchio is not None and vecchio.state == "ON-Line":
+        if vecchio is None or vecchio.state == "ON-Line":
+            # il primo stato dello Status VMC (la VMC era già in rete) non è un ritorno
             return
         _ferma()  # una volta sola
         entry.async_create_background_task(
