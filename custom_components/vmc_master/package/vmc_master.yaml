@@ -35002,8 +35002,9 @@ automation:
       ogni velocità. Annota l'ora in cui la lettura passa a ogni velocità (un comando non ancora letto dopo l'invio è
       ancora in viaggio verso la VMC) e, come scelta dell'utente, una velocità letta che cambia senza un comando
       dell'automazione con quella velocità negli ultimi 20 secondi (App Air Guard o telecomando della VMC), anche quando
-      è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima, salvo la Velocità 1 (la VMC può
-      ripartire da sola a Velocità 1 dopo un taglio della corrente) e salvo le letture fallite iniziate prima della fine
+      è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima, salvo la Velocità 1 (dopo un
+      taglio della corrente la velocità della VMC torna leggibile a Velocità 1 senza un comando: vale come un Black-Out,
+      non come una scelta) e salvo le letture fallite iniziate prima della fine
       del riallineamento delle allerte dopo un avvio di Home Assistant. Serve all'Automazione VMC Master, che allo
       scadere di un'attesa aspetta che la VMC esegua un comando ancora in viaggio, e al Rimando della Scelta. È separata
       dall'Automazione VMC Master per non accodarle un evento (mode: queued) a ogni comando.
@@ -35128,7 +35129,8 @@ automation:
               Velocità letta cambiata senza un comando dell'automazione con quella velocità negli ultimi 20 secondi e
               senza un tasto della finestra Telecomando con quella velocità negli ultimi 20 secondi -> scelta dall'App Air Guard o dal
               telecomando della VMC; vale anche per la prima velocità letta dopo letture fallite, se diversa dall'ultima letta
-              prima, salvo la Velocità 1 (la VMC può ripartire da sola a Velocità 1 dopo un taglio della corrente) e salvo le
+              prima, salvo la Velocità 1 (dopo un taglio della corrente la velocità della VMC torna leggibile a Velocità 1
+              senza un comando: vale come un Black-Out, non come una scelta) e salvo le
               letture fallite iniziate prima della fine del riallineamento delle allerte dopo un avvio di Home Assistant (la
               prima lettura dopo l'avvio non è una scelta) [Foglio Logiche A23 e A27]
             conditions:

@@ -212,6 +212,7 @@ actions:
 9. se la finestra si chiude:
    1. ripetere il punto 2 dell'Installazione;
    2. scegliere **«Continua con la VMC appena collegata (VMC_xxxxxxxx, IP …)»**;
+   3. se invece arriva la notifica **«VMC Master: Collegamento non riuscito»**: leggere il motivo e ripetere dal punto 2;
 10. prenotare sul router un IP fisso per la VMC;
 11. se l'IP prenotato è uguale a quello mostrato, premere **Invia**;
 12. se è diverso:
@@ -554,6 +555,7 @@ actions:
 9. if the window closes:
    1. repeat step 2 of the Installation;
    2. choose **«Continue with the unit just connected (VMC_xxxxxxxx, IP …)»**;
+   3. if the **«VMC Master: Connection failed»** notification arrives instead: read the reason and repeat from step 2;
 10. reserve a fixed IP for the unit on the router;
 11. if the reserved IP is the same as the one shown, press **Submit**;
 12. if it is different:
