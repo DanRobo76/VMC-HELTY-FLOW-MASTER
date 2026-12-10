@@ -42,7 +42,11 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util import yaml as hay
 
 from custom_components.vmc_master import trasforma
+from tests.test_v10312_conferma import DOPO_RAGGIUNTA, FRESCA, MEMORIA
 from tests.versioni import almeno
+
+# 10.3.12 (A1-R2): ora del comando per i controlli resi qui (nessuna scelta dell'utente registrata nelle prove)
+ORA_DEL_COMANDO = {"ora_prima_del_comando": 0}
 
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vmc_master" / "package"
 GIORNI = ("lunedi", "martedi", "mercoledi", "giovedi", "venerdi", "sabato", "domenica")
@@ -218,7 +222,7 @@ async def test_uscita_solo_in_fascia_e_dopo_32_secondi(hass: HomeAssistant, free
         hass.states.async_set(spia, "off")
 
     def esce(vel_prima: str = "Velocità 1") -> bool:
-        return result_as_boolean(fine.async_render({"vel_prima_del_comando": vel_prima}))
+        return result_as_boolean(fine.async_render({"vel_prima_del_comando": vel_prima, **ORA_DEL_COMANDO}))
 
     hass.states.async_set("sensor.vmc_master_status_ventola", "VMGH,1,0")
     assert esce() is False
@@ -250,7 +254,7 @@ async def test_ogni_spia_della_fascia_apre_l_uscita(hass: HomeAssistant, freezer
         hass.states.async_set(s, "on" if s == spia else "off")
     hass.states.async_set("sensor.vmc_master_status_ventola", "unavailable")
     freezer.tick(timedelta(seconds=32))
-    assert result_as_boolean(fine.async_render({"vel_prima_del_comando": "Velocità 2"})) is True
+    assert result_as_boolean(fine.async_render({"vel_prima_del_comando": "Velocità 2", **ORA_DEL_COMANDO})) is True
 
 
 # ------------------------------------------------------------------ M: Comando non eseguito
@@ -275,7 +279,8 @@ def test_dopo_ogni_ciclo_in_fascia_il_comando_non_eseguito() -> None:
         assert memoria["action"] == "input_text.set_value" and memoria["target"] == {"entity_id": NON_ESEGUITO}, ids
         velocita, ora = memoria["data"]["value"].split("|{{ as_timestamp", 1)
         assert ora == "(now()) | round(1) }}", ids
-        bersaglio = re.search(re.escape(f"states('{LETTURA}')") + r"\s*==\s*(.*?)\s+or\s+\(vel_prima_del_comando not in",
+        # 10.3.12: la velocità raggiunta è seguita da «and» + lettura dopo il comando (A2-R2)
+        bersaglio = re.search(re.escape(f"states('{LETTURA}')") + r"\s*==\s*(.*?)" + re.escape(f" and {FRESCA}"),
                               interno, re.S).group(1).strip()
         if not velocita.startswith("{{"):
             assert bersaglio.startswith(f"'{velocita}'"), ids  # velocità fissa del ciclo
@@ -342,12 +347,12 @@ async def test_ramo_del_comando_non_eseguito(hass: HomeAssistant, freezer) -> No
     variabili, azzera, condizione, memoria, ciclo, dopo = passi
     assert azzera["action"] == "input_text.set_value" and azzera["target"] == {"entity_id": NON_ESEGUITO}
     assert azzera["data"] == {"value": ""}
-    assert memoria["variables"] == {"vel_prima_del_comando": f"{{{{ states('{LETTURA}') }}}}"}
+    assert memoria["variables"] == MEMORIA  # 10.3.12: con l'ora del comando
     sequenza = ciclo["repeat"]["sequence"]
     assert sequenza[0]["action"] == "shell_command.vmc_master_{{ comando_vmc }}"
     assert [list(p)[0] for p in sequenza[1:]] == ["delay", "action", "delay"]
     fine = ciclo["repeat"]["until"][0]["value_template"]
-    assert fine.startswith(f"{{{{ states('{LETTURA}') == velocita_del_comando or (vel_prima_del_comando not in")
+    assert fine.startswith(f"{{{{ states('{LETTURA}') == velocita_del_comando{DOPO_RAGGIUNTA} or ")
     assert fine.endswith(BLACK_OUT + " or " + LETTURA_PERSA_IN_FASCIA + " }}")
     assert dopo["then"][0]["target"] == {"entity_id": NON_ESEGUITO}  # se si perde di nuovo la lettura, si rimemorizza
 
@@ -403,7 +408,7 @@ async def test_passo_memorizza_solo_con_la_lettura_persa(hass: HomeAssistant, fr
     def memorizza(lettura: str, black_out: str = "off") -> bool:
         hass.states.async_set(LETTURA, lettura)
         hass.states.async_set("binary_sensor.vmc_master_black_out_rilevato", black_out)
-        return result_as_boolean(cond.async_render({"vel_prima_del_comando": "Velocità 2"}))
+        return result_as_boolean(cond.async_render({"vel_prima_del_comando": "Velocità 2", **ORA_DEL_COMANDO}))
 
     hass.states.async_set("sensor.vmc_master_status_ventola", "unavailable")
     freezer.tick(timedelta(seconds=34))

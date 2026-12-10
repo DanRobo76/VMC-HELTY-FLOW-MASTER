@@ -14,6 +14,8 @@ from typing import Any
 
 from homeassistant.util import yaml as hay
 
+from tests.test_v10312_conferma import DOPO_RAGGIUNTA, MEMORIA
+
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 LETTURA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
 ETICHETTA = {
@@ -79,7 +81,9 @@ def _controlla_ciclo(ciclo: dict[str, Any], fascia: bool) -> str:
     assert rilettura["target"] == {"entity_id": "sensor.vmc_master_status_ventola"}
     assert tre == {"delay": {"hours": 0, "minutes": 0, "seconds": 3, "milliseconds": 0}}
     (fine,) = ciclo["until"]
-    attesa = f"{{{{ states('{LETTURA}') == '{ETICHETTA[nome]}' or {UTENTE} or {BLACK_OUT}"
+    # 10.3.12: velocita' raggiunta letta dopo il comando e scelta dell'utente registrata dopo il comando (A2-R2, A1-R2)
+    assert f" or {UTENTE} or " in DOPO_RAGGIUNTA
+    attesa = f"{{{{ states('{LETTURA}') == '{ETICHETTA[nome]}'{DOPO_RAGGIUNTA} or {BLACK_OUT}"
     attesa += f" or {OFF_LINE} or {LETTURA_PERSA} }}}}" if fascia else f" or {LETTURA_PERSA} }}}}"
     assert fine["value_template"] == attesa
     return nome
@@ -97,7 +101,7 @@ def test_entrata_in_fascia_ogni_comando_nel_ciclo_di_conferma() -> None:
         assert sequenza[1]["action"] == "input_boolean.turn_off", nome
         assert sequenza[1]["target"] == {"entity_id": "input_boolean.vmc_master_spia_calendario_comando_non_eseguito"}
         assert sequenza[2] == {"delay": {"hours": 0, "minutes": 0, "seconds": 5, "milliseconds": 0}}, nome
-        assert sequenza[3]["variables"] == {"vel_prima_del_comando": f"{{{{ states('{LETTURA}') }}}}"}, nome
+        assert sequenza[3]["variables"] == MEMORIA, nome  # 10.3.12: con l'ora del comando
         # b34: dopo la velocita' prima del comando, il controllo del ritorno dopo un comando non eseguito
         assert sequenza[4]["condition"] == "template" and "comando_non_eseguito_dalle" in sequenza[4]["value_template"]
         assert "choose" in sequenza[5] and "if" in sequenza[6] and len(sequenza) == 7, nome
@@ -124,7 +128,7 @@ def test_uscita_dalla_fascia_velocita_0_nel_ciclo_di_conferma() -> None:
         passi = ramo["sequence"]
         assert not [p for p in passi if str(p.get("action", "")).startswith("shell_command.")], ramo["conditions"]
         i = next(k for k, p in enumerate(passi) if "repeat" in p)
-        assert passi[i - 1]["variables"] == {"vel_prima_del_comando": f"{{{{ states('{LETTURA}') }}}}"}
+        assert passi[i - 1]["variables"] == MEMORIA  # 10.3.12: con l'ora del comando
         assert _controlla_ciclo(passi[i]["repeat"], fascia=False) == "velocita_0"
         assert passi[i + 1]["action"] == "script.vmc_master_calendario_fascia_1_o_2_off"
         memoria = passi[i + 2]
