@@ -103,7 +103,8 @@ MOTORE (sotto le costanti):
   10.3.2 con qualsiasi errore) si ripete dopo ``RIPROVA_SECONDI`` finché riesce, anche quella
   che la rimette o la spegne; il colore fisso che la lampadina non mostra più (riaccesa con
   il suo colore di partenza, un'altra automazione: ``come_mandata``; dalla 10.3.12 anche
-  diventata bianca, con la saturazione: ``colore_vicino``) si rimanda, al massimo
+  diventata bianca, con la saturazione: ``colore_vicino``; il colore come lo mostra una
+  lampadina Hue, anche «gamut B», vale come il suo: ``rese_hue``) si rimanda, al massimo
   ``CORREZIONI_MAX`` volte per colore (dalla 10.3.11 per lampadina). Dalla 10.3.7 una
   chiamata senza risposta dopo ``TEMPO_MASSIMO_SECONDI`` vale come non riuscita (si ripete,
   prima restava in corso per sempre); in un gruppo il colore fisso si controlla lampadina per lampadina: quella che
@@ -160,9 +161,10 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import logging
+import math
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
-from functools import partial
+from functools import cache, partial
 from typing import TYPE_CHECKING, Any
 
 import probatio
@@ -534,6 +536,36 @@ in su (Hue «gamut B» (49.1, 78), «gamut C» (49.3, 79)). 10.3.12 (audit della
 prima le tinte erano 15-45 e da una saturazione di 75 il colore valeva ancora come il rosso o
 il giallo: i bianchi da 2000 a 2400 K e il canale bianco caldo delle rgbww valevano come il
 colore del segnale e il colore non si rimetteva."""
+GAMUT_HUE = (
+    color_util.GamutType(
+        color_util.XYPoint(0.704, 0.296),
+        color_util.XYPoint(0.2151, 0.7106),
+        color_util.XYPoint(0.138, 0.08),
+    ),
+    color_util.GamutType(
+        color_util.XYPoint(0.675, 0.322),
+        color_util.XYPoint(0.409, 0.518),
+        color_util.XYPoint(0.167, 0.04),
+    ),
+    color_util.GamutType(
+        color_util.XYPoint(0.6915, 0.3083),
+        color_util.XYPoint(0.17, 0.7),
+        color_util.XYPoint(0.1532, 0.0475),
+    ),
+)
+"""10.3.12 (audit della 10.3.12, A3-N2): i triangoli dei colori (xy) delle lampadine Hue,
+come li dice il bridge: «gamut A» (le prime LivingColors, Bloom, Iris e LightStrip), «gamut B»
+(le prime lampadine Hue, fino al 2015), «gamut C» (le Hue dal 2015). Il bridge porta un colore
+che la lampadina non sa fare al punto più vicino del suo triangolo e lo dice così (``rese_hue``):
+su una «gamut B» il verde del segnale è hs (66.4, 73.7), a 44 gradi dal verde mandato, e
+l'azzurro (241.7, 27.8)."""
+TOLLERANZA_RESA = 5.0
+"""10.3.12 (audit della 10.3.12, A3-N2): distanza nel cerchio dei colori (la tinta come angolo,
+la saturazione 0-100 come raggio) entro cui il colore di una lampadina in xy vale come il colore
+del segnale reso da una lampadina Hue (``rese_hue``; gli arrotondamenti del bridge e di Home
+Assistant spostano meno di 1). I bianchi stanno più lontani: dal colore reso meno saturo,
+l'azzurro «gamut B», i bianchi da 6500 a 15000 K distano almeno 9,8 (10000 K, hs (221.6,
+20.9): 10,9)."""
 TOLLERANZA_LUMINOSITA = 26
 """Luminosità (0-255, circa il 10 %) entro cui la lampadina vale come quella mandata."""
 RICORDO_CHIAMATE_SECONDI = CONTEXT_RECENT_TIME_SECONDS
@@ -1059,15 +1091,42 @@ def luminosita_bassa(alta: int) -> int:
     return max(1, round(alta * FRAZIONE_BASSA))
 
 
-def colore_vicino(tinta: Any, colore: tuple[int, int, int]) -> bool:
+@cache
+def rese_hue(colore: tuple[int, ...]) -> tuple[tuple[float, float], ...]:
+    """10.3.12 (audit della 10.3.12, A3-N2): il colore ``colore`` del segnale come lo mostrano
+    (``hs_color``) le lampadine Hue dei tre ``GAMUT_HUE``: Home Assistant lo manda in xy e il
+    bridge lo porta al punto più vicino del triangolo della lampadina."""
+    return tuple(
+        color_util.color_xy_to_hs(*color_util.color_RGB_to_xy(*colore, gamut))
+        for gamut in GAMUT_HUE
+    )
+
+
+def nel_cerchio(tinta: Any) -> tuple[float, float]:
+    """10.3.12 (audit della 10.3.12, A3-N2): il colore ``tinta`` (``hs_color``) come punto del
+    cerchio dei colori (la tinta come angolo, la saturazione come raggio)."""
+    angolo = math.radians(float(tinta[0]))
+    return float(tinta[1]) * math.cos(angolo), float(tinta[1]) * math.sin(angolo)
+
+
+def colore_vicino(tinta: Any, colore: tuple[int, int, int], modo: Any = None) -> bool:
     """Il colore ``tinta`` (``hs_color``) vale come ``colore`` del segnale: la tinta entro
     ``TOLLERANZA_TINTA`` dalla sua e (10.3.12, prima ``tinta_vicina``: solo la tinta) la
     saturazione da ``SATURAZIONE_MIN`` in su; mai fra le ``TINTE_DEI_BIANCHI`` (10.3.12, audit
-    della 10.3.12, A3-N1: prima da una saturazione di 75): un bianco non vale come un colore."""
+    della 10.3.12, A3-N1: prima da una saturazione di 75): un bianco non vale come un colore.
+    10.3.12 (audit della 10.3.12, A3-N2): per una lampadina in xy (``modo``, il suo
+    ``color_mode``) vale anche il colore come lo mostra una lampadina Hue (``rese_hue``, entro
+    ``TOLLERANZA_RESA``): prima il verde e l'azzurro di una Hue «gamut B» valevano come un
+    colore cambiato da altri, il colore si rimandava subito e le correzioni si consumavano."""
     if TINTE_DEI_BIANCHI[0] <= float(tinta[0]) % 360 <= TINTE_DEI_BIANCHI[1]:
         return False
     distanza = abs(float(tinta[0]) - color_util.color_RGB_to_hs(*colore)[0]) % 360
-    return min(distanza, 360 - distanza) <= TOLLERANZA_TINTA and float(tinta[1]) >= SATURAZIONE_MIN
+    if min(distanza, 360 - distanza) <= TOLLERANZA_TINTA and float(tinta[1]) >= SATURAZIONE_MIN:
+        return True
+    return modo == ColorMode.XY and any(
+        math.dist(nel_cerchio(tinta), nel_cerchio(resa)) <= TOLLERANZA_RESA
+        for resa in rese_hue(tuple(colore))
+    )
 
 
 def luce_vicina(luce: Any, luminosita: int) -> bool:
@@ -1078,15 +1137,16 @@ def luce_vicina(luce: Any, luminosita: int) -> bool:
 def come_mandata(stato: State, colore: tuple[int, int, int], luminosita: int) -> bool:
     """Se la lampadina mostra il colore fisso mandato (``colore`` alla ``luminosita`` %):
     accesa, in un modo a colori, con il colore e la luminosità vicini (``colore_vicino``: tinta
-    e, dalla 10.3.12, saturazione; ``luce_vicina``). Senza tinta o luminosità negli attributi
-    vale come uguale."""
+    e, dalla 10.3.12, saturazione e il colore reso da una lampadina Hue; ``luce_vicina``).
+    Senza tinta o luminosità negli attributi vale come uguale."""
     attributi = stato.attributes
     if stato.state != STATE_ON or attributi.get(ATTR_COLOR_MODE) not in MODI_A_COLORI:
         return False
     tinta, luce = attributi.get(ATTR_HS_COLOR), attributi.get(ATTR_BRIGHTNESS)
     if tinta is None or luce is None:
         return True
-    return colore_vicino(tinta, colore) and luce_vicina(luce, luminosita)
+    modo = attributi[ATTR_COLOR_MODE]
+    return colore_vicino(tinta, colore, modo) and luce_vicina(luce, luminosita)
 
 
 def gruppo_di_un_integrazione(hass: HomeAssistant, lampadina: str) -> bool:
@@ -1240,7 +1300,8 @@ class Chiamata:
         allontani da quello mandato: il modo, la tinta e (senza transizione: nel respiro la
         luminosità è di passaggio) la luminosità, se cambiano, vanno a quelli mandati
         (``colore_vicino``, dalla 10.3.12 anche con la saturazione: un bianco non è il rosso
-        mandato; ``luce_vicina``; una lampadina può dire il suo stato a pezzi, prima
+        mandato, e il colore reso da una lampadina Hue in xy vale come quello mandato;
+        ``luce_vicina``; una lampadina può dire il suo stato a pezzi, prima
         acceso e poi luminosità e colore). Il modo e la tinta solo per una lampadina a colori:
         una lampadina bianca dentro un gruppo riceve il colore come una temperatura di bianco
         (Home Assistant lo converte)."""
@@ -1259,7 +1320,8 @@ class Chiamata:
         if a_colori(nuovo):
             modo, tinta = cambiato(ATTR_COLOR_MODE), cambiato(ATTR_HS_COLOR)
             if (modo is not None and modo not in MODI_A_COLORI) or (
-                tinta is not None and not colore_vicino(tinta, colore)
+                tinta is not None
+                and not colore_vicino(tinta, colore, dopo.get(ATTR_COLOR_MODE))
             ):
                 return False
         return (

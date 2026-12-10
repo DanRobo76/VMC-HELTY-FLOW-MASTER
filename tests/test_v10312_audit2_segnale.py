@@ -11,6 +11,14 @@
    bridge) provano che il rosso e il giallo resi dalle lampadine vere valgono ancora come il
    colore del segnale (nessuna correzione), come gli altri colori di «gamut A» (per loro la
    soglia di saturazione 60 della 10.3.12 resta).
+2. A3-N2: una lampadina Hue «gamut B» (le prime Hue) mostra il verde del segnale come hs
+   (66.4, 73.7) e l'azzurro come (241.7, 27.8) (il punto più vicino che sa fare, come lo dice
+   il bridge): valevano come colori cambiati da altri, il colore si rimandava subito (un
+   comando in più) e si consumavano le correzioni (3 per colore: dopo il primo bianco di
+   un'altra automazione gli altri non si correggevano più). Ora per una lampadina in xy vale
+   come il colore del segnale anche il colore come lo mostra una lampadina Hue dei gamut A, B e
+   C (``rese_hue``, entro ``TOLLERANZA_RESA``). I controlli: lo stesso colore su una lampadina
+   in hs (che lo mostrerebbe pieno) e i bianchi su una «gamut B» si correggono.
 
 Ogni prova ``test_*`` qui sotto non passa sulla 10.3.12 di prima (544baef) e passa con la
 correzione, tranne quelle con «controllo» nel nome, che passano su tutte e due.
@@ -33,7 +41,7 @@ from homeassistant.components.light import (
     LightEntity,
 )
 from homeassistant.const import STATE_ON
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.setup import async_setup_component
 from homeassistant.util import color as color_util
@@ -45,6 +53,8 @@ from custom_components.vmc_master.nativa.segnale import (
     GIALLO,
     ROSSO,
     VERDE,
+    VIOLA,
+    come_mandata,
 )
 from tests.test_v101_voce_notifiche import (
     rete_finta,  # noqa: F401  # la fixture automatica (VMC finta, nessuna rete)
@@ -352,3 +362,126 @@ async def test_controllo_colore_reso_dalle_hue_nessuna_correzione(
     assert _hs(hass, alfa.entity_id) == pytest.approx(resa_hue(FISSI[fisso][3], gamut), abs=1)
     assert _turn_on(alfa) == 1
     assert segnale._correzioni == {}  # noqa: SLF001
+
+
+# ================================== 2. A3-N2: il colore come lo mostra una Hue «gamut B»
+@pytest.mark.parametrize("fisso", ["verde", "azzurro"])
+def test_colore_reso_da_una_hue_gamut_b(fisso: str) -> None:
+    """``come_mandata`` (e ``colore_vicino``, che usa anche ``Chiamata.coerente``): il verde
+    (66.4, 73.7) e l'azzurro (241.7, 27.8) di una Hue «gamut B» in xy valgono come quelli
+    mandati. Prima no (44 e 56 gradi dalla tinta mandata, l'azzurro con saturazione 28)."""
+    resa = resa_hue(FISSI[fisso][3], "B")
+    stato = State("light.alfa", STATE_ON, {"color_mode": "xy", "hs_color": resa, "brightness": 153})
+    assert come_mandata(stato, FISSI[fisso][3], 60) is True
+
+
+@pytest.mark.parametrize(
+    ("gamut", "colore"),
+    [
+        (gamut, colore)
+        for gamut in ("A", "B", "C")
+        for colore in (VERDE, AZZURRO, ROSSO, GIALLO, VIOLA)
+        if gamut != "B" or colore not in (VERDE, AZZURRO)
+    ],
+)
+def test_controllo_colori_resi_dalle_hue(gamut: str, colore: tuple[int, int, int]) -> None:
+    """Controllo: gli altri colori del segnale resi dalle Hue valevano già (e valgono ancora)
+    come quelli mandati."""
+    stato = State(
+        "light.alfa",
+        STATE_ON,
+        {"color_mode": "xy", "hs_color": resa_hue(colore, gamut), "brightness": 153},
+    )
+    assert come_mandata(stato, colore, 60) is True
+
+
+@pytest.mark.parametrize(
+    ("modo", "hs", "colore"),
+    [
+        ("hs", (66.38, 73.72), VERDE),  # il verde «gamut B» su una lampadina in hs
+        ("rgb", (241.69, 27.84), AZZURRO),  # l'azzurro «gamut B» su una lampadina rgb
+        ("xy", color_util.color_temperature_to_hs(10000), AZZURRO),  # bianchi freddi
+        ("xy", color_util.color_temperature_to_hs(12000), AZZURRO),
+        ("xy", color_util.color_temperature_to_hs(8000), AZZURRO),
+        ("xy", (66.38, 40.0), VERDE),  # un verde chiaro: lontano dal verde «gamut B»
+    ],
+)
+def test_controllo_colore_reso_solo_in_xy_e_mai_un_bianco(
+    modo: str, hs: tuple[float, float], colore: tuple[int, int, int]
+) -> None:
+    """Controllo: il colore reso da una Hue vale solo per una lampadina in xy (una lampadina in
+    hs o rgb mostra il colore pieno) e un bianco freddo non vale come l'azzurro «gamut B»."""
+    stato = State("light.alfa", STATE_ON, {"color_mode": modo, "hs_color": hs, "brightness": 153})
+    assert come_mandata(stato, colore, 60) is False
+
+
+@pytest.mark.parametrize("fisso", ["verde", "azzurro"])
+async def test_hue_gamut_b_un_solo_comando(hass: HomeAssistant, banco, freezer, fisso: str) -> None:
+    """Colore fisso su una Hue «gamut B»: la lampadina mostra il colore che sa fare e il segnale
+    non lo rimanda (un solo comando in 30 s, nessuna correzione). Prima 2 comandi e una
+    correzione consumata."""
+    alfa = LampadinaAColori("alfa", ColorMode.XY, "B")
+    segnale = await _fisso(hass, banco, freezer, [alfa], alfa.entity_id, fisso)
+    await _avanza(hass, freezer, 30)
+    assert _hs(hass, alfa.entity_id) == pytest.approx(resa_hue(FISSI[fisso][3], "B"), abs=1)
+    assert _turn_on(alfa) == 1
+    assert segnale._correzioni == {}  # noqa: SLF001
+    assert _testo(hass) == FISSI[fisso][2]
+
+
+async def test_hue_gamut_b_tre_bianchi_tre_correzioni(hass: HomeAssistant, banco, freezer) -> None:
+    """Verde fisso su una Hue «gamut B»; un'altra automazione la mette bianca tre volte (3000,
+    4000 e 5000 K, 10 s l'una dall'altra): il verde si rimette ogni volta (correzioni [1, 1, 1],
+    release 10.3.11: «al massimo 3 volte»). Prima [2, 0, 0]: il verde reso dalla lampadina
+    valeva come un altro colore e consumava le correzioni."""
+    alfa = LampadinaAColori("alfa", ColorMode.XY, "B")
+    segnale = await _fisso(hass, banco, freezer, [alfa], alfa.entity_id, "verde")
+    await _avanza(hass, freezer, 10)
+    correzioni = []
+    for kelvin in (3000, 4000, 5000):
+        prima = _turn_on(alfa)
+        await _servizio(hass, "light", "turn_on", alfa.entity_id, color_temp_kelvin=kelvin)
+        await _avanza(hass, freezer, 10)
+        correzioni.append(_turn_on(alfa) - prima - 1)  # meno quella dell'automazione
+    assert correzioni == [1, 1, 1]
+    assert segnale._correzioni == {alfa.entity_id: 3}  # noqa: SLF001
+    assert _hs(hass, alfa.entity_id) == pytest.approx(resa_hue(VERDE, "B"), abs=1)
+
+
+async def test_hue_gamut_b_nel_gruppo(hass: HomeAssistant, banco, freezer) -> None:
+    """Gruppo di Home Assistant [alfa (Hue «gamut B»), beta (rgb)], azzurro fisso: ogni
+    lampadina un solo comando in 30 s, nessuna correzione (``Chiamata.coerente`` e
+    ``_rimanda``, lampadina per lampadina). Prima alfa riceveva l'azzurro due volte."""
+    assert await async_setup_component(
+        hass,
+        "light",
+        {"light": [{"platform": "group", "name": "gruppo", "entities": ["light.alfa",
+                                                                          "light.beta"]}]},
+    )
+    alfa = LampadinaAColori("alfa", ColorMode.XY, "B")
+    beta = LampadinaAColori("beta", ColorMode.RGB)
+    segnale = await _fisso(hass, banco, freezer, [alfa, beta], "light.gruppo", "azzurro")
+    await _avanza(hass, freezer, 30)
+    assert (_turn_on(alfa), _turn_on(beta)) == (1, 1)
+    assert segnale._correzioni == {}  # noqa: SLF001
+    assert _hs(hass, alfa.entity_id) == pytest.approx(resa_hue(AZZURRO, "B"), abs=1)
+    assert _vicino(_hs(hass, beta.entity_id), AZZURRO)
+
+
+@pytest.mark.parametrize("kelvin", [6500, 10000])
+async def test_hue_gamut_b_bianco_freddo_sull_azzurro(
+    hass: HomeAssistant, banco, freezer, kelvin: int
+) -> None:
+    """Azzurro fisso su una Hue «gamut B»; un'altra automazione la mette bianca (6500 o
+    10000 K): l'azzurro si rimette una volta (il bianco non vale come l'azzurro reso, e
+    l'azzurro reso dopo la correzione vale come quello mandato). Prima l'azzurro si rimandava
+    fino a esaurire le correzioni."""
+    alfa = LampadinaAColori("alfa", ColorMode.XY, "B")
+    segnale = await _fisso(hass, banco, freezer, [alfa], alfa.entity_id, "azzurro")
+    await _avanza(hass, freezer, 30)
+    prima = _turn_on(alfa)
+    await _servizio(hass, "light", "turn_on", alfa.entity_id, color_temp_kelvin=kelvin)
+    await _avanza(hass, freezer, 10)
+    assert _turn_on(alfa) - prima == 2  # l'automazione e l'azzurro rimesso
+    assert segnale._correzioni == {alfa.entity_id: 1}  # noqa: SLF001
+    assert _hs(hass, alfa.entity_id) == pytest.approx(resa_hue(AZZURRO, "B"), abs=1)
