@@ -35138,11 +35138,11 @@ automation:
         {%- set ns = namespace(i=-1, ts=0) -%}
         {%- for t in letture -%}{%- if t > ns.ts -%}{%- set ns.i = loop.index0 -%}{%- set ns.ts = t -%}{%- endif -%}{%- endfor -%}
         {{ ns.i }}
-      eseguito: >-                                                              # 10.3.12 (AUDIT A1-N2): ORA DELL'ULTIMO COMANDO (DELL'AUTOMAZIONE O TASTO DELLA FINESTRA TELECOMANDO) GIA' ESEGUITO DALLA VMC: I COMANDI MANDATI PRIMA NON SONO PIU' IN VIAGGIO (QUELLO STESSO SI': LA SUA VELOCITA' LETTA PUO' ESSERE DI UNA COPIA MANDATA PRIMA DAL CICLO)
+      eseguito: >-                                                              # 10.3.12 (AUDIT A1-N2): ORA DELL'ULTIMO COMANDO (DELL'AUTOMAZIONE O TASTO DELLA FINESTRA TELECOMANDO) GIA' ESEGUITO DALLA VMC: I COMANDI MANDATI PRIMA NON SONO PIU' IN VIAGGIO (QUELLO STESSO SI': LA SUA VELOCITA' LETTA PUO' ESSERE DI UNA COPIA MANDATA PRIMA DAL CICLO); LETTA DOPO = IN UN DECIMO DI SECONDO SUCCESSIVO ALL'INVIO (UNA LETTURA NELLO STESSO DECIMO PUO' ESSERE DI PRIMA)
         {%- set ns = namespace(t=0) -%}
-        {%- for t in comandi -%}{%- if t > ns.t and letture[loop.index0] >= t -%}{%- set ns.t = t -%}{%- endif -%}{%- endfor -%}
+        {%- for t in comandi -%}{%- if t > ns.t and letture[loop.index0] > t -%}{%- set ns.t = t -%}{%- endif -%}{%- endfor -%}
         {%- set s = scelta[1] | float(0) -%}
-        {%- if scelta[2] == 'scheda' and scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] and s > ns.t and letture[scelta[0] | int] >= s -%}{%- set ns.t = s -%}{%- endif -%}
+        {%- if scelta[2] == 'scheda' and scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] and s > ns.t and letture[scelta[0] | int] > s -%}{%- set ns.t = s -%}{%- endif -%}
         {{ ns.t }}
     actions:
       - alias: >-

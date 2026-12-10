@@ -217,6 +217,10 @@ def _condizione_n2(hass: HomeAssistant, da: str, a: int, comandi: dict[int, floa
     ("controllo comando dopo", 0, 1, {1: 1.0, 0: 5.0}, {0: 4.5}, None, False),
     # tasto Velocità 1 non ancora eseguito: la lettura è il suo comando
     ("controllo tasto", 0, 1, {}, {0: 30.0}, ["00001", "3.0", "scheda"], False),
+    # controllo: la lettura 4 nello stesso decimo di secondo del comando 4 (il ripristino che rimanda la scelta 4 appena
+    # letta) non dice che il comando 4 è eseguito: la lettura 0 può essere la copia in ritardo del comando 0 di prima
+    # (scenari CSC|3025 e CSC|7461 della fine del Congelamento, unione delle correzioni)
+    ("controllo stesso decimo", 4, 0, {0: 6.0, 4: 2.0}, {0: 4.0, 4: 2.0}, None, False),
     # nessun comando eseguito: regole di prima
     ("controllo 20 s", 2, 4, {4: 15.0}, {2: 40.0}, None, False),
     ("controllo 25 s", 2, 4, {4: 25.0}, {2: 40.0}, None, True),

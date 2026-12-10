@@ -548,10 +548,10 @@ def m0375(c, V):
     _o = []
     v_ns = J.namespace(t=0)
     for v_t_1, v_loop_1 in J.LoopContext(V['comandi'], J.Indefinito):
-        if ((v_t_1 > J.attributo(J.leggi(v_ns, 'ns'), 't')) and (J.elemento(V['letture'], J.attributo(v_loop_1, 'index0')) >= v_t_1)):
+        if ((v_t_1 > J.attributo(J.leggi(v_ns, 'ns'), 't')) and (J.elemento(V['letture'], J.attributo(v_loop_1, 'index0')) > v_t_1)):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 't', v_t_1)
     v_s = J.f_float(J.elemento(V['scelta'], 1), 0)
-    if ((((J.elemento(V['scelta'], 2) == 'scheda') and (J.elemento(V['scelta'], 0) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) and (J.leggi(v_s, 's') > J.attributo(J.leggi(v_ns, 'ns'), 't'))) and (J.elemento(V['letture'], J.f_int(J.elemento(V['scelta'], 0))) >= J.leggi(v_s, 's'))):
+    if ((((J.elemento(V['scelta'], 2) == 'scheda') and (J.elemento(V['scelta'], 0) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) and (J.leggi(v_s, 's') > J.attributo(J.leggi(v_ns, 'ns'), 't'))) and (J.elemento(V['letture'], J.f_int(J.elemento(V['scelta'], 0))) > J.leggi(v_s, 's'))):
         J.imposta_ns(J.leggi(v_ns, 'ns'), 't', J.leggi(v_s, 's'))
     _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 't')))
     return ''.join(_o)
