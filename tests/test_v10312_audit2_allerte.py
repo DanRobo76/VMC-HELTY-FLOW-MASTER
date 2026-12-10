@@ -684,3 +684,82 @@ async def test_n3_allerta_alla_scelta_con_una_velocita_memorizzata(hass: HomeAss
     for allerta in memorie:
         hass.states.async_set(R.MEMORIE[allerta].format("2"), "on")
     assert R._rendi(hass, R._rimando()["variables"]["allerta_scelta"], {"indice": 3}).strip() == attesa
+
+
+# ------------------------------------------------------------------------------------------------ 4. A1-N4
+# Fine del Congelamento: prima del ripristino, la velocità scelta dall'utente durante l'allerta e non memorizzata
+# (comando dell'utente ancora in viaggio a fine allerta, scelta letta mentre l'automazione eseguiva ancora il comando 0)
+# o scelta dopo la fine dell'allerta, prima del ripristino, diventa la velocità memorizzata (Foglio C6: a fine allerta
+# la velocità scelta; la Velocità 0 scelta durante l'allerta non cambia la memoria). Ramo «Congelamento OFF» vero,
+# eseguito da Home Assistant con i servizi finti delle prove della b36.
+import time  # noqa: E402
+
+from tests.test_b35_allerte import _ramo  # noqa: E402
+from tests.test_b36_allerte import MEMORIE_GELO, SPIA_GELO, _esegui  # noqa: E402
+
+SENSORE_GELO = "sensor.vmc_master_congelamento_verifica_soglia"
+_CHIAVI_GELO = ["0", "1", "2", "3", "4", "iperventilazione", "notturna", "freecooling"]
+_COMANDI_GELO = ["vmc_master_velocita_0", "vmc_master_velocita_1", "vmc_master_velocita_2", "vmc_master_velocita_3",
+                 "vmc_master_velocita_4", "vmc_master_iperventilazione", "vmc_master_notturna",
+                 "vmc_master_freecooling"]
+
+
+async def _fine_congelamento(hass: HomeAssistant, memoria: int, codice: int | None, scelta: float,
+                             fine: float = 10.0) -> list[str]:
+    """Congelamento iniziato 60 s fa (spia accesa), finito ``fine`` s fa, con la velocità ``memoria`` memorizzata e
+    l'Ultima Scelta di Velocità dell'Utente ``codice`` registrata ``scelta`` s fa; i comandi del ramo «Congelamento
+    OFF» nel primo mezzo secondo."""
+    ora = time.time()
+    hass.states.async_set(SPIA_GELO, "on", timestamp=ora - 60)
+    hass.states.async_set(SENSORE_GELO, "No", timestamp=ora - fine)
+    hass.states.async_set(SCELTA, f"0000{codice}|{round(ora - scelta, 1)}|scheda" if codice is not None else "")
+    stati = {m: "off" for m in MEMORIE_GELO}
+    stati[f"input_boolean.vmc_master_spia_velocita_{_CHIAVI_GELO[memoria]}_congelamento"] = "on"
+    stati.update({"sensor.vmc_master_status_ip_interfaccia": "ON-Line",
+                  "sensor.vmc_master_status_ventola_lettura_codice_interpretato": "Velocità 0",
+                  "sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia": "Velocità 0",
+                  "input_boolean.vmc_master_spia_calendario_comando_non_eseguito": "off"})
+    return await _esegui(hass, _ramo("Congelamento OFF")["sequence"], stati, attesa=0.5,
+                         variabili={"trigger": {"id": "Congelamento OFF"}})
+
+
+@pytest.mark.parametrize(("memoria", "codice", "scelta", "attesa"), [
+    (5, 3, 12.0, 3),     # M (RFA|8): Velocità 3 dalla finestra Telecomando 1,7 s prima della fine, ancora in viaggio
+    (4, 2, 10.5, 2),     # N (RFA|432): Velocità 2 letta 0,5 s prima della fine, memoria saltata (automazione occupata)
+    (3, 0, 5.0, 0),      # O (CSC|2806): Velocità 0 dalla finestra Telecomando dopo la fine, prima del ripristino
+    (0, 7, 30.0, 7),     # Free Cooling scelta durante l'allerta partita da Velocità 0
+])
+async def test_n4_fine_congelamento_ripristina_la_velocita_scelta(hass: HomeAssistant, memoria: int, codice: int,
+                                                                  scelta: float, attesa: int) -> None:
+    """Il ripristino di fine Congelamento manda la velocità scelta durante l'allerta (o dopo la sua fine), non quella
+    memorizzata all'inizio. Sulla 10.3.12 di partenza mandava la velocità memorizzata, che arrivava alla VMC dopo la
+    scelta (finale Iperventilazione, 4, 3 e 0 invece di 3, 2, 0 e Free Cooling)."""
+    comandi = await _fine_congelamento(hass, memoria, codice, scelta)
+    assert comandi[:1] == [_COMANDI_GELO[attesa]]
+
+
+@pytest.mark.parametrize(("memoria", "codice", "scelta"), [
+    (3, 0, 20.0),        # Velocità 0 scelta durante l'allerta: la memoria non cambia (C6)
+    (3, 2, 90.0),        # scelta prima dell'inizio del Congelamento (memorizzata, o no, dal suo inizio)
+    (3, 3, 20.0),        # scelta della velocità già memorizzata
+    (3, None, 0.0),      # nessuna scelta registrata
+])
+async def test_n4_fine_congelamento_controllo(hass: HomeAssistant, memoria: int, codice: int | None,
+                                              scelta: float) -> None:
+    """Controllo: senza una scelta valida dopo l'inizio dell'allerta il ripristino manda la velocità memorizzata, come
+    prima."""
+    comandi = await _fine_congelamento(hass, memoria, codice, scelta)
+    assert comandi[:1] == [_COMANDI_GELO[memoria]]
+
+
+def test_n4_la_memoria_nuova_si_accende_prima_di_spegnere_le_altre() -> None:
+    """Il cambio di memoria accende la memoria della velocità scelta prima di spegnere le altre (il trigger
+    «Congelamento OFF», una memoria accesa, non torna vero); viene dopo le uscite del Calendario e prima del
+    ripristino."""
+    sequenza = _ramo("Congelamento OFF")["sequence"]
+    (k,) = [k for k, passo in enumerate(sequenza) if "scelta_fine_congelamento" in passo.get("variables", {})]
+    cambio, ripristino = sequenza[k + 1], sequenza[k + 2]
+    assert ripristino["alias"] == "Ripristino Velocità" and k == 1
+    assert [p["action"] for p in cambio["then"]] == ["input_boolean.turn_on", "input_boolean.turn_off"]
+    assert "scelta_fine_congelamento ~ '_congelamento'" in cambio["then"][0]["target"]["entity_id"]
+    assert "reject('eq'" in cambio["then"][1]["target"]["entity_id"]

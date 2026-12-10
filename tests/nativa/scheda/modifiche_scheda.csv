@@ -2678,7 +2678,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13643;64;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13644;78;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, scheda o App)
 13652;111;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13653;137;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13653;359;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13655;378;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13657;21;sottomenu;voce 17;"<table width=""100%"">";</details><details><summary>Cambio di velocità durante un'allerta (comportamento misurato)</summary>
 13664;735;testo;modello markdown;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3], si ferma;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3, voce 7], si ferma

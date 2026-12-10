@@ -51,9 +51,10 @@ from .traduci_jinja import NonTraducibile
 # nuovi del Rimando spostano di 5 gli ultimi tre. 10.3.12 (audit 10.3.12, A1-N3): il Rimando legge
 # anche la memoria dell'allerta in corso dopo un comando nuovo («is_state(memoria_ora, 'on')» nella
 # scelta da segnare subito, m0382); gli 8 modelli nuovi spostano di 7 i cinque del Rimando (m0389,
-# m0393, m0394, m0397, m0398) e di 8 gli ultimi tre.
+# m0393, m0394, m0397, m0398) e di 8 gli ultimi tre. 10.3.12 (audit 10.3.12, A1-N4): i 4 modelli nuovi
+# della fine del Congelamento spostano di 4 gli ultimi due (m0858 e m1027).
 INSTRADATI = ["m0012", "m0016", "m0350", "m0353", "m0382", "m0389", "m0393", "m0394", "m0397", "m0398", "m0422",
-              "m0858", "m1027"]
+              "m0862", "m1031"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

@@ -312,7 +312,10 @@ description: >-
   l'ha ancora letta (la VMC si legge ogni 5 Secondi): allo scadere dell'attesa la
   velocità viene riletta e, se l'ultimo comando mandato alla VMC (tasto della
   finestra Telecomando o comando dell'automazione) non è ancora stato eseguito, si
-  aspetta che la VMC lo esegua (al massimo 12 Secondi). Una Velocità scelta mentre
+  aspetta che la VMC lo esegua (al massimo 12 Secondi). A fine Congelamento, che
+  non ha attesa, il ripristino rimette la Velocità scelta durante l'allerta e non
+  ancora memorizzata (es. il comando della finestra Telecomando ancora in viaggio)
+  o scelta dopo la fine dell'allerta. Una Velocità scelta mentre
   un comando dell'automazione con un'altra velocità è ancora in viaggio verso la
   VMC (una VMC lenta può metterci circa 6 Secondi a eseguirlo) non viene
   cancellata da quel comando: quando è arrivato, la scelta viene rimandata alla
@@ -34910,6 +34913,42 @@ actions:
                         - input_boolean.vmc_master_spia_velocita_notturna_congelamento
                         - input_boolean.vmc_master_spia_velocita_freecooling_congelamento
                   - stop: Ripresa lasciata al Calendario (comando del Calendario in sospeso)
+          - variables:
+              scelta_fine_congelamento: >-
+                {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
+                {%- set chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
+                {%- set inizio = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
+                {%- set fine = states.sensor.vmc_master_congelamento_verifica_soglia -%}
+                {%- set ora = s[1] | float(0) -%}
+                {%- set ns = namespace(memoria='') -%}
+                {%- for k in chiavi -%}
+                  {%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k ~ '_congelamento', 'on') -%}{%- set ns.memoria = k -%}{%- endif -%}
+                {%- endfor -%}
+                {%- if s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                    and chiavi[s[0] | int] != ns.memoria and inizio is not none and inizio.state == 'on'
+                    and ora > as_timestamp(inizio.last_changed, 0)
+                    and (s[0] != '00000' or (fine is not none and ora > as_timestamp(fine.last_changed, 0))) -%}
+                  {{ chiavi[s[0] | int] }}
+                {%- endif -%}
+            alias: >-
+              Ultima Scelta di Velocità dell'Utente registrata dopo l'inizio del Congelamento e diversa dalla velocità
+              memorizzata
+          - alias: >-
+              Velocità scelta dall'utente durante il Congelamento e non memorizzata (comando dell'utente ancora in viaggio a
+              fine allerta, o scelta letta mentre l'automazione eseguiva ancora il comando 0), o scelta dopo la fine
+              dell'allerta e prima del ripristino -> diventa la velocità memorizzata, che il ripristino rimette (la memoria
+              nuova si accende prima di spegnere le altre: nessun nuovo «Congelamento OFF») [Foglio Logiche C6: a fine
+              allerta la velocità scelta; la Velocità 0 scelta durante l'allerta non cambia la memoria]
+            if:
+              - condition: template
+                value_template: "{{ scelta_fine_congelamento != '' }}"
+            then:
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: "{{ 'input_boolean.vmc_master_spia_velocita_' ~ scelta_fine_congelamento ~ '_congelamento' }}"
+              - action: input_boolean.turn_off
+                target:
+                  entity_id: "{{ ['input_boolean.vmc_master_spia_velocita_0_congelamento', 'input_boolean.vmc_master_spia_velocita_1_congelamento', 'input_boolean.vmc_master_spia_velocita_2_congelamento', 'input_boolean.vmc_master_spia_velocita_3_congelamento', 'input_boolean.vmc_master_spia_velocita_4_congelamento', 'input_boolean.vmc_master_spia_velocita_iperventilazione_congelamento', 'input_boolean.vmc_master_spia_velocita_notturna_congelamento', 'input_boolean.vmc_master_spia_velocita_freecooling_congelamento'] | reject('eq', 'input_boolean.vmc_master_spia_velocita_' ~ scelta_fine_congelamento ~ '_congelamento') | join(',') }}"
           - alias: Ripristino Velocità
             choose:
               - conditions:

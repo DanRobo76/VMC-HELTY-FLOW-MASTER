@@ -944,8 +944,9 @@ async def test_modelli_come_home_assistant(
     # condizione e il valore del nuovo segno, la fine dell'attesa della sua memoria); 10.3.12 (audit
     # 10.3.12, A1-N3): 8 nuovi nel Rimando della Scelta (comando nuovo dell'automazione durante l'attesa
     # del comando in viaggio: allerta che impone la velocità iniziata dopo la scelta o ripristino di fine
-    # allerta)
-    assert len(sorgenti) == 1095
+    # allerta); 10.3.12 (audit 10.3.12, A1-N4): 4 nuovi nella fine del Congelamento (la velocità scelta
+    # durante l'allerta che diventa la memoria prima del ripristino)
+    assert len(sorgenti) == 1099
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(
