@@ -161,16 +161,20 @@ async def _async_togli_resti_della_beta(hass: HomeAssistant) -> None:
 @callback
 def _segnala_package_rimasto(hass: HomeAssistant, nome: str) -> None:
     """La VMC ``nome`` è stata eliminata, ma la cartella del suo package della beta c'è
-    ancora. 10.3.12: avviso non persistente, rifatto a ogni avvio finché la cartella c'è
-    (_async_controlla_package_rimasti): fatti i due passi che chiede (eliminare la cartella,
-    riavviare Home Assistant) non c'è più, anche senza altre VMC (l'integrazione allora non
-    parte e l'avviso salvato non si mostra)."""
+    ancora. Avviso persistente: resta anche dopo i riavvii finché la cartella c'è.
+    All'avvio dell'integrazione (_async_controlla_package_rimasti) si toglie se la cartella
+    non c'è più.
+
+    10.3.12 (audit 10.3.12, A5-N2): di nuovo persistente. Senza VMC Home Assistant non
+    avvia l'integrazione: un avviso non persistente spariva al primo riavvio anche con la
+    cartella ancora lì (e il package ancora caricato). Senza VMC nessuno può toglierlo da
+    solo: il testo dice di premere «Ignora» dopo aver eliminato la cartella."""
     ir.async_create_issue(
         hass,
         DOMAIN,
         f"{ISSUE_RIMASTO}_{nome}",
         is_fixable=False,
-        is_persistent=False,
+        is_persistent=True,
         severity=ir.IssueSeverity.WARNING,
         translation_key=ISSUE_RIMASTO,
         translation_placeholders={"nome": nome},
@@ -178,8 +182,8 @@ def _segnala_package_rimasto(hass: HomeAssistant, nome: str) -> None:
 
 
 async def _async_controlla_package_rimasti(hass: HomeAssistant) -> None:
-    """10.3.12: all'avvio, gli avvisi «package della beta ancora presente» (anche quelli
-    salvati dalla 10.3.11, persistenti): si rifanno se la cartella della beta c'è ancora e
+    """10.3.12: all'avvio, gli avvisi «package della beta ancora presente» (persistenti,
+    anche quelli salvati dalla 10.3.11): restano se la cartella della beta c'è ancora e
     nessuna voce ha quel nome, altrimenti si tolgono."""
     prefisso = f"{ISSUE_RIMASTO}_"
     nomi = {voce.data.get(CONF_NOME) for voce in hass.config_entries.async_entries(DOMAIN)}

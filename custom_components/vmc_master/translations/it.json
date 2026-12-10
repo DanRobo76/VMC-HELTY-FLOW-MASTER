@@ -216,7 +216,7 @@
     },
     "package_della_beta_rimasto": {
       "title": "VMC Master: package della VMC {nome} ancora presente",
-      "description": "La VMC {nome} è stata eliminata, ma il suo package della beta è ancora in `/config/packages/vmc_helty_flow/{nome}` e Home Assistant lo carica a ogni avvio.\n\n1. Eliminare quella cartella.\n2. Riavviare Home Assistant."
+      "description": "La VMC {nome} è stata eliminata, ma il suo package della beta è ancora in `/config/packages/vmc_helty_flow/{nome}` e Home Assistant lo carica a ogni avvio.\n\n1. Eliminare quella cartella.\n2. Riavviare Home Assistant.\n\nSe non ci sono più VMC, dopo aver eliminato la cartella premere **Ignora**."
     }
   },
   "exceptions": {

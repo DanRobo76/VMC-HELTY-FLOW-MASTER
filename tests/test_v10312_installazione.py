@@ -923,9 +923,10 @@ async def test_r11_avviso_resta_se_la_cartella_resta(
     assert await _dopo_il_riavvio(hass, hass_storage, altre)
 
 
-@pytest.mark.parametrize(
-    "con_altra_vmc", [True, False], ids=["con_altra_vmc", "unica_vmc"]
-)
+# 10.3.12 (audit 10.3.12, A5-N2): tolto il caso «unica_vmc». Senza VMC Home Assistant non
+# avvia l'integrazione: l'avviso (di nuovo persistente) resta e il testo dice di premere
+# «Ignora» dopo aver eliminato la cartella (test_v10312_audit2_installazione.py).
+@pytest.mark.parametrize("con_altra_vmc", [True], ids=["con_altra_vmc"])
 async def test_r11_avviso_si_toglie_dopo_i_due_passi(
     hass: HomeAssistant, hass_storage, con_altra_vmc: bool
 ) -> None:
@@ -941,7 +942,8 @@ async def test_r11_avviso_si_toglie_dopo_i_due_passi(
 
 async def test_r11_avviso_salvato_dalla_10_3_11(hass: HomeAssistant) -> None:
     """L'avviso persistente salvato dalla 10.3.11: all'avvio si toglie se la cartella non c'è
-    più o se la VMC è di nuovo nell'integrazione, resta (non persistente) se la cartella c'è."""
+    più o se la VMC è di nuovo nell'integrazione, resta se la cartella c'è (10.3.12, audit
+    10.3.12, A5-N2: resta persistente)."""
     config_dir = hass.config.config_dir
     scrivi_package_beta(config_dir, "zona", f"{IP_BASE}1")
     ir.async_create_issue(
@@ -969,7 +971,7 @@ async def test_r11_avviso_salvato_dalla_10_3_11(hass: HomeAssistant) -> None:
         await hass.async_block_till_done()
     registro = ir.async_get(hass)
     zona = registro.async_get_issue(DOMAIN, "package_della_beta_rimasto_zona")
-    assert zona is not None and zona.active and not zona.is_persistent
+    assert zona is not None and zona.active and zona.is_persistent
     assert registro.async_get_issue(DOMAIN, "package_della_beta_rimasto_vecchia") is None
     assert registro.async_get_issue(DOMAIN, "package_della_beta_rimasto_master") is None
     assert registro.async_get_issue("altro_dominio", "package_della_beta_rimasto_zona")

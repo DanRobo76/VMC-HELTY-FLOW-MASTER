@@ -216,7 +216,7 @@
     },
     "package_della_beta_rimasto": {
       "title": "VMC Master: package of unit {nome} still present",
-      "description": "Unit {nome} has been deleted, but its beta package is still in `/config/packages/vmc_helty_flow/{nome}` and Home Assistant loads it at every start.\n\n1. Delete that folder.\n2. Restart Home Assistant."
+      "description": "Unit {nome} has been deleted, but its beta package is still in `/config/packages/vmc_helty_flow/{nome}` and Home Assistant loads it at every start.\n\n1. Delete that folder.\n2. Restart Home Assistant.\n\nIf there are no units left, after deleting the folder press **Ignore**."
     }
   },
   "exceptions": {
