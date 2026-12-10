@@ -254,7 +254,7 @@
       "message": "Invalid operation."
     },
     "invalid_ap_password": {
-      "message": "Invalid unit network password: 8 to 32 characters (the factory one is 12345678)."
+      "message": "The unit network password must have 8 to 32 characters among letters without accents, digits and $ @ ! % ? & (the factory one is 12345678)."
     },
     "invalid_ap_ssid": {
       "message": "Enter the unit network name (VMC_xxxxxxxx), 32 characters at most."

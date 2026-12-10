@@ -107,10 +107,10 @@ def check_ap(request):
     if not 1 <= len(request["ap_ssid"].encode("utf-8")) <= 32:
         raise Failure("invalid_ap_ssid", "Il nome della rete VMC deve contenere al massimo 32 byte.")
     # 10.3.12: la regola della VMC (la stessa della password cambiata con «VMPW»), non quella di
-    # una rete Wi-Fi qualsiasi: da 8 a 32 caratteri ASCII, senza asterisco in fondo
-    if not 8 <= len(request["ap_password"]) <= 32:
-        raise Failure("invalid_ap_password", "Password della rete VMC non valida: da 8 a 32 caratteri (quella di fabbrica è 12345678).")
-    field32(request["ap_password"], "invalid_ap_password", "La password della rete VMC", 8, "ap_password")
+    # una rete Wi-Fi qualsiasi. 10.3.12 (audit 10.3.12, A5-R3b): anche i caratteri, come la
+    # nuova password: da 8 a 32 tra lettere senza accenti, numeri e $ @ ! % ? &
+    if not re.fullmatch(AP_PASSWORD_PATTERN, request["ap_password"]):
+        raise Failure("invalid_ap_password", "La password della rete VMC deve avere da 8 a 32 caratteri tra lettere senza accenti, numeri e $ @ ! % ? & (quella di fabbrica è 12345678).")
 
 
 def base_request(data, keys):

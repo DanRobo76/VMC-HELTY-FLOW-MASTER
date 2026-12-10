@@ -6,7 +6,8 @@ Le prove dell'audit (``a5-scratch/prove``) diventate test permanenti: falliscono
 - R1: il Profilo Inizializzazione automatico di una VMC nuova non si perde scaricando la voce
   (Ricarica, Cambia IP, Disattiva) con la VMC OFF-Line dopo i 140 s, senza errori nel registro;
   «Status VMC» non passa per «ON-Line» con la VMC spenta mentre la voce si scarica.
-- R3: «Password della rete VMC» con la regola della VMC (da 8 a 32 caratteri ASCII).
+- R3: «Password della rete VMC» con la regola della VMC (da 8 a 32 caratteri ASCII; 10.3.12,
+  audit 10.3.12, A5-R3b: tra lettere senza accenti, numeri e $ @ ! % ? &).
 - R4: Prima Installazione, collegamento non riuscito a finestra chiusa: una notifica.
 - R6: VMC aggiunta spenta: il titolo diventa il nome della VMC quando torna ON-Line (10.3.12,
   audit 10.3.12, A5-N5: si rilegge finché il nome non si legge).
@@ -295,8 +296,12 @@ def _richiesta(password_vmc: str) -> dict[str, str]:
         ("0123456789abcdef" * 4, "invalid_ap_password"),  # 64 cifre esadecimali
         ("1234567", "invalid_ap_password"),
         ("", "invalid_ap_password"),
-        ("pässwörd", "unsupported_encoding"),  # come la password del Wi-Fi di casa
-        ("12345678*", "ambiguous_padding"),
+        # 10.3.12 (audit 10.3.12, A5-R3b): prima «unsupported_encoding» e «ambiguous_padding»
+        # (come la password del Wi-Fi di casa); ora la regola dei caratteri della VMC, con il
+        # suo errore
+        ("pässwörd", "invalid_ap_password"),
+        ("12345678*", "invalid_ap_password"),
+        ("A1$@!%?&-_ .,;:#", "invalid_ap_password"),  # prima fra le accettate
     ],
 )
 def test_r3_password_rete_vmc_rifiutata(password_vmc: str, codice: str) -> None:
@@ -307,16 +312,19 @@ def test_r3_password_rete_vmc_rifiutata(password_vmc: str, codice: str) -> None:
 
 
 def test_r3_messaggio_della_lunghezza() -> None:
-    """Il messaggio del motore (mostrato in italiano) dice i limiti, come la traduzione."""
+    """Il messaggio del motore (mostrato in italiano) dice i limiti, come la traduzione.
+    10.3.12 (audit 10.3.12, A5-R3b): anche i caratteri ammessi."""
     with pytest.raises(motore.Failure) as errore:
         motore.normalize_request(_richiesta("a" * 40))
     assert errore.value.message == (
-        "Password della rete VMC non valida: da 8 a 32 caratteri (quella di fabbrica è "
-        "12345678)."
+        "La password della rete VMC deve avere da 8 a 32 caratteri tra lettere senza "
+        "accenti, numeri e $ @ ! % ? & (quella di fabbrica è 12345678)."
     )
 
 
-@pytest.mark.parametrize("password_vmc", ["12345678", "x" * 32, "A1$@!%?&-_ .,;:#"])
+# 10.3.12 (audit 10.3.12, A5-R3b): «A1$@!%?&-_ .,;:#» passa fra le rifiutate (- _ spazio
+# . , ; : # non sono fra i caratteri della VMC)
+@pytest.mark.parametrize("password_vmc", ["12345678", "x" * 32, "A1$@!%?&zZ9"])
 def test_r3_password_rete_vmc_accettata(password_vmc: str) -> None:
     motore.normalize_request(_richiesta(password_vmc))
 

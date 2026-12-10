@@ -254,7 +254,7 @@
       "message": "Operazione non valida."
     },
     "invalid_ap_password": {
-      "message": "Password della rete VMC non valida: da 8 a 32 caratteri (quella di fabbrica è 12345678)."
+      "message": "La password della rete VMC deve avere da 8 a 32 caratteri tra lettere senza accenti, numeri e $ @ ! % ? & (quella di fabbrica è 12345678)."
     },
     "invalid_ap_ssid": {
       "message": "Scrivere il nome della rete della VMC (VMC_xxxxxxxx), al massimo 32 caratteri."

@@ -14,6 +14,8 @@ sezione fallisce su 544baef e passa dopo la sua correzione (i «controlli» pass
   ritorno ON-Line dopo se risponde senza nome); l'ascolto si ferma solo col nome letto.
 - A5-N6: nella finestra dei quattro campi gli errori «solo ASCII» e «asterisco in fondo»
   dicono quale campo è sbagliato in tutte le lingue (prima solo in italiano).
+- A5-R3b: la password della rete VMC ha la regola della nuova password della VMC (da 8 a
+  32 caratteri tra lettere senza accenti, numeri e $ @ ! % ? &) e l'errore lo dice.
 """
 
 from __future__ import annotations
@@ -816,3 +818,114 @@ def test_n6_motore_dice_il_campo() -> None:
     with pytest.raises(motore.Failure) as errore:
         motore.password_packet("1234567*", "nuovapass")
     assert errore.value.field == "ap_password"
+
+
+# --- A5-R3b: «Password della rete VMC» con i caratteri della VMC -----------------------------
+# (prova dell'audit: test_a5n_r3_password.py::test_fuori_dalla_regola_della_vmc)
+
+
+def _collegamento(password_vmc: str) -> dict[str, str]:
+    return {
+        "ap_ssid": "VMC_0C0FFEE1",
+        "ap_password": password_vmc,
+        "home_ssid": "Casa-Prova",
+        "home_password": "casa-1234",
+        "final_ip": "",
+    }
+
+
+def _cambio_password(nuova: str) -> dict[str, str]:
+    return {
+        "ap_ssid": "VMC_0C0FFEE1",
+        "ap_password": "12345678",
+        "new_password": nuova,
+        "home_ssid": "",
+        "home_password": "",
+    }
+
+
+FUORI_REGOLA_VMC = ["pass word", "password#1", "pass/word", "pass-word", "pass_word"]
+
+
+@pytest.mark.parametrize("password_vmc", FUORI_REGOLA_VMC)
+def test_r3b_fuori_dalla_regola_della_vmc(password_vmc: str) -> None:
+    """Spazio, #, /, - e _ l'integrazione li rifiuta come nuova password della VMC; come
+    password attuale della rete VMC vale la stessa regola, con il suo errore (prima il
+    collegamento partiva e falliva dopo circa un minuto). 544baef: FALLISCE."""
+    from custom_components.vmc_master import motore_installa_vmc as motore
+
+    with pytest.raises(motore.Failure) as nuova:
+        motore.normalize_ap_password(_cambio_password(password_vmc))
+    assert nuova.value.code == "invalid_new_password"
+    with pytest.raises(motore.Failure) as attuale:
+        motore.normalize_request(_collegamento(password_vmc))
+    assert attuale.value.code == "invalid_ap_password"
+
+
+def test_r3b_stessa_regola_della_nuova_password() -> None:
+    """Su 3.000 password a caso (ASCII stampabili e lettere accentate, da 6 a 34 caratteri,
+    più tutti i 95 caratteri ASCII uno per uno) la password della rete VMC è accettata se e
+    solo se lo sarebbe come nuova password della VMC. 544baef: FALLISCE."""
+    import random
+    import string
+
+    from custom_components.vmc_master import motore_installa_vmc as motore
+
+    def accettata(funzione, dati) -> bool:
+        try:
+            funzione(dati)
+        except motore.Failure:
+            return False
+        return True
+
+    caso = random.Random(31012)
+    alfabeto = "".join(chr(c) for c in range(32, 127)) + "àèéìòùÀÈÉçñüöäß€"
+    prove = ["".join(caso.choice(alfabeto) for _ in range(caso.randint(6, 34))) for _ in range(3000)]
+    prove += [f"Abc12345{c}" for c in string.printable[:95]]
+    diverse = []
+    for pw in prove:
+        come_nuova = pw != "12345678" and accettata(
+            motore.normalize_ap_password, _cambio_password(pw)
+        )
+        come_attuale = accettata(motore.normalize_request, _collegamento(pw))
+        if pw != "12345678" and come_nuova != come_attuale:
+            diverse.append(pw)
+    assert diverse == [], diverse[:10]
+    assert accettata(motore.normalize_request, _collegamento("12345678"))
+
+
+@pytest.mark.parametrize("lingua", ["it", "en", "de"])
+async def test_r3b_finestra_dice_quali_caratteri(hass: HomeAssistant, lingua: str) -> None:
+    """Nella finestra l'errore dice il campo e quali caratteri ammette la VMC (tedesco: il
+    testo inglese). 544baef: FALLISCE (la password con lo spazio era accettata)."""
+    testo = await _errore_dei_quattro_campi(hass, lingua, {"password_vmc": "pass word"})
+    nome = NOMI_DEI_CAMPI["it" if lingua == "it" else "en"]["password_vmc"]
+    assert nome in testo.lower(), testo
+    assert "$ @ ! % ? &" in testo and "8" in testo and "32" in testo, testo
+
+
+@pytest.mark.parametrize("password_vmc", ["12345678", "A" * 32, "Abc$1234", "zz!%?&@$"])
+async def test_r3b_controllo_accettate(hass: HomeAssistant, password_vmc: str) -> None:
+    """Controllo: le password con i caratteri della VMC passano (la finestra va avanti)."""
+    hass.config.language = "en"
+
+    async def _fermo(self, user_input=None):
+        return self.async_abort(reason="accettata")
+
+    with _finestra_rete_vmc():
+        r = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        r = await hass.config_entries.flow.async_configure(
+            r["flow_id"], {"next_step_id": "da_installare"}
+        )
+        for _ in range(5):
+            if r["type"].value != "progress":
+                break
+            await hass.async_block_till_done()
+            r = await hass.config_entries.flow.async_configure(r["flow_id"])
+        with patch.object(cf.VmcMasterConfigFlow, "async_step_collega", _fermo):
+            r = await hass.config_entries.flow.async_configure(
+                r["flow_id"], {**QUATTRO_CAMPI, "password_vmc": password_vmc}
+            )
+    assert r["type"].value == "abort" and r["reason"] == "accettata", r
