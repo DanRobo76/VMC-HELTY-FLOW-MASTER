@@ -103,7 +103,7 @@ async def s0990(r):
 async def s0991(r):
     # automazione Automazione VMC Master > 2 choose 145 > 2 choose 6 > 6 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0435)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0436)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0992(r):
@@ -238,7 +238,7 @@ async def s1004(r):
 async def s1005(r):
     # automazione Automazione VMC Master > 2 choose 145 > 2 choose 7 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0435)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0436)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1006(r):
@@ -337,7 +337,7 @@ async def s1013(r):
 async def s1014(r):
     # automazione Automazione VMC Master > 2 choose 146 > 1 choose 0 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0435)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0436)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1015(r):
@@ -399,7 +399,7 @@ async def s1020(r):
 async def s1021(r):
     # automazione Automazione VMC Master > 2 choose 146 > 1 choose 1 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1022(r):
@@ -461,7 +461,7 @@ async def s1027(r):
 async def s1028(r):
     # automazione Automazione VMC Master > 2 choose 146 > 1 choose 2 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0451)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0452)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1029(r):
@@ -523,7 +523,7 @@ async def s1034(r):
 async def s1035(r):
     # automazione Automazione VMC Master > 2 choose 146 > 1 choose 3 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0454)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0455)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1036(r):
@@ -585,7 +585,7 @@ async def s1041(r):
 async def s1042(r):
     # automazione Automazione VMC Master > 2 choose 146 > 1 choose 4 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0457)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0458)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1043(r):
@@ -647,7 +647,7 @@ async def s1048(r):
 async def s1049(r):
     # automazione Automazione VMC Master > 2 choose 146 > 1 choose 5 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0471)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0472)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1050(r):
@@ -709,7 +709,7 @@ async def s1055(r):
 async def s1056(r):
     # automazione Automazione VMC Master > 2 choose 146 > 1 choose 6 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0460)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0461)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1057(r):
@@ -771,7 +771,7 @@ async def s1062(r):
 async def s1063(r):
     # automazione Automazione VMC Master > 2 choose 146 > 1 choose 7 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0465)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0466)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1064(r):
@@ -836,7 +836,7 @@ async def s1070(r):
 async def s1071(r):
     # automazione Automazione VMC Master > 2 choose 148 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0435)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0436)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1072(r):
@@ -872,7 +872,7 @@ async def s1074(r):
 async def s1075(r):
     # automazione Automazione VMC Master > 2 choose 149 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0435)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0436)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1076(r):
@@ -918,7 +918,7 @@ async def s1079(r):
 async def s1080(r):
     # automazione Automazione VMC Master > 2 choose 150 > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1081(r):
@@ -954,7 +954,7 @@ async def s1083(r):
 async def s1084(r):
     # automazione Automazione VMC Master > 2 choose 150 > 0 choose 1 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1085(r):
@@ -1000,7 +1000,7 @@ async def s1088(r):
 async def s1089(r):
     # automazione Automazione VMC Master > 2 choose 151 > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1090(r):
@@ -1036,7 +1036,7 @@ async def s1092(r):
 async def s1093(r):
     # automazione Automazione VMC Master > 2 choose 151 > 0 choose 1 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1094(r):
@@ -1054,43 +1054,43 @@ async def s1095(r):
 async def s1096(r):
     # automazione Automazione VMC Master > 2 choose 153
     c, V = r.c, r.V
-    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0733)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_esterna')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
+    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0734)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_esterna')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
 
 
 async def s1097(r):
     # automazione Automazione VMC Master > 2 choose 154
     c, V = r.c, r.V
-    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0733)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_interna')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
+    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0734)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_interna')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
 
 
 async def s1098(r):
     # automazione Automazione VMC Master > 2 choose 155
     c, V = r.c, r.V
-    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0733)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_umidita_esterna')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
+    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0734)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_umidita_esterna')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
 
 
 async def s1099(r):
     # automazione Automazione VMC Master > 2 choose 156
     c, V = r.c, r.V
-    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0733)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_umidita_interna')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
+    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0734)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_umidita_interna')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
 
 
 async def s1100(r):
     # automazione Automazione VMC Master > 2 choose 157
     c, V = r.c, r.V
-    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0733)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_co2_interna')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
+    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0734)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_co2_interna')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
 
 
 async def s1101(r):
     # automazione Automazione VMC Master > 2 choose 158
     c, V = r.c, r.V
-    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0733)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
+    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0734)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
 
 
 async def s1102(r):
     # automazione Automazione VMC Master > 2 choose 159
     c, V = r.c, r.V
-    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0733)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_media_player')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
+    await r.servizio('script.turn_on', {'variables': {'senza_avvisi': Modello(M.m0734)}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_media_player')]}, alias="Riesegue lo script; senza avvisi se l'elenco l'ha cambiato la corsa dello script partita aprendo la finestra Opzioni (opzioni cambiate, con il contesto di una delle ultime 9 corse della finestra, memorizzato prima di lanciare gli script): così anche il rilancio resta senza avvisi, e avvisa quando l'elenco l'ha cambiato un'altra corsa (per esempio Invio Notifica acceso dal Profilo Inizializzazione) [10.3.7]")
 
 
 async def s1103(r):
@@ -1109,14 +1109,14 @@ async def s1104(r):
 async def s1105(r):
     # automazione Automazione VMC Master > 2 choose 161 > 0 repeat
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.dismiss', {'notification_id': Modello(M.m0734)})
+    await r.servizio('persistent_notification.dismiss', {'notification_id': Modello(M.m0735)})
 
 
 async def s1106(r):
     # automazione Automazione VMC Master > 2 choose 162
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_scelta_sensori')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0735)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0736)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s1107(r):
@@ -1129,7 +1129,7 @@ async def s1108(r):
     # automazione Automazione VMC Master > 2 choose 164
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_elementi_chimici')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0736)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0737)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s1109(r):
@@ -1142,7 +1142,7 @@ async def s1110(r):
     # automazione Automazione VMC Master > 2 choose 166
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzione_finestra_audio')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0737)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0738)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s1111(r):
@@ -1154,49 +1154,49 @@ async def s1111(r):
 async def s1112(r):
     # automazione Automazione VMC Master > 2 choose 168
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0738)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0739)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s1113(r):
     # automazione Automazione VMC Master > 2 choose 169
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_entita_non_disponibile_temperatura_esterna'), 'title': Modello(M.m0739), 'message': Modello(M.m0740)})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_entita_non_disponibile_temperatura_esterna'), 'title': Modello(M.m0740), 'message': Modello(M.m0741)})
 
 
 async def s1114(r):
     # automazione Automazione VMC Master > 2 choose 170
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_entita_non_disponibile_temperatura_interna'), 'title': Modello(M.m0739), 'message': Modello(M.m0741)})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_entita_non_disponibile_temperatura_interna'), 'title': Modello(M.m0740), 'message': Modello(M.m0742)})
 
 
 async def s1115(r):
     # automazione Automazione VMC Master > 2 choose 171
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_entita_non_disponibile_umidita_esterna'), 'title': Modello(M.m0739), 'message': Modello(M.m0742)})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_entita_non_disponibile_umidita_esterna'), 'title': Modello(M.m0740), 'message': Modello(M.m0743)})
 
 
 async def s1116(r):
     # automazione Automazione VMC Master > 2 choose 172
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_entita_non_disponibile_umidita_interna'), 'title': Modello(M.m0739), 'message': Modello(M.m0743)})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_entita_non_disponibile_umidita_interna'), 'title': Modello(M.m0740), 'message': Modello(M.m0744)})
 
 
 async def s1117(r):
     # automazione Automazione VMC Master > 2 choose 173
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_entita_non_disponibile_co2_interna'), 'title': Modello(M.m0739), 'message': Modello(M.m0744)})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_entita_non_disponibile_co2_interna'), 'title': Modello(M.m0740), 'message': Modello(M.m0745)})
 
 
 async def s1118(r):
     # automazione Automazione VMC Master > 2 choose 174
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_entita_non_disponibile_dispositivo_notifica'), 'title': Modello(M.m0739), 'message': Modello(M.m0745)})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_entita_non_disponibile_dispositivo_notifica'), 'title': Modello(M.m0740), 'message': Modello(M.m0746)})
 
 
 async def s1119(r):
     # automazione Automazione VMC Master > 2 choose 175
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_verifica_filtro'), 'title': Modello(M.m0739), 'message': Modello(M.m0746)})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_verifica_filtro'), 'title': Modello(M.m0740), 'message': Modello(M.m0747)})
 
 
 async def s1120(r):
@@ -1933,7 +1933,7 @@ async def s1195(r):
         await r.sotto(s1196)
     r.verifica()
     await r.ripeti_finche(s1197, (k0645, ))
-    r.variabili({'velocita_fine_allerta': Modello(M.m0495)}, alias='Velocità di fine allerta (per il ripristino dopo un Black-Out)')
+    r.variabili({'velocita_fine_allerta': Modello(M.m0496)}, alias='Velocità di fine allerta (per il ripristino dopo un Black-Out)')
     r.verifica()
     if r.prova((k0646, )):
         await r.sotto(s1200)
@@ -1974,8 +1974,8 @@ async def s1199(r):
 async def s1200(r):
     # automazione Automazione VMC Master > 2 choose 187 > 1 choose 6 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m0496)})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0497)})
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m0497)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0498)})
 
 
 async def s1201(r):
@@ -2030,7 +2030,7 @@ async def s1206(r):
     # automazione Automazione VMC Master > 2 choose 188 > 0 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', None, {'entity_id': [c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0')]}, alias="La Velocità 0 non è più mantenuta (la VMC riparte con la velocità dell'Umidità)")
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370), 'free_con_allerte': Modello(M.m0530), 'vel_avvio': Modello(M.m0531), 'comando_avvio': Modello(M.m0792)}, alias="Velocità di avvio come nell'opzione 175 (programmata; Velocità 1 se è programmata Free Cool./Heat. con allerte Free)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370), 'free_con_allerte': Modello(M.m0531), 'vel_avvio': Modello(M.m0532), 'comando_avvio': Modello(M.m0793)}, alias="Velocità di avvio come nell'opzione 175 (programmata; Velocità 1 se è programmata Free Cool./Heat. con allerte Free)")
     r.verifica()
     await r.ripeti_finche(s1207, (k0652, ))
 
@@ -2038,7 +2038,7 @@ async def s1206(r):
 async def s1207(r):
     # automazione Automazione VMC Master > 2 choose 188 > 0 then > 2 repeat
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m0793), {})
+    await r.servizio(Modello(M.m0794), {})
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
     await r.pausa(timedelta(days=0, seconds=4, microseconds=0))
@@ -2406,7 +2406,7 @@ async def s1244(r):
 async def s1245(r):
     # automazione Automazione VMC Master > 2 choose 196 > 2 choose 0 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1246(r):
@@ -2450,7 +2450,7 @@ async def s1249(r):
 async def s1250(r):
     # automazione Automazione VMC Master > 2 choose 196 > 2 choose 1 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1251(r):
@@ -2486,7 +2486,7 @@ async def s1253(r):
 async def s1254(r):
     # automazione Automazione VMC Master > 2 choose 196 > 2 choose 2 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1255(r):
@@ -2522,7 +2522,7 @@ async def s1257(r):
 async def s1258(r):
     # automazione Automazione VMC Master > 2 choose 196 > 2 choose 3 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1259(r):
@@ -2558,7 +2558,7 @@ async def s1261(r):
 async def s1262(r):
     # automazione Automazione VMC Master > 2 choose 196 > 2 choose 4 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1263(r):
@@ -2594,7 +2594,7 @@ async def s1265(r):
 async def s1266(r):
     # automazione Automazione VMC Master > 2 choose 196 > 2 choose 5 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1267(r):
@@ -2630,7 +2630,7 @@ async def s1269(r):
 async def s1270(r):
     # automazione Automazione VMC Master > 2 choose 196 > 2 choose 6 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1271(r):
@@ -2666,7 +2666,7 @@ async def s1273(r):
 async def s1274(r):
     # automazione Automazione VMC Master > 2 choose 196 > 2 choose 7 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0444)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0445)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s1275(r):
@@ -2683,7 +2683,7 @@ async def s1276(r):
         await r.sotto(s1277)
     else:
         await r.sotto(s1278)
-    r.variabili({'vel_fine_delta': Modello(M.m0001), 'memoria_inquinanti_fine_delta': Modello(M.m0812)}, alias='Velocità letta a fine allerta Δ Temp. e memoria Inquinanti della stessa velocità')
+    r.variabili({'vel_fine_delta': Modello(M.m0001), 'memoria_inquinanti_fine_delta': Modello(M.m0813)}, alias='Velocità letta a fine allerta Δ Temp. e memoria Inquinanti della stessa velocità')
     r.verifica()
     if r.prova((k0698, )):
         await r.sotto(s1280)

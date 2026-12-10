@@ -214,8 +214,10 @@ async def test_registro_scelta_dall_app(hass: HomeAssistant) -> None:
 
     def scelta_app(da: str, a: str, comandi: list[float], scelta: list[str]) -> bool:
         trigger = {"id": "lettura", "from_state": Stato(f"VMGH,{da},0"), "to_state": Stato(f"VMGH,{a},0")}
-        return result_as_boolean(
-            condizione.async_render({"trigger": trigger, "ora": 1000.0, "comandi": comandi, "scelta": scelta}))
+        # 10.3.12 (audit 10.3.12, A1-N2): ``eseguito`` = ora dell'ultimo comando già eseguito dalla VMC (0: nessuno,
+        # valgono le regole di sempre; i casi con un comando già eseguito sono in tests/test_v10312_audit2_registro.py)
+        return result_as_boolean(condizione.async_render(
+            {"trigger": trigger, "ora": 1000.0, "comandi": comandi, "scelta": scelta, "eseguito": 0.0}))
 
     zero = [0.0] * 8
     assert scelta_app("00002", "00004", zero, ["", "0", ""]) is True

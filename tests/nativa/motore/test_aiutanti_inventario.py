@@ -125,8 +125,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # (A4-N1): le variabili ``giorno_trigger`` e ``giorno_totali``, le due condizioni del giorno nuovo e
     # della prima data al posto delle due su ``trigger.platform`` del trigger delle 00:00:00, i due
     # valori della data salvata; 10.3.12 (audit 10.3.12, A2-R1b): +2 nel Registro Comandi e Scelte, la
-    # condizione e il valore dell'ultima velocità letta annotata alla lettura fallita con il Registro vuoto
-    assert sum(inv.modelli.values()) == 3485
+    # condizione e il valore dell'ultima velocità letta annotata alla lettura fallita con il Registro vuoto;
+    # 10.3.12 (audit 10.3.12, A1-N2): +1, la variabile ``eseguito`` del Registro (ultimo comando già eseguito)
+    assert sum(inv.modelli.values()) == 3486
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -135,8 +136,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # restano 21); +3 nell'aria scambiata (A4-N1): 5 testi nuovi (la data del trigger, la data salvata, le
     # due condizioni del giorno nuovo e della prima data, il valore scritto) e 2 tolti (le due condizioni
     # su ``trigger.platform`` del trigger delle 00:00:00); 10.3.12 (audit 10.3.12, A2-R1b): +2 nel Registro
-    # Comandi e Scelte (condizione e valore dell'ultima velocità letta annotata alla lettura fallita)
-    assert len(inv.posti) == 1052
+    # Comandi e Scelte (condizione e valore dell'ultima velocità letta annotata alla lettura fallita); 10.3.12
+    # (audit 10.3.12, A1-N2): +1 la variabile ``eseguito`` del Registro (la condizione della scelta cambia testo)
+    assert len(inv.posti) == 1053
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

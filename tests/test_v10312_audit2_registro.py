@@ -1,4 +1,4 @@
-"""10.3.12, audit della 10.3.12: Registro Comandi e Scelte (rilievo A2-R1b).
+"""10.3.12, audit della 10.3.12: Registro Comandi e Scelte (rilievi A2-R1b e A1-N2, in fondo).
 
 A2-R1b (resto di A2-R1): dopo ogni avvio di Home Assistant «Ultime Letture di Velocità della VMC» riparte vuota (aiutante
 con ``initial: ""``; nella modalità nativa la memoria interna non ripristina questi valori) e la prima lettura dopo
@@ -157,4 +157,120 @@ async def test_r1b_automazione_vera_letture_fallite_prima_del_riallineamento_con
     freezer.tick(timedelta(seconds=20))
     hass.states.async_set(GREZZA, _ventola(5))
     await hass.async_block_till_done()
+    assert hass.states.get(SCELTA).state == ""
+
+
+# ------------------------------------------------------------------------------------------------ A1-N2
+# A1-N2 (resto di A1-R2): una velocità scelta dal telecomando della VMC (o dall'App) uguale a quella di prima del
+# comando non era una scelta se l'automazione aveva mandato quella stessa velocità meno di 20 s prima, anche quando la
+# VMC aveva già eseguito un comando mandato dopo: il ciclo di conferma continuava e la scelta andava persa (prova
+# ``prova_nuovo_scelta_entro_20s.py`` casi J e K; scenari CSC 116). Ora la finestra dei 20 s di un comando (o di un
+# tasto della finestra Telecomando) non vale più se la VMC ha già eseguito quel comando o uno mandato dopo (variabile
+# ``eseguito`` del Registro: ora dell'ultimo comando la cui velocità è stata letta dopo l'invio).
+PRIMA_N2 = ("{{ ora - comandi[a[1] | int] >= 20 and not (scelta[0] == a[1] and scelta[2] == 'scheda' "
+            "and ora - (scelta[1] | float(0)) < 20) }}")
+DOPO_N2 = ("{{ (ora - comandi[a[1] | int] >= 20 or comandi[a[1] | int] <= eseguito) and not (scelta[0] == a[1] "
+           "and scelta[2] == 'scheda' and ora - (scelta[1] | float(0)) < 20 and (scelta[1] | float(0)) > eseguito) }}")
+
+
+def test_n2_le_due_condizioni_della_scelta() -> None:
+    """Le due condizioni della scelta del Registro (lettura valida -> valida, prima lettura dopo letture fallite) hanno
+    la forma nuova, uguale; nessuna quella di 544baef."""
+    condizione = _registro()["actions"][1]["choose"][2]["conditions"][0]["value_template"]
+    assert condizione.count(DOPO_N2) == 2 and PRIMA_N2 not in condizione
+    assert "eseguito" in _registro()["variables"]
+
+
+def _condizione_n2(hass: HomeAssistant, da: str, a: int, comandi: dict[int, float], letture: dict[int, float],
+                   scelta: list[str] | None = None) -> bool:
+    """Condizione della scelta resa da Home Assistant e dal motore nativo; ore relative ad adesso (secondi prima)."""
+    ora = _ora()
+    trigger = {"id": "lettura", "from_state": State(GREZZA, da), "to_state": State(GREZZA, _ventola(a))}
+    variabili = _variabili(trigger, [round(ora - letture[i], 1) if i in letture else 0.0 for i in range(8)])
+    variabili["comandi"] = [round(ora - comandi[i], 1) if i in comandi else 0.0 for i in range(8)]
+    if scelta is not None:
+        variabili["scelta"] = [scelta[0], str(round(ora - float(scelta[1]), 1)), scelta[2]]
+    if "eseguito" in _registro()["variables"]:   # su 544baef la variabile non c'è (i controlli girano anche lì)
+        variabili["eseguito"] = float(_rendi(hass, _registro()["variables"]["eseguito"], variabili))
+    condizione = _registro()["actions"][1]["choose"][2]["conditions"][0]["value_template"]
+    return _vero(hass, condizione, variabili)
+
+
+@pytest.mark.parametrize(("caso", "da", "a", "comandi", "letture", "scelta", "atteso"), [
+    # J: comando 1 17 s prima (VMC già a 1), comando 0 2 s prima eseguito (letto 1,5 s prima): Velocità 1 è una scelta
+    ("J", 0, 1, {1: 8.0, 0: 2.0}, {0: 1.5, 1: 30.0}, None, True),
+    # K: ripristino 3 eseguito dopo il comando 1 dell'allerta
+    ("K", 3, 1, {1: 9.0, 3: 2.0}, {3: 1.5, 1: 14.0}, None, True),
+    # il comando 1 è già stato eseguito (letto dopo l'invio) e poi la VMC è passata a 2: un altro 1 è una scelta
+    ("eseguito lui", 2, 1, {1: 8.0}, {1: 7.5, 2: 3.0}, None, True),
+    # tasto Velocità 1 della finestra Telecomando 8 s prima, poi un comando 3 dell'automazione eseguito
+    ("tasto superato", 3, 1, {3: 5.0}, {3: 4.5, 1: 40.0}, ["00001", "8.0", "scheda"], True),
+    # controlli (anche su 544baef): comando 0 non ancora eseguito (letto prima dell'invio): il comando 1 può essere
+    # ancora in viaggio
+    ("controllo J non eseguito", 0, 1, {1: 8.0, 0: 2.0}, {0: 30.0}, None, False),
+    # comando 1 mandato dopo il comando eseguito: ancora in viaggio
+    ("controllo comando dopo", 0, 1, {1: 1.0, 0: 5.0}, {0: 4.5}, None, False),
+    # tasto Velocità 1 non ancora eseguito: la lettura è il suo comando
+    ("controllo tasto", 0, 1, {}, {0: 30.0}, ["00001", "3.0", "scheda"], False),
+    # nessun comando eseguito: regole di prima
+    ("controllo 20 s", 2, 4, {4: 15.0}, {2: 40.0}, None, False),
+    ("controllo 25 s", 2, 4, {4: 25.0}, {2: 40.0}, None, True),
+])
+async def test_n2_scelta_entro_20s_da_un_comando_gia_eseguito(hass: HomeAssistant, caso: str, da: int, a: int,
+                                                               comandi: dict[int, float], letture: dict[int, float],
+                                                               scelta: list[str] | None, atteso: bool) -> None:
+    """Lettura valida che cambia: la finestra dei 20 s di un comando (o di un tasto) non vale più se la VMC ha già
+    eseguito quel comando o uno mandato dopo (Home Assistant e motore nativo: stesso risultato)."""
+    assert _condizione_n2(hass, _ventola(da), a, comandi, letture, scelta) is atteso, caso
+
+
+async def test_n2_prima_lettura_dopo_letture_fallite(hass: HomeAssistant, freezer) -> None:
+    """Stessa regola per la prima velocità letta dopo letture fallite (l'altra condizione della scelta): comando 3 10 s
+    prima, poi comando 0 eseguito; la VMC torna leggibile a Velocità 3 (scelta dal telecomando della VMC)."""
+    hass.states.async_set(FASE, "0")
+    hass.states.async_set(FASE_NATIVA, "0")
+    freezer.tick(timedelta(seconds=35))   # letture fallite iniziate dopo la fine del riallineamento
+    assert _condizione_n2(hass, "unavailable", 3, {3: 10.0, 0: 5.0}, {0: 4.5}) is True
+    assert _condizione_n2(hass, "unavailable", 3, {3: 10.0, 0: 5.0}, {0: 40.0}) is False   # controllo
+
+
+async def _comando(hass: HomeAssistant, servizio: str) -> None:
+    """Comando di velocità dell'automazione (senza utente), come lo vede il Registro."""
+    hass.bus.async_fire("call_service", {"domain": "shell_command", "service": servizio, "service_data": {}})
+    await hass.async_block_till_done()
+
+
+async def _lettura(hass: HomeAssistant, freezer, secondi: float, codice: int) -> None:
+    freezer.tick(timedelta(seconds=secondi))
+    hass.states.async_set(GREZZA, _ventola(codice))
+    await hass.async_block_till_done()
+
+
+@pytest.mark.parametrize("scelta_dopo", [
+    2.0,     # caso J: 8,5 s dopo l'ultimo comando 1 (su 544baef non registrata)
+    14.0,    # come il caso L della prova: 20,5 s dopo, registrata anche su 544baef
+])
+async def test_n2_automazione_vera_fine_inquinanti(hass: HomeAssistant, freezer, scelta_dopo: float) -> None:
+    """Registro vero: comando 1 dell'automazione eseguito, di nuovo 1 dopo 9 s (VMC già a 1), comando 0 dopo altri 6 s
+    eseguito, poi Velocità 1 dal telecomando della VMC: è la scelta dell'utente (ferma il ciclo del comando 0)."""
+    await _registro_dopo_l_avvio(hass, freezer, 0)
+    await _comando(hass, "vmc_master_velocita_1")
+    await _lettura(hass, freezer, 0.5, 1)
+    freezer.tick(timedelta(seconds=8.5))
+    await _comando(hass, "vmc_master_velocita_1")
+    freezer.tick(timedelta(seconds=6))
+    await _comando(hass, "vmc_master_velocita_0")
+    await _lettura(hass, freezer, 0.5, 0)
+    assert hass.states.get(SCELTA).state == ""
+    await _lettura(hass, freezer, scelta_dopo, 1)
+    stato = hass.states.get(SCELTA).state
+    assert (stato.split("|")[0], stato.split("|")[2], float(stato.split("|")[1])) == ("00001", "lettura", _ora())
+
+
+async def test_n2_automazione_vera_comando_in_viaggio_controllo(hass: HomeAssistant, freezer) -> None:
+    """Controllo: VMC lenta, il comando 1 arriva 3 s dopo l'invio (nessun comando eseguito dopo di lui): la lettura
+    è il comando, non una scelta."""
+    await _registro_dopo_l_avvio(hass, freezer, 0)
+    await _comando(hass, "vmc_master_velocita_1")
+    await _lettura(hass, freezer, 3, 1)
     assert hass.states.get(SCELTA).state == ""

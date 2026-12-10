@@ -508,6 +508,8 @@ def _variabili_registro(hass: HomeAssistant, trigger: dict, letture: list[float]
                  "letture": letture}
     if "ultima" in _registro()["variables"]:   # sulla 10.3.11 la variabile non c'è (le prove «controllo» girano anche lì)
         variabili["ultima"] = int(_rendi(hass, _registro()["variables"]["ultima"], variabili))
+    if "eseguito" in _registro()["variables"]:  # 10.3.12 (audit 10.3.12, A1-N2): ora dell'ultimo comando già eseguito
+        variabili["eseguito"] = float(_rendi(hass, _registro()["variables"]["eseguito"], variabili))
     return variabili
 
 

@@ -35043,7 +35043,8 @@ automation:
       (Automazione VMC Master, Calendario, Rimando della Scelta) è un comando dell'automazione e ne annota l'ora per
       ogni velocità. Annota l'ora in cui la lettura passa a ogni velocità (un comando non ancora letto dopo l'invio è
       ancora in viaggio verso la VMC) e, come scelta dell'utente, una velocità letta che cambia senza un comando
-      dell'automazione con quella velocità negli ultimi 20 secondi (App Air Guard o telecomando della VMC), anche quando
+      dell'automazione con quella velocità negli ultimi 20 secondi (App Air Guard o telecomando della VMC; non conta un
+      comando che la VMC ha già eseguito o seguito da uno già eseguito), anche quando
       è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima (anche dopo un avvio di Home
       Assistant, quando il Registro riparte vuoto: alla prima lettura fallita annota l'ultima velocità letta), salvo
       la Velocità 1 (dopo un
@@ -35130,6 +35131,12 @@ automation:
         {%- set ns = namespace(i=-1, ts=0) -%}
         {%- for t in letture -%}{%- if t > ns.ts -%}{%- set ns.i = loop.index0 -%}{%- set ns.ts = t -%}{%- endif -%}{%- endfor -%}
         {{ ns.i }}
+      eseguito: >-                                                              # 10.3.12 (AUDIT A1-N2): ORA DELL'ULTIMO COMANDO (DELL'AUTOMAZIONE O TASTO DELLA FINESTRA TELECOMANDO) GIA' ESEGUITO DALLA VMC: I COMANDI MANDATI PRIMA NON SONO PIU' IN VIAGGIO
+        {%- set ns = namespace(t=0) -%}
+        {%- for t in comandi -%}{%- if t > ns.t and letture[loop.index0] >= t -%}{%- set ns.t = t -%}{%- endif -%}{%- endfor -%}
+        {%- set s = scelta[1] | float(0) -%}
+        {%- if scelta[2] == 'scheda' and scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] and s > ns.t and letture[scelta[0] | int] >= s -%}{%- set ns.t = s -%}{%- endif -%}
+        {{ ns.t }}
     actions:
       - alias: >-
           Lettura passata a un'altra velocità (anche dopo letture fallite o all'avvio, se diversa dall'ultima velocità
@@ -35178,7 +35185,8 @@ automation:
                     {{ ns.l | join('|') }}
           - alias: >-
               Velocità letta cambiata senza un comando dell'automazione con quella velocità negli ultimi 20 secondi e
-              senza un tasto della finestra Telecomando con quella velocità negli ultimi 20 secondi -> scelta dall'App Air Guard o dal
+              senza un tasto della finestra Telecomando con quella velocità negli ultimi 20 secondi (non conta un comando o un
+              tasto che la VMC ha già eseguito o seguito da un comando già eseguito) -> scelta dall'App Air Guard o dal
               telecomando della VMC; vale anche per la prima velocità letta dopo letture fallite, se diversa dall'ultima letta
               prima, salvo la Velocità 1 (dopo un taglio della corrente la velocità della VMC torna leggibile a Velocità 1
               senza un comando: vale come un Black-Out, non come una scelta) e salvo le
@@ -35191,13 +35199,13 @@ automation:
                   {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
                   {%- if da | length > 1 and a | length > 1 and a[1] != da[1] and a[1] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] -%}
-                    {{ ora - comandi[a[1] | int] >= 20 and not (scelta[0] == a[1] and scelta[2] == 'scheda' and ora - (scelta[1] | float(0)) < 20) }}
+                    {{ (ora - comandi[a[1] | int] >= 20 or comandi[a[1] | int] <= eseguito) and not (scelta[0] == a[1] and scelta[2] == 'scheda' and ora - (scelta[1] | float(0)) < 20 and (scelta[1] | float(0)) > eseguito) }}
                   {%- elif a | length > 1 and a[1] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007']
                         and trigger.from_state is not none and trigger.from_state.state == 'unavailable'
                         and ultima >= 0 and (a[1] | int) != ultima
                         and (fase is none or (fase.state | float(0) == 0
                              and as_timestamp(trigger.from_state.last_changed) > as_timestamp(fase.last_changed))) -%}
-                    {{ ora - comandi[a[1] | int] >= 20 and not (scelta[0] == a[1] and scelta[2] == 'scheda' and ora - (scelta[1] | float(0)) < 20) }}
+                    {{ (ora - comandi[a[1] | int] >= 20 or comandi[a[1] | int] <= eseguito) and not (scelta[0] == a[1] and scelta[2] == 'scheda' and ora - (scelta[1] | float(0)) < 20 and (scelta[1] | float(0)) > eseguito) }}
                   {%- else -%}
                     false
                   {%- endif -%}
