@@ -14,6 +14,13 @@ la data dei totali salvata (``input_text.vmc_master_data_totali_aria_scambiata``
 valore della memoria interna) e, quando cambia, prima conta l'incremento di quel secondo (l'aria fra
 le 23:59:59 e le 00:00:00), poi salva la data nuova e azzera i totali.
 
+E ogni secondo si conta una volta sola, nell'esecuzione di quel secondo: fino alla 10.3.11 (e nel
+primo commit della correzione) nel secondo in cui cambiava velocità l'esecuzione «ogni secondo»
+chiedeva il reset del countdown e lasciava l'incremento all'esecuzione del reset che seguiva; alle
+00:00:00 quell'esecuzione veniva dopo l'azzeramento e l'aria di quel secondo finiva nel giorno nuovo
+(trovato dalle simulazioni della correzione: 7 scenari su 207 con un cambio di velocità proprio nel
+secondo di mezzanotte).
+
 Le prove girano con il package VERO (automazione, script e sensori template di Home Assistant, nomi
 ``vmc_orac_``) e con la nativa (VMC vera, motore tradotto) nello stesso hass, con gli stessi ingressi
 (Iperventilazione, 42 m³/h). I due microsecondi si fissano (``_TrackUTCTimeChange.async_attach``):
@@ -22,7 +29,9 @@ ciclo che gira fra uno e l'altro (come nel ciclo vero).
 
 Sulla 10.3.11 falliscono: l'ordine «orario prima» (l'incremento delle 00:00:00 nel giorno nuovo, 6
 incrementi alle 00:00:05 invece di 5) e le due prove con Home Assistant spento a mezzanotte (nessun
-azzeramento).
+azzeramento). Il cambio di velocità nel secondo delle 00:00:00 fallisce sul primo commit della
+correzione (e051a9b, tutti e due gli ordini) e sulla 10.3.11 in uno dei due: alle 00:00:00 prima lo
+0, poi l'incremento.
 """
 
 from __future__ import annotations
@@ -50,6 +59,8 @@ RADICE = Path(__file__).resolve().parents[1]
 PACKAGE = RADICE / "custom_components/vmc_master/package/vmc_master.yaml"
 ORAC = "orac"
 IPER = "VMGO,00005,00000,00000,00001,00000,00000,00000,00000,00000,00000,00000,00000,00000,00001"
+VEL3 = "VMGO,00003,00000,00000,00001,00000,00000,00000,00000,00000,00000,00000,00000,00000,00001"
+RISPOSTA = {"VMGH?": IPER}
 TOT_N = "sensor.vmc_master_status_calcolo_aria_scambiata_totale"
 TOT_P = f"sensor.vmc_{ORAC}_status_calcolo_aria_scambiata_totale"
 VEL_N = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
@@ -67,7 +78,7 @@ class ClientScenario:
 
     async def interroga(self, richiesta: str) -> str:
         if richiesta == "VMGH?":
-            return IPER
+            return RISPOSTA["VMGH?"]
         if richiesta == "VMNM?":
             return "VMNM Prova"
         raise ErroreVMC("non letta")
@@ -84,6 +95,7 @@ async def _ping(*_a: Any, **_k: Any) -> str:
 def rete_finta():
     from custom_components.vmc_master.nativa.letture import LetturaPing
 
+    RISPOSTA["VMGH?"] = IPER
     with (
         senza_rete(),
         patch("custom_components.vmc_master.nativa.vmc.ClientVMC", ClientScenario),
@@ -281,6 +293,57 @@ async def test_il_secondo_delle_00_00_00_va_al_giorno_che_finisce(
         assert round(alle_00[0] - prima[-1], 3) == round(INCREMENTO, 3), (mondo, seq)
         # il giorno nuovo conta dalle 00:00:01: 5 incrementi alle 00:00:05
         assert hass.states.get(entita).state == CINQUE, (mondo, seq)
+        esiti[mondo] = (alle_00[0], hass.states.get(entita).state)
+    assert esiti["nativa"] == esiti["package"]
+
+
+@pytest.mark.parametrize(
+    ("us_orario", "us_secondo"),
+    [(400_000, 100_000), (100_000, 400_000)],
+    ids=["ogni_secondo_prima", "orario_prima"],
+)
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_cambio_di_velocita_nel_secondo_delle_00_00_00(
+    hass: HomeAssistant, freezer, us_orario: int, us_secondo: int
+) -> None:
+    """La velocità cambia (Iperventilazione -> Velocità 3) fra le 23:59:59 e le 00:00:00: l'aria di
+    quel secondo (alla velocità nuova, come in ogni secondo con un cambio) va al giorno che finisce,
+    poi lo 0; alle 00:00:05 i 5 incrementi di Velocità 3 del giorno nuovo; nativa = package."""
+    await hass.config.async_set_time_zone("Europe/Rome")
+    await _avvia(hass, freezer, us_orario, us_secondo, _roma(3, 23, 59, 30))
+    valori: dict[str, list[tuple[str, str]]] = {TOT_N: [], TOT_P: []}
+
+    def annota(evento: Any) -> None:
+        entita = evento.data["entity_id"]
+        if entita in valori and evento.data["new_state"] is not None:
+            valori[entita].append(
+                (dt_util.now().strftime("%H:%M:%S"), evento.data["new_state"].state)
+            )
+
+    await _fino_a(hass, freezer, _roma(3, 23, 59, 55))
+    fine = hass.bus.async_listen("state_changed", annota)
+    await _fino_a(hass, freezer, _roma(3, 23, 59, 59))
+    # il cambio di velocità prima dell'attivazione delle 00:00:00, nei due mondi
+    RISPOSTA["VMGH?"] = VEL3
+    hass.states.async_set(f"sensor.vmc_{ORAC}_status_ventola_memorizzata", VEL3)
+    await hass.services.async_call(
+        "homeassistant", "update_entity", {"entity_id": "sensor.vmc_master_status_ventola"}, blocking=True
+    )
+    await _gira()
+    assert hass.states.get(VEL_N).state == hass.states.get(VEL_P).state == "Velocità 3"
+    await _fino_a(hass, freezer, _roma(4, 0, 0, 5))
+    fine()
+    v3 = 26 / 3600
+    esiti = {}
+    for mondo, entita in (("nativa", TOT_N), ("package", TOT_P)):
+        seq = valori[entita]
+        alle_00 = [float(v) for t, v in seq if t == "00:00:00"]
+        prima = [float(v) for t, v in seq if t == "23:59:59"]
+        # alle 00:00:00 prima l'incremento di quel secondo (Velocità 3), poi lo 0
+        assert len(alle_00) == 2 and alle_00[1] == 0, (mondo, seq)
+        assert abs(alle_00[0] - prima[-1] - v3) < 0.0011, (mondo, seq)
+        # il giorno nuovo conta dalle 00:00:01: 5 incrementi di Velocità 3 alle 00:00:05
+        assert hass.states.get(entita).state == f"{round(5 * v3, 3)}", (mondo, seq)
         esiti[mondo] = (alle_00[0], hass.states.get(entita).state)
     assert esiti["nativa"] == esiti["package"]
 

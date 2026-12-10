@@ -43,13 +43,13 @@ Automazioni e script validati
      144  and
       98  state
       19  or
-  azioni: 5776
+  azioni: 5777
     2933  action
     1215  delay
      620  repeat until
      428  if
      249  variables
-     239  choose
+     240  choose
       53  stop
       28  condition
        6  wait_template
@@ -782,8 +782,8 @@ Entity_id e nomi di servizio dinamici
         23  trigger.to_state.last_changed
         15  trigger.to_state
         13  trigger.from_state
+        10  trigger.platform
         10  trigger.to_state.state.split
-         9  trigger.platform
          8  repeat.item
          7  trigger.from_state.attributes.options
          7  trigger.to_state.attributes.options

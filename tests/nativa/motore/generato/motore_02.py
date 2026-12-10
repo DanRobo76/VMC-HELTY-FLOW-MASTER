@@ -87,7 +87,8 @@ async def s0001(r):
     r.verifica()
     if r.prova((k0002, )):
         await r.sotto(s0003)
-    elif r.prova((k0005, )):
+    r.verifica()
+    if r.prova((k0005, )):
         await r.sotto(s0004)
     r.verifica()
     if r.prova((k0006, )):
@@ -111,7 +112,7 @@ async def s0003(r):
 
 
 async def s0004(r):
-    # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 2 choose 1
+    # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 3 choose 0
     c, V = r.c, r.V
     r.variabili({'portate': {'Velocità 1': 10, 'Velocità 2': 17, 'Velocità 3': 26, 'Velocità 4': 37, 'Iperventilazione': 42, 'Notturna': 10, 'Free Cooling': 26}, 'incremento': Modello(M.m0007), 'totale_entity': Modello(M.m0008), 'ricomincio_entity': c.N('input_number.vmc_master_aria_scambiata_ricomincio'), 'tempo_mancante': Modello(M.m0009), 'volume': Modello(M.m0010), 'ricomincio_val': Modello(M.m0011), 'nuovo_valore': Modello(M.m0012)})
     r.verifica()
@@ -124,34 +125,34 @@ async def s0004(r):
 
 
 async def s0005(r):
-    # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 2 choose 1 > 1 choose 0
+    # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 3 choose 0 > 1 choose 0
     c, V = r.c, r.V
     await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0013), 'value': 0})
 
 
 async def s0006(r):
-    # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 2 choose 1 > 1 choose 1
+    # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 3 choose 0 > 1 choose 1
     c, V = r.c, r.V
     await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0015), 'value': Modello(M.m0016)})
     await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0013), 'value': 0})
 
 
 async def s0007(r):
-    # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 2 choose 1 > 1 choose 2
+    # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 3 choose 0 > 1 choose 2
     c, V = r.c, r.V
     await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0015), 'value': Modello(M.m0016)})
     await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0013), 'value': Modello(M.m0018)})
 
 
 async def s0008(r):
-    # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 3 choose 0
+    # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 4 choose 0
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'entity_id': c.N('input_text.vmc_master_data_totali_aria_scambiata'), 'value': Modello(M.m0020)})
     await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_azzera_aria_scambiata')]})
 
 
 async def s0009(r):
-    # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 3 choose 1
+    # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 4 choose 1
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'entity_id': c.N('input_text.vmc_master_data_totali_aria_scambiata'), 'value': Modello(M.m0020)})
 

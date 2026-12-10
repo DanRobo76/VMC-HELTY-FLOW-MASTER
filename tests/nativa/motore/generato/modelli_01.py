@@ -140,9 +140,9 @@ def m0018(c, V):
 
 
 def m0019(c, V):
-    # {{ velocita_corrente in ['Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperv...
+    # {{ trigger.platform == 'time_pattern' and velocita_corrente in ['Velocità 1', 'Velocità...
     _o = []
-    _o.append(J.testo((V['velocita_corrente'] in ['Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'])))
+    _o.append(J.testo(((J.attributo(V['trigger'], 'platform') == 'time_pattern') and (V['velocita_corrente'] in ['Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling']))))
     return ''.join(_o)
 
 

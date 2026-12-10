@@ -26584,14 +26584,15 @@ automation:
     alias: "VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown"
     description: >
       Aggiorna l’aria scambiata in base alla portata della VMC. Ogni secondo calcola
-      l'incremento volumetrico in funzione della velocità. Se cambia velocità,
-      azzera il conteggio parziale del ricambio in corso e forza il reset del
-      countdown per il prossimo ricambio completo (anche quando la VMC si ferma e
-      riparte). I totali del giorno si azzerano al primo secondo del giorno nuovo:
-      ogni secondo confronta la data del trigger con la data dei totali salvata e,
-      quando cambia, prima conta l'incremento di quel secondo (l'aria dell'ultimo
-      secondo del giorno che finisce, fra le 23:59:59 e le 00:00:00), poi salva la
-      data nuova e azzera i totali. Così il secondo delle 00:00:00 va sempre al
+      l'incremento volumetrico in funzione della velocità, una volta sola e
+      nell'esecuzione di quel secondo, anche nel secondo in cui cambia velocità. Se
+      cambia velocità, azzera il conteggio parziale del ricambio in corso e forza il
+      reset del countdown per il prossimo ricambio completo (anche quando la VMC si
+      ferma e riparte). I totali del giorno si azzerano al primo secondo del giorno
+      nuovo: ogni secondo confronta la data del trigger con la data dei totali salvata
+      e, quando cambia, prima conta l'incremento di quel secondo (l'aria dell'ultimo
+      secondo del giorno che finisce, fra le 23:59:59 e le 00:00:00, anche se in quel
+      secondo cambia velocità), poi salva la data nuova e azzera i totali. Così il secondo delle 00:00:00 va sempre al
       giorno che finisce, l'azzeramento non si perde con Home Assistant in ritardo e,
       se Home Assistant era spento a mezzanotte, i totali si azzerano al primo
       secondo dopo l'avvio. Alla prima esecuzione, senza una data salvata, la data
@@ -26629,7 +26630,7 @@ automation:
                   entity_id: input_text.vmc_master_tempo_mancante_reset
                   value: reset
                 action: input_text.set_value
-      - choose:
+      - choose:                                                                 # RESET DEL COUNTDOWN CHIESTO (CAMBIO VELOCITA', ARRESTO E RIPARTENZA, AZZERAMENTO): SI SVUOTA IL COMANDO
           - conditions:
               - condition: state
                 entity_id: input_text.vmc_master_tempo_mancante_reset
@@ -26637,10 +26638,11 @@ automation:
             sequence:
               - data: {}
                 action: script.vmc_master_azzera_aria_scambiata_puntuale
+      - choose:                                                                 # INCREMENTO DEL SECONDO: SOLO NELL'ESECUZIONE DEL SUO SECONDO (ANCHE DOPO IL RESET DEL COUNTDOWN), MAI IN QUELLA DEL RESET CHE SEGUE, COSI' ANCHE IL SECONDO DELLE 00:00:00 IN CUI CAMBIA VELOCITA' VA AL GIORNO CHE FINISCE
           - conditions:
               - condition: template
                 value_template: >
-                  {{ velocita_corrente in ['Velocità 1', 'Velocità 2', 'Velocità 3',
+                  {{ trigger.platform == 'time_pattern' and velocita_corrente in ['Velocità 1', 'Velocità 2', 'Velocità 3',
                   'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] }}
             sequence:
               - variables:
