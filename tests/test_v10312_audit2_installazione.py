@@ -9,14 +9,19 @@ sezione fallisce su 544baef e passa dopo la sua correzione (i «controlli» pass
 - A5-N1: collegamento della VMC nuova (e «Elimina la VMC» → «Anche dalla rete»), errore
   arrivato alla finestra ma non mostrato (pagina senza connessione) e finestra chiusa: arriva
   la notifica, come quando la finestra si chiude durante il lavoro.
+- A5-N5: VMC aggiunta spenta: se al ritorno «ON-Line» il nome non si legge, si rilegge
+  (due prove ogni volta; ai ping ON-Line seguenti se la porta del nome non risponde, al
+  ritorno ON-Line dopo se risponde senza nome); l'ascolto si ferma solo col nome letto.
 """
 
 from __future__ import annotations
 
+import asyncio
 import json
 import shutil
 import threading
 from contextlib import ExitStack
+from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -29,12 +34,17 @@ from homeassistant.components.persistent_notification import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from homeassistant.util import dt as dt_util
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+)
 
 import custom_components.vmc_master as vm
 from custom_components.vmc_master import config_flow as cf
 from custom_components.vmc_master import prima_installazione as pi
 from custom_components.vmc_master.const import CONF_HOST, CONF_NOME, CONF_TITOLO, DOMAIN
+from custom_components.vmc_master.nativa.letture import LetturaPing
 from custom_components.vmc_master.passaggio import cartella_package
 from tests.nativa.passaggio.banco import (
     IP_BASE,
@@ -488,3 +498,174 @@ async def test_n1_gemella_controllo_errore_mostrato(hass: HomeAssistant) -> None
         await hass.async_block_till_done(wait_background_tasks=True)
         assert _notifiche(hass) == {}
         await hass.config_entries.async_unload(entry.entry_id)
+
+
+# --- A5-N5: titolo della VMC aggiunta spenta, il nome si rilegge finché non si legge -------
+# (prova dell'audit: test_a5n_r1_r6_ciclo.py::test_r6_nome_non_letto_al_ritorno)
+
+STATUS_VMC = "sensor.vmc_est_status_ip_interfaccia"
+PING_VMC = "sensor.vmc_est_status_ip"
+
+
+class ReteFinta:
+    """Ping e nome della VMC «est» (IP_BASE + 9) come li vede la VMC nativa vera."""
+
+    def __init__(self) -> None:
+        self.ping = "OFF-Line"
+        self.nome: object = None  # None: non risponde; "": risponde senza nome
+        self.letture = 0
+        self.via: asyncio.Event | None = None  # lettura che aspetta (una alla volta)
+
+    async def lettura_ping(self, *_a) -> str:
+        return self.ping
+
+    async def lettura_nome(self, host: str, *_a, **_k):
+        assert host == f"{IP_BASE}9"
+        self.letture += 1
+        if self.via is not None:
+            await self.via.wait()
+        if isinstance(self.nome, list):
+            return self.nome.pop(0)
+        if isinstance(self.nome, Exception):
+            raise self.nome
+        return self.nome
+
+
+@pytest.fixture
+def rete() -> ReteFinta:
+    finta = ReteFinta()
+    with patch.object(LetturaPing, "_async_update_data", finta.lettura_ping), \
+            patch.object(cf, "async_nome_vmc", finta.lettura_nome):
+        yield finta
+
+
+async def _giri_del_ping(hass: HomeAssistant, giri: int) -> None:
+    """Il tempo passa a passi di 150 s (l'orologio resta quello vero): un ping per passo."""
+    for _ in range(giri):
+        async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=150))
+        for _ in range(30):
+            await asyncio.sleep(0)
+    await hass.async_block_till_done()
+
+
+async def _vmc_est_aggiunta_spenta(hass: HomeAssistant) -> MockConfigEntry:
+    for componente in ("homeassistant", "persistent_notification"):
+        assert await async_setup_component(hass, componente, {})
+    entry = voce("est", 9)  # come la crea «Aggiungi comunque»: titolo «VMC est»
+    await aggiungi_e_avvia(hass, [entry])
+    await _giri_del_ping(hass, 2)
+    assert entry.title == "VMC est"
+    assert hass.states.get(STATUS_VMC).state == "OFF-Line"
+    return entry
+
+
+async def _scarica(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def test_n5_porta_del_nome_pronta_dopo_il_ping(hass: HomeAssistant, rete) -> None:
+    """La VMC si accende e risponde al ping prima che la porta del nome sia pronta: alla
+    lettura del ritorno ON-Line il nome non arriva; poi arriva e la VMC resta accesa. Il
+    nome si rilegge ai ping ON-Line seguenti (il giro del ping che c'è già).
+    544baef: FALLISCE (si legge una volta sola, la riga resta «VMC est»)."""
+    entry = await _vmc_est_aggiunta_spenta(hass)
+    try:
+        rete.nome = TimeoutError("porta 5001 non ancora aperta")
+        rete.ping = "ON-Line"
+        await _giri_del_ping(hass, 2)
+        assert hass.states.get(STATUS_VMC).state == "ON-Line"
+        assert entry.title == "VMC est"
+        rete.nome = "Est-2"
+        await _giri_del_ping(hass, 3)
+        assert entry.title == "VMC Est-2", f"VMC accesa, nome leggibile, riga {entry.title!r}"
+        assert entry.data[CONF_TITOLO] == "VMC Est-2"
+        # nome letto: l'ascolto si ferma (nessuna lettura ai ping e ai ritorni dopo)
+        letture = rete.letture
+        await _giri_del_ping(hass, 3)
+        rete.ping = "OFF-Line"
+        await _giri_del_ping(hass, 2)
+        rete.ping = "ON-Line"
+        await _giri_del_ping(hass, 2)
+        assert rete.letture == letture
+    finally:
+        await _scarica(hass, entry)
+
+
+async def test_n5_seconda_prova_al_ritorno(hass: HomeAssistant, rete) -> None:
+    """Al ritorno ON-Line la prima risposta va persa, la seconda prova legge il nome
+    (come nelle finestre). 544baef: FALLISCE (una prova sola)."""
+    entry = await _vmc_est_aggiunta_spenta(hass)
+    try:
+        letture = rete.letture
+        rete.nome = [None, "Nord"]
+        hass.states.async_set(PING_VMC, "ON-Line")  # il solo ritorno, senza altri ping
+        await hass.async_block_till_done()
+        assert hass.states.get(STATUS_VMC).state == "ON-Line"
+        assert rete.letture == letture + 2
+        assert entry.title == "VMC Nord"
+    finally:
+        await _scarica(hass, entry)
+
+
+async def test_n5_risponde_senza_nome_si_rilegge_al_ritorno_dopo(
+    hass: HomeAssistant, rete
+) -> None:
+    """Al ritorno ON-Line la VMC risponde senza un nome: nessuna lettura ai ping (la porta
+    risponde), il nome si rilegge al ritorno ON-Line dopo. 544baef: FALLISCE (l'ascolto
+    si fermava alla prima lettura)."""
+    entry = await _vmc_est_aggiunta_spenta(hass)
+    try:
+        rete.nome = ""
+        rete.ping = "ON-Line"
+        await _giri_del_ping(hass, 1)
+        letture = rete.letture
+        await _giri_del_ping(hass, 3)
+        assert rete.letture == letture  # risponde: niente letture a ogni ping
+        assert entry.title == "VMC est"
+        rete.ping = "OFF-Line"
+        await _giri_del_ping(hass, 2)
+        assert rete.letture == letture  # VMC spenta: niente letture
+        rete.nome = "VMC Sud"
+        rete.ping = "ON-Line"
+        await _giri_del_ping(hass, 1)
+        assert entry.title == "VMC Sud"
+    finally:
+        await _scarica(hass, entry)
+
+
+async def test_n5_una_lettura_alla_volta(hass: HomeAssistant, rete) -> None:
+    """Con una lettura ancora in corso, il ping dopo non ne apre un'altra.
+    544baef: FALLISCE (nessuna lettura ai ping)."""
+    entry = await _vmc_est_aggiunta_spenta(hass)
+    try:
+        rete.nome = None
+        rete.ping = "ON-Line"
+        await _giri_del_ping(hass, 1)  # ritorno ON-Line: due prove senza risposta
+        letture = rete.letture
+        rete.via = asyncio.Event()
+        await _giri_del_ping(hass, 1)  # ping ON-Line: la lettura parte e aspetta
+        assert rete.letture == letture + 1
+        await _giri_del_ping(hass, 2)  # altri ping: nessuna lettura in più
+        assert rete.letture == letture + 1
+        rete.nome = "Ovest"
+        rete.via.set()
+        await hass.async_block_till_done()
+        assert entry.title == "VMC Ovest"
+    finally:
+        await _scarica(hass, entry)
+
+
+async def test_n5_controllo_voce_rinominata(hass: HomeAssistant, rete) -> None:
+    """Controllo: la voce rinominata dall'utente tiene il suo nome e l'ascolto si ferma."""
+    entry = await _vmc_est_aggiunta_spenta(hass)
+    try:
+        hass.config_entries.async_update_entry(entry, title="Ventilazione")
+        rete.nome = "Nord"
+        letture = rete.letture
+        rete.ping = "ON-Line"
+        await _giri_del_ping(hass, 3)
+        assert entry.title == "Ventilazione"
+        assert rete.letture == letture
+    finally:
+        await _scarica(hass, entry)

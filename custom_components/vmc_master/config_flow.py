@@ -196,7 +196,9 @@ async def async_apparecchio_presente(ip: str) -> bool:
     return await _async_porta_apre_o_rifiuta(ip) or await _async_risponde_al_ping(ip)
 
 
-async def async_nome_vmc_due_prove(ip: str) -> str | None:
+async def async_nome_vmc_due_prove(
+    ip: str, *, controlla_apparecchio: bool = True
+) -> str | None:
     """Nome della VMC con una seconda prova se la prima non riceve risposta (la prima
     risposta puo' andare persa): stesse attese di async_nome_vmc, nessuna attesa in piu'.
 
@@ -207,12 +209,14 @@ async def async_nome_vmc_due_prove(ip: str) -> str | None:
     sbagliato).
 
     Lo usano tutte le finestre che leggono il nome a un IP (in_rete, ip_fisso senza MAC,
-    cambia_ip)."""
+    cambia_ip). 10.3.12 (audit 10.3.12, A5-N5): le due prove anche per il titolo della
+    voce, senza guardare se c'e' un altro apparecchio (``controlla_apparecchio`` False:
+    None se nessuna delle due prove riceve risposta)."""
     nome = await async_nome_vmc(ip)
     if nome is None:
         # anche la seconda prova legge il nome, che va confrontato come alla prima
         nome = await async_nome_vmc(ip)
-    if nome is None and await async_apparecchio_presente(ip):
+    if nome is None and controlla_apparecchio and await async_apparecchio_presente(ip):
         # a quell'IP c'e' un apparecchio acceso che non risponde come una VMC
         return ""
     return nome

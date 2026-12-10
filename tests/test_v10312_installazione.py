@@ -8,7 +8,8 @@ Le prove dell'audit (``a5-scratch/prove``) diventate test permanenti: falliscono
   «Status VMC» non passa per «ON-Line» con la VMC spenta mentre la voce si scarica.
 - R3: «Password della rete VMC» con la regola della VMC (da 8 a 32 caratteri ASCII).
 - R4: Prima Installazione, collegamento non riuscito a finestra chiusa: una notifica.
-- R6: VMC aggiunta spenta: il titolo diventa il nome della VMC quando torna ON-Line.
+- R6: VMC aggiunta spenta: il titolo diventa il nome della VMC quando torna ON-Line (10.3.12,
+  audit 10.3.12, A5-N5: si rilegge finché il nome non si legge).
 - R8: nessun nome di entità con spazi in testa o in coda.
 - R10 (rilievo non confermato, nessuna correzione): aperto il Pannello Informazioni la scheda
   controlla le release (al massimo una volta al minuto), come dicono i README.
@@ -583,9 +584,11 @@ async def test_r6_titolo_dopo_ricarica(hass: HomeAssistant) -> None:
             await hass.async_block_till_done()
 
 
-async def test_r6_una_volta_sola(hass: HomeAssistant) -> None:
-    """Il nome si rilegge una volta al ritorno ON-Line: se neanche allora si legge, il
-    titolo resta e non si riprova a ogni ritorno."""
+async def test_r6_si_rilegge_finche_non_si_legge(hass: HomeAssistant) -> None:
+    """10.3.12 (audit 10.3.12, A5-N5): prima diceva «una volta sola» (il nome si rileggeva
+    solo al primo ritorno ON-Line, poi l'ascolto si fermava): era il difetto. Ora ogni
+    lettura fa due prove e, finché il nome non si legge, si riprova ai ping ON-Line (la
+    porta del nome non risponde) e al ritorno ON-Line dopo."""
     nome_letto = AsyncMock(return_value=None)
     with patch.object(cf, "async_nome_vmc", nome_letto):
         entry = await _vmc_spenta(hass)
@@ -593,14 +596,17 @@ async def test_r6_una_volta_sola(hass: HomeAssistant) -> None:
             letture = nome_letto.await_count
             with _vmc_accesa():
                 await _avanza(hass, 3)
-            assert nome_letto.await_count == letture + 1
+            assert nome_letto.await_count > letture + 2  # due prove al ritorno, poi ai ping
             await _avanza(hass, 3)  # di nuovo OFF-Line
             assert hass.states.get(STATUS_VMC).state == "OFF-Line"
+            letture = nome_letto.await_count
+            await _avanza(hass, 3)  # spenta: nessuna lettura
+            assert nome_letto.await_count == letture
             nome_letto.return_value = "VMC Principale"
             with _vmc_accesa():
                 await _avanza(hass, 3)
             assert nome_letto.await_count == letture + 1
-            assert entry.title == "VMC master"
+            assert entry.title == "VMC Principale"
         finally:
             await hass.config_entries.async_unload(entry.entry_id)
             await hass.async_block_till_done()

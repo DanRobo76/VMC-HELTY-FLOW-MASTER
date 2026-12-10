@@ -41,7 +41,11 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import EntityPlatform
-from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.helpers.event import (
+    async_call_later,
+    async_track_state_change_event,
+    async_track_state_report_event,
+)
 from homeassistant.helpers.http import KEY_HASS
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
@@ -583,11 +587,12 @@ def _togli_entita_tolte(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 @callback
-def _status_vmc(hass: HomeAssistant, nome: str) -> str:
-    """L'entity_id dello «Status VMC» della VMC ``nome``."""
+def _status_vmc(hass: HomeAssistant, nome: str, chiave: str = "status_ip_interfaccia") -> str:
+    """L'entity_id dello «Status VMC» della VMC ``nome`` (con ``chiave`` «status_ip»: il
+    sensore del ping, riscritto a ogni ping anche quando resta uguale)."""
     return er.async_get(hass).async_get_entity_id(
-        "sensor", DOMAIN, f"vmc_{nome}_status_ip_interfaccia"
-    ) or f"sensor.vmc_{nome}_status_ip_interfaccia"
+        "sensor", DOMAIN, f"vmc_{nome}_{chiave}"
+    ) or f"sensor.vmc_{nome}_{chiave}"
 
 
 # Il Profilo Inizializzazione automatico di una VMC nuova parte dopo i 140 s dell'avvio
@@ -716,9 +721,17 @@ def _aggiorna_titolo_dopo_avvio(hass: HomeAssistant, entry: ConfigEntry) -> None
     il suo nome resta. Il nome interno (cartella, entita', scheda) non cambia.
 
     10.3.12: se all'avvio il nome non si legge (VMC spenta, per esempio aggiunta con
-    «Aggiungi comunque»), si rilegge una volta quando lo Status VMC torna «ON-Line»."""
+    «Aggiungi comunque»), si rilegge quando lo Status VMC torna «ON-Line».
+
+    10.3.12 (audit 10.3.12, A5-N5): ogni lettura fa due prove (la prima risposta può
+    andare persa, come nelle finestre) e l'ascolto si ferma solo dopo una lettura
+    riuscita. Se la VMC è ON-Line ma non risponde ancora sulla porta del nome (risponde
+    al ping prima, appena accesa), si rilegge a ogni ping ON-Line (il giro del ping che
+    c'è già, nessuna attesa nuova); se risponde senza un nome, al ritorno ON-Line dopo."""
     nome = entry.data[CONF_NOME]
     annulla: list[CALLBACK_TYPE] = []
+    # in_corso: una lettura alla volta; muta: l'ultima lettura non ha avuto risposta
+    lettura = {"in_corso": False, "muta": False}
 
     @callback
     def _ferma() -> None:
@@ -730,9 +743,12 @@ def _aggiorna_titolo_dopo_avvio(hass: HomeAssistant, entry: ConfigEntry) -> None
         if entry.title not in {f"VMC {nome}", entry.data.get(CONF_TITOLO)}:
             return True
         try:
-            nome_vmc = await config_flow.async_nome_vmc(entry.data[CONF_HOST])
+            nome_vmc = await config_flow.async_nome_vmc_due_prove(
+                entry.data[CONF_HOST], controlla_apparecchio=False
+            )
         except Exception:  # noqa: BLE001 - VMC spenta o rete assente: resta il titolo
-            return False
+            nome_vmc = None
+        lettura["muta"] = nome_vmc is None
         if not nome_vmc:
             return False
         titolo = config_flow.titolo_voce(nome_vmc, nome)
@@ -743,6 +759,22 @@ def _aggiorna_titolo_dopo_avvio(hass: HomeAssistant, entry: ConfigEntry) -> None
         return True
 
     @callback
+    def _rileggi() -> None:
+        if lettura["in_corso"]:
+            return
+        lettura["in_corso"] = True
+        entry.async_create_background_task(
+            hass, _lettura(), f"{DOMAIN}_titolo_on_line_{entry.entry_id}"
+        )
+
+    async def _lettura() -> None:
+        try:
+            if await _aggiorna():
+                _ferma()  # nome letto (o voce rinominata): l'ascolto non serve più
+        finally:
+            lettura["in_corso"] = False
+
+    @callback
     def _tornata_on_line(evento: Event) -> None:
         nuovo, vecchio = evento.data["new_state"], evento.data["old_state"]
         if nuovo is None or nuovo.state != "ON-Line":
@@ -750,16 +782,25 @@ def _aggiorna_titolo_dopo_avvio(hass: HomeAssistant, entry: ConfigEntry) -> None
         if vecchio is None or vecchio.state == "ON-Line":
             # il primo stato dello Status VMC (la VMC era già in rete) non è un ritorno
             return
-        _ferma()  # una volta sola
-        entry.async_create_background_task(
-            hass, _aggiorna(), f"{DOMAIN}_titolo_on_line_{entry.entry_id}"
-        )
+        _rileggi()
+
+    @callback
+    def _ping_on_line(_evento: Event) -> None:
+        # ping riuscito con la VMC già ON-Line: si riprova solo se la porta del nome
+        # non ha risposto (una VMC che risponde senza nome aspetta il ritorno ON-Line)
+        if lettura["muta"] and hass.states.is_state(_status_vmc(hass, nome), "ON-Line"):
+            _rileggi()
 
     async def _all_avvio() -> None:
         if not await _aggiorna():
             annulla.append(
                 async_track_state_change_event(
                     hass, [_status_vmc(hass, nome)], _tornata_on_line
+                )
+            )
+            annulla.append(
+                async_track_state_report_event(
+                    hass, [_status_vmc(hass, nome, "status_ip")], _ping_on_line
                 )
             )
 
