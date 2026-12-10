@@ -18,8 +18,8 @@ E ogni secondo si conta una volta sola, nell'esecuzione di quel secondo: fino al
 primo commit della correzione) nel secondo in cui cambiava velocità l'esecuzione «ogni secondo»
 chiedeva il reset del countdown e lasciava l'incremento all'esecuzione del reset che seguiva; alle
 00:00:00 quell'esecuzione veniva dopo l'azzeramento e l'aria di quel secondo finiva nel giorno nuovo
-(trovato dalle simulazioni della correzione: 7 scenari su 207 con un cambio di velocità proprio nel
-secondo di mezzanotte).
+(trovato dalle simulazioni della correzione: 20 scenari su 1.077 con un cambio di velocità proprio
+nel secondo di mezzanotte).
 
 Le prove girano con il package VERO (automazione, script e sensori template di Home Assistant, nomi
 ``vmc_orac_``) e con la nativa (VMC vera, motore tradotto) nello stesso hass, con gli stessi ingressi
