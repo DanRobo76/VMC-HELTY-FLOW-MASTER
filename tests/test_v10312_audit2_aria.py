@@ -15,12 +15,18 @@ parziale senza sommare al totale l'incremento di quel secondo, quindi a ogni ric
 così si perdeva un secondo d'aria (per esempio 0,011667 m³ in Iperventilazione). Ora lo somma, come
 il ramo del ricambio completato con l'incremento: il conteggio parziale e il countdown non cambiano.
 
+A4-X3 (c'era già nella 10.3.11). Nella versione nativa senza il Recorder lo script «Azzera Totale
+Aria Scambiata» si fermava al primo passo (``recorder.purge_entities``, che non c'è) e i totali non si
+azzeravano mai, nemmeno a mezzanotte; ora il passo non fa nulla e lo script va avanti (le prove del
+pulsante e di «Pulisci cronologia Entità» sono in ``test_v10312_audit2_recorder.py``).
+
 Le prove girano con il package VERO e con la nativa nello stesso hass (il banco di
 ``test_v10312_mezzanotte_aria.py``: nomi ``vmc_orac_`` per il package, VMC «master» per la nativa,
 Iperventilazione 42 m³/h, orologio un secondo alla volta).
 
 Su 544baef falliscono: la data salvata nel futuro resta e i totali crescono anche dopo la mezzanotte
-(A4-X1); in 230 secondi il totale ha 229 incrementi invece di 230 (A4-X2). La prova della data non
+(A4-X1); in 230 secondi il totale ha 229 incrementi invece di 230 (A4-X2); senza il Recorder i
+totali della nativa non si azzerano a mezzanotte (A4-X3). La prova della data non
 valida è di controllo (passa anche su 544baef: il caso che A4-X1 non cambia).
 """
 
@@ -155,3 +161,26 @@ async def test_ricambio_completato_con_0_secondi_conta_il_suo_secondo(
             assert abs(seq[k - 1] - 214 * inc) < 1e-5, (mondo, k, seq[k - 1])
             assert k + 1 >= len(seq) or abs(seq[k + 1] - inc) < 1e-6, (mondo, k, seq[k + 1])
     assert parziali["nativa"] == parziali["package"]
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_senza_recorder_la_nativa_si_azzera_a_mezzanotte(
+    hass: HomeAssistant, freezer
+) -> None:
+    """A4-X3: senza il Recorder (servizio ``recorder.purge_entities`` assente) i totali della
+    nativa si azzerano a mezzanotte e il giorno nuovo conta dalle 00:00:01. Il package ha sempre il
+    Recorder (la sua sezione ``recorder:``): qui la sua automazione è spenta."""
+    await hass.config.async_set_time_zone("Europe/Rome")
+    await _avvia(hass, freezer, 100_000, 400_000, _roma(4, 23, 59, 30))
+    hass.services.async_remove("recorder", "purge_entities")
+    await hass.services.async_call(
+        "automation",
+        "turn_off",
+        {"entity_id": f"automation.vmc_{ORAC}_aggiorna_aria_scambiata_e_gestisci_countdown"},
+        blocking=True,
+    )
+    await _fino_a(hass, freezer, _roma(4, 23, 59, 55))
+    assert float(hass.states.get(TOT_N).state) > 0.2
+    await _fino_a(hass, freezer, _roma(5, 0, 0, 5))
+    assert _vmc(hass).memoria.stato(DATA_N).state == "2026-12-05"
+    assert hass.states.get(TOT_N).state == f"{round(5 * INCREMENTO, 3)}"

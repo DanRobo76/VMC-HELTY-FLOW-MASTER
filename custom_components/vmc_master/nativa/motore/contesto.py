@@ -69,6 +69,10 @@ _ALTRI_BERSAGLI = ("device_id", "area_id", "floor_id", "label_id")
 # Aggiorna le entità: i valori interni non sono entità, si tolgono dai bersagli e li
 # riscrive il motore (``Contesto._aggiorna_con_interni``).
 AGGIORNA_ENTITA = "homeassistant.update_entity"
+# Cancella dal database lo storico di entità: senza il Recorder (versione nativa senza
+# ``recorder:`` né ``default_config``) il servizio non c'è e il passo non fa nulla, lo script va
+# avanti (10.3.12, audit A4-X3).
+PULIZIA_STORICO = "recorder.purge_entities"
 
 
 def _solo_interni(memoria: MemoriaInterna, validati: Mapping[str, Any]) -> bool:
@@ -386,7 +390,9 @@ class Contesto:
         package vanno a loro, con lo stesso nome (anche reso da un modello). Con le
         impostazioni native (fase 4, ``scrittura``) i servizi degli aiutanti di oggi
         vanno a ``ScritturaComandi``. Con la voce delle Notifiche Audio (10.1, ``voce``)
-        ``tts.google_translate_say`` va alla voce scelta per la VMC.
+        ``tts.google_translate_say`` va alla voce scelta per la VMC. Senza il Recorder
+        ``recorder.purge_entities`` non fa nulla (10.3.12, ``PULIZIA_STORICO``): nel package
+        il Recorder c'è sempre, nella versione nativa può mancare e lo script non si ferma.
         """
         dominio, _, servizio = dominio_servizio.partition(".")
         if self.timer is not None and dominio.lower() in (
@@ -465,6 +471,12 @@ class Contesto:
             dominio_servizio, dati, bersaglio = self.voce.chiamata(dati, bersaglio)
             dominio, _, servizio = dominio_servizio.partition(".")
         servizi = self.hass.services
+        if dominio_servizio == PULIZIA_STORICO and not servizi.has_service(
+            dominio, servizio
+        ):
+            # 10.3.12 (audit A4-X3): senza il Recorder non c'è storico da cancellare; prima lo
+            # script si fermava qui («Azzera Totale Aria Scambiata» non azzerava mai i totali)
+            return None
         if servizi.has_service(dominio, servizio):
             supporto = servizi.supports_response(dominio, servizio)
             if supporto == SupportsResponse.ONLY and not risposta:
