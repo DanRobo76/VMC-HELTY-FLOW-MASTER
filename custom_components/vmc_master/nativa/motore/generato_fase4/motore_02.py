@@ -127,21 +127,22 @@ async def s0004(r):
 async def s0005(r):
     # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 3 choose 0 > 1 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0013), 'value': 0})
+    await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0013), 'value': Modello(M.m0014)})
+    await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0015), 'value': 0})
 
 
 async def s0006(r):
     # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 3 choose 0 > 1 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0015), 'value': Modello(M.m0016)})
-    await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0013), 'value': 0})
+    await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0013), 'value': Modello(M.m0014)})
+    await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0015), 'value': 0})
 
 
 async def s0007(r):
     # automazione VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown > 3 choose 0 > 1 choose 2
     c, V = r.c, r.V
-    await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0015), 'value': Modello(M.m0016)})
-    await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0013), 'value': Modello(M.m0018)})
+    await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0013), 'value': Modello(M.m0014)})
+    await r.servizio('input_number.set_value', {'entity_id': Modello(M.m0015), 'value': Modello(M.m0018)})
 
 
 async def s0008(r):

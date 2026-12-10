@@ -123,8 +123,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # dell'utente registrata dopo il comando ferma il ciclo di conferma (A1-R2); +4 nell'aria scambiata
     # (A4-N1): le variabili ``giorno_trigger`` e ``giorno_totali``, le due condizioni del giorno nuovo e
     # della prima data al posto delle due su ``trigger.platform`` del trigger delle 00:00:00, i due
-    # valori della data salvata
-    assert sum(inv.modelli.values()) == 3483
+    # valori della data salvata; 10.3.12 (audit 10.3.12, A4-X2): +2, il ricambio completato con «0 secondi»
+    # somma anche l'incremento del secondo al totale (bersaglio e valore, gli stessi testi del ramo dopo)
+    assert sum(inv.modelli.values()) == 3485
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7

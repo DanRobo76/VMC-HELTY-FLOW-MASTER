@@ -43,8 +43,8 @@ Automazioni e script validati
      144  and
       98  state
       19  or
-  azioni: 5777
-    2933  action
+  azioni: 5778
+    2934  action
     1215  delay
      620  repeat until
      428  if
@@ -55,18 +55,18 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        2  repeat while
-  modelli: 3483 in tutto, 1050 testi distinti
+  modelli: 3485 in tutto, 1050 testi distinti
     2031  condizione
      521  variabili
      433  trigger
-     267  dati del servizio
+     268  dati del servizio
      133  trigger (for)
-      76  bersaglio del servizio
+      77  bersaglio del servizio
       14  nome del servizio
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22384  states
+   22385  states
     4999  is_state
     2333  now
      408  as_timestamp
@@ -662,14 +662,14 @@ Per tipo di oggi e dominio di domani
 
 Servizi chiamati (tutte le chiamate, anche fuori dagli aiutanti)
 ----------------------------------------------------------------
-  chiamate: 2933
+  chiamate: 2934
      595  homeassistant.update_entity
      587  shell_command.<nome> (chiamata diretta)
      584  input_boolean.turn_off
      575  input_boolean.turn_on
      303  input_text.set_value
       89  script.<nome> (chiamata diretta)
-      40  input_number.set_value
+      41  input_number.set_value
       26  script.turn_on
       21  input_select.select_option
       16  media_player.volume_set
@@ -718,8 +718,8 @@ Entity_id e nomi di servizio dinamici
   «uso»: un nome non costante dove si legge o si scrive; «costruzione»: il testo
   composto che lo forma (gli stessi casi visti da dentro: non si sommano agli
   usi); «elenco»: entità trovate scorrendo gli stati.
-  uso: 436 occorrenze, 69 casi distinti
-       321  states() con entity_id non costante
+  uso: 438 occorrenze, 69 casi distinti
+       322  states() con entity_id non costante
         21  bersaglio di input_boolean.turn_off [(senza dati)]: nome letto dallo stato di un'altra entità
         19  is_state() con entity_id non costante
         16  bersaglio di media_player.volume_set [volume_level=<modello>]: nome letto dallo stato di un'altra entità
@@ -727,8 +727,8 @@ Entity_id e nomi di servizio dinamici
          9  nome del servizio: nome letto dallo stato di un'altra entità
          5  bersaglio di input_boolean.turn_off [(senza dati)]: scelta fra entity_id costanti e un nome composto
          5  bersaglio di input_boolean.turn_on [(senza dati)]: nome composto (inizio costante + pezzo calcolato)
+         4  bersaglio di input_number.set_value [value=<modello>]: nome in una variabile
          4  nome del servizio: nome composto (inizio costante + pezzo calcolato)
-         3  bersaglio di input_number.set_value [value=<modello>]: nome in una variabile
          2  bersaglio di input_number.set_value [value=<costante>]: nome in una variabile
          2  state_attr() con entity_id non costante
          2  states[...] con entity_id non costante

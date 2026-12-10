@@ -98,30 +98,30 @@ def m0012(c, V):
 
 
 def m0013(c, V):
-    # {{ ricomincio_entity }}
-    _o = []
-    _o.append(J.testo(V['ricomincio_entity']))
-    return ''.join(_o)
-
-
-def m0014(c, V):
-    # {#- solo '0 secondi': con '1 secondo' (testo del sensore) ogni ricambio si chiuderebbe ...
-    _o = []
-    _o.append(J.testo(((V['tempo_mancante'] in ['0 secondi']) and (V['ricomincio_val'] > 0))))
-    return ''.join(_o)
-
-
-def m0015(c, V):
     # {{ totale_entity }}
     _o = []
     _o.append(J.testo(V['totale_entity']))
     return ''.join(_o)
 
 
-def m0016(c, V):
+def m0014(c, V):
     # {{ (states(totale_entity) | float(0) + incremento) | round(6) }}
     _o = []
     _o.append(J.testo(J.f_round((J.f_float(c.timer.states(V['totale_entity']), 0) + V['incremento']), 6)))
+    return ''.join(_o)
+
+
+def m0015(c, V):
+    # {{ ricomincio_entity }}
+    _o = []
+    _o.append(J.testo(V['ricomincio_entity']))
+    return ''.join(_o)
+
+
+def m0016(c, V):
+    # {#- solo '0 secondi': con '1 secondo' (testo del sensore) ogni ricambio si chiuderebbe ...
+    _o = []
+    _o.append(J.testo(((V['tempo_mancante'] in ['0 secondi']) and (V['ricomincio_val'] > 0))))
     return ''.join(_o)
 
 

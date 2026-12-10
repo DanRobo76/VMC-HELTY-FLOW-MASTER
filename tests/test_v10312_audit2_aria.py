@@ -1,22 +1,32 @@
-"""10.3.12 (audit della 10.3.12, A4-X1): aria scambiata, i totali con una data salvata nel futuro.
+"""10.3.12 (audit della 10.3.12, A4-X1 e A4-X2): aria scambiata, data salvata nel futuro e ricambio completato.
 
-Dalla 10.3.12 l'automazione «Aggiorna Aria Scambiata e Gestisci Countdown» confronta ogni secondo
-la data del trigger con la data dei totali salvata (nel package l'aiutante «Data Totali Aria
+A4-X1. Dalla 10.3.12 l'automazione «Aggiorna Aria Scambiata e Gestisci Countdown» confronta ogni
+secondo la data del trigger con la data dei totali salvata (nel package l'aiutante «Data Totali Aria
 Scambiata», nella nativa un valore della memoria interna) e azzera i totali quando cambia. Nel
 primo commit della 10.3.12 li azzerava solo se la data del secondo era DOPO quella salvata: con una
 data salvata nel futuro (orologio di Home Assistant andato avanti e poi corretto) i totali non si
-azzeravano più fino a quel giorno (A4-X1). Ora basta che sia diversa: al primo secondo la data torna
-quella di oggi e i totali si azzerano. Senza una data valida (prima esecuzione) la data si salva
-senza azzerare, come prima.
+azzeravano più fino a quel giorno. Ora basta che sia diversa: al primo secondo la data torna quella
+di oggi e i totali si azzerano. Senza una data valida (prima esecuzione) la data si salva senza
+azzerare, come prima.
+
+A4-X2 (c'era già nella 10.3.11). Quando al ricambio manca meno di mezzo secondo (Tempo Mancante «0
+secondi») il ricambio si chiude in quel secondo: il ramo che lo chiudeva rimetteva a 0 il conteggio
+parziale senza sommare al totale l'incremento di quel secondo, quindi a ogni ricambio completato
+così si perdeva un secondo d'aria (per esempio 0,011667 m³ in Iperventilazione). Ora lo somma, come
+il ramo del ricambio completato con l'incremento: il conteggio parziale e il countdown non cambiano.
 
 Le prove girano con il package VERO e con la nativa nello stesso hass (il banco di
 ``test_v10312_mezzanotte_aria.py``: nomi ``vmc_orac_`` per il package, VMC «master» per la nativa,
 Iperventilazione 42 m³/h, orologio un secondo alla volta).
 
-Su 544baef falliscono: la data salvata nel futuro resta e i totali crescono anche dopo la mezzanotte.
+Su 544baef falliscono: la data salvata nel futuro resta e i totali crescono anche dopo la mezzanotte
+(A4-X1); in 230 secondi il totale ha 229 incrementi invece di 230 (A4-X2). La prova della data non
+valida è di controllo (passa anche su 544baef: il caso che A4-X1 non cambia).
 """
 
 from __future__ import annotations
+
+from datetime import timedelta
 
 from homeassistant.core import Context, HomeAssistant
 import pytest
@@ -100,3 +110,48 @@ async def test_data_non_valida_si_salva_senza_azzerare(
     assert _date(hass) == {"nativa": "2026-12-04", "package": "2026-12-04"}
     for entita, valore in prima.items():
         assert float(hass.states.get(entita).state) > valore, entita
+
+
+def _contatore(hass: HomeAssistant, mondo: str, oggetto: str) -> float:
+    """Un contatore dell'aria scambiata (nella nativa un valore interno)."""
+    if mondo == "nativa":
+        return float(_vmc(hass).memoria.stato(f"input_number.vmc_master_{oggetto}").state)
+    return float(hass.states.get(f"input_number.vmc_{ORAC}_{oggetto}").state)
+
+
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_ricambio_completato_con_0_secondi_conta_il_suo_secondo(
+    hass: HomeAssistant, freezer
+) -> None:
+    """Volume 2,5 m³ in Iperventilazione (214,28 incrementi a ricambio: l'ultimo secondo cade con
+    Tempo Mancante «0 secondi»): in 230 secondi il totale ha 230 incrementi; il ricambio si chiude
+    come prima (214 incrementi, poi 0, poi il primo del ricambio nuovo). Nativa = package."""
+    await hass.config.async_set_time_zone("Europe/Rome")
+    await _avvia(hass, freezer, 100_000, 400_000, _roma(4, 12, 0, 0))
+    await hass.services.async_call(
+        "number", "set_value", {"entity_id": "number.vmc_master_volume_da_inserire", "value": 2.5}
+    )
+    await hass.services.async_call(
+        "input_number",
+        "set_value",
+        {"entity_id": f"input_number.vmc_{ORAC}_volume_da_inserire", "value": 2.5},
+    )
+    await _fino_a(hass, freezer, _roma(4, 12, 0, 5))
+    inizio = {m: _contatore(hass, m, "aria_scambiata_iperventilazione") for m in ("nativa", "package")}
+    parziali: dict[str, list[float]] = {"nativa": [], "package": []}
+    for secondo in range(1, 231):
+        await _fino_a(hass, freezer, _roma(4, 12, 0, 5) + timedelta(seconds=secondo))
+        for mondo in parziali:
+            parziali[mondo].append(_contatore(hass, mondo, "aria_scambiata_ricomincio"))
+    inc = round(INCREMENTO, 6)
+    for mondo in ("nativa", "package"):
+        fatto = _contatore(hass, mondo, "aria_scambiata_iperventilazione") - inizio[mondo]
+        assert abs(fatto - 230 * inc) < 1e-5, (mondo, fatto, 230 * inc)
+        seq = parziali[mondo]
+        chiusi = [k for k in range(1, len(seq)) if seq[k] == 0 and seq[k - 1] > 0]
+        assert chiusi, (mondo, seq)
+        for k in chiusi:
+            # il ricambio si chiude dopo 214 incrementi (Tempo Mancante «0 secondi»), poi riparte
+            assert abs(seq[k - 1] - 214 * inc) < 1e-5, (mondo, k, seq[k - 1])
+            assert k + 1 >= len(seq) or abs(seq[k + 1] - inc) < 1e-6, (mondo, k, seq[k + 1])
+    assert parziali["nativa"] == parziali["package"]

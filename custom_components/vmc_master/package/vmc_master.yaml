@@ -26678,13 +26678,19 @@ automation:
                     float(0) }}
                   nuovo_valore: "{{ (states(ricomincio_entity) | float(0)) + incremento }}"
               - choose:
-                  - conditions:
+                  - conditions:                                                 # RICAMBIO COMPLETATO IN QUESTO SECONDO (MANCA MENO DI MEZZO SECONDO): ANCHE IL SUO INCREMENTO VA NEL TOTALE
                       - condition: template
                         value_template: >
                           {#- solo '0 secondi': con '1 secondo' (testo del sensore) ogni ricambio si chiuderebbe un secondo prima, senza sommare l'ultimo incremento al totale -#}
                           {{ tempo_mancante in ['0 secondi'] and
                           ricomincio_val > 0 }}
                     sequence:
+                      - data:
+                          entity_id: "{{ totale_entity }}"
+                          value: >
+                            {{ (states(totale_entity) | float(0) + incremento) |
+                            round(6) }}
+                        action: input_number.set_value
                       - data:
                           entity_id: "{{ ricomincio_entity }}"
                           value: 0
