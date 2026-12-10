@@ -597,7 +597,9 @@ TESTI = (
     # 10.3: a fine Fascia il Segnale Luminoso resta com'è (Booleans Off con
     # mantieni_pannelli), il Panic Button spegne Invio Notifica Audio (come nel package) e
     # Invio Segnale Luminoso; 10.3.2: a fine Fascia anche le schede e le finestre aperte
-    # restano aperte (mantieni_pannelli) e la lampadina si spegne solo se mostra il segnale
+    # restano aperte (mantieni_pannelli) e la lampadina si spegne solo se mostra il segnale;
+    # 10.3.12 (audit della 10.3.12, A3-N5): il Panic Button spegne la lampadina anche se mostra
+    # la Prova (voce 23), il testo lo dice
     Testo(
         "le spie (e le schede aperte dell'interfaccia) vengono riportate su OFF, mentre gli"
         " interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il"
@@ -606,7 +608,7 @@ TESTI = (
         " dell'interfaccia, gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del"
         " Segnale Luminoso restano invariati. Il Panic Button spegne anche gli interruttori"
         " VMC ON/OFF, [Invio Notifica Audio] e [Invio Segnale Luminoso] (dalla 10.3.1 anche"
-        " la sua lampadina, se mostra il segnale) e arresta la VMC.",
+        " la sua lampadina, se mostra il segnale o la Prova) e arresta la VMC.",
     ),
     # lo script non è nella scheda nativa: la sua nota non serve (prova del proprietario del
     # 27-11-2026); il testo parte dalla fine della nota di prima, che resta con il suo «<br>»
