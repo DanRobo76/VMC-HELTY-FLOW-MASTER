@@ -527,3 +527,160 @@ async def test_n7_ripetizione_senza_allerte_controllo(hass: HomeAssistant, freez
     await R._scelta_cancellata(hass, freezer, None)
     await R._avanza(hass, freezer, 25)
     assert chiamati == ["vmc_master_velocita_3"] * 5
+
+
+# ------------------------------------------------------------------------------------------------ 3. A1-N3
+# Rimando della Scelta: una velocità scelta mentre un comando dell'automazione è in viaggio (cancellata da quel
+# comando) e, durante l'attesa del suo arrivo, un comando nuovo dell'automazione: l'inizio di un'allerta che impone la
+# velocità (la scelta si segna per l'allerta) o il ripristino di fine dell'allerta in corso alla scelta (la scelta si
+# rimanda quando il ripristino è arrivato). Prima il Rimando si fermava e la scelta andava persa [Foglio A27 N.B., C6,
+# D6, F6].
+async def _scelta_con_comando_in_viaggio(hass: HomeAssistant, in_viaggio: int) -> str:
+    """Velocità 3 dalla finestra Telecomando 1 s dopo un comando ``in_viaggio`` verso una VMC lenta."""
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": R.COMANDI, "value": R._comandi(**{f"v{in_viaggio}": R._ora() - 1})},
+                                   blocking=True)
+    scelta = f"00003|{R._ora()}|scheda"
+    await hass.services.async_call("input_text", "set_value", {"entity_id": SCELTA, "value": scelta}, blocking=True)
+    return scelta
+
+
+async def _comando_nuovo(hass: HomeAssistant, codice: int, esegue: bool = False) -> None:
+    """L'automazione manda la velocità ``codice`` (con ``esegue`` la VMC finta la esegue subito)."""
+    ore = dict(zip([f"v{i}" for i in range(8)], (float(x) for x in hass.states.get(R.COMANDI).state.split("|"))))
+    ore[f"v{codice}"] = R._ora()
+    await hass.services.async_call("input_text", "set_value", {"entity_id": R.COMANDI, "value": R._comandi(**ore)},
+                                   blocking=True)
+    if esegue:
+        hass.states.async_set(R.GREZZA, R._ventola(codice))
+        hass.states.async_set(R.MEMORIZZATA, R._ventola(codice))
+
+
+@pytest.mark.parametrize("prima", ["delta", None])
+async def test_n3_congelamento_iniziato_durante_l_attesa(hass: HomeAssistant, freezer, prima: str | None) -> None:
+    """Casi F e E della prova dell'audit (RMA DC): scelta cancellata dal comando del Δ Temp. (o di un'altra logica,
+    senza allerte), poi il Congelamento inizia e manda la Velocità 0 durante l'attesa del Rimando. La scelta si segna
+    per il Congelamento, che la memorizza; niente alla VMC. Sulla 10.3.12 di partenza il Rimando si fermava («comando
+    nuovo») e la scelta andava persa."""
+    chiamati = await _prepara(hass, prima)
+    scelta = await _scelta_con_comando_in_viaggio(hass, 1 if prima else 2)
+    await R._avanza(hass, freezer, 2)
+    _congelamento_inizia(hass)
+    await _comando_nuovo(hass, 0)
+    await R._avanza(hass, freezer, 6)
+    assert hass.states.get(SCELTA).state == scelta          # attesa dell'arrivo del comando nuovo (8 s)
+    await R._avanza(hass, freezer, 4)
+    assert hass.states.get(SCELTA).state == f"{scelta}|congelamento"
+    hass.states.async_set(R.MEMORIE["congelamento"].format("3"), "on")
+    await R._avanza(hass, freezer, 2)
+    assert hass.states.get(SCELTA).state == f"{scelta}|memorizzata"
+    await R._avanza(hass, freezer, 30)
+    assert chiamati == []
+
+
+async def test_n3_delta_iniziato_durante_l_attesa_del_pdr(hass: HomeAssistant, freezer) -> None:
+    """Scelta cancellata dal comando 0 del Lim. Δ PdR; il Δ Temp. si attiva e manda la Velocità 1 durante l'attesa
+    (A27: impone comunque la sua velocità): la scelta si segna per il Δ Temp. (lo stesso caso con il Lim. Δ PdR finito
+    e la spia del Δ Temp. accesa)."""
+    chiamati = await _prepara(hass, "pdr")
+    scelta = await _scelta_con_comando_in_viaggio(hass, 0)
+    await R._avanza(hass, freezer, 2)
+    for e in (R.TE, R.TE_SENZA_OFFSET):
+        R._imposta(hass, e, "-13.0")
+    R._imposta(hass, R.DELTA, "Si")
+    R._imposta(hass, R.SPIA_DELTA, "on")
+    R._imposta(hass, R.CONFRONTO_PDR, "Se ne consiglia l'impiego")
+    await _comando_nuovo(hass, 1)
+    await R._avanza(hass, freezer, 10)
+    assert hass.states.get(SCELTA).state == f"{scelta}|delta"
+    assert chiamati == []
+
+
+@pytest.mark.parametrize("allerta", ["delta", "congelamento"])
+async def test_n3_ripristino_di_fine_allerta_durante_l_attesa(hass: HomeAssistant, freezer, allerta: str) -> None:
+    """Caso G della prova dell'audit (RFA|72) e copia del Congelamento (RFA C2 CONG): scelta cancellata dal comando
+    dell'allerta, l'allerta finisce e il suo ripristino (Velocità 2, la velocità memorizzata prima dell'allerta) arriva
+    durante l'attesa del Rimando. Finita l'attesa del ripristino (8 s), la VMC è alla velocità del ripristino e la
+    scelta, che l'allerta (con la Velocità 2 memorizzata alla scelta) non ha memorizzato, si rimanda (D6: «resta la velocità scelta»; C6: a fine allerta la
+    velocità scelta). Sulla 10.3.12 di partenza il Rimando si fermava e la VMC restava alla Velocità 2."""
+    chiamati = await _prepara(hass, allerta)
+    hass.states.async_set(R.MEMORIE[allerta].format("2"), "on")     # velocità di prima dell'allerta memorizzata
+    scelta = await _scelta_con_comando_in_viaggio(hass, R.IMPOSTA[allerta])
+    await R._avanza(hass, freezer, 2)
+    R._allerta_in_corso(hass, None, R.IMPOSTA[allerta])              # fine dell'allerta e ripristino: memoria spenta
+    await R._avanza(hass, freezer, 1)
+    await _comando_nuovo(hass, 2, esegue=True)
+    await R._avanza(hass, freezer, 6)
+    assert chiamati == []
+    await R._avanza(hass, freezer, 6)
+    assert chiamati == ["vmc_master_velocita_3"]
+    assert hass.states.get(SCELTA).state == scelta
+    assert hass.states.get(R.GREZZA).state == R._ventola(3)
+
+
+async def test_n3_scelta_dopo_la_fine_del_delta_prima_del_ripristino(hass: HomeAssistant, freezer) -> None:
+    """RFA|4332 e simili: la velocità scelta dal telecomando della VMC durante il Δ Temp. viene letta subito dopo la
+    fine dell'allerta, mentre il comando 1 è ancora in viaggio e prima del ripristino (4 s dopo la fine, la memoria
+    del Δ Temp. è ancora accesa): il ripristino arriva durante l'attesa del Rimando e la scelta si rimanda dopo di lui
+    (D6: l'allerta è finita prima di memorizzarla, resta la velocità scelta)."""
+    chiamati = await _prepara(hass, "delta")
+    hass.states.async_set(R.MEMORIE["delta"].format("2"), "on")
+    R._imposta(hass, R.DELTA, "No")                                    # allerta finita, ripristino fra 4 s
+    for e in (R.TE, R.TE_SENZA_OFFSET):
+        R._imposta(hass, e, "10.0")
+    await _scelta_con_comando_in_viaggio(hass, 1)
+    await R._avanza(hass, freezer, 3)
+    R._allerta_in_corso(hass, None, 1)
+    await _comando_nuovo(hass, 2, esegue=True)
+    await R._avanza(hass, freezer, 12)
+    assert chiamati == ["vmc_master_velocita_3"]
+
+
+async def test_n3_comando_nuovo_senza_allerte_controllo(hass: HomeAssistant, freezer) -> None:
+    """Controllo: senza allerte, né alla scelta né dopo, un comando nuovo dell'automazione durante l'attesa è una sua
+    decisione: niente rimando, niente segno (come prima)."""
+    chiamati = await _prepara(hass, None)
+    scelta = await _scelta_con_comando_in_viaggio(hass, 2)
+    await R._avanza(hass, freezer, 2)
+    await _comando_nuovo(hass, 4, esegue=True)
+    await R._avanza(hass, freezer, 40)
+    assert chiamati == []
+    assert hass.states.get(SCELTA).state == scelta
+
+
+async def test_n3_congelamento_che_ha_gia_memorizzato_la_scelta_controllo(hass: HomeAssistant, freezer) -> None:
+    """Controllo: il Congelamento iniziato durante l'attesa ha già memorizzato la Velocità 3 (la VMC era a 3 al suo
+    inizio): niente segno, niente rimando (a fine allerta il ripristino rimette la Velocità 3)."""
+    chiamati = await _prepara(hass, "delta")
+    scelta = await _scelta_con_comando_in_viaggio(hass, 1)
+    await R._avanza(hass, freezer, 2)
+    _congelamento_inizia(hass)
+    hass.states.async_set(R.MEMORIE["congelamento"].format("3"), "on")
+    await _comando_nuovo(hass, 0)
+    await R._avanza(hass, freezer, 40)
+    assert chiamati == []
+    assert hass.states.get(SCELTA).state == scelta
+
+
+@pytest.mark.parametrize("allerta", ["congelamento", "delta", "pdr", None])
+async def test_n3_allerta_ora_senza_la_lettura(hass: HomeAssistant, allerta: str | None) -> None:
+    """``allerta_ora`` (dopo l'attesa del comando nuovo) è il calcolo dell'allerta del Rimando senza la lettura: con la
+    VMC letta a un'altra velocità dà l'allerta in corso."""
+    R._allerta_in_corso(hass, allerta, 3)
+    (dopo,) = [p["variables"] for p in R._rimando()["actions"] if "allerta_ora" in p.get("variables", {})]
+    assert R._rendi(hass, dopo["allerta_ora"], {"indice": 3}).strip() == (allerta or "")
+
+
+@pytest.mark.parametrize(("memorie", "attesa"), [
+    (["congelamento"], "congelamento"), (["delta"], "delta"), (["pdr"], "pdr"), ([], ""),
+    (["pdr", "delta"], "delta"), (["delta", "congelamento"], "congelamento"),
+])
+async def test_n3_allerta_alla_scelta_con_una_velocita_memorizzata(hass: HomeAssistant, memorie: list[str],
+                                                                   attesa: str) -> None:
+    """``allerta_scelta`` (alla scelta) è l'allerta con una velocità memorizzata da ripristinare a fine allerta (in corso,
+    o finita e in attesa del suo ripristino: il Δ Temp. lo fa 4 s dopo la fine); il Congelamento prima del Δ Temp.,
+    il Δ Temp. prima del Lim. Δ PdR."""
+    R._allerta_in_corso(hass, None, 3)
+    for allerta in memorie:
+        hass.states.async_set(R.MEMORIE[allerta].format("2"), "on")
+    assert R._rendi(hass, R._rimando()["variables"]["allerta_scelta"], {"indice": 3}).strip() == attesa

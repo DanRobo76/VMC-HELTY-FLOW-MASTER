@@ -48,9 +48,12 @@ from .traduci_jinja import NonTraducibile
 # per la nuova allerta (m0387) e nella fine dell'attesa della sua memoria (m0386); i modelli, numerati
 # in ordine di testo, diventano m0382 e m0391 (fine dell'attesa della memoria e condizione finale,
 # che ora guardano anche il Congelamento e il Δ Temp.) e m0390 (la condizione del segno); i 5 modelli
-# nuovi del Rimando spostano di 5 gli ultimi tre.
-INSTRADATI = ["m0012", "m0016", "m0350", "m0353", "m0382", "m0386", "m0387", "m0390", "m0391", "m0414", "m0850",
-              "m1019"]
+# nuovi del Rimando spostano di 5 gli ultimi tre. 10.3.12 (audit 10.3.12, A1-N3): il Rimando legge
+# anche la memoria dell'allerta in corso dopo un comando nuovo («is_state(memoria_ora, 'on')» nella
+# scelta da segnare subito, m0382); gli 8 modelli nuovi spostano di 7 i cinque del Rimando (m0389,
+# m0393, m0394, m0397, m0398) e di 8 gli ultimi tre.
+INSTRADATI = ["m0012", "m0016", "m0350", "m0353", "m0382", "m0389", "m0393", "m0394", "m0397", "m0398", "m0422",
+              "m0858", "m1027"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
@@ -85,8 +88,9 @@ async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
     # letture
     letture = Counter(re.findall(r"c\.timer\.(\w+)", modelli_t))
     # 10.3.12: + 3 is_state del Rimando della Scelta (la memoria dell'allerta, m0382, m0385, m0386);
-    # 10.3.12 (audit 10.3.12, A1-N7): + 2, la memoria della nuova allerta (m0386, m0387)
-    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 8}
+    # 10.3.12 (audit 10.3.12, A1-N7): + 2, la memoria della nuova allerta (m0386, m0387); A1-N3: + 1, la
+    # memoria dell'allerta in corso dopo un comando nuovo (m0382)
+    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 9}
     assert "c.timer." not in modelli
 
     # nient'altro: tolte le differenze contate, il testo è lo stesso

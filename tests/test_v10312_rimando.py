@@ -282,9 +282,14 @@ async def test_copie_dei_trigger_di_memoria_come_il_trigger(hass: HomeAssistant,
 
 
 def _variabili_rimando(hass: HomeAssistant, indice: int) -> dict:
-    (variabili,) = [p["variables"] for p in _rimando()["actions"] if "chiave" in p.get("variables", {})]
-    valori = {"indice": indice}
-    for nome in ("chiave", "allerta", "memoria"):
+    # 10.3.12 (audit 10.3.12, A1-N3): ``chiave`` sta nelle variabili calcolate dopo l'attesa del comando in viaggio,
+    # con l'allerta in corso senza la lettura; il calcolo dell'allerta guarda prima la scelta da segnare subito (qui no)
+    blocchi = [p["variables"] for p in _rimando()["actions"] if "variables" in p]
+    (prima,) = [b for b in blocchi if "chiave" in b]
+    (variabili,) = [b for b in blocchi if "allerta" in b]
+    valori = {"indice": indice, "segna_subito": False, "allerta_ora": ""}
+    valori["chiave"] = _rendi(hass, prima["chiave"], valori).strip()
+    for nome in ("allerta", "memoria"):
         valori[nome] = _rendi(hass, variabili[nome], valori).strip()
     return valori
 

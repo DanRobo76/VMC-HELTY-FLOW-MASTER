@@ -124,8 +124,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # (A4-N1): le variabili ``giorno_trigger`` e ``giorno_totali``, le due condizioni del giorno nuovo e
     # della prima data al posto delle due su ``trigger.platform`` del trigger delle 00:00:00, i due
     # valori della data salvata; audit 10.3.12, A1-N7: +5 nel Rimando della Scelta (variabili ``superiore`` e
-    # ``memoria_superiore``, la condizione del segno per la nuova allerta, il valore scritto, l'attesa della sua memoria)
-    assert sum(inv.modelli.values()) == 3488
+    # ``memoria_superiore``, la condizione del segno per la nuova allerta, il valore scritto, l'attesa della sua memoria);
+    # audit 10.3.12, A1-N3: +8 nel Rimando della Scelta (variabili ``allerta_scelta``, ``nuovi``, ``attesi``,
+    # ``ultimo``, ``allerta_ora``, ``memoria_ora`` e ``segna_subito``, la condizione dell'attesa del comando nuovo)
+    assert sum(inv.modelli.values()) == 3496
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -139,7 +141,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 8 velocità, Δ Temp. 8, Lim. Δ PdR 7: 46 testi nuovi) al posto dei testi di prima (14 non più usati)
     # 10.3.12 (audit 10.3.12, A1-N7): +5, i modelli nuovi del Rimando della Scelta (Congelamento o Δ Temp. iniziato
     # mentre il Rimando aspetta la memoria dell'allerta segnata)
-    assert len(inv.posti) == 1087
+    # 10.3.12 (audit 10.3.12, A1-N3): +8, i testi nuovi del Rimando della Scelta (l'allerta con una velocità
+    # memorizzata alla scelta, il calcolo dell'allerta senza la lettura dopo l'attesa, i comandi nuovi e attesi, l'ora
+    # dell'ultimo, la memoria dell'allerta in corso, la scelta da segnare subito, l'attesa del comando nuovo; la
+    # condizione dopo l'attesa e quella della lettura cambiano testo)
+    assert len(inv.posti) == 1095
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
