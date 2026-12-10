@@ -124,8 +124,9 @@ def test_registro_copre_tutti_i_comandi_di_velocita() -> None:
     assert sorted(t["event_data"]["service"] for t in eventi) == sorted(servizi)
     assert all(t["event_type"] == "call_service" and t["event_data"]["domain"] == "shell_command"
                and t["id"] == "comando" for t in eventi)
-    (lettura,) = [t for t in registro["triggers"] if t["trigger"] == "state"]
-    assert lettura["entity_id"] == GREZZA and lettura["id"] == "lettura"
+    # 10.3.12 (audit 10.3.12, A2-R1b): l'altro trigger di stato è la lettura fallita dopo una lettura valida
+    (lettura,) = [t for t in registro["triggers"] if t["trigger"] == "state" and t["id"] == "lettura"]
+    assert lettura["entity_id"] == GREZZA
     # dalla 10.3.12 anche i cambi da «non disponibile» (prima velocità letta dopo letture fallite, A2-R1)
     assert "not_from" not in lettura and lettura["not_to"] == ["unavailable", "unknown"]
     mappa = eval(re.search(r"\{\{ (\{.*\}) \}\}", registro["variables"]["codici"]).group(1))  # noqa: S307

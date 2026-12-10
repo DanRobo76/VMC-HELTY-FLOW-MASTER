@@ -496,8 +496,9 @@ async def test_rimando_non_riparte_per_il_suo_segno_controllo(hass: HomeAssistan
 # ------------------------------------------------------------------ 2. A2-R1: Registro Comandi e Scelte
 def test_registro_guarda_anche_le_letture_dopo_letture_fallite() -> None:
     """Il trigger della lettura non scarta più i cambi da «non disponibile» o «sconosciuto» (scarta ancora quelli
-    verso)."""
-    (lettura,) = [t for t in _registro()["triggers"] if t["trigger"] == "state"]
+    verso). 10.3.12 (audit 10.3.12, A2-R1b): l'altro trigger di stato è la lettura fallita dopo una lettura valida
+    (tests/test_v10312_audit2_registro.py)."""
+    (lettura,) = [t for t in _registro()["triggers"] if t["trigger"] == "state" and t["id"] == "lettura"]
     assert lettura["entity_id"] == GREZZA and lettura["id"] == "lettura"
     assert "not_from" not in lettura and lettura["not_to"] == ["unavailable", "unknown"]
 

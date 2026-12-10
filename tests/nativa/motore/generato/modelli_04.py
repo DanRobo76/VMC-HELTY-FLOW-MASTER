@@ -469,20 +469,42 @@ def m0366(c, V):
 
 
 def m0367(c, V):
+    # {%- set i = trigger.from_state.state.split(',')[1] | int -%} {%- set quando = as_timest...
+    v_i = v_quando = v_ns = J.MANCANTE
+    _o = []
+    v_i = J.f_int(J.elemento(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'from_state'), 'state'), 'split'), ','), 1))
+    v_quando = J.f_round(J.as_timestamp(J.attributo(J.attributo(V['trigger'], 'from_state'), 'last_changed')), 1)
+    v_ns = J.namespace(l=[])
+    for v_t_1, v_loop_1 in J.LoopContext(V['letture'], J.Indefinito):
+        J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [J.f_string((J.leggi(v_quando, 'quando') if (J.attributo(v_loop_1, 'index0') == J.leggi(v_i, 'i')) else v_t_1))]))
+    _o.append(J.testo(J.f_join(J.attributo(J.leggi(v_ns, 'ns'), 'l'), '|')))
+    return ''.join(_o)
+
+
+def m0368(c, V):
+    # {%- set da = trigger.from_state.state.split(',') if trigger.id == 'lettura_fallita' and...
+    v_da = J.MANCANTE
+    _o = []
+    v_da = (J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'from_state'), 'state'), 'split'), ',') if ((J.attributo(V['trigger'], 'id') == 'lettura_fallita') and (not J.t_none(J.attributo(V['trigger'], 'from_state')))) else [])
+    _o.append(J.testo(((((J.attributo(V['trigger'], 'id') == 'lettura_fallita') and (V['ultima'] < 0)) and (J.f_length(J.leggi(v_da, 'da')) > 1)) and (J.elemento(J.leggi(v_da, 'da'), 1) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']))))
+    return ''.join(_o)
+
+
+def m0369(c, V):
     # {{ {'vmc_master_velocita_0': 0, 'vmc_master_velocita_1': 1, 'vmc_master_velocita_2': 2,...
     _o = []
     _o.append(J.testo({c.N('vmc_master_velocita_0'): 0, c.N('vmc_master_velocita_1'): 1, c.N('vmc_master_velocita_2'): 2, c.N('vmc_master_velocita_3'): 3, c.N('vmc_master_velocita_4'): 4, c.N('vmc_master_iperventilazione'): 5, c.N('vmc_master_notturna'): 6, c.N('vmc_master_freecooling'): 7}))
     return ''.join(_o)
 
 
-def m0368(c, V):
+def m0370(c, V):
     # {{ as_timestamp(now()) | round(1) }}
     _o = []
     _o.append(J.testo(J.f_round(J.as_timestamp(c.now()), 1)))
     return ''.join(_o)
 
 
-def m0369(c, V):
+def m0371(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = J.MANCANTE
     _o = []
@@ -491,14 +513,14 @@ def m0369(c, V):
     return ''.join(_o)
 
 
-def m0370(c, V):
+def m0372(c, V):
     # {{ (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3...
     _o = []
     _o.append(J.testo(J.elemento((J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0', '']), slice(None, 3, None))))
     return ''.join(_o)
 
 
-def m0371(c, V):
+def m0373(c, V):
     # {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%} {{ (...
     v_r = J.MANCANTE
     _o = []
@@ -507,7 +529,7 @@ def m0371(c, V):
     return ''.join(_o)
 
 
-def m0372(c, V):
+def m0374(c, V):
     # {%- set ns = namespace(i=-1, ts=0) -%} {%- for t in letture -%}{%- if t > ns.ts -%}{%- ...
     v_ns = J.MANCANTE
     _o = []
@@ -520,14 +542,14 @@ def m0372(c, V):
     return ''.join(_o)
 
 
-def m0373(c, V):
+def m0375(c, V):
     # {{ in_viaggio | length > 0 }}
     _o = []
     _o.append(J.testo((J.f_length(V['in_viaggio']) > 0)))
     return ''.join(_o)
 
 
-def m0374(c, V):
+def m0376(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_ns = J.MANCANTE
     _o = []
@@ -542,7 +564,7 @@ def m0374(c, V):
     return ''.join(_o)
 
 
-def m0375(c, V):
+def m0377(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_ns = J.MANCANTE
     _o = []
@@ -557,14 +579,14 @@ def m0375(c, V):
     return ''.join(_o)
 
 
-def m0376(c, V):
+def m0378(c, V):
     # {{ states('sensor.vmc_master_status_ventola') in ['unavailable', 'unknown', ''] or stat...
     _o = []
     _o.append(J.testo(((c.states(c.N('sensor.vmc_master_status_ventola')) in ['unavailable', 'unknown', '']) or (c.states(c.N('sensor.vmc_master_status_ventola_memorizzata')) == c.states(c.N('sensor.vmc_master_status_ventola'))))))
     return ''.join(_o)
 
 
-def m0377(c, V):
+def m0379(c, V):
     # {%- set letta = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -...
     v_letta = J.MANCANTE
     _o = []
@@ -573,14 +595,14 @@ def m0377(c, V):
     return ''.join(_o)
 
 
-def m0378(c, V):
+def m0380(c, V):
     # {{ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][indice] }}
     _o = []
     _o.append(J.testo(J.elemento(['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'], V['indice'])))
     return ''.join(_o)
 
 
-def m0379(c, V):
+def m0381(c, V):
     # {%- set letta = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -...
     v_letta = v_fase = v_te = v_te_senza_offset = v_ns = v_comune = J.MANCANTE
     _o = []
@@ -604,21 +626,21 @@ def m0379(c, V):
     return ''.join(_o)
 
 
-def m0380(c, V):
+def m0382(c, V):
     # {{ {'congelamento': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_congelamento...
     _o = []
     _o.append(J.testo(J.chiama(J.attributo({'congelamento': J.concat(c.N('input_boolean.vmc_master_spia_velocita_'), V['chiave'], '_congelamento'), 'delta': J.concat(c.N('input_boolean.vmc_master_spia_velocita_'), V['chiave'], '_delta_temp_verifica_soglia_valore'), 'pdr': J.concat(c.N('input_boolean.vmc_master_spia_velocita_'), V['chiave'], '_un_solo_avvio')}, 'get'), V['allerta'], '')))
     return ''.join(_o)
 
 
-def m0381(c, V):
+def m0383(c, V):
     # {{ trigger.to_state.state ~ '|' ~ allerta }}
     _o = []
     _o.append(J.testo(J.concat(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), '|', V['allerta'])))
     return ''.join(_o)
 
 
-def m0382(c, V):
+def m0384(c, V):
     # {%- if allerta == 'congelamento' -%} {%- set in_corso = states('sensor.vmc_master_temp_...
     v_in_corso = V.get('in_corso', J.MANCANTE)
     _o = []
@@ -632,28 +654,28 @@ def m0382(c, V):
     return ''.join(_o)
 
 
-def m0383(c, V):
+def m0385(c, V):
     # {{ trigger.to_state.state ~ '|memorizzata' }}
     _o = []
     _o.append(J.testo(J.concat(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), '|memorizzata')))
     return ''.join(_o)
 
 
-def m0384(c, V):
+def m0386(c, V):
     # {{ states('input_text.vmc_master_ultima_scelta_utente') == trigger.to_state.state ~ '|'...
     _o = []
     _o.append(J.testo((c.states(c.N('input_text.vmc_master_ultima_scelta_utente')) == J.concat(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), '|', V['allerta']))))
     return ''.join(_o)
 
 
-def m0385(c, V):
+def m0387(c, V):
     # {{ allerta != '' and not is_state(memoria, 'on') }}
     _o = []
     _o.append(J.testo(((V['allerta'] != '') and (not c.is_state(V['memoria'], 'on')))))
     return ''.join(_o)
 
 
-def m0386(c, V):
+def m0388(c, V):
     # {%- if allerta == 'congelamento' -%} {%- set in_corso = states('sensor.vmc_master_temp_...
     v_in_corso = V.get('in_corso', J.MANCANTE)
     _o = []
@@ -667,14 +689,14 @@ def m0386(c, V):
     return ''.join(_o)
 
 
-def m0387(c, V):
+def m0389(c, V):
     # {{ servizi[indice] }}
     _o = []
     _o.append(J.testo(J.elemento(V['servizi'], V['indice'])))
     return ''.join(_o)
 
 
-def m0388(c, V):
+def m0390(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_ns = J.MANCANTE
     _o = []
@@ -687,42 +709,42 @@ def m0388(c, V):
     return ''.join(_o)
 
 
-def m0389(c, V):
+def m0391(c, V):
     # {{ trigger.to_state is not none and trigger.to_state.state.split('|') | length == 3 and...
     _o = []
     _o.append(J.testo((((not J.t_none(J.attributo(V['trigger'], 'to_state'))) and (J.f_length(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), '|')) == 3)) and (J.elemento(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), '|'), 0) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']))))
     return ''.join(_o)
 
 
-def m0390(c, V):
+def m0392(c, V):
     # {{ ['shell_command.vmc_master_velocita_0', 'shell_command.vmc_master_velocita_1', 'shel...
     _o = []
     _o.append(J.testo([c.N('shell_command.vmc_master_velocita_0'), c.N('shell_command.vmc_master_velocita_1'), c.N('shell_command.vmc_master_velocita_2'), c.N('shell_command.vmc_master_velocita_3'), c.N('shell_command.vmc_master_velocita_4'), c.N('shell_command.vmc_master_iperventilazione'), c.N('shell_command.vmc_master_notturna'), c.N('shell_command.vmc_master_freecooling')]))
     return ''.join(_o)
 
 
-def m0391(c, V):
+def m0393(c, V):
     # {{ trigger.to_state.state.split('|')[0] }}
     _o = []
     _o.append(J.testo(J.elemento(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), '|'), 0)))
     return ''.join(_o)
 
 
-def m0392(c, V):
+def m0394(c, V):
     # {{ codice | int }}
     _o = []
     _o.append(J.testo(J.f_int(V['codice'])))
     return ''.join(_o)
 
 
-def m0393(c, V):
+def m0395(c, V):
     # {{ trigger.to_state.state.split('|')[1] | float(0) }}
     _o = []
     _o.append(J.testo(J.f_float(J.elemento(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), '|'), 1), 0)))
     return ''.join(_o)
 
 
-def m0394(c, V):
+def m0396(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_finestra = v_ns = J.MANCANTE
     _o = []
@@ -736,42 +758,42 @@ def m0394(c, V):
     return ''.join(_o)
 
 
-def m0395(c, V):
+def m0397(c, V):
     # {{ repeat.index <= 7 and (states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line...
     _o = []
     _o.append(J.testo(((J.attributo(V['repeat'], 'index') <= 7) and ((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line') or (c.states(c.N('sensor.vmc_master_status_ventola')) not in ['unavailable', 'unknown', ''])))))
     return ''.join(_o)
 
 
-def m0396(c, V):
+def m0398(c, V):
     # {{ trigger.event.context.user_id is none and (states('sensor.vmc_master_status_ip_inter...
     _o = []
     _o.append(J.testo((J.t_none(J.attributo(J.attributo(J.attributo(V['trigger'], 'event'), 'context'), 'user_id')) and ((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line') or (c.states(c.N('sensor.vmc_master_status_ventola')) not in ['unavailable', 'unknown', ''])))))
     return ''.join(_o)
 
 
-def m0397(c, V):
+def m0399(c, V):
     # {{ states('input_boolean.vmc_master_spia_calendario_lunedi_1') == 'on' or states('input...
     _o = []
     _o.append(J.testo(((((((((((((((c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'on') or (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'on'))))
     return ''.join(_o)
 
 
-def m0398(c, V):
+def m0400(c, V):
     # {{ {0: 'input_boolean.vmc_master_spia_velocita_0', 2: 'input_boolean.vmc_master_spia_ve...
     _o = []
     _o.append(J.testo(J.elemento({0: c.N('input_boolean.vmc_master_spia_velocita_0'), 2: c.N('input_boolean.vmc_master_spia_velocita_2'), 3: c.N('input_boolean.vmc_master_spia_velocita_3'), 4: c.N('input_boolean.vmc_master_spia_velocita_4'), 5: c.N('input_boolean.vmc_master_spia_velocita_iperventilazione'), 6: c.N('input_boolean.vmc_master_spia_velocita_notturna'), 7: c.N('input_boolean.vmc_master_spia_velocita_freecooling')}, V['codice_prima'])))
     return ''.join(_o)
 
 
-def m0399(c, V):
+def m0401(c, V):
     # {{ codice_prima in [0, 2, 3, 4, 5, 6, 7] }}
     _o = []
     _o.append(J.testo((V['codice_prima'] in [0, 2, 3, 4, 5, 6, 7])))
     return ''.join(_o)
 
 
-def m0400(c, V):
+def m0402(c, V):
     # {%- set m = states.sensor.vmc_master_status_ventola_memorizzata -%} {{ codice_letto == ...
     v_m = J.MANCANTE
     _o = []
@@ -780,7 +802,7 @@ def m0400(c, V):
     return ''.join(_o)
 
 
-def m0401(c, V):
+def m0403(c, V):
     # {%- set ns = namespace(comando=false) -%} {%- for t in comandi -%}{%- if loop.index0 !=...
     v_ns = J.MANCANTE
     _o = []
@@ -792,91 +814,91 @@ def m0401(c, V):
     return ''.join(_o)
 
 
-def m0402(c, V):
+def m0404(c, V):
     # {{ states('binary_sensor.vmc_master_black_out_rilevato') != 'on' and states('input_bool...
     _o = []
     _o.append(J.testo(((((((((((c.states(c.N('binary_sensor.vmc_master_black_out_rilevato')) != 'on') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_black_out')) == 'off'))))
     return ''.join(_o)
 
 
-def m0403(c, V):
+def m0405(c, V):
     # {{ states('input_text.vmc_master_comando_non_eseguito') in ['', 'unknown', 'unavailable...
     _o = []
     _o.append(J.testo(((c.states(c.N('input_text.vmc_master_comando_non_eseguito')) in ['', 'unknown', 'unavailable']) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_comando_non_eseguito')) != 'on'))))
     return ''.join(_o)
 
 
-def m0404(c, V):
+def m0406(c, V):
     # {{ (states('sensor.vmc_master_status_ventola_memorizzata').split(',') + ['', ''])[1] | ...
     _o = []
     _o.append(J.testo(J.f_int(J.elemento((J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_status_ventola_memorizzata')), 'split'), ',') + ['', '']), 1), (-1))))
     return ''.join(_o)
 
 
-def m0405(c, V):
+def m0407(c, V):
     # {{ ((state_attr('sensor.vmc_master_status_ventola_memorizzata', 'lettura_prima_dell_int...
     _o = []
     _o.append(J.testo(J.chiama(J.attributo(J.f_string((c.state_attr(c.N('sensor.vmc_master_status_ventola_memorizzata'), 'lettura_prima_dell_interruzione') or '')), 'split'), '|')))
     return ''.join(_o)
 
 
-def m0406(c, V):
+def m0408(c, V):
     # {{ prima[0] | int(-1) if prima | length == 2 and prima[0] in ['00000', '00001', '00002'...
     _o = []
     _o.append(J.testo((J.f_int(J.elemento(V['prima'], 0), (-1)) if ((J.f_length(V['prima']) == 2) and (J.elemento(V['prima'], 0) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) else (-1))))
     return ''.join(_o)
 
 
-def m0407(c, V):
+def m0409(c, V):
     # {{ prima[1] | float(0) if prima | length == 2 else 0 }}
     _o = []
     _o.append(J.testo((J.f_float(J.elemento(V['prima'], 1), 0) if (J.f_length(V['prima']) == 2) else 0)))
     return ''.join(_o)
 
 
-def m0408(c, V):
+def m0410(c, V):
     # {{ expand([ 'input_boolean.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra',...
     _o = []
     _o.append(J.testo(J.f_list(J.f_map(J.f_selectattr(J.f_selectattr(c.expand([c.N('input_boolean.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra'), c.N('input_boolean.vmc_master_opzioni_interruttore_sensori_vmc_interni'), c.N('input_boolean.vmc_master_opzioni_interruttore_offset_sensori')]), 'state', c.test('eq'), 'on'), 'last_changed', c.test('le'), J.attributo(J.attributo(V['trigger'], 'to_state'), 'last_changed')), attribute='entity_id'))))
     return ''.join(_o)
 
 
-def m0409(c, V):
+def m0411(c, V):
     # {{ trigger.to_state is not none and is_state(trigger.entity_id, trigger.to_state.state) }}
     _o = []
     _o.append(J.testo(((not J.t_none(J.attributo(V['trigger'], 'to_state'))) and c.is_state(J.attributo(V['trigger'], 'entity_id'), J.attributo(J.attributo(V['trigger'], 'to_state'), 'state')))))
     return ''.join(_o)
 
 
-def m0410(c, V):
+def m0412(c, V):
     # {{ expand([ 'input_boolean.vmc_master_opzione_finestra_prossime_letture', ]) | selectat...
     _o = []
     _o.append(J.testo(J.f_list(J.f_map(J.f_selectattr(J.f_selectattr(c.expand([c.N('input_boolean.vmc_master_opzione_finestra_prossime_letture')]), 'state', c.test('eq'), 'on'), 'last_changed', c.test('le'), J.attributo(J.attributo(V['trigger'], 'to_state'), 'last_changed')), attribute='entity_id'))))
     return ''.join(_o)
 
 
-def m0411(c, V):
+def m0413(c, V):
     # {{ expand([ 'input_boolean.vmc_master_opzioni_calendario_main', 'input_boolean.vmc_mast...
     _o = []
     _o.append(J.testo(J.f_list(J.f_map(J.f_selectattr(J.f_selectattr(c.expand([c.N('input_boolean.vmc_master_opzioni_calendario_main'), c.N('input_boolean.vmc_master_opzioni_free_heating_o_free_cooling'), c.N('input_boolean.vmc_master_opzioni_calendario'), c.N('input_boolean.vmc_master_opzioni_punto_di_rugiada'), c.N('input_boolean.vmc_master_opzioni_scelta_sensori'), c.N('input_boolean.vmc_master_opzioni_elementi_chimici'), c.N('input_boolean.vmc_master_opzione_finestra_audio'), c.N('input_boolean.vmc_master_conferma_pulizia_cronologia')]), 'state', c.test('eq'), 'on'), 'last_changed', c.test('le'), J.attributo(J.attributo(V['trigger'], 'to_state'), 'last_changed')), attribute='entity_id'))))
     return ''.join(_o)
 
 
-def m0412(c, V):
+def m0414(c, V):
     # {{ expand([ 'input_boolean.vmc_master_opzione_finestra_tempi_attesa', ]) | selectattr('...
     _o = []
     _o.append(J.testo(J.f_list(J.f_map(J.f_selectattr(J.f_selectattr(c.expand([c.N('input_boolean.vmc_master_opzione_finestra_tempi_attesa')]), 'state', c.test('eq'), 'on'), 'last_changed', c.test('le'), J.attributo(J.attributo(V['trigger'], 'to_state'), 'last_changed')), attribute='entity_id'))))
     return ''.join(_o)
 
 
-def m0413(c, V):
+def m0415(c, V):
     # {{ trigger.platform == 'homeassistant' or is_state('input_boolean.vmc_master_attese_ini...
     _o = []
     _o.append(J.testo(((J.attributo(V['trigger'], 'platform') == 'homeassistant') or c.is_state(c.N('input_boolean.vmc_master_attese_inizializzate'), 'off'))))
     return ''.join(_o)
 
 
-def m0414(c, V):
+def m0416(c, V):
     # {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + [''...
     v_scelta = v_c = v_r = v_ns = v_letta = J.MANCANTE
     _o = []
@@ -898,7 +920,7 @@ def m0414(c, V):
     return ''.join(_o)
 
 
-def m0415(c, V):
+def m0417(c, V):
     # {{ trigger.platform == 'template' and trigger.for is not none and states('sensor.vmc_ma...
     _o = []
     _o.append(J.testo(((((J.attributo(V['trigger'], 'platform') == 'template') and (not J.t_none(J.attributo(V['trigger'], 'for')))) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('sensor.vmc_master_status_ventola')) not in ['unavailable', 'unknown', '']))))

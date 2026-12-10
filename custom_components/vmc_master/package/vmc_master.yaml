@@ -231,7 +231,7 @@ command_line:
 ################### Inizio Creazione Sensori Principali della VMC  ########################################################################################################################################################
 sensor:
   - platform: tcp
-    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1825 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1373 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
+    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1826 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1373 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
     host: 999.999.999.999                        # INDIRIZZO IP DELLA VMC MASTER
     port: 5001                                 # PORTA 5001 DELLA VMC IMPOSTAZIONE DI DEFAULT
     timeout: 3
@@ -4016,7 +4016,7 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:history
-  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
+  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
     name: "Ultime Letture di Velocità della VMC"
     initial: ""
     max: 255
@@ -35044,7 +35044,9 @@ automation:
       ogni velocità. Annota l'ora in cui la lettura passa a ogni velocità (un comando non ancora letto dopo l'invio è
       ancora in viaggio verso la VMC) e, come scelta dell'utente, una velocità letta che cambia senza un comando
       dell'automazione con quella velocità negli ultimi 20 secondi (App Air Guard o telecomando della VMC), anche quando
-      è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima, salvo la Velocità 1 (dopo un
+      è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima (anche dopo un avvio di Home
+      Assistant, quando il Registro riparte vuoto: alla prima lettura fallita annota l'ultima velocità letta), salvo
+      la Velocità 1 (dopo un
       taglio della corrente la velocità della VMC torna leggibile a Velocità 1 senza un comando: vale come un Black-Out,
       non come una scelta) e salvo le letture fallite iniziate prima della fine
       del riallineamento delle allerte dopo un avvio di Home Assistant. Serve all'Automazione VMC Master, che allo
@@ -35107,6 +35109,13 @@ automation:
           - unavailable
           - unknown
         id: lettura
+      - trigger: state                                                         # 10.3.12 (AUDIT A2-R1b): LETTURA FALLITA DOPO UNA LETTURA VALIDA (ULTIMA VELOCITA' LETTA ANNOTATA SE IL REGISTRO NON NE HA)
+        entity_id: sensor.vmc_master_status_ventola
+        not_from:
+          - unavailable
+          - unknown
+        to: unavailable
+        id: lettura_fallita
     variables:
       codici: "{{ {'vmc_master_velocita_0': 0, 'vmc_master_velocita_1': 1, 'vmc_master_velocita_2': 2, 'vmc_master_velocita_3': 3, 'vmc_master_velocita_4': 4, 'vmc_master_iperventilazione': 5, 'vmc_master_notturna': 6, 'vmc_master_freecooling': 7} }}"
       ora: "{{ as_timestamp(now()) | round(1) }}"
@@ -35198,6 +35207,28 @@ automation:
                   entity_id: input_text.vmc_master_ultima_scelta_utente
                 data:
                   value: "{{ trigger.to_state.state.split(',')[1] }}|{{ ora }}|lettura"
+      - alias: >-                                                              # 10.3.12 (AUDIT A2-R1b): SENZA QUESTA ANNOTAZIONE, DOPO UN AVVIO LA SCELTA FATTA MENTRE LE LETTURE FALLISCONO NON SI REGISTRAVA FINCHE' LA VELOCITA' LETTA NON CAMBIAVA
+          Lettura fallita dopo una lettura valida e nessuna velocità letta annotata (dopo un avvio di Home Assistant il
+          Registro riparte vuoto e la prima lettura arriva prima che l'automazione ascolti) -> annotata la velocità
+          dell'ultima lettura valida, con l'ora in cui era iniziata: la prima velocità letta dopo le letture fallite si
+          confronta con questa (non è una scelta)
+        if:
+          - condition: template
+            value_template: >-
+              {%- set da = trigger.from_state.state.split(',') if trigger.id == 'lettura_fallita' and trigger.from_state is not none else [] -%}
+              {{ trigger.id == 'lettura_fallita' and ultima < 0 and da | length > 1
+              and da[1] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] }}
+        then:
+          - action: input_text.set_value
+            target:
+              entity_id: input_text.vmc_master_ultime_letture_velocita
+            data:
+              value: >-
+                {%- set i = trigger.from_state.state.split(',')[1] | int -%}
+                {%- set quando = as_timestamp(trigger.from_state.last_changed) | round(1) -%}
+                {%- set ns = namespace(l=[]) -%}
+                {%- for t in letture -%}{%- set ns.l = ns.l + [(quando if loop.index0 == i else t) | string] -%}{%- endfor -%}
+                {{ ns.l | join('|') }}
 ################### Fine Creazione Automazione Registro Comandi e Scelte (9.0.0b38) ###################
 
 ################### Inizio Creazione Automazione Rimando della Scelta (9.0.0b38) ###################

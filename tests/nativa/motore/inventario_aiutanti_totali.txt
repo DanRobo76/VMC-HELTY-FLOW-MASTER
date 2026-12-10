@@ -28,26 +28,26 @@ Le voci
 
 Automazioni e script validati
 -----------------------------
-  trigger: 543
+  trigger: 544
      433  template
      301  template senza for
      132  template con for
-      82  state
+      83  state
       18  event
        6  homeassistant
        2  time
        2  time_pattern
-  condizioni: 2527
-    2031  template
+  condizioni: 2528
+    2032  template
      235  trigger
      144  and
       98  state
       19  or
-  azioni: 5777
-    2933  action
+  azioni: 5779
+    2934  action
     1215  delay
      620  repeat until
-     428  if
+     429  if
      249  variables
      240  choose
       53  stop
@@ -55,11 +55,11 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        2  repeat while
-  modelli: 3483 in tutto, 1050 testi distinti
-    2031  condizione
+  modelli: 3485 in tutto, 1052 testi distinti
+    2032  condizione
      521  variabili
      433  trigger
-     267  dati del servizio
+     268  dati del servizio
      133  trigger (for)
       76  bersaglio del servizio
       14  nome del servizio
@@ -69,11 +69,11 @@ Automazioni e script validati
    22384  states
     4999  is_state
     2333  now
-    1113  as_timestamp
+    1114  as_timestamp
      761  state_attr
      270  strptime
       22  expand
-      13  namespace
+      14  namespace
       11  device_name
       11  entity_name
        3  integration_entities
@@ -425,9 +425,9 @@ Per tipo di oggi e dominio di domani
     attese che le leggono: 0
     condizioni di stato: 1  (state=reset=1)
     condizioni a modello che le leggono: 727
-    servizi chiamati: 77
+    servizi chiamati: 78
           36  recorder.purge_entities [keep_days=<costante>]
-          24  input_text.set_value [value=<modello>]
+          25  input_text.set_value [value=<modello>]
           14  homeassistant.update_entity [(senza dati)]
            3  input_text.set_value [value=<costante>]
     nomi composti che possono indicarle: 66
@@ -662,12 +662,12 @@ Per tipo di oggi e dominio di domani
 
 Servizi chiamati (tutte le chiamate, anche fuori dagli aiutanti)
 ----------------------------------------------------------------
-  chiamate: 2933
+  chiamate: 2934
      595  homeassistant.update_entity
      587  shell_command.<nome> (chiamata diretta)
      584  input_boolean.turn_off
      575  input_boolean.turn_on
-     303  input_text.set_value
+     304  input_text.set_value
       89  script.<nome> (chiamata diretta)
       40  input_number.set_value
       26  script.turn_on
@@ -689,7 +689,7 @@ Servizi chiamati (tutte le chiamate, anche fuori dagli aiutanti)
       4398  input_boolean.turn_off su input_boolean (target.entity_id)
        745  input_boolean.turn_on su input_boolean (target.entity_id)
        598  homeassistant.update_entity su sensor (target.entity_id)
-       295  input_text.set_value su input_text (target.entity_id)
+       296  input_text.set_value su input_text (target.entity_id)
        125  recorder.purge_entities su sensor (data.entity_id)
        115  recorder.purge_entities su input_boolean (data.entity_id)
         51  recorder.purge_entities su input_number (data.entity_id)
@@ -776,12 +776,12 @@ Entity_id e nomi di servizio dinamici
         43  nome non di entità
         25  nome
   catene da trigger/this/repeat/wait/context:
-       199  trigger.id
+       201  trigger.id
         25  trigger.entity_id
         24  trigger.to_state.state
         23  trigger.to_state.last_changed
         15  trigger.to_state
-        13  trigger.from_state
+        14  trigger.from_state
         10  trigger.platform
         10  trigger.to_state.state.split
          8  repeat.item
@@ -789,9 +789,9 @@ Entity_id e nomi di servizio dinamici
          7  trigger.to_state.attributes.options
          7  trigger.to_state.context.id
          5  repeat.index
+         5  trigger.from_state.state.split
+         4  trigger.from_state.last_changed
          3  trigger.event.context.user_id
-         3  trigger.from_state.last_changed
-         3  trigger.from_state.state.split
          2  trigger.event.data.entity_id
          2  trigger.event.data.service
          2  trigger.from_state.state
@@ -803,7 +803,7 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 1724  (context=11; last_changed=1007; last_reported=706)
+  usi: 1725  (context=11; last_changed=1008; last_reported=706)
        917  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
        705  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
         21  last_changed in bersaglio del servizio: trigger.to_state.last_changed
@@ -827,13 +827,14 @@ Contesto e istanti
          1  last_changed in condizione: m.last_changed
          1  last_changed in condizione: memorie | map(attribute='last_changed')
          1  last_changed in condizione: pdr.last_changed
+         1  last_changed in dati del servizio: trigger.from_state.last_changed
          1  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
          1  last_reported in variabili: states[letture[repeat.item][0]].last_reported
   per entità:
        705  last_reported: sensor.vmc_master_status_ventola
        551  last_changed: sensor.vmc_master_status_ventola
        369  last_changed: sensor.vmc_master_status_ip_interfaccia
-        48  last_changed: (da trigger o da una variabile)
+        49  last_changed: (da trigger o da una variabile)
         25  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
         11  context: (da trigger o da una variabile)
         10  last_changed: input_number.vmc_master_fase_riallineamento_al_riavvio
