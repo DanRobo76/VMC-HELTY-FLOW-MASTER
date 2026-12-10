@@ -6,8 +6,10 @@
   (La scheda SERVITA già cambiava il repository con ``trasforma.adatta_link_repository``: controllo a parte.)
 - A5-R2 + A2-N3 (medio): nessun testo per l'utente dice che la VMC «riparte da sola a velocità 1» / «restarts by itself
   at speed 1» dopo un taglio della corrente (regola 4 del proprietario: il Black-Out memorizza e ripristina la velocità
-  in uso). La lettura «la velocità torna leggibile a Velocità 1» resta: è il modo in cui l'integrazione riconosce la
-  ripartenza, non un comportamento della VMC.
+  in uso). 10.3.12 (audit della 10.3.12, T1 = A2-N3b + A5-N4): nemmeno «la velocità della VMC torna leggibile a
+  Velocità 1» (ora «la velocità della VMC torna leggibile senza un comando», uguale ovunque), «non la distingue dalla
+  ripartenza della VMC dopo un Black-Out», «la VMC è ripartita da sola, come dopo un taglio della corrente»,
+  «riaccendersi da sola» e «non si distingue dalla/da una ripartenza»: sulla 544baef questi due test falliscono.
 - A5-R5 (basso): .github/README.md «Installazione» (IT ed EN) con la finestra del nome (dalla seconda VMC) e la
   «Password del Wi-Fi attuale del server» nella finestra che compare dopo Invia.
 - A5-R7 (nota): «eliminare una VMC» (IT ed EN) dice che una VMC aggiunta entro 7 giorni con lo stesso nome riprende i
@@ -182,8 +184,17 @@ def test_immagini_e_video_dei_readme_nel_repository(nome: str) -> None:
 _RIPARTE_A_VELOCITA_1 = (
     re.compile(r"(?i)\bda sola\b[^.;:]{0,40}?\bvelocit[àa] 1\b"),
     re.compile(r"(?i)\bvelocit[àa] 1 di ripartenza\b"),
+    # 10.3.12 (audit della 10.3.12, T1): le altre forme che fanno pensare alla VMC a Velocità 1 dopo un taglio
+    re.compile(r"(?i)\btorna leggibile a velocit[àa] 1\b"),
+    re.compile(r"(?i)\bnon (?:la|lo|si) distingue (?:dalla|da una) ripartenza\b"),
+    re.compile(r"(?i)\b(?:ripartit[ao]|riaccesa|riaccendersi|ripartire|riparte) da sola\b[^.;]{0,80}?\b(?:corrente|black-?out)\b"),
 )
-_RESTARTS_AT_SPEED_1 = (re.compile(r"(?i)\bby itself\b[^.;:]{0,40}?\bspeed 1\b"),)
+_RESTARTS_AT_SPEED_1 = (
+    re.compile(r"(?i)\bby itself\b[^.;:]{0,40}?\bspeed 1\b"),
+    # 10.3.12 (audit della 10.3.12, T1)
+    re.compile(r"(?i)\breadable again at speed 1\b"),
+    re.compile(r"(?i)\b(?:restarted|restarts|turns? on again) by itself\b[^.;]{0,80}?\b(?:power|black-?out)\b"),
+)
 # la regola della prova A5-R2 sui README: in una frase sul Black-Out nessun verbo di movimento con Velocità 1
 _README_IT = re.compile(r"(?i)\b(riparte|ripartire|va|torna)\b[^.;]{0,40}\bvelocit[àa] 1\b")
 _README_EN = re.compile(r"(?i)\b(restarts?|goes|returns?|starts?)\b[^.;]{0,40}\bspeed 1\b")
@@ -213,17 +224,35 @@ def test_black_out_frase_nuova_ovunque() -> None:
                         "avvenuto con Home Assistant spento;") == 1
         assert en.count("also after a power cut too short to be detected as a power failure or that happened while "
                         "Home Assistant was off;") == 1
+        # 10.3.12 (audit della 10.3.12, T1): l'eccezione del ripristino dopo un Black-Out vale per ogni Velocità
+        # uguale a quella che la VMC ha già, non solo per la Velocità 1
+        assert it.count("(tranne una Velocità scelta dall'App uguale a quella che la VMC ha già)") == 1
+        assert en.count("(except a speed picked from the App equal to the one the unit already has)") == 1
+        assert "già a Velocità 1" not in it and "already at Speed 1" not in en
     testi = dict(_testi_it())
     scheda, descrizione = testi["scheda nativa"], testi["descrizione dell'Automazione VMC Master"]
+    # 10.3.12 (audit della 10.3.12, T1): «la velocità della VMC torna leggibile senza un comando», uguale ovunque
     assert scheda.count("Lo stesso compare anche dopo un taglio della corrente troppo breve per la rilevazione del "
-                        "Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile a velocità "
-                        "1 senza un comando)") == 1
+                        "Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile senza un "
+                        "comando)") == 1
     voce_17 = ("un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la "
-               "velocità della VMC torna leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo "
+               "velocità della VMC torna leggibile senza un comando di un'altra Velocità mandato dopo "
                "l'ultima lettura) vale come un Black-Out: 32 Secondi dopo")
     for testo in (scheda, descrizione):
         assert testo.count(voce_17) == 1
-        assert testo.count("non la distingue dalla ripartenza della VMC dopo un Black-Out); le allerte") == 1
+        assert testo.count("il ripristino non avviene (tranne una Velocità scelta dall'App uguale a quella che la VMC "
+                           "ha già: la lettura non cambia e Home Assistant non la vede); le allerte") == 1
+        assert testo.count("mentre la velocità non si leggeva non viene riconosciuta come una scelta); durante una "
+                           "Fascia") == 1
+    # descrizioni del Registro Comandi e Scelte e della Ripartenza della VMC (package e motore tradotto)
+    frase = "la velocità della VMC torna leggibile senza un comando"
+    for nome in ("Registro Comandi e Scelte", "Ripartenza della VMC"):
+        automazione = next(a for a in hay.load_yaml(str(PKG / "vmc_master.yaml"))["automation"]
+                           if a["alias"] == f"VMC Master - {nome}")
+        assert frase in _piatto(automazione["description"]), nome
+    # nel motore tradotto: Registro Comandi e Scelte, Ripartenza della VMC e Automazione VMC Master
+    assert sum(testo.count(frase) for dove, testo in _testi_it() if dove.startswith("descrizione nel motore")) == 3
+    assert scheda.count(frase) == 2   # Nota VMC di nuovo ON-Line della voce 1 e voce 17
     assert descrizione.count("anche dopo un taglio della corrente troppo breve per essere rilevato o avvenuto a Home "
                              "Assistant spento; durante una Fascia del Calendario") == 1
 

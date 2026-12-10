@@ -97,8 +97,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     assert {k: v for k, v in inv.trigger.items() if " " not in k} == {
         "template": 433,
         # 10.3.1: +1, Invio Notifica Audio acceso riverifica il Media Player; 10.3.2: +2, Invio
-        # Notifica e Invio Notifica Audio spenti tolgono le loro notifiche
-        "state": 82,
+        # Notifica e Invio Notifica Audio spenti tolgono le loro notifiche; 10.3.12 (audit 10.3.12,
+        # A2-R1b): +1, il Registro Comandi e Scelte ascolta anche la lettura fallita dopo una lettura valida
+        "state": 83,
         "event": 18,
         "homeassistant": 6,
         # 10.3.12: -1, i totali dell'aria scambiata si azzerano al cambio di data del trigger
@@ -131,7 +132,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # ``ultimo``, ``allerta_ora``, ``memoria_ora`` e ``segna_subito``, la condizione dell'attesa del comando nuovo);
     # audit 10.3.12, A1-N4: +4 nella fine del Congelamento (la variabile ``scelta_fine_congelamento``, la sua
     # condizione, le due memorie del cambio)
-    assert sum(inv.modelli.values()) == 3502
+    # 10.3.12 (audit 10.3.12, A2-R1b): +2 nel Registro Comandi e Scelte, la condizione e il valore
+    # dell'ultima velocità letta annotata alla lettura fallita con il Registro vuoto; 10.3.12 (audit
+    # 10.3.12, A1-N2): +1, la variabile ``eseguito`` del Registro (ultimo comando già eseguito)
+    assert sum(inv.modelli.values()) == 3505
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -151,7 +155,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # condizione dopo l'attesa e quella della lettura cambiano testo)
     # 10.3.12 (audit 10.3.12, A1-N4): +4, la velocità scelta durante il Congelamento che diventa la memoria prima del
     # ripristino (la variabile, la sua condizione, la memoria da accendere e quelle da spegnere)
-    assert len(inv.posti) == 1099
+    # 10.3.12 (audit 10.3.12, A2-R1b): +2 nel Registro Comandi e Scelte (condizione e valore dell'ultima
+    # velocità letta annotata alla lettura fallita); 10.3.12 (audit 10.3.12, A1-N2): +1 la variabile
+    # ``eseguito`` del Registro (la condizione della scelta cambia testo)
+    assert len(inv.posti) == 1102
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -176,10 +183,14 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # ``last_changed``, il Δ Temp. attivato (sensore 'Si' da almeno l'attesa del suo trigger) che ferma la
     # ripetizione degli invii del Rimando della Scelta; A1-N4: +2 ``last_changed``, l'inizio (spia) e la fine
     # (sensore) del Congelamento confrontati con l'ora dell'Ultima Scelta prima del ripristino
+    # 10.3.12 (audit 10.3.12, A2-D1): +705 ``last_reported``, l'ora dell'ultima lettura riuscita dello
+    # stato ventola nei 705 controlli «velocità raggiunta letta dopo il comando» dei cicli di conferma;
+    # 10.3.12 (audit 10.3.12, A2-R1b): +1 ``last_changed``, l'ora dell'ultima lettura valida annotata
+    # dal Registro Comandi e Scelte alla lettura fallita
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1010,
+        "last_changed": 1011,
         "context": 11,
-        "last_reported": 1,
+        "last_reported": 706,
     }
     assert not any(catena.split(".")[0] == "this" for catena, _ in inv.radici)
     assert {
