@@ -494,51 +494,22 @@ async def test_r4_nuovo_collegamento_toglie_la_notifica(hass: HomeAssistant) -> 
 
 async def test_r4_errore_gia_arrivato_e_finestra_chiusa(hass: HomeAssistant) -> None:
     """Il collegamento è finito con un errore che la finestra non ha ancora mostrato e la
-    finestra si chiude: la notifica arriva lo stesso (l'errore non resta in un compito che
-    nessuno legge)."""
-    assert await async_setup_component(hass, "persistent_notification", {})
-    with patch.object(pi, "ultima_vmc", lambda _c: {}):
-        r = await hass.config_entries.flow.async_init(
-            DOMAIN, context={"source": config_entries.SOURCE_USER}
-        )
-    flusso = hass.config_entries.flow._progress[r["flow_id"]]
-    finito = hass.loop.create_future()
-    finito.set_exception(pi.Failure("back_to_access_point", "La VMC è tornata in Access Point."))
-    flusso._azione, flusso._task = "configure", finito
-    hass.config_entries.flow.async_abort(r["flow_id"])
-    await hass.async_block_till_done()
+    finestra si chiude: la notifica arriva lo stesso.
+
+    10.3.12 (audit 10.3.12, A5-N1): riscritto con il flusso vero. Prima metteva a mano un
+    compito finito in ``_task``, stato che Home Assistant non crea (legge subito l'errore e
+    porta la finestra a «progress_done»); quello vero non dava la notifica. Il controllo
+    «lavoro finito senza errore da notificare» (collegamento riuscito, verifica) è in
+    test_v10312_audit2_installazione.py."""
+    m = MotoreFinto()
+    with _motore_finto(m):
+        fid = await _fino_al_collegamento(hass)
+        await _motore_finito(hass, m)
+        passo = hass.config_entries.flow._progress[fid].cur_step
+        assert passo["type"].value == "progress_done" and passo["step_id"] == "errore"
+        hass.config_entries.flow.async_abort(fid)
+        await hass.async_block_till_done()
     assert list(_notifiche_vmc(hass)) == [f"{DOMAIN}_collegamento"]
-
-
-@pytest.mark.parametrize(
-    ("azione", "esito"),
-    [
-        ("configure", None),  # collegamento riuscito, non ancora mostrato
-        ("verify", pi.Failure("verification_timeout", "Nessuna risposta.")),
-    ],
-    ids=["collegamento_riuscito", "verifica_non_riuscita"],
-)
-async def test_r4_lavoro_finito_e_finestra_chiusa_senza_notifica(
-    hass: HomeAssistant, azione: str, esito: pi.Failure | None
-) -> None:
-    """Chiusa la finestra con un lavoro finito e non ancora mostrato: notifica solo per un
-    collegamento non riuscito (un collegamento riuscito si riprende con «Continua con la VMC
-    appena collegata», una verifica si rifà riaprendo)."""
-    assert await async_setup_component(hass, "persistent_notification", {})
-    with patch.object(pi, "ultima_vmc", lambda _c: {}):
-        r = await hass.config_entries.flow.async_init(
-            DOMAIN, context={"source": config_entries.SOURCE_USER}
-        )
-    flusso = hass.config_entries.flow._progress[r["flow_id"]]
-    finito = hass.loop.create_future()
-    if esito is None:
-        finito.set_result({"ip": "192.168.1.50"})
-    else:
-        finito.set_exception(esito)
-    flusso._azione, flusso._task = azione, finito
-    hass.config_entries.flow.async_abort(r["flow_id"])
-    await hass.async_block_till_done()
-    assert not _notifiche_vmc(hass)
 
 
 async def test_r4_ricerca_non_riuscita_dopo_la_chiusura_nessuna_notifica(

@@ -340,22 +340,21 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
         # rete Wi-Fi del server da ripristinare con una password ("" se non serve)
         self._rete_server = ""
         self._task: asyncio.Task | None = None
-        # 10.3.12: lavoro del motore in corso e finestra chiusa (un collegamento non
-        # riuscito a finestra chiusa si segnala con una notifica)
-        self._azione = ""
+        # 10.3.12: finestra chiusa (un collegamento non riuscito a finestra chiusa si
+        # segnala con una notifica)
         self._finestra_chiusa = False
+        # 10.3.12 (audit 10.3.12, A5-N1): errore del collegamento arrivato alla finestra
+        # ma non ancora mostrato (finestra «Collegamento non riuscito»)
+        self._errore_non_mostrato: pi.Failure | None = None
 
     @callback
     def async_remove(self) -> None:
-        """Finestra chiusa (o flusso finito). 10.3.12: se il collegamento era gia' finito
-        con un errore che la finestra non ha ancora mostrato, l'errore arriva con una
-        notifica (non si perde)."""
+        """Finestra chiusa (o flusso finito). 10.3.12 (audit 10.3.12, A5-N1): se il
+        collegamento e' finito con un errore che la finestra non ha ancora mostrato (per
+        esempio la pagina ha perso la connessione), l'errore arriva con una notifica."""
         self._finestra_chiusa = True
-        task, self._task = self._task, None
-        if task is None or not task.done() or task.cancelled():
-            return
-        errore = task.exception()
-        if self._azione == "configure" and isinstance(errore, pi.Failure):
+        errore, self._errore_non_mostrato = self._errore_non_mostrato, None
+        if errore is not None:
             self.hass.async_create_task(
                 self._async_notifica_collegamento_non_riuscito(errore),
                 f"{DOMAIN}_notifica_collegamento",
@@ -528,8 +527,9 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
 
         10.3.12: come l'Access Point dell'ingranaggio, il lavoro del motore continua anche
         se la finestra si chiude (Home Assistant annulla solo l'attesa) e un collegamento
-        che non riesce a finestra chiusa si segnala con una notifica."""
-        self._azione = azione
+        che non riesce a finestra chiusa si segnala con una notifica: subito se la
+        finestra e' gia' chiusa, altrimenti alla chiusura se la finestra non l'ha ancora
+        mostrato (async_remove)."""
 
         def avanzamento(percento: int) -> None:
             self.hass.loop.call_soon_threadsafe(
@@ -543,6 +543,9 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
             except pi.Failure as errore:
                 if not self._finestra_chiusa:
+                    if azione == "configure":
+                        # finche' la finestra non lo mostra (async_step_errore)
+                        self._errore_non_mostrato = errore
                     raise  # lo mostra la finestra («Collegamento non riuscito»)
                 if azione == "configure":
                     # finestra gia' chiusa: l'errore non si perde
@@ -788,6 +791,7 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Collegamento non riuscito: messaggio del motore e tabella dei lampeggi del LED."""
         messaggio, self._errore = self._errore, ""
+        self._errore_non_mostrato = None  # mostrato qui: chiudendo, nessuna notifica
         return self.async_show_menu(
             step_id="errore",
             menu_options=["rete_vmc", "cerca"],
@@ -925,11 +929,21 @@ class VmcMasterOptionsFlow(OptionsFlow):
         self._segnaposto_eliminata: dict[str, str] = {}
         # finestra chiusa: un errore dell'Access Point si segnala con una notifica
         self._finestra_chiusa = False
+        # 10.3.12 (audit 10.3.12, A5-N1): errore dell'Access Point arrivato alla finestra
+        # ma non ancora mostrato (finestra «Access Point non riuscito»), con la sua voce
+        self._errore_non_mostrato: tuple[pi.Failure, str] | None = None
 
     @callback
     def async_remove(self) -> None:
-        """Finestra chiusa (o flusso finito)."""
+        """Finestra chiusa (o flusso finito). 10.3.12 (audit 10.3.12, A5-N1): un errore
+        dell'Access Point che la finestra non ha ancora mostrato arriva con una notifica."""
         self._finestra_chiusa = True
+        non_mostrato, self._errore_non_mostrato = self._errore_non_mostrato, None
+        if non_mostrato is not None:
+            self.hass.async_create_task(
+                self._async_notifica_errore_access_point(*non_mostrato),
+                f"{DOMAIN}_notifica_access_point",
+            )
 
     def _segnaposto(self) -> dict[str, str]:
         return {"titolo": self.config_entry.title, "ip": self.config_entry.data[CONF_HOST]}
@@ -1056,6 +1070,8 @@ class VmcMasterOptionsFlow(OptionsFlow):
                 )
             except pi.Failure as errore:
                 if not self._finestra_chiusa:
+                    # finche' la finestra non lo mostra (async_step_errore_rete)
+                    self._errore_non_mostrato = (errore, entry_id)
                     raise  # lo mostra la finestra («Access Point non riuscito»)
                 # finestra gia' chiusa: l'errore non si perde
                 await self._async_notifica_errore_access_point(errore, entry_id)
@@ -1133,6 +1149,7 @@ class VmcMasterOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Access Point non riuscito: la voce non e' stata eliminata."""
+        self._errore_non_mostrato = None  # mostrato qui: chiudendo, nessuna notifica
         return self.async_show_menu(
             step_id="errore_rete",
             menu_options=["elimina_dalla_rete", "elimina_solo_ha"],
