@@ -431,8 +431,11 @@ CICLI_AMMESSI = {
 # dell'elenco dei Media Player, che scrive solo l'elenco dei Media Player: nessun ciclo nuovo); 10.3.2 (decisione
 # del 02-12-2026): +2 nodi e nessun arco (Invio Notifica e Invio Notifica Audio spenti tolgono solo notifiche
 # persistenti, che non sono entità: nessuna scrittura, nessun ciclo nuovo); 10.3.12: +1 arco (il Rimando della Scelta
-# scrive l'Ultima Scelta di Velocità dell'Utente con il segno per l'allerta: ciclo ammesso, vedi CICLI_AMMESSI)
-FISSATI_GRAFO = {False: (102, 241), True: (82, 205)}
+# scrive l'Ultima Scelta di Velocità dell'Utente con il segno per l'allerta: ciclo ammesso, vedi CICLI_AMMESSI);
+# 10.3.12 (audit 10.3.12, A2-R1b): +1 nodo e +1 arco (il trigger «lettura_fallita» del Registro Comandi e Scelte; i
+# rami dell'automazione possono scrivere l'Ultima Scelta di Velocità dell'Utente, che fa partire il Rimando della
+# Scelta: nessun ciclo nuovo)
+FISSATI_GRAFO = {False: (103, 242), True: (83, 206)}
 
 
 def _effetti(nodo: Any, script: dict[str, Any], visti: set[str], out: list[tuple[str, str | None]]) -> None:
@@ -603,8 +606,9 @@ def _modelli(nodo: Any, percorso: str = "") -> Iterator[tuple[str, str]]:
 
 
 # (automazioni, script, modelli degli altri domini) del package scritto dall'installatore; misurati sulla b42;
-# 10.3.12: + 1 modello, la disponibilità di «Status VMC» (non disponibile senza il Ping, audit A5-R1)
-FISSATI_CONVALIDA = (14, 51, 167)
+# 10.3.12: + 1 modello, la disponibilità di «Status VMC» (non disponibile senza il Ping, audit A5-R1); 10.3.12 (audit
+# 10.3.12, A2-D1): + 1 modello, l'attributo ora_ultima_lettura_riuscita dell'Ultima Lettura Valida Stato Ventola
+FISSATI_CONVALIDA = (14, 51, 168)
 
 
 @pytest.mark.parametrize("vmc", ["master", "soggiorno"])
@@ -613,7 +617,7 @@ async def test_convalida_di_home_assistant_del_package_installato(hass: HomeAssi
     le sezioni CLONA e INSTALLA, con nome e IP della VMC): tutte le automazioni (14: le 13 di vmc_<nome>.yaml e
     l'Automazione VMC) e tutti gli script (51) passano la convalida di Home Assistant (la stessa del caricamento:
     async_validate_config_item, con i modelli, i trigger, le condizioni e le azioni) e ogni stringa con un modello
-    Jinja degli altri domini (167) compila con l'ambiente dei modelli di Home Assistant. Nella b032d06 rimuovi_clona
+    Jinja degli altri domini (168) compila con l'ambiente dei modelli di Home Assistant. Nella b032d06 rimuovi_clona
     toglieva la riga «'input_boolean.vmc_master_opzione_finestra_clona']) | selectattr(...)» di 12 modelli expand
     della principale e Home Assistant scartava tutta l'Automazione VMC («expected 'all' or 'none' at
     'actions[2].choose[0].sequence[1].target.entity_id'»)."""

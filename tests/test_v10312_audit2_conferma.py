@@ -299,7 +299,7 @@ _ENTITA = re.compile(r"\b(?:input_boolean|input_number|input_text|input_select|b
 
 
 async def test_d1_motore_nativo_letta_dopo_il_comando(hass: HomeAssistant, freezer) -> None:
-    """I 47 modelli del motore nativo (generato_fase4) con il controllo della classe, resi con il motore nativo e con
+    """I 79 modelli del motore nativo (generato_fase4) con il controllo della classe, resi con il motore nativo e con
     Home Assistant (stesso testo Jinja, nomi della fase 4): testi uguali e
     - A2-D1: velocità letta dopo il comando e poi non leggibile: confermato (su 544baef no);
     - ultima lettura riuscita prima del comando: non confermato (A2-R2)."""
@@ -312,7 +312,7 @@ async def test_d1_motore_nativo_letta_dopo_il_comando(hass: HomeAssistant, freez
     c = Contesto(hass)
     funzioni = [getattr(M4, n) for n in dir(M4) if n[:1] == "m" and n[1:].isdigit()]
     modelli = [f for f in funzioni if DOPO in getattr(f, "sorgente", "") or PRIMA in getattr(f, "sorgente", "")]
-    assert len(modelli) == 47, len(modelli)
+    assert len(modelli) == 79, len(modelli)
     adesso = T0.timestamp()
 
     def imposta(stati: dict[str, Any]) -> None:

@@ -52,9 +52,12 @@ from .traduci_jinja import NonTraducibile
 # anche la memoria dell'allerta in corso dopo un comando nuovo («is_state(memoria_ora, 'on')» nella
 # scelta da segnare subito, m0382); gli 8 modelli nuovi spostano di 7 i cinque del Rimando (m0389,
 # m0393, m0394, m0397, m0398) e di 8 gli ultimi tre. 10.3.12 (audit 10.3.12, A1-N4): i 4 modelli nuovi
-# della fine del Congelamento spostano di 4 gli ultimi due (m0858 e m1027).
-INSTRADATI = ["m0012", "m0016", "m0350", "m0353", "m0382", "m0389", "m0393", "m0394", "m0397", "m0398", "m0422",
-              "m0862", "m1031"]
+# della fine del Congelamento spostano di 4 gli ultimi due (m0858 e m1027). 10.3.12 (audit 10.3.12, A4-X1): la
+# condizione del giorno nuovo dell'aria scambiata passa da «>» a «!=» e, in ordine di testo, il secondo modello diventa
+# m0014 (stesso testo di prima, solo rinumerato). 10.3.12 (audit 10.3.12, A2-R1b e A1-N2): i 3 modelli nuovi del
+# Registro Comandi e Scelte spostano di 3 dal quinto in poi (stessi testi, controllato modello per modello).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0385", "m0392", "m0396", "m0397", "m0400", "m0401", "m0425",
+              "m0865", "m1034"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

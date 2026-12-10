@@ -614,7 +614,10 @@ async def test_c4_4_tevsti_altrimenti_come_prima(hass: HomeAssistant, tid: str, 
 async def test_c4_4_tevsti_fine_del_ciclo(hass: HomeAssistant, tid: str, valore_set: str, letta: str,
                                           fine: bool) -> None:
     ciclo = next(p for p in _ramo(tid)["sequence"] if "repeat" in p)
-    _imposta(hass, {SPIA_UMIDITA: "on", SET_UMIDITA: valore_set, LETTURA: letta, BLACK_OUT_RILEVATO: "off"})
+    # 10.3.12 (audit 10.3.12, A2-D1): la velocità letta dopo il comando si riconosce dall'ora dell'ultima lettura
+    # riuscita, quindi anche lo Status Ventola, letto (come sempre in Home Assistant) dopo l'ora del comando
+    _imposta(hass, {SPIA_UMIDITA: "on", SET_UMIDITA: valore_set, LETTURA: letta, BLACK_OUT_RILEVATO: "off",
+                    "sensor.vmc_master_status_ventola": "VMGO,00001,00000"})
     # 10.3.12: anche l'ora del comando (nessuna scelta dell'utente registrata nella prova)
     assert _render(hass, ciclo["repeat"]["until"][0]["value_template"],
                    {"vel_prima_del_comando": letta, "ora_prima_del_comando": 0}) is fine
