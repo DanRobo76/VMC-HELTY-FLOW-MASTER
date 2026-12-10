@@ -138,7 +138,13 @@ def _com_e(hass: HomeAssistant, lampadina: str) -> tuple[Any, ...]:
 
 
 def _tinta_vicina(hs: tuple | None, tinta: float) -> bool:
-    return hs is not None and min(abs(hs[0] - tinta), 360 - abs(hs[0] - tinta)) <= 2
+    """La tinta entro 2° e (10.3.12, audit della 10.3.11, A3-R3) il colore pieno: un bianco ha
+    la tinta 0 del rosso, un arancio tenue la tinta vicina al giallo."""
+    return (
+        hs is not None
+        and min(abs(hs[0] - tinta), 360 - abs(hs[0] - tinta)) <= 2
+        and hs[1] >= 98
+    )
 
 
 @pytest.mark.parametrize("seme", SEMI)

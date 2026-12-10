@@ -1014,7 +1014,10 @@ async def test_notifica_per_scegliere_la_lampadina(hass: HomeAssistant, banco) -
     """Con Invio acceso e nessuna lampadina, la VMC ON-Line: l'avviso (con il titolo della
     notifica del cellulare); senza lampadine a colori spiega che cosa fare; si toglie
     scegliendo la lampadina o spegnendo Invio. Con la VMC fuori linea nessun avviso; torna
-    quando la VMC è di nuovo ON-Line."""
+    quando la VMC è di nuovo ON-Line. 10.3.12 (audit della 10.3.11, A3-R1): compare anche
+    scegliendo «Aggiorna Elenco Lampadine» con Invio acceso (voce 23: con Invio su ON, la VMC
+    ON-Line e nessuna lampadina scelta compare la notifica); fino alla 10.3.11 la prova
+    fissava «nessun avviso finché non è il suo momento»."""
     notifiche = _async_get_or_create_notifications(hass)
     hass.states.async_set(NOME_STATUS, "Sala")
     hass.states.async_set(IP, "OFF-Line")
@@ -1035,9 +1038,10 @@ async def test_notifica_per_scegliere_la_lampadina(hass: HomeAssistant, banco) -
     assert notifiche[NOTIFICA]["message"] == NOTIFICA_DA_SCEGLIERE
     await _scegli(hass, LAMPADINA, SALOTTO)
     assert NOTIFICA not in notifiche
-    # di nuovo «Aggiorna Elenco»: nessun avviso finché non è il suo momento
+    # di nuovo «Aggiorna Elenco» con Invio acceso: l'avviso subito (10.3.12; fino alla
+    # 10.3.11 nessun avviso finché la VMC non tornava ON-Line, che la riga dopo prova ancora)
     await _scegli(hass, LAMPADINA, AGGIORNA_ELENCO)
-    assert NOTIFICA not in notifiche
+    assert notifiche.pop(NOTIFICA)["message"] == NOTIFICA_DA_SCEGLIERE
     hass.states.async_set(IP, "OFF-Line")
     hass.states.async_set(IP, "ON-Line")
     await hass.async_block_till_done()
