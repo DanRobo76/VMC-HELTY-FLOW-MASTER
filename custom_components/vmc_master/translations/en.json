@@ -92,7 +92,7 @@
     },
     "progress": {
       "cerca": "Searching the VMC_xxxxxxxx Wi-Fi networks: a few seconds.",
-      "collega": "Connecting the unit to the {rete_casa} network: 1 to 3 minutes.\n\nThe server Wi-Fi switches to the {rete_vmc} network for about a minute, then goes back as it was. If Home Assistant reaches the home network only through Wi-Fi, this page may lose the connection meanwhile: the procedure goes on anyway. If the window closes, open *Settings → Devices & services → «Add integration» button at the bottom right → VMC Master* again and choose «Continue with the unit just connected».",
+      "collega": "Connecting the unit to the {rete_casa} network: 1 to 3 minutes.\n\nThe server Wi-Fi switches to the {rete_vmc} network for about a minute, then goes back as it was. If Home Assistant reaches the home network only through Wi-Fi, this page may lose the connection meanwhile: the procedure goes on anyway. If the window closes, open *Settings → Devices & services → «Add integration» button at the bottom right → VMC Master* again and choose «Continue with the unit just connected». If the connection fails, a notification says so.",
       "verifica": "Checking IP {ip}: the same unit must answer (up to 30 seconds)."
     },
     "error": {

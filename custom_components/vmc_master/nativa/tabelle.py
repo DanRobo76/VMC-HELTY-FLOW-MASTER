@@ -550,7 +550,7 @@ IMPOSTAZIONI: dict[str, dict[str, Any]] = {'input_boolean.attese_inizializzate':
                                              'name': "Spia all'interno del Calendario Venerdì 2°"},
  'input_boolean.spia_co2_o_voc': {'icon': 'mdi:memory', 'name': 'Spia Inquinanti CO₂ e/o VOC'},
  'input_boolean.spia_co2_o_voc_partenza_ritorno_velocita_0': {'icon': 'mdi:memory',
-                                                              'name': 'Spia di Richiamo Vel. 0 CO₂ e/o VOC '},
+                                                              'name': 'Spia di Richiamo Vel. 0 CO₂ e/o VOC'},
  'input_boolean.spia_umidita_mantenuta_velocita_0': {'icon': 'mdi:memory',
                                                      'name': 'Spia Umidità Velocità 0 Mantenuta'},
  'input_boolean.spia_umidita_velocita_0': {'icon': 'mdi:memory', 'name': 'Spia Umidità Velocità 0'},

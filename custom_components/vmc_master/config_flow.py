@@ -340,6 +340,26 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
         # rete Wi-Fi del server da ripristinare con una password ("" se non serve)
         self._rete_server = ""
         self._task: asyncio.Task | None = None
+        # 10.3.12: lavoro del motore in corso e finestra chiusa (un collegamento non
+        # riuscito a finestra chiusa si segnala con una notifica)
+        self._azione = ""
+        self._finestra_chiusa = False
+
+    @callback
+    def async_remove(self) -> None:
+        """Finestra chiusa (o flusso finito). 10.3.12: se il collegamento era gia' finito
+        con un errore che la finestra non ha ancora mostrato, l'errore arriva con una
+        notifica (non si perde)."""
+        self._finestra_chiusa = True
+        task, self._task = self._task, None
+        if task is None or not task.done() or task.cancelled():
+            return
+        errore = task.exception()
+        if self._azione == "configure" and isinstance(errore, pi.Failure):
+            self.hass.async_create_task(
+                self._async_notifica_collegamento_non_riuscito(errore),
+                f"{DOMAIN}_notifica_collegamento",
+            )
 
     def _nomi_e_ip_in_uso(self, escludi: str | None = None) -> tuple[set[str], set[str]]:
         nomi: set[str] = set()
@@ -504,7 +524,12 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
         return await self.async_step_cerca()
 
     def _avvia(self, azione: str, dati: dict[str, Any] | None = None) -> asyncio.Task:
-        """Avvia il motore in un thread; la barra di avanzamento segue i suoi passi."""
+        """Avvia il motore in un thread; la barra di avanzamento segue i suoi passi.
+
+        10.3.12: come l'Access Point dell'ingranaggio, il lavoro del motore continua anche
+        se la finestra si chiude (Home Assistant annulla solo l'attesa) e un collegamento
+        che non riesce a finestra chiusa si segnala con una notifica."""
+        self._azione = azione
 
         def avanzamento(percento: int) -> None:
             self.hass.loop.call_soon_threadsafe(
@@ -512,11 +537,54 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
             )
 
         async def _esegui() -> dict[str, Any]:
-            return await self.hass.async_add_executor_job(
-                pi.esegui, self.hass.config.config_dir, azione, dati, avanzamento
-            )
+            try:
+                return await self.hass.async_add_executor_job(
+                    pi.esegui, self.hass.config.config_dir, azione, dati, avanzamento
+                )
+            except pi.Failure as errore:
+                if not self._finestra_chiusa:
+                    raise  # lo mostra la finestra («Collegamento non riuscito»)
+                if azione == "configure":
+                    # finestra gia' chiusa: l'errore non si perde
+                    await self._async_notifica_collegamento_non_riuscito(errore)
+                return {}
 
-        return self.hass.async_create_task(_esegui(), f"{DOMAIN}_{azione}")
+        lavoro = self.hass.async_create_background_task(_esegui(), f"{DOMAIN}_{azione}")
+
+        async def _attendi() -> dict[str, Any]:
+            return await asyncio.shield(lavoro)
+
+        return self.hass.async_create_task(_attendi(), f"{DOMAIN}_attesa_{azione}")
+
+    async def _async_notifica_collegamento_non_riuscito(self, errore: pi.Failure) -> None:
+        """Collegamento non riuscito con la finestra chiusa: notifica con il testo della
+        finestra «Collegamento non riuscito» (messaggio del motore e tabella dei lampeggi
+        del LED) e come riprovare."""
+        messaggio = await async_messaggio_errore(self.hass, errore)
+        testi = await async_get_translations(
+            self.hass, self.hass.config.language or "en", "config", {DOMAIN}
+        )
+        chiave = f"component.{DOMAIN}.config.step.errore"
+        titolo = testi.get(f"{chiave}.title", "")
+        descrizione = testi.get(f"{chiave}.description", "{errore}").replace(
+            "{errore}", messaggio
+        )
+        if (self.hass.config.language or "").lower().startswith("it"):
+            riprova = (
+                "Per riprovare: *Impostazioni → Dispositivi e servizi → pulsante "
+                "«Aggiungi integrazione» in basso a destra → VMC Master*."
+            )
+        else:
+            riprova = (
+                "To try again: *Settings → Devices & services → «Add integration» button "
+                "at the bottom right → VMC Master*."
+            )
+        persistent_notification.async_create(
+            self.hass,
+            f"{descrizione}\n\n{riprova}",
+            title=f"VMC Master: {titolo}",
+            notification_id=f"{DOMAIN}_collegamento",
+        )
 
     async def async_step_cerca(
         self, user_input: dict[str, Any] | None = None
@@ -682,6 +750,8 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
         """Il server si collega alla rete della VMC, invia la rete di casa e ritrova la VMC."""
         nuovo = self._task is None
         if nuovo:
+            # avviso di un collegamento precedente non riuscito a finestra chiusa
+            persistent_notification.async_dismiss(self.hass, f"{DOMAIN}_collegamento")
             self._task = self._avvia("configure", self._dati_motore())
         if nuovo or not self._task.done():
             return self.async_show_progress(

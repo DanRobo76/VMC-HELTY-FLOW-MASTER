@@ -216,7 +216,7 @@ command_line:
         - wifi_networks
 # >>> FINE SEZIONE INSTALLA VMC (SOLO MASTER, RIMOSSA DA VMC_SCRIPT_CLONA.SH) <<<
   - sensor:
-      name: vmc_master_status_ip                                                # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 0 RICHIAMI] SENSORE DI RAGGIUNGIBILITA' DELLA VMC: UN SOLO PING OGNI 10 S (3 TENTATIVI A 1 S, DURATA MASSIMA 4 S); USA IL PROTOCOLLO ICMP E NON LA PORTA 5001, QUINDI NON ENTRA IN CONFLITTO CON LE LETTURE TCP DEI SENSORI
+      name: vmc_master_status_ip                                                # [CONFIGURAZIONE, 7 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 0 RICHIAMI] SENSORE DI RAGGIUNGIBILITA' DELLA VMC: UN SOLO PING OGNI 10 S (3 TENTATIVI A 1 S, DURATA MASSIMA 4 S); USA IL PROTOCOLLO ICMP E NON LA PORTA 5001, QUINDI NON ENTRA IN CONFLITTO CON LE LETTURE TCP DEI SENSORI
       unique_id: vmc_master_status_ip
       # Un solo ping: 3 tentativi a 1 s di distanza, durata massima 4 s (prima: lock + 3 tentativi fino a 12 s, causa dei timeout)
       command: >-
@@ -642,6 +642,9 @@ template:
           {% else %}
             mdi:fan-chevron-down
           {% endif %}
+        # 10.3.12: senza un ping (sensore non disponibile, per esempio mentre la VMC si ricarica) non disponibile, mai «ON-Line»
+        availability: >
+          {{ states('sensor.vmc_master_status_ip') in ['ON-Line', 'OFF-Line'] }}
 
   - binary_sensor:
       - default_entity_id: binary_sensor.vmc_master_black_out_rilevato          # [CONFIGURAZIONE, 367 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 446 RICHIAMI] BLACK-OUT RILEVATO: ON QUANDO UNA DELLE CONDIZIONI DEI TRIGGER «BLACK-OUT» DELL'AUTOMAZIONE (STESSO TESTO, 1:1) E' VERA DA ALMENO «ATTESA BLACK-OUT RILEVAZIONE» SECONDI; CON L'AUTOMAZIONE IN MODALITA' QUEUED FA USCIRE I CICLI DI CONFERMA DELLA VELOCITA', COME FACEVA IL RIAVVIO DELLA MODALITA' RESTART
@@ -3788,7 +3791,7 @@ input_text:
     name: "Password Rete VMC"
     initial: "12345678"
     mode: password
-    max: 63
+    max: 32
     icon: mdi:lock
   vmc_master_installa_vmc_rete_casa:                                            # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 3 RICHIAMI] [AUTOMAZIONE, 0 RICHIAMI] PRIMA INSTALLAZIONE VMC: NOME DELLA RETE WI-FI DI CASA, CONSERVATO AL RIAVVIO
     name: "Rete Wi-Fi Casa"
@@ -5397,7 +5400,7 @@ input_boolean:
     icon: mdi:memory
 
   vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0:                        # [CONFIGURAZIONE, 60 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 233 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC PARTENZA DA VELOCITA' 0 E RITORNO A VELOCITA' 0
-    name: "Spia di Richiamo Vel. 0 CO₂ e/o VOC "
+    name: "Spia di Richiamo Vel. 0 CO₂ e/o VOC"
     icon: mdi:memory
 
   vmc_master_spia_velocita_0_co2_o_voc:                                         # [CONFIGURAZIONE, 41 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 210 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI INQUINANTI CO2 E VOC
@@ -35758,8 +35761,11 @@ shell_command:
             raise Failure("invalid_ap_ssid", "Inserire il nome della rete Wi-Fi della VMC (VMC_xxxxxxxx).")
         if not 1 <= len(request["ap_ssid"].encode("utf-8")) <= 32:
             raise Failure("invalid_ap_ssid", "Il nome della rete VMC deve contenere al massimo 32 byte.")
-        if not wifi_password(request["ap_password"]):
-            raise Failure("invalid_ap_password", "Inserire una password valida per la rete VMC: quella iniziale è 12345678.")
+        # 10.3.12: la regola della VMC (la stessa della password cambiata con «VMPW»), non quella di
+        # una rete Wi-Fi qualsiasi: da 8 a 32 caratteri ASCII, senza asterisco in fondo
+        if not 8 <= len(request["ap_password"]) <= 32:
+            raise Failure("invalid_ap_password", "Password della rete VMC non valida: da 8 a 32 caratteri (quella di fabbrica è 12345678).")
+        field32(request["ap_password"], "invalid_ap_password", "La password della rete VMC", 8)
 
 
     def base_request(data, keys):

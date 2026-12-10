@@ -72,7 +72,17 @@ def _icona_status_ip_interfaccia(L: Lettore) -> str:
     return "mdi:fan-alert" if L.v("sensor.status_ip") == "OFF-Line" else "mdi:fan-chevron-down"
 
 
-@modello("sensor.status_ip_interfaccia", icona=_icona_status_ip_interfaccia)
+def _disponibile_status_ip_interfaccia(L: Lettore) -> bool:
+    """10.3.12: senza un ping (sensore non disponibile, per esempio mentre la VMC si ricarica)
+    lo Status VMC non è disponibile: mai «ON-Line» senza un ping «ON-Line»."""
+    return L.v("sensor.status_ip") in ("ON-Line", "OFF-Line")
+
+
+@modello(
+    "sensor.status_ip_interfaccia",
+    icona=_icona_status_ip_interfaccia,
+    disponibile=_disponibile_status_ip_interfaccia,
+)
 def status_ip_interfaccia(L: Lettore) -> str:
     return "OFF-Line" if L.v("sensor.status_ip") in ("OFF-Line",) else "ON-Line"
 
