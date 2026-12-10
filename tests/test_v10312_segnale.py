@@ -18,10 +18,11 @@
    entro 5 s da una chiamata del segnale (``Chiamata.coerente``). Il colore vale da
    ``SATURAZIONE_MIN`` (60) in su e mai fra le tinte dei bianchi caldi (``TINTE_DEI_BIANCHI``,
    20-45 gradi; 10.3.12, audit della 10.3.12, A3-N1: prima 15-45 e da 75 in su, vedi
-   ``test_v10312_audit2_segnale.py``): i controlli con una lampadina
-   Hue «gamut A» (viola hs (262.3, 67.5), azzurro (188.4, 72.5)) provano che i colori che una
-   lampadina non sa fare pieni valgono ancora (con 75 dappertutto il battito in volo non si
-   riconosceva più e la lampadina spenta a mano si riaccendeva viola).
+   ``test_v10312_audit2_segnale.py``; A3-N4: le prove sul bianco con i valori che Home
+   Assistant scrive davvero per ogni modo colore, prima scritti a mano): i controlli con
+   una lampadina Hue «gamut A» (viola hs (262.3, 67.5), azzurro (188.4, 72.5)) provano che i
+   colori che una lampadina non sa fare pieni valgono ancora (con 75 dappertutto il battito
+   in volo non si riconosceva più e la lampadina spenta a mano si riaccendeva viola).
 
 Ogni prova ``test_*`` qui sotto non passa sulla 10.3.11 (tag v10.3.11, 15ba182) e passa con
 la 10.3.12, tranne quelle con «controllo» nel nome, che passano su tutte e due.
@@ -63,6 +64,7 @@ from custom_components.vmc_master.nativa.segnale import (
     passo_prova,
 )
 from tests.test_v1032_segnale import _lampadine_vere
+from tests.test_v10312_audit2_segnale import MODI, LampadinaAColori
 from tests.test_v10311_segnale import Lampadina, _accendi, _fine_fascia, _gira
 from tests.test_v1037_segnale_gruppi import (
     ALFA,
@@ -312,38 +314,101 @@ async def test_panic_durante_la_prova_di_un_gruppo_con_invio_spento(
 
 
 # ============================================== 3. A3-R3: il bianco non è un colore
+# 10.3.12 (audit della 10.3.12, A3-N4): i bianchi come li scrive davvero Home Assistant. Prima
+# la prova usava valori scritti a mano che Home Assistant non scrive per quei modi colore: xy
+# (0.5, 0.415) «circa 2200 K» (per 2200 K una lampadina xy riceve xy (0.579, 0.388), hs (29.72,
+# 83.92)), xy (0.45, 0.41) «circa 2800 K» (riceve (0.516, 0.386), hs (27.93, 62.35)) e xy
+# (0.3127, 0.329) «6500 K» (riceve (0.326, 0.333), hs (48, 1.96)): non vedeva i bianchi caldi
+# che valevano ancora come il rosso o il giallo (A3-N1).
+BIANCHI_IN_KELVIN = {
+    # color_temp_kelvin: hs scritto da Home Assistant per la lampadina hs, xy, rgb o rgbw,
+    # rgbww (bianchi 2000-6535 K)
+    2000: ((30.601, 94.547), (30.504, 93.333), (30.622, 94.51), (30.621, 94.771)),
+    2200: ((29.797, 84.644), (29.72, 83.922), (29.722, 84.706), (29.735, 84.962)),
+    2400: ((29.151, 76.27), (29.062, 75.294), (29.072, 76.078), (29.318, 75.862)),
+    2450: ((29.009, 74.364), (29.043, 73.725), (29.053, 74.51), (28.916, 74.107)),
+    2700: ((28.395, 65.723), (28.554, 65.098), (28.571, 65.882), (28.571, 65.625)),
+    2800: ((28.187, 62.618), (27.925, 62.353), (28.125, 62.745), (27.857, 62.222)),
+    4000: ((26.812, 34.87), (26.966, 34.902), (26.966, 34.902), (27.692, 35.455)),
+    6500: ((49.231, 1.944), (48.0, 1.961), (48.0, 1.961), (60.0, 1.307)),
+}
+BIANCHI = [
+    *[
+        (modo, {"color_temp_kelvin": kelvin}, hs[colonna])
+        for kelvin, hs in BIANCHI_IN_KELVIN.items()
+        for modo, colonna in (("hs", 0), ("xy", 1), ("rgb", 2), ("rgbw", 2), ("rgbww", 3))
+    ],
+    ("rgbww_2200_4000", {"color_temp_kelvin": 2200}, (29.767, 84.314)),
+    ("rgbww_2200_4000", {"color_temp_kelvin": 2700}, (28.475, 65.556)),
+    # il bianco della ruota dei colori (rgb (255, 255, 255)): per Home Assistant ha la tinta
+    # del rosso
+    ("hs", {"rgb_color": [255, 255, 255]}, (0.0, 0.0)),
+    ("xy", {"rgb_color": [255, 255, 255]}, (0.0, 0.392)),  # xy (0.323, 0.329)
+    ("rgb", {"rgb_color": [255, 255, 255]}, (0.0, 0.0)),
+    ("rgbw", {"rgb_color": [255, 255, 255]}, (0.0, 0.0)),  # rgbw (0, 0, 0, 255)
+    ("rgbww", {"rgb_color": [255, 255, 255]}, (0.0, 0.0)),  # rgbww (0, 76, 141, 255, 255)
+    # i canali bianchi
+    ("rgbw", {"rgbw_color": [0, 0, 0, 255]}, (0.0, 0.0)),
+    ("rgbww", {"rgbww_color": [0, 0, 0, 255, 255]}, (27.66, 55.294)),
+    ("rgbww_2200_4000", {"rgbww_color": [0, 0, 0, 255, 255]}, (28.28, 61.569)),
+    ("rgbww", {"rgbww_color": [0, 0, 0, 0, 255]}, (30.622, 94.51)),  # solo il bianco caldo
+    ("rgbww", {"rgbww_color": [0, 0, 0, 255, 0]}, (60.0, 1.569)),  # solo il bianco freddo
+]
+
+
 @pytest.mark.parametrize(
-    ("hs", "modo", "colore"),
-    [
-        # per Home Assistant tinta vicina al colore del segnale, saturazione bassa
-        ((0.0, 0.0), "rgb", ROSSO),  # rgb (255, 255, 255)
-        ((0.0, 0.0), "rgbw", ROSSO),  # rgbw (0, 0, 0, 255)
-        ((0.0, 0.392), "xy", ROSSO),  # xy (0.323, 0.329)
-        ((27.7, 55.3), "rgbww", ROSSO),  # rgbww (0, 0, 0, 255, 255), bianchi 2000-6535 K
-        ((28.4, 65.7), "hs", GIALLO),  # 2700 K
-        ((29.0, 74.4), "hs", GIALLO),  # 2450 K
-        ((30.0, 20.0), "hs", GIALLO),
-        ((210.0, 15.0), "hs", AZZURRO),
-        ((28.6, 65.9), "rgb", GIALLO),  # rgb (255, 167, 87): bianco caldo senza canale bianco
-        ((28.6, 65.9), "rgb", ROSSO),
-        ((28.3, 61.6), "rgbww", ROSSO),  # rgbww (0, 0, 0, 255, 255), bianchi 2200-4000 K
-        ((36.4, 65.9), "xy", GIALLO),  # xy (0.5, 0.415), circa 2200 K
-        ((39.2, 51.0), "xy", GIALLO),  # xy (0.45, 0.41), circa 2800 K
-        ((186.0, 3.9), "xy", AZZURRO),  # xy (0.3127, 0.329), 6500 K
+    ("modo", "richiesta", "hs"),
+    BIANCHI,
+    ids=[
+        f"{modo}-{next(iter(r.values()))}".replace(" ", "")
+        + ("K" if "color_temp_kelvin" in r else "")
+        for modo, r, _hs in BIANCHI
     ],
 )
-def test_il_bianco_non_vale_come_il_colore(
-    hs: tuple[float, float], modo: str, colore: tuple[int, int, int]
+async def test_il_bianco_non_vale_come_il_colore(
+    hass: HomeAssistant, modo: str, richiesta: dict[str, Any], hs: tuple[float, float]
 ) -> None:
-    """``come_mandata`` e ``colore_vicino`` (che usa anche ``Chiamata.coerente``): un bianco
-    alla stessa luminosità non è il colore del segnale (saturazione sotto ``SATURAZIONE_MIN``
-    = 60; 10.3.12, audit della 10.3.12, A3-N1: mai fra le ``TINTE_DEI_BIANCHI``, 20-45 gradi,
-    prima 15-45 con ``SATURAZIONE_MIN_BIANCHI`` = 75, tolta)."""
-    stato = State(SALOTTO, STATE_ON, {"color_mode": modo, "hs_color": hs, "brightness": 153})
-    assert come_mandata(stato, colore, 60) is False
+    """Una lampadina solo a colori (un solo modo colore) diventa bianca per un'altra
+    automazione (``light.turn_on`` con il bianco, alla luminosità 153 del segnale al 60 %):
+    Home Assistant le manda il bianco nel suo modo e scrive lo stato (``hs_color`` compreso)
+    dal colore che la lampadina dice di avere. Quel bianco non vale come nessun colore del
+    segnale: né per ``come_mandata`` (lampadina sola) né per ``colore_vicino`` (gruppo,
+    ``Chiamata.coerente``). 10.3.12 (audit della 10.3.12, A3-N4): prima i valori erano scritti
+    a mano e i bianchi caldi da 2000 a 2400 K, che Home Assistant scrive con la tinta 29-31 e
+    la saturazione da 75, mancavano (A3-N1: valevano come il rosso o il giallo)."""
+    oggetto = modo.split("_")[0]
+    lampadina = LampadinaAColori("alfa", MODI[oggetto])
+    if modo == "rgbww_2200_4000":
+        lampadina._attr_min_color_temp_kelvin = 2200  # noqa: SLF001
+        lampadina._attr_max_color_temp_kelvin = 4000  # noqa: SLF001
+    await (await aggiungi_con_piattaforme(hass))("light", [lampadina])
+    await hass.async_block_till_done()
+    await hass.services.async_call(
+        "light", "turn_on", {"entity_id": "light.alfa", "brightness": 153, **richiesta},
+        blocking=True,
+    )
+    stato = hass.states.get("light.alfa")
+    assert stato.attributes["color_mode"] == oggetto
+    assert stato.attributes["brightness"] == 153
+    assert stato.attributes["hs_color"] == pytest.approx(hs, abs=0.002)
+    colori = {"rosso": ROSSO, "giallo": GIALLO, "verde": VERDE, "azzurro": AZZURRO,
+              "viola": VIOLA}
+    vale = [
+        nome
+        for nome, colore in colori.items()
+        if come_mandata(stato, colore, 60)
+        or modulo.colore_vicino(stato.attributes["hs_color"], colore)
+    ]
+    assert vale == []
+
+
+def test_soglie_del_bianco() -> None:
+    """Le soglie di ``colore_vicino``: il colore vale da ``SATURAZIONE_MIN`` (60) in su e mai
+    fra le ``TINTE_DEI_BIANCHI`` (20-45 gradi; 10.3.12, audit della 10.3.12, A3-N1: prima 15-45
+    con ``SATURAZIONE_MIN_BIANCHI`` = 75, tolta)."""
     assert modulo.SATURAZIONE_MIN == 60.0
     assert modulo.TINTE_DEI_BIANCHI == (20.0, 45.0)
-    assert modulo.colore_vicino(hs, colore) is False
+    assert not hasattr(modulo, "SATURAZIONE_MIN_BIANCHI")
 
 
 @pytest.mark.parametrize(
@@ -410,12 +475,17 @@ FISSI = {
     [
         ("rosso", {"rgb_color": [255, 255, 255]}),
         ("rosso", {"xy_color": [0.323, 0.329]}),
-        ("giallo", {"hs_color": [28.4, 65.7]}),  # bianco caldo 2700 K, in un modo a colori
+        # 10.3.12 (audit della 10.3.12, A3-N4): i bianchi caldi come Home Assistant li manda
+        # a una lampadina solo a colori (color_temp_kelvin → hs; prima 2700 K scritto a mano
+        # come (28.4, 65.7) e nessun bianco da 2000 a 2400 K, che valeva come il colore: A3-N1)
+        ("giallo", {"hs_color": [28.395, 65.723]}),  # 2700 K
+        ("giallo", {"hs_color": [29.797, 84.644]}),  # 2200 K
+        ("rosso", {"hs_color": [29.797, 84.644]}),  # 2200 K
         ("giallo", {"hs_color": [30.0, 20.0]}),
         ("azzurro", {"hs_color": [210.0, 15.0]}),
     ],
-    ids=["rosso_rgb_bianco", "rosso_xy_bianco", "giallo_2700K", "giallo_bianco_caldo",
-         "azzurro_bianco_freddo"],
+    ids=["rosso_rgb_bianco", "rosso_xy_bianco", "giallo_2700K", "giallo_2200K", "rosso_2200K",
+         "giallo_bianco_caldo", "azzurro_bianco_freddo"],
 )
 async def test_altra_automazione_mette_il_bianco(
     hass: HomeAssistant, banco, freezer, fisso: str, dati: dict[str, Any]
