@@ -1296,7 +1296,9 @@ class Chiamata:
 
     def coerente(self, vecchio: State | None, nuovo: State) -> bool:
         """Il cambio da ``vecchio`` a ``nuovo`` può venire dalla chiamata: spenta per uno
-        spegnimento, accesa per un'accensione e, per un colore del segnale, niente che si
+        spegnimento, accesa per un'accensione (anche ogni stato acceso per la chiamata che
+        rimette la lampadina com'era, ``ripristino``) e, per un colore del segnale
+        (``_accendi``: ``rgb_color`` e ``brightness_pct``), niente che si
         allontani da quello mandato: il modo, la tinta e (senza transizione: nel respiro la
         luminosità è di passaggio) la luminosità, se cambiano, vanno a quelli mandati
         (``colore_vicino``, dalla 10.3.12 anche con la saturazione: un bianco non è il rosso
@@ -1309,8 +1311,12 @@ class Chiamata:
             return nuovo.state == STATE_OFF
         if nuovo.state != STATE_ON:
             return False
-        if (colore := self.dati.get(ATTR_RGB_COLOR)) is None:
-            return True  # la lampadina rimessa com'era
+        colore = self.dati.get(ATTR_RGB_COLOR)
+        if colore is None or ATTR_BRIGHTNESS_PCT not in self.dati:
+            # la lampadina rimessa com'era (``ripristino``; 10.3.12, audit della 10.3.12,
+            # A3-N3: anche quella con il colore in rgb, che non ha ``brightness_pct``: prima
+            # valeva come un colore del segnale e la luminosità cambiata dava KeyError)
+            return True
         prima, dopo = (vecchio.attributes if vecchio is not None else {}), nuovo.attributes
 
         def cambiato(chiave: str) -> Any:

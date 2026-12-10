@@ -19,6 +19,15 @@
    come il colore del segnale anche il colore come lo mostra una lampadina Hue dei gamut A, B e
    C (``rese_hue``, entro ``TOLLERANZA_RESA``). I controlli: lo stesso colore su una lampadina
    in hs (che lo mostrerebbe pieno) e i bianchi su una «gamut B» si correggono.
+3. A3-N3: la chiamata che rimette com'era una lampadina rgb (``ripristino``: ``rgb_color`` e
+   ``brightness`` della fotografia, senza ``brightness_pct``) era presa per un colore del
+   segnale da ``Chiamata.coerente``: se lo stato che ne veniva aveva la tinta vicina alla
+   fotografia e la luminosità cambiata, mentre un segnale nuovo era già partito, ``coerente``
+   leggeva ``brightness_pct``: KeyError nell'ascolto dei cambi (errore nel log di Home
+   Assistant, cambio della lampadina non gestito). Ora la chiamata senza ``brightness_pct`` è
+   una lampadina rimessa com'era (come quelle senza ``rgb_color``). Dopo A3-N1 il caso
+   trovato dall'audit (fotografia arancio, un bianco caldo di 2100 K) non arriva più alla riga
+   sbagliata: le prove usano fotografie con un colore saturo fuori dalle tinte dei bianchi.
 
 Ogni prova ``test_*`` qui sotto non passa sulla 10.3.12 di prima (544baef) e passa con la
 correzione, tranne quelle con «controllo» nel nome, che passano su tutte e due.
@@ -52,16 +61,23 @@ from custom_components.vmc_master.nativa.segnale import (
     AZZURRO,
     GIALLO,
     ROSSO,
+    SOLO_ALLERTE,
     VERDE,
     VIOLA,
+    Chiamata,
     come_mandata,
+    ripristino,
 )
 from tests.test_v101_voce_notifiche import (
     rete_finta,  # noqa: F401  # la fixture automatica (VMC finta, nessuna rete)
 )
+from tests.test_v1037_segnale_lampadina import CNE
 from tests.test_v103_segnale_luminoso import (  # noqa: F401  (banco: fixture)
     INVIO,
+    IP,
     LAMPADINA,
+    LUMINOSITA,
+    STATI,
     _avanza,
     _ora,
     _scegli,
@@ -485,3 +501,68 @@ async def test_hue_gamut_b_bianco_freddo_sull_azzurro(
     assert _turn_on(alfa) - prima == 2  # l'automazione e l'azzurro rimesso
     assert segnale._correzioni == {alfa.entity_id: 1}  # noqa: SLF001
     assert _hs(hass, alfa.entity_id) == pytest.approx(resa_hue(AZZURRO, "B"), abs=1)
+
+
+# ================================= 3. A3-N3: la lampadina rgb rimessa com'era, senza errori
+@pytest.mark.parametrize(
+    ("foto_rgb", "dopo"),
+    [
+        ((60, 90, 255), {"hs_color": (226.6, 76.5), "brightness": 89}),  # luminosità cambiata
+        ((255, 0, 140), {"hs_color": (327.1, 100.0), "brightness": 30}),
+        ((60, 90, 255), {"hs_color": (300.0, 76.5), "brightness": 247}),  # tinta lontana
+    ],
+)
+def test_chiamata_che_rimette_una_lampadina_rgb(
+    foto_rgb: tuple[int, int, int], dopo: dict[str, Any]
+) -> None:
+    """``Chiamata.coerente`` con la chiamata che rimette com'era una lampadina rgb (dalla sua
+    fotografia: ``rgb_color`` e ``brightness``, niente ``brightness_pct``): lo stato che ne
+    viene è della chiamata, qualunque siano tinta e luminosità (come per le fotografie in hs,
+    xy, temperatura). Prima: KeyError «brightness_pct» con la tinta vicina alla fotografia e la
+    luminosità cambiata, «non del segnale» con la tinta lontana."""
+    foto = {"entity_id": "light.alfa", "acceso": True, "brightness": 247, "color_mode": "rgb",
+            "rgb_color": list(foto_rgb)}
+    servizio, dati = ripristino(foto)
+    assert "brightness_pct" not in dati and dati["rgb_color"] == list(foto_rgb)
+    chiamata = Chiamata(servizio, dati, frozenset({"light.alfa"}))
+    attributi = {"supported_color_modes": ["rgb"], "color_mode": "rgb"}
+    vecchio = State("light.alfa", STATE_ON, {**attributi, "hs_color": (0.0, 100.0),
+                                             "brightness": 150})
+    nuovo = State("light.alfa", STATE_ON, {**attributi, **dopo})
+    assert chiamata.coerente(vecchio, nuovo) is True
+
+
+async def test_lampadina_rgb_rimessa_mentre_parte_un_segnale_nuovo(
+    hass: HomeAssistant, banco, freezer, caplog: pytest.LogCaptureFixture
+) -> None:
+    """Dallo scenario dell'audit sequenze_lunghe-000302, con una fotografia blu (rgb (60, 90,
+    255) a luminosità 247): rosso fisso al 35 % con «Solo Allerte»; la VMC scrive il LED
+    «bianco» (la lampadina va rimessa com'era) e subito dopo la spia «Comando non eseguito»
+    (viola lampeggio, una fotografia nuova). Lo stato della lampadina rimessa arriva con la
+    fotografia nuova già presa: nessun errore nel log e la lampadina lampeggia viola. Prima:
+    «KeyError: 'brightness_pct'» nell'ascolto dei cambi."""
+    hass.states.async_set(IP, "ON-Line")
+    hass.states.async_set(CNE, "off")
+    alfa = LampadinaAColori("alfa", ColorMode.RGB)
+    alfa._applica({ATTR_RGB_COLOR: (60, 90, 255), ATTR_BRIGHTNESS: 247})  # noqa: SLF001
+    freezer.move_to(_ora(10) + timedelta(seconds=5))
+    await (await aggiungi_con_piattaforme(hass))("light", [alfa])
+    await hass.async_block_till_done()
+    _vmc(hass, "rosso", "Velocità 3")
+    await banco()
+    await _servizio(hass, "number", "set_value", LUMINOSITA, value=35)
+    await _scegli(hass, STATI, SOLO_ALLERTE)
+    await _scegli(hass, LAMPADINA, alfa.entity_id)
+    await _servizio(hass, "switch", "turn_on", INVIO)
+    await _avanza(hass, freezer, 2)
+    assert _testo(hass) == "Rosso fisso"
+    caplog.clear()
+    _vmc(hass, "bianco", "Velocità 4")
+    hass.states.async_set(CNE, "on")
+    await hass.async_block_till_done()
+    await _avanza(hass, freezer, 2)
+    errori = [r.getMessage() for r in caplog.records if r.levelname in ("ERROR", "CRITICAL")]
+    assert errori == []
+    assert "KeyError" not in caplog.text
+    assert _testo(hass) == "Viola, lampeggio veloce"
+    assert alfa.chiamate[-1][1].get("rgb_color") == VIOLA
