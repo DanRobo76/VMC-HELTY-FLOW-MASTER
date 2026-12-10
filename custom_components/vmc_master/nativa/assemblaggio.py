@@ -30,9 +30,11 @@ template, tcp, ping e rest):
   il suo motore (una lampadina a colori mostra lo stato della VMC), agganciato agli script
   del motore (``ScriptInterno.aggancia``);
 - «Pulisci cronologia Entità» (10.3.12): lo script del package cancella lo storico delle
-  entità che nomina con il loro entity_id; l'aggancio ``_pulisci_cronologia`` cancella
-  quello di tutte le altre entità della VMC (``_fuori_dalla_pulizia_del_package``), così
-  lo storico si cancella per tutte le entità della VMC, ognuna una volta sola;
+  entità che nomina con il loro entity_id (quello di adesso, anche se l'utente lo ha
+  cambiato: audit della 10.3.12, A4-X4, ``Contesto.chiama_servizio``); l'aggancio
+  ``_pulisci_cronologia`` cancella quello di tutte le altre entità della VMC
+  (``_fuori_dalla_pulizia_del_package``), così lo storico si cancella per tutte le entità
+  della VMC, ognuna una volta sola;
 - «Entità escluse dal Recorder» (10.3.12, ``SensoreEscluseRecorder``): le entità della VMC
   che il Recorder di Home Assistant non registra, riscritto quando ci sono tutte;
 - le statistiche orarie dei due totali dell'aria scambiata (10.3.8, statistiche.py):

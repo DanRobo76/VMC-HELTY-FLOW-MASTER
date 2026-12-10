@@ -111,6 +111,7 @@ from .memoria import (
     STATISTICA_UMIDITA,
     calcola_medie,
 )
+from .statistiche import di_adesso
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -675,6 +676,11 @@ async def leggi_statistiche(hass: HomeAssistant, nome: str) -> dict[str, Any] | 
     Assistant che l'azione salterebbe; con un errore che fermerebbe l'azione (registro
     assente, cioè servizio che non c'è, o un errore che non è di Home Assistant)
     ``UpdateFailed``: le medie non si scrivono, come oggi.
+
+    10.3.12 (audit della 10.3.12, A4-X4): le statistiche dei due sensori con il loro entity_id
+    di adesso (``di_adesso``: se l'utente lo ha cambiato, il Recorder ha spostato le
+    statistiche sull'entity_id nuovo); nella risposta tornano sotto l'entity_id di fabbrica,
+    quello che legge ``calcola_medie``.
     """
     # 10.3.12: «84 giorni fa» in UTC, come i filtri delle medie: in ora locale, dal passaggio
     # all'ora legale e per 84 giorni, sarebbe 84 giorni meno un'ora e i giorni di dati
@@ -682,17 +688,21 @@ async def leggi_statistiche(hass: HomeAssistant, nome: str) -> dict[str, Any] | 
     inizio = (dt_util.utcnow() - timedelta(days=GIORNI_STATISTICHE)).replace(
         microsecond=0
     )
-    dati = {
-        "statistic_ids": [
+    di_fabbrica = {
+        di_adesso(hass, entity_id): entity_id
+        for entity_id in (
             f"sensor.vmc_{nome}_{statistica}"
             for statistica in (STATISTICA_TEMPERATURA, STATISTICA_UMIDITA)
-        ],
+        )
+    }
+    dati = {
+        "statistic_ids": list(di_fabbrica),
         "start_time": inizio.isoformat(),
         "period": "hour",
         "types": ["mean"],
     }
     try:
-        return await hass.services.async_call(
+        risposta = await hass.services.async_call(
             "recorder", "get_statistics", dati, blocking=True, return_response=True
         )
     except HomeAssistantError as err:
@@ -706,6 +716,14 @@ async def leggi_statistiche(hass: HomeAssistant, nome: str) -> dict[str, Any] | 
         raise UpdateFailed(
             f"Statistiche per le medie non lette: {motivo_errore(err)}"
         ) from err
+    if not isinstance(risposta, dict) or not isinstance(
+        statistiche := risposta.get("statistics"), dict
+    ):
+        return risposta
+    return {
+        **risposta,
+        "statistics": {di_fabbrica.get(k, k): v for k, v in statistiche.items()},
+    }
 
 
 class LetturaMedie(DataUpdateCoordinator[dict[str, float | int | None]]):

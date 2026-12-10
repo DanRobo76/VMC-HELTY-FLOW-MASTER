@@ -21,6 +21,12 @@ mancanti dell'avvio e almeno 30 s dopo l'azzeramento (come lo script: Home Assis
 salvato le statistiche con l'ultimo valore prima dell'azzeramento). Lo storico
 dall'azzeramento in poi e le statistiche restano; se lo script ha già cancellato lo storico non
 c'è più nessun azzeramento da trovare e non si cancella nulla.
+
+10.3.12 (audit della 10.3.12, A4-X4): l'utente può cambiare l'entity_id di un'entità della VMC
+(Impostazioni → Entità) e il Recorder sposta storico e statistiche sull'entity_id nuovo. Ogni
+cancellazione e ogni lettura nel Recorder usa quindi l'entity_id di adesso (``di_adesso``): le
+statistiche dei due totali, lo storico rimasto da cancellare, i passi ``recorder.purge_entities``
+degli script del motore e le statistiche delle medie.
 """
 
 from __future__ import annotations
@@ -32,8 +38,11 @@ from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import recorder
 from homeassistant.util import dt as dt_util
+
+from ..const import DOMAIN
 
 if TYPE_CHECKING:
     from .motore.interni import Aggancio
@@ -50,6 +59,16 @@ dopo l'azzeramento, quando Home Assistant ha già salvato le statistiche (10.3.1
 def statistiche_della_vmc(nome: str) -> list[str]:
     """Gli id delle statistiche (gli entity_id) dei due totali della VMC ``nome``."""
     return [f"sensor.vmc_{nome}_{oggetto}" for oggetto in OGGETTI_TOTALI]
+
+
+def di_adesso(hass: HomeAssistant, entity_id: str) -> str:
+    """L'entity_id di adesso di un'entità della VMC, dal suo entity_id di fabbrica
+    (10.3.12, audit A4-X4): l'utente può cambiarlo (Impostazioni → Entità), l'unique_id
+    resta l'oggetto di fabbrica (``vmc_‹nome›_‹oggetto›``). Un entity_id che non è di
+    un'entità della VMC (un valore interno del motore, un'entità di un'altra integrazione)
+    resta com'è."""
+    dominio, _, oggetto = entity_id.partition(".")
+    return er.async_get(hass).async_get_entity_id(dominio, DOMAIN, oggetto) or entity_id
 
 
 def _numero(stato: str) -> float | None:
@@ -92,20 +111,21 @@ class StatisticheTotali:
         # all'avvio di Home Assistant il recorder è pronto dopo aver messo in coda le
         # statistiche mancanti: la cancellazione arriva dopo
         await istanza.async_recorder_ready.wait()
-        azzerato = await istanza.async_add_executor_job(self._ultimo_azzeramento)
+        # 10.3.12 (A4-X4): gli entity_id di adesso dei due totali
+        totali = [di_adesso(self.hass, s) for s in statistiche_della_vmc(self.nome)]
+        azzerato = await istanza.async_add_executor_job(
+            self._ultimo_azzeramento, totali[0]
+        )
         if azzerato is None:
             return
         await asyncio.sleep((azzerato + ATTESA_PULIZIA - dt_util.utcnow()).total_seconds())
-        istanza.queue_task(
-            PurgeEntitiesTask(set(statistiche_della_vmc(self.nome)).__contains__, azzerato)
-        )
+        istanza.queue_task(PurgeEntitiesTask(set(totali).__contains__, azzerato))
 
-    def _ultimo_azzeramento(self) -> datetime | None:
-        """L'istante dell'ultimo azzeramento del totale nel database (nel thread del
+    def _ultimo_azzeramento(self, totale: str) -> datetime | None:
+        """L'istante dell'ultimo azzeramento del ``totale`` nel database (nel thread del
         recorder): l'ultimo 0 salvato subito dopo un valore sopra 0."""
         from homeassistant.components.recorder.history import state_changes_during_period
 
-        totale = statistiche_della_vmc(self.nome)[0]
         stati = state_changes_during_period(
             self.hass,
             dt_util.utc_from_timestamp(0),
@@ -133,5 +153,5 @@ class StatisticheTotali:
         if "recorder" not in self.hass.config.components:
             return
         recorder.get_instance(self.hass).async_clear_statistics(
-            statistiche_della_vmc(self.nome)
+            [di_adesso(self.hass, s) for s in statistiche_della_vmc(self.nome)]
         )

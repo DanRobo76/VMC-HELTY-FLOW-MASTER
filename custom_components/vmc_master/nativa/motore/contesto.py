@@ -46,6 +46,7 @@ from jinja2.runtime import new_context
 from jinja2.utils import _PassArg
 
 from ...trasforma import rinomina
+from ..statistiche import di_adesso
 from ..voce import SERVIZIO_DI_OGGI
 from . import jinja as J
 from .esecuzione import ErroreCondizione, Modello
@@ -71,8 +72,21 @@ _ALTRI_BERSAGLI = ("device_id", "area_id", "floor_id", "label_id")
 AGGIORNA_ENTITA = "homeassistant.update_entity"
 # Cancella dal database lo storico di entità: senza il Recorder (versione nativa senza
 # ``recorder:`` né ``default_config``) il servizio non c'è e il passo non fa nulla, lo script va
-# avanti (10.3.12, audit A4-X3).
+# avanti (10.3.12, audit A4-X3); le entità della VMC con l'entity_id di adesso, anche se
+# l'utente l'ha cambiato (10.3.12, audit A4-X4).
 PULIZIA_STORICO = "recorder.purge_entities"
+
+
+def _storico_di_adesso(
+    hass: HomeAssistant, valori: dict[str, Any] | None
+) -> dict[str, Any] | None:
+    """I dati o il bersaglio di ``recorder.purge_entities`` con gli entity_id di adesso
+    delle entità della VMC (``di_adesso``): il Recorder sposta lo storico sull'entity_id
+    nuovo."""
+    if not valori or (entita := valori.get(ATTR_ENTITY_ID)) is None:
+        return valori
+    adesso = [di_adesso(hass, entity_id) for entity_id in cv.ensure_list(entita)]
+    return {**valori, ATTR_ENTITY_ID: adesso}
 
 
 def _solo_interni(memoria: MemoriaInterna, validati: Mapping[str, Any]) -> bool:
@@ -392,7 +406,9 @@ class Contesto:
         vanno a ``ScritturaComandi``. Con la voce delle Notifiche Audio (10.1, ``voce``)
         ``tts.google_translate_say`` va alla voce scelta per la VMC. Senza il Recorder
         ``recorder.purge_entities`` non fa nulla (10.3.12, ``PULIZIA_STORICO``): nel package
-        il Recorder c'è sempre, nella versione nativa può mancare e lo script non si ferma.
+        il Recorder c'è sempre, nella versione nativa può mancare e lo script non si ferma;
+        con il Recorder cancella lo storico delle entità della VMC con il loro entity_id di
+        adesso (10.3.12).
         """
         dominio, _, servizio = dominio_servizio.partition(".")
         if self.timer is not None and dominio.lower() in (
@@ -471,12 +487,16 @@ class Contesto:
             dominio_servizio, dati, bersaglio = self.voce.chiamata(dati, bersaglio)
             dominio, _, servizio = dominio_servizio.partition(".")
         servizi = self.hass.services
-        if dominio_servizio == PULIZIA_STORICO and not servizi.has_service(
-            dominio, servizio
-        ):
-            # 10.3.12 (audit A4-X3): senza il Recorder non c'è storico da cancellare; prima lo
-            # script si fermava qui («Azzera Totale Aria Scambiata» non azzerava mai i totali)
-            return None
+        if dominio_servizio == PULIZIA_STORICO:
+            if not servizi.has_service(dominio, servizio):
+                # 10.3.12 (audit A4-X3): senza il Recorder non c'è storico da cancellare;
+                # prima lo script si fermava qui («Azzera Totale Aria Scambiata» non azzerava
+                # mai i totali)
+                return None
+            # 10.3.12 (audit A4-X4): gli entity_id di adesso (prima quelli di fabbrica: lo
+            # storico delle entità rinominate dall'utente restava)
+            dati = _storico_di_adesso(self.hass, dati)
+            bersaglio = _storico_di_adesso(self.hass, bersaglio)
         if servizi.has_service(dominio, servizio):
             supporto = servizi.supports_response(dominio, servizio)
             if supporto == SupportsResponse.ONLY and not risposta:
