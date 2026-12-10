@@ -117,8 +117,8 @@ description: >-
   - Ripristina la Velocità precedente in caso di Black-Out, se la VMC ha una
   linea dedicata e/o se installato un relè domotico (salvo se nel frattempo si è
   scelta un'altra Velocità, che resta), anche dopo un taglio della corrente
-  troppo breve per essere rilevato o avvenuto a Home Assistant spento, se la VMC
-  riparte da sola a Velocità 1; durante una Fascia del
+  troppo breve per essere rilevato o avvenuto a Home Assistant spento; durante
+  una Fascia del
   Calendario, al ritorno della corrente, la VMC riparte con la Velocità della
   Fascia in corso (se nel frattempo la Fascia è finita, si arresta);
 
@@ -228,17 +228,16 @@ description: >-
   ha scelto un'altra Velocità, quella resta);
 
   - Black-Out: 32 Secondi per il Rilevamento e per il Ripristino; una Velocità
-  scelta dopo il ritorno della corrente e prima del ripristino (Telecomando,
-  scheda o App) resta e il ripristino non avviene (la Velocità 1 scelta
-  dall'App con la VMC già a Velocità 1 no: l'automazione non la distingue
-  dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi da sola a
-  Velocità 1); le
+  scelta dopo il ritorno della corrente e prima del ripristino (finestra
+  Telecomando, scheda o App) resta e il ripristino non avviene (la Velocità 1
+  scelta dall'App con la VMC già a Velocità 1 no: l'automazione non la
+  distingue dalla ripartenza della VMC dopo un Black-Out); le
   allerte in corso la trattano come una scelta fatta durante l'allerta
-  (Congelamento e Δ Temp. impongono comunque la loro Velocità); se la VMC
-  riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve per il
-  Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna
-  leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo
-  l'ultima lettura), la ripartenza vale come un Black-Out: 32 Secondi dopo che
+  (Congelamento e Δ Temp. impongono comunque la loro Velocità); un taglio della
+  corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento
+  (la velocità della VMC torna leggibile a Velocità 1 senza un comando di
+  un'altra Velocità mandato dopo l'ultima lettura) vale come un Black-Out: 32
+  Secondi dopo che
   la VMC è di nuovo ON-Line con la velocità leggibile (dopo un riavvio di Home
   Assistant, a 1° gruppo del riallineamento riattivato) la VMC torna alla
   Velocità letta prima del taglio, o durante una Fascia riparte con la Velocità
@@ -263,7 +262,8 @@ description: >-
   riallineamento); se invece la VMC risponde al ping ma la sua velocità non si
   legge (porta 5001), dopo 32 Secondi la Fascia smette di ripetere il comando e,
   appena la velocità torna leggibile, la Fascia riparte, salvo se nel frattempo
-  la Velocità è cambiata (per esempio con il Telecomando); lo stesso vale per la
+  la Velocità è cambiata (per esempio con la finestra Telecomando); lo stesso
+  vale per la
   Velocità 0 di fine Fascia e per il comando dato spegnendo l'interruttore del
   Calendario durante una Fascia (Velocità 0, o Velocità 1 con Inquinanti):
   appena la velocità torna leggibile il comando viene ripetuto, anche con
@@ -288,7 +288,8 @@ description: >-
 
   CAMBIO MANUALE DELLA VELOCITÀ: ogni comando dell'automazione viene ripetuto ogni
   4-5 Secondi finché la VMC non lo esegue; se nel frattempo si sceglie un'altra
-  Velocità (Telecomando, scheda o App), la ripetizione si interrompe e la scelta
+  Velocità (finestra Telecomando, scheda o App), la ripetizione si interrompe e
+  la scelta
   viene rispettata e gestita dalle regole sopra (es. memorizzata dal Lim. Δ PdR o
   dall'Umidità). Fanno eccezione Congelamento e Δ Temp., che impongono comunque la
   loro Velocità, gli Inquinanti ancora presenti, che riavviano la VMC fermata a

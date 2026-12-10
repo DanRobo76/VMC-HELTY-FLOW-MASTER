@@ -67,6 +67,8 @@ from .traduci_scheda import (
     ENTITA_NUOVE,
     ENTITA_RIGHE_NUOVE,
     ENTITA_SEGNALE,
+    IMMAGINI,
+    IMMAGINI_DI_PRIMA,
     PEZZO_SOTTOMENU,
     PREMI,
     PROFILI,
@@ -257,8 +259,12 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # riquadro di conferma di «Pulisci cronologia Entità» e la voce 20, con i valori
         # orari dei due totali dell'aria scambiata; 10.3.11: + «Azzurro» nella riga dell'Umidità
         # della tabella dei colori della voce 22, i 3 giorni per difetto del riquadro «Rischio
-        # Muffa: Status Medie» e l'esempio dell'85° giorno della voce 19
-        "testo": 99,
+        # Muffa: Status Medie» e l'esempio dell'85° giorno della voce 19; 10.3.12: + i 75
+        # indirizzi delle immagini (VMC-HELTY-FLOW-MASTER), i 5 testi del Black-Out e della
+        # finestra Telecomando della voce 17 (CORREZIONI_10312), la Nota VMC di nuovo ON-Line
+        # della voce 1, i 2 titoli «Finestra Telecomando.» delle voci 2 e 3 e la «Zona Notte»
+        # della voce 8
+        "testo": 183,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -271,8 +277,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     }
     # 10.3.7: + 1 testo (Segnale Luminoso) e + 1 voce dell'elenco (ultime aperture di
     # Opzioni); 10.3.8: + 2 testi (valori orari dei due totali); 10.3.11: + 5 testi («Azzurro»,
-    # i 3 giorni per difetto dello Status Medie, l'esempio dell'85° giorno)
-    assert sum(per_tipo.values()) == 2459
+    # i 3 giorni per difetto dello Status Medie, l'esempio dell'85° giorno); 10.3.12: + 84 testi
+    # (75 indirizzi delle immagini e 9 testi delle voci 1, 2, 3, 8 e 17)
+    assert sum(per_tipo.values()) == 2543
 
 
 # ------------------------------------------------------------------------ i testi
@@ -344,7 +351,6 @@ def test_nessun_testo_non_piu_vero(schede) -> None:
 
 # Il repository di prima, cercato anche nei commenti dell'intestazione del file
 _REPOSITORY_DI_PRIMA = TESTI_NON_PIU_VERI["repository di prima"]
-_IMMAGINI = "https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/"
 
 
 def _intestazione(testo: str) -> list[str]:
@@ -357,14 +363,17 @@ def test_link_al_repository_nuovo(traduzione) -> None:
     """Nel file della scheda tradotta, commenti compresi, ogni link al repository
     dell'integrazione va a VMC-HELTY-FLOW-MASTER (il proprietario rinomina
     VMC-HELTY-FLOW-MARKETPLACE): copyright dell'intestazione, pagina del Marketplace e
-    GitHub in Informazioni. I 75 indirizzi delle immagini restano quelli (mai spostare
-    file: le schede installate puntano a percorsi fissi). L'intestazione resta una cornice di «#» larga
+    GitHub in Informazioni. 10.3.12 (O1): anche i 75 indirizzi delle immagini, con gli stessi
+    percorsi e gli stessi «?v=» (mai spostare file: le schede installate puntano a percorsi
+    fissi; il repository della beta è archiviato). L'intestazione resta una cornice di «#» larga
     uguale; dalla 9.0.0b46 cambia anche la versione della scheda nativa (riga 3)."""
     oggi, domani = scheda_master(), traduzione.testo
     assert len(_REPOSITORY_DI_PRIMA.findall(oggi)) == 3
     assert _REPOSITORY_DI_PRIMA.findall(domani) == []
-    assert domani.count("VMC-HELTY-FLOW-MASTER") == 3
-    assert oggi.count(_IMMAGINI) == domani.count(_IMMAGINI) == 75
+    assert domani.count("VMC-HELTY-FLOW-MASTER") == 3 + 75
+    assert oggi.count(IMMAGINI_DI_PRIMA) == domani.count(IMMAGINI) == 75
+    assert domani.count(IMMAGINI_DI_PRIMA) == oggi.count(IMMAGINI) == 0
+    assert oggi.replace(IMMAGINI_DI_PRIMA, IMMAGINI).count(IMMAGINI) == 75
     righe_oggi, righe_domani = _intestazione(oggi), _intestazione(domani)
     assert len(righe_oggi) == len(righe_domani) == 39
     assert [len(r) for r in righe_domani] == [len(r) for r in righe_oggi]
@@ -943,8 +952,14 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # +6 righe, +3 gruppi, la riga Blu della tabella dei colori della voce 22, le 3 righe delle
     # medie del riquadro «Rischio Muffa: Status Medie», di seguito, e le 2 righe dell'esempio
     # dell'85° giorno della voce 19; +1 riga, la riga della voce 20 con «30 secondi dopo
-    # l'azzeramento (o al riavvio, ...)», nel gruppo delle 2 righe dei valori orari)
-    assert (len(coperte), len(gruppi)) == (163, 75)
+    # l'azzeramento (o al riavvio, ...)», nel gruppo delle 2 righe dei valori orari; 10.3.12:
+    # +51 righe, +45 gruppi: 43 righe con indirizzi delle immagini che nessun altro testo
+    # toccava (75 indirizzi: link e immagine spesso sulla stessa riga, le 10 righe dei «?v=»
+    # nuovi erano già contate), le 4 righe della Nota VMC di nuovo ON-Line della voce 1, le 2
+    # righe «Telecomando.» delle voci 2 e 3, la riga «Locale Camera» della voce 8 e la riga del
+    # Calendario della voce 17 con il secondo «(Telecomando, scheda o App)»; le altre
+    # correzioni della voce 17 sono sulla riga del Black-Out, già contata)
+    assert (len(coperte), len(gruppi)) == (214, 120)
     # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: il
     # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più, e la
     # frase della finestra «Timer Lettura Dati VMC», 6 righe in più: -21; 10.3.2: le 3

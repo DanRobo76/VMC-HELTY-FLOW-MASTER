@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from custom_components.vmc_master import trasforma
+from tests.nativa.scheda.traduci_scheda import correggi_10312
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 
@@ -64,10 +65,11 @@ def test_calendario_cinque_secondi_all_ingresso() -> None:
 
 
 def test_sezione_17_black_out_come_la_descrizione() -> None:
-    """A5-9: la voce Black-Out della sezione 17 e' uguale a quella della descrizione dell'automazione."""
+    """A5-9: la voce Black-Out della sezione 17 e' uguale a quella della descrizione dell'automazione (10.3.12: la
+    scheda della beta resta com'è, con le correzioni della 10.3.12 che hanno la descrizione e la scheda nativa)."""
     descrizione = _piatto(_testo("vmc_master_automazione.txt").split("\n  - Black-Out: ", 1)[1].split(";\n\n", 1)[0])
     assert "Spia Black-Out del Calendario" in descrizione
-    assert "- Black-Out: " + descrizione + ";<br>" in _piatto(_scheda())
+    assert "- Black-Out: " + descrizione + ";<br>" in _piatto(correggi_10312(_scheda()))
 
 
 def test_scheda_delta_e_congelamento() -> None:

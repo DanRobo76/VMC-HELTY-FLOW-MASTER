@@ -118,6 +118,7 @@ riga;colonna;tipo;posto;prima;dopo
 651;13;colore riga conto alla rovescia;riga;;color: state
 651;13;riga conto alla rovescia;riga;timer.vmc_master_countdown_script_panic_button;sensor.vmc_master_countdown_script_panic_button
 651;21;nome;entity;timer.vmc_master_countdown_script_panic_button;sensor.vmc_master_countdown_script_panic_button
+661;11;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 661;97;testo;image;ferma_off_line.webp?v=20261107b;ferma_off_line.webp?v=20261203
 672;17;nome;condizione;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 684;21;nome;condizione;input_boolean.vmc_master_spia_velocita_0;binary_sensor.vmc_master_spia_velocita_0
@@ -1131,6 +1132,7 @@ riga;colonna;tipo;posto;prima;dopo
 8299;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8300;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8301;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8305;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8305;108;testo;image;ferma_off_line.webp?v=20261107b;ferma_off_line.webp?v=20261203
 8308;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8310;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
@@ -1142,6 +1144,7 @@ riga;colonna;tipo;posto;prima;dopo
 8342;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8343;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8344;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8348;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8348;108;testo;image;ferma_normale.webp?v=20261107b;ferma_normale.webp?v=20261203
 8351;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8353;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
@@ -1153,6 +1156,7 @@ riga;colonna;tipo;posto;prima;dopo
 8385;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8386;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8387;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8391;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8394;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8396;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8399;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1163,6 +1167,7 @@ riga;colonna;tipo;posto;prima;dopo
 8428;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8429;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8430;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8434;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8437;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8439;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8442;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1173,6 +1178,7 @@ riga;colonna;tipo;posto;prima;dopo
 8473;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8474;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8475;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8479;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8479;108;testo;image;normale_velocita_1_notturna.webp?v=20261107;normale_velocita_1_notturna.webp?v=20261203
 8482;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8484;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
@@ -1184,6 +1190,7 @@ riga;colonna;tipo;posto;prima;dopo
 8517;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8518;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8519;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8523;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8523;108;testo;image;normale_velocita_2.webp?v=20261107;normale_velocita_2.webp?v=20261203
 8526;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8528;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
@@ -1195,6 +1202,7 @@ riga;colonna;tipo;posto;prima;dopo
 8564;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8565;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8566;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8570;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8570;108;testo;image;normale_velocita_3_free.webp?v=20261107;normale_velocita_3_free.webp?v=20261203
 8573;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8575;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
@@ -1206,6 +1214,7 @@ riga;colonna;tipo;posto;prima;dopo
 8608;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8609;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8610;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8614;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8614;108;testo;image;normale_velocita_4.webp?v=20261107;normale_velocita_4.webp?v=20261203
 8617;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8619;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
@@ -1217,6 +1226,7 @@ riga;colonna;tipo;posto;prima;dopo
 8652;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8653;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8654;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8658;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8658;108;testo;image;normale_iperventilazione.webp?v=20261107;normale_iperventilazione.webp?v=20261203
 8661;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8663;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
@@ -1228,6 +1238,7 @@ riga;colonna;tipo;posto;prima;dopo
 8697;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8698;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8699;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8703;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8706;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8708;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8711;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1238,6 +1249,7 @@ riga;colonna;tipo;posto;prima;dopo
 8741;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8742;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8743;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8747;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8750;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8752;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8755;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1248,6 +1260,7 @@ riga;colonna;tipo;posto;prima;dopo
 8788;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8789;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8790;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8794;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8797;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8799;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8802;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1258,6 +1271,7 @@ riga;colonna;tipo;posto;prima;dopo
 8832;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8833;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8834;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8838;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8841;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8843;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8846;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1268,6 +1282,7 @@ riga;colonna;tipo;posto;prima;dopo
 8876;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8877;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8878;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8882;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8885;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8887;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8890;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1278,6 +1293,7 @@ riga;colonna;tipo;posto;prima;dopo
 8921;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8922;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8923;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8927;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8930;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8932;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8935;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1288,6 +1304,7 @@ riga;colonna;tipo;posto;prima;dopo
 8965;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 8966;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 8967;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+8971;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 8974;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 8976;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 8979;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1298,6 +1315,7 @@ riga;colonna;tipo;posto;prima;dopo
 9012;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 9013;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 9014;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+9018;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 9021;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 9023;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 9026;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1308,6 +1326,7 @@ riga;colonna;tipo;posto;prima;dopo
 9056;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 9057;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 9058;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+9062;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 9065;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 9067;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 9070;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1318,6 +1337,7 @@ riga;colonna;tipo;posto;prima;dopo
 9100;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 9101;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 9102;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+9106;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 9109;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 9111;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 9114;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1328,6 +1348,7 @@ riga;colonna;tipo;posto;prima;dopo
 9145;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 9146;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 9147;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+9151;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 9154;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 9156;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 9159;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1338,6 +1359,7 @@ riga;colonna;tipo;posto;prima;dopo
 9189;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 9190;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 9191;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+9195;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 9198;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 9200;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 9203;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1348,6 +1370,7 @@ riga;colonna;tipo;posto;prima;dopo
 9236;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 9237;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 9238;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+9242;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 9245;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 9247;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 9250;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1358,6 +1381,7 @@ riga;colonna;tipo;posto;prima;dopo
 9280;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 9281;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 9282;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+9286;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 9289;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 9291;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 9294;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -1368,6 +1392,7 @@ riga;colonna;tipo;posto;prima;dopo
 9324;25;nome;entity;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
 9325;25;nome;entity;input_boolean.vmc_master_opzioni_avvisi;switch.vmc_master_opzioni_avvisi
 9326;25;nome;entity;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
+9330;22;testo;image;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 9333;33;servizio;perform_action;input_boolean.toggle;switch.toggle
 9335;30;nome;entity_id;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
 9338;33;servizio;perform_action;input_boolean.toggle;switch.toggle
@@ -2178,9 +2203,11 @@ riga;colonna;tipo;posto;prima;dopo
 11594;29;nome;condizione;input_boolean.vmc_master_opzioni_avvisi_grafici;switch.vmc_master_opzioni_avvisi_grafici
 11673;27;nome;condizione;input_boolean.vmc_master_opzioni_lettura_sensori;switch.vmc_master_opzioni_lettura_sensori
 11684;83;testo;modello markdown;/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MARKETPLACE&;/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&
+11684;193;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 11684;263;testo;modello markdown;anteprima_scene_IT.webp?v=20261201;anteprima_scene_IT.webp?v=20261208
 11688;157;testo;modello markdown;"<a href=""https://github.com/DanRobo76/VMC-HELTY-FLOW"">GitHub</a>";"<a href=""https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER"">GitHub</a>"
 11711;54;testo;modello markdown;Se il Package ti è utile;Se l'integrazione ti è utile
+11715;131;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 11729;19;sottomenu;voce 1;<b>Che cosa mostra.</b>;<blockquote><details><summary>Che cosa mostra</summary>
 11732;61;testo;modello markdown;Sono i dati da cui il Package ricava;Sono i dati da cui l'integrazione ricava
 11735;19;sottomenu;voce 1;<b>A cosa serve.</b>;"</td></tr></table></details><details><summary>A cosa serve</summary><table><tr><td align=""justify"">"
@@ -2195,11 +2222,15 @@ riga;colonna;tipo;posto;prima;dopo
 11784;64;testo;modello markdown;si sovrappongono ai comandi dell'automazione VMC Master:;si sovrappongono ai comandi dell'integrazione VMC Master:
 11787;55;testo;modello markdown;le decisioni restano solo all'automazione,;le decisioni restano solo all'integrazione,
 11790;19;sottomenu;voce 2;<b>Con le routine spente</b>;"</td></tr></table></details><details><summary>Con le routine spente</summary><table><tr><td align=""justify"">"
-11793;19;sottomenu;voce 2;<b>Telecomando.</b>;"</td></tr></table></details><details><summary>Telecomando</summary><table><tr><td align=""justify"">"
+11793;19;sottomenu;voce 2;<b>Finestra Telecomando.</b>;"</td></tr></table></details><details><summary>Finestra Telecomando</summary><table><tr><td align=""justify"">"
+11793;19;testo;modello markdown;<b>Telecomando.</b>;<b>Finestra Telecomando.</b>
 11796;19;sottomenu;voce 2;<b>N.b.</b>;"</td></tr></table></details><details><summary>N.b.</summary><table><tr><td align=""justify"">"
 11799;19;sottomenu;voce 2;;</details></blockquote>
+11814;19;testo;modello markdown;<b>Telecomando.</b>;<b>Finestra Telecomando.</b>
 11827;19;sottomenu;voce 4;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
 11830;19;sottomenu;voce 4;<b>Come interviene.</b>;"</td></tr></table></details><details><summary>Come interviene</summary><table><tr><td align=""justify"">"
+11835;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+11835;172;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 11837;19;sottomenu;voce 4;<b>Priorità sulle impostazioni.</b>;</details><details><summary>Priorità sulle impostazioni</summary>
 11841;19;sottomenu;voce 4;<b>N.b.</b>;"</td></tr></table></details><details><summary>N.b.</summary><table><tr><td align=""justify"">"
 11842;41;testo;modello markdown;influenzano il comportamento del Package;influenzano il comportamento dell'integrazione
@@ -2208,6 +2239,8 @@ riga;colonna;tipo;posto;prima;dopo
 11852;19;sottomenu;voce 4;;</details></blockquote>
 11860;19;sottomenu;voce 5;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
 11865;19;sottomenu;voce 5;<b>Come interviene.</b>;"</td></tr></table></details><details><summary>Come interviene</summary><table><tr><td align=""justify"">"
+11870;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+11870;176;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 11872;19;sottomenu;voce 5;<b>Priorità sulle impostazioni.</b>;</details><details><summary>Priorità sulle impostazioni</summary>
 11876;19;sottomenu;voce 5;<b>N.b.</b>;"</td></tr></table></details><details><summary>N.b.</summary><table><tr><td align=""justify"">"
 11877;41;testo;modello markdown;influenzano il comportamento del Package;influenzano il comportamento dell'integrazione
@@ -2215,11 +2248,17 @@ riga;colonna;tipo;posto;prima;dopo
 11886;19;sottomenu;voce 5;;</details></blockquote>
 11894;19;sottomenu;voce 6;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
 11899;19;sottomenu;voce 6;<b>Formazione di condensa.</b>;"</td></tr></table></details><details><summary>Formazione di condensa</summary><table><tr><td align=""justify"">"
+11904;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+11904;176;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 11906;19;sottomenu;voce 6;<b>Calcolo.</b>;</details><details><summary>Calcolo</summary>
+11911;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+11911;181;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 11916;19;sottomenu;voce 6;;</details></blockquote>
 11924;19;sottomenu;voce 7;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
 11932;19;sottomenu;voce 7;"<table width=""100%"">";</details><details><summary>Fasce, Avvio e Arresto</summary>
 11941;83;nome;modello markdown;input_number.vmc_master_umidita_avvio;number.vmc_master_umidita_avvio
+11948;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+11948;181;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 11949;19;sottomenu;voce 7;<b>Note.</b>;</details><details><summary>Note</summary>
 11952;19;testo;modello markdown;• L'avvio e l'arresto non hanno effetto durante le Fasce del Calendario.;"• <b>[Nota 3] Velocità 1 dell'Umidità con la Free Cool./Heat. sospesa</b> (è la Nota 3 dello schema «Logiche di Funzionamento» in fondo alla voce 17). Con l'interruttore della Free Cooling o della Free Heating su ON, nel mese programmato, se la temperatura esterna non è favorevole la Free è sospesa e la VMC resta ferma in attesa. Se in questa attesa è in corso un'allerta Umidità, la VMC va a Velocità 1, qualunque sia la [Set Velocità Umidità di Avvio] (con Velocità 0 resta ferma), e a fine Umidità torna a Velocità 0; con gli Inquinanti va a Velocità 1 fino al loro rientro. Quando la temperatura esterna torna favorevole la VMC riprende da sola la Free Cooling o la Free Heating, dopo 24 secondi (20 secondi con gli Inquinanti). <br><br> • L'avvio e l'arresto non hanno effetto durante le Fasce del Calendario."
 11996;19;sottomenu;voce 7;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
@@ -2228,20 +2267,31 @@ riga;colonna;tipo;posto;prima;dopo
 12019;19;sottomenu;voce 8;<b>Δ P. di Rugiada</b> =;"</td></tr></table></details><details><summary>Δ P. di Rugiada</summary><table><tr><td align=""justify"">"
 12019;102;testo;modello markdown;Il Package confronta il Δ solo con il Set;L'integrazione confronta il Δ solo con il Set
 12022;19;sottomenu;voce 8;<b>Se il Δ raggiunge o supera il Set</b>;"</td></tr></table></details><details><summary>Se il Δ raggiunge o supera il Set</summary><table><tr><td align=""justify"">"
+12026;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+12026;182;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 12028;19;sottomenu;voce 8;<b>Tabella di Attivazione della VMC in Base al Punto di Rugiada:</b>;</details><details><summary>Tabella di Attivazione della VMC in Base al Punto di Rugiada</summary>
 12104;19;sottomenu;voce 8;### Spiegazione;</details><details><summary>Spiegazione</summary>
-12140;19;sottomenu;voce 8;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_delta_pdr.png";</details><details><summary>Confronto del Δ Punto di Rugiada con il Set</summary>
+12140;19;sottomenu;voce 8;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_delta_pdr.png";</details><details><summary>Confronto del Δ Punto di Rugiada con il Set</summary>
+12140;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+12140;174;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 12151;19;sottomenu;voce 8;Suggerimenti di impostazione del [Set Lim. Δ P. di Rugiada]:;</details><details><summary>Suggerimenti di impostazione del [Set Lim. Δ P. di Rugiada]</summary>
+12153;21;testo;modello markdown;- Locale Camera: -5°C;- Zona Notte: -5°C
 12156;19;sottomenu;voce 8;;</details></blockquote>
+12170;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+12170;181;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 12191;19;sottomenu;voce 10;<b>Che cosa indica.</b>;<blockquote><details><summary>Che cosa indica</summary>
-12197;19;sottomenu;voce 10;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/11_co2.png";</details><details><summary>Fasce di concentrazione</summary>
+12197;19;sottomenu;voce 10;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/11_co2.png";</details><details><summary>Fasce di concentrazione</summary>
+12197;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+12197;163;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 12212;19;sottomenu;voce 10;<b>Riquadro di avviso Inquinanti.</b>;</details><details><summary>Riquadro di avviso Inquinanti</summary>
 12218;19;sottomenu;voce 10;<b>Con l'interruttore [VMC ON/OFF, in Funzione del Lim. CO₂ e/o VOC] su ON:</b>;"</td></tr></table></details><details><summary>Con l'interruttore [VMC ON/OFF, in Funzione del Lim. CO₂ e/o VOC] su ON</summary><table><tr><td align=""justify"">"
 12227;19;sottomenu;voce 10;<b>Con l'interruttore su OFF:</b>;"</td></tr></table></details><details><summary>Con l'interruttore su OFF</summary><table><tr><td align=""justify"">"
 12230;19;sottomenu;voce 10;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
 12235;19;sottomenu;voce 10;;</details></blockquote>
 12242;19;sottomenu;voce 11;<b>Che cosa indica.</b>;<blockquote><details><summary>Che cosa indica</summary>
-12248;19;sottomenu;voce 11;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/12_voc.png";</details><details><summary>Fasce di concentrazione</summary>
+12248;19;sottomenu;voce 11;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/12_voc.png";</details><details><summary>Fasce di concentrazione</summary>
+12248;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+12248;163;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 12262;19;sottomenu;voce 11;<b>Riquadro di avviso Inquinanti.</b>;</details><details><summary>Riquadro di avviso Inquinanti</summary>
 12265;19;sottomenu;voce 11;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
 12270;19;sottomenu;voce 11;;</details></blockquote>
@@ -2249,7 +2299,9 @@ riga;colonna;tipo;posto;prima;dopo
 12284;19;sottomenu;voce 12;<b>Come interviene.</b>;"</td></tr></table></details><details><summary>Come interviene</summary><table><tr><td align=""justify"">"
 12285;91;testo;modello markdown;dello script della Fascia;della procedura della Fascia
 12295;19;sottomenu;voce 12;<b>Giorno non valido.</b>;"</td></tr></table></details><details><summary>Giorno non valido</summary><table><tr><td align=""justify"">"
-12299;19;sottomenu;voce 12;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/13_calendario.png";</details><details><summary>Esempio di programmazione del Calendario</summary>
+12299;19;sottomenu;voce 12;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/13_calendario.png";</details><details><summary>Esempio di programmazione del Calendario</summary>
+12299;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+12299;170;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 12300;19;sottomenu;voce 12;"<pre style=""font-size: smaller;"">";</details><details><summary>Regole</summary>
 12349;19;sottomenu;voce 12;<strong>Es. Programmazione 1° e 2° Fascia contigue,;</details><details><summary>Es. Programmazione 1° e 2° Fascia contigue</summary>
 12367;19;sottomenu;voce 12;<strong>Es. Programmazione 1° e 2° Fascia non contigue,;</details><details><summary>Es. Programmazione 1° e 2° Fascia non contigue</summary>
@@ -2257,17 +2309,23 @@ riga;colonna;tipo;posto;prima;dopo
 12385;19;sottomenu;voce 12;;</details></blockquote>
 12394;19;sottomenu;voce 13;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
 12400;19;sottomenu;voce 13;<b>Come si imposta.</b>;"</td></tr></table></details><details><summary>Come si imposta</summary><table><tr><td align=""justify"">"
+12403;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+12403;180;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 12404;19;sottomenu;voce 13;"<pre style=""font-size: smaller;"">";</details><details><summary>Regole</summary>
 12427;19;sottomenu;voce 13;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
 12432;19;sottomenu;voce 13;;</details></blockquote>
 12439;19;sottomenu;voce 14;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
 12440;37;testo;modello markdown;Il controllo che il Package esegue;Il controllo che l'integrazione esegue
+12448;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+12448;171;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 12449;19;sottomenu;voce 14;<b>Come interviene.</b>;</details><details><summary>Come interviene</summary>
 12459;19;sottomenu;voce 14;<b>Cambio di velocità durante l'avviso.</b>;"</td></tr></table></details><details><summary>Cambio di velocità durante l'avviso</summary><table><tr><td align=""justify"">"
 12469;19;sottomenu;voce 14;<b>Cambio del mese programmato.</b>;"</td></tr></table></details><details><summary>Cambio del mese programmato</summary><table><tr><td align=""justify"">"
 12475;19;sottomenu;voce 14;<b>Mesi non programmati.</b>;"</td></tr></table></details><details><summary>Mesi non programmati</summary><table><tr><td align=""justify"">"
 12479;19;sottomenu;voce 14;<b>Prima dell'avvio.</b>;"</td></tr></table></details><details><summary>Prima dell'avvio</summary><table><tr><td align=""justify"">"
 12483;19;sottomenu;voce 14;<b>Perché conviene.</b>;"</td></tr></table></details><details><summary>Perché conviene</summary><table><tr><td align=""justify"">"
+12488;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+12488;181;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 12489;19;sottomenu;voce 14;<b>Esempio di programmazione.</b>;</details><details><summary>Esempio di programmazione</summary>
 12495;19;sottomenu;voce 14;<b>Consigli.</b>;"</td></tr></table></details><details><summary>Consigli</summary><table><tr><td align=""justify"">"
 12500;19;sottomenu;voce 14;<b>Programmazione Giornaliera / Mensile.</b>;"</td></tr></table></details><details><summary>Programmazione Giornaliera / Mensile</summary><table><tr><td align=""justify"">"
@@ -2316,6 +2374,7 @@ con la VMC ON-Line una notifica chiede di sceglierla.
 12727;19;sottomenu;voce 15;<strong>Nota VMC OFF-Line</strong>;"</pre></details><details><summary>Nota VMC OFF-Line</summary><pre style=""font-size: smaller;"">"
 12740;25;testo;modello markdown;(vedere la Nota Avvio di Home Assistant).;(vedere la Nota Avvio di Home Assistant, qui sotto).
 12744;19;sottomenu;voce 15;<strong>Nota VMC di nuovo ON-Line</strong>;"</pre></details><details><summary>Nota VMC di nuovo ON-Line</summary><pre style=""font-size: smaller;"">"
+12751;60;testo;modello markdown;Lo stesso compare se la VMC riparte da sola a velocità 1 dopo un taglio della corrente troppo breve per la rilevazione del Black-Out o avvenuto a Home Assistant spento (la sua velocità torna;Lo stesso compare anche dopo un taglio della corrente troppo breve per la rilevazione del Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna
 12761;19;testo;modello markdown;si è appena avviato (per esempio dopo Cambia IP VMC), prima;si è appena avviato, prima
 12764;19;testo;modello markdown;(vedere la Nota Avvio di Home Assistant).;(vedere la Nota Avvio di Home Assistant, qui sotto).
 12784;19;sottomenu;voce 15;<strong>Nota Avvio di Home Assistant</strong>;"</pre></details><details><summary>Nota Avvio di Home Assistant</summary><pre style=""font-size: smaller;"">"
@@ -2589,13 +2648,18 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13638;21;sottomenu;voce 17;- Umidità: 28 Secondi;"</td></tr></table></details><details><summary>- Umidità</summary><table><tr><td align=""justify"">"
 13638;337;testo;modello markdown;un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3];un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3, voce 7]
 13639;21;sottomenu;voce 17;- Black-Out:;"</td></tr></table></details><details><summary>- Black-Out</summary><table><tr><td align=""justify"">"
+13639;159;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, scheda o App)
 13639;284;testo;modello markdown;l'automazione non la distingue;l'integrazione non la distingue
+13639;315;testo;modello markdown;dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi da sola a Velocità 1);dalla ripartenza della VMC dopo un Black-Out)
+13639;539;testo;modello markdown;se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima lettura), la ripartenza vale come un Black-Out:;un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima lettura) vale come un Black-Out:
 13639;1089;testo;modello markdown;"(automazione «VMC Master - Ripartenza della VMC»;";"(logica «Ripartenza della VMC» dell'integrazione;"
 13639;1534;testo;modello markdown;dello script della Fascia;della procedura della Fascia
+13639;2804;testo;modello markdown;(per esempio con il Telecomando);(per esempio con la finestra Telecomando)
 13640;21;sottomenu;voce 17;- Avvisi (riquadro degli Avvisi;"</td></tr></table></details><details><summary>- Avvisi</summary><table><tr><td align=""justify"">"
 13640;55;testo;modello markdown;avviso di aggiornamento del Package;avviso di aggiornamento dell'integrazione
 13642;21;sottomenu;voce 17;<b>CAMBIO MANUALE DELLA VELOCITÀ:</b>;"</td></tr></table></details><details><summary>Cambio manuale della velocità</summary><table><tr><td align=""justify"">"
 13642;64;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13643;78;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, scheda o App)
 13651;111;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13652;137;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13654;99;testo;modello markdown;comando dell'automazione;comando dell'integrazione
@@ -2608,19 +2672,29 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13675;21;sottomenu;voce 17;<b>COSA SUCCEDE SE SI SPEGNE UN INTERRUTTORE;"</td></tr></table></details><details><summary>Cosa succede se si spegne un interruttore</summary><table><tr><td align=""justify"">"
 13678;227;testo;modello markdown;finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3];finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7]
 13679;492;testo;modello markdown;Se invece si entra prima nel Calendario, oppure è già in corso un'altra allerta, e poi sale l'umidità, l'allerta Umidità non scatta e l'interruttore si spegne normalmente (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3];Se invece si entra prima nel Calendario, oppure è già in corso un'altra allerta, e poi sale l'umidità, l'allerta Umidità non scatta e l'interruttore si spegne normalmente (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7]
-13684;21;sottomenu;voce 17;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/18_priorita_allarmi.png";</details><details><summary>Schemi</summary>
+13684;21;sottomenu;voce 17;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/18_priorita_allarmi.png";</details><details><summary>Schemi</summary>
+13684;30;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13684;178;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13687;32;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13688;35;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 13691;19;sottomenu;voce 17;;</details></blockquote>
 13702;19;sottomenu;voce 18;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
 13704;83;testo;modello markdown;Il Package lo ricava dal;L'integrazione lo ricava dal
 13708;19;sottomenu;voce 18;<b>Perché il Punto di Rugiada.</b>;"</td></tr></table></details><details><summary>Perché il Punto di Rugiada</summary><table><tr><td align=""justify"">"
 13713;19;sottomenu;voce 18;<b>Come si legge.</b>;"</td></tr></table></details><details><summary>Come si legge</summary><table><tr><td align=""justify"">"
 13713;41;testo;modello markdown;Il Package confronta il Punto di Rugiada Interno;L'integrazione confronta il Punto di Rugiada Interno
+13728;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13728;176;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 13729;19;sottomenu;voce 18;<b>Esempi.</b>;</details><details><summary>Esempi</summary>
 13733;19;sottomenu;voce 18;<b>Altri valori.</b>;"</td></tr></table></details><details><summary>Altri valori</summary><table><tr><td align=""justify"">"
 13736;19;sottomenu;voce 18;<b>Solo informativo.</b>;"</td></tr></table></details><details><summary>Solo informativo</summary><table><tr><td align=""justify"">"
 13738;19;sottomenu;voce 18;<b>Tabella di consultazione.</b>;"</td></tr></table></details><details><summary>Tabella di consultazione</summary><table><tr><td align=""justify"">"
+13742;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13742;173;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 13744;19;sottomenu;voce 18;;</details></blockquote>
 13755;19;sottomenu;voce 19;"<p align=""center"">";<blockquote><details><summary>Grafico Muffa</summary>
+13756;30;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13757;33;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 13764;19;sottomenu;voce 19;<b>Che cos'è.</b>;</details><details><summary>Che cos'è</summary>
 13774;19;sottomenu;voce 19;<b>Fonte.</b>;"</td></tr></table></details><details><summary>Fonte</summary><table><tr><td align=""justify"">"
 13777;19;sottomenu;voce 19;<b>Come si calcolano le medie.</b>;"</td></tr></table></details><details><summary>Come si calcolano le medie</summary><table><tr><td align=""justify"">"
@@ -2629,15 +2703,23 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13799;19;sottomenu;voce 19;--- ### Tabella Livelli;</details><details><summary>Tabella Livelli</summary>
 13831;19;sottomenu;voce 19;--- ### Logica dell'Andamento;</details><details><summary>Logica dell'Andamento</summary>
 13889;19;sottomenu;voce 19;--- ### Soglie di Rischio;</details><details><summary>Soglie di Rischio</summary>
+13900;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13900;178;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 13943;19;sottomenu;voce 19;--- *Mantieni l’ambiente sotto controllo:;</details></blockquote>
 13959;19;sottomenu;voce 20;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
 13963;19;sottomenu;voce 20;<b>Come funziona.</b>;"</td></tr></table></details><details><summary>Come funziona</summary><table><tr><td align=""justify"">"
 13978;19;sottomenu;voce 20;<b>Da dove vengono le portate.</b>;</details><details><summary>Da dove vengono le portate</summary>
 13984;19;sottomenu;voce 20;<b>Quanto dura un ricambio.</b>;"</td></tr></table></details><details><summary>Quanto dura un ricambio</summary><table><tr><td align=""justify"">"
+13988;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13988;179;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 13989;19;sottomenu;voce 20;<b>Esempio.</b>;</details><details><summary>Esempio</summary>
+13997;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13997;172;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 13999;19;sottomenu;voce 20;<b>Ricambio in corso.</b>;</details><details><summary>Ricambio in corso</summary>
 14004;19;sottomenu;voce 20;<b>Totali del giorno.</b>;"</td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align=""justify"">"
 14006;59;testo;modello markdown;30 secondi dopo l'azzeramento il dettaglio al secondo si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella).;30 secondi dopo l'azzeramento (o al riavvio, se Home Assistant si riavvia prima) il dettaglio al secondo si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella). «Pulisci cronologia Entità» cancella anche i valori orari.
+14010;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+14010;179;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 14014;19;sottomenu;voce 20;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
 14019;19;sottomenu;voce 20;;</details></blockquote>
 14064;19;sottomenu;voce 22;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
@@ -2649,7 +2731,9 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 14077;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
 14078;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
 14082;80;testo;modello markdown;"<font color=""#6dbccb"">■</font> Blu</td>";"<font color=""#6dbccb"">■</font> Azzurro</td>"
+14085;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 14085;114;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261208
+14085;173;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
 14085;259;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261208
 14086;19;sottomenu;voce 22;<b>Scritte Alert sotto i tasti.</b>;</details><details><summary>Scritte Alert sotto i tasti</summary>
 14098;19;sottomenu;voce 22;<b>Come funziona.</b>;</details><details><summary>Come funziona</summary>

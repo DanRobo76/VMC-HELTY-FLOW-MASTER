@@ -326,6 +326,52 @@ IMMAGINE_23_NUOVA = "20261208"
 # 10.3.11: video v13 (riquadro «Rischio Muffa: Status Medie» di oggi nella slide 12, Pannello
 # Informazioni con 23 voci nella slide 15, «LED azzurro» nella slide 9)
 ANTEPRIMA_VIDEO_NUOVA = "20261208"
+# 10.3.12 (rilievo O1 dell'audit della 10.3.11): le 75 immagini della scheda (gif
+# dell'intestazione, immagini del Pannello Informazioni, Foglio, anteprima del video) nel file
+# vengono da VMC-HELTY-FLOW-MASTER, come i README, come gli altri link della scheda e come la
+# scheda servita (che già cambiava il repository con trasforma.adatta_link_repository): il
+# repository della beta, VMC-HELTY-FLOW, è archiviato (sola lettura) e lì le immagini cambiate
+# dopo (LED verde e viola della 10.3.5, «Azzurro» della 10.3.11, Foglio del 25-11-2026, video
+# v13) non ci sono. Stessi percorsi, stessi «?v=»: l'indirizzo servito non cambia.
+IMMAGINI_DI_PRIMA = "https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/"
+IMMAGINI = "https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/"
+
+# 10.3.12 (A5-R2, A2-N3 e A5 §4 dell'audit della 10.3.11): i testi della voce 17 che sono anche
+# nella descrizione dell'Automazione VMC Master (package/vmc_master_automazione.txt), dove
+# cambiano allo stesso modo; la scheda della beta (package) resta com'è, così le prove che
+# confrontano la descrizione con la sua voce 17 applicano queste stesse correzioni
+# (``correggi_10312``). Regola 4 del proprietario: il Black-Out non dice mai che la VMC riparte
+# da sola a Velocità 1 (la lettura della velocità sì: è il modo in cui l'integrazione riconosce
+# la ripartenza); i tasti della scheda sono la «finestra Telecomando».
+CORREZIONI_10312 = (
+    Testo("(Telecomando, scheda o App)", "(finestra Telecomando, scheda o App)", 2),
+    Testo(
+        "(per esempio con il Telecomando)", "(per esempio con la finestra Telecomando)"
+    ),
+    Testo(
+        "dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi da sola a"
+        " Velocità 1)",
+        "dalla ripartenza della VMC dopo un Black-Out)",
+    ),
+    Testo(
+        "se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve"
+        " per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna"
+        " leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima"
+        " lettura), la ripartenza vale come un Black-Out:",
+        "un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant"
+        " spento (la velocità della VMC torna leggibile a Velocità 1 senza un comando di"
+        " un'altra Velocità mandato dopo l'ultima lettura) vale come un Black-Out:",
+    ),
+)
+
+
+def correggi_10312(testo: str) -> str:
+    """``testo`` (la voce 17 della scheda della beta, che resta com'è) con le correzioni della
+    10.3.12 che hanno anche la descrizione dell'automazione e la scheda nativa."""
+    for correzione in CORREZIONI_10312:
+        testo = modello_testo(correzione.prima).sub(lambda _m, c=correzione: c.dopo, testo)
+    return testo
+
 
 # I testi da aggiornare (regola del progetto: quando il comportamento cambia, si aggiornano
 # tutte le descrizioni). Domani non ci sono il package né i suoi file (vmc_master.yaml, le
@@ -821,6 +867,23 @@ TESTI = (
         "(per esempio all'85° giorno la media di 12 Settimane va dal 2° all'85° giorno).",
         "(per esempio dopo 85 giorni la media di 12 Settimane non contiene più il 1° giorno).",
     ),
+    # 10.3.12: le correzioni della voce 17 che ha anche la descrizione dell'automazione
+    *CORREZIONI_10312,
+    # 10.3.12 (A5-R2, A2-N3): la Nota VMC di nuovo ON-Line della voce 1, senza «la VMC riparte
+    # da sola a velocità 1» (regola 4 del proprietario)
+    Testo(
+        "Lo stesso compare se la VMC riparte da sola a velocità 1 dopo un taglio della corrente"
+        " troppo breve per la rilevazione del Black-Out o avvenuto a Home Assistant spento (la"
+        " sua velocità torna",
+        "Lo stesso compare anche dopo un taglio della corrente troppo breve per la rilevazione"
+        " del Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna",
+    ),
+    # 10.3.12 (A5 §4): i tasti della scheda sono la «finestra Telecomando» (il telecomando
+    # fisico è il «telecomando della VMC»): voci 2 e 3; niente «camera» negli esempi (voce 8)
+    Testo("<b>Telecomando.</b>", "<b>Finestra Telecomando.</b>", 2),
+    Testo("- Locale Camera: -5°C", "- Zona Notte: -5°C"),
+    # 10.3.12 (O1): le immagini da VMC-HELTY-FLOW-MASTER (vedi IMMAGINI)
+    Testo(IMMAGINI_DI_PRIMA, IMMAGINI, 75),
 )
 # Fra due parole del testo: uno spazio, oppure un a capo con il rientro (mai una riga vuota)
 _SPAZIO = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*)"
@@ -1188,7 +1251,7 @@ SOTTOMENU = (
     # 2 Status Routine Sensori
     *_paragrafi(2, "Che cos'è", "Impostazione consigliata: Off"),
     Sottomenu(2, "<b>Con le routine spente</b>", "Con le routine spente"),
-    *_paragrafi(2, "Telecomando"),
+    *_paragrafi(2, "Finestra Telecomando"),
     Sottomenu(2, "<b>N.b.</b>", "N.b."),
     # 4 Congelamento, 5 Diff. Temp.
     *(
@@ -1220,7 +1283,7 @@ SOTTOMENU = (
     Sottomenu(8, "### Spiegazione", "Spiegazione"),
     Sottomenu(
         8,
-        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        f'<a href="{IMMAGINI}immagini/'
         'Informazioni/formula_delta_pdr.png',
         "Confronto del Δ Punto di Rugiada con il Set",
     ),
@@ -1233,7 +1296,7 @@ SOTTOMENU = (
     *_paragrafi(10, "Che cosa indica"),
     Sottomenu(
         10,
-        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        f'<a href="{IMMAGINI}immagini/'
         'Informazioni/11_co2.png',
         "Fasce di concentrazione",
     ),
@@ -1248,7 +1311,7 @@ SOTTOMENU = (
     *_paragrafi(11, "Che cosa indica"),
     Sottomenu(
         11,
-        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        f'<a href="{IMMAGINI}immagini/'
         'Informazioni/12_voc.png',
         "Fasce di concentrazione",
     ),
@@ -1257,7 +1320,7 @@ SOTTOMENU = (
     *_paragrafi(12, "Che cos'è", "Come interviene", "Giorno non valido"),
     Sottomenu(
         12,
-        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        f'<a href="{IMMAGINI}immagini/'
         'Informazioni/13_calendario.png',
         "Esempio di programmazione del Calendario",
     ),
@@ -1366,7 +1429,7 @@ SOTTOMENU = (
     ),
     Sottomenu(
         17,
-        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        f'<a href="{IMMAGINI}immagini/'
         'Informazioni/18_priorita_allarmi.png',
         "Schemi",
     ),
