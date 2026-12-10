@@ -676,7 +676,12 @@ async def leggi_statistiche(hass: HomeAssistant, nome: str) -> dict[str, Any] | 
     assente, cioè servizio che non c'è, o un errore che non è di Home Assistant)
     ``UpdateFailed``: le medie non si scrivono, come oggi.
     """
-    inizio = (dt_util.now() - timedelta(days=GIORNI_STATISTICHE)).replace(microsecond=0)
+    # 10.3.12: «84 giorni fa» in UTC, come i filtri delle medie: in ora locale, dal passaggio
+    # all'ora legale e per 84 giorni, sarebbe 84 giorni meno un'ora e i giorni di dati
+    # resterebbero 83,9
+    inizio = (dt_util.utcnow() - timedelta(days=GIORNI_STATISTICHE)).replace(
+        microsecond=0
+    )
     dati = {
         "statistic_ids": [
             f"sensor.vmc_{nome}_{statistica}"

@@ -64,6 +64,7 @@ from .traduci_scheda import (
     COMMENTI,
     CONTO_ALLA_ROVESCIA,
     ELENCO_NUOVE,
+    ENTITA_ELENCO_NUOVE,
     ENTITA_NUOVE,
     ENTITA_RIGHE_NUOVE,
     ENTITA_SEGNALE,
@@ -184,7 +185,8 @@ _TESTI = [
     (re.compile(r"\s+".join(re.escape(p) for p in t.prima.split())), t) for t in TESTI
 ]
 # Il sensore che oggi la scheda legge per le entità escluse dal Recorder: domani la scheda
-# non lo legge più (nessuna entità è esclusa dal Recorder, vedi «esclusioni»)
+# non lo legge più (nessuna entità è esclusa dal Recorder, vedi «esclusioni»); dalla 10.3.12
+# è una voce dell'elenco di «Pulisci cronologia», come le altre entità della VMC
 SENSORE_ESCLUSE = "sensor.vmc_master_entita_escluse_recorder"
 
 
@@ -268,7 +270,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
-        "voce nuova": 10,
+        # 10.3: le 10 entità del Segnale Luminoso; 10.3.12: + le 2 scelte della voce delle
+        # Notifiche Audio, «Entità escluse dal Recorder» e 13 pulsanti (379 entità)
+        "voce nuova": 26,
         "aggiunta": 6,
         "chiave tipi": 5,
         "intestazione": 2,
@@ -278,8 +282,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     # 10.3.7: + 1 testo (Segnale Luminoso) e + 1 voce dell'elenco (ultime aperture di
     # Opzioni); 10.3.8: + 2 testi (valori orari dei due totali); 10.3.11: + 5 testi («Azzurro»,
     # i 3 giorni per difetto dello Status Medie, l'esempio dell'85° giorno); 10.3.12: + 84 testi
-    # (75 indirizzi delle immagini e 9 testi delle voci 1, 2, 3, 8 e 17)
-    assert sum(per_tipo.values()) == 2543
+    # (75 indirizzi delle immagini e 9 testi delle voci 1, 2, 3, 8 e 17) e + 16 voci nuove
+    # (riquadro di conferma di «Pulisci cronologia Entità» e voce delle Notifiche Audio)
+    assert sum(per_tipo.values()) == 2559
 
 
 # ------------------------------------------------------------------------ i testi
@@ -313,8 +318,13 @@ TESTI_NON_PIU_VERI = {
     ),
 }
 # Restano, perché domani non si vedono: le etichette dei tipi «automation» e «script» del
-# modello di «Pulisci cronologia» (domani nell'elenco non ci sono automazioni né script)
-TESTI_AMMESSI = ("'automation': 'Automazioni'", "'script': 'Script'")
+# modello di «Pulisci cronologia» (domani nell'elenco non ci sono automazioni né script) e
+# (10.3.12) la voce dell'elenco con l'entity_id di «Entità escluse dal Recorder»
+TESTI_AMMESSI = (
+    "'automation': 'Automazioni'",
+    "'script': 'Script'",
+    "'sensor.vmc_master_entita_escluse_recorder'",
+)
 
 
 def _testi_non_piu_veri(config: Any) -> Counter[str]:
@@ -455,16 +465,16 @@ def test_entita_della_scheda_tradotta_esistono(schede) -> None:
         "sensor.vmc_",
         "sensor.vmc_master_",
     }
-    # 378 entità native diverse: 136 sensori della fase 2, 230 di aiutanti, script e comandi
-    # (non il sensore delle entità escluse dal Recorder, che la scheda non legge più),
-    # «Seleziona Voce Notifiche Audio» (10.1), «Seleziona Nome Voce» (10.2) e le 10 entità
-    # del Segnale Luminoso (10.3), che ci sono solo domani
-    assert len(interi) == 378
+    # 379 entità native diverse, tutte: 136 sensori della fase 2, 231 di aiutanti, script e
+    # comandi (10.3.12: anche il sensore delle entità escluse dal Recorder, nell'elenco di
+    # «Pulisci cronologia»), «Seleziona Voce Notifiche Audio» (10.1), «Seleziona Nome Voce»
+    # (10.2) e le 10 entità del Segnale Luminoso (10.3), che ci sono solo domani
+    assert len(interi) == 379
     assert set(ENTITA_NUOVE) <= interi
     assert len(ENTITA_SEGNALE) == len(set(ENTITA_SEGNALE)) == 10
-    assert SENSORE_ESCLUSE in nativo and SENSORE_ESCLUSE not in interi
+    assert SENSORE_ESCLUSE in nativo and SENSORE_ESCLUSE in interi
     assert Counter(e.split(".", 1)[0] for e in interi) == {
-        "sensor": 158,
+        "sensor": 159,
         "binary_sensor": 92,
         "switch": 39,
         "time": 32,
@@ -477,16 +487,17 @@ def test_entita_della_scheda_tradotta_esistono(schede) -> None:
 
 def test_nessuna_entita_persa(schede) -> None:
     """Ogni entità che la scheda di oggi usa fuori dall'elenco di «Pulisci cronologia» è
-    usata, con il nome di domani, dalla scheda tradotta, e viceversa; tranne il sensore delle
-    entità escluse dal Recorder, che leggeva solo il ramo tolto («esclusioni»), e le entità
-    che ci sono solo domani (``ENTITA_NUOVE``)."""
+    usata, con il nome di domani, dalla scheda tradotta, e viceversa; tranne le entità
+    che ci sono solo domani (``ENTITA_NUOVE``). Il sensore delle entità escluse dal Recorder,
+    che oggi leggeva solo il ramo tolto («esclusioni»), dalla 10.3.12 è una voce dell'elenco."""
     oggi, domani = schede
     mappa = mappa_fase_1()
     nomi_oggi = {
         n for n in _nomi(oggi, SOLO_DI_OGGI + ("sensor", "binary_sensor")) if n in mappa
     }
     assert mappa["input_select.vmc_master_entita_escluse_recorder"] == SENSORE_ESCLUSE
-    attesi = {mappa[n] for n in nomi_oggi if mappa[n] is not None} - {SENSORE_ESCLUSE}
+    attesi = {mappa[n] for n in nomi_oggi if mappa[n] is not None}
+    assert SENSORE_ESCLUSE in attesi
     trovati = {
         n for n in _nomi(domani, DOMINI_DI_DOMANI) if n in nativi.insieme_nativo()
     }
@@ -851,7 +862,8 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     # righe aggiunte (12 del riquadro del 7° Profilo e 41 della voce 23 dalla 10.3.1, più 1
     # della voce 23 dalla 10.3.3: i gruppi di lampadine, e 1 dalla 10.3.7: colore e ritmo
     # lampadina per lampadina); 10.3.7: 123 voci nell'elenco (l'aiutante interno delle ultime
-    # aperture della finestra Opzioni)
+    # aperture della finestra Opzioni); 10.3.12: 16 voci nuove in più nell'elenco (2 scelte
+    # della voce delle Notifiche Audio, «Entità escluse dal Recorder», 13 pulsanti)
     assert len(elenco) == 123 and len(esclusioni) == 20 and len(righe_tolte) == 27
     assert Counter(m.posto for m in righe_tolte) == {"riga": 3, "riga condizionale": 24}
     assert not righe_toccate & set(range(556, 635))
@@ -863,7 +875,7 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
         r.strip() for r in tolte.elements()
     )
     assert tolte[next(r for r in tolte if r.strip() == "target: {}")] == 17
-    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 4 + 10 + 47 + 55
+    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 4 + 26 + 47 + 55
     nuove = Counter(r.strip() for r in aggiunte.elements())
     assert nuove[f"type: {RIGA_CONTO}"] == 39 and nuove["target:"] >= 23
     assert nuove["color: state"] == 30 and nuove["color: none"] == 9
@@ -876,8 +888,8 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     assert nuove[f"- entity: {SEGNALE[segnale.OGGETTO_FINESTRA]}"] == 1
     assert nuove["title: Opzioni - Segnale Luminoso"] == 1
     assert nuove["<summary><b>23 Segnale Luminoso</b></summary>"] == 1
-    assert [nuove[f"'{e}',"] for e in ENTITA_SEGNALE] == [1] * 10
-    assert len(dopo) == len(prima) - 123 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 10 + 47 + 55
+    assert [nuove[f"'{e}',"] for e in ENTITA_ELENCO_NUOVE] == [1] * 26
+    assert len(dopo) == len(prima) - 123 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 26 + 47 + 55
 
 
 def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
@@ -1138,19 +1150,23 @@ async def test_modelli_uguali(
 
 
 async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
-    """L'elenco di «Pulisci cronologia» tradotto: 363 voci (476 di oggi meno le 123 interne,
-    del motore o tolte, più le 10 entità del Segnale Luminoso, 10.3, dopo le Notifiche Audio).
+    """L'elenco di «Pulisci cronologia» tradotto: 379 voci, tutte le entità della VMC (476 di
+    oggi meno le 123 interne, del motore o tolte, più le 10 entità del Segnale Luminoso, 10.3,
+    dopo le Notifiche Audio; 10.3.12: più le 2 scelte della voce delle Notifiche Audio ed
+    «Entità escluse dal Recorder» dopo il Media Player e 13 pulsanti dopo «Pulisci cronologia
+    Audio»).
     Il riquadro mostra sempre il ramo senza esclusioni (domani tutte le entità
     sono registrate: un'integrazione del catalogo non può escluderne dal Recorder), anche se
     il sensore delle entità escluse ha l'attributo «options» con l'elenco del package, come
-    lo scrive oggi ``comandi.SensoreSceltaVMC`` (con quel ramo il riquadro direbbe 267
-    entità registrate e 86 escluse)."""
+    lo scriveva fino alla 10.3.11 ``comandi.SensoreSceltaVMC`` (con quel ramo il riquadro
+    direbbe 267 entità registrate e 86 escluse; dalla 10.3.12 il sensore elenca le entità
+    della VMC che il Recorder non registra, ``comandi.SensoreEscluseRecorder``)."""
     oggi, domani = schede
     elenco = next(m for m in nativi.modelli(domani) if "{%- set elenco = [" in m)
     elenco_oggi = next(m for m in nativi.modelli(oggi) if "{%- set elenco = [" in m)
     voci = re.findall(r"^\s*'([a-z_]+\.[a-z0-9_]+)',?$", elenco, re.MULTILINE)
     voci_oggi = re.findall(r"^\s*'([a-z_]+\.[a-z0-9_]+)',?$", elenco_oggi, re.MULTILINE)
-    assert (len(voci_oggi), len(voci)) == (476, 363)
+    assert (len(voci_oggi), len(voci)) == (476, 379)
     mappa = mappa_fase_1()
     attese = []
     for v in voci_oggi:
@@ -1158,9 +1174,15 @@ async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
             attese.append(mappa[v])
         attese += ELENCO_NUOVE.get(v, ())
     assert voci == attese
-    assert list(ELENCO_NUOVE.values()) == [ENTITA_SEGNALE]
+    assert list(ELENCO_NUOVE.values())[0] == ENTITA_SEGNALE
+    assert len(ENTITA_ELENCO_NUOVE) == len(set(ENTITA_ELENCO_NUOVE) - set(voci_oggi)) == 26
     dopo = voci.index("switch.vmc_master_notifica_allerta_riepilogo") + 1
     assert voci[dopo : dopo + 10] == list(ENTITA_SEGNALE)
+    dopo = voci.index("select.vmc_master_selected_media_player_entity") + 1
+    assert voci[dopo : dopo + 3] == [*ENTITA_RIGHE_NUOVE, SENSORE_ESCLUSE]
+    dopo = voci.index("button.vmc_master_pulisci_cronologia_audio") + 1
+    assert voci[dopo] == "button.vmc_master_pulisci_cronologia_entita"
+    assert len(voci) == len(set(voci))
     stati = nativi.leggi_stati()
     await _carica(
         hass,
@@ -1174,10 +1196,14 @@ async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
         },
     )
     testo = Template(elenco, hass).async_render(parse_result=False)
-    assert "Vuoi cancellare la cronologia di 363 entità della VMC «Master»?" in testo
-    assert "escluse" not in testo and "registrate" not in testo
-    assert "Elenco completo delle 363 entità" in testo
-    assert SENSORE_ESCLUSE not in elenco
+    assert "Vuoi cancellare la cronologia di 379 entità della VMC «Master»?" in testo
+    # il ramo delle esclusioni non c'è: «escluse» solo nel nome del sensore nell'elenco
+    assert testo.count("escluse") == 2 and "registrate" not in testo
+    assert testo.count("Entità escluse dal Recorder") == 1
+    assert testo.count(f"<small>{SENSORE_ESCLUSE}</small>") == 1
+    assert "Elenco completo delle 379 entità" in testo
+    # il modello non legge il sensore (10.3.12: è solo una voce dell'elenco)
+    assert elenco.count(SENSORE_ESCLUSE) == 1 and SENSORE_ESCLUSE in voci
     # il sensore nativo con l'attributo «options» (l'elenco del package, coi nomi di oggi)
     opzioni = [
         nome_visibile(o, "master")
@@ -1199,20 +1225,20 @@ async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
         re.findall(r"<tr><td[^>]*>([^<]+)</td><td[^>]*>(\d+)</td></tr>", testo)
     )
     # 10.3: 2 interruttori, 2 selettori, 1 valore numerico, 2 orari, 1 sensore e 2 pulsanti
-    # del Segnale Luminoso in più
+    # del Segnale Luminoso in più; 10.3.12: 13 pulsanti, 2 selettori e 1 sensore in più
     assert righe == {
         "Sensori binari": "92",
-        "Pulsanti": "14",
+        "Pulsanti": "27",
         "Interruttori": "39",
         "Orari": "32",
         "Valori numerici": "11",
-        "Selettori": "16",
+        "Selettori": "18",
         "Testi": "1",
-        "Sensori": "158",
+        "Sensori": "159",
     }
-    assert sum(int(n) for n in righe.values()) == 363
-    # le entità del Segnale Luminoso, una riga ciascuna nell'elenco completo
-    assert [testo.count(f"<small>{e}</small>") for e in ENTITA_SEGNALE] == [1] * 10
+    assert sum(int(n) for n in righe.values()) == 379
+    # le voci nuove, una riga ciascuna nell'elenco completo
+    assert [testo.count(f"<small>{e}</small>") for e in ENTITA_ELENCO_NUOVE] == [1] * 26
 
 
 # ------------------------------------------------------------- riga conto alla rovescia

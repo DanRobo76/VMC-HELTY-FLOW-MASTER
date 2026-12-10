@@ -46,7 +46,9 @@ Il traduttore parte dalla scheda della VMC Master senza le due sezioni
   dopo la finestra «Opzioni - Audio», la finestra «Opzioni - Segnale Luminoso»;
 - ``voce nuova`` (10.3): nell'elenco di «Pulisci cronologia», dopo la voce di un'entità di
   oggi, entrano le voci delle entità che ci sono solo domani (``ELENCO_NUOVE``: le 10
-  entità del Segnale Luminoso, dopo le Notifiche Audio);
+  entità del Segnale Luminoso, dopo le Notifiche Audio; 10.3.12: le 2 scelte della voce
+  delle Notifiche Audio ed «Entità escluse dal Recorder» dopo il Media Player, gli altri 13
+  pulsanti dopo «Pulisci cronologia Audio»: tutte le 379 entità della VMC);
 - ``esclusioni``: dal modello di «Pulisci cronologia» esce il ramo per le entità escluse dal
   Recorder (da ``{%- set escluse = ...`` a ``{%- else -%}``, e il suo ``{%- endif -%}``):
   domani nessuna entità è esclusa (un'integrazione del catalogo non può escludere entità dal
@@ -251,12 +253,47 @@ BLOCCHI_NUOVI = (
     ),
 )
 
+# 10.3.12: le entità che l'elenco di «Pulisci cronologia» di oggi non ha e che domani sono
+# entità della VMC (il motore pulisce anche la loro cronologia): «Entità escluse dal
+# Recorder» (oggi esclusa dal Recorder, quindi fuori dall'elenco), il pulsante «Pulisci
+# cronologia Entità» e i 12 pulsanti dei comandi della finestra Telecomando e del pannello
+# (oggi script e comandi di shell senza voce nell'elenco)
+ESCLUSE_RECORDER = "sensor.vmc_master_entita_escluse_recorder"
+PULSANTI_NUOVI_ELENCO = tuple(
+    f"button.vmc_master_{oggetto}"
+    for oggetto in (
+        "pulisci_cronologia_entita",
+        "velocita_0",
+        "velocita_1",
+        "velocita_2",
+        "velocita_3",
+        "velocita_4",
+        "notturna",
+        "iperventilazione",
+        "freecooling",
+        "sensori_on",
+        "sensori_off",
+        "pannello_led_on",
+        "pannello_led_off",
+    )
+)
+
 # 10.3: le voci nuove dell'elenco di «Pulisci cronologia» (entità di oggi -> entità nuove,
 # che entrano subito dopo la sua voce): le 10 entità del Segnale Luminoso dopo le Notifiche
-# Audio (il motore pulisce anche la loro cronologia)
+# Audio (il motore pulisce anche la loro cronologia); 10.3.12: dopo il Media Player le 2
+# scelte della voce delle Notifiche Audio (come le righe nuove) ed «Entità escluse dal
+# Recorder», dopo «Pulisci cronologia Audio» gli altri 13 pulsanti: l'elenco ha tutte le 379
+# entità della VMC
 ELENCO_NUOVE = {
     "input_boolean.vmc_master_notifica_allerta_riepilogo": ENTITA_SEGNALE,
+    "input_select.vmc_master_selected_media_player_entity": (
+        *ENTITA_RIGHE_NUOVE,
+        ESCLUSE_RECORDER,
+    ),
+    "script.vmc_master_pulisci_cronologia_audio": PULSANTI_NUOVI_ELENCO,
 }
+ENTITA_ELENCO_NUOVE = tuple(e for nuove in ELENCO_NUOVE.values() for e in nuove)
+"""Le 26 voci nuove dell'elenco di «Pulisci cronologia»."""
 
 # Chiavi del modello «tipi» di «Pulisci cronologia» (dominio di oggi -> dominio di domani).
 CHIAVI_TIPI = {

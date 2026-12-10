@@ -111,25 +111,42 @@ class ClientVMC:
         Restituisce la risposta della VMC, o «» se non arriva entro l'attesa: come
         con nc, il comando conta come inviato anche senza risposta. Solleva
         ErroreVMC solo se la connessione o l'invio non riescono.
+
+        10.3.12: tutto lo scambio resta entro ``DURATA_COMANDO``; se il tetto scade
+        quando il comando è già partito (collegamento lento e nessuna risposta) il
+        comando conta come inviato, senza risposta; se scade prima, l'errore dice il
+        motivo.
         """
+        dati = b""
+        inviato = False
         async with self._lucchetto:
-            async with asyncio.timeout(DURATA_COMANDO):
-                lettore, scrittore = await self._collega()
-                try:
+            try:
+                async with asyncio.timeout(DURATA_COMANDO):
+                    lettore, scrittore = await self._collega()
                     try:
-                        scrittore.write(f"{comando}\n".encode())
-                        await asyncio.wait_for(scrittore.drain(), self.attesa)
-                    except (OSError, TimeoutError) as err:
-                        raise ErroreVMC(
-                            f"invio di {comando!r} non riuscito: "
-                            f"{motivo_errore(err, self.attesa)}"
-                        ) from err
-                    try:
-                        dati = await asyncio.wait_for(lettore.read(DIMENSIONE), self.attesa)
-                    except (OSError, TimeoutError):
-                        dati = b""
-                finally:
-                    await self._chiudi(scrittore)
+                        try:
+                            scrittore.write(f"{comando}\n".encode())
+                            await asyncio.wait_for(scrittore.drain(), self.attesa)
+                        except (OSError, TimeoutError) as err:
+                            raise ErroreVMC(
+                                f"invio di {comando!r} non riuscito: "
+                                f"{motivo_errore(err, self.attesa)}"
+                            ) from err
+                        inviato = True
+                        try:
+                            dati = await asyncio.wait_for(
+                                lettore.read(DIMENSIONE), self.attesa
+                            )
+                        except (OSError, TimeoutError):
+                            dati = b""
+                    finally:
+                        await self._chiudi(scrittore)
+            except TimeoutError as err:
+                if not inviato:
+                    raise ErroreVMC(
+                        f"invio di {comando!r} non riuscito: "
+                        f"{motivo_errore(err, DURATA_COMANDO)}"
+                    ) from err
         return dati.decode(errors="replace")
 
     async def _collega(self) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:

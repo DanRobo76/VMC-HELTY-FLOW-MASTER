@@ -145,8 +145,9 @@ MOTORE (sotto le costanti):
 - Agganci agli script del motore (``SegnaleLuminoso.agganci``, ``ScriptInterno.aggancia``):
   Booleans Off chiude la finestra (salvo ``mantieni_pannelli``; non spegne Invio, come il
   package non spegne le notifiche audio e di stato), il Profilo Inizializzazione esegue il
-  Profilo Segnale Luminoso, Pulisci Cronologia pulisce anche le 10 entità, Agg. Sensori
-  controlla la notifica.
+  Profilo Segnale Luminoso, Agg. Sensori controlla la notifica. Lo storico delle 10 entità
+  lo cancella «Pulisci cronologia Entità» con le altre entità della VMC che lo script del
+  package non nomina (dalla 10.3.12 un solo aggancio, ``VMCAssemblata._pulisci_cronologia``).
 - Esclusività della finestra con le altre finestre di Opzioni (regola b42: resta aperta
   l'ultima toccata, ogni evento si esegue solo se la finestra è ancora nello stato che lo ha
   fatto scattare, in coda come ``mode: queued``).
@@ -159,7 +160,7 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import logging
-from collections.abc import Awaitable, Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from functools import partial
 from typing import TYPE_CHECKING, Any
@@ -1377,7 +1378,6 @@ class SegnaleLuminoso:
         return {
             "azzera_booleans": self._azzera_booleans,
             "profilo_inizializzazione": self._profilo_inizializzazione,
-            "pulisci_cronologia_entita": self._pulisci_cronologia,
             "upgrade_sensors": self._agg_sensori,
             "bottone_panico": self._panico,
         }
@@ -1753,17 +1753,6 @@ class SegnaleLuminoso:
         if self._ferma_prova():
             self._fotografia_spenta()
         self.imposta({OGGETTO_INVIO: False})
-
-    def _pulisci_cronologia(self, _variabili: Mapping[str, Any]) -> Awaitable[Any] | None:
-        """Pulisci Cronologia Entità: anche le 10 entità del segnale, se c'è il recorder."""
-        if "recorder" not in self.hass.config.components:
-            return None
-        return self.hass.services.async_call(
-            "recorder",
-            "purge_entities",
-            {ATTR_ENTITY_ID: entita_della_vmc(self.nome), "keep_days": 0},
-            blocking=True,
-        )
 
     @callback
     def _agg_sensori(self, _variabili: Mapping[str, Any]) -> None:

@@ -20,6 +20,12 @@ Tre vie per le entità native:
 
 Gli attributi che le entità native non hanno (``editable``, ``initial``, ``has_date``...)
 sono tutti e soli quelli di ``ATTRIBUTI_SOLO_AIUTANTE``.
+
+Dalla 10.3.12 (audit A4-R2) «Entità escluse dal Recorder» non copia più il suo aiutante:
+dice quante e quali entità della VMC il Recorder non registra (qui il Recorder non c'è:
+sconosciuto e nessuna entità, ``_controlla_escluse``; con il Recorder:
+tests/test_v10312_sensori.py e tests/test_v10312_recorder.py). Le scritture restano le
+stesse per tutte e due (solo ``update_entity``).
 """
 
 from __future__ import annotations
@@ -50,6 +56,7 @@ from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockEntityPlatform, MockUser
 
 from custom_components.vmc_master.nativa.comandi import (
+    CHIAVE_ESCLUSE_RECORDER,
     DOMINI_AIUTANTI,
     SERVIZI_MOTORE,
     ComandoVMC,
@@ -94,6 +101,18 @@ ATTRIBUTI_SOLO_AIUTANTE: dict[tuple[str, str], set[str]] = {
 def _oggi(chiave: str) -> str:
     dominio, oggetto = chiave.split(".", 1)
     return f"{dominio}.vmc_{NOME}_{oggetto}"
+
+
+ESCLUSE = _oggi(CHIAVE_ESCLUSE_RECORDER)
+"""«Entità escluse dal Recorder» con il nome di oggi: dalla 10.3.12 non copia l'aiutante."""
+
+
+def _controlla_escluse(eventi: list[tuple[Any, ...]]) -> None:
+    """Senza il Recorder «Entità escluse dal Recorder» è sconosciuta, senza entità."""
+    assert eventi
+    for voce in eventi:
+        assert voce[2] == "unknown", voce
+        assert voce[3]["options"] == [], voce
 
 
 def _domani(chiave: str) -> str:
@@ -663,6 +682,8 @@ async def test_ogni_comando_come_il_suo_aiutante(
     oggi = _per_entita(banco.eventi["oggi"])
     domani = _per_entita(banco.eventi["domani"])
     assert set(oggi) == set(domani) == {_oggi(k) for k in chiavi_comandi()}
+    _controlla_escluse(domani.pop(ESCLUSE))
+    assert len(oggi.pop(ESCLUSE)) == 1
     for entita, attesi in oggi.items():
         assert domani[entita] == attesi, entita
     # la prova tocca davvero quello che deve
@@ -789,7 +810,9 @@ async def test_ripristino_dopo_il_riavvio(freezer: FrozenDateTimeFactory) -> Non
             banco.chiudi()
         await hass.async_stop(force=True)
 
-    assert len(conservati) == 2 * 172
+    # «Entità escluse dal Recorder» nativa non si conserva (10.3.12: si calcola all'avvio)
+    assert len(conservati) == 2 * 172 - 1
+    assert ESCLUSE in {voce["state"]["entity_id"] for voce in conservati}
     strani = _stati_strani(conservati)
     for variante, salvati in (("normali", conservati), ("strani", strani)):
         async with async_test_home_assistant() as hass:
@@ -804,9 +827,13 @@ async def test_ripristino_dopo_il_riavvio(freezer: FrozenDateTimeFactory) -> Non
             for chiave in chiavi_comandi():
                 oggi = hass.states.get(_oggi(chiave))
                 domani = hass.states.get(_domani(chiave))
+                dopo[chiave] = oggi.state
+                if chiave == CHIAVE_ESCLUSE_RECORDER:
+                    assert domani.state == banco.stato.stato(chiave) == "unknown"
+                    assert domani.attributes["options"] == []
+                    continue
                 assert domani.state == oggi.state, (variante, chiave)
                 assert banco.stato.stato(chiave) == oggi.state
-                dopo[chiave] = oggi.state
             if variante == "normali":
                 _controlla_riavvio(prima, dopo)
             await hass.async_stop(force=True)
