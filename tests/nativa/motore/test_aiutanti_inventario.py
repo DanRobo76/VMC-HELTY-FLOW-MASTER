@@ -115,8 +115,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # del Registro Comandi e Scelte (l'ultima velocità letta, per la prima lettura dopo letture fallite);
     # +9 nel Rimando della Scelta (variabili ``chiave``, ``allerta`` e ``memoria``, le condizioni della
     # scelta da segnare per l'allerta, dell'attesa della sua memoria, del segno da togliere e del rimando,
-    # i due valori scritti nell'Ultima Scelta di Velocità dell'Utente)
-    assert sum(inv.modelli.values()) == 3264
+    # i due valori scritti nell'Ultima Scelta di Velocità dell'Utente); +215, la variabile
+    # ``ora_prima_del_comando`` accanto a ogni ``vel_prima_del_comando`` (213 + 2): la scelta
+    # dell'utente registrata dopo il comando ferma il ciclo di conferma (A1-R2)
+    assert sum(inv.modelli.values()) == 3479
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
