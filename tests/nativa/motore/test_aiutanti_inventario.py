@@ -45,8 +45,9 @@ async def test_inventario_aggiornato(hass: HomeAssistant) -> None:
 
 
 async def test_le_voci_sono_quelle_della_fase_1(hass: HomeAssistant) -> None:
-    """Le 343 voci «da aiutante» del package sono quelle dell'inventario approvato (10.3.7: +1,
-    il valore interno con i contesti delle ultime corse della finestra Opzioni)."""
+    """Le 344 voci «da aiutante» del package sono quelle dell'inventario approvato (10.3.7: +1,
+    il valore interno con i contesti delle ultime corse della finestra Opzioni; 10.3.12: +1, la
+    data del giorno dei totali dell'aria scambiata)."""
     inv = await _inventario(hass)
     fase1 = leggi_fase1()
     del_package = {e for e, tipo in inv.entita.items() if tipo in DOMINI_SIMILI}
@@ -54,7 +55,7 @@ async def test_le_voci_sono_quelle_della_fase_1(hass: HomeAssistant) -> None:
     assert Counter(riga["Tipo oggi"] for riga in fase1.values()) == {
         "input_boolean": 115,
         "input_number": 43,
-        "input_text": 39,
+        "input_text": 40,
         "input_select": 15,
         "input_datetime": 30,
         "timer": 34,
@@ -62,9 +63,9 @@ async def test_le_voci_sono_quelle_della_fase_1(hass: HomeAssistant) -> None:
         "shell_command": 16,
     }
     interne = [r for r in fase1.values() if r["Domani"].startswith("interna")]
-    # con le 13 automazioni del motore fanno le 122 voci «interne»; dalla b46 3 voci sono
+    # con le 13 automazioni del motore fanno le 123 voci «interne»; dalla b46 3 voci sono
     # tolte (il campo «Cambia IP VMC», il suo esito e il comando che scriveva l'IP)
-    assert len(interne) == 109
+    assert len(interne) == 110
     assert sum(r["Domani"] == "tolta" for r in fase1.values()) == 3
 
 
@@ -100,7 +101,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
         "state": 82,
         "event": 18,
         "homeassistant": 6,
-        "time": 3,
+        # 10.3.12: -1, i totali dell'aria scambiata si azzerano al cambio di data del trigger
+        # di ogni secondo, non più dal trigger delle 00:00:00 (audit A4-N1)
+        "time": 2,
         "time_pattern": 2,
     }
     assert len(inv.eventi) == 18
@@ -117,15 +120,20 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # scelta da segnare per l'allerta, dell'attesa della sua memoria, del segno da togliere e del rimando,
     # i due valori scritti nell'Ultima Scelta di Velocità dell'Utente); +215, la variabile
     # ``ora_prima_del_comando`` accanto a ogni ``vel_prima_del_comando`` (213 + 2): la scelta
-    # dell'utente registrata dopo il comando ferma il ciclo di conferma (A1-R2)
-    assert sum(inv.modelli.values()) == 3479
+    # dell'utente registrata dopo il comando ferma il ciclo di conferma (A1-R2); +4 nell'aria scambiata
+    # (A4-N1): le variabili ``giorno_trigger`` e ``giorno_totali``, le due condizioni del giorno nuovo e
+    # della prima data al posto delle due su ``trigger.platform`` del trigger delle 00:00:00, i due
+    # valori della data salvata
+    assert sum(inv.modelli.values()) == 3483
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
     # rilanci cambia, resta uno); 10.3.12: +1 la variabile ``ultima`` del Registro Comandi e Scelte, +9 i
     # modelli nuovi del Rimando della Scelta (i 21 trigger di memoria della velocità scelta cambiano testo,
-    # restano 21)
-    assert len(inv.posti) == 1047
+    # restano 21); +3 nell'aria scambiata (A4-N1): 5 testi nuovi (la data del trigger, la data salvata, le
+    # due condizioni del giorno nuovo e della prima data, il valore scritto) e 2 tolti (le due condizioni
+    # su ``trigger.platform`` del trigger delle 00:00:00)
+    assert len(inv.posti) == 1050
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

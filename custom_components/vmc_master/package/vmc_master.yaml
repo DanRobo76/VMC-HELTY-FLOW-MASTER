@@ -3895,6 +3895,11 @@ input_text:
     name: Velocità precedente VMC
     initial: ""
     max: 20
+
+  vmc_master_data_totali_aria_scambiata:                                        # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI] DATA (AAAA-MM-GG) DEL GIORNO DEI TOTALI DELL'ARIA SCAMBIATA: AL PRIMO SECONDO DI UN GIORNO NUOVO L'AUTOMAZIONE vmc_master_aggiorna_aria_scambiata_e_gestisci_countdown AZZERA I TOTALI E SCRIVE QUI LA DATA NUOVA (SENZA initial: SI CONSERVA AL RIAVVIO)
+    name: Data Totali Aria Scambiata
+    max: 10
+    icon: mdi:form-textbox
     
   vmc_master_last_media_player_entity:                                          # [CONFIGURAZIONE, 10 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI]
     name: "Ultima Entità Media Player Selezionato"
@@ -4297,6 +4302,7 @@ recorder:
       - input_text.vmc_master_last_notification_device
       - input_text.vmc_master_tempo_mancante_reset
       - input_text.vmc_master_velocita_precedente
+      - input_text.vmc_master_data_totali_aria_scambiata
       - input_text.vmc_master_last_media_player_entity
       - input_select.vmc_master_speed_1_fascia_calendario
       - input_select.vmc_master_speed_2_fascia_calendario
@@ -7749,6 +7755,7 @@ script:
             - input_text.vmc_master_last_notification_device
             - input_text.vmc_master_tempo_mancante_reset
             - input_text.vmc_master_velocita_precedente
+            - input_text.vmc_master_data_totali_aria_scambiata
             - input_text.vmc_master_last_media_player_entity
             - input_select.vmc_master_speed_1_fascia_calendario
             - input_select.vmc_master_speed_2_fascia_calendario
@@ -8206,9 +8213,10 @@ script:
       ricambio. Cancella dal database lo storico del tempo mancante al ricambio e dei contatori subito,
       quello del totale e dei cicli di ricambio 30 secondi dopo, quando Home Assistant ha già salvato le
       statistiche orarie con l'ultimo valore prima dell'azzeramento: le statistiche orarie restano, così il
-      grafico dei due totali mostra anche i giorni passati, ora per ora. Richiamato a mezzanotte
-      dall'automazione «VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown» e dal pulsante della
-      scheda Aria Scambiata.
+      grafico dei due totali mostra anche i giorni passati, ora per ora. Richiamato dall'automazione
+      «VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown» al primo secondo del giorno nuovo (a
+      mezzanotte, o al primo secondo dopo l'avvio se Home Assistant era spento a mezzanotte) e dal
+      pulsante della scheda Aria Scambiata.
     sequence:
       - action: recorder.purge_entities
         data:
@@ -26579,13 +26587,18 @@ automation:
       l'incremento volumetrico in funzione della velocità. Se cambia velocità,
       azzera il conteggio parziale del ricambio in corso e forza il reset del
       countdown per il prossimo ricambio completo (anche quando la VMC si ferma e
-      riparte); i totali del giorno si azzerano a mezzanotte, dal trigger delle 00:00:00
-      e non dalla lettura dell'orologio.
+      riparte). I totali del giorno si azzerano al primo secondo del giorno nuovo:
+      ogni secondo confronta la data del trigger con la data dei totali salvata e,
+      quando cambia, prima conta l'incremento di quel secondo (l'aria dell'ultimo
+      secondo del giorno che finisce, fra le 23:59:59 e le 00:00:00), poi salva la
+      data nuova e azzera i totali. Così il secondo delle 00:00:00 va sempre al
+      giorno che finisce, l'azzeramento non si perde con Home Assistant in ritardo e,
+      se Home Assistant era spento a mezzanotte, i totali si azzerano al primo
+      secondo dopo l'avvio. Alla prima esecuzione, senza una data salvata, la data
+      si salva senza azzerare.
     triggers:
       - seconds: /1
         trigger: time_pattern
-      - at: "00:00:00"
-        trigger: time
       - entity_id: input_text.vmc_master_tempo_mancante_reset
         to: reset
         trigger: state
@@ -26596,6 +26609,9 @@ automation:
             states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
             }}
           velocita_precedente: "{{ states('input_text.vmc_master_velocita_precedente') }}"
+          giorno_trigger: >-                                                    # LA DATA DEL SECONDO (DATA DEL TRIGGER, NON DELL'ESECUZIONE: UN'ESECUZIONE IN CODA RESTA DEL SUO SECONDO)
+            {{ trigger.now.strftime('%Y-%m-%d') if trigger.platform == 'time_pattern' else '' }}
+          giorno_totali: "{{ states('input_text.vmc_master_data_totali_aria_scambiata') }}"
       - choose:
           - conditions:
               - condition: template
@@ -26615,13 +26631,6 @@ automation:
                 action: input_text.set_value
       - choose:
           - conditions:
-              - condition: template
-                value_template: "{{ trigger.platform == 'time' }}"
-            sequence:
-              - action: script.turn_on
-                target:
-                  entity_id: script.vmc_master_azzera_aria_scambiata
-          - conditions:
               - condition: state
                 entity_id: input_text.vmc_master_tempo_mancante_reset
                 state: reset
@@ -26629,8 +26638,6 @@ automation:
               - data: {}
                 action: script.vmc_master_azzera_aria_scambiata_puntuale
           - conditions:
-              - condition: template
-                value_template: "{{ trigger.platform != 'time' }}"
               - condition: template
                 value_template: >
                   {{ velocita_corrente in ['Velocità 1', 'Velocità 2', 'Velocità 3',
@@ -26705,7 +26712,30 @@ automation:
                           entity_id: "{{ ricomincio_entity }}"
                           value: "{{ nuovo_valore | round(6) }}"
                         action: input_number.set_value
-    mode: queued                 # IN CODA: IL RUN DELLE 00:00:00 (AZZERAMENTO) NON VIENE INTERROTTO DA QUELLO DI OGNI SECONDO
+      - choose:                                                                 # GIORNO NUOVO: DOPO L'INCREMENTO DI QUESTO SECONDO (L'ARIA DELL'ULTIMO SECONDO DEL GIORNO CHE FINISCE) SI SALVA LA DATA E SI AZZERANO I TOTALI
+          - conditions:
+              - condition: template
+                value_template: >
+                  {{ giorno_trigger != '' and giorno_totali is match('[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+                  and giorno_trigger > giorno_totali }}
+            sequence:
+              - data:
+                  entity_id: input_text.vmc_master_data_totali_aria_scambiata
+                  value: "{{ giorno_trigger }}"
+                action: input_text.set_value
+              - action: script.turn_on
+                target:
+                  entity_id: script.vmc_master_azzera_aria_scambiata
+          - conditions:                                                         # PRIMA ESECUZIONE (NESSUNA DATA SALVATA): SI SALVA LA DATA SENZA AZZERARE
+              - condition: template
+                value_template: >
+                  {{ giorno_trigger != '' and giorno_totali is not match('[0-9]{4}-[0-9]{2}-[0-9]{2}$') }}
+            sequence:
+              - data:
+                  entity_id: input_text.vmc_master_data_totali_aria_scambiata
+                  value: "{{ giorno_trigger }}"
+                action: input_text.set_value
+    mode: queued                 # IN CODA: I SECONDI E I RESET DEL COUNTDOWN NELL'ORDINE IN CUI ARRIVANO (IL CAMBIO DI DATA SI VEDE IN UNA SOLA ESECUZIONE)
     max: 5
     max_exceeded: silent
 ################### Fine Creazione Automazione per Scambio Aria #####################

@@ -37,10 +37,12 @@ from .traduci_jinja import NonTraducibile
 # ultimi due (m0797 e m0966 della 10.3.1), quello di Invio Notifica spento (``{{ repeat.item }}``,
 # m0718) di un altro. Quello della 10.3.7 (le ultime aperture della finestra Opzioni, m0411)
 # sposta di 1 gli ultimi due (m0799 e m0968 della 10.3.6). Nella 10.3.12 il Rimando della Scelta
-# legge la memoria della velocità scelta dell'allerta in corso («is_state(memoria, 'on')» in m0379,
-# m0382 e m0383: l'entità non è nota prima); i 10 modelli nuovi della 10.3.12 (1 del Registro, 9 del
-# Rimando) spostano di 10 gli ultimi tre (m0396, m0800 e m0969 della 10.3.11).
-INSTRADATI = ["m0011", "m0015", "m0347", "m0350", "m0379", "m0382", "m0383", "m0406", "m0810", "m0979"]
+# legge la memoria della velocità scelta dell'allerta in corso («is_state(memoria, 'on')» in m0382,
+# m0385 e m0386 dalla correzione A4-N1: l'entità non è nota prima); i 10 modelli nuovi della 10.3.12 (1 del Registro, 9 del
+# Rimando) spostano di 10 gli ultimi tre (m0396, m0800 e m0969 della 10.3.11). Con la correzione
+# A4-N1 (10.3.12) l'automazione dell'aria scambiata, la prima del package, ha 3 modelli in più (5
+# nuovi, 2 tolti; 1 in più prima dei primi due): +1 i primi due, +3 gli altri.
+INSTRADATI = ["m0012", "m0016", "m0350", "m0353", "m0382", "m0385", "m0386", "m0409", "m0813", "m0982"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
@@ -74,7 +76,7 @@ async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
     assert motore_t.count("'platform': 'motore_timer'") == 1
     # letture
     letture = Counter(re.findall(r"c\.timer\.(\w+)", modelli_t))
-    # 10.3.12: + 3 is_state del Rimando della Scelta (la memoria dell'allerta, m0379, m0382, m0383)
+    # 10.3.12: + 3 is_state del Rimando della Scelta (la memoria dell'allerta, m0382, m0385, m0386)
     assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 6}
     assert "c.timer." not in modelli
 

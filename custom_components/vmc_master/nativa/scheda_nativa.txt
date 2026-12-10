@@ -13912,7 +13912,8 @@ cards:
                   parziale riparte da zero anche quando cambia la velocità e al riavvio di Home Assistant.
                   <br><br>
                   </td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align="justify"><b>Totali del giorno.</b> Totale Aria Scambiata [m³] e Totale N° Ricambi Aria si azzerano a mezzanotte
-                  (o con «Azzera Totale Aria Scambiata»). Il loro grafico mostra il giorno in corso secondo per
+                  (o con «Azzera Totale Aria Scambiata»; se Home Assistant è spento a mezzanotte, appena
+                  riparte). Il loro grafico mostra il giorno in corso secondo per
                   secondo e i giorni passati ora per ora: 30 secondi dopo l'azzeramento (o al riavvio, se Home
                   Assistant si riavvia prima) il dettaglio al secondo si cancella dal database, mentre i valori
                   orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del
