@@ -932,8 +932,10 @@ async def test_modelli_come_home_assistant(
     # notifica del Media Player: almeno un media player nell'elenco); 10.3.2: 1 nuovo
     # (``senza_avvisi`` dei 7 rilanci «Save Selected … Entity», lo stesso testo) e 1 nuovo
     # (``{{ repeat.item }}``, le notifiche tolte spegnendo Invio Notifica); 10.3.7: 1 nuovo (le
-    # ultime aperture della finestra Opzioni, scritte prima di lanciare gli script)
-    assert len(sorgenti) == 1037
+    # ultime aperture della finestra Opzioni, scritte prima di lanciare gli script); 10.3.12: 10
+    # nuovi (la variabile ``ultima`` del Registro Comandi e Scelte e i 9 modelli del Rimando della
+    # Scelta che non rimanda durante Congelamento, Δ Temp. e Lim. Δ PdR)
+    assert len(sorgenti) == 1047
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

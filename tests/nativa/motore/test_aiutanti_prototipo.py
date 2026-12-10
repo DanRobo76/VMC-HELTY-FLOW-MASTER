@@ -145,6 +145,10 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
         "input_boolean.vmc_master_spia_calendario_": (
             "binary_sensor.vmc_master_spia_calendario_"
         ),
+        # 10.3.12: la memoria della velocità scelta dell'allerta letta dal Rimando della Scelta
+        "input_boolean.vmc_master_spia_velocita_": (
+            "binary_sensor.vmc_master_spia_velocita_"
+        ),
     }
     for nome, testo, oggi in (
         ("modelli.py", modelli, modelli_oggi),

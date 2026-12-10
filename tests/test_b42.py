@@ -602,8 +602,9 @@ def _modelli(nodo: Any, percorso: str = "") -> Iterator[tuple[str, str]]:
         yield percorso, nodo
 
 
-# (automazioni, script, modelli degli altri domini) del package scritto dall'installatore; misurati sulla b42
-FISSATI_CONVALIDA = (14, 51, 166)
+# (automazioni, script, modelli degli altri domini) del package scritto dall'installatore; misurati sulla b42;
+# 10.3.12: + 1 modello, la disponibilità di «Status VMC» (non disponibile senza il Ping, audit A5-R1)
+FISSATI_CONVALIDA = (14, 51, 167)
 
 
 @pytest.mark.parametrize("vmc", ["master", "soggiorno"])
@@ -612,7 +613,7 @@ async def test_convalida_di_home_assistant_del_package_installato(hass: HomeAssi
     le sezioni CLONA e INSTALLA, con nome e IP della VMC): tutte le automazioni (14: le 13 di vmc_<nome>.yaml e
     l'Automazione VMC) e tutti gli script (51) passano la convalida di Home Assistant (la stessa del caricamento:
     async_validate_config_item, con i modelli, i trigger, le condizioni e le azioni) e ogni stringa con un modello
-    Jinja degli altri domini (166) compila con l'ambiente dei modelli di Home Assistant. Nella b032d06 rimuovi_clona
+    Jinja degli altri domini (167) compila con l'ambiente dei modelli di Home Assistant. Nella b032d06 rimuovi_clona
     toglieva la riga «'input_boolean.vmc_master_opzione_finestra_clona']) | selectattr(...)» di 12 modelli expand
     della principale e Home Assistant scartava tutta l'Automazione VMC («expected 'all' or 'none' at
     'actions[2].choose[0].sequence[1].target.entity_id'»)."""
