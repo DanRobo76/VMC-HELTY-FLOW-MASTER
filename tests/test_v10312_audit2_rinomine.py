@@ -15,15 +15,22 @@ VMC nativa vera (motore tradotto, VMC finta che non risponde), Recorder vero con
 fuso orario Europe/Rome, orologio fermo che avanza a mano (strumenti di
 ``test_v1038_statistiche_registro.py`` e ``test_v10311_statistiche.py``).
 
+A4-X5 (nato nella 10.3.12). «Entità escluse dal Recorder» si calcolava una volta, quando la VMC
+aveva aggiunto tutte le entità: dopo una rinomina restava con l'entity_id vecchio (giusto solo
+dopo il ricaricamento della VMC). Ora si riscrive anche all'evento di rinomina del registro delle
+entità, con gli entity_id presi dal registro (``VMCAssemblata.entita_registrate``).
+
 Su 544baef falliscono tutte: lo storico del sensore rinominato e le statistiche dei due totali
 rinominati restano, lo storico di ieri dei due totali rinominati resta dopo la ricarica, le medie
-non hanno dati (``di_adesso`` non c'è).
+non hanno dati (``di_adesso`` non c'è); «Entità escluse dal Recorder» resta con l'entity_id
+vecchio.
 """
 
 from __future__ import annotations
 
 from datetime import timedelta
 
+import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.recorder import Recorder, history
 from homeassistant.components.recorder.models import StatisticMeanType
@@ -61,6 +68,8 @@ PULISCI = "button.vmc_master_pulisci_cronologia_entita"
 TREND = "sensor.vmc_master_trend_muffa"
 PROFILO = "button.vmc_master_audio_profilo"
 UMIDITA = "sensor.vmc_master_hum_interna_numeric"
+ESCLUSE = "sensor.vmc_master_entita_escluse_recorder"
+RICAMBIO = "sensor.vmc_master_tempo_mancante_ricambio"
 # gli entity_id scelti dall'utente
 NUOVI = {
     TREND: "sensor.cucina_trend_muffa",
@@ -69,6 +78,8 @@ NUOVI = {
     CICLI: "sensor.ricambi_aria_cucina",
     TEMPERATURA: "sensor.temperatura_cucina",
     UMIDITA: "sensor.umidita_cucina",
+    ESCLUSE: "sensor.escluse_dal_recorder_cucina",
+    RICAMBIO: "sensor.vmc_master_ricambio_cucina",
 }
 
 
@@ -250,3 +261,42 @@ async def test_medie_con_i_sensori_rinominati(
         "recorder", "get_statistics", senza_statistiche, supports_response=SupportsResponse.ONLY
     )
     assert await leggi_statistiche(hass, "master") == {}
+
+
+# --- A4-X5: «Entità escluse dal Recorder» dopo una rinomina --------------------------------------
+
+
+@pytest.mark.parametrize(
+    "recorder_config", [{"exclude": {"entity_globs": ["sensor.vmc_master_*"]}}]
+)
+async def test_escluse_dal_recorder_dopo_una_rinomina(
+    recorder_mock: Recorder, hass: HomeAssistant, recorder_config: dict
+) -> None:
+    """Il Recorder dell'utente esclude ``sensor.vmc_master_*``. Un sensore rinominato fuori dal
+    filtro esce subito dall'elenco (uno in meno); uno rinominato dentro il filtro resta, con
+    l'entity_id nuovo; rinominato il sensore stesso, esce anche lui. Su 544baef l'elenco resta
+    quello di prima fino al ricaricamento della VMC."""
+    await _avvia(hass)
+    prima = hass.states.get(ESCLUSE)
+    elenco = prima.attributes["options"]
+    assert int(prima.state) == len(elenco) > 100
+    assert {TREND, RICAMBIO, ESCLUSE} <= set(elenco)
+    assert all(e.startswith("sensor.vmc_master_") for e in elenco)
+
+    await _rinomina(hass, TREND)
+    dopo = hass.states.get(ESCLUSE)
+    assert dopo.attributes["options"] == [e for e in elenco if e != TREND]
+    assert dopo.state == str(len(elenco) - 1)
+
+    await _rinomina(hass, RICAMBIO)
+    dopo = hass.states.get(ESCLUSE)
+    assert dopo.attributes["options"] == [
+        NUOVI[RICAMBIO] if e == RICAMBIO else e for e in elenco if e != TREND
+    ]
+    assert dopo.state == str(len(elenco) - 1)
+
+    await _rinomina(hass, ESCLUSE)
+    assert hass.states.get(ESCLUSE) is None
+    nuovo = hass.states.get(NUOVI[ESCLUSE])
+    assert nuovo.state == str(len(elenco) - 2)
+    assert ESCLUSE not in nuovo.attributes["options"]

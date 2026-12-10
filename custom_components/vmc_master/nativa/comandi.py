@@ -413,7 +413,8 @@ class SensoreEscluseRecorder(ComandoVMC, SensorEntity):
     configurazione ``recorder:``) e l'attributo ``options`` le elenca con i loro entity_id
     (di solito 0 e nessuna); senza il Recorder lo stato è sconosciuto e l'elenco vuoto. Le
     entità della VMC le dà l'assemblaggio (``entita_della_vmc``), che riscrive il sensore
-    quando le ha aggiunte tutte (``aggiorna``). Il motore e la scheda non lo leggono.
+    quando le ha aggiunte tutte e quando l'utente cambia l'entity_id di un'entità
+    (``aggiorna``; audit della 10.3.12, A4-X5). Il motore e la scheda non lo leggono.
     """
 
     def __init__(self, stato: StatoVMC, chiave: str) -> None:

@@ -36,7 +36,8 @@ template, tcp, ping e rest):
   (``_fuori_dalla_pulizia_del_package``), così lo storico si cancella per tutte le entità
   della VMC, ognuna una volta sola;
 - «Entità escluse dal Recorder» (10.3.12, ``SensoreEscluseRecorder``): le entità della VMC
-  che il Recorder di Home Assistant non registra, riscritto quando ci sono tutte;
+  che il Recorder di Home Assistant non registra, riscritto quando ci sono tutte e quando
+  l'utente cambia l'entity_id di un'entità (audit della 10.3.12, A4-X5);
 - le statistiche orarie dei due totali dell'aria scambiata (10.3.8, statistiche.py):
   «Pulisci cronologia Entità» cancella anche quelle (``ScriptInterno.aggancia``); dalla
   10.3.11 all'avvio la cancellazione dello storico dei due totali rimasta da fare
@@ -58,7 +59,8 @@ from types import ModuleType
 from typing import Any
 
 from homeassistant.const import ATTR_ENTITY_ID
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import EntityPlatform
 from homeassistant.setup import async_setup_component
@@ -97,6 +99,12 @@ CODICE_SENSORI = "custom_components.vmc_master.nativa.motore.generato_fase4.sens
 
 Aggiungi = Callable[[str, list[Entity]], Awaitable[None]]
 """Chi aggiunge a Home Assistant le entità di un dominio (es. «switch»)."""
+
+
+@callback
+def _rinomina(dati: er.EventEntityRegistryUpdatedData) -> bool:
+    """Un evento del registro delle entità che cambia un entity_id (10.3.12, audit A4-X5)."""
+    return dati["action"] == "update" and "old_entity_id" in dati
 
 
 def configurazione_timer(nome: str) -> dict[str, dict[str, Any]]:
@@ -302,11 +310,34 @@ class VMCAssemblata:
         # 10.3.12: le entità escluse dal Recorder, ora che ci sono tutte le entità
         self.escluse_recorder.entita_della_vmc = self.entita_registrate
         self.escluse_recorder.aggiorna()
+        # 10.3.12 (audit della 10.3.12, A4-X5): e di nuovo quando l'utente cambia l'entity_id
+        # di un'entità (prima giuste solo dopo il ricaricamento della VMC)
+        self._annulla.append(
+            self.hass.bus.async_listen(
+                er.EVENT_ENTITY_REGISTRY_UPDATED, self._rinominata, _rinomina
+            )
+        )
 
     def entita_registrate(self) -> list[str]:
         """Gli entity_id di tutte le entità della VMC aggiunte a Home Assistant (quelli di
-        adesso, anche se l'utente li ha cambiati)."""
-        return [voce.entity_id for gruppo in self.entita().values() for voce in gruppo]
+        adesso, anche se l'utente li ha cambiati). 10.3.12 (audit A4-X5): dal registro delle
+        entità, giusti anche subito dopo la rinomina, prima che Home Assistant rimetta
+        l'entità con l'entity_id nuovo."""
+        registro = er.async_get(self.hass)
+        return [
+            registro.async_get_entity_id(
+                voce.entity_id.partition(".")[0], DOMINIO, voce.unique_id
+            )
+            or voce.entity_id
+            for gruppo in self.entita().values()
+            for voce in gruppo
+        ]
+
+    @callback
+    def _rinominata(self, _evento: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        """Un entity_id cambiato nel registro delle entità: «Entità escluse dal Recorder»
+        si riscrive con gli entity_id di adesso (10.3.12, audit A4-X5)."""
+        self.escluse_recorder.aggiorna()
 
     def _fuori_dalla_pulizia_del_package(self) -> list[Entity]:
         """Le entità della VMC che il passo ``recorder.purge_entities`` dello script «Pulisci
