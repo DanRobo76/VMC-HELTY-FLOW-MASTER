@@ -224,7 +224,7 @@
       "message": "Più VMC rispondono con lo stesso nome sulla rete di casa: il collegamento non può essere confermato. Dare nomi diversi alle VMC e riprovare."
     },
     "ambiguous_padding": {
-      "message": "Il campo non può terminare con un asterisco: la VMC usa l'asterisco come riempimento."
+      "message": "«{campo}» non può terminare con un asterisco: la VMC usa l'asterisco come riempimento."
     },
     "ap_not_applied": {
       "message": "La VMC risponde ancora sulla rete di casa: il passaggio in Access Point non è stato applicato."
@@ -335,7 +335,7 @@
       "message": "Il Supervisor non risponde: la gestione del Wi-Fi richiede Home Assistant OS con il Supervisor."
     },
     "unsupported_encoding": {
-      "message": "Usare solo caratteri ASCII, senza lettere accentate."
+      "message": "«{campo}»: usare solo caratteri ASCII, senza lettere accentate."
     },
     "unsupported_restore": {
       "message": "Il profilo Wi-Fi attuale del server usa un'autenticazione non supportata."

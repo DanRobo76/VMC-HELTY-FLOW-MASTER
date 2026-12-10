@@ -12,6 +12,8 @@ sezione fallisce su 544baef e passa dopo la sua correzione (i «controlli» pass
 - A5-N5: VMC aggiunta spenta: se al ritorno «ON-Line» il nome non si legge, si rilegge
   (due prove ogni volta; ai ping ON-Line seguenti se la porta del nome non risponde, al
   ritorno ON-Line dopo se risponde senza nome); l'ascolto si ferma solo col nome letto.
+- A5-N6: nella finestra dei quattro campi gli errori «solo ASCII» e «asterisco in fondo»
+  dicono quale campo è sbagliato in tutte le lingue (prima solo in italiano).
 """
 
 from __future__ import annotations
@@ -669,3 +671,148 @@ async def test_n5_controllo_voce_rinominata(hass: HomeAssistant, rete) -> None:
         assert rete.letture == letture
     finally:
         await _scarica(hass, entry)
+
+
+# --- A5-N6: gli errori «solo ASCII» e «asterisco in fondo» nominano il campo -----------------
+# (prova dell'audit: test_a5n_r3_password.py::test_nome_del_campo_en; scenari G1)
+
+QUATTRO_CAMPI = {
+    "rete_vmc": "VMC_0C0FFEE1",
+    "password_vmc": "12345678",
+    "rete_casa": "Casa-Prova",
+    "password_casa": "casa-1234",
+}
+
+
+def _finestra_rete_vmc() -> ExitStack:
+    pila = ExitStack()
+    pila.enter_context(patch.object(cf, "is_hassio", lambda _h: True))
+    pila.enter_context(patch.object(pi, "esegui", lambda *a, **k: {}))
+    pila.enter_context(
+        patch.object(
+            pi,
+            "stato",
+            lambda *_a: {
+                "vmc_networks": [{"ssid": "VMC_0C0FFEE1", "signal": 80, "band": "2.4 GHz"}],
+                "wifi_networks": [{"ssid": "Casa-Prova", "signal": 66}],
+            },
+        )
+    )
+    pila.enter_context(patch.object(pi, "rete_del_server", lambda *_a: "Casa-Prova"))
+    return pila
+
+
+async def _errore_dei_quattro_campi(hass: HomeAssistant, lingua: str, campi: dict) -> str:
+    """La finestra vera «rete_vmc» con i quattro campi: il testo dell'errore mostrato."""
+    hass.config.language = lingua
+
+    async def _fermo(self, user_input=None):
+        return self.async_abort(reason="accettata")
+
+    with _finestra_rete_vmc():
+        r = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        fid = r["flow_id"]
+        r = await hass.config_entries.flow.async_configure(
+            fid, {"next_step_id": "da_installare"}
+        )
+        for _ in range(5):
+            if r["type"].value != "progress":
+                break
+            await hass.async_block_till_done()
+            r = await hass.config_entries.flow.async_configure(fid)
+        assert r["step_id"] == "rete_vmc", r
+        with patch.object(cf.VmcMasterConfigFlow, "async_step_collega", _fermo):
+            r = await hass.config_entries.flow.async_configure(
+                fid, {**QUATTRO_CAMPI, **campi}
+            )
+    assert r["type"].value == "form" and r["errors"] == {"base": "motore"}, r
+    hass.config_entries.flow.async_abort(fid)
+    return r["description_placeholders"]["errore"]
+
+
+NOMI_DEI_CAMPI = {
+    "it": {
+        "password_vmc": "password della rete vmc",
+        "rete_casa": "rete wi-fi di casa",
+        "password_casa": "password del wi-fi di casa",
+    },
+    "en": {
+        "password_vmc": "unit network password",
+        "rete_casa": "home wi-fi network",
+        "password_casa": "home wi-fi password",
+    },
+}
+
+
+@pytest.mark.parametrize("lingua", ["en", "de", "it"])
+@pytest.mark.parametrize("campo", ["password_vmc", "rete_casa", "password_casa"])
+@pytest.mark.parametrize(
+    "valore", ["Pässwörd1", "password*"], ids=["accenti", "asterisco_in_fondo"]
+)
+async def test_n6_errore_nomina_il_campo(
+    hass: HomeAssistant, lingua: str, campo: str, valore: str
+) -> None:
+    """Il testo dell'errore dice quale dei quattro campi è sbagliato, nella lingua di Home
+    Assistant (tedesco: il testo inglese), senza segnaposto rimasti.
+    544baef: FALLISCE in inglese e in tedesco («Use ASCII characters only…», «The field
+    cannot end with an asterisk…»)."""
+    testo = await _errore_dei_quattro_campi(hass, lingua, {campo: valore})
+    nome = NOMI_DEI_CAMPI["it" if lingua == "it" else "en"][campo]
+    assert nome in testo.lower(), testo
+    assert "{" not in testo and "}" not in testo, testo
+
+
+def test_n6_testi_con_il_campo() -> None:
+    """I due testi hanno il segnaposto del campo in tutte le traduzioni e in strings.json.
+    544baef: FALLISCE."""
+    file = [CARTELLA / "strings.json", *sorted((CARTELLA / "translations").glob("*.json"))]
+    for percorso in file:
+        errori = json.loads(percorso.read_text(encoding="utf-8"))["exceptions"]
+        for codice in ("unsupported_encoding", "ambiguous_padding"):
+            assert errori[codice]["message"].startswith("«{campo}»"), (percorso.name, codice)
+
+
+@pytest.mark.parametrize(
+    ("campo", "atteso"),
+    [
+        ("new_password", "La nuova password: usare solo caratteri ASCII"),
+        ("", "Campo: usare solo caratteri ASCII"),
+    ],
+)
+async def test_n6_controllo_campo_fuori_dalla_finestra(
+    hass: HomeAssistant, campo: str, atteso: str
+) -> None:
+    """Un campo che non è nella finestra (o nessun campo) lascia il messaggio del motore,
+    mai il segnaposto. 544baef: FALLISCE (l'errore del motore non ha il campo)."""
+    hass.config.language = "en"
+    errore = pi.Failure(
+        "unsupported_encoding",
+        f"{atteso.split(':')[0]}: usare solo caratteri ASCII, senza lettere accentate.",
+        campo,
+    )
+    assert (await cf.async_messaggio_errore(hass, errore)).startswith(atteso)
+
+
+def test_n6_motore_dice_il_campo() -> None:
+    """Il motore dice quale campo della richiesta è sbagliato. 544baef: FALLISCE."""
+    from custom_components.vmc_master import motore_installa_vmc as motore
+
+    richiesta = {
+        "ap_ssid": "VMC_0C0FFEE1",
+        "ap_password": "12345678",
+        "home_ssid": "Casa-Prova",
+        "home_password": "casa-1234",
+        "final_ip": "",
+    }
+    for chiave, valore in (("home_ssid", "Città"), ("home_password", "casa-1234*")):
+        with pytest.raises(motore.Failure) as errore:
+            motore.normalize_request({**richiesta, chiave: valore})
+        assert errore.value.field == chiave
+    with pytest.raises(motore.Failure) as errore:
+        motore.password_packet("12345678", "nuova-pàss")
+    assert errore.value.field == "new_password"
+    with pytest.raises(motore.Failure) as errore:
+        motore.password_packet("1234567*", "nuovapass")
+    assert errore.value.field == "ap_password"

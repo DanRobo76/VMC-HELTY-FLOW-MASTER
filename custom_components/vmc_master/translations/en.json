@@ -224,7 +224,7 @@
       "message": "More than one unit answers with the same name on the home network: the connection cannot be confirmed. Give the units different names and try again."
     },
     "ambiguous_padding": {
-      "message": "The field cannot end with an asterisk: the unit uses the asterisk as padding."
+      "message": "«{campo}» cannot end with an asterisk: the unit uses the asterisk as padding."
     },
     "ap_not_applied": {
       "message": "The unit still answers on the home network: the switch to Access Point mode was not applied."
@@ -335,7 +335,7 @@
       "message": "The Supervisor does not answer: Wi-Fi management needs Home Assistant OS with the Supervisor."
     },
     "unsupported_encoding": {
-      "message": "Use ASCII characters only, without accented letters."
+      "message": "«{campo}»: use ASCII characters only, without accented letters."
     },
     "unsupported_restore": {
       "message": "The current server Wi-Fi profile uses an unsupported authentication."

@@ -294,23 +294,42 @@ def _messaggio(errore: pi.Failure) -> str:
     return errore.message.replace(pi.LED_HINT, "").strip()
 
 
+# 10.3.12 (audit 10.3.12, A5-N6): campo della finestra «rete_vmc» per il campo della
+# richiesta del motore, per nominarlo negli errori che valgono per piu' campi
+CAMPI_DEL_MOTORE = {
+    "ap_password": CONF_PASSWORD_VMC,
+    "home_ssid": CONF_RETE_CASA,
+    "home_password": CONF_PASSWORD_CASA,
+}
+
+
 async def async_messaggio_errore(hass: HomeAssistant, errore: pi.Failure) -> str:
     """Messaggio di un errore del motore nella lingua di Home Assistant.
 
     In italiano resta il messaggio del motore (contiene IP, nomi delle reti...); nelle
     altre lingue si usa il testo inglese della sezione «exceptions» delle traduzioni,
-    cercato per codice dell'errore, o il messaggio del motore se il codice non c'e'."""
+    cercato per codice dell'errore, o il messaggio del motore se il codice non c'e'.
+
+    10.3.12 (audit 10.3.12, A5-N6): gli errori che valgono per piu' campi (solo ASCII,
+    asterisco in fondo) hanno ``{campo}`` nel testo: diventa il nome del campo nella
+    finestra, nella stessa lingua (se il campo non si trova, il messaggio del motore)."""
     lingua = hass.config.language or ""
     if lingua.lower().startswith("it"):
         return _messaggio(errore)
     try:
         testi = await async_get_translations(hass, lingua, "exceptions", {DOMAIN})
+        testo = testi.get(f"component.{DOMAIN}.exceptions.{errore.code}.message") or ""
+        if "{campo}" in testo:
+            nomi = await async_get_translations(hass, lingua, "config", {DOMAIN})
+            campo = nomi.get(
+                f"component.{DOMAIN}.config.step.rete_vmc.data."
+                f"{CAMPI_DEL_MOTORE.get(getattr(errore, 'field', ''), '')}"
+            )
+            testo = testo.replace("{campo}", campo) if campo else ""
     except Exception:  # noqa: BLE001 - un testo mancante non deve fermare la finestra
         _LOGGER.debug("Traduzioni degli errori non disponibili", exc_info=True)
-        testi = {}
-    return testi.get(f"component.{DOMAIN}.exceptions.{errore.code}.message") or _messaggio(
-        errore
-    )
+        testo = ""
+    return testo or _messaggio(errore)
 
 
 def _opzioni_reti(reti: list[dict[str, Any]]) -> list[SelectOptionDict]:

@@ -35860,8 +35860,10 @@ shell_command:
 
 
     class Failure(Exception):
-        def __init__(self, code, message):
-            self.code, self.message = code, message
+        def __init__(self, code, message, field=""):
+            # field: il campo della richiesta (es. home_password) per gli errori che valgono per
+            # più campi (unsupported_encoding, ambiguous_padding): la finestra lo nomina
+            self.code, self.message, self.field = code, message, field
             super().__init__(message)
 
 
@@ -35887,20 +35889,20 @@ shell_command:
         return (8 <= len(value.encode("utf-8")) <= 63 and "\x00" not in value) or bool(re.fullmatch(r"[0-9A-Fa-f]{64}", value))
 
 
-    def field32(value, code, label, minimum=1):
+    def field32(value, code, label, minimum=1, field=""):
         """Campo Air Guard da 32 caratteri completato con asterischi."""
         if not isinstance(value, str) or not minimum <= len(value) <= 32:
             raise Failure(code, f"{label} deve avere da {minimum} a 32 caratteri.")
         if any(not 32 <= ord(c) <= 126 for c in value):
-            raise Failure("unsupported_encoding", f"{label}: usare solo caratteri ASCII, senza lettere accentate.")
+            raise Failure("unsupported_encoding", f"{label}: usare solo caratteri ASCII, senza lettere accentate.", field)
         if value.endswith("*"):
-            raise Failure("ambiguous_padding", f"{label} non può terminare con un asterisco: la VMC usa l'asterisco come riempimento.")
+            raise Failure("ambiguous_padding", f"{label} non può terminare con un asterisco: la VMC usa l'asterisco come riempimento.", field)
         return value.ljust(32, "*")
 
 
     def network_packet(ssid, password):
-        return ("VMSL " + field32(ssid, "invalid_ssid", "«Rete Wi-Fi di casa»")
-                + field32(password, "invalid_password", "«Password del Wi-Fi di casa»", 8)
+        return ("VMSL " + field32(ssid, "invalid_ssid", "«Rete Wi-Fi di casa»", field="home_ssid")
+                + field32(password, "invalid_password", "«Password del Wi-Fi di casa»", 8, "home_password")
                 + SUFFIX_INFRASTRUCTURE).encode("ascii")
 
 
@@ -35909,8 +35911,8 @@ shell_command:
 
 
     def password_packet(current, new):
-        return ("VMPW " + field32(current, "invalid_ap_password", "La password attuale della rete VMC", 8)
-                + field32(new, "invalid_new_password", "La nuova password", 8)).encode("ascii")
+        return ("VMPW " + field32(current, "invalid_ap_password", "La password attuale della rete VMC", 8, "ap_password")
+                + field32(new, "invalid_new_password", "La nuova password", 8, "new_password")).encode("ascii")
 
 
     def check_ap(request):
@@ -35922,7 +35924,7 @@ shell_command:
         # una rete Wi-Fi qualsiasi: da 8 a 32 caratteri ASCII, senza asterisco in fondo
         if not 8 <= len(request["ap_password"]) <= 32:
             raise Failure("invalid_ap_password", "Password della rete VMC non valida: da 8 a 32 caratteri (quella di fabbrica è 12345678).")
-        field32(request["ap_password"], "invalid_ap_password", "La password della rete VMC", 8)
+        field32(request["ap_password"], "invalid_ap_password", "La password della rete VMC", 8, "ap_password")
 
 
     def base_request(data, keys):
