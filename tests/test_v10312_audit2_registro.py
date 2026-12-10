@@ -164,12 +164,16 @@ async def test_r1b_automazione_vera_letture_fallite_prima_del_riallineamento_con
 # A1-N2 (resto di A1-R2): una velocità scelta dal telecomando della VMC (o dall'App) uguale a quella di prima del
 # comando non era una scelta se l'automazione aveva mandato quella stessa velocità meno di 20 s prima, anche quando la
 # VMC aveva già eseguito un comando mandato dopo: il ciclo di conferma continuava e la scelta andava persa (prova
-# ``prova_nuovo_scelta_entro_20s.py`` casi J e K; scenari CSC 116). Ora la finestra dei 20 s di un comando (o di un
-# tasto della finestra Telecomando) non vale più se la VMC ha già eseguito quel comando o uno mandato dopo (variabile
-# ``eseguito`` del Registro: ora dell'ultimo comando la cui velocità è stata letta dopo l'invio).
+# ``prova_nuovo_scelta_entro_20s.py`` casi J e K; scenari CSC 116). Ora la finestra dei 20 s di un comando non vale più
+# se la VMC ha già eseguito un comando mandato dopo, e quella di un tasto della finestra Telecomando se la VMC ha già
+# eseguito il tasto o un comando mandato dopo (variabile ``eseguito`` del Registro: ora dell'ultimo comando la cui
+# velocità è stata letta dopo l'invio). Il comando stesso no: i cicli ripetono lo stesso comando ogni 4 s e la velocità
+# letta dopo l'invio può essere di una copia mandata prima, mentre l'ultima copia arriva a una VMC lenta dopo la scelta
+# (unione delle correzioni: 52 scenari A1 passati su 544baef, scelta dalla finestra Telecomando durante Δ Temp. e Lim.
+# Δ PdR persa).
 PRIMA_N2 = ("{{ ora - comandi[a[1] | int] >= 20 and not (scelta[0] == a[1] and scelta[2] == 'scheda' "
             "and ora - (scelta[1] | float(0)) < 20) }}")
-DOPO_N2 = ("{{ (ora - comandi[a[1] | int] >= 20 or comandi[a[1] | int] <= eseguito) and not (scelta[0] == a[1] "
+DOPO_N2 = ("{{ (ora - comandi[a[1] | int] >= 20 or comandi[a[1] | int] < eseguito) and not (scelta[0] == a[1] "
            "and scelta[2] == 'scheda' and ora - (scelta[1] | float(0)) < 20 and (scelta[1] | float(0)) > eseguito) }}")
 
 
@@ -201,8 +205,9 @@ def _condizione_n2(hass: HomeAssistant, da: str, a: int, comandi: dict[int, floa
     ("J", 0, 1, {1: 8.0, 0: 2.0}, {0: 1.5, 1: 30.0}, None, True),
     # K: ripristino 3 eseguito dopo il comando 1 dell'allerta
     ("K", 3, 1, {1: 9.0, 3: 2.0}, {3: 1.5, 1: 14.0}, None, True),
-    # il comando 1 è già stato eseguito (letto dopo l'invio) e poi la VMC è passata a 2: un altro 1 è una scelta
-    ("eseguito lui", 2, 1, {1: 8.0}, {1: 7.5, 2: 3.0}, None, True),
+    # controllo: il comando 1 letto dopo l'invio e poi la VMC passata a 2: la lettura 1 può essere l'ultima copia del
+    # comando ripetuto dal ciclo, ancora in viaggio verso una VMC lenta (la velocità letta era di una copia di prima)
+    ("controllo eseguito lui", 2, 1, {1: 8.0}, {1: 7.5, 2: 3.0}, None, False),
     # tasto Velocità 1 della finestra Telecomando 8 s prima, poi un comando 3 dell'automazione eseguito
     ("tasto superato", 3, 1, {3: 5.0}, {3: 4.5, 1: 40.0}, ["00001", "8.0", "scheda"], True),
     # controlli (anche su 544baef): comando 0 non ancora eseguito (letto prima dell'invio): il comando 1 può essere
@@ -219,8 +224,8 @@ def _condizione_n2(hass: HomeAssistant, da: str, a: int, comandi: dict[int, floa
 async def test_n2_scelta_entro_20s_da_un_comando_gia_eseguito(hass: HomeAssistant, caso: str, da: int, a: int,
                                                                comandi: dict[int, float], letture: dict[int, float],
                                                                scelta: list[str] | None, atteso: bool) -> None:
-    """Lettura valida che cambia: la finestra dei 20 s di un comando (o di un tasto) non vale più se la VMC ha già
-    eseguito quel comando o uno mandato dopo (Home Assistant e motore nativo: stesso risultato)."""
+    """Lettura valida che cambia: la finestra dei 20 s di un comando non vale più se la VMC ha già eseguito un comando
+    mandato dopo (quella di un tasto anche se ha eseguito il tasto) (Home Assistant e motore nativo: stesso risultato)."""
     assert _condizione_n2(hass, _ventola(da), a, comandi, letture, scelta) is atteso, caso
 
 
