@@ -154,11 +154,13 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # Selected … Entity» (dalla 10.3.7 il contesto del cambio dell'elenco, 7) e, dalla 10.3.7,
     # come variabile ``context`` (1: la corsa della finestra Opzioni memorizza il suo); mai
     # ``this``; 10.3.12: +2 ``last_changed``, la lettura fallita e la fine del riallineamento nella
-    # scelta letta dopo letture fallite del Registro Comandi e Scelte
+    # scelta letta dopo letture fallite del Registro Comandi e Scelte; 10.3.12 (audit 10.3.12, A2-D1): +705
+    # ``last_reported``, l'ora dell'ultima lettura riuscita dello stato ventola nei 705 controlli «velocità
+    # raggiunta letta dopo il comando» dei cicli di conferma
     assert Counter(c[0] for c in inv.contesto) == {
         "last_changed": 1007,
         "context": 11,
-        "last_reported": 1,
+        "last_reported": 706,
     }
     assert not any(catena.split(".")[0] == "this" for catena, _ in inv.radici)
     assert {

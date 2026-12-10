@@ -102,6 +102,21 @@ def lettura_prima_dell_interruzione(
     return ""
 
 
+def ora_ultima_lettura_riuscita(riportata: datetime | None, ricordata: Any = 0) -> Any:
+    """Attributo «ora_ultima_lettura_riuscita» di status_ventola_memorizzata (10.3.12, audit A2-D1).
+
+    Quando la lettura fallisce dopo una lettura valida (trigger «lettura_fallita» del
+    package) vale l'ora (timestamp con un decimale) dell'ultima lettura riuscita:
+    ``riportata``, il last_reported della lettura valida di prima. A ogni altro trigger
+    (``riportata`` None) resta il valore ricordato (``ricordata``, 0 se non c'era). I
+    cicli di conferma lo confrontano con l'ora del comando quando la velocità non si
+    legge (velocità letta dopo il comando).
+    """
+    if riportata is None:
+        return ricordata
+    return rnd(riportata.timestamp(), 1)
+
+
 def righe_statistiche(risultato: Any, statistica: str) -> list[Mapping[str, Any]]:
     """Le righe di una statistica dalla risposta di recorder.get_statistics (o [])."""
     if not isinstance(risultato, Mapping):

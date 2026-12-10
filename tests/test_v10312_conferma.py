@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +34,7 @@ import jinja2
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.template import Template, result_as_boolean
+from homeassistant.util import dt as dt_util
 from homeassistant.util import yaml as hay
 from jinja2 import nodes
 
@@ -46,8 +47,12 @@ SCELTE = "input_text.vmc_master_ultima_scelta_utente"
 # uscita «scelta dell'utente» di prima (lettura cambiata da quella di prima del comando)
 UTENTE = (f"(vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('{LETTURA}') not in "
           f"[vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', ''])")
-# A2-R2: velocità raggiunta letta dopo il comando (non l'ultima lettura valida di prima del comando)
-FRESCA = f"(states('{LETTURA}') != vel_prima_del_comando or not is_state('{STATUS}', 'unavailable'))"
+# A2-R2: velocità raggiunta letta dopo il comando (non l'ultima lettura valida di prima del comando); 10.3.12 (audit
+# 10.3.12, A2-D1): «letta dopo il comando» = ultima lettura riuscita dopo l'ora del comando (last_reported della lettura
+# se leggibile, altrimenti l'ora annotata dall'Ultima Lettura Valida quando la lettura è fallita), non «leggibile adesso»
+FRESCA = (f"(states('{LETTURA}') != vel_prima_del_comando or (as_timestamp(states.{STATUS}.last_reported, 0) | round(1) "
+          f"if not is_state('{STATUS}', 'unavailable') else state_attr('{STATUS}_memorizzata', "
+          f"'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0))")
 # A1-R2: scelta dell'utente registrata dopo l'ora del comando, qualunque velocità
 SCELTA = (f"(states('{SCELTE}').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0)")
 ORA = "{{ as_timestamp(now()) | round(1) }}"
@@ -252,9 +257,11 @@ async def test_a2r2_velocita_non_leggibile_comando_non_confermato(hass: HomeAssi
       Comando non eseguito del Calendario);
     - stessa lettura con la velocità leggibile: confermato;
     - velocità del comando letta dopo il comando (lettura cambiata da quella di prima: qui nessuna lettura valida prima
-      del comando, così l'uscita «scelta dell'utente» non c'entra) e poi non più leggibile: confermato, come prima."""
+      del comando, così l'uscita «scelta dell'utente» non c'entra) e poi non più leggibile: confermato, come prima.
+    10.3.12 (audit 10.3.12, A2-D1): la velocità leggibile è letta dopo l'ora del comando (orologio 10 s dopo)."""
     _stati_base(hass)
     ora = 1_800_000_000.0
+    freezer.move_to(datetime.fromtimestamp(ora + 10, UTC))
     hass.states.async_set(SCELTE, "")
     casi = list(_con_velocita_fissa())
     assert len(casi) > 600, len(casi)
@@ -321,7 +328,7 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
     - scelta registrata prima del comando: non si ferma (senza altre uscite);
     - A2-R2: velocità non leggibile e ultima lettura valida uguale alla velocità del comando, già prima del comando:
       non confermato;
-    - stessa lettura con la velocità leggibile: confermato."""
+    - stessa lettura con la velocità leggibile (letta dopo il comando: 10.3.12, audit 10.3.12, A2-D1): confermato."""
     from custom_components.vmc_master.nativa.motore.contesto import Contesto
     from tests.nativa.motore.traduci_fase4 import mappa_fase4
 
@@ -330,7 +337,8 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
     modelli = _modelli_nativi_della_classe()
     assert len(modelli) == 48, len(modelli)
     assert sum(UTENTE in f.sorgente for f in modelli) == 47
-    ora = 1_800_000_000.0
+    # 10.3.12 (audit 10.3.12, A2-D1): ora del comando prima delle letture del test (la lettura leggibile è dopo)
+    ora = round(dt_util.utcnow().timestamp() - 100, 1)
 
     def imposta(stati: dict[str, str]) -> None:
         for e, v in stati.items():

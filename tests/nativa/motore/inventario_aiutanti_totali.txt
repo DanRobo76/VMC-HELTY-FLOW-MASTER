@@ -69,9 +69,9 @@ Automazioni e script validati
    22384  states
     4999  is_state
     2333  now
-     408  as_timestamp
+    1113  as_timestamp
+     761  state_attr
      270  strptime
-      56  state_attr
       22  expand
       13  namespace
       11  device_name
@@ -80,17 +80,17 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 28256
+  totale: 29666
   per tipo di lettura:
      22063  states()
       4980  is_state()
-       957  states.dominio.oggetto
+      1662  states.dominio.oggetto
+       759  state_attr()
        182  expand()
-        54  state_attr()
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     17475  condizione
+     18885  condizione
       9909  trigger
        308  variabili
        206  bersaglio del servizio
@@ -100,9 +100,9 @@ Letture nei modelli (entity_id costante)
          9  nome del servizio
   per entità letta:
      14803  aiutanti: input_boolean
-      7173  altre entità del package: template sensor
+      7878  altre entità del package: template sensor
+      2612  altre entità del package: sensor tcp
       2180  aiutanti: input_number
-      1907  altre entità del package: sensor tcp
        843  aiutanti: input_text
        809  altre entità del package: template binary_sensor
        270  aiutanti: input_datetime
@@ -803,8 +803,9 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 1019  (context=11; last_changed=1007; last_reported=1)
+  usi: 1724  (context=11; last_changed=1007; last_reported=706)
        917  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
+       705  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
         21  last_changed in bersaglio del servizio: trigger.to_state.last_changed
         20  last_changed in condizione: vel.last_changed
         10  last_changed in condizione: fase.last_changed
@@ -829,6 +830,7 @@ Contesto e istanti
          1  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
          1  last_reported in variabili: states[letture[repeat.item][0]].last_reported
   per entità:
+       705  last_reported: sensor.vmc_master_status_ventola
        551  last_changed: sensor.vmc_master_status_ventola
        369  last_changed: sensor.vmc_master_status_ip_interfaccia
         48  last_changed: (da trigger o da una variabile)
