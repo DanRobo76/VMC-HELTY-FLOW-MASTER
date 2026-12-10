@@ -28,6 +28,10 @@
    una lampadina rimessa com'era (come quelle senza ``rgb_color``). Dopo A3-N1 il caso
    trovato dall'audit (fotografia arancio, un bianco caldo di 2100 K) non arriva più alla riga
    sbagliata: le prove usano fotografie con un colore saturo fuori dalle tinte dei bianchi.
+4. A3-N5 (testo): nella voce delle Spie (16) del Pannello Informazioni il Panic Button spegne
+   la lampadina di [Invio Segnale Luminoso] «se mostra il segnale», ma dalla 10.3.12 (A3-R2)
+   la spegne anche se mostra la Prova (come dice la voce 23): ora «se mostra il segnale o la
+   Prova».
 
 Ogni prova ``test_*`` qui sotto non passa sulla 10.3.12 di prima (544baef) e passa con la
 correzione, tranne quelle con «controllo» nel nome, che passano su tutte e due.
@@ -71,6 +75,7 @@ from custom_components.vmc_master.nativa.segnale import (
 from tests.test_v101_voce_notifiche import (
     rete_finta,  # noqa: F401  # la fixture automatica (VMC finta, nessuna rete)
 )
+from tests.test_v1032_testi import _voce
 from tests.test_v1037_segnale_lampadina import CNE
 from tests.test_v103_segnale_luminoso import (  # noqa: F401  (banco: fixture)
     INVIO,
@@ -566,3 +571,21 @@ async def test_lampadina_rgb_rimessa_mentre_parte_un_segnale_nuovo(
     assert "KeyError" not in caplog.text
     assert _testo(hass) == "Viola, lampeggio veloce"
     assert alfa.chiamate[-1][1].get("rgb_color") == VIOLA
+
+
+# ======================= 4. A3-N5: la voce delle Spie, il Panic Button spegne anche la Prova
+def test_voce_spie_panic_button_spegne_anche_la_prova() -> None:
+    """Voce 16 (Spie) della scheda nativa: il Panic Button spegne [Invio Segnale Luminoso] e la
+    sua lampadina se mostra il segnale o la Prova (come la voce 23: «Con [Invio Segnale
+    Luminoso] su OFF (anche dal Panic Button) la lampadina si spegne se in quel momento mostra
+    il segnale o la Prova»). Prima la voce diceva solo «se mostra il segnale»."""
+    spie, prova = _voce(16), _voce(23)
+    assert spie.count(
+        "[Invio Segnale Luminoso] (dalla 10.3.1 anche la sua lampadina, se mostra il segnale o"
+        " la Prova) e arresta la VMC."
+    ) == 1
+    assert "se mostra il segnale)" not in spie
+    assert prova.count(
+        "su OFF (anche dal Panic Button) la lampadina si spegne se in quel momento mostra il"
+        " segnale o la Prova"
+    ) == 1

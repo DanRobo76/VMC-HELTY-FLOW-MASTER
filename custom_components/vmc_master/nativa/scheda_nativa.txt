@@ -12807,7 +12807,7 @@ cards:
                   aperte dell'interfaccia, gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del
                   Segnale Luminoso restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF,
                   [Invio Notifica Audio] e [Invio Segnale Luminoso] (dalla 10.3.1 anche la sua lampadina, se
-                  mostra il segnale) e arresta la VMC.
+                  mostra il segnale o la Prova) e arresta la VMC.
                   </td></tr></table>
 
                   <br>
