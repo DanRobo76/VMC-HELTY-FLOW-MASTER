@@ -309,8 +309,9 @@ PASSI: list[tuple[Any, ...]] = [
         ESTERNO, "-25.0", {"device_class": "temperature", "unit_of_measurement": "°C"}
     ),
     # solo masterino: mentre il comando di Velocità 0 per il congelamento è in viaggio,
-    # un utente preme Velocità 3 nella scheda (Registro Comandi e Scelte, Rimando della
-    # Scelta: il servizio si sceglie da una lista di nomi)
+    # un utente preme Velocità 3 nella scheda (Registro Comandi e Scelte; dalla 10.3.12
+    # il Rimando della Scelta non la rimanda: la memorizza il Congelamento, che la
+    # imposta a fine allerta)
     servizio("shell_command.vmc_masterino_velocita_3", {}, utente=True),
     attendi(30),
     # solo masterino: la VMC non risponde più, poi torna
@@ -736,7 +737,19 @@ async def test_tre_vmc_come_home_assistant(freezer: FrozenDateTimeFactory) -> No
         "shell_command.vmc_cucina_reset_filtro",
     ):
         assert chiamate[servizio_atteso], servizio_atteso
-    assert chiamate["shell_command.vmc_masterino_velocita_3"] == 2
+    # 10.3.12 (A1-R1): la Velocità 3 scelta durante il Congelamento parte una volta sola
+    # (il tasto della scheda), il Rimando della Scelta non la rimanda; la memorizza il
+    # Congelamento della VMC giusta
+    assert chiamate["shell_command.vmc_masterino_velocita_3"] == 1
+    memorie = [
+        voce[0]
+        for voce in atteso["registro"]
+        if len(voce) > 2
+        and voce[1] == "state_changed"
+        and voce[2]["entity_id"] == "input_boolean.vmc_masterino_spia_velocita_3_congelamento"
+        and voce[2]["new_state"][1] == "on"
+    ]
+    assert memorie, "la scelta non memorizzata dal Congelamento di masterino"
     # le automazioni del motore sono logiche, senza voci nel registro delle entità
     automazioni = {voce[0] for voce in atteso["entita"] if voce[0].startswith("automation.")}
     assert len(automazioni) == 3 * 14

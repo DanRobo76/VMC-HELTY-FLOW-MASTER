@@ -2598,7 +2598,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13642;64;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13651;111;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13652;137;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13654;99;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13654;233;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13656;21;sottomenu;voce 17;"<table width=""100%"">";</details><details><summary>Cambio di velocità durante un'allerta (comportamento misurato)</summary>
 13663;735;testo;modello markdown;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3], si ferma;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3, voce 7], si ferma
 13667;21;sottomenu;voce 17;"Esempio: la VMC è a Velocità 2 e la CO₂ sale;";</details><details><summary>Esempi</summary>

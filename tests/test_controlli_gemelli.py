@@ -233,10 +233,14 @@ VELOCITA = Dimensione(
             r"(?<=: )(Velocità [0-4]|Notturna|Iperventilazione|Free Cool\./Heat\.)$",
             r"(?<=velocita_)(0|1|2|3|4|notturna|iperventilazione|freecooling|free_cooling)(?![a-z0-9])",
             r"(?<=Velocità )(0|1|2|3|4|Notturna|Iperventilazione|Free Cool\./Heat\.)(?![0-9])",
-            r"(?<=Vel\. )([0-4])(?![0-9])", r"(?<=Vel\.)([0-4])(?![0-9])"],
+            r"(?<=Vel\. )([0-4])(?![0-9])", r"(?<=Vel\.)([0-4])(?![0-9])",
+            # 10.3.12: il codice della velocità nella scelta segnata per un'allerta dal Rimando della Scelta
+            # («split('|')[::3] == ['0000<codice>', '<allerta>']», nei trigger di memoria della velocità scelta)
+            r"(?<=\['0000)([0-7])(?=', ?')"],
     mappa_chiavi={"0": "0", "1": "1", "2": "2", "3": "3", "4": "4", "notturna": "N", "iperventilazione": "I",
                   "freecooling": "F", "free_cooling": "F", "free cool./heat.": "F", "free cooling": "F",
-                  **{f"velocità {k}": k for k in "01234"}, **{f"velocita_{k}": k for k in "01234"}},
+                  **{f"velocità {k}": k for k in "01234"}, **{f"velocita_{k}": k for k in "01234"},
+                  "5": "I", "6": "N", "7": "F"},
     max_chiavi=3,
 )
 GIORNO = Dimensione(
@@ -612,7 +616,11 @@ CLASSE_A = {
     "[ramo d'azione] Black-Out Velocità X [OFF, Ripristino]": 18,
     "[trigger] Spia Velocità X CO2/VOC": 1,
     "[ramo d'azione] Spia Velocità X CO2/VOC": 68,
-    "[trigger] Spia Velocità X Congelamento": 1,
+    # 10.3.12 (A1-R1): +1 nel Congelamento e 1 nel Δ Temp., la scelta segnata per l'allerta dal Rimando della Scelta
+    # («['0000<codice>', '<allerta>']») nei trigger di memoria: manca solo nella copia della velocità dell'allerta
+    # (Velocità 0 nel Congelamento, Velocità 1 nel Δ, Foglio C6/D6), che l'allerta non memorizza come scelta
+    "[trigger] Spia Velocità X Congelamento": 2,
+    "[trigger] Spia Velocità X Δ Temp.": 1,
     # b40 (free_v0, decisioni 2-3 del 23-11-2026) 2 -> 3 e 22 -> 28; b41 (decisioni 2-3 del proprietario del
     # 25-11-2026: con la Free sospesa la Velocità 0 scelta durante l'Umidità resta, come nella b39) di nuovo 2 e 22
     "[trigger] Umidità ON Vel. X": 2,

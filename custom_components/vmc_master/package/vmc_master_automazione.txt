@@ -314,7 +314,9 @@ description: >-
   un comando dell'automazione con un'altra velocità è ancora in viaggio verso la
   VMC (una VMC lenta può metterci circa 6 Secondi a eseguirlo) non viene
   cancellata da quel comando: quando è arrivato, la scelta viene rimandata alla
-  VMC. I tempi delle attese non cambiano. Dopo ogni comando dell'automazione la
+  VMC (con il Congelamento, il Δ Temp. o il Lim. Δ PdR in corso non viene
+  rimandata: la memorizza l'allerta, che la imposta a fine allerta). I tempi
+  delle attese non cambiano. Dopo ogni comando dell'automazione la
   velocità si legge ogni Secondo per 7 Secondi: così anche una Velocità scelta
   dall'App Air Guard o dal telecomando della VMC, che Home Assistant non vede,
   viene letta e rimandata. Va persa solo se dura meno di un Secondo o se si
@@ -693,7 +695,7 @@ triggers:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 1")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 1" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00001', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
 
@@ -732,7 +734,7 @@ triggers:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 2")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 2" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00002', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
 
@@ -771,7 +773,7 @@ triggers:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 3")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 3" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00003', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
 
@@ -810,7 +812,7 @@ triggers:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 4")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 4" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00004', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
 
@@ -849,7 +851,7 @@ triggers:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Notturna")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Notturna" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00006', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
 
@@ -888,7 +890,7 @@ triggers:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Free Cooling")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Free Cooling" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00007', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
 
@@ -927,7 +929,7 @@ triggers:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Iperventilazione")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Iperventilazione" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00005', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
 
@@ -4430,7 +4432,7 @@ triggers:
   - alias: "Spia Velocità 1 Congelamento se Spia Congelamento ON (anche con Spia Δ Temp. ON: dominio del Congelamento)"
     value_template: |
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00001', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -4457,7 +4459,7 @@ triggers:
   - alias: "Spia Velocità 2 Congelamento se Spia Congelamento ON (anche con Spia Δ Temp. ON: dominio del Congelamento)"
     value_template: |
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 2'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 2' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00002', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -4484,7 +4486,7 @@ triggers:
   - alias: "Spia Velocità 3 Congelamento se Spia Congelamento ON (anche con Spia Δ Temp. ON: dominio del Congelamento)"
     value_template: |
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 3'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 3' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00003', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -4511,7 +4513,7 @@ triggers:
   - alias: "Spia Velocità 4 Congelamento se Spia Congelamento ON (anche con Spia Δ Temp. ON: dominio del Congelamento)"
     value_template: |
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 4'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 4' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00004', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -4538,7 +4540,7 @@ triggers:
   - alias: "Spia Velocità Iperventilazione Congelamento se Spia Congelamento ON (anche con Spia Δ Temp. ON: dominio del Congelamento)"
     value_template: |
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Iperventilazione'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Iperventilazione' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00005', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -4565,7 +4567,7 @@ triggers:
   - alias: "Spia Velocità Notturna Congelamento se Spia Congelamento ON (anche con Spia Δ Temp. ON: dominio del Congelamento)"
     value_template: |
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Notturna'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Notturna' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00006', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -4592,7 +4594,7 @@ triggers:
   - alias: "Spia Velocità Free Cooling Congelamento se Spia Congelamento ON (anche con Spia Δ Temp. ON: dominio del Congelamento)"
     value_template: |
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Free Cooling'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Free Cooling' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00007', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -6765,8 +6767,8 @@ triggers:
 
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
 
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
-      'Velocità 0' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
+      'Velocità 0' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00000', 'delta']) and
 
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and
       states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) >
@@ -6871,8 +6873,8 @@ triggers:
 
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
 
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
-      'Velocità 2' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
+      'Velocità 2' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00002', 'delta']) and
 
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and
       states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) >
@@ -6924,8 +6926,8 @@ triggers:
 
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
 
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
-      'Velocità 3' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
+      'Velocità 3' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00003', 'delta']) and
 
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and
       states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) >
@@ -6977,8 +6979,8 @@ triggers:
 
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
 
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
-      'Velocità 4' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
+      'Velocità 4' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00004', 'delta']) and
 
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and
       states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) >
@@ -7030,8 +7032,8 @@ triggers:
 
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
 
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
-      'Notturna' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
+      'Notturna' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00006', 'delta']) and
 
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and
       states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) >
@@ -7083,8 +7085,8 @@ triggers:
 
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
 
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
-      'Iperventilazione' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
+      'Iperventilazione' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00005', 'delta']) and
 
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and
       states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) >
@@ -7136,8 +7138,8 @@ triggers:
 
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
 
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
-      'Free Cooling' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') ==
+      'Free Cooling' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00007', 'delta']) and
 
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and
       states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) >
@@ -7258,7 +7260,7 @@ actions:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 1")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 1" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00001', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
       and (states('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia') == 'off'
@@ -7281,7 +7283,7 @@ actions:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 2")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 2" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00002', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
       and (states('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia') == 'off'
@@ -7304,7 +7306,7 @@ actions:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 3")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 3" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00003', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
       and (states('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia') == 'off'
@@ -7327,7 +7329,7 @@ actions:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 4")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Velocità 4" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00004', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
       and (states('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia') == 'off'
@@ -7350,7 +7352,7 @@ actions:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Notturna")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Notturna" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00006', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
       and (states('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia') == 'off'
@@ -7373,7 +7375,7 @@ actions:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Free Cooling")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Free Cooling" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00007', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
       and (states('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia') == 'off'
@@ -7396,7 +7398,7 @@ actions:
       (
           (states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego")
           and (states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr') == 'on')
-          and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Iperventilazione")
+          and ((states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "Iperventilazione" or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00005', 'pdr']))
           and (states('input_boolean.vmc_master_spia_co2_o_voc') == 'off')
       )
       and (states('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia') == 'off'
@@ -9511,7 +9513,7 @@ actions:
       ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 2) }}
       {%- elif trigger.id == 'spia_velocita_1_congelamento' -%}
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00001', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -9534,7 +9536,7 @@ actions:
       ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 2) }}
       {%- elif trigger.id == 'spia_velocita_2_congelamento' -%}
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 2'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 2' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00002', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -9557,7 +9559,7 @@ actions:
       ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 2) }}
       {%- elif trigger.id == 'spia_velocita_3_congelamento' -%}
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 3'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 3' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00003', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -9580,7 +9582,7 @@ actions:
       ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 2) }}
       {%- elif trigger.id == 'spia_velocita_4_congelamento' -%}
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 4'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 4' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00004', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -9603,7 +9605,7 @@ actions:
       ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 2) }}
       {%- elif trigger.id == 'spia_velocita_iperventilazione_congelamento' -%}
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Iperventilazione'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Iperventilazione' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00005', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -9626,7 +9628,7 @@ actions:
       ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 2) }}
       {%- elif trigger.id == 'spia_velocita_notturna_congelamento' -%}
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Notturna'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Notturna' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00006', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -9649,7 +9651,7 @@ actions:
       ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 2) }}
       {%- elif trigger.id == 'spia_velocita_Free Cooling_congelamento' -%}
       {{ (
-        states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Free Cooling'
+        (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Free Cooling' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00007', 'congelamento'])
         and
         (
           states('sensor.vmc_master_temp_esterna_status')|float(0) <= -18
@@ -11017,7 +11019,7 @@ actions:
       {%- elif trigger.id == 'spia_velocita_0_delta_temp' -%}
       {{ (
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 0' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 0' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00000', 'delta']) and
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) > -18) and
       states('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia') == 'on' and
       states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line' and
@@ -11079,7 +11081,7 @@ actions:
       {%- elif trigger.id == 'spia_velocita_2_delta_temp' -%}
       {{ (
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 2' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 2' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00002', 'delta']) and
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) > -18) and
       states('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia') == 'on' and
       states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line' and
@@ -11110,7 +11112,7 @@ actions:
       {%- elif trigger.id == 'spia_velocita_3_delta_temp' -%}
       {{ (
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 3' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 3' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00003', 'delta']) and
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) > -18) and
       states('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia') == 'on' and
       states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line' and
@@ -11141,7 +11143,7 @@ actions:
       {%- elif trigger.id == 'spia_velocita_4_delta_temp' -%}
       {{ (
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 4' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 4' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00004', 'delta']) and
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) > -18) and
       states('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia') == 'on' and
       states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line' and
@@ -11172,7 +11174,7 @@ actions:
       {%- elif trigger.id == 'spia_velocita_notturna_delta_temp' -%}
       {{ (
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Notturna' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Notturna' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00006', 'delta']) and
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) > -18) and
       states('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia') == 'on' and
       states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line' and
@@ -11203,7 +11205,7 @@ actions:
       {%- elif trigger.id == 'spia_velocita_iperventilazione_delta_temp' -%}
       {{ (
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Iperventilazione' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Iperventilazione' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00005', 'delta']) and
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) > -18) and
       states('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia') == 'on' and
       states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line' and
@@ -11234,7 +11236,7 @@ actions:
       {%- elif trigger.id == 'spia_velocita_Free Cooling_delta_temp' -%}
       {{ (
       states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and
-      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Free Cooling' and
+      (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Free Cooling' or states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['00007', 'delta']) and
       (states('sensor.vmc_master_temp_esterna_status') | float(0) > -18 and states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) > -18) and
       states('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia') == 'on' and
       states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line' and

@@ -1,5 +1,13 @@
-"""10.3.12: scelta letta dopo letture fallite (Registro Comandi e Scelte), Letture Ravvicinate.
+"""10.3.12: Rimando della Scelta durante le allerte, scelta letta dopo letture fallite (Registro Comandi e Scelte),
+Letture Ravvicinate.
 
+1. A1-R1: il Rimando della Scelta rimandava alla VMC la velocità scelta mentre era in viaggio un comando del
+   Congelamento, del Δ Temp. o del Lim. Δ PdR, che impongono la loro velocità fino alla fine dell'allerta (Foglio C6,
+   D6, F6, A27): la VMC andava alla velocità scelta e l'allerta la riportava alla sua. Adesso, con una di queste
+   allerte in corso e la VMC alla sua velocità, il Rimando non manda niente: se l'allerta non ha ancora memorizzato
+   la scelta, la segna per l'allerta («CODICE|ORA|FONTE|ALLERTA» nell'Ultima Scelta di Velocità dell'Utente), e il
+   trigger di memoria di quella velocità scatta anche con la scelta segnata; a fine allerta la VMC va alla velocità
+   scelta come prima.
 2. A2-R1: il Registro Comandi e Scelte non guardava i cambi della lettura che arrivano da «non disponibile»: una
    velocità scelta dall'App Air Guard o dal telecomando della VMC mentre la lettura falliva non era una scelta (e la
    sua ora non era annotata). Adesso la prima velocità letta dopo letture fallite, diversa dall'ultima letta prima,
@@ -19,6 +27,7 @@ controllato da tests/nativa/motore/test_traduzione_fase4.py).
 from __future__ import annotations
 
 import asyncio
+import re
 from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -33,6 +42,8 @@ from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
 from custom_components.vmc_master.nativa.motore.contesto import Contesto
 from custom_components.vmc_master.nativa.motore.generato_fase4 import modelli as modelli_nativi
+from custom_components.vmc_master.nativa.motore.timer import TimerDelMotore
+from custom_components.vmc_master.nativa.tabelle import DOMANI
 
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vmc_master" / "package"
 GREZZA = "sensor.vmc_master_status_ventola"
@@ -81,10 +92,18 @@ def _ora() -> float:
 def _rendi(hass: HomeAssistant, testo: str, variabili: dict) -> str:
     """Il modello reso da Home Assistant e dal codice tradotto della modalità nativa (``generato_fase4``, la funzione
     con lo stesso testo): devono dare lo stesso risultato."""
-    (funzione,) = [f for f in vars(modelli_nativi).values() if getattr(f, "sorgente", None) == testo]
+    (funzione,) = [f for f in vars(modelli_nativi).values()
+                   if (getattr(f, "sorgente", None) or "").strip() == testo.strip()]
     reso = Template(testo, hass).async_render(variabili, parse_result=False)
-    assert result_as_boolean(funzione(Contesto(hass), variabili)) is result_as_boolean(reso) or (
-        funzione(Contesto(hass), variabili).strip() == reso.strip())
+    # il contesto del motore con i suoi timer (``c.timer``: il codice tradotto legge da lì le entità con un nome
+    # calcolato, che potrebbero essere timer del motore)
+    contesto = Contesto(hass)
+    contesto.timer = TimerDelMotore(contesto, {})
+    try:
+        nativo = funzione(contesto, variabili)
+    finally:
+        contesto.timer.ferma()
+    assert result_as_boolean(nativo) is result_as_boolean(reso) or nativo.strip() == reso.strip()
     return reso
 
 
@@ -111,6 +130,367 @@ async def _avanza(hass: HomeAssistant, freezer, secondi: int) -> None:
         for _ in range(200):
             await asyncio.sleep(0)
 
+
+
+# ------------------------------------------------------------------ 1. A1-R1: Rimando della Scelta durante le allerte
+AUTOMAZIONE = "vmc_master_automazione.txt"
+TE = "sensor.vmc_master_temp_esterna_status"
+TE_SENZA_OFFSET = "sensor.vmc_master_temp_esterna_status_senza_offset"
+DELTA = "sensor.vmc_master_delta_temp_verifica_soglia"
+SPIA_CONGELAMENTO = "input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia"
+SPIA_DELTA = "input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia"
+CONFRONTO_PDR = "sensor.vmc_master_punto_di_rugiada_verifica_confronto"
+INTERRUTTORE_PDR = "input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr"
+SPIA_INQUINANTI = "input_boolean.vmc_master_spia_co2_o_voc"
+INTERFACCIA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia"
+LETTA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
+NOMI = ["Velocità 0", "Velocità 1", "Velocità 2", "Velocità 3", "Velocità 4", "Iperventilazione", "Notturna",
+        "Free Cooling"]
+# velocità imposta da ogni allerta e trigger di memoria della velocità scelta (uno per velocità)
+IMPOSTA = {"congelamento": 0, "delta": 1, "pdr": 0}
+_ID_CHIAVI = ["0", "1", "2", "3", "4", "iperventilazione", "notturna", "Free Cooling"]
+_PDR = ["", "PdR Vel. 1-> Imposta Velocità 0", "PdR Vel. 2-> Imposta Velocità 0", "PdR Vel. 3-> Imposta Velocità 0",
+        "PdR Vel. 4-> Imposta Velocità 0", "PdR Iperventilazione -> Imposta Velocità 0",
+        "PdR Notturna -> Imposta Velocità 0", "PdR Free-Cooling -> Imposta Velocità 0"]
+TRIGGER_DI_MEMORIA = (
+    [("congelamento", k, f"spia_velocita_{_ID_CHIAVI[k]}_congelamento") for k in range(1, 8)]
+    + [("delta", k, f"spia_velocita_{_ID_CHIAVI[k]}_delta_temp") for k in (0, 2, 3, 4, 5, 6, 7)]
+    + [("pdr", k, _PDR[k]) for k in range(1, 8)]
+)
+MEMORIE = {"congelamento": "input_boolean.vmc_master_spia_velocita_{}_congelamento",
+           "delta": "input_boolean.vmc_master_spia_velocita_{}_delta_temp_verifica_soglia_valore",
+           "pdr": "input_boolean.vmc_master_spia_velocita_{}_un_solo_avvio"}
+
+
+def _segno(allerta: str, k: int) -> str:
+    return f"states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3] == ['0000{k}', '{allerta}']"
+
+
+@lru_cache
+def _automazione() -> dict:
+    return hay.load_yaml(str(PKG / AUTOMAZIONE))
+
+
+def _trigger(tid: str) -> dict:
+    (trovato,) = [t for t in _automazione()["triggers"] if t.get("trigger") == "template" and t["id"] == tid]
+    return trovato
+
+
+def _imposta(hass: HomeAssistant, entity_id: str, stato: str) -> None:
+    """Lo stato dell'entità di oggi e, se nella modalità nativa cambia dominio, anche della nativa (il codice tradotto
+    legge quella: input_boolean -> binary_sensor o switch, input_number -> sensor)."""
+    hass.states.async_set(entity_id, stato)
+    dominio, nome = entity_id.split(".", 1)
+    domani = DOMANI.get(f"{dominio}.{nome.removeprefix('vmc_master_')}")
+    if domani and domani not in ("interna", dominio):
+        hass.states.async_set(f"{domani}.{nome}", stato)
+
+
+def _allerta_in_corso(hass: HomeAssistant, allerta: str | None, letta: int) -> None:
+    """Stati di un'allerta in corso (None: nessuna) e la VMC letta alla velocità ``letta``."""
+    stati = {TE: "10.0", TE_SENZA_OFFSET: "10.0", DELTA: "No", SPIA_CONGELAMENTO: "off", SPIA_DELTA: "off",
+             CONFRONTO_PDR: "Se ne consiglia l'impiego", INTERRUTTORE_PDR: "on", SPIA_INQUINANTI: "off",
+             FASE: "0", INTERFACCIA: NOMI[letta], LETTA: NOMI[letta], IP: "ON-Line", BLACK_OUT: "off",
+             "input_boolean.vmc_master_spia_calendario_black_out": "off"}
+    for k in CHIAVI:
+        stati[f"input_boolean.vmc_master_spia_velocita_{k}"] = "off"
+        for memoria in MEMORIE.values():
+            stati[memoria.format(k)] = "off"
+    if allerta == "congelamento":
+        stati.update({TE: "-20.0", TE_SENZA_OFFSET: "-20.0", SPIA_CONGELAMENTO: "on"})
+    elif allerta == "delta":
+        stati.update({TE: "-13.0", TE_SENZA_OFFSET: "-13.0", DELTA: "Si", SPIA_DELTA: "on"})
+    elif allerta == "pdr":
+        stati.update({CONFRONTO_PDR: "Se ne sconsiglia l'impiego", TE: "19.5", TE_SENZA_OFFSET: "19.5"})
+    for entity_id, stato in stati.items():
+        _imposta(hass, entity_id, stato)
+    hass.states.async_set(GREZZA, _ventola(letta))
+    hass.states.async_set(MEMORIZZATA, _ventola(letta))
+
+
+def test_trigger_di_memoria_con_la_scelta_segnata() -> None:
+    """I 21 trigger di memoria della velocità scelta di Congelamento (Velocità 1-7), Δ Temp. (Velocità 0, 2-7) e Lim. Δ
+    PdR (Velocità 1-7) scattano con la VMC letta a quella velocità o con la scelta di quella velocità segnata dal
+    Rimando della Scelta per quell'allerta, in tutte le copie 1:1: trigger e guardia «Evento ancora valido»
+    dell'Automazione VMC Master, copie ON e OFF del Countdown Attese per i trigger con un'attesa."""
+    automazione = (PKG / AUTOMAZIONE).read_text(encoding="utf-8")
+    package = (PKG / "vmc_master.yaml").read_text(encoding="utf-8")
+    assert len(TRIGGER_DI_MEMORIA) == 21
+    for allerta, k, tid in TRIGGER_DI_MEMORIA:
+        lettura = f"states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == "
+        modello = " ".join(_trigger(tid)["value_template"].split())
+        assert re.search(r"\(" + re.escape(lettura) + r"(['\"])" + NOMI[k] + r"\1 or " + re.escape(_segno(allerta, k))
+                         + r"\)", modello), tid
+        assert automazione.count(_segno(allerta, k)) == 2, tid
+        assert package.count(_segno(allerta, k)) == (2 if "for" in _trigger(tid) else 0), tid
+    # nessun altro trigger legge il segno
+    assert automazione.count("states('input_text.vmc_master_ultima_scelta_utente').split('|')[::3]") == 42
+
+
+@pytest.mark.parametrize(("allerta", "k", "tid"), TRIGGER_DI_MEMORIA)
+async def test_trigger_di_memoria_scatta_con_la_scelta_segnata(hass: HomeAssistant, allerta: str, k: int,
+                                                               tid: str) -> None:
+    """Allerta in corso, VMC alla velocità dell'allerta: il trigger della velocità k è vero solo con la scelta di k
+    segnata per quell'allerta (non per un'altra velocità, non per un'altra allerta, non già memorizzata), sia in Home
+    Assistant sia nel codice tradotto della modalità nativa."""
+    _allerta_in_corso(hass, allerta, IMPOSTA[allerta])
+    modello = _trigger(tid)["value_template"]
+    altra = "delta" if allerta != "delta" else "pdr"
+    for valore, atteso in [("", False), (f"0000{k}|100.0|scheda", False), (f"0000{k}|100.0|lettura|{allerta}", True),
+                           (f"0000{k}|100.0|scheda|{allerta}", True), (f"0000{k}|100.0|scheda|memorizzata", False),
+                           (f"0000{k}|100.0|scheda|{altra}", False), (f"0000{(k + 1) % 8}|100.0|scheda|{allerta}", False)]:
+        hass.states.async_set(SCELTA, valore)
+        assert _vero(hass, modello, {}) is atteso, valore
+    # la lettura della velocità k vale come prima
+    hass.states.async_set(SCELTA, "")
+    _imposta(hass, LETTA, NOMI[k])
+    assert _vero(hass, modello, {}) is True
+
+
+def _guardia() -> str:
+    (guardia,) = [p for p in _automazione()["actions"] if str(p.get("alias", "")).startswith("Evento ancora valido")]
+    return guardia["value_template"]
+
+
+def _copie_countdown(allerta: str, k: int) -> dict[str, str]:
+    """Le copie ON e OFF del trigger nel Countdown Attese Automazione (solo per i trigger con un'attesa)."""
+    countdown = _auto("VMC Master - Countdown Attese Automazione")
+    return {t["id"].split("|")[0]: t["value_template"] for t in countdown["triggers"]
+            if _segno(allerta, k) in " ".join(str(t.get("value_template", "")).split())}
+
+
+@pytest.mark.parametrize(("allerta", "k", "tid"), TRIGGER_DI_MEMORIA)
+async def test_copie_dei_trigger_di_memoria_come_il_trigger(hass: HomeAssistant, allerta: str, k: int,
+                                                            tid: str) -> None:
+    """Le copie 1:1 del trigger di memoria (guardia «Evento ancora valido»; copie ON e OFF del Countdown Attese per i
+    trigger con un'attesa) danno lo stesso esito del trigger (OFF: l'opposto) con la scelta segnata o no, in Home
+    Assistant e nel codice tradotto."""
+    _allerta_in_corso(hass, allerta, IMPOSTA[allerta])
+    modello = _trigger(tid)["value_template"]
+    copie = _copie_countdown(allerta, k)
+    assert sorted(copie) == (["OFF", "ON"] if "for" in _trigger(tid) else [])
+    variabili_guardia = {"trigger": {"platform": "template", "id": tid}}
+    for valore, atteso in [("", False), (f"0000{k}|100.0|scheda|{allerta}", True),
+                           (f"0000{k}|100.0|scheda|memorizzata", False),
+                           (f"0000{(k + 1) % 8}|100.0|scheda|{allerta}", False)]:
+        hass.states.async_set(SCELTA, valore)
+        assert _vero(hass, modello, {}) is atteso, valore
+        assert _vero(hass, _guardia(), variabili_guardia) is atteso, valore
+        if copie:
+            assert _vero(hass, copie["ON"], {}) is atteso, valore
+            assert _vero(hass, copie["OFF"], {}) is not atteso, valore
+
+
+def _variabili_rimando(hass: HomeAssistant, indice: int) -> dict:
+    (variabili,) = [p["variables"] for p in _rimando()["actions"] if "chiave" in p.get("variables", {})]
+    valori = {"indice": indice}
+    for nome in ("chiave", "allerta", "memoria"):
+        valori[nome] = _rendi(hass, variabili[nome], valori).strip()
+    return valori
+
+
+@pytest.mark.parametrize(("allerta", "letta", "attesa"), [
+    ("congelamento", 0, "congelamento"),
+    ("delta", 1, "delta"),
+    ("pdr", 0, "pdr"),
+    ("congelamento", 2, ""),   # VMC non alla velocità dell'allerta
+    ("delta", 0, ""),
+    ("pdr", 1, ""),
+    (None, 0, ""),             # nessuna allerta
+])
+async def test_rimando_riconosce_l_allerta(hass: HomeAssistant, allerta: str | None, letta: int, attesa: str) -> None:
+    """Variabili del Rimando: l'allerta in corso che impone la sua velocità (le condizioni dei suoi trigger di memoria,
+    lettura esclusa) con la VMC a quella velocità, e la memoria della velocità scelta di quell'allerta."""
+    _allerta_in_corso(hass, allerta, letta)
+    valori = _variabili_rimando(hass, 3)
+    assert valori["allerta"] == attesa
+    assert valori["memoria"] == (MEMORIE[attesa].format("3") if attesa else "")
+
+
+@pytest.mark.parametrize("ostacolo", [
+    "input_boolean.vmc_master_spia_velocita_2",                 # ripristino del Black-Out in attesa
+    "input_boolean.vmc_master_spia_calendario_black_out",
+    FASE,                                                         # riallineamento dopo un avvio in corso
+    INTERFACCIA,                                                  # velocità non disponibile
+])
+async def test_rimando_allerta_come_i_trigger_di_memoria_ostacoli(hass: HomeAssistant, ostacolo: str) -> None:
+    """Con una condizione comune dei trigger di memoria falsa (che non scatterebbero) il Rimando non segna la scelta per
+    l'allerta e la rimanda come prima."""
+    _allerta_in_corso(hass, "congelamento", 0)
+    _imposta(hass, ostacolo, {FASE: "1", INTERFACCIA: "Non disponibile"}.get(ostacolo, "on"))
+    assert _variabili_rimando(hass, 3)["allerta"] == ""
+
+
+async def test_rimando_delta_non_con_una_memoria_del_congelamento(hass: HomeAssistant) -> None:
+    """Come i trigger di memoria del Δ Temp.: con una memoria del Congelamento accesa il Δ non memorizza la scelta, il
+    Rimando non la segna per il Δ."""
+    _allerta_in_corso(hass, "delta", 1)
+    assert _variabili_rimando(hass, 3)["allerta"] == "delta"
+    _imposta(hass, MEMORIE["congelamento"].format("2"), "on")
+    assert _variabili_rimando(hass, 3)["allerta"] == ""
+
+
+def _modelli_del_segno() -> dict[str, str]:
+    """I modelli del Rimando che segnano la scelta per l'allerta, aspettano la sua memoria e decidono se rimandare."""
+    (blocco,) = [p for p in _rimando()["actions"] if "if" in p and "then" in p]
+    (segna, attesa, togli) = blocco["then"]
+    (condizione,) = [p for p in _rimando()["actions"] if str(p.get("alias", "")).startswith("Nessuna di queste allerte")]
+    return {"se": blocco["if"][0]["value_template"], "segno": segna["data"]["value"],
+            "attesa": attesa["repeat"]["until"][0]["value_template"], "ancora": togli["if"][0]["value_template"],
+            "memorizzata": togli["then"][0]["data"]["value"], "rimanda": condizione["value_template"]}
+
+
+@pytest.mark.parametrize("allerta", ["congelamento", "delta", "pdr"])
+async def test_rimando_modelli_del_segno(hass: HomeAssistant, allerta: str) -> None:
+    """I modelli del Rimando che segnano la scelta per l'allerta e aspettano la sua memoria, resi da Home Assistant e
+    dal codice tradotto: segno «CODICE|ORA|FONTE|ALLERTA» solo con la memoria spenta, attesa finita con la memoria
+    accesa, a fine allerta o dopo 60 giri, segno tolto («|memorizzata») solo se è ancora quello, rimando solo senza
+    allerta o con l'allerta finita prima della memoria."""
+    m = _modelli_del_segno()
+    memoria = MEMORIE[allerta].format("3")
+    v = {"allerta": allerta, "memoria": memoria, "trigger": {"to_state": _Stato("00003|100.0|scheda")},
+         "repeat": {"index": 1}}
+    _allerta_in_corso(hass, allerta, IMPOSTA[allerta])
+    assert _vero(hass, m["se"], v) is True
+    assert _vero(hass, m["se"], {**v, "allerta": ""}) is False
+    assert _rendi(hass, m["segno"], v).strip() == f"00003|100.0|scheda|{allerta}"
+    assert _rendi(hass, m["memorizzata"], v).strip() == "00003|100.0|scheda|memorizzata"
+    hass.states.async_set(SCELTA, f"00003|100.0|scheda|{allerta}")
+    assert _vero(hass, m["ancora"], v) is True
+    hass.states.async_set(SCELTA, "00002|101.0|scheda")
+    assert _vero(hass, m["ancora"], v) is False
+    # allerta in corso, memoria spenta: si aspetta (fino al 60° giro) e non si rimanda
+    assert _vero(hass, m["attesa"], v) is False
+    assert _vero(hass, m["attesa"], {**v, "repeat": {"index": 60}}) is True
+    assert _vero(hass, m["rimanda"], v) is False
+    assert _vero(hass, m["rimanda"], {**v, "allerta": ""}) is True
+    # memoria accesa: niente segno, attesa finita, non si rimanda
+    _imposta(hass, memoria, "on")
+    assert _vero(hass, m["se"], v) is False
+    assert _vero(hass, m["attesa"], v) is True
+    assert _vero(hass, m["rimanda"], v) is False
+    # allerta finita prima della memoria: attesa finita, si rimanda
+    _allerta_in_corso(hass, None, IMPOSTA[allerta])
+    assert _vero(hass, m["attesa"], v) is True
+    assert _vero(hass, m["rimanda"], v) is True
+
+
+async def _prepara_rimando(hass: HomeAssistant, allerta: str | None) -> list[str]:
+    """Automazione Rimando della Scelta vera, allerta in corso e VMC alla sua velocità; comandi di velocità e lettura
+    finti (la VMC finta esegue subito)."""
+    chiamati: list[str] = []
+
+    async def comando(chiamata: ServiceCall) -> None:
+        chiamati.append(chiamata.service)
+        hass.states.async_set(GREZZA, _ventola(SERVIZI.index(chiamata.service)))
+        hass.states.async_set(MEMORIZZATA, hass.states.get(GREZZA).state)
+
+    async def lettura(chiamata: ServiceCall) -> None:
+        return
+
+    for servizio in SERVIZI:
+        hass.services.async_register("shell_command", servizio, comando)
+    hass.services.async_register("homeassistant", "update_entity", lettura)
+    testi = {e.split(".", 1)[1]: {"initial": "", "max": 255} for e in (SCELTA, COMANDI)}
+    assert await async_setup_component(hass, "input_text", {"input_text": testi})
+    _allerta_in_corso(hass, allerta, IMPOSTA.get(allerta or "", 0))
+    assert await async_setup_component(hass, "automation", {"automation": [_rimando()]})
+    await hass.async_block_till_done()
+    return chiamati
+
+
+async def _scelta_cancellata(hass: HomeAssistant, freezer, allerta: str | None) -> str:
+    """Velocità 3 premuta nella finestra Telecomando 3 s dopo un comando dell'allerta con la sua velocità, in viaggio
+    verso una VMC lenta: il comando arriva dopo e la VMC resta alla velocità dell'allerta; 6 s dopo la scelta il
+    Rimando ha finito di aspettare il comando in viaggio (8 s dal comando)."""
+    imposta = IMPOSTA.get(allerta or "", 0)
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": COMANDI, "value": _comandi(**{f"v{imposta}": _ora() - 3})}, blocking=True)
+    scelta = f"00003|{_ora()}|scheda"
+    await hass.services.async_call("input_text", "set_value", {"entity_id": SCELTA, "value": scelta}, blocking=True)
+    await _avanza(hass, freezer, 6)
+    return scelta
+
+
+@pytest.mark.parametrize("allerta", ["congelamento", "delta", "pdr"])
+async def test_rimando_automazione_vera_scelta_segnata_per_l_allerta(hass: HomeAssistant, freezer,
+                                                                     allerta: str) -> None:
+    """Scelta cancellata dal comando dell'allerta prima che l'allerta la veda: niente rimando alla VMC (l'allerta impone
+    la sua velocità, Foglio C6, D6, F6, A27) ma la scelta segnata per l'allerta; quando l'allerta l'ha memorizzata il
+    segno si toglie («memorizzata»). Prima il Rimando mandava la Velocità 3 alla VMC con l'allerta in corso."""
+    chiamati = await _prepara_rimando(hass, allerta)
+    scelta = await _scelta_cancellata(hass, freezer, allerta)
+    assert hass.states.get(SCELTA).state == f"{scelta}|{allerta}"
+    assert chiamati == []
+    await _avanza(hass, freezer, 3)
+    assert hass.states.get(SCELTA).state == f"{scelta}|{allerta}"   # attesa della memoria dell'allerta
+    hass.states.async_set(MEMORIE[allerta].format("3"), "on")       # il trigger di memoria dell'allerta l'ha memorizzata
+    await _avanza(hass, freezer, 2)
+    assert hass.states.get(SCELTA).state == f"{scelta}|memorizzata"
+    await _avanza(hass, freezer, 30)
+    assert chiamati == []
+    assert hass.states.get(GREZZA).state == _ventola(IMPOSTA[allerta])
+
+
+@pytest.mark.parametrize("allerta", ["congelamento", "delta", "pdr"])
+async def test_rimando_automazione_vera_scelta_gia_memorizzata(hass: HomeAssistant, freezer, allerta: str) -> None:
+    """L'allerta ha già memorizzato la Velocità 3 (l'ha vista e ha riportato la VMC alla sua velocità): niente da fare,
+    né rimando né segno. Prima la rimandava 8 s dopo il comando dell'allerta."""
+    chiamati = await _prepara_rimando(hass, allerta)
+    hass.states.async_set(MEMORIE[allerta].format("3"), "on")
+    scelta = await _scelta_cancellata(hass, freezer, allerta)
+    await _avanza(hass, freezer, 30)
+    assert chiamati == []
+    assert hass.states.get(SCELTA).state == scelta
+
+
+async def test_rimando_automazione_vera_allerta_finita_prima_della_memoria(hass: HomeAssistant, freezer) -> None:
+    """Il Lim. Δ PdR finisce mentre aspetta di memorizzare la scelta segnata (16 s): la scelta si rimanda a fine
+    allerta, come una scelta senza allerta."""
+    chiamati = await _prepara_rimando(hass, "pdr")
+    scelta = await _scelta_cancellata(hass, freezer, "pdr")
+    assert hass.states.get(SCELTA).state == f"{scelta}|pdr"
+    await _avanza(hass, freezer, 5)
+    assert chiamati == []
+    _imposta(hass, CONFRONTO_PDR, "Se ne consiglia l'impiego")
+    await _avanza(hass, freezer, 3)
+    assert chiamati == ["vmc_master_velocita_3"]
+    assert hass.states.get(SCELTA).state == f"{scelta}|memorizzata"
+
+
+async def test_rimando_automazione_vera_memoria_mai_arrivata(hass: HomeAssistant, freezer) -> None:
+    """Allerta ancora in corso dopo 60 s senza la memoria (il trigger di memoria non è scattato): il segno si toglie e
+    la scelta non si manda alla VMC finché c'è l'allerta."""
+    chiamati = await _prepara_rimando(hass, "congelamento")
+    scelta = await _scelta_cancellata(hass, freezer, "congelamento")
+    await _avanza(hass, freezer, 58)
+    assert hass.states.get(SCELTA).state == f"{scelta}|congelamento"
+    await _avanza(hass, freezer, 4)
+    assert hass.states.get(SCELTA).state == f"{scelta}|memorizzata"
+    await _avanza(hass, freezer, 10)
+    assert chiamati == []
+
+
+async def test_rimando_automazione_vera_senza_allerta_controllo(hass: HomeAssistant, freezer) -> None:
+    """Controllo (A27): senza allerte la scelta cancellata dal comando in viaggio si rimanda, una volta (la VMC finta
+    la esegue subito), e la scelta resta com'era."""
+    chiamati = await _prepara_rimando(hass, None)
+    scelta = await _scelta_cancellata(hass, freezer, None)
+    await _avanza(hass, freezer, 10)
+    assert chiamati == ["vmc_master_velocita_3"]
+    assert hass.states.get(SCELTA).state == scelta
+
+
+async def test_rimando_non_riparte_per_il_suo_segno_controllo(hass: HomeAssistant, freezer) -> None:
+    """Controllo: un valore con 4 campi (il segno per l'allerta) non fa partire il Rimando."""
+    assert "| length == 3" in _rimando()["conditions"][0]["value_template"]
+    chiamati = await _prepara_rimando(hass, None)
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": COMANDI, "value": _comandi(v0=_ora() - 3)}, blocking=True)
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": SCELTA, "value": f"00003|{_ora()}|scheda|congelamento"}, blocking=True)
+    await _avanza(hass, freezer, 15)
+    assert chiamati == []
 
 
 # ------------------------------------------------------------------ 2. A2-R1: Registro Comandi e Scelte
@@ -322,4 +702,6 @@ def test_descrizioni_aggiornate() -> None:
     """Le descrizioni delle automazioni dicono il comportamento nuovo."""
     assert "la prima velocità letta dopo letture fallite" in _registro()["description"]
     assert "salvo la Velocità 1" in _registro()["description"]
+    assert "Non rimanda nemmeno con il Congelamento, il Δ Temp. o il Lim. Δ Punto di Rugiada in corso" in (
+        _rimando()["description"])
     assert "con la sua velocità leggibile" in _letture_ravvicinate()["description"]
