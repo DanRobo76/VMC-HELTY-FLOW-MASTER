@@ -8,6 +8,15 @@ locale: dal passaggio all'ora legale e per 84 giorni la richiesta partiva da 84 
 un'ora, «Giorni di Dati» restava 83,9 e il riquadro non spariva mai (voce 19: «Quando sono
 complete tutte e tre, dopo 84 giorni, il riquadro sparisce»; decisione del proprietario:
 Status Medie nascosto da 84 giorni in su).
+
+10.3.12 (audit della 10.3.12, A4-X7): le prove guardano i giorni, non il testo dell'istante
+chiesto: «Giorni di Dati» e la finestra della richiesta (da «adesso − 84 giorni» ad adesso)
+misurata in giorni; prima tre casi fallivano sulla 10.3.11 solo perché lo stesso istante era
+scritto con un altro fuso. Sulla 10.3.11 falliscono 5 casi su 7, tutti per i giorni: «ora_legale»
+e «ora_legale_fine» (83,9 giorni, finestra di 83 giorni e 23 ore), «ora_solare_dopo» (finestra
+di 84 giorni e 1 ora) e i due casi del package di maggio e novembre (finestra di 83 giorni e 23
+ore, di 84 giorni e 1 ora). «inverno» e il package di febbraio sono controlli: passano anche
+sulla 10.3.11 (84 giorni prima era ancora ora solare, la finestra era già giusta).
 """
 
 from __future__ import annotations
@@ -72,9 +81,10 @@ async def test_giorni_di_dati_84_con_100_giorni_di_statistiche(
     hass: HomeAssistant, freezer, caso: str, quando: tuple[int, ...]
 ) -> None:
     """Con 100 giorni di statistiche orarie «Giorni di Dati» vale 84 e il riquadro Status
-    Medie è vuoto in ogni periodo dell'anno; la richiesta parte da 84 giorni veri prima, in
-    UTC. Il servizio finto fa come quello vero: ``start_time`` portato in UTC e solo le ore
-    con inizio >= ``start_time``, righe con ``start``/``end`` ISO in UTC."""
+    Medie è vuoto in ogni periodo dell'anno; la richiesta parte da 84 giorni veri prima
+    (finestra di 84 giorni esatti). Il servizio finto fa come quello vero: ``start_time``
+    portato in UTC e solo le ore con inizio >= ``start_time``, righe con ``start``/``end`` ISO
+    in UTC."""
     await hass.config.async_set_time_zone("Europe/Rome")
     adesso = datetime(*quando, tzinfo=dt_util.get_default_time_zone())
     freezer.move_to(adesso)
@@ -123,11 +133,10 @@ async def test_giorni_di_dati_84_con_100_giorni_di_statistiche(
     assert float(hass.states.get(GIORNI).state) == 84, caso
     riquadro = Template(_status_medie(), hass).async_render(parse_result=False).strip()
     assert riquadro == "", caso
-    # la richiesta: 84 giorni veri prima, in UTC (sulla 10.3.11 in ora locale)
-    assert richieste[-1] == (
-        (dt_util.utcnow() - timedelta(days=84)).replace(microsecond=0).isoformat()
-    ), caso
-    assert dt_util.parse_datetime(richieste[-1]).utcoffset() == timedelta(0)
+    # la richiesta: 84 giorni veri prima (sulla 10.3.11 in ora locale: dal passaggio all'ora
+    # legale 83 giorni e 23 ore, dal ritorno all'ora solare 84 giorni e 1 ora)
+    finestra = dt_util.utcnow().replace(microsecond=0) - dt_util.parse_datetime(richieste[-1])
+    assert finestra == timedelta(days=84), caso
 
 
 def _modello_start_time_del_package() -> str:
@@ -145,13 +154,13 @@ def _modello_start_time_del_package() -> str:
 async def test_package_chiede_84_giorni_veri(
     hass: HomeAssistant, freezer, quando: tuple[int, ...]
 ) -> None:
-    """La copia gemella del package: lo stesso istante della nativa, 84 giorni veri prima in
-    UTC, in ogni periodo dell'anno (sulla 10.3.11, in ora legale, un'ora dopo)."""
+    """La copia gemella del package: lo stesso istante della nativa, 84 giorni veri prima, in
+    ogni periodo dell'anno (sulla 10.3.11 la finestra era di 83 giorni e 23 ore a maggio, di 84
+    giorni e 1 ora a novembre; a febbraio era già giusta)."""
     await hass.config.async_set_time_zone("Europe/Rome")
     freezer.move_to(datetime(*quando, tzinfo=dt_util.get_default_time_zone()))
     reso = Template(_modello_start_time_del_package(), hass).async_render(
         parse_result=False
     )
-    atteso = dt_util.utcnow() - timedelta(days=84)
-    assert dt_util.parse_datetime(reso) == atteso.replace(microsecond=0)
-    assert reso == atteso.replace(microsecond=0).isoformat()
+    finestra = dt_util.utcnow().replace(microsecond=0) - dt_util.parse_datetime(reso)
+    assert finestra == timedelta(days=84)
