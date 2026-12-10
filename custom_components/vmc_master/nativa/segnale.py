@@ -562,13 +562,20 @@ come li dice il bridge: «gamut A» (le prime LivingColors, Bloom, Iris e LightS
 che la lampadina non sa fare al punto più vicino del suo triangolo e lo dice così (``rese_hue``):
 su una «gamut B» il verde del segnale è hs (66.4, 73.7), a 44 gradi dal verde mandato, e
 l'azzurro (241.7, 27.8)."""
-TOLLERANZA_RESA = 5.0
+TOLLERANZA_RESA = 8.5
 """10.3.12 (audit della 10.3.12, A3-N2): distanza nel cerchio dei colori (la tinta come angolo,
 la saturazione 0-100 come raggio) entro cui il colore di una lampadina in xy vale come il colore
 del segnale reso da una lampadina Hue (``rese_hue``; gli arrotondamenti del bridge e di Home
-Assistant spostano meno di 1). I bianchi stanno più lontani: dal colore reso meno saturo,
-l'azzurro «gamut B», i bianchi da 6500 a 15000 K distano almeno 9,8 (10000 K, hs (221.6,
-20.9): 10,9)."""
+Assistant spostano meno di 1). Vale anche un colore vicino chiesto da un'altra automazione
+(fino a 5 gradi dall'azzurro, saturazione da 95): una Hue «gamut B» lo mostra fino a 8 dal suo
+azzurro (hs (238.8, 20.4) e (244.6, 35.7) per l'azzurro (241.7, 27.8)), come una lampadina che
+mostra i colori pieni lo mostra entro ``TOLLERANZA_TINTA`` (prima, con 5, un comando in più e
+una correzione consumata). I bianchi stanno più lontani: dal colore reso meno saturo,
+l'azzurro «gamut B», i bianchi fino a 11000 K distano almeno 9,1 (11000 K su una «gamut B»,
+hs (238.8, 18.8)) e quelli che la lampadina mostra come li riceve almeno 9,9 (12000 K, hs
+(220.8, 25.1)). Limite: una Hue «gamut B» mostra un bianco da circa 11500 K come un azzurro
+vicino al suo (hs (238.8, 19.6)), che vale come l'azzurro (le Hue hanno la temperatura di
+colore: un bianco chiesto in kelvin non arriva in xy)."""
 TOLLERANZA_LUMINOSITA = 26
 """Luminosità (0-255, circa il 10 %) entro cui la lampadina vale come quella mandata."""
 RICORDO_CHIAMATE_SECONDI = CONTEXT_RECENT_TIME_SECONDS

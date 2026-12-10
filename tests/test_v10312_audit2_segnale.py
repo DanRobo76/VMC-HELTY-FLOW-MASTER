@@ -21,7 +21,9 @@
    un'altra automazione gli altri non si correggevano più). Ora per una lampadina in xy vale
    come il colore del segnale anche il colore come lo mostra una lampadina Hue dei gamut A, B e
    C (``rese_hue``, entro ``TOLLERANZA_RESA``). I controlli: lo stesso colore su una lampadina
-   in hs (che lo mostrerebbe pieno) e i bianchi su una «gamut B» si correggono.
+   in hs (che lo mostrerebbe pieno) e i bianchi su una «gamut B» si correggono. Seguito: vale
+   anche un azzurro vicino chiesto da un'altra automazione (fino a 5 gradi), che una «gamut B»
+   mostra fino a 8 dal suo azzurro (``TOLLERANZA_RESA`` 8,5, prima 5: un comando in più).
 3. A3-N3: la chiamata che rimette com'era una lampadina rgb (``ripristino``: ``rgb_color`` e
    ``brightness`` della fotografia, senza ``brightness_pct``) era presa per un colore del
    segnale da ``Chiamata.coerente``: se lo stato che ne veniva aveva la tinta vicina alla
@@ -559,6 +561,47 @@ async def test_hue_gamut_b_bianco_freddo_sull_azzurro(
     assert _turn_on(alfa) - prima == 2  # l'automazione e l'azzurro rimesso
     assert segnale._correzioni == {alfa.entity_id: 1}  # noqa: SLF001
     assert _hs(hass, alfa.entity_id) == pytest.approx(resa_hue(AZZURRO, "B"), abs=1)
+
+
+@pytest.mark.parametrize(
+    ("spostamento", "saturazione"),
+    [(-5, 95), (-5, 100), (-4, 95), (-4, 100), (-3, 95), (4, 95), (4, 100), (5, 95), (5, 100)],
+)
+def test_azzurro_vicino_reso_da_una_hue_gamut_b(spostamento: int, saturazione: int) -> None:
+    """A3-N2, seguito: un azzurro vicino (fino a 5 gradi, saturazione da 95) chiesto da
+    un'altra automazione a una Hue «gamut B»: la lampadina lo mostra vicino al suo azzurro
+    (hs (238.8, 20.4)... (244.6, 35.7), fino a 8 da (241.7, 27.8)) e vale come l'azzurro (su
+    una lampadina che mostra i colori pieni vale entro 30 gradi). Con ``TOLLERANZA_RESA`` 5
+    valeva come un colore cambiato: un comando in più e una correzione consumata."""
+    tinta = color_util.color_RGB_to_hs(*AZZURRO)[0] + spostamento
+    resa = resa_di((tinta, saturazione), "B")
+    stato = State("light.alfa", STATE_ON, {"color_mode": "xy", "hs_color": resa, "brightness": 153})
+    assert come_mandata(stato, AZZURRO, 60) is True
+
+
+@pytest.mark.parametrize("kelvin", [6500, 8000, 9000, 10000, 11000])
+def test_controllo_bianco_freddo_su_una_hue_gamut_b(kelvin: int) -> None:
+    """Controllo: un bianco freddo fino a 11000 K che una Hue «gamut B» mostra in xy (hs
+    (238.8, 18.8) per 11000 K, a 9,1 dal suo azzurro) non vale come l'azzurro."""
+    resa = resa_di(color_util.color_temperature_to_hs(kelvin), "B")
+    stato = State("light.alfa", STATE_ON, {"color_mode": "xy", "hs_color": resa, "brightness": 153})
+    assert come_mandata(stato, AZZURRO, 60) is False
+
+
+async def test_azzurro_vicino_d_altri_su_una_hue_gamut_b(hass: HomeAssistant, banco, freezer) -> None:
+    """A3-N2, seguito: azzurro fisso su una Hue «gamut B»; 10 s dopo un'altra automazione chiede
+    un azzurro vicino (hs (180.9, 97), 5 gradi meno), che la lampadina mostra (238.8, 20.4):
+    vale come l'azzurro, nessuna correzione (il comando del segnale e quello dell'automazione)."""
+    alfa = LampadinaAColori("alfa", ColorMode.XY, "B")
+    segnale = await _fisso(hass, banco, freezer, [alfa], alfa.entity_id, "azzurro")
+    await _avanza(hass, freezer, 10)
+    tinta = color_util.color_RGB_to_hs(*AZZURRO)[0] - 5
+    await _servizio(hass, "light", "turn_on", alfa.entity_id, hs_color=[tinta, 97])
+    await _avanza(hass, freezer, 3)
+    assert _hs(hass, alfa.entity_id) == pytest.approx((238.8, 20.4), abs=0.2)
+    assert _turn_on(alfa) == 2
+    assert segnale._correzioni == {}  # noqa: SLF001
+    assert _testo(hass) == "Azzurro fisso"
 
 
 # ================================= 3. A3-N3: la lampadina rgb rimessa com'era, senza errori
