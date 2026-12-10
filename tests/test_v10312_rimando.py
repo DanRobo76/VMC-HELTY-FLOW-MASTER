@@ -18,10 +18,16 @@ Letture Ravvicinate.
    VMC vista OFF-Line dal controllo Ping anche con la velocità già leggibile. Adesso partono e continuano con la VMC
    ON-Line o con la velocità leggibile; i tempi non cambiano.
 
-Ogni prova qui sotto non passa sulla 10.3.11 (15ba182) e passa con la 10.3.12, tranne quelle con «controllo» nel
-nome, che passano su tutte e due. Le prove «automazione_vera» fanno girare l'automazione del package in Home
-Assistant con l'orologio finto; il motore della modalità nativa esegue gli stessi modelli (il codice generato è
-controllato da tests/nativa/motore/test_traduzione_fase4.py).
+Con la 10.3.12 passano tutti i 99 casi di questo file. Sulla 10.3.11 (15ba182, con questo file e
+tests/test_v10312_conferma.py copiati nella sua cartella tests) 81 non passano e 18 passano (audit 10.3.12, A1-N6:
+prima qui c'era scritto che non passava nessuna prova senza «controllo» nel nome): le 6 prove con «controllo» nel
+nome e 12 casi di prove parametrizzate in cui la 10.3.11 dava già l'esito atteso, 1 di
+test_registro_ora_delle_letture_dopo_letture_fallite e 7 di test_registro_scelta_dopo_letture_fallite (nessuna ora o
+scelta da annotare) e 4 di test_letture_ravvicinate_con_la_velocita_leggibile (VMC ON-Line: le letture partono anche
+sulla 10.3.11; VMC OFF-Line con la velocità non leggibile: non partono su nessuna delle due). Le prove
+«automazione_vera» fanno girare l'automazione del package in Home Assistant con l'orologio finto; il motore della
+modalità nativa esegue gli stessi modelli (il codice generato è controllato da
+tests/nativa/motore/test_traduzione_fase4.py).
 """
 
 from __future__ import annotations
