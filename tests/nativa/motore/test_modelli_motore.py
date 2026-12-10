@@ -938,8 +938,11 @@ async def test_modelli_come_home_assistant(
     # trigger, la data salvata, le due condizioni del giorno nuovo e della prima data, il valore
     # scritto) e 2 tolti (le due condizioni su ``trigger.platform`` del trigger delle 00:00:00);
     # 10.3.12 (audit 10.3.12, A1-N1): 32 nuovi, i controlli (fine giro e dopo il ciclo) dei 24 cicli
-    # delle allerte che impongono la velocità con la scelta della velocità appena memorizzata esclusa
-    assert len(sorgenti) == 1082
+    # delle allerte che impongono la velocità con la scelta della velocità appena memorizzata esclusa;
+    # 10.3.12 (audit 10.3.12, A1-N7): 5 nuovi nel Rimando della Scelta (il Congelamento o il Δ Temp.
+    # iniziato durante l'attesa della memoria: le variabili ``superiore`` e ``memoria_superiore``, la
+    # condizione e il valore del nuovo segno, la fine dell'attesa della sua memoria)
+    assert len(sorgenti) == 1087
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

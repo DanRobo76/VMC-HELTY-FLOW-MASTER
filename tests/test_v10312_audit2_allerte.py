@@ -396,3 +396,134 @@ async def test_n1_ciclo_vero_ripristino_fermato_dalla_scelta_controllo(hass: Hom
     ciclo si ferma dopo il primo comando e la scelta resta."""
     chiamati = await _ciclo_vero(hass, freezer, _ripristino_delta(), "Velocità 1", "00001")
     assert chiamati == ["velocita_3"]
+
+
+# ------------------------------------------------------------------------------------------------ 2. A1-N7
+# Rimando della Scelta: il Congelamento (o il Δ Temp.) che inizia mentre il Rimando aspetta la memoria dell'allerta
+# segnata, o nello stesso istante in cui decide, e la ripetizione degli invii quando un'allerta che impone la velocità
+# si attiva. Automazione vera del package in Home Assistant con l'orologio finto (stessi aiuti delle prove di A1-R1).
+from tests import test_v10312_rimando as R  # noqa: E402
+
+
+async def _prepara(hass: HomeAssistant, allerta: str | None, esegue: bool = True) -> list[str]:
+    """Come ``_prepara_rimando`` delle prove di A1-R1; con ``esegue`` falso la VMC finta non esegue i comandi (la
+    lettura resta), così il Rimando ripete gli invii."""
+    chiamati = await R._prepara_rimando(hass, allerta)
+    if not esegue:
+        async def comando(chiamata: ServiceCall) -> None:
+            chiamati.append(chiamata.service)
+
+        for servizio in R.SERVIZI:
+            hass.services.async_register("shell_command", servizio, comando)
+    return chiamati
+
+
+def _congelamento_inizia(hass: HomeAssistant, pdr_finito: bool = False) -> None:
+    """La temperatura esterna scende sotto -18 °C: il Congelamento inizia e il Δ Temp. finisce (la VMC resta alla
+    velocità di prima finché il comando 0 non arriva)."""
+    for e in (R.TE, R.TE_SENZA_OFFSET):
+        R._imposta(hass, e, "-20.0")
+    R._imposta(hass, R.DELTA, "No")
+    R._imposta(hass, R.SPIA_DELTA, "off")
+    if pdr_finito:
+        R._imposta(hass, R.CONFRONTO_PDR, "Se ne consiglia l'impiego")
+
+
+async def test_n7_modo_a_congelamento_nello_stesso_istante(hass: HomeAssistant, freezer) -> None:
+    """Modo a (RMA|1961): Δ Temp. in corso, scelta cancellata dal comando 1 in viaggio; la temperatura scende sotto
+    -18 °C prima che il Rimando decida, con la VMC ancora a Velocità 1. La scelta si segna per il Congelamento e non
+    si manda alla VMC. Sulla 10.3.12 di partenza il calcolo dell'allerta dava '' (VMC non a Velocità 0) e il Rimando
+    mandava la Velocità 3 con il Congelamento in corso."""
+    chiamati = await _prepara(hass, "delta")
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": R.COMANDI, "value": R._comandi(v1=R._ora() - 3)}, blocking=True)
+    scelta = f"00003|{R._ora()}|scheda"
+    await hass.services.async_call("input_text", "set_value", {"entity_id": SCELTA, "value": scelta}, blocking=True)
+    await R._avanza(hass, freezer, 2)
+    _congelamento_inizia(hass)
+    await R._avanza(hass, freezer, 5)
+    assert hass.states.get(SCELTA).state == f"{scelta}|congelamento"
+    assert chiamati == []
+
+
+@pytest.mark.parametrize("allerta", ["delta", "pdr"])
+async def test_n7_modo_b_congelamento_durante_l_attesa_della_memoria(hass: HomeAssistant, freezer,
+                                                                      allerta: str) -> None:
+    """Modo b (RMA|37, 38, 450; copie gemelle G1, G2): scelta segnata per il Δ Temp. o per il Lim. Δ PdR, il
+    Congelamento inizia prima della loro memoria (e l'allerta segnata finisce). La scelta si segna per il Congelamento,
+    che la memorizza; niente alla VMC. Sulla 10.3.12 di partenza l'attesa finiva («memorizzata») e la condizione
+    finale mandava la Velocità 3 con il Congelamento in corso."""
+    chiamati = await _prepara(hass, allerta)
+    scelta = await R._scelta_cancellata(hass, freezer, allerta)
+    assert hass.states.get(SCELTA).state == f"{scelta}|{allerta}"
+    _congelamento_inizia(hass, pdr_finito=True)
+    await R._avanza(hass, freezer, 2)
+    assert hass.states.get(SCELTA).state == f"{scelta}|congelamento"
+    assert chiamati == []
+    hass.states.async_set(R.MEMORIE["congelamento"].format("3"), "on")   # il Congelamento l'ha memorizzata
+    await R._avanza(hass, freezer, 2)
+    assert hass.states.get(SCELTA).state == f"{scelta}|memorizzata"
+    await R._avanza(hass, freezer, 30)
+    assert chiamati == []
+
+
+async def test_n7_modo_b_delta_dopo_il_pdr(hass: HomeAssistant, freezer) -> None:
+    """Copia gemella G3 nello stesso istante: scelta segnata per il Lim. Δ PdR, il Δ Temp. inizia e il Lim. Δ PdR
+    finisce prima della sua memoria. La scelta si segna per il Δ Temp. (D6: la memorizza dopo 4 s); niente alla VMC.
+    Sulla 10.3.12 di partenza il Rimando la mandava con il Δ Temp. in corso."""
+    chiamati = await _prepara(hass, "pdr")
+    scelta = await R._scelta_cancellata(hass, freezer, "pdr")
+    for e in (R.TE, R.TE_SENZA_OFFSET):
+        R._imposta(hass, e, "-13.0")
+    R._imposta(hass, R.DELTA, "Si")
+    R._imposta(hass, R.SPIA_DELTA, "on")
+    R._imposta(hass, R.CONFRONTO_PDR, "Se ne consiglia l'impiego")
+    await R._avanza(hass, freezer, 2)
+    assert hass.states.get(SCELTA).state == f"{scelta}|delta"
+    hass.states.async_set(R.MEMORIE["delta"].format("3"), "on")
+    await R._avanza(hass, freezer, 32)
+    assert hass.states.get(SCELTA).state == f"{scelta}|memorizzata"
+    assert chiamati == []
+
+
+@pytest.mark.parametrize("spia", [False, True])
+async def test_n7_ripetizione_fermata_dal_delta_che_si_attiva(hass: HomeAssistant, freezer, spia: bool) -> None:
+    """G3: il Lim. Δ PdR finisce prima della memoria (la temperatura esterna sale e il sensore del Δ Temp. passa a
+    'Si') e il Rimando manda la Velocità 3 (giusto, F6: il Δ Temp. non è ancora attivo); la VMC non la esegue ancora e
+    il Δ Temp. si attiva dopo l'attesa del suo trigger (4 s, D6), con la spia ancora spenta (l'Automazione VMC Master
+    aspetta il comando in viaggio) o accesa: la ripetizione si ferma (la VMC torna a Velocità 1). Sulla 10.3.12 di
+    partenza il Rimando la ripeteva (fino a 5 invii) con il Δ Temp. in corso."""
+    chiamati = await _prepara(hass, "pdr", esegue=False)
+    scelta = await R._scelta_cancellata(hass, freezer, "pdr")
+    assert hass.states.get(SCELTA).state == f"{scelta}|pdr"
+    for e in (R.TE, R.TE_SENZA_OFFSET):
+        R._imposta(hass, e, "-13.0")
+    R._imposta(hass, R.DELTA, "Si")
+    R._imposta(hass, R.CONFRONTO_PDR, "Se ne consiglia l'impiego")
+    await R._avanza(hass, freezer, 2)
+    assert chiamati == ["vmc_master_velocita_3"]
+    if spia:
+        R._imposta(hass, R.SPIA_DELTA, "on")
+    await R._avanza(hass, freezer, 25)
+    assert chiamati == ["vmc_master_velocita_3"]
+
+
+async def test_n7_ripetizione_con_il_sensore_del_delta_appena_cambiato_controllo(hass: HomeAssistant, freezer) -> None:
+    """Controllo: il sensore del Δ Temp. passa a 'Si' poco prima di un controllo della ripetizione e torna 'No' prima
+    dell'attesa del trigger (il Δ Temp. non si attiva): la ripetizione continua finché la VMC esegue (5 invii)."""
+    chiamati = await _prepara(hass, None, esegue=False)
+    await R._scelta_cancellata(hass, freezer, None)
+    await R._avanza(hass, freezer, 3)
+    R._imposta(hass, R.DELTA, "Si")
+    await R._avanza(hass, freezer, 2)
+    R._imposta(hass, R.DELTA, "No")
+    await R._avanza(hass, freezer, 25)
+    assert chiamati == ["vmc_master_velocita_3"] * 5
+
+
+async def test_n7_ripetizione_senza_allerte_controllo(hass: HomeAssistant, freezer) -> None:
+    """Controllo: senza allerte, con la VMC che non esegue, il Rimando ripete gli invii fino a 5 (come prima)."""
+    chiamati = await _prepara(hass, None, esegue=False)
+    await R._scelta_cancellata(hass, freezer, None)
+    await R._avanza(hass, freezer, 25)
+    assert chiamati == ["vmc_master_velocita_3"] * 5

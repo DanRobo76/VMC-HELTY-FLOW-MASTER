@@ -1313,7 +1313,7 @@ template:
         icon: mdi:home-thermometer
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_temp_esterna_status                # [CONFIGURAZIONE, 36 RICHIAMI] [INTERFACCIA, 76 RICHIAMI] [AUTOMAZIONE, 38 RICHIAMI] SENSORE DI LETTURA TEMPERATUIRA ESTERNA MEMORIZZATA NEL SENSORE vmc_master_temperatura_esterna_selezionata + OFFSET MANUALE, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC; SE L'ENTITA' SCELTA NON E' DISPONIBILE SI USA LA SONDA DELLA VMC SENZA OFFSET
+      - default_entity_id: sensor.vmc_master_temp_esterna_status                # [CONFIGURAZIONE, 41 RICHIAMI] [INTERFACCIA, 76 RICHIAMI] [AUTOMAZIONE, 38 RICHIAMI] SENSORE DI LETTURA TEMPERATUIRA ESTERNA MEMORIZZATA NEL SENSORE vmc_master_temperatura_esterna_selezionata + OFFSET MANUALE, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC; SE L'ENTITA' SCELTA NON E' DISPONIBILE SI USA LA SONDA DELLA VMC SENZA OFFSET
         name: "Temperatura Ext. [°C]"
         unique_id: vmc_master_temp_esterna_status
         state: >
@@ -1334,7 +1334,7 @@ template:
         icon: mdi:home-thermometer-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_temp_esterna_status_senza_offset   # [CONFIGURAZIONE, 30 RICHIAMI] [INTERFACCIA, 4 RICHIAMI] [AUTOMAZIONE, 34 RICHIAMI] SENSORE DI LETTURA TEMPERATUIRA ESTERNA MEMORIZZATA NEL SENSORE DELLA VMC, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC; ATTENZIONE NELLA PRESUNZIONE NEL CALCOLO DI VERIFICA SE LA TEMPERATURA E' POSITIVA O NEGATIVA; SE IL PRIMO VALORE DEL SECONDO CAMPO [2] DELL'ARRAY E' 1 IL CALCOLO VERRA' ESEGUITO ESCLUDENDO IL PRIMO VALORE [2][1:] ES. 10200 -> 0200 -> -20,0 °C
+      - default_entity_id: sensor.vmc_master_temp_esterna_status_senza_offset   # [CONFIGURAZIONE, 35 RICHIAMI] [INTERFACCIA, 4 RICHIAMI] [AUTOMAZIONE, 34 RICHIAMI] SENSORE DI LETTURA TEMPERATUIRA ESTERNA MEMORIZZATA NEL SENSORE DELLA VMC, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC; ATTENZIONE NELLA PRESUNZIONE NEL CALCOLO DI VERIFICA SE LA TEMPERATURA E' POSITIVA O NEGATIVA; SE IL PRIMO VALORE DEL SECONDO CAMPO [2] DELL'ARRAY E' 1 IL CALCOLO VERRA' ESEGUITO ESCLUDENDO IL PRIMO VALORE [2][1:] ES. 10200 -> 0200 -> -20,0 °C
         name: "Temperatura Ext. [°C]"
         unique_id: vmc_master_temp_esterna_status_senza_offset
         state: >
@@ -1994,7 +1994,7 @@ template:
         icon: mdi:alarm-light-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_delta_temp_verifica_soglia         # [CONFIGURAZIONE, 39 RICHIAMI] [INTERFACCIA, 19 RICHIAMI] [AUTOMAZIONE, 20 RICHIAMI] SENSORE MONITORAGGIO DIFFERENZA DI TEMPERATURA (> 23 GRADI [°C]) NELLA VMC -> VELOCITA' 1 DELL'UNITA' PER DEFAULT, IMPARTITO DAL COSTRUTTORE - ATTENZIONE I SENSORI IMPIEGATI SONO CORRELATI ALLA VMC
+      - default_entity_id: sensor.vmc_master_delta_temp_verifica_soglia         # [CONFIGURAZIONE, 45 RICHIAMI] [INTERFACCIA, 19 RICHIAMI] [AUTOMAZIONE, 20 RICHIAMI] SENSORE MONITORAGGIO DIFFERENZA DI TEMPERATURA (> 23 GRADI [°C]) NELLA VMC -> VELOCITA' 1 DELL'UNITA' PER DEFAULT, IMPARTITO DAL COSTRUTTORE - ATTENZIONE I SENSORI IMPIEGATI SONO CORRELATI ALLA VMC
         name: "VMC Sensori Int. Δ Temp. > 23 [°C] ?"
         unique_id: vmc_master_delta_temp_verifica_soglia
         state: >
@@ -3996,7 +3996,7 @@ input_text:
     icon: mdi:timer-sand
 ################### Fine Creazione Testi per il Countdown in Scheda delle Attese dell'Automazione ###################
 ################### Inizio Creazione Registro dei Comandi e delle Scelte di Velocità (9.0.0b38) ###################
-  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 399 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 437 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
+  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 401 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 437 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
     name: "Ultima Scelta di Velocità dell'Utente"
     initial: ""
     max: 255
@@ -5046,7 +5046,7 @@ input_number:
     mode: box
     unit_of_measurement: s
     icon: mdi:timer-cog-outline
-  vmc_master_attesa_delta_avvio:                                               # [CONFIGURAZIONE, 3 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] TEMPO DI ATTESA [s] DI 1 TRIGGER DELL'AUTOMAZIONE VMC MASTER (VALORE ORIGINALE 4 s), LETTO ANCHE DAL COUNTDOWN
+  vmc_master_attesa_delta_avvio:                                               # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] TEMPO DI ATTESA [s] DI 1 TRIGGER DELL'AUTOMAZIONE VMC MASTER (VALORE ORIGINALE 4 s), LETTO ANCHE DAL COUNTDOWN
     name: "Attesa Avvio Allerta Δ Temp."
     min: 1
     max: 300
@@ -5498,7 +5498,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare DIFFERENZA DI TEMPERATURA ############################
 
-  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 219 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 325 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 224 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 325 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia VMC Sensori Int. Δ Temp. > 23 [°C] ?"
     icon: mdi:memory
 
@@ -35202,11 +35202,13 @@ automation:
       invio), rilegge la velocità e, se la VMC è tornata alla velocità di quel comando, rimanda la scelta con il ciclo di
       conferma (al massimo 5 invii, uno ogni 4 secondi). Non rimanda se dopo la scelta l'automazione manda una velocità
       nuova (è una sua decisione), con un Black-Out o con la VMC OFF-Line; una scelta più recente la fa ripartire da
-      quella. Non rimanda nemmeno con il Congelamento, il Δ Temp. o il Lim. Δ Punto di Rugiada in corso e la VMC alla
-      loro velocità, che queste allerte impongono fino alla fine: la velocità scelta la memorizza l'allerta e a fine
-      allerta la VMC va alla velocità scelta. Se l'allerta non l'ha ancora memorizzata (la scelta è stata cancellata
-      prima che l'allerta la vedesse) il Rimando la segna per l'allerta, che la memorizza come una velocità scelta, dopo
-      la sua attesa, senza mandarla alla VMC. I tempi dell'automazione non cambiano.
+      quella. Non rimanda nemmeno con il Congelamento in corso, o con il Δ Temp. o il Lim. Δ Punto di Rugiada in corso e
+      la VMC alla loro velocità, che queste allerte impongono fino alla fine: la velocità scelta la memorizza l'allerta
+      e a fine allerta la VMC va alla velocità scelta. Se l'allerta non l'ha ancora memorizzata (la scelta è stata
+      cancellata prima che l'allerta la vedesse) il Rimando la segna per l'allerta, che la memorizza come una velocità
+      scelta, dopo la sua attesa, senza mandarla alla VMC; se intanto inizia il Congelamento (o il Δ Temp. dopo il Lim.
+      Δ PdR) la segna per la nuova allerta. Smette di rimandare la scelta anche se inizia il Congelamento o il Δ Temp.
+      I tempi dell'automazione non cambiano.
     mode: restart
     triggers:
       - trigger: state
@@ -35302,7 +35304,7 @@ automation:
             {%- endfor -%}
             {%- set comune = not ns.black_out and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') != 'Non disponibile' -%}
             {%- if (te <= -18 or te_senza_offset <= -18) and comune and (fase == 0 or fase >= 2) -%}
-              {{ 'congelamento' if letta == '00000' else '' }}
+              {{ 'congelamento' }}
             {%- elif states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and te > -18 and te_senza_offset > -18
                   and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') and not ns.congelamento
                   and comune and (fase == 0 or fase >= 2) -%}
@@ -35320,8 +35322,8 @@ automation:
             'delta': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_delta_temp_verifica_soglia_valore',
             'pdr': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_un_solo_avvio'}.get(allerta, '') }}
       - alias: >-
-          Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada in corso (le condizioni dei loro trigger di memoria della velocità
-          scelta, lettura esclusa) con la VMC alla loro velocità e velocità scelta non ancora memorizzata dall'allerta ->
+          Congelamento in corso, o Δ Temp. o Lim. Δ Punto di Rugiada in corso con la VMC alla loro velocità (le condizioni
+          dei loro trigger di memoria della velocità scelta, lettura esclusa), e velocità scelta non ancora memorizzata dall'allerta ->
           la scelta non si manda alla VMC: si segna per l'allerta («CODICE|ORA|FONTE|ALLERTA») e il trigger dell'allerta
           per quella velocità la memorizza come una velocità scelta, dopo la sua attesa (Δ Temp. 4 secondi, Lim. Δ PdR 16
           secondi); a fine allerta la VMC va alla velocità scelta [Foglio Logiche C6, D6, F6, A27]
@@ -35334,7 +35336,9 @@ automation:
               entity_id: input_text.vmc_master_ultima_scelta_utente
             data:
               value: "{{ trigger.to_state.state ~ '|' ~ allerta }}"
-          - alias: Attesa della memoria dell'allerta, al massimo 60 secondi; si ferma a fine allerta
+          - alias: >-
+              Attesa della memoria dell'allerta, al massimo 60 secondi; si ferma a fine allerta e se inizia il Congelamento
+              (o il Δ Temp., con il Lim. Δ PdR segnato)
             repeat:
               sequence:
                 - delay:
@@ -35345,6 +35349,10 @@ automation:
               until:
                 - condition: template
                   value_template: >-
+                    {%- set congelamento = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
+                      or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
+                    {%- set delta = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
+                      and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') -%}
                     {%- if allerta == 'congelamento' -%}
                       {%- set in_corso = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
                         or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
@@ -35356,11 +35364,58 @@ automation:
                         and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', 'on')
                         and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off') -%}
                     {%- endif -%}
-                    {{ is_state(memoria, 'on') or not in_corso or repeat.index >= 60 }}
+                    {{ is_state(memoria, 'on') or not in_corso or (allerta != 'congelamento' and congelamento)
+                    or (allerta == 'pdr' and delta) or repeat.index >= 60 }}
+          - variables:
+              superiore: >-
+                {%- set congelamento = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
+                  or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
+                {%- set delta = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
+                  and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') -%}
+                {{ 'congelamento' if allerta != 'congelamento' and congelamento else ('delta' if allerta == 'pdr' and delta else '') }}
+              memoria_superiore: >-
+                {{ {'congelamento': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_congelamento',
+                'delta': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_delta_temp_verifica_soglia_valore'}.get(superiore, '') }}
+          - alias: >-
+              Il Congelamento (o il Δ Temp., con il Lim. Δ PdR segnato) è iniziato prima della memoria dell'allerta segnata
+              -> la scelta, se è ancora segnata e la nuova allerta non l'ha memorizzata, si segna per la nuova allerta, che
+              la memorizza come una velocità scelta (Congelamento subito, Δ Temp. dopo 4 secondi); si aspetta la sua memoria,
+              al massimo 60 secondi, fino alla fine della nuova allerta [Foglio Logiche C6, D6, A27]
+            if:
+              - condition: template
+                value_template: >-
+                  {{ superiore != '' and not is_state(memoria_superiore, 'on')
+                  and states('input_text.vmc_master_ultima_scelta_utente') == trigger.to_state.state ~ '|' ~ allerta }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ trigger.to_state.state ~ '|' ~ superiore }}"
+              - repeat:
+                  sequence:
+                    - delay:
+                        hours: 0
+                        minutes: 0
+                        seconds: 1
+                        milliseconds: 0
+                  until:
+                    - condition: template
+                      value_template: >-
+                        {%- if superiore == 'congelamento' -%}
+                          {%- set in_corso = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
+                            or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
+                        {%- else -%}
+                          {%- set in_corso = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
+                            and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') -%}
+                        {%- endif -%}
+                        {{ is_state(memoria_superiore, 'on') or not in_corso or repeat.index >= 60 }}
           - alias: Segno per l'allerta tolto («CODICE|ORA|FONTE|memorizzata»), se nel frattempo non è arrivata una scelta nuova
             if:
               - condition: template
-                value_template: "{{ states('input_text.vmc_master_ultima_scelta_utente') == trigger.to_state.state ~ '|' ~ allerta }}"
+                value_template: >-
+                  {{ states('input_text.vmc_master_ultima_scelta_utente') in [trigger.to_state.state ~ '|' ~ allerta,
+                  trigger.to_state.state ~ '|' ~ superiore] }}
             then:
               - action: input_text.set_value
                 target:
@@ -35369,9 +35424,14 @@ automation:
                   value: "{{ trigger.to_state.state ~ '|memorizzata' }}"
       - alias: >-
           Nessuna di queste allerte in corso con la VMC alla sua velocità, o allerta finita prima di memorizzare la scelta
-          -> la scelta si rimanda; scelta memorizzata dall'allerta o allerta ancora in corso -> niente da rimandare
+          -> la scelta si rimanda; scelta memorizzata dall'allerta, allerta ancora in corso o Congelamento in corso (Δ Temp.
+          in corso, con il Lim. Δ PdR segnato) -> niente da rimandare
         condition: template
         value_template: >-
+          {%- set congelamento = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
+            or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
+          {%- set delta = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
+            and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') -%}
           {%- if allerta == 'congelamento' -%}
             {%- set in_corso = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
               or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
@@ -35383,12 +35443,14 @@ automation:
               and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', 'on')
               and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off') -%}
           {%- endif -%}
-          {{ allerta == '' or (not is_state(memoria, 'on') and not in_corso) }}
+          {{ allerta == '' or (not is_state(memoria, 'on') and not in_corso and (allerta == 'congelamento' or not congelamento)
+          and (allerta != 'pdr' or not delta)) }}
       - variables:
           inizio: "{{ as_timestamp(now()) | round(1) }}"
       - alias: >-
           Rimanda la scelta finché la VMC la esegue (al massimo 5 invii); si ferma con un Black-Out, con la VMC
-          OFF-Line o se l'automazione manda una velocità diversa dopo il primo rimando
+          OFF-Line, se l'automazione manda una velocità diversa dopo il primo rimando o se inizia il Congelamento o il Δ
+          Temp. (dopo l'attesa del suo trigger), che impongono la loro velocità [Foglio Logiche C6, D6, A27]
         repeat:
           sequence:
             - action: "{{ servizi[indice] }}"
@@ -35414,10 +35476,16 @@ automation:
                 {%- for t in (c if c | length == 8 else []) -%}
                   {%- if loop.index0 != indice and (t | float(0)) > inizio -%}{%- set ns.nuovo = true -%}{%- endif -%}
                 {%- endfor -%}
+                {%- set congelamento = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
+                  or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
+                {%- set delta = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
+                  and (is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on')
+                  or (now() - states.sensor.vmc_master_delta_temp_verifica_soglia.last_changed).total_seconds()
+                  >= states('input_number.vmc_master_attesa_delta_avvio') | int(4)) -%}
                 {{ (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] == codice
                 or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on')
                 or not is_state('sensor.vmc_master_status_ip_interfaccia', 'ON-Line')
-                or ns.nuovo or repeat.index >= 5 }}
+                or ns.nuovo or congelamento or delta or repeat.index >= 5 }}
 ################### Fine Creazione Automazione Rimando della Scelta (9.0.0b38) ###################
 
 ################### Inizio Creazione Automazione Letture Ravvicinate dopo un Comando (9.0.0b38) ###################

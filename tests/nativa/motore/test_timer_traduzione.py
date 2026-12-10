@@ -43,8 +43,14 @@ from .traduci_jinja import NonTraducibile
 # A4-N1 (10.3.12) l'automazione dell'aria scambiata, la prima del package, ha 3 modelli in più (5
 # nuovi, 2 tolti; 1 in più prima dei primi due): +1 i primi due, +3 gli altri. 10.3.12 (audit
 # 10.3.12, A1-N1): i 32 modelli nuovi dei cicli delle allerte che impongono la velocità spostano di
-# 32 gli ultimi due (m0813 e m0982).
-INSTRADATI = ["m0012", "m0016", "m0350", "m0353", "m0382", "m0385", "m0386", "m0409", "m0845", "m1014"]
+# 32 gli ultimi due (m0813 e m0982). 10.3.12 (audit 10.3.12, A1-N7): il Rimando della Scelta legge
+# anche la memoria della nuova allerta («is_state(memoria_superiore, 'on')») nella condizione del segno
+# per la nuova allerta (m0387) e nella fine dell'attesa della sua memoria (m0386); i modelli, numerati
+# in ordine di testo, diventano m0382 e m0391 (fine dell'attesa della memoria e condizione finale,
+# che ora guardano anche il Congelamento e il Δ Temp.) e m0390 (la condizione del segno); i 5 modelli
+# nuovi del Rimando spostano di 5 gli ultimi tre.
+INSTRADATI = ["m0012", "m0016", "m0350", "m0353", "m0382", "m0386", "m0387", "m0390", "m0391", "m0414", "m0850",
+              "m1019"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
@@ -78,8 +84,9 @@ async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
     assert motore_t.count("'platform': 'motore_timer'") == 1
     # letture
     letture = Counter(re.findall(r"c\.timer\.(\w+)", modelli_t))
-    # 10.3.12: + 3 is_state del Rimando della Scelta (la memoria dell'allerta, m0382, m0385, m0386)
-    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 6}
+    # 10.3.12: + 3 is_state del Rimando della Scelta (la memoria dell'allerta, m0382, m0385, m0386);
+    # 10.3.12 (audit 10.3.12, A1-N7): + 2, la memoria della nuova allerta (m0386, m0387)
+    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 8}
     assert "c.timer." not in modelli
 
     # nient'altro: tolte le differenze contate, il testo è lo stesso
