@@ -55,7 +55,7 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        2  repeat while
-  modelli: 3483 in tutto, 1050 testi distinti
+  modelli: 3483 in tutto, 1082 testi distinti
     2031  condizione
      521  variabili
      433  trigger
@@ -66,7 +66,7 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22384  states
+   22432  states
     4999  is_state
     2333  now
      408  as_timestamp
@@ -80,9 +80,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 28256
+  totale: 28304
   per tipo di lettura:
-     22063  states()
+     22111  states()
       4980  is_state()
        957  states.dominio.oggetto
        182  expand()
@@ -90,7 +90,7 @@ Letture nei modelli (entity_id costante)
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     17475  condizione
+     17523  condizione
       9909  trigger
        308  variabili
        206  bersaglio del servizio
@@ -103,7 +103,7 @@ Letture nei modelli (entity_id costante)
       7173  altre entità del package: template sensor
       2180  aiutanti: input_number
       1907  altre entità del package: sensor tcp
-       843  aiutanti: input_text
+       891  aiutanti: input_text
        809  altre entità del package: template binary_sensor
        270  aiutanti: input_datetime
        258  aiutanti: input_select
@@ -412,10 +412,10 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 834  (states()=834)
-      per posizione: azioni=36; condizione=749; trigger=49
+    letture: 882  (states()=882)
+      per posizione: azioni=36; condizione=797; trigger=49
       usi del valore letto:
-           788  states() .split('|')
+           836  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()

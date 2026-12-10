@@ -936,8 +936,10 @@ async def test_modelli_come_home_assistant(
     # nuovi (la variabile ``ultima`` del Registro Comandi e Scelte e i 9 modelli del Rimando della
     # Scelta che non rimanda durante Congelamento, Δ Temp. e Lim. Δ PdR); A4-N1: 5 nuovi (la data del
     # trigger, la data salvata, le due condizioni del giorno nuovo e della prima data, il valore
-    # scritto) e 2 tolti (le due condizioni su ``trigger.platform`` del trigger delle 00:00:00)
-    assert len(sorgenti) == 1050
+    # scritto) e 2 tolti (le due condizioni su ``trigger.platform`` del trigger delle 00:00:00);
+    # 10.3.12 (audit 10.3.12, A1-N1): 32 nuovi, i controlli (fine giro e dopo il ciclo) dei 24 cicli
+    # delle allerte che impongono la velocità con la scelta della velocità appena memorizzata esclusa
+    assert len(sorgenti) == 1082
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

@@ -41,8 +41,10 @@ from .traduci_jinja import NonTraducibile
 # m0385 e m0386 dalla correzione A4-N1: l'entità non è nota prima); i 10 modelli nuovi della 10.3.12 (1 del Registro, 9 del
 # Rimando) spostano di 10 gli ultimi tre (m0396, m0800 e m0969 della 10.3.11). Con la correzione
 # A4-N1 (10.3.12) l'automazione dell'aria scambiata, la prima del package, ha 3 modelli in più (5
-# nuovi, 2 tolti; 1 in più prima dei primi due): +1 i primi due, +3 gli altri.
-INSTRADATI = ["m0012", "m0016", "m0350", "m0353", "m0382", "m0385", "m0386", "m0409", "m0813", "m0982"]
+# nuovi, 2 tolti; 1 in più prima dei primi due): +1 i primi due, +3 gli altri. 10.3.12 (audit
+# 10.3.12, A1-N1): i 32 modelli nuovi dei cicli delle allerte che impongono la velocità spostano di
+# 32 gli ultimi due (m0813 e m0982).
+INSTRADATI = ["m0012", "m0016", "m0350", "m0353", "m0382", "m0385", "m0386", "m0409", "m0845", "m1014"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

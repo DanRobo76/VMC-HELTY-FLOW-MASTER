@@ -36,22 +36,23 @@ from .motore_01 import (
     k0217, k0218, k0219, k0220, k0221, k0222, k0223, k0224, k0225, k0226,
     k0227, k0228, k0229, k0230, k0231, k0232, k0233, k0234, k0235, k0236,
     k0237, k0238, k0239, k0240, k0241, k0242, k0243, k0244, k0245, k0246,
-    k0247, k0252, k0253, k0254, k0257, k0259, k0260, k0262, k0264, k0270,
-    k0271, k0273, k0274, k0275, k0279, k0283, k0285, k0286, k0287, k0290,
-    k0291, k0294, k0318, k0319, k0320, k0322, k0323, k0324, k0325, k0326,
-    k0327, k0328, k0329, k0330, k0331, k0332, k0333, k0334, k0340, k0341,
-    k0346, k0348, k0349, k0351, k0357, k0361, k0362, k0365, k0366, k0367,
-    k0368, k0370, k0371, k0372, k0373, k0375, k0376, k0377, k0378, k0380,
-    k0381, k0382, k0383, k0385, k0386, k0387, k0388, k0390, k0391, k0392,
-    k0393, k0395, k0396, k0397, k0398, k0399, k0400, k0401, k0402, k0403,
-    k0427, k0445, k0469, k0477, k0479, k0481, k0483, k0485, k0487, k0490,
-    k0530, k0549, k0552, k0553, k0554, k0557, k0560, k0561, k0562, k0563,
-    k0564, k0565, k0566, k0567, k0568, k0569, k0570, k0571, k0572, k0573,
-    k0574, k0575, k0576, k0577, k0578, k0579, k0580, k0581, k0582, k0583,
-    k0584, k0585, k0586, k0587, k0588, k0589, k0590, k0591, k0592, k0595,
-    k0596, k0597, k0598, k0599, k0600, k0601, k0602, k0603, k0622, k0624,
-    k0650, k0654, k0658, k0659, k0660, k0661, k0662, k0663, k0665, k0694,
-    k0706,
+    k0247, k0248, k0249, k0250, k0251, k0252, k0253, k0254, k0255, k0256,
+    k0257, k0258, k0259, k0260, k0261, k0266, k0267, k0268, k0271, k0273,
+    k0274, k0276, k0278, k0284, k0285, k0287, k0288, k0289, k0293, k0297,
+    k0299, k0300, k0301, k0304, k0305, k0308, k0332, k0333, k0334, k0336,
+    k0337, k0338, k0339, k0340, k0341, k0342, k0343, k0344, k0345, k0346,
+    k0347, k0348, k0354, k0355, k0360, k0362, k0363, k0365, k0371, k0375,
+    k0376, k0379, k0380, k0381, k0382, k0384, k0385, k0386, k0387, k0389,
+    k0390, k0391, k0392, k0394, k0395, k0396, k0397, k0399, k0400, k0401,
+    k0402, k0404, k0405, k0406, k0407, k0409, k0410, k0411, k0412, k0413,
+    k0414, k0415, k0416, k0417, k0441, k0459, k0483, k0491, k0493, k0495,
+    k0497, k0499, k0501, k0504, k0546, k0565, k0568, k0569, k0570, k0573,
+    k0576, k0577, k0578, k0579, k0580, k0581, k0582, k0583, k0584, k0585,
+    k0586, k0587, k0588, k0589, k0590, k0591, k0592, k0593, k0594, k0595,
+    k0596, k0597, k0598, k0599, k0600, k0601, k0602, k0603, k0604, k0605,
+    k0606, k0607, k0608, k0611, k0612, k0613, k0614, k0615, k0616, k0617,
+    k0618, k0619, k0638, k0640, k0666, k0670, k0674, k0675, k0676, k0677,
+    k0678, k0679, k0681, k0726, k0738,
 )
 from .motore_03 import (
     s0356, s0357, s0358, s0359, s0360, s0361, s0368, s0369, s0376, s0380,
@@ -797,347 +798,347 @@ async def s0081(r):
         await r.sotto(s0109)
     elif r.prova((k0143, )):
         await r.sotto(s0110)
-    elif r.prova((k0145, )):
-        await r.sotto(s0120)
     elif r.prova((k0147, )):
-        await r.sotto(s0126)
-    elif r.prova((k0149, )):
-        await r.sotto(s0132)
+        await r.sotto(s0120)
     elif r.prova((k0151, )):
+        await r.sotto(s0126)
+    elif r.prova((k0155, )):
+        await r.sotto(s0132)
+    elif r.prova((k0159, )):
         await r.sotto(s0138)
-    elif r.prova((k0152, )):
+    elif r.prova((k0162, )):
         await r.sotto(s0144)
-    elif r.prova((k0154, )):
+    elif r.prova((k0166, )):
         await r.sotto(s0149)
-    elif r.prova((k0161, )):
-        await r.sotto(s0155)
-    elif r.prova((k0164, )):
-        await r.sotto(s0169)
-    elif r.prova((k0167, )):
-        await r.sotto(s0174)
-    elif r.prova((k0170, )):
-        await r.sotto(s0179)
     elif r.prova((k0173, )):
-        await r.sotto(s0184)
-    elif r.prova((k0181, )):
-        await r.sotto(s0189)
-    elif r.prova((k0184, )):
-        await r.sotto(s0210)
+        await r.sotto(s0155)
+    elif r.prova((k0176, )):
+        await r.sotto(s0169)
+    elif r.prova((k0179, )):
+        await r.sotto(s0174)
+    elif r.prova((k0182, )):
+        await r.sotto(s0179)
     elif r.prova((k0185, )):
+        await r.sotto(s0184)
+    elif r.prova((k0193, )):
+        await r.sotto(s0189)
+    elif r.prova((k0196, )):
+        await r.sotto(s0210)
+    elif r.prova((k0197, )):
         await r.sotto(s0215)
-    elif r.prova((k0188, )):
-        await r.sotto(s0216)
-    elif r.prova((k0190, )):
-        await r.sotto(s0222)
-    elif r.prova((k0192, )):
-        await r.sotto(s0227)
-    elif r.prova((k0195, )):
-        await r.sotto(s0233)
-    elif r.prova((k0199, )):
-        await r.sotto(s0240)
     elif r.prova((k0202, )):
-        await r.sotto(s0248)
-    elif r.prova((k0205, )):
-        await r.sotto(s0256)
-    elif r.prova((k0208, )):
-        await r.sotto(s0264)
+        await r.sotto(s0216)
+    elif r.prova((k0204, )):
+        await r.sotto(s0222)
+    elif r.prova((k0206, )):
+        await r.sotto(s0227)
+    elif r.prova((k0209, )):
+        await r.sotto(s0233)
+    elif r.prova((k0213, )):
+        await r.sotto(s0240)
     elif r.prova((k0216, )):
-        await r.sotto(s0272)
+        await r.sotto(s0248)
     elif r.prova((k0219, )):
+        await r.sotto(s0256)
+    elif r.prova((k0222, )):
+        await r.sotto(s0264)
+    elif r.prova((k0230, )):
+        await r.sotto(s0272)
+    elif r.prova((k0233, )):
         await r.sotto(s0283)
-    elif r.prova((k0221, )):
+    elif r.prova((k0235, )):
         await r.sotto(s0291)
-    elif r.prova((k0223, )):
-        await r.sotto(s0293)
-    elif r.prova((k0225, )):
-        await r.sotto(s0300)
-    elif r.prova((k0227, )):
-        await r.sotto(s0307)
-    elif r.prova((k0229, )):
-        await r.sotto(s0314)
     elif r.prova((k0237, )):
-        await r.sotto(s0321)
+        await r.sotto(s0293)
     elif r.prova((k0239, )):
-        await r.sotto(s0347)
-    elif r.prova((k0242, k0243, )):
-        await r.sotto(s0354)
-    elif r.prova((k0242, k0244, k0245, )):
-        await r.sotto(s0361)
-    elif r.prova((k0246, k0247, )):
-        await r.sotto(s0368)
-    elif r.prova((k0252, )):
-        await r.sotto(s0369)
+        await r.sotto(s0300)
+    elif r.prova((k0241, )):
+        await r.sotto(s0307)
+    elif r.prova((k0243, )):
+        await r.sotto(s0314)
+    elif r.prova((k0251, )):
+        await r.sotto(s0321)
     elif r.prova((k0253, )):
+        await r.sotto(s0347)
+    elif r.prova((k0256, k0257, )):
+        await r.sotto(s0354)
+    elif r.prova((k0256, k0258, k0259, )):
+        await r.sotto(s0361)
+    elif r.prova((k0260, k0261, )):
+        await r.sotto(s0368)
+    elif r.prova((k0266, )):
+        await r.sotto(s0369)
+    elif r.prova((k0267, )):
         await r.sotto(s0376)
-    elif r.prova((k0254, )):
+    elif r.prova((k0268, )):
         await r.sotto(s0380)
-    elif r.prova((k0257, )):
-        await r.sotto(s0387)
-    elif r.prova((k0259, )):
-        await r.sotto(s0391)
-    elif r.prova((k0260, )):
-        await r.sotto(s0397)
-    elif r.prova((k0262, )):
-        await r.sotto(s0403)
-    elif r.prova((k0264, )):
-        await r.sotto(s0409)
-    elif r.prova((k0270, )):
-        await r.sotto(s0415)
     elif r.prova((k0271, )):
-        await r.sotto(s0424)
+        await r.sotto(s0387)
     elif r.prova((k0273, )):
-        await r.sotto(s0433)
+        await r.sotto(s0391)
     elif r.prova((k0274, )):
+        await r.sotto(s0397)
+    elif r.prova((k0276, )):
+        await r.sotto(s0403)
+    elif r.prova((k0278, )):
+        await r.sotto(s0409)
+    elif r.prova((k0284, )):
+        await r.sotto(s0415)
+    elif r.prova((k0285, )):
+        await r.sotto(s0424)
+    elif r.prova((k0287, )):
+        await r.sotto(s0433)
+    elif r.prova((k0288, )):
         await r.sotto(s0442)
-    elif r.prova((k0275, )):
+    elif r.prova((k0289, )):
         await r.sotto(s0451)
-    elif r.prova((k0279, )):
+    elif r.prova((k0293, )):
         await r.sotto(s0458)
-    elif r.prova((k0283, )):
+    elif r.prova((k0297, )):
         await r.sotto(s0464)
-    elif r.prova((k0285, k0286, k0287, )):
+    elif r.prova((k0299, k0300, k0301, )):
         await r.sotto(s0470)
-    elif r.prova((k0285, k0286, k0290, )):
+    elif r.prova((k0299, k0300, k0304, )):
         await r.sotto(s0473)
-    elif r.prova((k0291, )):
+    elif r.prova((k0305, )):
         await r.sotto(s0481)
-    elif r.prova((k0294, )):
+    elif r.prova((k0308, )):
         await r.sotto(s0482)
-    elif r.prova((k0318, )):
-        await r.sotto(s0485)
-    elif r.prova((k0319, )):
-        await r.sotto(s0510)
-    elif r.prova((k0320, )):
-        await r.sotto(s0511)
-    elif r.prova((k0322, )):
-        await r.sotto(s0512)
-    elif r.prova((k0323, )):
-        await r.sotto(s0515)
-    elif r.prova((k0324, )):
-        await r.sotto(s0520)
-    elif r.prova((k0325, )):
-        await r.sotto(s0521)
-    elif r.prova((k0326, )):
-        await r.sotto(s0526)
-    elif r.prova((k0327, )):
-        await r.sotto(s0527)
-    elif r.prova((k0328, )):
-        await r.sotto(s0532)
-    elif r.prova((k0329, )):
-        await r.sotto(s0533)
-    elif r.prova((k0330, )):
-        await r.sotto(s0538)
-    elif r.prova((k0331, )):
-        await r.sotto(s0539)
     elif r.prova((k0332, )):
-        await r.sotto(s0544)
+        await r.sotto(s0485)
     elif r.prova((k0333, )):
-        await r.sotto(s0545)
+        await r.sotto(s0510)
     elif r.prova((k0334, )):
-        await r.sotto(s0550)
+        await r.sotto(s0511)
+    elif r.prova((k0336, )):
+        await r.sotto(s0512)
+    elif r.prova((k0337, )):
+        await r.sotto(s0515)
+    elif r.prova((k0338, )):
+        await r.sotto(s0520)
+    elif r.prova((k0339, )):
+        await r.sotto(s0521)
     elif r.prova((k0340, )):
-        await r.sotto(s0551)
+        await r.sotto(s0526)
     elif r.prova((k0341, )):
-        await r.sotto(s0568)
+        await r.sotto(s0527)
+    elif r.prova((k0342, )):
+        await r.sotto(s0532)
+    elif r.prova((k0343, )):
+        await r.sotto(s0533)
+    elif r.prova((k0344, )):
+        await r.sotto(s0538)
+    elif r.prova((k0345, )):
+        await r.sotto(s0539)
     elif r.prova((k0346, )):
+        await r.sotto(s0544)
+    elif r.prova((k0347, )):
+        await r.sotto(s0545)
+    elif r.prova((k0348, )):
+        await r.sotto(s0550)
+    elif r.prova((k0354, )):
+        await r.sotto(s0551)
+    elif r.prova((k0355, )):
+        await r.sotto(s0568)
+    elif r.prova((k0360, )):
         await r.sotto(s0569)
-    elif r.prova((k0348, k0349, )):
+    elif r.prova((k0362, k0363, )):
         await r.sotto(s0574)
-    elif r.prova((k0357, )):
+    elif r.prova((k0371, )):
         await r.sotto(s0579)
-    elif r.prova((k0361, )):
+    elif r.prova((k0375, )):
         await r.sotto(s0590)
-    elif r.prova((k0362, k0351, )):
+    elif r.prova((k0376, k0365, )):
         await r.sotto(s0594)
-    elif r.prova((k0365, k0351, )):
+    elif r.prova((k0379, k0365, )):
         await r.sotto(s0595)
-    elif r.prova((k0366, k0351, )):
+    elif r.prova((k0380, k0365, )):
         await r.sotto(s0600)
-    elif r.prova((k0367, k0351, )):
+    elif r.prova((k0381, k0365, )):
         await r.sotto(s0601)
-    elif r.prova((k0368, k0351, )):
+    elif r.prova((k0382, k0365, )):
         await r.sotto(s0606)
-    elif r.prova((k0370, k0351, )):
+    elif r.prova((k0384, k0365, )):
         await r.sotto(s0607)
-    elif r.prova((k0371, k0351, )):
+    elif r.prova((k0385, k0365, )):
         await r.sotto(s0612)
-    elif r.prova((k0372, k0351, )):
+    elif r.prova((k0386, k0365, )):
         await r.sotto(s0613)
-    elif r.prova((k0373, k0351, )):
+    elif r.prova((k0387, k0365, )):
         await r.sotto(s0618)
-    elif r.prova((k0375, k0351, )):
+    elif r.prova((k0389, k0365, )):
         await r.sotto(s0619)
-    elif r.prova((k0376, k0351, )):
+    elif r.prova((k0390, k0365, )):
         await r.sotto(s0624)
-    elif r.prova((k0377, k0351, )):
+    elif r.prova((k0391, k0365, )):
         await r.sotto(s0625)
-    elif r.prova((k0378, k0351, )):
+    elif r.prova((k0392, k0365, )):
         await r.sotto(s0630)
-    elif r.prova((k0380, k0351, )):
+    elif r.prova((k0394, k0365, )):
         await r.sotto(s0631)
-    elif r.prova((k0381, k0351, )):
+    elif r.prova((k0395, k0365, )):
         await r.sotto(s0636)
-    elif r.prova((k0382, k0351, )):
+    elif r.prova((k0396, k0365, )):
         await r.sotto(s0637)
-    elif r.prova((k0383, k0351, )):
+    elif r.prova((k0397, k0365, )):
         await r.sotto(s0642)
-    elif r.prova((k0385, k0351, )):
+    elif r.prova((k0399, k0365, )):
         await r.sotto(s0643)
-    elif r.prova((k0386, k0351, )):
+    elif r.prova((k0400, k0365, )):
         await r.sotto(s0648)
-    elif r.prova((k0387, k0351, )):
+    elif r.prova((k0401, k0365, )):
         await r.sotto(s0649)
-    elif r.prova((k0388, k0351, )):
+    elif r.prova((k0402, k0365, )):
         await r.sotto(s0654)
-    elif r.prova((k0390, k0351, )):
+    elif r.prova((k0404, k0365, )):
         await r.sotto(s0655)
-    elif r.prova((k0391, k0351, )):
+    elif r.prova((k0405, k0365, )):
         await r.sotto(s0660)
-    elif r.prova((k0392, k0351, )):
+    elif r.prova((k0406, k0365, )):
         await r.sotto(s0661)
-    elif r.prova((k0393, k0351, )):
+    elif r.prova((k0407, k0365, )):
         await r.sotto(s0666)
-    elif r.prova((k0395, k0351, )):
+    elif r.prova((k0409, k0365, )):
         await r.sotto(s0667)
-    elif r.prova((k0396, k0351, )):
+    elif r.prova((k0410, k0365, )):
         await r.sotto(s0672)
-    elif r.prova((k0397, k0351, )):
+    elif r.prova((k0411, k0365, )):
         await r.sotto(s0673)
-    elif r.prova((k0398, k0399, )):
+    elif r.prova((k0412, k0413, )):
         await r.sotto(s0678)
-    elif r.prova((k0400, )):
+    elif r.prova((k0414, )):
         await r.sotto(s0679)
-    elif r.prova((k0401, )):
+    elif r.prova((k0415, )):
         await r.sotto(s0680)
-    elif r.prova((k0402, )):
+    elif r.prova((k0416, )):
         await r.sotto(s0681)
-    elif r.prova((k0403, )):
+    elif r.prova((k0417, )):
         await r.sotto(s0682)
-    elif r.prova((k0427, )):
+    elif r.prova((k0441, )):
         await r.sotto(s0683)
-    elif r.prova((k0445, )):
+    elif r.prova((k0459, )):
         await r.sotto(s0744)
-    elif r.prova((k0469, )):
-        await r.sotto(s0811)
-    elif r.prova((k0477, )):
-        await r.sotto(s0893)
-    elif r.prova((k0479, )):
-        await r.sotto(s0902)
-    elif r.prova((k0481, )):
-        await r.sotto(s0904)
     elif r.prova((k0483, )):
+        await r.sotto(s0811)
+    elif r.prova((k0491, )):
+        await r.sotto(s0893)
+    elif r.prova((k0493, )):
+        await r.sotto(s0902)
+    elif r.prova((k0495, )):
+        await r.sotto(s0904)
+    elif r.prova((k0497, )):
         await r.sotto(s0906)
-    elif r.prova((k0485, )):
+    elif r.prova((k0499, )):
         await r.sotto(s0908)
-    elif r.prova((k0487, )):
+    elif r.prova((k0501, )):
         await r.sotto(s0910)
-    elif r.prova((k0490, )):
+    elif r.prova((k0504, )):
         await r.sotto(s0912)
-    elif r.prova((k0530, )):
+    elif r.prova((k0546, )):
         await r.sotto(s0928)
-    elif r.prova((k0549, )):
-        await r.sotto(s1006)
-    elif r.prova((k0552, )):
-        await r.sotto(s1065)
-    elif r.prova((k0553, )):
-        await r.sotto(s1068)
-    elif r.prova((k0554, )):
-        await r.sotto(s1072)
-    elif r.prova((k0557, )):
-        await r.sotto(s1076)
-    elif r.prova((k0560, )):
-        await r.sotto(s1085)
-    elif r.prova((k0561, )):
-        await r.sotto(s1094)
-    elif r.prova((k0562, )):
-        await r.sotto(s1095)
-    elif r.prova((k0563, )):
-        await r.sotto(s1096)
-    elif r.prova((k0564, )):
-        await r.sotto(s1097)
     elif r.prova((k0565, )):
-        await r.sotto(s1098)
-    elif r.prova((k0566, )):
-        await r.sotto(s1099)
-    elif r.prova((k0567, )):
-        await r.sotto(s1100)
+        await r.sotto(s1006)
     elif r.prova((k0568, )):
-        await r.sotto(s1101)
+        await r.sotto(s1065)
     elif r.prova((k0569, )):
-        await r.sotto(s1102)
+        await r.sotto(s1068)
     elif r.prova((k0570, )):
-        await r.sotto(s1103)
-    elif r.prova((k0571, k0572, )):
-        await r.sotto(s1105)
-    elif r.prova((k0573, k0574, )):
-        await r.sotto(s1106)
-    elif r.prova((k0575, k0576, )):
-        await r.sotto(s1107)
-    elif r.prova((k0577, k0578, )):
-        await r.sotto(s1108)
-    elif r.prova((k0579, k0580, )):
-        await r.sotto(s1109)
-    elif r.prova((k0581, k0582, )):
-        await r.sotto(s1110)
-    elif r.prova((k0583, k0584, )):
-        await r.sotto(s1111)
+        await r.sotto(s1072)
+    elif r.prova((k0573, )):
+        await r.sotto(s1076)
+    elif r.prova((k0576, )):
+        await r.sotto(s1085)
+    elif r.prova((k0577, )):
+        await r.sotto(s1094)
+    elif r.prova((k0578, )):
+        await r.sotto(s1095)
+    elif r.prova((k0579, )):
+        await r.sotto(s1096)
+    elif r.prova((k0580, )):
+        await r.sotto(s1097)
+    elif r.prova((k0581, )):
+        await r.sotto(s1098)
+    elif r.prova((k0582, )):
+        await r.sotto(s1099)
+    elif r.prova((k0583, )):
+        await r.sotto(s1100)
+    elif r.prova((k0584, )):
+        await r.sotto(s1101)
     elif r.prova((k0585, )):
-        await r.sotto(s1112)
+        await r.sotto(s1102)
     elif r.prova((k0586, )):
-        await r.sotto(s1113)
-    elif r.prova((k0587, )):
-        await r.sotto(s1114)
-    elif r.prova((k0588, )):
-        await r.sotto(s1115)
-    elif r.prova((k0589, )):
-        await r.sotto(s1116)
-    elif r.prova((k0590, )):
-        await r.sotto(s1117)
+        await r.sotto(s1103)
+    elif r.prova((k0587, k0588, )):
+        await r.sotto(s1105)
+    elif r.prova((k0589, k0590, )):
+        await r.sotto(s1106)
     elif r.prova((k0591, k0592, )):
-        await r.sotto(s1118)
-    elif r.prova((k0595, )):
-        await r.sotto(s1119)
-    elif r.prova((k0596, )):
-        await r.sotto(s1120)
-    elif r.prova((k0597, )):
-        await r.sotto(s1121)
-    elif r.prova((k0598, )):
-        await r.sotto(s1122)
-    elif r.prova((k0599, )):
-        await r.sotto(s1123)
-    elif r.prova((k0600, )):
-        await r.sotto(s1124)
+        await r.sotto(s1107)
+    elif r.prova((k0593, k0594, )):
+        await r.sotto(s1108)
+    elif r.prova((k0595, k0596, )):
+        await r.sotto(s1109)
+    elif r.prova((k0597, k0598, )):
+        await r.sotto(s1110)
+    elif r.prova((k0599, k0600, )):
+        await r.sotto(s1111)
     elif r.prova((k0601, )):
-        await r.sotto(s1125)
+        await r.sotto(s1112)
     elif r.prova((k0602, )):
-        await r.sotto(s1126)
+        await r.sotto(s1113)
     elif r.prova((k0603, )):
+        await r.sotto(s1114)
+    elif r.prova((k0604, )):
+        await r.sotto(s1115)
+    elif r.prova((k0605, )):
+        await r.sotto(s1116)
+    elif r.prova((k0606, )):
+        await r.sotto(s1117)
+    elif r.prova((k0607, k0608, )):
+        await r.sotto(s1118)
+    elif r.prova((k0611, )):
+        await r.sotto(s1119)
+    elif r.prova((k0612, )):
+        await r.sotto(s1120)
+    elif r.prova((k0613, )):
+        await r.sotto(s1121)
+    elif r.prova((k0614, )):
+        await r.sotto(s1122)
+    elif r.prova((k0615, )):
+        await r.sotto(s1123)
+    elif r.prova((k0616, )):
+        await r.sotto(s1124)
+    elif r.prova((k0617, )):
+        await r.sotto(s1125)
+    elif r.prova((k0618, )):
+        await r.sotto(s1126)
+    elif r.prova((k0619, )):
         await r.sotto(s1127)
-    elif r.prova((k0622, )):
+    elif r.prova((k0638, )):
         await r.sotto(s1128)
-    elif r.prova((k0624, )):
+    elif r.prova((k0640, )):
         await r.sotto(s1165)
-    elif r.prova((k0650, )):
+    elif r.prova((k0666, )):
         await r.sotto(s1168)
-    elif r.prova((k0654, )):
+    elif r.prova((k0670, )):
         await r.sotto(s1204)
-    elif r.prova((k0658, )):
+    elif r.prova((k0674, )):
         await r.sotto(s1209)
-    elif r.prova((k0659, )):
+    elif r.prova((k0675, )):
         await r.sotto(s1215)
-    elif r.prova((k0660, )):
+    elif r.prova((k0676, )):
         await r.sotto(s1219)
-    elif r.prova((k0661, )):
+    elif r.prova((k0677, )):
         await r.sotto(s1223)
-    elif r.prova((k0662, )):
+    elif r.prova((k0678, )):
         await r.sotto(s1227)
-    elif r.prova((k0663, )):
+    elif r.prova((k0679, )):
         await r.sotto(s1231)
-    elif r.prova((k0665, )):
+    elif r.prova((k0681, )):
         await r.sotto(s1235)
-    elif r.prova((k0694, )):
+    elif r.prova((k0726, )):
         await r.sotto(s1239)
-    elif r.prova((k0706, )):
+    elif r.prova((k0738, )):
         await r.sotto(s1275)
 
 
@@ -1350,7 +1351,7 @@ async def s0111(r):
 async def s0112(r):
     # automazione Automazione VMC Master > 2 choose 26 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
     r.verifica()
     await r.ripeti_finche(s0113, (k0140, ))
     r.verifica()
@@ -1440,11 +1441,11 @@ async def s0121(r):
 async def s0122(r):
     # automazione Automazione VMC Master > 2 choose 27 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
     r.verifica()
-    await r.ripeti_finche(s0123, (k0140, ))
+    await r.ripeti_finche(s0123, (k0145, ))
     r.verifica()
-    if r.prova((k0141, )):
+    if r.prova((k0146, )):
         await r.sotto(s0124)
     else:
         await r.sotto(s0125)
@@ -1477,7 +1478,7 @@ async def s0126(r):
     # automazione Automazione VMC Master > 2 choose 28
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0146, )):
+    if r.prova((k0148, )):
         await r.sotto(s0127)
     r.verifica()
     if r.prova(()):
@@ -1493,11 +1494,11 @@ async def s0127(r):
 async def s0128(r):
     # automazione Automazione VMC Master > 2 choose 28 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
     r.verifica()
-    await r.ripeti_finche(s0129, (k0140, ))
+    await r.ripeti_finche(s0129, (k0149, ))
     r.verifica()
-    if r.prova((k0141, )):
+    if r.prova((k0150, )):
         await r.sotto(s0130)
     else:
         await r.sotto(s0131)
@@ -1530,7 +1531,7 @@ async def s0132(r):
     # automazione Automazione VMC Master > 2 choose 29
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0148, )):
+    if r.prova((k0152, )):
         await r.sotto(s0133)
     r.verifica()
     if r.prova(()):
@@ -1546,11 +1547,11 @@ async def s0133(r):
 async def s0134(r):
     # automazione Automazione VMC Master > 2 choose 29 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
     r.verifica()
-    await r.ripeti_finche(s0135, (k0140, ))
+    await r.ripeti_finche(s0135, (k0153, ))
     r.verifica()
-    if r.prova((k0141, )):
+    if r.prova((k0154, )):
         await r.sotto(s0136)
     else:
         await r.sotto(s0137)
@@ -1583,7 +1584,7 @@ async def s0138(r):
     # automazione Automazione VMC Master > 2 choose 30
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0150, )):
+    if r.prova((k0156, )):
         await r.sotto(s0139)
     r.verifica()
     if r.prova(()):
@@ -1599,11 +1600,11 @@ async def s0139(r):
 async def s0140(r):
     # automazione Automazione VMC Master > 2 choose 30 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
     r.verifica()
-    await r.ripeti_finche(s0141, (k0140, ))
+    await r.ripeti_finche(s0141, (k0157, ))
     r.verifica()
-    if r.prova((k0141, )):
+    if r.prova((k0158, )):
         await r.sotto(s0142)
     else:
         await r.sotto(s0143)
@@ -1643,11 +1644,11 @@ async def s0144(r):
 async def s0145(r):
     # automazione Automazione VMC Master > 2 choose 31 > 0 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
     r.verifica()
-    await r.ripeti_finche(s0146, (k0140, ))
+    await r.ripeti_finche(s0146, (k0160, ))
     r.verifica()
-    if r.prova((k0141, )):
+    if r.prova((k0161, )):
         await r.sotto(s0147)
     else:
         await r.sotto(s0148)
@@ -1680,7 +1681,7 @@ async def s0149(r):
     # automazione Automazione VMC Master > 2 choose 32
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0153, )):
+    if r.prova((k0163, )):
         await r.sotto(s0150)
     r.verifica()
     if r.prova(()):
@@ -1696,11 +1697,11 @@ async def s0150(r):
 async def s0151(r):
     # automazione Automazione VMC Master > 2 choose 32 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
     r.verifica()
-    await r.ripeti_finche(s0152, (k0140, ))
+    await r.ripeti_finche(s0152, (k0164, ))
     r.verifica()
-    if r.prova((k0141, )):
+    if r.prova((k0165, )):
         await r.sotto(s0153)
     else:
         await r.sotto(s0154)
@@ -1733,7 +1734,7 @@ async def s0155(r):
     # automazione Automazione VMC Master > 2 choose 33
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0160, )):
+    if r.prova((k0172, )):
         await r.sotto(s0156)
 
 
@@ -1741,11 +1742,11 @@ async def s0156(r):
     # automazione Automazione VMC Master > 2 choose 33 > 0 then
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0157, )):
+    if r.prova((k0169, )):
         await r.sotto(s0157)
-    elif r.prova((k0158, )):
+    elif r.prova((k0170, )):
         await r.sotto(s0161)
-    elif r.prova((k0159, )):
+    elif r.prova((k0171, )):
         await r.sotto(s0165)
 
 
@@ -1754,9 +1755,9 @@ async def s0157(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0158, (k0155, ))
+    await r.ripeti_finche(s0158, (k0167, ))
     r.verifica()
-    if r.prova((k0156, )):
+    if r.prova((k0168, )):
         await r.sotto(s0159)
     else:
         await r.sotto(s0160)
@@ -1776,7 +1777,7 @@ async def s0158(r):
 async def s0159(r):
     # automazione Automazione VMC Master > 2 choose 33 > 0 then > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0442)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0454)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0160(r):
@@ -1790,9 +1791,9 @@ async def s0161(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0162, (k0155, ))
+    await r.ripeti_finche(s0162, (k0167, ))
     r.verifica()
-    if r.prova((k0156, )):
+    if r.prova((k0168, )):
         await r.sotto(s0163)
     else:
         await r.sotto(s0164)
@@ -1812,7 +1813,7 @@ async def s0162(r):
 async def s0163(r):
     # automazione Automazione VMC Master > 2 choose 33 > 0 then > 0 choose 1 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0442)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0454)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0164(r):
@@ -1826,9 +1827,9 @@ async def s0165(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0166, (k0155, ))
+    await r.ripeti_finche(s0166, (k0167, ))
     r.verifica()
-    if r.prova((k0156, )):
+    if r.prova((k0168, )):
         await r.sotto(s0167)
     else:
         await r.sotto(s0168)
@@ -1848,7 +1849,7 @@ async def s0166(r):
 async def s0167(r):
     # automazione Automazione VMC Master > 2 choose 33 > 0 then > 0 choose 2 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0442)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0454)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0168(r):
@@ -1870,9 +1871,9 @@ async def s0170(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0171, (k0162, ))
+    await r.ripeti_finche(s0171, (k0174, ))
     r.verifica()
-    if r.prova((k0163, )):
+    if r.prova((k0175, )):
         await r.sotto(s0172)
     else:
         await r.sotto(s0173)
@@ -1892,7 +1893,7 @@ async def s0171(r):
 async def s0172(r):
     # automazione Automazione VMC Master > 2 choose 34 > 0 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0449)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0461)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0173(r):
@@ -1914,9 +1915,9 @@ async def s0175(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0176, (k0165, ))
+    await r.ripeti_finche(s0176, (k0177, ))
     r.verifica()
-    if r.prova((k0166, )):
+    if r.prova((k0178, )):
         await r.sotto(s0177)
     else:
         await r.sotto(s0178)
@@ -1936,7 +1937,7 @@ async def s0176(r):
 async def s0177(r):
     # automazione Automazione VMC Master > 2 choose 35 > 0 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0452)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0464)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0178(r):
@@ -1958,9 +1959,9 @@ async def s0180(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0181, (k0168, ))
+    await r.ripeti_finche(s0181, (k0180, ))
     r.verifica()
-    if r.prova((k0169, )):
+    if r.prova((k0181, )):
         await r.sotto(s0182)
     else:
         await r.sotto(s0183)
@@ -1980,7 +1981,7 @@ async def s0181(r):
 async def s0182(r):
     # automazione Automazione VMC Master > 2 choose 36 > 0 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0455)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0467)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0183(r):
@@ -2002,9 +2003,9 @@ async def s0185(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0186, (k0171, ))
+    await r.ripeti_finche(s0186, (k0183, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0184, )):
         await r.sotto(s0187)
     else:
         await r.sotto(s0188)
@@ -2024,7 +2025,7 @@ async def s0186(r):
 async def s0187(r):
     # automazione Automazione VMC Master > 2 choose 37 > 0 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0458)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0470)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0188(r):
@@ -2037,15 +2038,15 @@ async def s0189(r):
     # automazione Automazione VMC Master > 2 choose 38
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0174, )):
+    if r.prova((k0186, )):
         await r.sotto(s0190)
-    elif r.prova((k0175, )):
+    elif r.prova((k0187, )):
         await r.sotto(s0194)
-    elif r.prova((k0178, )):
+    elif r.prova((k0190, )):
         await r.sotto(s0198)
-    elif r.prova((k0179, )):
+    elif r.prova((k0191, )):
         await r.sotto(s0202)
-    elif r.prova((k0180, )):
+    elif r.prova((k0192, )):
         await r.sotto(s0206)
 
 
@@ -2054,9 +2055,9 @@ async def s0190(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0191, (k0155, ))
+    await r.ripeti_finche(s0191, (k0167, ))
     r.verifica()
-    if r.prova((k0156, )):
+    if r.prova((k0168, )):
         await r.sotto(s0192)
     else:
         await r.sotto(s0193)
@@ -2078,7 +2079,7 @@ async def s0191(r):
 async def s0192(r):
     # automazione Automazione VMC Master > 2 choose 38 > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0442)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0454)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0193(r):
@@ -2092,9 +2093,9 @@ async def s0194(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0195, (k0155, ))
+    await r.ripeti_finche(s0195, (k0167, ))
     r.verifica()
-    if r.prova((k0156, )):
+    if r.prova((k0168, )):
         await r.sotto(s0196)
     else:
         await r.sotto(s0197)
@@ -2116,7 +2117,7 @@ async def s0195(r):
 async def s0196(r):
     # automazione Automazione VMC Master > 2 choose 38 > 0 choose 1 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0442)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0454)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0197(r):
@@ -2130,9 +2131,9 @@ async def s0198(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0199, (k0176, ))
+    await r.ripeti_finche(s0199, (k0188, ))
     r.verifica()
-    if r.prova((k0177, )):
+    if r.prova((k0189, )):
         await r.sotto(s0200)
     else:
         await r.sotto(s0201)
@@ -2154,7 +2155,7 @@ async def s0199(r):
 async def s0200(r):
     # automazione Automazione VMC Master > 2 choose 38 > 0 choose 2 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0463)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0475)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0201(r):
@@ -2168,9 +2169,9 @@ async def s0202(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0203, (k0176, ))
+    await r.ripeti_finche(s0203, (k0188, ))
     r.verifica()
-    if r.prova((k0177, )):
+    if r.prova((k0189, )):
         await r.sotto(s0204)
     else:
         await r.sotto(s0205)
@@ -2192,7 +2193,7 @@ async def s0203(r):
 async def s0204(r):
     # automazione Automazione VMC Master > 2 choose 38 > 0 choose 3 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0463)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0475)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0205(r):
@@ -2206,9 +2207,9 @@ async def s0206(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0207, (k0176, ))
+    await r.ripeti_finche(s0207, (k0188, ))
     r.verifica()
-    if r.prova((k0177, )):
+    if r.prova((k0189, )):
         await r.sotto(s0208)
     else:
         await r.sotto(s0209)
@@ -2230,7 +2231,7 @@ async def s0207(r):
 async def s0208(r):
     # automazione Automazione VMC Master > 2 choose 38 > 0 choose 4 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0463)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0475)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0209(r):
@@ -2252,9 +2253,9 @@ async def s0211(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0212, (k0182, ))
+    await r.ripeti_finche(s0212, (k0194, ))
     r.verifica()
-    if r.prova((k0183, )):
+    if r.prova((k0195, )):
         await r.sotto(s0213)
     else:
         await r.sotto(s0214)
@@ -2274,7 +2275,7 @@ async def s0212(r):
 async def s0213(r):
     # automazione Automazione VMC Master > 2 choose 39 > 0 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0469)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0481)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0214(r):
@@ -2294,17 +2295,17 @@ async def s0216(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0186, )):
+    if r.prova((k0198, )):
         await r.sotto(s0217)
     r.verifica()
-    await r.ripeti_finche(s0218, (k0140, ))
+    await r.ripeti_finche(s0218, (k0199, ))
     r.verifica()
-    if r.prova((k0141, )):
+    if r.prova((k0200, )):
         await r.sotto(s0219)
     else:
         await r.sotto(s0220)
     r.verifica()
-    if r.prova((k0187, )):
+    if r.prova((k0201, )):
         await r.sotto(s0221)
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio')]})
 
@@ -2350,7 +2351,7 @@ async def s0222(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio')]})
     r.verifica()
-    if r.prova((k0189, )):
+    if r.prova((k0203, )):
         await r.sotto(s0223)
 
 
@@ -2359,9 +2360,9 @@ async def s0223(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0224, (k0155, ))
+    await r.ripeti_finche(s0224, (k0167, ))
     r.verifica()
-    if r.prova((k0156, )):
+    if r.prova((k0168, )):
         await r.sotto(s0225)
     else:
         await r.sotto(s0226)
@@ -2380,7 +2381,7 @@ async def s0224(r):
 async def s0225(r):
     # automazione Automazione VMC Master > 2 choose 42 > 1 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0442)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0454)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0226(r):
@@ -2394,17 +2395,17 @@ async def s0227(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0191, )):
+    if r.prova((k0205, )):
         await r.sotto(s0228)
     r.verifica()
-    await r.ripeti_finche(s0229, (k0140, ))
+    await r.ripeti_finche(s0229, (k0199, ))
     r.verifica()
-    if r.prova((k0141, )):
+    if r.prova((k0200, )):
         await r.sotto(s0230)
     else:
         await r.sotto(s0231)
     r.verifica()
-    if r.prova((k0187, )):
+    if r.prova((k0201, )):
         await r.sotto(s0232)
 
 
@@ -2450,21 +2451,21 @@ async def s0233(r):
     # automazione Automazione VMC Master > 2 choose 44
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0193, )):
+    if r.prova((k0207, )):
         await r.sotto(s0234)
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0191, )):
+    if r.prova((k0205, )):
         await r.sotto(s0235)
     r.verifica()
-    await r.ripeti_finche(s0236, (k0155, ))
+    await r.ripeti_finche(s0236, (k0167, ))
     r.verifica()
-    if r.prova((k0156, )):
+    if r.prova((k0168, )):
         await r.sotto(s0237)
     else:
         await r.sotto(s0238)
     r.verifica()
-    if r.prova((k0194, )):
+    if r.prova((k0208, )):
         await r.sotto(s0239)
 
 
@@ -2497,7 +2498,7 @@ async def s0236(r):
 async def s0237(r):
     # automazione Automazione VMC Master > 2 choose 44 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0442)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0454)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0238(r):
@@ -2517,23 +2518,23 @@ async def s0240(r):
     # automazione Automazione VMC Master > 2 choose 45
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0193, )):
+    if r.prova((k0207, )):
         await r.sotto(s0241)
     r.verifica()
-    await r.ripeti_finche(s0242, (k0196, ))
+    await r.ripeti_finche(s0242, (k0210, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0197, )):
+    if r.prova((k0211, )):
         await r.sotto(s0243)
     r.verifica()
-    await r.ripeti_finche(s0244, (k0162, ))
+    await r.ripeti_finche(s0244, (k0174, ))
     r.verifica()
-    if r.prova((k0163, )):
+    if r.prova((k0175, )):
         await r.sotto(s0245)
     else:
         await r.sotto(s0246)
     r.verifica()
-    if r.prova((k0198, )):
+    if r.prova((k0212, )):
         await r.sotto(s0247)
 
 
@@ -2571,7 +2572,7 @@ async def s0244(r):
 async def s0245(r):
     # automazione Automazione VMC Master > 2 choose 45 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0449)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0461)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0246(r):
@@ -2591,23 +2592,23 @@ async def s0248(r):
     # automazione Automazione VMC Master > 2 choose 46
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0193, )):
+    if r.prova((k0207, )):
         await r.sotto(s0249)
     r.verifica()
-    await r.ripeti_finche(s0250, (k0196, ))
+    await r.ripeti_finche(s0250, (k0210, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0200, )):
+    if r.prova((k0214, )):
         await r.sotto(s0251)
     r.verifica()
-    await r.ripeti_finche(s0252, (k0165, ))
+    await r.ripeti_finche(s0252, (k0177, ))
     r.verifica()
-    if r.prova((k0166, )):
+    if r.prova((k0178, )):
         await r.sotto(s0253)
     else:
         await r.sotto(s0254)
     r.verifica()
-    if r.prova((k0201, )):
+    if r.prova((k0215, )):
         await r.sotto(s0255)
 
 
@@ -2645,7 +2646,7 @@ async def s0252(r):
 async def s0253(r):
     # automazione Automazione VMC Master > 2 choose 46 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0452)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0464)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0254(r):
@@ -2665,23 +2666,23 @@ async def s0256(r):
     # automazione Automazione VMC Master > 2 choose 47
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0193, )):
+    if r.prova((k0207, )):
         await r.sotto(s0257)
     r.verifica()
-    await r.ripeti_finche(s0258, (k0196, ))
+    await r.ripeti_finche(s0258, (k0210, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0203, )):
+    if r.prova((k0217, )):
         await r.sotto(s0259)
     r.verifica()
-    await r.ripeti_finche(s0260, (k0168, ))
+    await r.ripeti_finche(s0260, (k0180, ))
     r.verifica()
-    if r.prova((k0169, )):
+    if r.prova((k0181, )):
         await r.sotto(s0261)
     else:
         await r.sotto(s0262)
     r.verifica()
-    if r.prova((k0204, )):
+    if r.prova((k0218, )):
         await r.sotto(s0263)
 
 
@@ -2719,7 +2720,7 @@ async def s0260(r):
 async def s0261(r):
     # automazione Automazione VMC Master > 2 choose 47 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0455)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0467)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0262(r):
@@ -2739,23 +2740,23 @@ async def s0264(r):
     # automazione Automazione VMC Master > 2 choose 48
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0193, )):
+    if r.prova((k0207, )):
         await r.sotto(s0265)
     r.verifica()
-    await r.ripeti_finche(s0266, (k0196, ))
+    await r.ripeti_finche(s0266, (k0210, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0206, )):
+    if r.prova((k0220, )):
         await r.sotto(s0267)
     r.verifica()
-    await r.ripeti_finche(s0268, (k0171, ))
+    await r.ripeti_finche(s0268, (k0183, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0184, )):
         await r.sotto(s0269)
     else:
         await r.sotto(s0270)
     r.verifica()
-    if r.prova((k0207, )):
+    if r.prova((k0221, )):
         await r.sotto(s0271)
 
 
@@ -2793,7 +2794,7 @@ async def s0268(r):
 async def s0269(r):
     # automazione Automazione VMC Master > 2 choose 48 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0458)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0470)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0270(r):
@@ -2813,27 +2814,27 @@ async def s0272(r):
     # automazione Automazione VMC Master > 2 choose 49
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0193, )):
+    if r.prova((k0207, )):
         await r.sotto(s0273)
     r.verifica()
-    await r.ripeti_finche(s0274, (k0209, ))
+    await r.ripeti_finche(s0274, (k0223, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0210, )):
+    if r.prova((k0224, )):
         await r.sotto(s0275)
     r.verifica()
-    if r.prova((k0211, )):
+    if r.prova((k0225, )):
         await r.sotto(s0276)
     r.verifica()
-    await r.ripeti_finche(s0277, (k0213, ))
+    await r.ripeti_finche(s0277, (k0227, ))
     r.verifica()
-    if r.prova((k0214, )):
+    if r.prova((k0228, )):
         await r.sotto(s0280)
     else:
         await r.sotto(s0281)
-    r.variabili({'velocita_fine_allerta': Modello(M.m0493)}, alias='Velocità di fine allerta (per il ripristino dopo un Black-Out)')
+    r.variabili({'velocita_fine_allerta': Modello(M.m0507)}, alias='Velocità di fine allerta (per il ripristino dopo un Black-Out)')
     r.verifica()
-    if r.prova((k0215, )):
+    if r.prova((k0229, )):
         await r.sotto(s0282)
 
 
@@ -2870,7 +2871,7 @@ async def s0277(r):
     # automazione Automazione VMC Master > 2 choose 49 > 5 repeat
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0212, )):
+    if r.prova((k0226, )):
         await r.sotto(s0278)
     else:
         await r.sotto(s0279)
@@ -2894,7 +2895,7 @@ async def s0279(r):
 async def s0280(r):
     # automazione Automazione VMC Master > 2 choose 49 > 6 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0491)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0505)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0281(r):
@@ -2906,31 +2907,31 @@ async def s0281(r):
 async def s0282(r):
     # automazione Automazione VMC Master > 2 choose 49 > 8 then
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m0494)})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0495)})
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m0508)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0509)})
 
 
 async def s0283(r):
     # automazione Automazione VMC Master > 2 choose 50
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0193, )):
+    if r.prova((k0207, )):
         await r.sotto(s0284)
     r.verifica()
-    await r.ripeti_finche(s0285, (k0196, ))
+    await r.ripeti_finche(s0285, (k0210, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0217, )):
+    if r.prova((k0231, )):
         await r.sotto(s0286)
     r.verifica()
-    await r.ripeti_finche(s0287, (k0182, ))
+    await r.ripeti_finche(s0287, (k0194, ))
     r.verifica()
-    if r.prova((k0183, )):
+    if r.prova((k0195, )):
         await r.sotto(s0288)
     else:
         await r.sotto(s0289)
     r.verifica()
-    if r.prova((k0218, )):
+    if r.prova((k0232, )):
         await r.sotto(s0290)
 
 
@@ -2968,7 +2969,7 @@ async def s0287(r):
 async def s0288(r):
     # automazione Automazione VMC Master > 2 choose 50 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0469)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0481)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0289(r):
@@ -2988,7 +2989,7 @@ async def s0291(r):
     # automazione Automazione VMC Master > 2 choose 51
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s0292, (k0220, ))
+    await r.ripeti_finche(s0292, (k0234, ))
 
 
 async def s0292(r):
@@ -3001,20 +3002,20 @@ async def s0293(r):
     # automazione Automazione VMC Master > 2 choose 52
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s0294, (k0196, ))
+    await r.ripeti_finche(s0294, (k0210, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0222, )):
+    if r.prova((k0236, )):
         await r.sotto(s0295)
     r.verifica()
-    await r.ripeti_finche(s0296, (k0162, ))
+    await r.ripeti_finche(s0296, (k0174, ))
     r.verifica()
-    if r.prova((k0163, )):
+    if r.prova((k0175, )):
         await r.sotto(s0297)
     else:
         await r.sotto(s0298)
     r.verifica()
-    if r.prova((k0198, )):
+    if r.prova((k0212, )):
         await r.sotto(s0299)
 
 
@@ -3044,7 +3045,7 @@ async def s0296(r):
 async def s0297(r):
     # automazione Automazione VMC Master > 2 choose 52 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0449)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0461)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0298(r):
@@ -3064,20 +3065,20 @@ async def s0300(r):
     # automazione Automazione VMC Master > 2 choose 53
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s0301, (k0196, ))
+    await r.ripeti_finche(s0301, (k0210, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0224, )):
+    if r.prova((k0238, )):
         await r.sotto(s0302)
     r.verifica()
-    await r.ripeti_finche(s0303, (k0165, ))
+    await r.ripeti_finche(s0303, (k0177, ))
     r.verifica()
-    if r.prova((k0166, )):
+    if r.prova((k0178, )):
         await r.sotto(s0304)
     else:
         await r.sotto(s0305)
     r.verifica()
-    if r.prova((k0201, )):
+    if r.prova((k0215, )):
         await r.sotto(s0306)
 
 
@@ -3107,7 +3108,7 @@ async def s0303(r):
 async def s0304(r):
     # automazione Automazione VMC Master > 2 choose 53 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0452)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0464)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0305(r):
@@ -3127,20 +3128,20 @@ async def s0307(r):
     # automazione Automazione VMC Master > 2 choose 54
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s0308, (k0196, ))
+    await r.ripeti_finche(s0308, (k0210, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0226, )):
+    if r.prova((k0240, )):
         await r.sotto(s0309)
     r.verifica()
-    await r.ripeti_finche(s0310, (k0168, ))
+    await r.ripeti_finche(s0310, (k0180, ))
     r.verifica()
-    if r.prova((k0169, )):
+    if r.prova((k0181, )):
         await r.sotto(s0311)
     else:
         await r.sotto(s0312)
     r.verifica()
-    if r.prova((k0204, )):
+    if r.prova((k0218, )):
         await r.sotto(s0313)
 
 
@@ -3170,7 +3171,7 @@ async def s0310(r):
 async def s0311(r):
     # automazione Automazione VMC Master > 2 choose 54 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0455)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0467)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0312(r):
@@ -3190,20 +3191,20 @@ async def s0314(r):
     # automazione Automazione VMC Master > 2 choose 55
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s0315, (k0196, ))
+    await r.ripeti_finche(s0315, (k0210, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0228, )):
+    if r.prova((k0242, )):
         await r.sotto(s0316)
     r.verifica()
-    await r.ripeti_finche(s0317, (k0171, ))
+    await r.ripeti_finche(s0317, (k0183, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0184, )):
         await r.sotto(s0318)
     else:
         await r.sotto(s0319)
     r.verifica()
-    if r.prova((k0207, )):
+    if r.prova((k0221, )):
         await r.sotto(s0320)
 
 
@@ -3233,7 +3234,7 @@ async def s0317(r):
 async def s0318(r):
     # automazione Automazione VMC Master > 2 choose 55 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0458)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0470)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0319(r):
@@ -3253,15 +3254,15 @@ async def s0321(r):
     # automazione Automazione VMC Master > 2 choose 56
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0232, )):
+    if r.prova((k0246, )):
         await r.sotto(s0322)
-    elif r.prova((k0233, )):
+    elif r.prova((k0247, )):
         await r.sotto(s0329)
-    elif r.prova((k0234, )):
+    elif r.prova((k0248, )):
         await r.sotto(s0336)
-    elif r.prova((k0235, )):
+    elif r.prova((k0249, )):
         await r.sotto(s0343)
-    elif r.prova((k0236, )):
+    elif r.prova((k0250, )):
         await r.sotto(s0345)
 
 
@@ -3269,20 +3270,20 @@ async def s0322(r):
     # automazione Automazione VMC Master > 2 choose 56 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s0323, (k0209, ))
+    await r.ripeti_finche(s0323, (k0223, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0230, )):
+    if r.prova((k0244, )):
         await r.sotto(s0324)
     r.verifica()
-    await r.ripeti_finche(s0325, (k0176, ))
+    await r.ripeti_finche(s0325, (k0188, ))
     r.verifica()
-    if r.prova((k0177, )):
+    if r.prova((k0189, )):
         await r.sotto(s0326)
     else:
         await r.sotto(s0327)
     r.verifica()
-    if r.prova((k0231, )):
+    if r.prova((k0245, )):
         await r.sotto(s0328)
 
 
@@ -3312,7 +3313,7 @@ async def s0325(r):
 async def s0326(r):
     # automazione Automazione VMC Master > 2 choose 56 > 0 choose 0 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0463)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0475)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0327(r):
@@ -3332,20 +3333,20 @@ async def s0329(r):
     # automazione Automazione VMC Master > 2 choose 56 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s0330, (k0209, ))
+    await r.ripeti_finche(s0330, (k0223, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0230, )):
+    if r.prova((k0244, )):
         await r.sotto(s0331)
     r.verifica()
-    await r.ripeti_finche(s0332, (k0176, ))
+    await r.ripeti_finche(s0332, (k0188, ))
     r.verifica()
-    if r.prova((k0177, )):
+    if r.prova((k0189, )):
         await r.sotto(s0333)
     else:
         await r.sotto(s0334)
     r.verifica()
-    if r.prova((k0231, )):
+    if r.prova((k0245, )):
         await r.sotto(s0335)
 
 
@@ -3375,7 +3376,7 @@ async def s0332(r):
 async def s0333(r):
     # automazione Automazione VMC Master > 2 choose 56 > 0 choose 1 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0463)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0475)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0334(r):
@@ -3395,20 +3396,20 @@ async def s0336(r):
     # automazione Automazione VMC Master > 2 choose 56 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s0337, (k0209, ))
+    await r.ripeti_finche(s0337, (k0223, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0230, )):
+    if r.prova((k0244, )):
         await r.sotto(s0338)
     r.verifica()
-    await r.ripeti_finche(s0339, (k0176, ))
+    await r.ripeti_finche(s0339, (k0188, ))
     r.verifica()
-    if r.prova((k0177, )):
+    if r.prova((k0189, )):
         await r.sotto(s0340)
     else:
         await r.sotto(s0341)
     r.verifica()
-    if r.prova((k0231, )):
+    if r.prova((k0245, )):
         await r.sotto(s0342)
 
 
@@ -3438,7 +3439,7 @@ async def s0339(r):
 async def s0340(r):
     # automazione Automazione VMC Master > 2 choose 56 > 0 choose 2 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0463)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0475)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0341(r):
@@ -3458,7 +3459,7 @@ async def s0343(r):
     # automazione Automazione VMC Master > 2 choose 56 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s0344, (k0209, ))
+    await r.ripeti_finche(s0344, (k0223, ))
 
 
 async def s0344(r):
@@ -3471,7 +3472,7 @@ async def s0345(r):
     # automazione Automazione VMC Master > 2 choose 56 > 0 choose 4
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s0346, (k0209, ))
+    await r.ripeti_finche(s0346, (k0223, ))
 
 
 async def s0346(r):
@@ -3484,20 +3485,20 @@ async def s0347(r):
     # automazione Automazione VMC Master > 2 choose 57
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s0348, (k0196, ))
+    await r.ripeti_finche(s0348, (k0210, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    if r.prova((k0238, )):
+    if r.prova((k0252, )):
         await r.sotto(s0349)
     r.verifica()
-    await r.ripeti_finche(s0350, (k0182, ))
+    await r.ripeti_finche(s0350, (k0194, ))
     r.verifica()
-    if r.prova((k0183, )):
+    if r.prova((k0195, )):
         await r.sotto(s0351)
     else:
         await r.sotto(s0352)
     r.verifica()
-    if r.prova((k0218, )):
+    if r.prova((k0232, )):
         await r.sotto(s0353)
 
 
@@ -3527,7 +3528,7 @@ async def s0350(r):
 async def s0351(r):
     # automazione Automazione VMC Master > 2 choose 57 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0469)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0481)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0352(r):
@@ -3547,9 +3548,9 @@ async def s0354(r):
     # automazione Automazione VMC Master > 2 choose 58
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0240, )):
+    if r.prova((k0254, )):
         await r.sotto(s0355)
-    elif r.prova((k0241, )):
+    elif r.prova((k0255, )):
         await r.sotto(s0360)
 
 
@@ -3558,12 +3559,12 @@ async def s0355(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0368)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0356, (k0140, ))
+    await r.ripeti_finche(s0356, (k0199, ))
     r.verifica()
-    if r.prova((k0141, )):
+    if r.prova((k0200, )):
         await r.sotto(s0357)
     else:
         await r.sotto(s0358)
     r.verifica()
-    if r.prova((k0187, )):
+    if r.prova((k0201, )):
         await r.sotto(s0359)

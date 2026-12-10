@@ -133,7 +133,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # restano 21); +3 nell'aria scambiata (A4-N1): 5 testi nuovi (la data del trigger, la data salvata, le
     # due condizioni del giorno nuovo e della prima data, il valore scritto) e 2 tolti (le due condizioni
     # su ``trigger.platform`` del trigger delle 00:00:00)
-    assert len(inv.posti) == 1050
+    # 10.3.12 (audit 10.3.12, A1-N1): +32, i controlli (fine giro e dopo il ciclo) dei 24 cicli che impongono la
+    # velocità di un'allerta e memorizzano una velocità: scelta registrata salvo la velocità memorizzata (Congelamento
+    # 8 velocità, Δ Temp. 8, Lim. Δ PdR 7: 46 testi nuovi) al posto dei testi di prima (14 non più usati)
+    assert len(inv.posti) == 1082
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

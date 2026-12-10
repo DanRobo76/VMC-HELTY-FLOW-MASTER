@@ -236,7 +236,11 @@ VELOCITA = Dimensione(
             r"(?<=Vel\. )([0-4])(?![0-9])", r"(?<=Vel\.)([0-4])(?![0-9])",
             # 10.3.12: il codice della velocità nella scelta segnata per un'allerta dal Rimando della Scelta
             # («split('|')[::3] == ['0000<codice>', '<allerta>']», nei trigger di memoria della velocità scelta)
-            r"(?<=\['0000)([0-7])(?=', ?')"],
+            r"(?<=\['0000)([0-7])(?=', ?')",
+            # 10.3.12 (audit 10.3.12, A1-N1): il codice della velocità che l'allerta ha appena memorizzato, escluso dalla
+            # scelta dell'utente che ferma i cicli di conferma delle allerte che impongono la velocità
+            # («split('|')[0] != '0000<codice>'», Foglio C6, D6, F6, A27)
+            r"(?<=\[0\]!='0000)([0-7])(?=')"],
     mappa_chiavi={"0": "0", "1": "1", "2": "2", "3": "3", "4": "4", "notturna": "N", "iperventilazione": "I",
                   "freecooling": "F", "free_cooling": "F", "free cool./heat.": "F", "free cooling": "F",
                   **{f"velocità {k}": k for k in "01234"}, **{f"velocita_{k}": k for k in "01234"},

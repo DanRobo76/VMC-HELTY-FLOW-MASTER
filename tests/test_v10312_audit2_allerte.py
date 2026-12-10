@@ -1,0 +1,398 @@
+"""10.3.12, correzioni della seconda tornata dell'audit (audit della 10.3.12, area A1: allerte, cicli di conferma,
+Rimando della Scelta).
+
+1. A1-N1 (nato nella 10.3.12 dalla correzione di A1-R2): ogni ciclo di conferma si fermava anche con una scelta
+   dell'utente registrata dopo il comando (finestra Telecomando compresa), qualunque velocità. Nei cicli che mandano la
+   velocità imposta da un'allerta, se l'utente sceglieva la velocità che la VMC aveva prima del comando mentre il comando
+   dell'allerta era in viaggio, la VMC eseguiva il comando dell'allerta e subito dopo quello dell'utente, Home Assistant
+   non leggeva mai la velocità dell'allerta, il ciclo si fermava e nessun trigger dell'allerta ripartiva (la lettura non
+   cambiava): la VMC restava alla velocità scelta per tutta l'allerta. Foglio Logiche C6 («SE DURANTE L'ALLERTA SI
+   SCEGLIE UN'ALTRA VELOCITA', LA VMC VIENE RIPORTATA SUBITO A VELOCITA' 0»), D6 («INTANTO LA VMC TORNA A VELOCITA'
+   1»), F6 («LA VMC VIENE RIPORTATA A VELOCITA' 0»), A27 («FANNO ECCEZIONE CONGELAMENTO E Δ TEMP., CHE IMPONGONO
+   COMUNQUE LA LORO VELOCITA'»). Adesso, nei 24 cicli che memorizzano la velocità X e mandano la velocità
+   dell'allerta (Congelamento 8, Velocità 0; Δ Temp. 8, Velocità 1; Lim. Δ PdR 8, Velocità 0), l'uscita «scelta
+   registrata dopo il comando» del controllo di fine giro e del controllo dopo il ciclo vale salvo la scelta della
+   velocità X, che l'allerta ha appena memorizzato (è la velocità di prima del comando: sceglierla non cambia la
+   memoria e la VMC va riportata alla velocità dell'allerta). Con la scelta di un'altra velocità il ciclo si ferma
+   ancora (come voleva A1-R2: niente comando ripetuto che cancella la scelta in viaggio verso la VMC): la lettura
+   cambia e il trigger di memoria di quella velocità la memorizza e riporta la VMC alla velocità dell'allerta (C6
+   subito, D6 dopo 4 s, F6 dopo 16 s), così l'allerta impone comunque la sua velocità (A27). Esclusi i 2 cicli «PdR
+   Vel. 0 con Spia FreeHeating/FreeCooling On» (la VMC è già a Velocità 0, non memorizzano una velocità). Tutti gli
+   altri 185 cicli dell'automazione (e i 360 degli script delle Fasce) restano come la correzione A1-R2.
+   La proposta dell'audit (nei 16 cicli di Congelamento e Δ Temp. nessuna uscita della scelta) è stata provata e
+   scartata: il ciclo ripeteva il comando dell'allerta anche dopo la scelta di un'altra velocità e con una VMC lenta
+   il comando ripetuto arrivava dopo quello dell'utente e cancellava la scelta prima che l'allerta la memorizzasse (16
+   dei 1.700 scenari passati dell'audit falliti, per esempio RFA|192: Velocità 6 persa a fine Δ Temp.).
+
+Ogni prova qui sotto non passa sulla 10.3.12 di partenza (544baef) e passa con la correzione, tranne quelle con
+«controllo» nel nome, che passano su tutte e due. Le prove «ciclo_vero» fanno girare i passi veri dell'automazione del
+package in Home Assistant con l'orologio finto; il codice tradotto della modalità nativa (generato_fase4) dà gli stessi
+risultati sugli stessi testi (resi a confronto qui e controllati da tests/nativa/motore/test_traduzione_fase4.py).
+"""
+
+from __future__ import annotations
+
+import asyncio
+import re
+from datetime import timedelta
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import pytest
+from homeassistant.core import Context, HomeAssistant, ServiceCall
+from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.script import Script
+from homeassistant.helpers.template import Template, result_as_boolean
+from homeassistant.util import dt as dt_util
+from homeassistant.util import yaml as hay
+from pytest_homeassistant_custom_component.common import async_fire_time_changed
+
+PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vmc_master" / "package"
+LETTA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
+GREZZA = "sensor.vmc_master_status_ventola"
+SCELTA = "input_text.vmc_master_ultima_scelta_utente"
+# uscita «scelta dell'utente registrata dopo il comando» della correzione A1-R2
+SCELTA_DOPO = (f"(states('{SCELTA}').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0)")
+NOMI = {"0": "Velocità 0", "1": "Velocità 1", "2": "Velocità 2", "3": "Velocità 3", "4": "Velocità 4",
+        "iperventilazione": "Iperventilazione", "notturna": "Notturna", "freecooling": "Free Cooling"}
+CODICI = {"0": "00000", "1": "00001", "2": "00002", "3": "00003", "4": "00004", "iperventilazione": "00005",
+          "notturna": "00006", "freecooling": "00007"}
+COMANDI = ["velocita_0", "velocita_1", "velocita_2", "velocita_3", "velocita_4", "iperventilazione", "notturna",
+           "freecooling"]
+
+
+def _scelta_salvo(codice: str) -> str:
+    """Uscita della scelta nei cicli delle allerte: scelta registrata dopo il comando, salvo la velocità memorizzata."""
+    return f"({SCELTA_DOPO} and states('{SCELTA}').split('|')[0] != '{codice}')"
+
+
+def _memorizzata(c: dict[str, Any]) -> str | None:
+    """La velocità X che il ciclo dell'allerta ha memorizzato: dal ramo (Congelamento, Δ Temp.) o dalla spia accesa dal
+    ciclo (Lim. Δ PdR); None per i 2 cicli del Lim. Δ PdR con la VMC già a Velocità 0."""
+    if c["famiglia"] == "pdr":
+        return c["memoria_pdr"]
+    m = re.search(r"spia_velocita_(.+?)_(?:congelamento|delta_temp)\b", " | ".join(c["ids"]))
+    return m.group(1).replace("Free Cooling", "freecooling") if m else None
+
+
+@lru_cache
+def _automazione() -> dict[str, Any]:
+    return hay.load_yaml(str(PKG / "vmc_master_automazione.txt"))
+
+
+def _id_dei_trigger(nodo: Any) -> set[str]:
+    out: set[str] = set()
+    if isinstance(nodo, dict):
+        if nodo.get("condition") == "trigger" and nodo.get("id") is not None:
+            out |= set([nodo["id"]] if isinstance(nodo["id"], str) else nodo["id"])
+        for k, v in nodo.items():
+            out |= _id_dei_trigger(v)
+    elif isinstance(nodo, list):
+        for v in nodo:
+            out |= _id_dei_trigger(v)
+    elif isinstance(nodo, str):
+        out |= set(re.findall(r"trigger\.id == '([^']+)'", nodo))
+    return out
+
+
+def _famiglia(ids: tuple[str, ...]) -> str:
+    testo = " | ".join(ids)
+    if "ongelamento" in testo and "Congelamento OFF" not in testo:
+        return "congelamento"
+    if "delta_temp_ON" in testo:
+        return "delta"
+    if "PdR" in testo and "Inquinanti" not in testo and "No PdR" not in testo:
+        return "pdr"
+    return ""
+
+
+def _testo(nodo: Any) -> str:
+    if isinstance(nodo, dict):
+        return "\n".join(_testo(v) for v in nodo.values())
+    if isinstance(nodo, list):
+        return "\n".join(_testo(v) for v in nodo)
+    return str(nodo)
+
+
+COMANDO = re.compile(r"^shell_command\.vmc_master_(velocita_[0-4]|notturna|freecooling|iperventilazione|\{\{.*\}\})$")
+
+
+def _comandi_diretti(sequenza: Any) -> bool:
+    """La sequenza manda un comando di velocità alla VMC senza scendere nei repeat annidati (come
+    test_v10312_conferma e test_controlli_cicli)."""
+    if isinstance(sequenza, dict):
+        a = sequenza.get("action")
+        if isinstance(a, str) and COMANDO.match(a.strip()):
+            return True
+        return any(_comandi_diretti(v) for k, v in sequenza.items() if k != "repeat")
+    if isinstance(sequenza, list):
+        return any(_comandi_diretti(v) for v in sequenza)
+    return False
+
+
+def _cicli() -> list[dict[str, Any]]:
+    """I 211 cicli di conferma dell'Automazione VMC Master (repeat che mandano direttamente un comando di velocità),
+    ognuno con gli id dei trigger del ramo più interno che lo contiene, la famiglia dell'allerta, i comandi, la memoria
+    accesa dal ciclo del Lim. Δ PdR, i testi del controllo di fine giro e del controllo dopo il ciclo (Comando non
+    eseguito, se c'è) e i passi (memoria della velocità e dell'ora prima del comando, ciclo)."""
+    out: list[dict[str, Any]] = []
+
+    def visita(nodo: Any, ids: tuple[str, ...]) -> None:
+        if isinstance(nodo, dict):
+            if isinstance(nodo.get("choose"), list):
+                for ramo in nodo["choose"]:
+                    nuovi = tuple(sorted(_id_dei_trigger(ramo.get("conditions", []))))
+                    visita(ramo.get("sequence", []), nuovi or ids)
+                visita(nodo.get("default", []), ids)
+                return
+            for k, v in nodo.items():
+                if k != "conditions":
+                    visita(v, ids)
+        elif isinstance(nodo, list):
+            for i, passo in enumerate(nodo):
+                ciclo = passo.get("repeat") if isinstance(passo, dict) else None
+                if isinstance(ciclo, dict) and _comandi_diretti(ciclo.get("sequence")):
+                    memorie = [p for p in nodo[:i]
+                               if isinstance(p, dict) and "ora_prima_del_comando" in (p.get("variables") or {})]
+                    dopo = nodo[i + 1] if i + 1 < len(nodo) and isinstance(nodo[i + 1], dict) else {}
+                    dopo_testo = dopo["if"][0].get("value_template", "") if dopo.get("if") else ""
+                    sequenza = _testo(ciclo["sequence"])
+                    acc = re.findall(r"input_boolean\.vmc_master_spia_velocita_([a-z0-9]+)_un_solo_avvio\b", sequenza)
+                    out.append({
+                        "ids": ids, "famiglia": _famiglia(ids), "memoria": memorie[-1] if memorie else None,
+                        "ciclo": passo, "comandi": re.findall(r"shell_command\.vmc_master_(\w+)", sequenza),
+                        "memoria_pdr": acc[0] if acc else None,
+                        "fine": ciclo["until"][0]["value_template"],
+                        "dopo": dopo_testo if "vel_prima_del_comando" in dopo_testo else None,
+                    })
+                visita(passo, ids)
+
+    visita(_automazione()["actions"], ())
+    return out
+
+
+IMPOSTA = {"congelamento": "velocita_0", "delta": "velocita_1", "pdr": "velocita_0"}
+
+
+def _delle_allerte() -> list[dict[str, Any]]:
+    """I 26 cicli che mandano la velocità imposta da Congelamento, Δ Temp. o Lim. Δ PdR."""
+    return [c for c in _cicli() if c["famiglia"] and c["comandi"]
+            and all(x == IMPOSTA[c["famiglia"]] for x in c["comandi"])]
+
+
+# ------------------------------------------------------------------------------------------------ 1. A1-N1
+def test_n1_forma_dei_cicli_delle_allerte() -> None:
+    """Classe intera: 26 cicli che impongono la velocità di un'allerta (Congelamento 8, Δ Temp. 8, Lim. Δ PdR 10).
+    Nei 24 che memorizzano una velocità l'uscita «scelta registrata» del controllo di fine giro e del controllo dopo il
+    ciclo vale salvo la velocità memorizzata dal ciclo; i 2 cicli del Lim. Δ PdR con la VMC già a Velocità 0 restano
+    come prima."""
+    allerte = _delle_allerte()
+    conti: dict[str, int] = {}
+    for c in allerte:
+        conti[c["famiglia"]] = conti.get(c["famiglia"], 0) + 1
+        testi = [c["fine"], c["dopo"]]
+        assert c["dopo"] is not None and c["memoria"] is not None, c["ids"]
+        if _memorizzata(c) is not None:
+            assert all(t.count(_scelta_salvo(CODICI[_memorizzata(c)])) == 1 for t in testi), c["ids"]
+            assert all(t.count(SCELTA_DOPO) == 1 for t in testi), c["ids"]
+        else:
+            assert c["ids"][0].startswith("PdR Vel. 0 con Spia Free"), c["ids"]
+            assert all(f" or {SCELTA_DOPO} or " in t for t in testi), c["ids"]
+    assert conti == {"congelamento": 8, "delta": 8, "pdr": 10}
+    assert {f: sorted(_memorizzata(c) or "" for c in allerte if c["famiglia"] == f) for f in conti} == {
+        "congelamento": ["0", "1", "2", "3", "4", "freecooling", "iperventilazione", "notturna"],
+        "delta": ["0", "1", "2", "3", "4", "freecooling", "iperventilazione", "notturna"],
+        "pdr": ["", "", "1", "1", "2", "3", "4", "freecooling", "iperventilazione", "notturna"]}
+
+
+def test_n1_controllo_gli_altri_cicli_come_a1r2() -> None:
+    """Gli altri 185 cicli dell'automazione (ripristini di fine allerta, Inquinanti, Umidità, Free, Black-Out...) restano
+    come la correzione A1-R2: la scelta registrata dopo il comando li ferma, qualunque velocità."""
+    altri = [c for c in _cicli() if c not in _delle_allerte()]
+    assert len(altri) + len(_delle_allerte()) == 211
+    assert all(f" or {SCELTA_DOPO}" in c["fine"] and f"(states('{SCELTA}').split('|')[0]" not in c["fine"]
+               for c in altri)
+
+
+def _stati_del_ciclo(hass: HomeAssistant, vel_prima: str) -> None:
+    for e in {e for c in _delle_allerte() for t in (c["fine"], c["dopo"])
+              for e in re.findall(r"input_boolean\.vmc_master_\w+|binary_sensor\.vmc_master_\w+", t)}:
+        hass.states.async_set(e, "off")
+    hass.states.async_set("input_number.vmc_master_attesa_blackout_rilevazione", "32")
+    hass.states.async_set(LETTA, vel_prima)
+    hass.states.async_set(GREZZA, "unavailable")   # velocità dell'allerta mai letta dopo il comando
+
+
+def _ferma(hass: HomeAssistant, c: dict[str, Any], quale: str, variabili: dict[str, Any]) -> bool:
+    """Il ciclo si ferma (controllo di fine giro vero; il controllo dopo il ciclo, che è il «not», falso). Lo stesso
+    testo reso dal codice tradotto della modalità nativa deve dare lo stesso risultato."""
+    testo = c[quale]
+    reso = result_as_boolean(Template(testo, hass).async_render(variabili))
+    nativo = _nativo(hass, testo, variabili)
+    if nativo is not None:
+        assert nativo is reso, (c["ids"], quale)
+    return reso if quale == "fine" else not reso
+
+
+def _nativo(hass: HomeAssistant, testo: str, variabili: dict[str, Any]) -> bool | None:
+    """Il modello del motore nativo (generato_fase4) con lo stesso testo, reso con i nomi della modalità nativa."""
+    from custom_components.vmc_master.nativa.motore.contesto import Contesto
+    from custom_components.vmc_master.nativa.motore.generato_fase4 import modelli as M4
+    from tests.nativa.motore.traduci_fase4 import mappa_fase4
+
+    funzioni = [f for n, f in vars(M4).items() if n[:1] == "m" and n[1:].isdigit()
+                and (getattr(f, "sorgente", None) or "").strip() == testo.strip()]
+    if not funzioni:
+        return None
+    mappa = mappa_fase4().entita
+    entita = set(re.findall(r"\b(?:input_boolean|input_number|input_text|binary_sensor|sensor)\.vmc_master_\w+", testo))
+    for e in entita:
+        stato = hass.states.get(e)
+        if stato is not None and mappa.get(e, e) != e:
+            hass.states.async_set(mappa[e], stato.state)
+    return result_as_boolean(Contesto(hass).testo(funzioni[0], variabili))
+
+
+async def test_n1_scelta_della_velocita_di_prima_non_ferma_il_ciclo_dell_allerta(hass: HomeAssistant) -> None:
+    """I 26 cicli, controllo di fine giro e controllo dopo il ciclo, resi da Home Assistant e dal motore nativo: VMC di
+    nuovo alla velocità di prima del comando (la velocità dell'allerta non è mai stata letta) e scelta di quella velocità
+    registrata dopo il comando (finestra Telecomando).
+    - con la velocità memorizzata dal ciclo non si ferma (rimanda il comando dell'allerta: la VMC torna alla velocità
+      dell'allerta);
+    - con un'altra velocità si ferma (la gestisce il trigger di memoria della nuova velocità);
+    - i 2 cicli del Lim. Δ PdR con la VMC già a Velocità 0: si fermano come gli altri cicli (A1-R2).
+    Sulla 10.3.12 di partenza tutti i 26 si fermavano."""
+    ora = 1_800_000_000.0
+    sbagliati = []
+    for c in _delle_allerte():
+        chiave = _memorizzata(c) or "3"
+        prima, codice = NOMI[chiave], CODICI[chiave]
+        altro = "00002" if codice != "00002" else "00004"
+        _stati_del_ciclo(hass, prima)
+        variabili = {"vel_prima_del_comando": prima, "ora_prima_del_comando": ora}
+        for quale in ("fine", "dopo"):
+            hass.states.async_set(SCELTA, f"{codice}|{ora + 0.3}|scheda")
+            stessa = _ferma(hass, c, quale, variabili)
+            hass.states.async_set(SCELTA, f"{altro}|{ora + 0.3}|scheda")
+            diversa = _ferma(hass, c, quale, variabili)
+            atteso = (False, True) if _memorizzata(c) else (True, True)
+            if (stessa, diversa) != atteso:
+                sbagliati.append((c["ids"], quale, (stessa, diversa), atteso))
+    assert sbagliati == [], sbagliati[:5]
+
+
+async def test_n1_controllo_gli_altri_cicli_si_fermano_con_la_scelta(hass: HomeAssistant) -> None:
+    """Controllo (A1-R2 resta): negli altri 185 cicli dell'automazione la scelta della velocità di prima registrata dopo
+    il comando ferma il ciclo (fine giro e controllo dopo il ciclo), una scelta di prima del comando no."""
+    ora = 1_800_000_000.0
+    _stati_del_ciclo(hass, "Velocità 2")
+    variabili = {"vel_prima_del_comando": "Velocità 2", "ora_prima_del_comando": ora,
+                 "velocita_finale": "Velocità 3", "velocita_del_comando": "Velocità 3"}
+    altri = [c for c in _cicli() if c not in _delle_allerte()]
+    for e in {e for c in altri for t in (c["fine"], c["dopo"] or "")
+              for e in re.findall(r"input_boolean\.vmc_master_\w+|binary_sensor\.vmc_master_\w+", t)}:
+        hass.states.async_set(e, "off")
+    sbagliati = []
+    for c in altri:
+        for quale in ("fine", "dopo") if c["dopo"] else ("fine",):
+            hass.states.async_set(SCELTA, f"00002|{ora + 0.3}|scheda")
+            if not _ferma(hass, c, quale, variabili):
+                sbagliati.append((c["ids"], quale, "scelta dopo il comando"))
+            hass.states.async_set(SCELTA, f"00002|{ora}|lettura")
+            if _ferma(hass, c, quale, variabili):
+                sbagliati.append((c["ids"], quale, "scelta di prima del comando"))
+    assert sbagliati == [], sbagliati[:5]
+
+
+async def _avanza(hass: HomeAssistant, freezer, secondi: float, passo: float = 0.1) -> None:
+    """Avanza l'orologio finto a passi piccoli; dopo ogni passo lascia girare il ciclo degli eventi."""
+    for _ in range(round(secondi / passo)):
+        freezer.tick(timedelta(seconds=passo))
+        async_fire_time_changed(hass)
+        for _ in range(50):
+            await asyncio.sleep(0)
+
+
+async def _ciclo_vero(hass: HomeAssistant, freezer, c: dict[str, Any], prima: str, scelta: str,
+                      secondi: float = 9.5) -> list[str]:
+    """Memoria dell'ora e ciclo veri del ramo, VMC finta che esegue il comando dell'allerta e, 0,3 s dopo, quello
+    dell'utente (la lettura resta la velocità di prima: Home Assistant non vede mai la velocità dell'allerta); la scelta
+    dalla finestra Telecomando è registrata 0,3 s dopo il primo comando. Restituisce i comandi mandati alla VMC."""
+    chiamati: list[str] = []
+
+    async def comando(chiamata: ServiceCall) -> None:
+        chiamati.append(chiamata.service.removeprefix("vmc_master_"))
+
+    async def niente(chiamata: ServiceCall) -> None:
+        return None
+
+    async def accendi(chiamata: ServiceCall) -> None:
+        for e in cv.ensure_list(chiamata.data.get("entity_id", [])):
+            hass.states.async_set(e, "on")
+
+    async def spegni(chiamata: ServiceCall) -> None:
+        for e in cv.ensure_list(chiamata.data.get("entity_id", [])):
+            hass.states.async_set(e, "off")
+
+    for nome in COMANDI:
+        hass.services.async_register("shell_command", f"vmc_master_{nome}", comando)
+    hass.services.async_register("homeassistant", "update_entity", niente)
+    hass.services.async_register("input_boolean", "turn_on", accendi)
+    hass.services.async_register("input_boolean", "turn_off", spegni)
+    hass.services.async_register("input_text", "set_value", niente)
+    _stati_del_ciclo(hass, prima)
+    hass.states.async_set(GREZZA, "VMGO," + CODICI[next(k for k, v in NOMI.items() if v == prima)] + ",00000")
+    hass.states.async_set(SCELTA, "")
+    script = Script(hass, cv.SCRIPT_SCHEMA([c["memoria"], c["ciclo"]]), "Prova A1-N1", "test_v10312_audit2_allerte")
+    corsa = hass.async_create_task(script.async_run(context=Context()))
+    await _avanza(hass, freezer, 0.3)
+    hass.states.async_set(SCELTA, f"{scelta}|{round(dt_util.utcnow().timestamp(), 1)}|scheda")
+    await _avanza(hass, freezer, secondi - 0.3)
+    await script.async_stop()
+    await asyncio.gather(corsa, return_exceptions=True)
+    return chiamati
+
+
+def _ciclo(famiglia: str, ramo: str) -> dict[str, Any]:
+    (trovato,) = [c for c in _delle_allerte() if c["famiglia"] == famiglia and ramo in c["ids"]
+                  and _memorizzata(c) == "3"]
+    return trovato
+
+
+RAMI_3 = [("congelamento", "spia_velocita_3_congelamento"), ("delta", "spia_velocita_3_delta_temp"),
+          ("pdr", "PdR Vel. 3-> Imposta Velocità 0")]
+
+
+@pytest.mark.parametrize(("famiglia", "ramo"), RAMI_3)
+async def test_n1_ciclo_vero_rimanda_il_comando_dell_allerta(hass: HomeAssistant, freezer, famiglia: str,
+                                                            ramo: str) -> None:
+    """Il ciclo vero del ramo della Velocità 3 (VMC a Velocità 3 prima del comando, Velocità 3 scelta dalla finestra
+    Telecomando 0,3 s dopo il comando): il comando dell'allerta viene ripetuto (ogni 4 s), così la VMC torna
+    alla velocità dell'allerta. Sulla 10.3.12 di partenza il ciclo si fermava dopo il primo comando e la VMC restava a
+    Velocità 3 per tutta l'allerta."""
+    chiamati = await _ciclo_vero(hass, freezer, _ciclo(famiglia, ramo), "Velocità 3", "00003")
+    assert len(chiamati) >= 2 and set(chiamati) == {IMPOSTA[famiglia]}, chiamati
+
+
+@pytest.mark.parametrize(("famiglia", "ramo"), RAMI_3)
+async def test_n1_ciclo_vero_un_altra_velocita_ferma_il_ciclo_controllo(hass: HomeAssistant, freezer, famiglia: str,
+                                                                       ramo: str) -> None:
+    """Controllo (A1-R2 resta, C6, D6, F6): la scelta di un'altra velocità ferma la ripetizione, così il comando
+    ripetuto non la cancella (poi il trigger di memoria di quella velocità la memorizza e riporta la VMC alla velocità
+    dell'allerta)."""
+    chiamati = await _ciclo_vero(hass, freezer, _ciclo(famiglia, ramo), "Velocità 3", "00002")
+    assert chiamati == [IMPOSTA[famiglia]]
+
+
+def _ripristino_delta() -> dict[str, Any]:
+    (trovato,) = [c for c in _cicli() if c["ids"] == ("delta_temp_OFF",) and c["comandi"] == ["velocita_3"]]
+    return trovato
+
+
+async def test_n1_ciclo_vero_ripristino_fermato_dalla_scelta_controllo(hass: HomeAssistant, freezer) -> None:
+    """Controllo (A1-R2 resta fuori dalle allerte che impongono la velocità): il ripristino della Velocità 3 a fine Δ
+    Temp. con la Velocità 1 (quella di prima del comando) scelta dalla finestra Telecomando subito dopo il comando: il
+    ciclo si ferma dopo il primo comando e la scelta resta."""
+    chiamati = await _ciclo_vero(hass, freezer, _ripristino_delta(), "Velocità 1", "00001")
+    assert chiamati == ["velocita_3"]
