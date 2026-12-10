@@ -972,8 +972,11 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # nuovi erano già contate), le 4 righe della Nota VMC di nuovo ON-Line della voce 1, le 2
     # righe «Telecomando.» delle voci 2 e 3, la riga «Locale Camera» della voce 8 e la riga del
     # Calendario della voce 17 con il secondo «(Telecomando, scheda o App)»; le altre
-    # correzioni della voce 17 sono sulla riga del Black-Out, già contata)
-    assert (len(coperte), len(gruppi)) == (214, 120)
+    # correzioni della voce 17 sono sulla riga del Black-Out, già contata); 10.3.12 (audit
+    # 10.3.12, T1): +1 riga, la quinta riga della Nota VMC di nuovo ON-Line della voce 1
+    # («leggibile a velocità 1 senza un comando)» diventa «leggibile senza un comando)»), nel
+    # gruppo delle altre 4
+    assert (len(coperte), len(gruppi)) == (215, 120)
     # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: il
     # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più, e la
     # frase della finestra «Timer Lettura Dati VMC», 6 righe in più: -21; 10.3.2: le 3

@@ -378,17 +378,20 @@ IMMAGINI = "https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/ma
 # cambiano allo stesso modo; la scheda della beta (package) resta com'è, così le prove che
 # confrontano la descrizione con la sua voce 17 applicano queste stesse correzioni
 # (``correggi_10312``). Regola 4 del proprietario: il Black-Out non dice mai che la VMC riparte
-# da sola a Velocità 1 (la lettura della velocità sì: è il modo in cui l'integrazione riconosce
-# la ripartenza); i tasti della scheda sono la «finestra Telecomando».
+# da sola a Velocità 1; 10.3.12 (audit 10.3.12, T1): nemmeno che la sua velocità torna leggibile
+# a Velocità 1 o che una scelta non si distingue dalla ripartenza (la velocità della VMC torna
+# leggibile senza un comando); i tasti della scheda sono la «finestra Telecomando».
 CORREZIONI_10312 = (
     Testo("(Telecomando, scheda o App)", "(finestra Telecomando, scheda o App)", 2),
     Testo(
         "(per esempio con il Telecomando)", "(per esempio con la finestra Telecomando)"
     ),
     Testo(
-        "dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi da sola a"
-        " Velocità 1)",
-        "dalla ripartenza della VMC dopo un Black-Out)",
+        "(la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'automazione non"
+        " la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi"
+        " da sola a Velocità 1)",
+        "(tranne una Velocità scelta dall'App uguale a quella che la VMC ha già: la lettura"
+        " non cambia e Home Assistant non la vede)",
     ),
     Testo(
         "se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve"
@@ -396,8 +399,14 @@ CORREZIONI_10312 = (
         " leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima"
         " lettura), la ripartenza vale come un Black-Out:",
         "un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant"
-        " spento (la velocità della VMC torna leggibile a Velocità 1 senza un comando di"
-        " un'altra Velocità mandato dopo l'ultima lettura) vale come un Black-Out:",
+        " spento (la velocità della VMC torna leggibile senza un comando di un'altra"
+        " Velocità mandato dopo l'ultima lettura) vale come un Black-Out:",
+    ),
+    Testo(
+        "una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si"
+        " leggeva non si distingue dalla ripartenza)",
+        "una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si"
+        " leggeva non viene riconosciuta come una scelta)",
     ),
 )
 
@@ -644,7 +653,7 @@ TESTI = (
         "I Secondi indicati sono fissi e non si possono modificare.",
     ),
     Testo("originali. Mentre l'automazione", "Mentre l'integrazione"),
-    Testo("l'automazione non la distingue", "l'integrazione non la distingue"),
+    # 10.3.12 (audit 10.3.12, T1): «l'automazione non la distingue» non c'è più (CORREZIONI_10312)
     Testo(
         "(automazione «VMC Master - Ripartenza della VMC»;",
         "(logica «Ripartenza della VMC» dell'integrazione;",
@@ -911,9 +920,10 @@ TESTI = (
     Testo(
         "Lo stesso compare se la VMC riparte da sola a velocità 1 dopo un taglio della corrente"
         " troppo breve per la rilevazione del Black-Out o avvenuto a Home Assistant spento (la"
-        " sua velocità torna",
+        " sua velocità torna leggibile a velocità 1 senza un comando)",
         "Lo stesso compare anche dopo un taglio della corrente troppo breve per la rilevazione"
-        " del Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna",
+        " del Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna"
+        " leggibile senza un comando)",
     ),
     # 10.3.12 (A5 §4): i tasti della scheda sono la «finestra Telecomando» (il telecomando
     # fisico è il «telecomando della VMC»): voci 2 e 3; niente «camera» negli esempi (voce 8)

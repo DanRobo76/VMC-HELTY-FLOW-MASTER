@@ -35048,7 +35048,7 @@ automation:
       è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima (anche dopo un avvio di Home
       Assistant, quando il Registro riparte vuoto: alla prima lettura fallita annota l'ultima velocità letta), salvo
       la Velocità 1 (dopo un
-      taglio della corrente la velocità della VMC torna leggibile a Velocità 1 senza un comando: vale come un Black-Out,
+      taglio della corrente la velocità della VMC torna leggibile senza un comando: vale come un Black-Out,
       non come una scelta) e salvo le letture fallite iniziate prima della fine
       del riallineamento delle allerte dopo un avvio di Home Assistant. Serve all'Automazione VMC Master, che allo
       scadere di un'attesa aspetta che la VMC esegua un comando ancora in viaggio, e al Rimando della Scelta. È separata
@@ -35188,7 +35188,7 @@ automation:
               senza un tasto della finestra Telecomando con quella velocità negli ultimi 20 secondi (non conta un comando o un
               tasto che la VMC ha già eseguito o seguito da un comando già eseguito) -> scelta dall'App Air Guard o dal
               telecomando della VMC; vale anche per la prima velocità letta dopo letture fallite, se diversa dall'ultima letta
-              prima, salvo la Velocità 1 (dopo un taglio della corrente la velocità della VMC torna leggibile a Velocità 1
+              prima, salvo la Velocità 1 (dopo un taglio della corrente la velocità della VMC torna leggibile
               senza un comando: vale come un Black-Out, non come una scelta) e salvo le
               letture fallite iniziate prima della fine del riallineamento delle allerte dopo un avvio di Home Assistant (la
               prima lettura dopo l'avvio non è una scelta) [Foglio Logiche A23 e A27]
@@ -35551,11 +35551,11 @@ automation:
   - id: "vmc_master_ripartenza_della_vmc"                                       # [CONFIGURAZIONE, 3 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI]
     alias: "VMC Master - Ripartenza della VMC"
     description: >
-      Se la velocità della VMC torna leggibile a Velocità 1 dopo un'interruzione (letture fallite, oppure Home Assistant
-      appena riavviato) e dopo l'ultima lettura di prima non è stato mandato nessun comando di un'altra velocità
-      (Automazione VMC Master, Calendario, Rimando della Scelta o tasto della finestra Telecomando), la VMC è ripartita da
-      sola, come dopo un taglio della corrente troppo breve per essere rilevato come Black-Out (32 Secondi OFF-Line) o
-      avvenuto a Home Assistant spento: si rimanda l'ultima velocità letta prima dell'interruzione, come dopo un
+      Se la velocità della VMC torna leggibile senza un comando dopo un'interruzione (letture fallite, oppure Home
+      Assistant appena riavviato) e dopo l'ultima lettura di prima non è stato mandato nessun comando di un'altra velocità
+      (Automazione VMC Master, Calendario, Rimando della Scelta o tasto della finestra Telecomando), vale come un taglio
+      della corrente troppo breve per essere rilevato come Black-Out (32 Secondi OFF-Line) o avvenuto a Home Assistant
+      spento: si rimanda l'ultima velocità letta prima dell'interruzione, come dopo un
       Black-Out. Si accende la spia del Black-Out di quella velocità e il ripristino del Black-Out la rimanda dopo 32
       Secondi con la VMC ON-Line (dopo un riavvio di Home Assistant, a 1° gruppo del riallineamento riattivato),
       ripetendo il comando finché la VMC lo esegue; durante una Fascia del Calendario si accende invece la Spia Black-Out
@@ -35564,7 +35564,8 @@ automation:
       velocità scelta dall'utente prima del ripristino resta. Non scatta se la VMC era già a Velocità 1, con un Black-Out
       già rilevato o un ripristino già in attesa, con la Fascia già in ripartenza o con un Comando non eseguito in
       attesa. Limite: una Velocità 1 scelta dall'App Air Guard o dal telecomando della VMC mentre la velocità non si
-      leggeva (o a Home Assistant spento) non si distingue da una ripartenza e viene sostituita dalla velocità di prima.
+      leggeva (o a Home Assistant spento) non viene riconosciuta come una scelta e viene sostituita dalla velocità di
+      prima.
       I tempi dell'automazione non cambiano.
     mode: queued
     max: 10
