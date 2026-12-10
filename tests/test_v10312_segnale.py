@@ -15,9 +15,10 @@
    Home Assistant il bianco ha la tinta del rosso (rgb (255, 255, 255) → hs (0, 0)): prima il
    motore credeva che la lampadina mostrasse già il colore. I tre punti: la lampadina sola
    (``come_mandata`` in ``_luce_cambiata``), la lampadina di un gruppo (``_rimanda``) e un cambio
-   entro 5 s da una chiamata del segnale (``Chiamata.coerente``). Fra le tinte dei bianchi caldi
-   (``TINTE_DEI_BIANCHI``) il colore vale da ``SATURAZIONE_MIN_BIANCHI`` (75) in su, altrove da
-   ``SATURAZIONE_MIN`` (60) in su: i controlli con una lampadina
+   entro 5 s da una chiamata del segnale (``Chiamata.coerente``). Il colore vale da
+   ``SATURAZIONE_MIN`` (60) in su e mai fra le tinte dei bianchi caldi (``TINTE_DEI_BIANCHI``,
+   20-45 gradi; 10.3.12, audit della 10.3.12, A3-N1: prima 15-45 e da 75 in su, vedi
+   ``test_v10312_audit2_segnale.py``): i controlli con una lampadina
    Hue «gamut A» (viola hs (262.3, 67.5), azzurro (188.4, 72.5)) provano che i colori che una
    lampadina non sa fare pieni valgono ancora (con 75 dappertutto il battito in volo non si
    riconosceva più e la lampadina spenta a mano si riaccendeva viola).
@@ -336,11 +337,12 @@ def test_il_bianco_non_vale_come_il_colore(
 ) -> None:
     """``come_mandata`` e ``colore_vicino`` (che usa anche ``Chiamata.coerente``): un bianco
     alla stessa luminosità non è il colore del segnale (saturazione sotto ``SATURAZIONE_MIN``
-    = 60, sotto ``SATURAZIONE_MIN_BIANCHI`` = 75 fra le ``TINTE_DEI_BIANCHI``, 15-45 gradi)."""
+    = 60; 10.3.12, audit della 10.3.12, A3-N1: mai fra le ``TINTE_DEI_BIANCHI``, 20-45 gradi,
+    prima 15-45 con ``SATURAZIONE_MIN_BIANCHI`` = 75, tolta)."""
     stato = State(SALOTTO, STATE_ON, {"color_mode": modo, "hs_color": hs, "brightness": 153})
     assert come_mandata(stato, colore, 60) is False
-    assert (modulo.SATURAZIONE_MIN, modulo.SATURAZIONE_MIN_BIANCHI) == (60.0, 75.0)
-    assert modulo.TINTE_DEI_BIANCHI == (15.0, 45.0)
+    assert modulo.SATURAZIONE_MIN == 60.0
+    assert modulo.TINTE_DEI_BIANCHI == (20.0, 45.0)
     assert modulo.colore_vicino(hs, colore) is False
 
 
@@ -360,7 +362,9 @@ def test_il_bianco_non_vale_come_il_colore(
         ((49.1, 78.0), "xy", GIALLO),  # Hue «gamut B»
         ((106.0, 98.0), "hs", VERDE),
         ((5.0, 61.0), "hs", ROSSO),  # fuori dalle tinte dei bianchi basta 60
-        ((44.0, 76.0), "hs", GIALLO),  # fra le tinte dei bianchi da 75
+        # 10.3.12 (audit della 10.3.12, A3-N1): fra le tinte dei bianchi (20-45) nessun colore
+        # vale come il giallo (prima (44.0, 76.0) valeva): il controllo appena fuori
+        ((45.5, 61.0), "hs", GIALLO),
     ],
 )
 def test_controllo_colori_del_segnale_arrotondati(

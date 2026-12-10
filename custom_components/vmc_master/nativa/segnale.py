@@ -520,19 +520,20 @@ bianco freddo è vicino all'azzurro (hs (210, 15)): una lampadina diventata bian
 il colore del segnale e il colore non si rimetteva. Da 60 valgono ancora i colori delle
 lampadine che non arrivano al colore pieno (Hue «gamut A»: viola hs (262, 67), azzurro
 (188, 72); «gamut C»: azzurro (188, 78), giallo (49, 79))."""
-TINTE_DEI_BIANCHI = (15.0, 45.0)
-"""10.3.12: le tinte (gradi) dei bianchi caldi, vicine al rosso e al giallo del segnale: per
-Home Assistant i bianchi da 1000 a 5000 K, anche quelli delle lampadine rgb, rgbw, rgbww e xy,
-hanno la tinta fra 16 e 46 gradi e la saturazione fino a 100 (2700 K → hs (28, 66); rgbww
-(0, 0, 0, 255, 255) → hs (28, 55); xy (0.5, 0.415) → hs (36, 66)); quelli più freddi hanno la
-saturazione sotto 15 o (da 8000 K) la tinta a più di 30 gradi dall'azzurro. Fra queste tinte
-vale ``SATURAZIONE_MIN_BIANCHI``."""
-SATURAZIONE_MIN_BIANCHI = 75.0
-"""10.3.12: saturazione da cui, fra le ``TINTE_DEI_BIANCHI``, il colore della lampadina vale
-come il rosso o il giallo del segnale (sulle lampadine stanno fuori da quelle tinte o sopra 75:
-Hue «gamut B» rosso hs (16.5, 100), «gamut C» giallo (49, 79)). Limite: un bianco più caldo di
-circa 2400 K (1900 K in xy; saturazione da 75 in su, già arancio) vale ancora come il giallo
-e, con la tinta entro ``TOLLERANZA_TINTA`` dal rosso, come il rosso."""
+TINTE_DEI_BIANCHI = (20.0, 45.0)
+"""10.3.12: le tinte (gradi) dei bianchi caldi, vicine al rosso e al giallo del segnale: fra
+queste tinte nessun colore della lampadina vale come un colore del segnale, a qualunque
+saturazione. Per Home Assistant i bianchi da circa 1200 a 5000 K hanno la tinta fra 20 e 31
+gradi, anche quelli che arrivano come colore a una lampadina rgb, rgbw, rgbww o xy senza la
+temperatura di colore (2700 K → hs (28.4, 65.7); 2200 K → hs (29.8, 84.6) e, in xy, (29.7,
+83.1); 2000 K → hs (30.6, 94.5); il solo bianco caldo di una rgbww (0, 0, 0, 0, 255) → hs
+(30.6, 94.5)); quelli più freddi hanno la saturazione sotto ``SATURAZIONE_MIN`` (5000 K → hs
+(27, 19); 6500 K → (49, 2)). Il rosso e il giallo resi dalle lampadine stanno fuori: rosso Hue
+«gamut A» hs (359.3, 100), «gamut B» (16.5, 100), «gamut C» (10.1, 100); giallo da 49 gradi
+in su (Hue «gamut B» (49.1, 78), «gamut C» (49.3, 79)). 10.3.12 (audit della 10.3.12, A3-N1):
+prima le tinte erano 15-45 e da una saturazione di 75 il colore valeva ancora come il rosso o
+il giallo: i bianchi da 2000 a 2400 K e il canale bianco caldo delle rgbww valevano come il
+colore del segnale e il colore non si rimetteva."""
 TOLLERANZA_LUMINOSITA = 26
 """Luminosità (0-255, circa il 10 %) entro cui la lampadina vale come quella mandata."""
 RICORDO_CHIAMATE_SECONDI = CONTEXT_RECENT_TIME_SECONDS
@@ -1061,15 +1062,12 @@ def luminosita_bassa(alta: int) -> int:
 def colore_vicino(tinta: Any, colore: tuple[int, int, int]) -> bool:
     """Il colore ``tinta`` (``hs_color``) vale come ``colore`` del segnale: la tinta entro
     ``TOLLERANZA_TINTA`` dalla sua e (10.3.12, prima ``tinta_vicina``: solo la tinta) la
-    saturazione da ``SATURAZIONE_MIN`` in su, da ``SATURAZIONE_MIN_BIANCHI`` fra le
-    ``TINTE_DEI_BIANCHI``: un bianco non vale come un colore."""
+    saturazione da ``SATURAZIONE_MIN`` in su; mai fra le ``TINTE_DEI_BIANCHI`` (10.3.12, audit
+    della 10.3.12, A3-N1: prima da una saturazione di 75): un bianco non vale come un colore."""
+    if TINTE_DEI_BIANCHI[0] <= float(tinta[0]) % 360 <= TINTE_DEI_BIANCHI[1]:
+        return False
     distanza = abs(float(tinta[0]) - color_util.color_RGB_to_hs(*colore)[0]) % 360
-    minima = (
-        SATURAZIONE_MIN_BIANCHI
-        if TINTE_DEI_BIANCHI[0] <= float(tinta[0]) % 360 <= TINTE_DEI_BIANCHI[1]
-        else SATURAZIONE_MIN
-    )
-    return min(distanza, 360 - distanza) <= TOLLERANZA_TINTA and float(tinta[1]) >= minima
+    return min(distanza, 360 - distanza) <= TOLLERANZA_TINTA and float(tinta[1]) >= SATURAZIONE_MIN
 
 
 def luce_vicina(luce: Any, luminosita: int) -> bool:

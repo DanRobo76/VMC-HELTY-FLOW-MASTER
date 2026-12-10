@@ -1,0 +1,354 @@
+"""10.3.12, seconda tornata dell'audit della 10.3.12 (agente A3): il Segnale Luminoso.
+
+1. A3-N1 (resto di A3-R3): un bianco caldo chiesto da un'altra automazione (2000-2400 K) a una
+   lampadina solo a colori (hs, xy, rgb, rgbw, rgbww: Home Assistant le manda il bianco
+   convertito in colore, hs (29-31, 76-95)), o il solo canale bianco caldo di una rgbww, valeva
+   ancora come il rosso o il giallo del segnale e il colore non si rimetteva (release 10.3.12:
+   «Se un'altra automazione rende bianca la lampadina, la VMC ora rimette il colore del
+   segnale»). Ora fra le ``TINTE_DEI_BIANCHI`` (20-45 gradi) nessun colore vale come un colore
+   del segnale, a qualunque saturazione. I controlli con le lampadine Hue «gamut A», «gamut B»
+   e «gamut C» (il colore reso è il punto più vicino che la lampadina sa fare, come lo dice il
+   bridge) provano che il rosso e il giallo resi dalle lampadine vere valgono ancora come il
+   colore del segnale (nessuna correzione), come gli altri colori di «gamut A» (per loro la
+   soglia di saturazione 60 della 10.3.12 resta).
+
+Ogni prova ``test_*`` qui sotto non passa sulla 10.3.12 di prima (544baef) e passa con la
+correzione, tranne quelle con «controllo» nel nome, che passano su tutte e due.
+"""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from typing import Any
+
+import pytest
+from homeassistant.components.light import (
+    ATTR_BRIGHTNESS,
+    ATTR_HS_COLOR,
+    ATTR_RGB_COLOR,
+    ATTR_RGBW_COLOR,
+    ATTR_RGBWW_COLOR,
+    ATTR_XY_COLOR,
+    ColorMode,
+    LightEntity,
+)
+from homeassistant.const import STATE_ON
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.setup import async_setup_component
+from homeassistant.util import color as color_util
+
+import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
+from custom_components.vmc_master.nativa.assemblaggio import aggiungi_con_piattaforme
+from custom_components.vmc_master.nativa.segnale import (
+    AZZURRO,
+    GIALLO,
+    ROSSO,
+    VERDE,
+)
+from tests.test_v101_voce_notifiche import (
+    rete_finta,  # noqa: F401  # la fixture automatica (VMC finta, nessuna rete)
+)
+from tests.test_v103_segnale_luminoso import (  # noqa: F401  (banco: fixture)
+    INVIO,
+    LAMPADINA,
+    _avanza,
+    _ora,
+    _scegli,
+    _servizio,
+    _testo,
+    _vmc,
+    banco,
+)
+
+GAMUT_HUE = {
+    # i triangoli dei colori delle lampadine Hue, come li dice il bridge
+    "A": color_util.GamutType(
+        color_util.XYPoint(0.704, 0.296),
+        color_util.XYPoint(0.2151, 0.7106),
+        color_util.XYPoint(0.138, 0.08),
+    ),
+    "B": color_util.GamutType(
+        color_util.XYPoint(0.675, 0.322),
+        color_util.XYPoint(0.409, 0.518),
+        color_util.XYPoint(0.167, 0.04),
+    ),
+    "C": color_util.GamutType(
+        color_util.XYPoint(0.6915, 0.3083),
+        color_util.XYPoint(0.17, 0.7),
+        color_util.XYPoint(0.1532, 0.0475),
+    ),
+}
+
+FISSI = {
+    # colore fisso: Stato LED Interfaccia, velocità, testo del sensore, colore mandato
+    "verde": ("bianco", "Velocità 1", "Verde fisso", VERDE),
+    "azzurro": ("blu", "Velocità 2", "Azzurro fisso", AZZURRO),
+    "rosso": ("rosso", "Velocità 2", "Rosso fisso", ROSSO),
+    "giallo": ("giallo", "Velocità 1", "Giallo fisso", GIALLO),
+}
+
+MODI = {
+    "hs": ColorMode.HS,
+    "xy": ColorMode.XY,
+    "rgb": ColorMode.RGB,
+    "rgbw": ColorMode.RGBW,
+    "rgbww": ColorMode.RGBWW,
+}
+
+
+class LampadinaAColori(LightEntity):
+    """Una lampadina solo a colori, con un solo modo colore (``modo``), come quelle delle
+    integrazioni: i servizi light.* passano dal livello di Home Assistant, che le converte il
+    colore nel suo modo e le manda come colore anche il bianco chiesto in temperatura di colore
+    (``color_temp_kelvin``: la lampadina non ha il modo temperatura). Con ``gamut`` (modo xy)
+    rende il colore come un bridge Hue: il punto più vicino del suo triangolo dei colori, detto
+    con 4 decimali. Di partenza accesa, arancio tenue (hs (30, 50)) a luminosità 128."""
+
+    _attr_should_poll = False
+    _attr_min_color_temp_kelvin = 2000
+    _attr_max_color_temp_kelvin = 6535
+
+    def __init__(self, oggetto: str, modo: ColorMode, gamut: str | None = None) -> None:
+        self._attr_unique_id = f"audit2_{oggetto}"
+        self.entity_id = f"light.{oggetto}"
+        self._attr_name = oggetto
+        self._attr_supported_color_modes = {modo}
+        self._attr_color_mode = modo
+        self._attr_is_on = True
+        self._attr_brightness = 128
+        self.gamut = None if gamut is None else GAMUT_HUE[gamut]
+        self.chiamate: list[tuple[str, dict[str, Any]]] = []
+        self._applica(nel_modo(modo, (30.0, 50.0)))
+
+    def _applica(self, dati: dict[str, Any]) -> None:
+        if ATTR_BRIGHTNESS in dati:
+            self._attr_brightness = dati[ATTR_BRIGHTNESS]
+        if ATTR_HS_COLOR in dati:
+            self._attr_hs_color = tuple(dati[ATTR_HS_COLOR])
+        if ATTR_XY_COLOR in dati:
+            xy = tuple(dati[ATTR_XY_COLOR])
+            if self.gamut is not None and not color_util.check_point_in_lamps_reach(
+                xy, self.gamut
+            ):
+                xy = color_util.get_closest_point_to_point(xy, self.gamut)
+            self._attr_xy_color = (round(xy[0], 4), round(xy[1], 4))
+        if ATTR_RGB_COLOR in dati:
+            self._attr_rgb_color = tuple(dati[ATTR_RGB_COLOR])
+        if ATTR_RGBW_COLOR in dati:
+            self._attr_rgbw_color = tuple(dati[ATTR_RGBW_COLOR])
+        if ATTR_RGBWW_COLOR in dati:
+            self._attr_rgbww_color = tuple(dati[ATTR_RGBWW_COLOR])
+        self._attr_is_on = True
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        self.chiamate.append(("turn_on", kwargs))
+        self._applica(kwargs)
+        self.async_write_ha_state()
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        self.chiamate.append(("turn_off", kwargs))
+        self._attr_is_on = False
+        self.async_write_ha_state()
+
+    def dalla_sua_app(self, **dati: Any) -> None:
+        """Cambiata fuori da Home Assistant (la sua app, una breve mancanza di corrente):
+        l'integrazione scrive lo stato nuovo, senza una chiamata (entro 5 s dall'ultima
+        chiamata Home Assistant gli dà il Context di quella)."""
+        self._applica(dati)
+        self.async_write_ha_state()
+
+
+def nel_modo(modo: ColorMode, hs: tuple[float, float]) -> dict[str, Any]:
+    """Il colore ``hs`` come lo riceve una lampadina con il solo ``modo`` (le conversioni di
+    Home Assistant)."""
+    rgb = color_util.color_hs_to_RGB(*hs)
+    return {
+        ColorMode.HS: {ATTR_HS_COLOR: hs},
+        ColorMode.XY: {ATTR_XY_COLOR: color_util.color_hs_to_xy(*hs)},
+        ColorMode.RGB: {ATTR_RGB_COLOR: rgb},
+        ColorMode.RGBW: {ATTR_RGBW_COLOR: color_util.color_rgb_to_rgbw(*rgb)},
+        ColorMode.RGBWW: {ATTR_RGBWW_COLOR: color_util.color_rgb_to_rgbww(*rgb, 2000, 6535)},
+    }[modo]
+
+
+def resa_hue(colore: tuple[int, int, int], gamut: str) -> tuple[float, float]:
+    """Il colore ``colore`` del segnale come lo mostra una lampadina Hue del ``gamut``: Home
+    Assistant lo manda in xy (3 decimali), il bridge lo porta al punto più vicino che la
+    lampadina sa fare."""
+    xy = color_util.color_RGB_to_xy(*colore)
+    if not color_util.check_point_in_lamps_reach(xy, GAMUT_HUE[gamut]):
+        xy = color_util.get_closest_point_to_point(xy, GAMUT_HUE[gamut])
+    return color_util.color_xy_to_hs(round(xy[0], 4), round(xy[1], 4))
+
+
+def _hs(hass: HomeAssistant, lampadina: str) -> tuple[float, float]:
+    return tuple(hass.states.get(lampadina).attributes["hs_color"])
+
+
+def _storia(hass: HomeAssistant, lampadina: str) -> list[tuple[float, float] | None]:
+    """I colori (hs) di ogni stato nuovo di ``lampadina`` da adesso (il colore rimesso dal
+    segnale arriva subito dopo quello scritto da altri)."""
+    storia: list[tuple[float, float] | None] = []
+
+    @callback
+    def annota(evento: Event[EventStateChangedData]) -> None:
+        if (nuovo := evento.data["new_state"]) is not None:
+            hs = nuovo.attributes.get("hs_color")
+            storia.append(None if hs is None else tuple(hs))
+
+    async_track_state_change_event(hass, [lampadina], annota)
+    return storia
+
+
+def _turn_on(lampadina: LampadinaAColori) -> int:
+    return sum(servizio == "turn_on" for servizio, _dati in lampadina.chiamate)
+
+
+async def _fisso(
+    hass: HomeAssistant, banco, freezer, lampadine: list[LampadinaAColori], scelta: str,
+    fisso: str
+):
+    """Le lampadine in Home Assistant, il colore fisso ``fisso`` (al 60 %, luminosità 153)
+    sulla lampadina (o sul gruppo) ``scelta``."""
+    freezer.move_to(_ora(10) + timedelta(seconds=5))
+    await (await aggiungi_con_piattaforme(hass))("light", lampadine)
+    await hass.async_block_till_done()
+    led, velocita, testo, _colore = FISSI[fisso]
+    _vmc(hass, led, velocita)
+    segnale = await banco()
+    await _scegli(hass, LAMPADINA, scelta)
+    await _servizio(hass, "switch", "turn_on", INVIO)
+    assert _testo(hass) == testo
+    return segnale
+
+
+def _vicino(hs: tuple[float, float], colore: tuple[int, int, int]) -> bool:
+    """Per la prova: la lampadina mostra ``colore`` (tinta entro 1 grado, saturazione da 99)."""
+    tinta = color_util.color_RGB_to_hs(*colore)[0]
+    distanza = abs(hs[0] - tinta) % 360
+    return min(distanza, 360 - distanza) <= 1 and hs[1] >= 99
+
+
+# ============================================ 1. A3-N1: i bianchi caldi non sono un colore
+# (2000 K sul rosso escluso: la sua tinta, 30.6 gradi, era già oltre i 30 della tolleranza)
+BIANCHI_CALDI = [
+    (kelvin, fisso)
+    for kelvin in (2000, 2200, 2400)
+    for fisso in ("rosso", "giallo")
+    if (kelvin, fisso) != (2000, "rosso")
+]
+
+
+@pytest.mark.parametrize("modo", list(MODI))
+@pytest.mark.parametrize(("kelvin", "fisso"), BIANCHI_CALDI)
+async def test_bianco_caldo_d_altri_rimette_il_colore(
+    hass: HomeAssistant, banco, freezer, modo: str, kelvin: int, fisso: str
+) -> None:
+    """Lampadina sola (``_luce_cambiata``): 10 s dopo il colore fisso un'altra automazione
+    chiede alla lampadina un bianco caldo (``color_temp_kelvin``, la luminosità resta): Home
+    Assistant glielo manda come colore (hs (29-31, 76-95)); il colore del segnale si rimette
+    (una correzione). Prima valeva come il rosso o il giallo e la lampadina restava bianca."""
+    alfa = LampadinaAColori("alfa", MODI[modo])
+    segnale = await _fisso(hass, banco, freezer, [alfa], alfa.entity_id, fisso)
+    colore = FISSI[fisso][3]
+    await _avanza(hass, freezer, 10)
+    assert _turn_on(alfa) == 1
+    storia = _storia(hass, alfa.entity_id)
+    await _servizio(hass, "light", "turn_on", alfa.entity_id, color_temp_kelvin=kelvin)
+    await _avanza(hass, freezer, 1)
+    bianco = storia[0]  # il bianco come lo scrive Home Assistant: tinta 29-31, saturazione da 75
+    assert 29 <= bianco[0] <= 31 and bianco[1] >= 75, bianco
+    assert len(storia) == 2 and _vicino(storia[1], colore)
+    assert _turn_on(alfa) == 3  # il segnale, l'altra automazione, il colore rimesso
+    assert segnale._correzioni == {alfa.entity_id: 1}  # noqa: SLF001
+    assert _vicino(_hs(hass, alfa.entity_id), colore)
+    assert hass.states.get(alfa.entity_id).attributes["brightness"] == 153
+
+
+@pytest.mark.parametrize(
+    ("rgbww", "fisso"),
+    [((0, 0, 0, 0, 255), "giallo"), ((0, 0, 0, 36, 201), "giallo"), ((0, 0, 0, 36, 201), "rosso")],
+    ids=["caldo-giallo", "quasi_caldo-giallo", "quasi_caldo-rosso"],
+)
+async def test_canale_bianco_caldo_di_una_rgbww(
+    hass: HomeAssistant, banco, freezer, rgbww: tuple[int, ...], fisso: str
+) -> None:
+    """Un'altra automazione accende il solo bianco caldo di una rgbww (hs (30.6, 94.5)), o
+    quasi (hs (29.8, 83.1)): il colore si rimette. Prima valeva come il giallo e (il quasi
+    caldo, entro 30 gradi) come il rosso."""
+    alfa = LampadinaAColori("alfa", ColorMode.RGBWW)
+    segnale = await _fisso(hass, banco, freezer, [alfa], alfa.entity_id, fisso)
+    await _avanza(hass, freezer, 10)
+    await _servizio(hass, "light", "turn_on", alfa.entity_id, rgbww_color=list(rgbww))
+    await _avanza(hass, freezer, 1)
+    assert _turn_on(alfa) == 3
+    assert segnale._correzioni == {alfa.entity_id: 1}  # noqa: SLF001
+    assert _vicino(_hs(hass, alfa.entity_id), FISSI[fisso][3])
+
+
+async def test_bianco_caldo_scritto_dalla_lampadina_entro_5_s(
+    hass: HomeAssistant, banco, freezer
+) -> None:
+    """``Chiamata.coerente``: 1 s dopo il giallo del segnale la lampadina rgb scrive da sola un
+    bianco caldo di 2200 K (una breve mancanza di corrente che Home Assistant non vede): lo
+    stato porta il Context della chiamata del segnale ma non è il giallo mandato, il giallo si
+    rimette. Prima valeva come «nostro» e la lampadina restava bianca."""
+    alfa = LampadinaAColori("alfa", ColorMode.RGB)
+    segnale = await _fisso(hass, banco, freezer, [alfa], alfa.entity_id, "giallo")
+    await _avanza(hass, freezer, 1)
+    alfa.dalla_sua_app(rgb_color=color_util.color_temperature_to_rgb(2200))
+    await hass.async_block_till_done()
+    await _avanza(hass, freezer, 1)
+    assert _turn_on(alfa) == 2  # il segnale e il giallo rimesso
+    assert segnale._correzioni == {alfa.entity_id: 1}  # noqa: SLF001
+    assert _vicino(_hs(hass, alfa.entity_id), GIALLO)
+
+
+async def test_lampadina_del_gruppo_resa_bianco_caldo(
+    hass: HomeAssistant, banco, freezer
+) -> None:
+    """Gruppo di Home Assistant [alfa (rgb), beta (xy)] (``_rimanda``): un'altra automazione
+    chiede ad alfa 2400 K: il rosso si rimette su alfa, beta resta rossa."""
+    assert await async_setup_component(
+        hass,
+        "light",
+        {"light": [{"platform": "group", "name": "gruppo", "entities": ["light.alfa",
+                                                                          "light.beta"]}]},
+    )
+    alfa = LampadinaAColori("alfa", ColorMode.RGB)
+    beta = LampadinaAColori("beta", ColorMode.XY)
+    segnale = await _fisso(hass, banco, freezer, [alfa, beta], "light.gruppo", "rosso")
+    await _avanza(hass, freezer, 10)
+    assert (_turn_on(alfa), _turn_on(beta)) == (1, 1)
+    await _servizio(hass, "light", "turn_on", alfa.entity_id, color_temp_kelvin=2400)
+    await _avanza(hass, freezer, 1)
+    assert (_turn_on(alfa), _turn_on(beta)) == (3, 1)
+    assert segnale._correzioni == {alfa.entity_id: 1}  # noqa: SLF001
+    assert _vicino(_hs(hass, alfa.entity_id), ROSSO)
+    assert _vicino(_hs(hass, beta.entity_id), ROSSO)
+
+
+@pytest.mark.parametrize(
+    ("gamut", "fisso"),
+    [
+        (gamut, fisso)
+        for gamut in ("A", "B", "C")
+        for fisso in ("rosso", "giallo", "verde", "azzurro")
+        if gamut != "B" or fisso in ("rosso", "giallo")
+    ],
+)
+async def test_controllo_colore_reso_dalle_hue_nessuna_correzione(
+    hass: HomeAssistant, banco, freezer, gamut: str, fisso: str
+) -> None:
+    """Controllo: il colore fisso su una lampadina Hue (xy): la lampadina mostra il colore che
+    sa fare (rosso «gamut A» hs (359.3, 100), «gamut B» (16.5, 100), «gamut C» (10.1, 100);
+    giallo (51.7, 99.6), (49.1, 78), (49.3, 79); azzurro «gamut A» (188.4, 72.5)...), che vale
+    come il colore mandato: un solo comando in 30 s, nessuna correzione."""
+    alfa = LampadinaAColori("alfa", ColorMode.XY, gamut)
+    segnale = await _fisso(hass, banco, freezer, [alfa], alfa.entity_id, fisso)
+    await _avanza(hass, freezer, 30)
+    assert hass.states.get(alfa.entity_id).state == STATE_ON
+    assert _hs(hass, alfa.entity_id) == pytest.approx(resa_hue(FISSI[fisso][3], gamut), abs=1)
+    assert _turn_on(alfa) == 1
+    assert segnale._correzioni == {}  # noqa: SLF001
