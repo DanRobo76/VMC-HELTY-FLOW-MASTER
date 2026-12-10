@@ -17,7 +17,7 @@
    (``come_mandata`` in ``_luce_cambiata``), la lampadina di un gruppo (``_rimanda``) e un cambio
    entro 5 s da una chiamata del segnale (``Chiamata.coerente``). Il colore vale da
    ``SATURAZIONE_MIN`` (60) in su e mai fra le tinte dei bianchi caldi (``TINTE_DEI_BIANCHI``,
-   20-45 gradi; 10.3.12, audit della 10.3.12, A3-N1: prima 15-45 e da 75 in su, vedi
+   20-40 gradi; 10.3.12, audit della 10.3.12, A3-N1: prima 15-45 e da 75 in su, vedi
    ``test_v10312_audit2_segnale.py``; A3-N4: le prove sul bianco con i valori che Home
    Assistant scrive davvero per ogni modo colore, prima scritti a mano): i controlli con
    una lampadina Hue «gamut A» (viola hs (262.3, 67.5), azzurro (188.4, 72.5)) provano che i
@@ -404,10 +404,11 @@ async def test_il_bianco_non_vale_come_il_colore(
 
 def test_soglie_del_bianco() -> None:
     """Le soglie di ``colore_vicino``: il colore vale da ``SATURAZIONE_MIN`` (60) in su e mai
-    fra le ``TINTE_DEI_BIANCHI`` (20-45 gradi; 10.3.12, audit della 10.3.12, A3-N1: prima 15-45
-    con ``SATURAZIONE_MIN_BIANCHI`` = 75, tolta)."""
+    fra le ``TINTE_DEI_BIANCHI`` (20-40 gradi; 10.3.12, audit della 10.3.12, A3-N1: prima 15-45
+    con ``SATURAZIONE_MIN_BIANCHI`` = 75, tolta; poi 20-45, ma un giallo vicino che una Hue
+    mostra fra 42 e 45 gradi non valeva più come il giallo)."""
     assert modulo.SATURAZIONE_MIN == 60.0
-    assert modulo.TINTE_DEI_BIANCHI == (20.0, 45.0)
+    assert modulo.TINTE_DEI_BIANCHI == (20.0, 40.0)
     assert not hasattr(modulo, "SATURAZIONE_MIN_BIANCHI")
 
 
@@ -427,9 +428,8 @@ def test_soglie_del_bianco() -> None:
         ((49.1, 78.0), "xy", GIALLO),  # Hue «gamut B»
         ((106.0, 98.0), "hs", VERDE),
         ((5.0, 61.0), "hs", ROSSO),  # fuori dalle tinte dei bianchi basta 60
-        # 10.3.12 (audit della 10.3.12, A3-N1): fra le tinte dei bianchi (20-45) nessun colore
-        # vale come il giallo (prima (44.0, 76.0) valeva): il controllo appena fuori
-        ((45.5, 61.0), "hs", GIALLO),
+        ((44.0, 76.0), "hs", GIALLO),  # appena fuori dalle tinte dei bianchi (20-40)
+        ((45.5, 61.0), "hs", GIALLO),  # 10.3.12 (audit della 10.3.12, A3-N1)
     ],
 )
 def test_controllo_colori_del_segnale_arrotondati(

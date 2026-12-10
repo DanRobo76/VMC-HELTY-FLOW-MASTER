@@ -522,20 +522,23 @@ bianco freddo è vicino all'azzurro (hs (210, 15)): una lampadina diventata bian
 il colore del segnale e il colore non si rimetteva. Da 60 valgono ancora i colori delle
 lampadine che non arrivano al colore pieno (Hue «gamut A»: viola hs (262, 67), azzurro
 (188, 72); «gamut C»: azzurro (188, 78), giallo (49, 79))."""
-TINTE_DEI_BIANCHI = (20.0, 45.0)
+TINTE_DEI_BIANCHI = (20.0, 40.0)
 """10.3.12: le tinte (gradi) dei bianchi caldi, vicine al rosso e al giallo del segnale: fra
 queste tinte nessun colore della lampadina vale come un colore del segnale, a qualunque
 saturazione. Per Home Assistant i bianchi da circa 1200 a 5000 K hanno la tinta fra 20 e 31
-gradi, anche quelli che arrivano come colore a una lampadina rgb, rgbw, rgbww o xy senza la
+gradi (con la saturazione da 60 in su mai oltre 36: i due bianchi di una rgbww quasi spenti), anche quelli che arrivano come colore a una lampadina rgb, rgbw, rgbww o xy senza la
 temperatura di colore (2700 K → hs (28.4, 65.7); 2200 K → hs (29.8, 84.6) e, in xy, (29.7,
 83.1); 2000 K → hs (30.6, 94.5); il solo bianco caldo di una rgbww (0, 0, 0, 0, 255) → hs
 (30.6, 94.5)); quelli più freddi hanno la saturazione sotto ``SATURAZIONE_MIN`` (5000 K → hs
 (27, 19); 6500 K → (49, 2)). Il rosso e il giallo resi dalle lampadine stanno fuori: rosso Hue
 «gamut A» hs (359.3, 100), «gamut B» (16.5, 100), «gamut C» (10.1, 100); giallo da 49 gradi
-in su (Hue «gamut B» (49.1, 78), «gamut C» (49.3, 79)). 10.3.12 (audit della 10.3.12, A3-N1):
-prima le tinte erano 15-45 e da una saturazione di 75 il colore valeva ancora come il rosso o
-il giallo: i bianchi da 2000 a 2400 K e il canale bianco caldo delle rgbww valevano come il
-colore del segnale e il colore non si rimetteva."""
+in su (Hue «gamut B» (49.1, 78), «gamut C» (49.3, 79)), e anche un giallo appena più
+arancio chiesto da un'altra automazione (fino a 6 gradi meno) che una Hue «gamut B» o «gamut C»
+mostra da 42 gradi in su (hs (42.3, 81.2)). 10.3.12 (audit della 10.3.12, A3-N1): prima le
+tinte erano 15-45 e da una saturazione di 75 il colore valeva ancora come il rosso o il giallo:
+i bianchi da 2000 a 2400 K e il canale bianco caldo delle rgbww valevano come il colore del
+segnale e il colore non si rimetteva; con 20-45 quel giallo vicino su una Hue valeva come un
+colore cambiato da altri (un comando in più e una correzione consumata)."""
 GAMUT_HUE = (
     color_util.GamutType(
         color_util.XYPoint(0.704, 0.296),

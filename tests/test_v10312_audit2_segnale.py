@@ -5,8 +5,11 @@
    convertito in colore, hs (29-31, 76-95)), o il solo canale bianco caldo di una rgbww, valeva
    ancora come il rosso o il giallo del segnale e il colore non si rimetteva (release 10.3.12:
    «Se un'altra automazione rende bianca la lampadina, la VMC ora rimette il colore del
-   segnale»). Ora fra le ``TINTE_DEI_BIANCHI`` (20-45 gradi) nessun colore vale come un colore
-   del segnale, a qualunque saturazione. I controlli con le lampadine Hue «gamut A», «gamut B»
+   segnale»). Ora fra le ``TINTE_DEI_BIANCHI`` (20-40 gradi) nessun colore vale come un colore
+   del segnale, a qualunque saturazione (seguito: con 20-45, la prima correzione, un giallo
+   appena più arancio chiesto da un'altra automazione, che una Hue «gamut B» o «gamut C»
+   mostra fra 42 e 45 gradi, valeva come un colore cambiato: un comando in più; i bianchi con
+   la saturazione da 60 in su stanno fra 16 e 36 gradi). I controlli con le lampadine Hue «gamut A», «gamut B»
    e «gamut C» (il colore reso è il punto più vicino che la lampadina sa fare, come lo dice il
    bridge) provano che il rosso e il giallo resi dalle lampadine vere valgono ancora come il
    colore del segnale (nessuna correzione), come gli altri colori di «gamut A» (per loro la
@@ -383,6 +386,56 @@ async def test_controllo_colore_reso_dalle_hue_nessuna_correzione(
     assert _hs(hass, alfa.entity_id) == pytest.approx(resa_hue(FISSI[fisso][3], gamut), abs=1)
     assert _turn_on(alfa) == 1
     assert segnale._correzioni == {}  # noqa: SLF001
+
+
+def resa_di(hs: tuple[float, float], gamut: str) -> tuple[float, float]:
+    """Il colore ``hs`` chiesto da un'altra automazione come lo mostra una lampadina Hue del
+    ``gamut`` (Home Assistant lo manda in xy, il bridge lo porta nel triangolo)."""
+    xy = color_util.color_hs_to_xy(*hs)
+    if not color_util.check_point_in_lamps_reach(xy, GAMUT_HUE[gamut]):
+        xy = color_util.get_closest_point_to_point(xy, GAMUT_HUE[gamut])
+    return color_util.color_xy_to_hs(round(xy[0], 4), round(xy[1], 4))
+
+
+@pytest.mark.parametrize(
+    ("gamut", "spostamento", "saturazione"),
+    [
+        (gamut, dh, s)
+        for gamut in ("B", "C")
+        for dh, s in ((-6, 95), (-6, 100), (-5, 95), (-5, 100), (-4, 100))
+    ],
+)
+def test_giallo_vicino_reso_da_una_hue(gamut: str, spostamento: int, saturazione: int) -> None:
+    """A3-N1, seguito: un giallo appena più arancio (da 4 a 6 gradi meno del giallo del
+    segnale) chiesto da un'altra automazione a una Hue «gamut B» o «gamut C» (la più diffusa):
+    la lampadina lo mostra fra 42 e 45 gradi (hs (42.3, 81.2)... (44.9, 80.8)), lontano dai
+    bianchi, e vale come il giallo (su una lampadina che mostra i colori pieni vale entro 30
+    gradi). Con le tinte dei bianchi fino a 45 gradi (prima correzione di A3-N1) valeva come un
+    colore cambiato: un comando in più. Passa anche su 544baef (da 75 di saturazione valeva)."""
+    tinta = color_util.color_RGB_to_hs(*GIALLO)[0] + spostamento
+    resa = resa_di((tinta, saturazione), gamut)
+    assert 42 <= resa[0] <= 45 and resa[1] >= 80, resa
+    stato = State("light.alfa", STATE_ON, {"color_mode": "xy", "hs_color": resa, "brightness": 153})
+    assert come_mandata(stato, GIALLO, 60) is True
+
+
+@pytest.mark.parametrize("gamut", ["B", "C"])
+async def test_giallo_vicino_d_altri_su_una_hue(
+    hass: HomeAssistant, banco, freezer, gamut: str
+) -> None:
+    """A3-N1, seguito: giallo fisso su una Hue; 10 s dopo un'altra automazione chiede un giallo
+    appena più arancio (hs (45.8, 98), 6 gradi meno), che la lampadina mostra a 42-43 gradi:
+    vale come il giallo, nessuna correzione (il comando del segnale e quello dell'automazione)."""
+    alfa = LampadinaAColori("alfa", ColorMode.XY, gamut)
+    segnale = await _fisso(hass, banco, freezer, [alfa], alfa.entity_id, "giallo")
+    await _avanza(hass, freezer, 10)
+    tinta = color_util.color_RGB_to_hs(*GIALLO)[0] - 6
+    await _servizio(hass, "light", "turn_on", alfa.entity_id, hs_color=[tinta, 98])
+    await _avanza(hass, freezer, 3)
+    assert 42 <= _hs(hass, alfa.entity_id)[0] <= 45
+    assert _turn_on(alfa) == 2
+    assert segnale._correzioni == {}  # noqa: SLF001
+    assert _testo(hass) == "Giallo fisso"
 
 
 # ================================== 2. A3-N2: il colore come lo mostra una Hue «gamut B»
