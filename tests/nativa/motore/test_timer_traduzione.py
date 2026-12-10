@@ -41,8 +41,20 @@ from .traduci_jinja import NonTraducibile
 # m0385 e m0386 dalla correzione A4-N1: l'entità non è nota prima); i 10 modelli nuovi della 10.3.12 (1 del Registro, 9 del
 # Rimando) spostano di 10 gli ultimi tre (m0396, m0800 e m0969 della 10.3.11). Con la correzione
 # A4-N1 (10.3.12) l'automazione dell'aria scambiata, la prima del package, ha 3 modelli in più (5
-# nuovi, 2 tolti; 1 in più prima dei primi due): +1 i primi due, +3 gli altri.
-INSTRADATI = ["m0012", "m0016", "m0350", "m0353", "m0382", "m0385", "m0386", "m0409", "m0813", "m0982"]
+# nuovi, 2 tolti; 1 in più prima dei primi due): +1 i primi due, +3 gli altri. 10.3.12 (audit
+# 10.3.12, A1-N1): i 32 modelli nuovi dei cicli delle allerte che impongono la velocità spostano di
+# 32 gli ultimi due (m0813 e m0982). 10.3.12 (audit 10.3.12, A1-N7): il Rimando della Scelta legge
+# anche la memoria della nuova allerta («is_state(memoria_superiore, 'on')») nella condizione del segno
+# per la nuova allerta (m0387) e nella fine dell'attesa della sua memoria (m0386); i modelli, numerati
+# in ordine di testo, diventano m0382 e m0391 (fine dell'attesa della memoria e condizione finale,
+# che ora guardano anche il Congelamento e il Δ Temp.) e m0390 (la condizione del segno); i 5 modelli
+# nuovi del Rimando spostano di 5 gli ultimi tre. 10.3.12 (audit 10.3.12, A1-N3): il Rimando legge
+# anche la memoria dell'allerta in corso dopo un comando nuovo («is_state(memoria_ora, 'on')» nella
+# scelta da segnare subito, m0382); gli 8 modelli nuovi spostano di 7 i cinque del Rimando (m0389,
+# m0393, m0394, m0397, m0398) e di 8 gli ultimi tre. 10.3.12 (audit 10.3.12, A1-N4): i 4 modelli nuovi
+# della fine del Congelamento spostano di 4 gli ultimi due (m0858 e m1027).
+INSTRADATI = ["m0012", "m0016", "m0350", "m0353", "m0382", "m0389", "m0393", "m0394", "m0397", "m0398", "m0422",
+              "m0862", "m1031"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
@@ -76,8 +88,10 @@ async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
     assert motore_t.count("'platform': 'motore_timer'") == 1
     # letture
     letture = Counter(re.findall(r"c\.timer\.(\w+)", modelli_t))
-    # 10.3.12: + 3 is_state del Rimando della Scelta (la memoria dell'allerta, m0382, m0385, m0386)
-    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 6}
+    # 10.3.12: + 3 is_state del Rimando della Scelta (la memoria dell'allerta, m0382, m0385, m0386);
+    # 10.3.12 (audit 10.3.12, A1-N7): + 2, la memoria della nuova allerta (m0386, m0387); A1-N3: + 1, la
+    # memoria dell'allerta in corso dopo un comando nuovo (m0382)
+    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 9}
     assert "c.timer." not in modelli
 
     # nient'altro: tolte le differenze contate, il testo è lo stesso

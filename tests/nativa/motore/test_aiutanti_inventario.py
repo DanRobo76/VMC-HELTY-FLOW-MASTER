@@ -124,8 +124,14 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # (A4-N1): le variabili ``giorno_trigger`` e ``giorno_totali``, le due condizioni del giorno nuovo e
     # della prima data al posto delle due su ``trigger.platform`` del trigger delle 00:00:00, i due
     # valori della data salvata; 10.3.12 (audit 10.3.12, A4-X2): +2, il ricambio completato con «0 secondi»
-    # somma anche l'incremento del secondo al totale (bersaglio e valore, gli stessi testi del ramo dopo)
-    assert sum(inv.modelli.values()) == 3485
+    # somma anche l'incremento del secondo al totale (bersaglio e valore, gli stessi testi del ramo dopo);
+    # audit 10.3.12, A1-N7: +5 nel Rimando della Scelta (variabili ``superiore`` e
+    # ``memoria_superiore``, la condizione del segno per la nuova allerta, il valore scritto, l'attesa della sua memoria);
+    # audit 10.3.12, A1-N3: +8 nel Rimando della Scelta (variabili ``allerta_scelta``, ``nuovi``, ``attesi``,
+    # ``ultimo``, ``allerta_ora``, ``memoria_ora`` e ``segna_subito``, la condizione dell'attesa del comando nuovo);
+    # audit 10.3.12, A1-N4: +4 nella fine del Congelamento (la variabile ``scelta_fine_congelamento``, la sua
+    # condizione, le due memorie del cambio)
+    assert sum(inv.modelli.values()) == 3502
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -134,7 +140,18 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # restano 21); +3 nell'aria scambiata (A4-N1): 5 testi nuovi (la data del trigger, la data salvata, le
     # due condizioni del giorno nuovo e della prima data, il valore scritto) e 2 tolti (le due condizioni
     # su ``trigger.platform`` del trigger delle 00:00:00)
-    assert len(inv.posti) == 1050
+    # 10.3.12 (audit 10.3.12, A1-N1): +32, i controlli (fine giro e dopo il ciclo) dei 24 cicli che impongono la
+    # velocità di un'allerta e memorizzano una velocità: scelta registrata salvo la velocità memorizzata (Congelamento
+    # 8 velocità, Δ Temp. 8, Lim. Δ PdR 7: 46 testi nuovi) al posto dei testi di prima (14 non più usati)
+    # 10.3.12 (audit 10.3.12, A1-N7): +5, i modelli nuovi del Rimando della Scelta (Congelamento o Δ Temp. iniziato
+    # mentre il Rimando aspetta la memoria dell'allerta segnata)
+    # 10.3.12 (audit 10.3.12, A1-N3): +8, i testi nuovi del Rimando della Scelta (l'allerta con una velocità
+    # memorizzata alla scelta, il calcolo dell'allerta senza la lettura dopo l'attesa, i comandi nuovi e attesi, l'ora
+    # dell'ultimo, la memoria dell'allerta in corso, la scelta da segnare subito, l'attesa del comando nuovo; la
+    # condizione dopo l'attesa e quella della lettura cambiano testo)
+    # 10.3.12 (audit 10.3.12, A1-N4): +4, la velocità scelta durante il Congelamento che diventa la memoria prima del
+    # ripristino (la variabile, la sua condizione, la memoria da accendere e quelle da spegnere)
+    assert len(inv.posti) == 1099
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -155,9 +172,12 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # Selected … Entity» (dalla 10.3.7 il contesto del cambio dell'elenco, 7) e, dalla 10.3.7,
     # come variabile ``context`` (1: la corsa della finestra Opzioni memorizza il suo); mai
     # ``this``; 10.3.12: +2 ``last_changed``, la lettura fallita e la fine del riallineamento nella
-    # scelta letta dopo letture fallite del Registro Comandi e Scelte
+    # scelta letta dopo letture fallite del Registro Comandi e Scelte; 10.3.12 (audit 10.3.12, A1-N7): +1
+    # ``last_changed``, il Δ Temp. attivato (sensore 'Si' da almeno l'attesa del suo trigger) che ferma la
+    # ripetizione degli invii del Rimando della Scelta; A1-N4: +2 ``last_changed``, l'inizio (spia) e la fine
+    # (sensore) del Congelamento confrontati con l'ora dell'Ultima Scelta prima del ripristino
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1007,
+        "last_changed": 1010,
         "context": 11,
         "last_reported": 1,
     }

@@ -18,10 +18,16 @@ Letture Ravvicinate.
    VMC vista OFF-Line dal controllo Ping anche con la velocità già leggibile. Adesso partono e continuano con la VMC
    ON-Line o con la velocità leggibile; i tempi non cambiano.
 
-Ogni prova qui sotto non passa sulla 10.3.11 (15ba182) e passa con la 10.3.12, tranne quelle con «controllo» nel
-nome, che passano su tutte e due. Le prove «automazione_vera» fanno girare l'automazione del package in Home
-Assistant con l'orologio finto; il motore della modalità nativa esegue gli stessi modelli (il codice generato è
-controllato da tests/nativa/motore/test_traduzione_fase4.py).
+Con la 10.3.12 passano tutti i 99 casi di questo file. Sulla 10.3.11 (15ba182, con questo file e
+tests/test_v10312_conferma.py copiati nella sua cartella tests) 81 non passano e 18 passano (audit 10.3.12, A1-N6:
+prima qui c'era scritto che non passava nessuna prova senza «controllo» nel nome): le 6 prove con «controllo» nel
+nome e 12 casi di prove parametrizzate in cui la 10.3.11 dava già l'esito atteso, 1 di
+test_registro_ora_delle_letture_dopo_letture_fallite e 7 di test_registro_scelta_dopo_letture_fallite (nessuna ora o
+scelta da annotare) e 4 di test_letture_ravvicinate_con_la_velocita_leggibile (VMC ON-Line: le letture partono anche
+sulla 10.3.11; VMC OFF-Line con la velocità non leggibile: non partono su nessuna delle due). Le prove
+«automazione_vera» fanno girare l'automazione del package in Home Assistant con l'orologio finto; il motore della
+modalità nativa esegue gli stessi modelli (il codice generato è controllato da
+tests/nativa/motore/test_traduzione_fase4.py).
 """
 
 from __future__ import annotations
@@ -282,9 +288,14 @@ async def test_copie_dei_trigger_di_memoria_come_il_trigger(hass: HomeAssistant,
 
 
 def _variabili_rimando(hass: HomeAssistant, indice: int) -> dict:
-    (variabili,) = [p["variables"] for p in _rimando()["actions"] if "chiave" in p.get("variables", {})]
-    valori = {"indice": indice}
-    for nome in ("chiave", "allerta", "memoria"):
+    # 10.3.12 (audit 10.3.12, A1-N3): ``chiave`` sta nelle variabili calcolate dopo l'attesa del comando in viaggio,
+    # con l'allerta in corso senza la lettura; il calcolo dell'allerta guarda prima la scelta da segnare subito (qui no)
+    blocchi = [p["variables"] for p in _rimando()["actions"] if "variables" in p]
+    (prima,) = [b for b in blocchi if "chiave" in b]
+    (variabili,) = [b for b in blocchi if "allerta" in b]
+    valori = {"indice": indice, "segna_subito": False, "allerta_ora": ""}
+    valori["chiave"] = _rendi(hass, prima["chiave"], valori).strip()
+    for nome in ("allerta", "memoria"):
         valori[nome] = _rendi(hass, variabili[nome], valori).strip()
     return valori
 
@@ -293,7 +304,9 @@ def _variabili_rimando(hass: HomeAssistant, indice: int) -> dict:
     ("congelamento", 0, "congelamento"),
     ("delta", 1, "delta"),
     ("pdr", 0, "pdr"),
-    ("congelamento", 2, ""),   # VMC non alla velocità dell'allerta
+    # 10.3.12 (audit 10.3.12, A1-N7): con il Congelamento in corso la scelta si segna sempre per il Congelamento, anche
+    # con la VMC non ancora a Velocità 0 (prima: '', e il Rimando mandava la scelta con il Congelamento in corso)
+    ("congelamento", 2, "congelamento"),
     ("delta", 0, ""),
     ("pdr", 1, ""),
     (None, 0, ""),             # nessuna allerta
@@ -333,7 +346,8 @@ async def test_rimando_delta_non_con_una_memoria_del_congelamento(hass: HomeAssi
 def _modelli_del_segno() -> dict[str, str]:
     """I modelli del Rimando che segnano la scelta per l'allerta, aspettano la sua memoria e decidono se rimandare."""
     (blocco,) = [p for p in _rimando()["actions"] if "if" in p and "then" in p]
-    (segna, attesa, togli) = blocco["then"]
+    # 10.3.12 (audit 10.3.12, A1-N7): tra l'attesa e il segno tolto, la nuova allerta iniziata (variabili e segno)
+    (segna, attesa, _superiore, _nuovo_segno, togli) = blocco["then"]
     (condizione,) = [p for p in _rimando()["actions"] if str(p.get("alias", "")).startswith("Nessuna di queste allerte")]
     return {"se": blocco["if"][0]["value_template"], "segno": segna["data"]["value"],
             "attesa": attesa["repeat"]["until"][0]["value_template"], "ancora": togli["if"][0]["value_template"],
@@ -349,7 +363,7 @@ async def test_rimando_modelli_del_segno(hass: HomeAssistant, allerta: str) -> N
     m = _modelli_del_segno()
     memoria = MEMORIE[allerta].format("3")
     v = {"allerta": allerta, "memoria": memoria, "trigger": {"to_state": _Stato("00003|100.0|scheda")},
-         "repeat": {"index": 1}}
+         "repeat": {"index": 1}, "superiore": ""}
     _allerta_in_corso(hass, allerta, IMPOSTA[allerta])
     assert _vero(hass, m["se"], v) is True
     assert _vero(hass, m["se"], {**v, "allerta": ""}) is False
@@ -702,6 +716,10 @@ def test_descrizioni_aggiornate() -> None:
     """Le descrizioni delle automazioni dicono il comportamento nuovo."""
     assert "la prima velocità letta dopo letture fallite" in _registro()["description"]
     assert "salvo la Velocità 1" in _registro()["description"]
-    assert "Non rimanda nemmeno con il Congelamento, il Δ Temp. o il Lim. Δ Punto di Rugiada in corso" in (
-        _rimando()["description"])
+    # 10.3.12 (audit 10.3.12, A1-N7): il Congelamento in corso conta sempre, il Δ Temp. e il Lim. Δ PdR con la VMC alla
+    # loro velocità; la nuova allerta iniziata durante l'attesa e la ripetizione fermata
+    assert ("Non rimanda nemmeno con il Congelamento in corso, o con il Δ Temp. o il Lim. Δ Punto di Rugiada in corso e "
+            "la VMC alla loro velocità") in _rimando()["description"]
+    assert "la segna per la nuova allerta" in _rimando()["description"]
+    assert "Smette di rimandare la scelta anche se inizia il Congelamento o il Δ Temp." in _rimando()["description"]
     assert "con la sua velocità leggibile" in _letture_ravvicinate()["description"]

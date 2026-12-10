@@ -6,8 +6,15 @@
   (vel_prima_del_comando). Scegliendo proprio quella velocità (anche dalla finestra Telecomando, già registrata dal
   Registro Comandi e Scelte) il comando veniva rimandato circa 1 s dopo la scelta. Ora ogni ciclo memorizza anche l'ora
   del comando (ora_prima_del_comando, come l'ora del Registro: secondi con un decimale) e si ferma anche quando, dopo
-  quell'ora, è stata registrata una scelta dell'utente, qualunque velocità (SCELTA). Le allerte che impongono comunque
-  la loro velocità (Congelamento, Δ Temp.) la reimpongono con i loro trigger, come per le altre scelte.
+  quell'ora, è stata registrata una scelta dell'utente, qualunque velocità (SCELTA).
+  10.3.12 (audit 10.3.12, A1-N1 e A1-N6): qui c'era scritto che le allerte che impongono comunque la loro velocità
+  (Congelamento, Δ Temp.) la reimpongono con i loro trigger, ma nessuna prova lo controllava ed era falso: scegliendo
+  la velocità di prima del comando mentre il comando dell'allerta è in viaggio la lettura non cambia, nessun trigger
+  di memoria riparte e la VMC restava alla velocità scelta per tutta l'allerta. Ora nei 24 cicli che impongono la
+  velocità di un'allerta e memorizzano una velocità X (Congelamento 8, Δ Temp. 8, Lim. Δ PdR 8: 48 controlli
+  dell'automazione) l'uscita SCELTA vale salvo la scelta della velocità X (SCELTA_SALVO): con quella il ciclo ripete
+  il comando dell'allerta (Foglio C6, D6, F6, A27); con un'altra velocità si ferma e la reimpone il trigger di memoria
+  di quella velocità. Le prove (anche con i passi veri dell'automazione) sono in test_v10312_audit2_allerte.py.
 - A2-R2 (Foglio A25 N.B. «SE ALL'ENTRATA NELLA FASCIA LA VMC E' ON-LINE MA LA SUA VELOCITA' NON SI LEGGE PER 32
   SECONDI, IL COMANDO DELLA FASCIA SI INTERROMPE E SI ACCENDE LA SPIA COMANDO NON ESEGUITO DEL CALENDARIO»): il
   controllo «velocità raggiunta» usava lo Status Ventilazione, che con la velocità non leggibile mostra l'ultima lettura
@@ -54,10 +61,20 @@ ORA = "{{ as_timestamp(now()) | round(1) }}"
 MEMORIA = {"vel_prima_del_comando": f"{{{{ states('{LETTURA}') }}}}", "ora_prima_del_comando": ORA}
 # ciò che nei controlli del ciclo segue la «velocità raggiunta»
 DOPO_RAGGIUNTA = f" and {FRESCA} or {UTENTE} or {SCELTA}"
+# 10.3.12 (audit 10.3.12, A1-N1): uscita SCELTA dei 24 cicli delle allerte che memorizzano la velocità X (codice)
+CODICI = ("00000", "00001", "00002", "00003", "00004", "00005", "00006", "00007")
+
+
+def _scelta_salvo(codice: str) -> str:
+    return f"({SCELTA} and states('{SCELTE}').split('|')[0] != '{codice}')"
+
+
 COMANDO = re.compile(r"^shell_command\.vmc_master_(velocita_[0-4]|notturna|freecooling|iperventilazione|\{\{.*\}\})$")
 CAMBIO = f"states('{LETTURA}') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']"
 FISSATI = {"memorie_automazione": 213, "memorie_package": 2, "until_automazione": 210, "until_package": 360,
-           "dopo_ciclo_automazione": 135, "cambio_automazione": 1, "cicli_automazione": 211, "cicli_package": 360}
+           "dopo_ciclo_automazione": 135, "cambio_automazione": 1, "cicli_automazione": 211, "cicli_package": 360,
+           # 10.3.12 (audit 10.3.12, A1-N1): controlli (until e dopo il ciclo) dei 24 cicli delle allerte con SCELTA_SALVO
+           "salvo_automazione": 48}
 
 _ENV = jinja2.Environment()
 _CACHE: dict[str, Any] = {}
@@ -158,20 +175,25 @@ def test_ogni_controllo_del_ciclo_ha_la_scelta_e_la_lettura_dopo_il_comando() ->
                 e = e.node
             parti = _disgiunti(e)
             if _nodo(UTENTE) in parti:
-                assert parti[1] == _nodo(UTENTE) and parti[2] == _nodo(SCELTA), testo[:300]
+                # 10.3.12 (audit 10.3.12, A1-N1): nei cicli delle allerte SCELTA salvo la velocità memorizzata
+                salvo = parti[2] in [_nodo(_scelta_salvo(x)) for x in CODICI]
+                assert parti[1] == _nodo(UTENTE) and (parti[2] == _nodo(SCELTA) or salvo), testo[:300]
+                if salvo:
+                    conti[f"salvo_{file}"] = conti.get(f"salvo_{file}", 0) + 1
                 assert isinstance(parti[0], nodes.And) and parti[0].right == _nodo(FRESCA), testo[:300]
                 chiave = f"{'until' if ruolo == 'until' else 'dopo_ciclo'}_{file}"
             else:
                 assert ruolo == "until" and parti[:2] == [_nodo(CAMBIO), _nodo(SCELTA)], testo[:300]
                 chiave = f"cambio_{file}"
             conti[chiave] = conti.get(chiave, 0) + 1
-    attesi = {k: v for k, v in FISSATI.items() if k.split("_")[0] in ("until", "dopo", "cambio")}
+    attesi = {k: v for k, v in FISSATI.items() if k.split("_")[0] in ("until", "dopo", "cambio", "salvo")}
     assert conti == attesi, conti
 
 
 def test_ogni_ciclo_di_comando_si_ferma_con_la_scelta_dell_utente() -> None:
     """571 cicli che mandano un comando alla VMC (211 + 360): ognuno ha l'uscita SCELTA nel suo until e la
-    memoria dell'ora del comando prima di lui (nessun ciclo nuovo senza)."""
+    memoria dell'ora del comando prima di lui (nessun ciclo nuovo senza). 10.3.12 (audit 10.3.12, A1-N1): nei 24 cicli
+    delle allerte che impongono la velocità l'uscita è SCELTA salvo la velocità memorizzata (contiene SCELTA)."""
     for nome, chiave in (("vmc_master_automazione.txt", "cicli_automazione"), ("vmc_master.yaml", "cicli_package")):
         cicli = _cicli(nome)
         assert len(cicli) == FISSATI[chiave], (nome, len(cicli))
@@ -185,7 +207,10 @@ def test_nessun_controllo_con_la_lettura_di_prima_del_comando() -> None:
     comando (forma della 10.3.11)."""
     for nome in ("vmc_master_automazione.txt", "vmc_master.yaml"):
         testo = (PKG / nome).read_text(encoding="utf-8")
-        assert testo.count(UTENTE) == testo.count(DOPO_RAGGIUNTA) > 300, nome
+        # 10.3.12 (audit 10.3.12, A1-N1): nei 48 controlli dei cicli delle allerte dopo UTENTE c'è SCELTA_SALVO
+        salvo = sum(testo.count(f" and {FRESCA} or {UTENTE} or {_scelta_salvo(x)}") for x in CODICI)
+        assert salvo == (48 if nome == "vmc_master_automazione.txt" else 0), (nome, salvo)
+        assert testo.count(UTENTE) == testo.count(DOPO_RAGGIUNTA) + salvo > 300, nome
 
 
 # ------------------------------------------------------------------------------------------------ resa (Home Assistant)
@@ -211,22 +236,30 @@ async def test_a1r2_la_scelta_della_velocita_di_prima_ferma_ogni_ciclo(hass: Hom
     """A1-R2 su tutti i 706 controlli della classe, resi con il motore dei template di Home Assistant: la VMC è
     tornata alla velocità di prima del comando (lettura uguale a vel_prima_del_comando, ancora da confermare).
     - scelta dell'utente registrata DOPO l'ora del comando (finestra Telecomando, App, telecomando della VMC): il
-      ciclo si ferma (sulla 10.3.11 continuava e il comando veniva rimandato);
+      ciclo si ferma (sulla 10.3.11 continuava e il comando veniva rimandato); 10.3.12 (audit 10.3.12, A1-N1): tranne
+      i 6 controlli dei 3 cicli delle allerte che memorizzano proprio la Velocità 2 (Congelamento, Δ Temp., Lim. Δ
+      PdR), che continuano: la VMC va riportata alla velocità dell'allerta;
     - scelta registrata PRIMA dell'ora del comando (è la scelta che il ramo sta già gestendo): il ciclo continua."""
     _stati_base(hass)
     ora = 1_800_000_000.0
     hass.states.async_set(LETTURA, "Velocità 2")
     hass.states.async_set(STATUS, "unavailable")  # nessuna lettura dopo il comando: velocità raggiunta non confermata
     sbagliati = []
+    allerte = 0
     for nome in ("vmc_master_automazione.txt", "vmc_master.yaml"):
         for ruolo, testo in _controlli(nome):
             hass.states.async_set(SCELTE, f"00002|{ora + 3.0}|scheda")
-            if not _esito(hass, ruolo, testo, _variabili("Velocità 2", ora)):
+            if _scelta_salvo("00002") in testo:   # 10.3.12 (audit 10.3.12, A1-N1)
+                allerte += 1
+                if _esito(hass, ruolo, testo, _variabili("Velocità 2", ora)):
+                    sbagliati.append(("scelta della velocità memorizzata ferma il ciclo dell'allerta", nome, testo[:120]))
+            elif not _esito(hass, ruolo, testo, _variabili("Velocità 2", ora)):
                 sbagliati.append(("scelta dopo il comando non ferma il ciclo", nome, testo[:120]))
             hass.states.async_set(SCELTE, f"00002|{ora}|lettura")
             if _esito(hass, ruolo, testo, _variabili("Velocità 2", ora)):
                 sbagliati.append(("scelta di prima del comando ferma il ciclo", nome, testo[:120]))
     assert sbagliati == [], (len(sbagliati), sbagliati[:5])
+    assert allerte == 6, allerte
 
 
 def _con_velocita_fissa() -> Iterator[tuple[str, str, str, str]]:
@@ -313,8 +346,10 @@ def _modelli_nativi_della_classe() -> list[Any]:
 
 
 async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) -> None:
-    """Gli stessi controlli nel motore nativo (generato_fase4, rigenerato dal package): 48 modelli, 47 con la
-    velocità raggiunta (A2-R2) e 1 senza (umidita_velocita_0). Ogni modello si rende con il
+    """Gli stessi controlli nel motore nativo (generato_fase4, rigenerato dal package): 80 modelli, 79 con la
+    velocità raggiunta (A2-R2) e 1 senza (umidita_velocita_0); 10.3.12 (audit 10.3.12, A1-N1): +32 dei cicli delle
+    allerte che impongono la loro velocità, con SCELTA salvo la velocità memorizzata (si fermano come gli altri tranne
+    che con la scelta di quella velocità). Ogni modello si rende con il
     motore nativo (``Contesto.testo``, nomi della fase 4: spie del Calendario binary_sensor) e con Home Assistant
     (stesso testo Jinja con i nomi della fase 4) in quattro situazioni; i testi devono coincidere e:
     - A1-R2: velocità di prima del comando di nuovo letta e scelta dell'utente registrata dopo il comando: si ferma;
@@ -328,8 +363,8 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
     mappa = mappa_fase4().entita
     c = Contesto(hass)
     modelli = _modelli_nativi_della_classe()
-    assert len(modelli) == 48, len(modelli)
-    assert sum(UTENTE in f.sorgente for f in modelli) == 47
+    assert len(modelli) == 80, len(modelli)   # 10.3.12 (audit 10.3.12, A1-N1): +32 dei cicli delle allerte
+    assert sum(UTENTE in f.sorgente for f in modelli) == 79
     ora = 1_800_000_000.0
 
     def imposta(stati: dict[str, str]) -> None:
@@ -356,7 +391,8 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
     for f in modelli:
         # A1-R2: VMC di nuovo alla velocità di prima del comando, scelta dell'utente dopo il comando
         imposta({LETTURA: "Velocità 2", STATUS: "unavailable", SCELTE: f"00002|{ora + 3.0}|scheda"})
-        assert ferma(f, _variabili("Velocità 2", ora)), f.__name__
+        # 10.3.12 (audit 10.3.12, A1-N1): il ciclo dell'allerta che ha memorizzato la Velocità 2 non si ferma
+        assert ferma(f, _variabili("Velocità 2", ora)) is not (_scelta_salvo("00002") in f.sorgente), f.__name__
         imposta({SCELTE: f"00002|{ora}|lettura"})
         assert not ferma(f, _variabili("Velocità 2", ora)), f.__name__
         if UTENTE not in f.sorgente:
@@ -377,4 +413,4 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
         if m is not None:
             assert confermate == [m.group(1) or _variabili("", ora)[m.group(2)]], (f.__name__, confermate)
             controllati += 1
-    assert controllati == 36, controllati
+    assert controllati == 68, controllati  # 10.3.12 (audit 10.3.12, A1-N1): +32 modelli delle allerte
