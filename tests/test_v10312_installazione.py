@@ -6,9 +6,11 @@ Le prove dell'audit (``a5-scratch/prove``) diventate test permanenti: falliscono
 - R1: il Profilo Inizializzazione automatico di una VMC nuova non si perde scaricando la voce
   (Ricarica, Cambia IP, Disattiva) con la VMC OFF-Line dopo i 140 s, senza errori nel registro;
   «Status VMC» non passa per «ON-Line» con la VMC spenta mentre la voce si scarica.
-- R3: «Password della rete VMC» con la regola della VMC (da 8 a 32 caratteri ASCII).
+- R3: «Password della rete VMC» con la regola della VMC (da 8 a 32 caratteri ASCII; 10.3.12,
+  audit 10.3.12, A5-R3b: tra lettere senza accenti, numeri e $ @ ! % ? &).
 - R4: Prima Installazione, collegamento non riuscito a finestra chiusa: una notifica.
-- R6: VMC aggiunta spenta: il titolo diventa il nome della VMC quando torna ON-Line.
+- R6: VMC aggiunta spenta: il titolo diventa il nome della VMC quando torna ON-Line (10.3.12,
+  audit 10.3.12, A5-N5: si rilegge finché il nome non si legge).
 - R8: nessun nome di entità con spazi in testa o in coda.
 - R10 (rilievo non confermato, nessuna correzione): aperto il Pannello Informazioni la scheda
   controlla le release (al massimo una volta al minuto), come dicono i README.
@@ -294,8 +296,12 @@ def _richiesta(password_vmc: str) -> dict[str, str]:
         ("0123456789abcdef" * 4, "invalid_ap_password"),  # 64 cifre esadecimali
         ("1234567", "invalid_ap_password"),
         ("", "invalid_ap_password"),
-        ("pässwörd", "unsupported_encoding"),  # come la password del Wi-Fi di casa
-        ("12345678*", "ambiguous_padding"),
+        # 10.3.12 (audit 10.3.12, A5-R3b): prima «unsupported_encoding» e «ambiguous_padding»
+        # (come la password del Wi-Fi di casa); ora la regola dei caratteri della VMC, con il
+        # suo errore
+        ("pässwörd", "invalid_ap_password"),
+        ("12345678*", "invalid_ap_password"),
+        ("A1$@!%?&-_ .,;:#", "invalid_ap_password"),  # prima fra le accettate
     ],
 )
 def test_r3_password_rete_vmc_rifiutata(password_vmc: str, codice: str) -> None:
@@ -306,16 +312,19 @@ def test_r3_password_rete_vmc_rifiutata(password_vmc: str, codice: str) -> None:
 
 
 def test_r3_messaggio_della_lunghezza() -> None:
-    """Il messaggio del motore (mostrato in italiano) dice i limiti, come la traduzione."""
+    """Il messaggio del motore (mostrato in italiano) dice i limiti, come la traduzione.
+    10.3.12 (audit 10.3.12, A5-R3b): anche i caratteri ammessi."""
     with pytest.raises(motore.Failure) as errore:
         motore.normalize_request(_richiesta("a" * 40))
     assert errore.value.message == (
-        "Password della rete VMC non valida: da 8 a 32 caratteri (quella di fabbrica è "
-        "12345678)."
+        "La password della rete VMC deve avere da 8 a 32 caratteri tra lettere senza "
+        "accenti, numeri e $ @ ! % ? & (quella di fabbrica è 12345678)."
     )
 
 
-@pytest.mark.parametrize("password_vmc", ["12345678", "x" * 32, "A1$@!%?&-_ .,;:#"])
+# 10.3.12 (audit 10.3.12, A5-R3b): «A1$@!%?&-_ .,;:#» passa fra le rifiutate (- _ spazio
+# . , ; : # non sono fra i caratteri della VMC)
+@pytest.mark.parametrize("password_vmc", ["12345678", "x" * 32, "A1$@!%?&zZ9"])
 def test_r3_password_rete_vmc_accettata(password_vmc: str) -> None:
     motore.normalize_request(_richiesta(password_vmc))
 
@@ -494,51 +503,22 @@ async def test_r4_nuovo_collegamento_toglie_la_notifica(hass: HomeAssistant) -> 
 
 async def test_r4_errore_gia_arrivato_e_finestra_chiusa(hass: HomeAssistant) -> None:
     """Il collegamento è finito con un errore che la finestra non ha ancora mostrato e la
-    finestra si chiude: la notifica arriva lo stesso (l'errore non resta in un compito che
-    nessuno legge)."""
-    assert await async_setup_component(hass, "persistent_notification", {})
-    with patch.object(pi, "ultima_vmc", lambda _c: {}):
-        r = await hass.config_entries.flow.async_init(
-            DOMAIN, context={"source": config_entries.SOURCE_USER}
-        )
-    flusso = hass.config_entries.flow._progress[r["flow_id"]]
-    finito = hass.loop.create_future()
-    finito.set_exception(pi.Failure("back_to_access_point", "La VMC è tornata in Access Point."))
-    flusso._azione, flusso._task = "configure", finito
-    hass.config_entries.flow.async_abort(r["flow_id"])
-    await hass.async_block_till_done()
+    finestra si chiude: la notifica arriva lo stesso.
+
+    10.3.12 (audit 10.3.12, A5-N1): riscritto con il flusso vero. Prima metteva a mano un
+    compito finito in ``_task``, stato che Home Assistant non crea (legge subito l'errore e
+    porta la finestra a «progress_done»); quello vero non dava la notifica. Il controllo
+    «lavoro finito senza errore da notificare» (collegamento riuscito, verifica) è in
+    test_v10312_audit2_installazione.py."""
+    m = MotoreFinto()
+    with _motore_finto(m):
+        fid = await _fino_al_collegamento(hass)
+        await _motore_finito(hass, m)
+        passo = hass.config_entries.flow._progress[fid].cur_step
+        assert passo["type"].value == "progress_done" and passo["step_id"] == "errore"
+        hass.config_entries.flow.async_abort(fid)
+        await hass.async_block_till_done()
     assert list(_notifiche_vmc(hass)) == [f"{DOMAIN}_collegamento"]
-
-
-@pytest.mark.parametrize(
-    ("azione", "esito"),
-    [
-        ("configure", None),  # collegamento riuscito, non ancora mostrato
-        ("verify", pi.Failure("verification_timeout", "Nessuna risposta.")),
-    ],
-    ids=["collegamento_riuscito", "verifica_non_riuscita"],
-)
-async def test_r4_lavoro_finito_e_finestra_chiusa_senza_notifica(
-    hass: HomeAssistant, azione: str, esito: pi.Failure | None
-) -> None:
-    """Chiusa la finestra con un lavoro finito e non ancora mostrato: notifica solo per un
-    collegamento non riuscito (un collegamento riuscito si riprende con «Continua con la VMC
-    appena collegata», una verifica si rifà riaprendo)."""
-    assert await async_setup_component(hass, "persistent_notification", {})
-    with patch.object(pi, "ultima_vmc", lambda _c: {}):
-        r = await hass.config_entries.flow.async_init(
-            DOMAIN, context={"source": config_entries.SOURCE_USER}
-        )
-    flusso = hass.config_entries.flow._progress[r["flow_id"]]
-    finito = hass.loop.create_future()
-    if esito is None:
-        finito.set_result({"ip": "192.168.1.50"})
-    else:
-        finito.set_exception(esito)
-    flusso._azione, flusso._task = azione, finito
-    hass.config_entries.flow.async_abort(r["flow_id"])
-    await hass.async_block_till_done()
-    assert not _notifiche_vmc(hass)
 
 
 async def test_r4_ricerca_non_riuscita_dopo_la_chiusura_nessuna_notifica(
@@ -612,9 +592,11 @@ async def test_r6_titolo_dopo_ricarica(hass: HomeAssistant) -> None:
             await hass.async_block_till_done()
 
 
-async def test_r6_una_volta_sola(hass: HomeAssistant) -> None:
-    """Il nome si rilegge una volta al ritorno ON-Line: se neanche allora si legge, il
-    titolo resta e non si riprova a ogni ritorno."""
+async def test_r6_si_rilegge_finche_non_si_legge(hass: HomeAssistant) -> None:
+    """10.3.12 (audit 10.3.12, A5-N5): prima diceva «una volta sola» (il nome si rileggeva
+    solo al primo ritorno ON-Line, poi l'ascolto si fermava): era il difetto. Ora ogni
+    lettura fa due prove e, finché il nome non si legge, si riprova ai ping ON-Line (la
+    porta del nome non risponde) e al ritorno ON-Line dopo."""
     nome_letto = AsyncMock(return_value=None)
     with patch.object(cf, "async_nome_vmc", nome_letto):
         entry = await _vmc_spenta(hass)
@@ -622,14 +604,17 @@ async def test_r6_una_volta_sola(hass: HomeAssistant) -> None:
             letture = nome_letto.await_count
             with _vmc_accesa():
                 await _avanza(hass, 3)
-            assert nome_letto.await_count == letture + 1
+            assert nome_letto.await_count > letture + 2  # due prove al ritorno, poi ai ping
             await _avanza(hass, 3)  # di nuovo OFF-Line
             assert hass.states.get(STATUS_VMC).state == "OFF-Line"
+            letture = nome_letto.await_count
+            await _avanza(hass, 3)  # spenta: nessuna lettura
+            assert nome_letto.await_count == letture
             nome_letto.return_value = "VMC Principale"
             with _vmc_accesa():
                 await _avanza(hass, 3)
             assert nome_letto.await_count == letture + 1
-            assert entry.title == "VMC master"
+            assert entry.title == "VMC Principale"
         finally:
             await hass.config_entries.async_unload(entry.entry_id)
             await hass.async_block_till_done()
@@ -923,9 +908,10 @@ async def test_r11_avviso_resta_se_la_cartella_resta(
     assert await _dopo_il_riavvio(hass, hass_storage, altre)
 
 
-@pytest.mark.parametrize(
-    "con_altra_vmc", [True, False], ids=["con_altra_vmc", "unica_vmc"]
-)
+# 10.3.12 (audit 10.3.12, A5-N2): tolto il caso «unica_vmc». Senza VMC Home Assistant non
+# avvia l'integrazione: l'avviso (di nuovo persistente) resta e il testo dice di premere
+# «Ignora» dopo aver eliminato la cartella (test_v10312_audit2_installazione.py).
+@pytest.mark.parametrize("con_altra_vmc", [True], ids=["con_altra_vmc"])
 async def test_r11_avviso_si_toglie_dopo_i_due_passi(
     hass: HomeAssistant, hass_storage, con_altra_vmc: bool
 ) -> None:
@@ -941,7 +927,8 @@ async def test_r11_avviso_si_toglie_dopo_i_due_passi(
 
 async def test_r11_avviso_salvato_dalla_10_3_11(hass: HomeAssistant) -> None:
     """L'avviso persistente salvato dalla 10.3.11: all'avvio si toglie se la cartella non c'è
-    più o se la VMC è di nuovo nell'integrazione, resta (non persistente) se la cartella c'è."""
+    più o se la VMC è di nuovo nell'integrazione, resta se la cartella c'è (10.3.12, audit
+    10.3.12, A5-N2: resta persistente)."""
     config_dir = hass.config.config_dir
     scrivi_package_beta(config_dir, "zona", f"{IP_BASE}1")
     ir.async_create_issue(
@@ -969,7 +956,7 @@ async def test_r11_avviso_salvato_dalla_10_3_11(hass: HomeAssistant) -> None:
         await hass.async_block_till_done()
     registro = ir.async_get(hass)
     zona = registro.async_get_issue(DOMAIN, "package_della_beta_rimasto_zona")
-    assert zona is not None and zona.active and not zona.is_persistent
+    assert zona is not None and zona.active and zona.is_persistent
     assert registro.async_get_issue(DOMAIN, "package_della_beta_rimasto_vecchia") is None
     assert registro.async_get_issue(DOMAIN, "package_della_beta_rimasto_master") is None
     assert registro.async_get_issue("altro_dominio", "package_della_beta_rimasto_zona")

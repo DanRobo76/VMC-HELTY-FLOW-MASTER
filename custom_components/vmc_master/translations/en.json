@@ -216,7 +216,7 @@
     },
     "package_della_beta_rimasto": {
       "title": "VMC Master: package of unit {nome} still present",
-      "description": "Unit {nome} has been deleted, but its beta package is still in `/config/packages/vmc_helty_flow/{nome}` and Home Assistant loads it at every start.\n\n1. Delete that folder.\n2. Restart Home Assistant."
+      "description": "Unit {nome} has been deleted, but its beta package is still in `/config/packages/vmc_helty_flow/{nome}` and Home Assistant loads it at every start.\n\n1. Delete that folder.\n2. Restart Home Assistant.\n\nIf there are no units left, after deleting the folder press **Ignore**."
     }
   },
   "exceptions": {
@@ -224,7 +224,7 @@
       "message": "More than one unit answers with the same name on the home network: the connection cannot be confirmed. Give the units different names and try again."
     },
     "ambiguous_padding": {
-      "message": "The field cannot end with an asterisk: the unit uses the asterisk as padding."
+      "message": "«{campo}» cannot end with an asterisk: the unit uses the asterisk as padding."
     },
     "ap_not_applied": {
       "message": "The unit still answers on the home network: the switch to Access Point mode was not applied."
@@ -254,7 +254,7 @@
       "message": "Invalid operation."
     },
     "invalid_ap_password": {
-      "message": "Invalid unit network password: 8 to 32 characters (the factory one is 12345678)."
+      "message": "The unit network password must have 8 to 32 characters among letters without accents, digits and $ @ ! % ? & (the factory one is 12345678)."
     },
     "invalid_ap_ssid": {
       "message": "Enter the unit network name (VMC_xxxxxxxx), 32 characters at most."
@@ -335,7 +335,7 @@
       "message": "The Supervisor does not answer: Wi-Fi management needs Home Assistant OS with the Supervisor."
     },
     "unsupported_encoding": {
-      "message": "Use ASCII characters only, without accented letters."
+      "message": "«{campo}»: use ASCII characters only, without accented letters."
     },
     "unsupported_restore": {
       "message": "The current server Wi-Fi profile uses an unsupported authentication."
