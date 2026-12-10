@@ -3896,7 +3896,7 @@ input_text:
     initial: ""
     max: 20
 
-  vmc_master_data_totali_aria_scambiata:                                        # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI] DATA (AAAA-MM-GG) DEL GIORNO DEI TOTALI DELL'ARIA SCAMBIATA: AL PRIMO SECONDO DI UN GIORNO NUOVO L'AUTOMAZIONE vmc_master_aggiorna_aria_scambiata_e_gestisci_countdown AZZERA I TOTALI E SCRIVE QUI LA DATA NUOVA (SENZA initial: SI CONSERVA AL RIAVVIO)
+  vmc_master_data_totali_aria_scambiata:                                        # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI] DATA (AAAA-MM-GG) DEL GIORNO DEI TOTALI DELL'ARIA SCAMBIATA: AL PRIMO SECONDO DI UN GIORNO DIVERSO (NUOVO, O DOPO UNA DATA NEL FUTURO) L'AUTOMAZIONE vmc_master_aggiorna_aria_scambiata_e_gestisci_countdown AZZERA I TOTALI E SCRIVE QUI LA DATA NUOVA (SENZA initial: SI CONSERVA AL RIAVVIO)
     name: Data Totali Aria Scambiata
     max: 10
     icon: mdi:form-textbox
@@ -8215,8 +8215,8 @@ script:
       statistiche orarie con l'ultimo valore prima dell'azzeramento: le statistiche orarie restano, così il
       grafico dei due totali mostra anche i giorni passati, ora per ora. Richiamato dall'automazione
       «VMC Master - Aggiorna Aria Scambiata e Gestisci Countdown» al primo secondo del giorno nuovo (a
-      mezzanotte, o al primo secondo dopo l'avvio se Home Assistant era spento a mezzanotte) e dal
-      pulsante della scheda Aria Scambiata.
+      mezzanotte, o al primo secondo dopo l'avvio se Home Assistant era spento a mezzanotte, o al primo
+      secondo con una data dei totali salvata nel futuro) e dal pulsante della scheda Aria Scambiata.
     sequence:
       - action: recorder.purge_entities
         data:
@@ -26590,13 +26590,14 @@ automation:
       reset del countdown per il prossimo ricambio completo (anche quando la VMC si
       ferma e riparte). I totali del giorno si azzerano al primo secondo del giorno
       nuovo: ogni secondo confronta la data del trigger con la data dei totali salvata
-      e, quando cambia, prima conta l'incremento di quel secondo (l'aria dell'ultimo
-      secondo del giorno che finisce, fra le 23:59:59 e le 00:00:00, anche se in quel
-      secondo cambia velocità), poi salva la data nuova e azzera i totali. Così il secondo delle 00:00:00 va sempre al
-      giorno che finisce, l'azzeramento non si perde con Home Assistant in ritardo e,
-      se Home Assistant era spento a mezzanotte, i totali si azzerano al primo
-      secondo dopo l'avvio. Alla prima esecuzione, senza una data salvata, la data
-      si salva senza azzerare.
+      e, quando cambia, prima conta l'incremento di quel secondo, poi salva la data
+      nuova e azzera i totali. Così il secondo delle 00:00:00 (l'aria fra le 23:59:59
+      e le 00:00:00, anche se in quel secondo cambia velocità) va sempre al giorno
+      che finisce e l'azzeramento non si perde con Home Assistant in ritardo. Se Home
+      Assistant era spento a mezzanotte, i totali si azzerano al primo secondo dopo
+      l'avvio (con l'aria di quel secondo); con una data salvata nel futuro (orologio
+      di Home Assistant andato avanti e poi corretto), al primo secondo. Alla prima
+      esecuzione, senza una data salvata, la data si salva senza azzerare.
     triggers:
       - seconds: /1
         trigger: time_pattern
@@ -26714,12 +26715,12 @@ automation:
                           entity_id: "{{ ricomincio_entity }}"
                           value: "{{ nuovo_valore | round(6) }}"
                         action: input_number.set_value
-      - choose:                                                                 # GIORNO NUOVO: DOPO L'INCREMENTO DI QUESTO SECONDO (L'ARIA DELL'ULTIMO SECONDO DEL GIORNO CHE FINISCE) SI SALVA LA DATA E SI AZZERANO I TOTALI
+      - choose:                                                                 # GIORNO CAMBIATO (ANCHE CON UNA DATA SALVATA NEL FUTURO, DOPO UN OROLOGIO CORRETTO): DOPO L'INCREMENTO DI QUESTO SECONDO (L'ARIA DELL'ULTIMO SECONDO DEL GIORNO CHE FINISCE) SI SALVA LA DATA E SI AZZERANO I TOTALI
           - conditions:
               - condition: template
                 value_template: >
                   {{ giorno_trigger != '' and giorno_totali is match('[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-                  and giorno_trigger > giorno_totali }}
+                  and giorno_trigger != giorno_totali }}
             sequence:
               - data:
                   entity_id: input_text.vmc_master_data_totali_aria_scambiata

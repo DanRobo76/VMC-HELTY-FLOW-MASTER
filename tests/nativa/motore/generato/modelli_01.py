@@ -156,7 +156,7 @@ def m0020(c, V):
 def m0021(c, V):
     # {{ giorno_trigger != '' and giorno_totali is match('[0-9]{4}-[0-9]{2}-[0-9]{2}$') and g...
     _o = []
-    _o.append(J.testo((((V['giorno_trigger'] != '') and J.t_match(V['giorno_totali'], '[0-9]{4}-[0-9]{2}-[0-9]{2}$')) and (V['giorno_trigger'] > V['giorno_totali']))))
+    _o.append(J.testo((((V['giorno_trigger'] != '') and J.t_match(V['giorno_totali'], '[0-9]{4}-[0-9]{2}-[0-9]{2}$')) and (V['giorno_trigger'] != V['giorno_totali']))))
     return ''.join(_o)
 
 
