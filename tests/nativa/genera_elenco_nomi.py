@@ -60,7 +60,13 @@ FINE = "<!-- fine riepilogo dei nomi -->"
 # quando il package non si installava più: nessuna beta le ha avute, quindi la pagina (i nomi
 # che l'utente della beta ha) non le elenca. 10.3.7: il valore interno della correzione B1
 # (i contesti delle ultime corse della finestra Opzioni), che non si nomina all'utente.
-DOPO_LA_BETA = frozenset({"input_text.ultime_aperture_finestra_opzioni"})
+# 10.3.12 (audit A4-N1): il valore interno con la data del giorno dei totali dell'aria scambiata.
+DOPO_LA_BETA = frozenset(
+    {
+        "input_text.ultime_aperture_finestra_opzioni",
+        "input_text.data_totali_aria_scambiata",
+    }
+)
 _AIUTANTI = (
     "input_boolean",
     "input_number",

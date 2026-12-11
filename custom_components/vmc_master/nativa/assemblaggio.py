@@ -29,6 +29,15 @@ template, tcp, ping e rest):
 - il Segnale Luminoso (10.3, segnale.py): le sue 10 entità, solo della versione nativa, e
   il suo motore (una lampadina a colori mostra lo stato della VMC), agganciato agli script
   del motore (``ScriptInterno.aggancia``);
+- «Pulisci cronologia Entità» (10.3.12): lo script del package cancella lo storico delle
+  entità che nomina con il loro entity_id (quello di adesso, anche se l'utente lo ha
+  cambiato: audit della 10.3.12, A4-X4, ``Contesto.chiama_servizio``); l'aggancio
+  ``_pulisci_cronologia`` cancella quello di tutte le altre entità della VMC
+  (``_fuori_dalla_pulizia_del_package``), così lo storico si cancella per tutte le entità
+  della VMC, ognuna una volta sola;
+- «Entità escluse dal Recorder» (10.3.12, ``SensoreEscluseRecorder``): le entità della VMC
+  che il Recorder di Home Assistant non registra, riscritto quando ci sono tutte e quando
+  l'utente cambia l'entity_id di un'entità (audit della 10.3.12, A4-X5);
 - le statistiche orarie dei due totali dell'aria scambiata (10.3.8, statistiche.py):
   «Pulisci cronologia Entità» cancella anche quelle (``ScriptInterno.aggancia``); dalla
   10.3.11 all'avvio la cancellazione dello storico dei due totali rimasta da fare
@@ -44,18 +53,25 @@ from __future__ import annotations
 
 import importlib
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from datetime import timedelta
 from types import ModuleType
 from typing import Any
 
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant
+from homeassistant.const import ATTR_ENTITY_ID
+from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import EntityPlatform
 from homeassistant.setup import async_setup_component
 
 from .client import ClientVMC
-from .comandi import ComandoVMC, ScritturaComandi, crea_comandi
+from .comandi import (
+    ComandoVMC,
+    ScritturaComandi,
+    SensoreEscluseRecorder,
+    crea_comandi,
+)
 from .entita import crea_entita, nome_visibile
 from .motore.ha import Motore
 from .motore.memoria_interna import MemoriaInterna
@@ -83,6 +99,12 @@ CODICE_SENSORI = "custom_components.vmc_master.nativa.motore.generato_fase4.sens
 
 Aggiungi = Callable[[str, list[Entity]], Awaitable[None]]
 """Chi aggiunge a Home Assistant le entità di un dominio (es. «switch»)."""
+
+
+@callback
+def _rinomina(dati: er.EventEntityRegistryUpdatedData) -> bool:
+    """Un evento del registro delle entità che cambia un entity_id (10.3.12, audit A4-X5)."""
+    return dati["action"] == "update" and "old_entity_id" in dati
 
 
 def configurazione_timer(nome: str) -> dict[str, dict[str, Any]]:
@@ -166,6 +188,12 @@ class VMCAssemblata:
         self.sensori = [s for s in sensori if s.chiave not in coperti]
         self.binari = [s for s in binari if s.chiave not in coperti]
         self.comandi: dict[str, list[ComandoVMC]] = crea_comandi(self.stato)
+        # «Entità escluse dal Recorder» (10.3.12): le entità della VMC gliele dà ``avvia``
+        self.escluse_recorder = next(
+            voce
+            for voce in self.comandi["sensor"]
+            if isinstance(voce, SensoreEscluseRecorder)
+        )
         self.scrittura = ScritturaComandi(
             hass,
             [voce for gruppo in self.comandi.values() for voce in gruppo],
@@ -261,6 +289,13 @@ class VMCAssemblata:
                 interni.script[f"vmc_{self.nome}_{chiave}"].aggancia(aggancio)
             )
         self.segnale.avvia()
+        # 10.3.12: «Pulisci cronologia Entità» cancella anche lo storico delle entità della
+        # VMC che lo script del package non nomina
+        self._annulla.append(
+            interni.script[f"vmc_{self.nome}_pulisci_cronologia_entita"].aggancia(
+                self._pulisci_cronologia
+            )
+        )
         # 10.3.8: «Pulisci cronologia Entità» cancella anche le statistiche orarie dei due
         # totali dell'aria scambiata
         for chiave, aggancio in self.statistiche.agganci().items():
@@ -272,6 +307,73 @@ class VMCAssemblata:
         self._annulla.append(self.statistiche.avvia())
         # 10.3.1: VMC tolta (eliminata, disattivata o ricaricata): la lampadina torna com'era
         self._annulla.append(self.segnale.lascia)
+        # 10.3.12: le entità escluse dal Recorder, ora che ci sono tutte le entità
+        self.escluse_recorder.entita_della_vmc = self.entita_registrate
+        self.escluse_recorder.aggiorna()
+        # 10.3.12 (audit della 10.3.12, A4-X5): e di nuovo quando l'utente cambia l'entity_id
+        # di un'entità (prima giuste solo dopo il ricaricamento della VMC)
+        self._annulla.append(
+            self.hass.bus.async_listen(
+                er.EVENT_ENTITY_REGISTRY_UPDATED, self._rinominata, _rinomina
+            )
+        )
+
+    def entita_registrate(self) -> list[str]:
+        """Gli entity_id di tutte le entità della VMC aggiunte a Home Assistant (quelli di
+        adesso, anche se l'utente li ha cambiati). 10.3.12 (audit A4-X5): dal registro delle
+        entità, giusti anche subito dopo la rinomina, prima che Home Assistant rimetta
+        l'entità con l'entity_id nuovo."""
+        registro = er.async_get(self.hass)
+        return [
+            registro.async_get_entity_id(
+                voce.entity_id.partition(".")[0], DOMINIO, voce.unique_id
+            )
+            or voce.entity_id
+            for gruppo in self.entita().values()
+            for voce in gruppo
+        ]
+
+    @callback
+    def _rinominata(self, _evento: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        """Un entity_id cambiato nel registro delle entità: «Entità escluse dal Recorder»
+        si riscrive con gli entity_id di adesso (10.3.12, audit A4-X5)."""
+        self.escluse_recorder.aggiorna()
+
+    def _fuori_dalla_pulizia_del_package(self) -> list[Entity]:
+        """Le entità della VMC che il passo ``recorder.purge_entities`` dello script «Pulisci
+        cronologia Entità» del package non nomina con il loro entity_id: i 25 pulsanti (nel
+        package script e comandi di shell), i 34 sensori con l'istante di fine dei timer (nel
+        package timer), le 2 scelte della voce delle Notifiche Audio e le 10 entità del
+        Segnale Luminoso (solo della versione nativa) e «Entità escluse dal Recorder» (nel
+        package esclusa dal Recorder, quindi fuori dall'elenco)."""
+        return [
+            *self.pulsanti,
+            *self.sensori_timer,
+            self.scelta_voce,
+            self.scelta_nome_voce,
+            *(voce for gruppo in self.segnale.entita().values() for voce in gruppo),
+            self.escluse_recorder,
+        ]
+
+    def _pulisci_cronologia(self, _variabili: Mapping[str, Any]) -> Awaitable[Any] | None:
+        """«Pulisci cronologia Entità» (10.3.12): lo storico delle entità della VMC che lo
+        script del package non nomina (``_fuori_dalla_pulizia_del_package``), con lo stesso
+        servizio e lo stesso ``keep_days`` dello script, se c'è il recorder; lo script parte
+        dopo la chiamata. Le statistiche non si toccano (``recorder.purge_entities`` cancella
+        solo lo storico): le medie del Rischio Muffa restano."""
+        if "recorder" not in self.hass.config.components:
+            return None
+        return self.hass.services.async_call(
+            "recorder",
+            "purge_entities",
+            {
+                ATTR_ENTITY_ID: [
+                    voce.entity_id for voce in self._fuori_dalla_pulizia_del_package()
+                ],
+                "keep_days": 0,
+            },
+            blocking=True,
+        )
 
     async def ferma(self) -> None:
         """Ferma letture, motore (logiche, script e timer) e collegamenti."""

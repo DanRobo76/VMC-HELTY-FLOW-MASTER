@@ -409,8 +409,11 @@ async def test_invio_off_spegne_solo_la_lampadina_del_segnale(
         " se in quel momento mostra il segnale o la Prova (se non risponde, appena torna; con"
         " un gruppo ogni sua lampadina); altrimenti resta com'è."  # 10.3.7
     ) == 1
+    # 10.3.12 (audit della 10.3.12, A3-N5): il Panic Button spegne la lampadina anche se
+    # mostra la Prova, la voce delle Spie lo dice
     assert _voce(16).count(
-        "[Invio Segnale Luminoso] (dalla 10.3.1 anche la sua lampadina, se mostra il segnale)"
+        "[Invio Segnale Luminoso] (dalla 10.3.1 anche la sua lampadina, se mostra il segnale o"
+        " la Prova)"
     ) == 1
     for percorso in README:
         it, en = _italiano(percorso), _inglese(percorso)

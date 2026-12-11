@@ -16,6 +16,9 @@ ripristino dopo un riavvio, stesso testo dello stato (numeri come float: «5.0»
 che rifà i servizi degli aiutanti (stessi schemi, stessi errori, stessi tempi e contesti
 di ``helpers/service.py``) sulle entità native; l'utente usa i servizi del dominio nativo
 (switch.turn_on, number.set_value, select.select_option, text.set_value, time.set_value).
+Unica eccezione (10.3.12, ``SensoreEscluseRecorder``): «Entità escluse dal Recorder» non
+copia l'aiutante del package (le entità che il package escludeva dal Recorder), ma dice quali
+entità della VMC il Recorder di Home Assistant non registra.
 """
 
 from __future__ import annotations
@@ -396,19 +399,61 @@ class SceltaVMC(_Scelta, SelectEntity):
         self._scrivi((scelta, {"options": list(options)}))
 
 
-class SensoreSceltaVMC(_Scelta, SensorEntity):
-    """Un ``input_select`` che nessuno cambia (l'elenco delle entità escluse dal registro):
-    domani è un ``sensor`` con lo stesso stato e lo stesso attributo ``options``."""
+CHIAVE_ESCLUSE_RECORDER = "input_select.entita_escluse_recorder"
+"""La chiave di «Entità escluse dal Recorder» (``SensoreEscluseRecorder``)."""
+
+
+class SensoreEscluseRecorder(ComandoVMC, SensorEntity):
+    """«Entità escluse dal Recorder»: un ``sensor`` al posto dell'``input_select`` del package.
+
+    Nel package l'aiutante elencava le entità che il package stesso escludeva dal Recorder
+    (la sua sezione ``recorder: exclude:``). La versione nativa non scrive la configurazione
+    del Recorder e non esclude nessuna entità: dalla 10.3.12 lo stato è il numero delle entità
+    della VMC che il Recorder di Home Assistant non registra (escluse dall'utente nella sua
+    configurazione ``recorder:``) e l'attributo ``options`` le elenca con i loro entity_id
+    (di solito 0 e nessuna); senza il Recorder lo stato è sconosciuto e l'elenco vuoto. Le
+    entità della VMC le dà l'assemblaggio (``entita_della_vmc``), che riscrive il sensore
+    quando le ha aggiunte tutte e quando l'utente cambia l'entity_id di un'entità
+    (``aggiorna``; audit della 10.3.12, A4-X5). Il motore e la scheda non lo leggono.
+    """
+
+    def __init__(self, stato: StatoVMC, chiave: str) -> None:
+        """Il sensore della VMC di ``stato``; nessuna entità finché l'assemblaggio non le dà."""
+        super().__init__(stato, chiave)
+        self.entita_della_vmc: Callable[[], Iterable[str]] = tuple
+
+    def _valore(self) -> tuple[str, Mapping[str, Any]]:
+        """Il numero e l'elenco delle entità della VMC che il Recorder non registra."""
+        if "recorder" not in self.hass.config.components:
+            return SCONOSCIUTO, {"options": []}
+        from homeassistant.components.recorder import is_entity_recorded
+
+        escluse = [
+            entity_id
+            for entity_id in self.entita_della_vmc()
+            if not is_entity_recorded(self.hass, entity_id)
+        ]
+        return str(len(escluse)), {"options": escluse}
+
+    async def _valore_iniziale(self) -> tuple[str, Mapping[str, Any]]:
+        return self._valore()
+
+    @callback
+    def aggiorna(self) -> None:
+        """Riscrive il sensore con le entità della VMC di adesso."""
+        self._scrivi(self._valore())
 
     @property
-    def native_value(self) -> str | None:
-        """L'opzione in StatoVMC."""
-        return self._testo()
+    def native_value(self) -> int | None:
+        """Il numero delle entità escluse (None senza il Recorder)."""
+        testo = self._testo()
+        return None if testo in (None, SCONOSCIUTO) else int(testo)
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        """L'attributo ``options`` dell'aiutante (lo legge la scheda)."""
-        return {"options": self._opzioni()}
+        """L'elenco delle entità escluse (attributo ``options``, come nell'aiutante)."""
+        voce = self._stato.voce(self._chiave)
+        return {"options": list(voce.attributi["options"]) if voce is not None else []}
 
 
 # --- input_text -> text / sensor -------------------------------------------------------------
@@ -541,7 +586,7 @@ _CLASSI: dict[tuple[str, str], type[ComandoVMC]] = {
     ("input_number", "number"): NumeroVMC,
     ("input_number", "sensor"): SensoreNumeroVMC,
     ("input_select", "select"): SceltaVMC,
-    ("input_select", "sensor"): SensoreSceltaVMC,
+    ("input_select", "sensor"): SensoreEscluseRecorder,
     ("input_text", "text"): TestoVMC,
     ("input_text", "sensor"): SensoreTestoVMC,
     ("input_datetime", "time"): OraVMC,

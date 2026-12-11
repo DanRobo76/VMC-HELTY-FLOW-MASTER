@@ -9,14 +9,26 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
-def m0159(c, V):
+def m0161(c, V):
+    # {%- set vmc_master_esito -%} {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') =...
+    v_vmc_master_esito = J.MANCANTE
+    _o = []
+    _b1 = []
+    _b1.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 0')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
+    v_vmc_master_esito = ''.join(_b1)
+    v_vmc_master_esito = J.f_lower(J.f_trim(J.leggi(v_vmc_master_esito, c.N('vmc_master_esito'))))
+    _o.append(J.testo((not ((J.leggi(v_vmc_master_esito, c.N('vmc_master_esito')) in ['true', 'yes', 'on', 'enable']) or (J.f_is_number(J.leggi(v_vmc_master_esito, c.N('vmc_master_esito'))) and (J.f_float(J.leggi(v_vmc_master_esito, c.N('vmc_master_esito')), 0) != 0))))))
+    return ''.join(_o)
+
+
+def m0162(c, V):
     # {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') == "OFF-Line" and states('sens...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 1')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_co2_o_voc')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0160(c, V):
+def m0163(c, V):
     # {%- set vmc_master_esito -%} {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') =...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -28,14 +40,14 @@ def m0160(c, V):
     return ''.join(_o)
 
 
-def m0161(c, V):
+def m0164(c, V):
     # {{ ( states('sensor.vmc_master_status_ip_interfaccia') == "OFF-Line" and states('sensor...
     _o = []
     _o.append(J.testo((((((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 1')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_co2_o_voc')) == 'on')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0162(c, V):
+def m0165(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_status_ip_interfaccia') == ...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -47,14 +59,14 @@ def m0162(c, V):
     return ''.join(_o)
 
 
-def m0163(c, V):
+def m0166(c, V):
     # {{ ( states('sensor.vmc_master_status_ip_interfaccia') == "OFF-Line" and states('sensor...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 1')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_co2_o_voc')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')) == 'on') or (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')) == 'on'))) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0164(c, V):
+def m0167(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_status_ip_interfaccia') == ...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -66,14 +78,14 @@ def m0164(c, V):
     return ''.join(_o)
 
 
-def m0165(c, V):
+def m0168(c, V):
     # {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') == "OFF-Line" and states('sens...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 1')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_co2_o_voc')) == 'off')) and (((((c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')) == 'on') or (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')) == 'on'))) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0166(c, V):
+def m0169(c, V):
     # {%- set vmc_master_esito -%} {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') =...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -85,14 +97,14 @@ def m0166(c, V):
     return ''.join(_o)
 
 
-def m0167(c, V):
+def m0170(c, V):
     # {{ ( states('sensor.vmc_master_status_ip_interfaccia') == "OFF-Line" and states('sensor...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 2')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0168(c, V):
+def m0171(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_status_ip_interfaccia') == ...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -104,14 +116,14 @@ def m0168(c, V):
     return ''.join(_o)
 
 
-def m0169(c, V):
+def m0172(c, V):
     # {{ ( states('sensor.vmc_master_status_ip_interfaccia') == "OFF-Line" and states('sensor...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 3')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0170(c, V):
+def m0173(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_status_ip_interfaccia') == ...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -123,14 +135,14 @@ def m0170(c, V):
     return ''.join(_o)
 
 
-def m0171(c, V):
+def m0174(c, V):
     # {{ ( states('sensor.vmc_master_status_ip_interfaccia') == "OFF-Line" and states('sensor...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 4')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0172(c, V):
+def m0175(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_status_ip_interfaccia') == ...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -142,14 +154,14 @@ def m0172(c, V):
     return ''.join(_o)
 
 
-def m0173(c, V):
+def m0176(c, V):
     # {{ ( states('sensor.vmc_master_status_ip_interfaccia') == "OFF-Line" and states('sensor...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Notturna')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0174(c, V):
+def m0177(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_status_ip_interfaccia') == ...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -161,14 +173,14 @@ def m0174(c, V):
     return ''.join(_o)
 
 
-def m0175(c, V):
+def m0178(c, V):
     # {{ ( states('sensor.vmc_master_status_ip_interfaccia') == "OFF-Line" and states('sensor...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Iperventilazione')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0176(c, V):
+def m0179(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_status_ip_interfaccia') == ...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -180,14 +192,14 @@ def m0176(c, V):
     return ''.join(_o)
 
 
-def m0177(c, V):
+def m0180(c, V):
     # {{ ( states('sensor.vmc_master_status_ip_interfaccia') == "OFF-Line" and states('sensor...
     _o = []
     _o.append(J.testo((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Free Cooling')) and (((((((c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off'))) and ((((((((((((((c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off') and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off'))) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0178(c, V):
+def m0181(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_status_ip_interfaccia') == ...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -199,14 +211,14 @@ def m0178(c, V):
     return ''.join(_o)
 
 
-def m0179(c, V):
+def m0182(c, V):
     # {{ ( states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('input_b...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'on')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0180(c, V):
+def m0183(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_status_ip_interfaccia') == ...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -218,14 +230,14 @@ def m0180(c, V):
     return ''.join(_o)
 
 
-def m0181(c, V):
+def m0184(c, V):
     # {{ ( states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('input_b...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'on')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0182(c, V):
+def m0185(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_status_ip_interfaccia') == ...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -237,14 +249,14 @@ def m0182(c, V):
     return ''.join(_o)
 
 
-def m0183(c, V):
+def m0186(c, V):
     # {{ ( states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('input_b...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'on')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0184(c, V):
+def m0187(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_status_ip_interfaccia') == ...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -256,14 +268,14 @@ def m0184(c, V):
     return ''.join(_o)
 
 
-def m0185(c, V):
+def m0188(c, V):
     # {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('input...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'on')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0186(c, V):
+def m0189(c, V):
     # {%- set vmc_master_esito -%} {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') =...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -275,14 +287,14 @@ def m0186(c, V):
     return ''.join(_o)
 
 
-def m0187(c, V):
+def m0190(c, V):
     # {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('input...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'on')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0188(c, V):
+def m0191(c, V):
     # {%- set vmc_master_esito -%} {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') =...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -294,14 +306,14 @@ def m0188(c, V):
     return ''.join(_o)
 
 
-def m0189(c, V):
+def m0192(c, V):
     # {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('input...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'on')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0190(c, V):
+def m0193(c, V):
     # {%- set vmc_master_esito -%} {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') =...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -313,14 +325,14 @@ def m0190(c, V):
     return ''.join(_o)
 
 
-def m0191(c, V):
+def m0194(c, V):
     # {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('input...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'on')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0192(c, V):
+def m0195(c, V):
     # {%- set vmc_master_esito -%} {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') =...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -332,14 +344,14 @@ def m0192(c, V):
     return ''.join(_o)
 
 
-def m0193(c, V):
+def m0196(c, V):
     # {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('input...
     _o = []
     _o.append(J.testo(((((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'on')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0194(c, V):
+def m0197(c, V):
     # {%- set vmc_master_esito -%} {{ ( ( states('sensor.vmc_master_status_ip_interfaccia') =...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -351,14 +363,14 @@ def m0194(c, V):
     return ''.join(_o)
 
 
-def m0195(c, V):
+def m0198(c, V):
     # {{ ( states('sensor.vmc_master_status_ip_interfaccia') == "OFF-Line" and states('input_...
     _o = []
     _o.append(J.testo(((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') and (c.states(c.N('input_boolean.vmc_master_spia_calendario_black_out')) == 'off')) and ((((((((((((((c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'on') or (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'on'))) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
     return ''.join(_o)
 
 
-def m0196(c, V):
+def m0199(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_status_ip_interfaccia') == ...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -370,14 +382,14 @@ def m0196(c, V):
     return ''.join(_o)
 
 
-def m0197(c, V):
+def m0200(c, V):
     # {{ ( states('input_boolean.vmc_master_spia_calendario_black_out') == 'on' and states('s...
     _o = []
     _o.append(J.testo(((((c.states(c.N('input_boolean.vmc_master_spia_calendario_black_out')) == 'on') and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('sensor.vmc_master_status_ventola')) not in ['unavailable', 'unknown', ''])) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0198(c, V):
+def m0201(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('input_boolean.vmc_master_spia_calendario_blac...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -389,14 +401,14 @@ def m0198(c, V):
     return ''.join(_o)
 
 
-def m0199(c, V):
+def m0202(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Lune...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Lunedi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Lunedi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_lunedi')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_lunedi')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0200(c, V):
+def m0203(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -408,14 +420,14 @@ def m0200(c, V):
     return ''.join(_o)
 
 
-def m0201(c, V):
+def m0204(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Lune...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Lunedi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Lunedi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_lunedi')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_lunedi')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_1')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0202(c, V):
+def m0205(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -427,14 +439,14 @@ def m0202(c, V):
     return ''.join(_o)
 
 
-def m0203(c, V):
+def m0206(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Lu...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Lunedi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Lunedi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_lunedi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_lunedi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0204(c, V):
+def m0207(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -446,14 +458,14 @@ def m0204(c, V):
     return ''.join(_o)
 
 
-def m0205(c, V):
+def m0208(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Lu...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Lunedi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Lunedi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_lunedi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_lunedi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_lunedi_2')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0206(c, V):
+def m0209(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -465,14 +477,14 @@ def m0206(c, V):
     return ''.join(_o)
 
 
-def m0207(c, V):
+def m0210(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Mart...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Martedi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Martedi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_martedi')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_martedi')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0208(c, V):
+def m0211(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -484,14 +496,14 @@ def m0208(c, V):
     return ''.join(_o)
 
 
-def m0209(c, V):
+def m0212(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Mart...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Martedi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Martedi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_martedi')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_martedi')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_1')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0210(c, V):
+def m0213(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -503,14 +515,14 @@ def m0210(c, V):
     return ''.join(_o)
 
 
-def m0211(c, V):
+def m0214(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Ma...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Martedi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Martedi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_martedi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_martedi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0212(c, V):
+def m0215(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -522,14 +534,14 @@ def m0212(c, V):
     return ''.join(_o)
 
 
-def m0213(c, V):
+def m0216(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Ma...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Martedi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Martedi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_martedi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_martedi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_martedi_2')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0214(c, V):
+def m0217(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -541,14 +553,14 @@ def m0214(c, V):
     return ''.join(_o)
 
 
-def m0215(c, V):
+def m0218(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Merc...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Mercoledi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Mercoledi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_mercoledi')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_mercoledi')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0216(c, V):
+def m0219(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -560,14 +572,14 @@ def m0216(c, V):
     return ''.join(_o)
 
 
-def m0217(c, V):
+def m0220(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Merc...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Mercoledi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Mercoledi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_mercoledi')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_mercoledi')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_1')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0218(c, V):
+def m0221(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -579,14 +591,14 @@ def m0218(c, V):
     return ''.join(_o)
 
 
-def m0219(c, V):
+def m0222(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Me...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Mercoledi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Mercoledi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_mercoledi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_mercoledi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0220(c, V):
+def m0223(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -598,14 +610,14 @@ def m0220(c, V):
     return ''.join(_o)
 
 
-def m0221(c, V):
+def m0224(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Me...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Mercoledi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Mercoledi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_mercoledi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_mercoledi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_mercoledi_2')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0222(c, V):
+def m0225(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -617,14 +629,14 @@ def m0222(c, V):
     return ''.join(_o)
 
 
-def m0223(c, V):
+def m0226(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Giov...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Giovedi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Giovedi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_giovedi')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_giovedi')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0224(c, V):
+def m0227(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -636,14 +648,14 @@ def m0224(c, V):
     return ''.join(_o)
 
 
-def m0225(c, V):
+def m0228(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Giov...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Giovedi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Giovedi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_giovedi')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_giovedi')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_1')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0226(c, V):
+def m0229(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -655,14 +667,14 @@ def m0226(c, V):
     return ''.join(_o)
 
 
-def m0227(c, V):
+def m0230(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Gi...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Giovedi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Giovedi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_giovedi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_giovedi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0228(c, V):
+def m0231(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -674,14 +686,14 @@ def m0228(c, V):
     return ''.join(_o)
 
 
-def m0229(c, V):
+def m0232(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Gi...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Giovedi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Giovedi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_giovedi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_giovedi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_giovedi_2')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0230(c, V):
+def m0233(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -693,14 +705,14 @@ def m0230(c, V):
     return ''.join(_o)
 
 
-def m0231(c, V):
+def m0234(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Vene...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Venerdi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Venerdi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_venerdi')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_venerdi')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0232(c, V):
+def m0235(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -712,14 +724,14 @@ def m0232(c, V):
     return ''.join(_o)
 
 
-def m0233(c, V):
+def m0236(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Vene...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Venerdi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Venerdi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_venerdi')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_venerdi')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_1')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0234(c, V):
+def m0237(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -731,14 +743,14 @@ def m0234(c, V):
     return ''.join(_o)
 
 
-def m0235(c, V):
+def m0238(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Ve...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Venerdi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Venerdi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_venerdi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_venerdi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0236(c, V):
+def m0239(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -750,14 +762,14 @@ def m0236(c, V):
     return ''.join(_o)
 
 
-def m0237(c, V):
+def m0240(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Ve...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Venerdi') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Venerdi')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_venerdi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_venerdi_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_venerdi_2')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0238(c, V):
+def m0241(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -769,14 +781,14 @@ def m0238(c, V):
     return ''.join(_o)
 
 
-def m0239(c, V):
+def m0242(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Saba...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Sabato') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Sabato')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_sabato')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_sabato')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0240(c, V):
+def m0243(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -788,14 +800,14 @@ def m0240(c, V):
     return ''.join(_o)
 
 
-def m0241(c, V):
+def m0244(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Saba...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Sabato') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Sabato')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_sabato')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_sabato')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_1')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0242(c, V):
+def m0245(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -807,14 +819,14 @@ def m0242(c, V):
     return ''.join(_o)
 
 
-def m0243(c, V):
+def m0246(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Sa...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Sabato') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Sabato')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_sabato_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_sabato_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0244(c, V):
+def m0247(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -826,14 +838,14 @@ def m0244(c, V):
     return ''.join(_o)
 
 
-def m0245(c, V):
+def m0248(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Sa...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Sabato') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Sabato')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_sabato_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_sabato_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0246(c, V):
+def m0249(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -845,14 +857,14 @@ def m0246(c, V):
     return ''.join(_o)
 
 
-def m0247(c, V):
+def m0250(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Dome...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Domenica') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Domenica')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_domenica')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_domenica')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0248(c, V):
+def m0251(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -864,14 +876,14 @@ def m0248(c, V):
     return ''.join(_o)
 
 
-def m0249(c, V):
+def m0252(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Dome...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == 'Domenica') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario')) == 'Domenica')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_domenica')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_domenica')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_1')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0250(c, V):
+def m0253(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -883,14 +895,14 @@ def m0250(c, V):
     return ''.join(_o)
 
 
-def m0251(c, V):
+def m0254(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Do...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Domenica') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Domenica')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_domenica_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_domenica_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == True) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0252(c, V):
+def m0255(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -902,14 +914,14 @@ def m0252(c, V):
     return ''.join(_o)
 
 
-def m0253(c, V):
+def m0256(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == "Do...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Domenica') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Domenica')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_domenica_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_domenica_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_domenica_2')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0254(c, V):
+def m0257(c, V):
     # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
     v_vmc_master_esito = J.MANCANTE
     _o = []
@@ -921,38 +933,19 @@ def m0254(c, V):
     return ''.join(_o)
 
 
-def m0255(c, V):
+def m0258(c, V):
     # {{ ( states('sensor.vmc_master_alert_monitoraggio_totale') == 'Allerta' and states('sen...
     _o = []
     _o.append(J.testo(((((((((((((c.states(c.N('sensor.vmc_master_alert_monitoraggio_totale')) == 'Allerta') and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
     return ''.join(_o)
 
 
-def m0256(c, V):
+def m0259(c, V):
     # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_alert_monitoraggio_totale')...
     v_vmc_master_esito = J.MANCANTE
     _o = []
     _b1 = []
     _b1.append(J.testo(((((((((((((c.states(c.N('sensor.vmc_master_alert_monitoraggio_totale')) == 'Allerta') and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
-    v_vmc_master_esito = ''.join(_b1)
-    v_vmc_master_esito = J.f_lower(J.f_trim(J.leggi(v_vmc_master_esito, c.N('vmc_master_esito'))))
-    _o.append(J.testo((not ((J.leggi(v_vmc_master_esito, c.N('vmc_master_esito')) in ['true', 'yes', 'on', 'enable']) or (J.f_is_number(J.leggi(v_vmc_master_esito, c.N('vmc_master_esito'))) and (J.f_float(J.leggi(v_vmc_master_esito, c.N('vmc_master_esito')), 0) != 0))))))
-    return ''.join(_o)
-
-
-def m0257(c, V):
-    # {{ ( states('sensor.vmc_master_alert_monitoraggio_totale') == 'Nessuna Allerta' and sta...
-    _o = []
-    _o.append(J.testo((((((((((((c.states(c.N('sensor.vmc_master_alert_monitoraggio_totale')) == 'Nessuna Allerta') and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off'))))
-    return ''.join(_o)
-
-
-def m0258(c, V):
-    # {%- set vmc_master_esito -%} {{ ( states('sensor.vmc_master_alert_monitoraggio_totale')...
-    v_vmc_master_esito = J.MANCANTE
-    _o = []
-    _b1 = []
-    _b1.append(J.testo((((((((((((c.states(c.N('sensor.vmc_master_alert_monitoraggio_totale')) == 'Nessuna Allerta') and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'off'))))
     v_vmc_master_esito = ''.join(_b1)
     v_vmc_master_esito = J.f_lower(J.f_trim(J.leggi(v_vmc_master_esito, c.N('vmc_master_esito'))))
     _o.append(J.testo((not ((J.leggi(v_vmc_master_esito, c.N('vmc_master_esito')) in ['true', 'yes', 'on', 'enable']) or (J.f_is_number(J.leggi(v_vmc_master_esito, c.N('vmc_master_esito'))) and (J.f_float(J.leggi(v_vmc_master_esito, c.N('vmc_master_esito')), 0) != 0))))))

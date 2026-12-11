@@ -45,8 +45,9 @@ async def test_inventario_aggiornato(hass: HomeAssistant) -> None:
 
 
 async def test_le_voci_sono_quelle_della_fase_1(hass: HomeAssistant) -> None:
-    """Le 343 voci «da aiutante» del package sono quelle dell'inventario approvato (10.3.7: +1,
-    il valore interno con i contesti delle ultime corse della finestra Opzioni)."""
+    """Le 344 voci «da aiutante» del package sono quelle dell'inventario approvato (10.3.7: +1,
+    il valore interno con i contesti delle ultime corse della finestra Opzioni; 10.3.12: +1, la
+    data del giorno dei totali dell'aria scambiata)."""
     inv = await _inventario(hass)
     fase1 = leggi_fase1()
     del_package = {e for e, tipo in inv.entita.items() if tipo in DOMINI_SIMILI}
@@ -54,7 +55,7 @@ async def test_le_voci_sono_quelle_della_fase_1(hass: HomeAssistant) -> None:
     assert Counter(riga["Tipo oggi"] for riga in fase1.values()) == {
         "input_boolean": 115,
         "input_number": 43,
-        "input_text": 39,
+        "input_text": 40,
         "input_select": 15,
         "input_datetime": 30,
         "timer": 34,
@@ -62,9 +63,9 @@ async def test_le_voci_sono_quelle_della_fase_1(hass: HomeAssistant) -> None:
         "shell_command": 16,
     }
     interne = [r for r in fase1.values() if r["Domani"].startswith("interna")]
-    # con le 13 automazioni del motore fanno le 122 voci «interne»; dalla b46 3 voci sono
+    # con le 13 automazioni del motore fanno le 123 voci «interne»; dalla b46 3 voci sono
     # tolte (il campo «Cambia IP VMC», il suo esito e il comando che scriveva l'IP)
-    assert len(interne) == 109
+    assert len(interne) == 110
     assert sum(r["Domani"] == "tolta" for r in fase1.values()) == 3
 
 
@@ -96,11 +97,14 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     assert {k: v for k, v in inv.trigger.items() if " " not in k} == {
         "template": 433,
         # 10.3.1: +1, Invio Notifica Audio acceso riverifica il Media Player; 10.3.2: +2, Invio
-        # Notifica e Invio Notifica Audio spenti tolgono le loro notifiche
-        "state": 82,
+        # Notifica e Invio Notifica Audio spenti tolgono le loro notifiche; 10.3.12 (audit 10.3.12,
+        # A2-R1b): +1, il Registro Comandi e Scelte ascolta anche la lettura fallita dopo una lettura valida
+        "state": 83,
         "event": 18,
         "homeassistant": 6,
-        "time": 3,
+        # 10.3.12: -1, i totali dell'aria scambiata si azzerano al cambio di data del trigger
+        # di ogni secondo, non più dal trigger delle 00:00:00 (audit A4-N1)
+        "time": 2,
         "time_pattern": 2,
     }
     assert len(inv.eventi) == 18
@@ -111,13 +115,50 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.1: +4, le due condizioni e i due titoli della notifica del Media Player; 10.3.2: +7,
     # ``senza_avvisi`` dei 7 rilanci «Save Selected … Entity», +1 il notification_id
     # ``{{ repeat.item }}`` delle notifiche tolte spegnendo Invio Notifica; 10.3.7: +1, il valore
-    # con i contesti delle ultime corse della finestra Opzioni
-    assert sum(inv.modelli.values()) == 3254
+    # con i contesti delle ultime corse della finestra Opzioni; 10.3.12: +1, la variabile ``ultima``
+    # del Registro Comandi e Scelte (l'ultima velocità letta, per la prima lettura dopo letture fallite);
+    # +9 nel Rimando della Scelta (variabili ``chiave``, ``allerta`` e ``memoria``, le condizioni della
+    # scelta da segnare per l'allerta, dell'attesa della sua memoria, del segno da togliere e del rimando,
+    # i due valori scritti nell'Ultima Scelta di Velocità dell'Utente); +215, la variabile
+    # ``ora_prima_del_comando`` accanto a ogni ``vel_prima_del_comando`` (213 + 2): la scelta
+    # dell'utente registrata dopo il comando ferma il ciclo di conferma (A1-R2); +4 nell'aria scambiata
+    # (A4-N1): le variabili ``giorno_trigger`` e ``giorno_totali``, le due condizioni del giorno nuovo e
+    # della prima data al posto delle due su ``trigger.platform`` del trigger delle 00:00:00, i due
+    # valori della data salvata; 10.3.12 (audit 10.3.12, A4-X2): +2, il ricambio completato con «0 secondi»
+    # somma anche l'incremento del secondo al totale (bersaglio e valore, gli stessi testi del ramo dopo);
+    # audit 10.3.12, A1-N7: +5 nel Rimando della Scelta (variabili ``superiore`` e
+    # ``memoria_superiore``, la condizione del segno per la nuova allerta, il valore scritto, l'attesa della sua memoria);
+    # audit 10.3.12, A1-N3: +8 nel Rimando della Scelta (variabili ``allerta_scelta``, ``nuovi``, ``attesi``,
+    # ``ultimo``, ``allerta_ora``, ``memoria_ora`` e ``segna_subito``, la condizione dell'attesa del comando nuovo);
+    # audit 10.3.12, A1-N4: +4 nella fine del Congelamento (la variabile ``scelta_fine_congelamento``, la sua
+    # condizione, le due memorie del cambio)
+    # 10.3.12 (audit 10.3.12, A2-R1b): +2 nel Registro Comandi e Scelte, la condizione e il valore
+    # dell'ultima velocità letta annotata alla lettura fallita con il Registro vuoto; 10.3.12 (audit
+    # 10.3.12, A1-N2): +1, la variabile ``eseguito`` del Registro (ultimo comando già eseguito)
+    assert sum(inv.modelli.values()) == 3505
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
-    # rilanci cambia, resta uno)
-    assert len(inv.posti) == 1037
+    # rilanci cambia, resta uno); 10.3.12: +1 la variabile ``ultima`` del Registro Comandi e Scelte, +9 i
+    # modelli nuovi del Rimando della Scelta (i 21 trigger di memoria della velocità scelta cambiano testo,
+    # restano 21); +3 nell'aria scambiata (A4-N1): 5 testi nuovi (la data del trigger, la data salvata, le
+    # due condizioni del giorno nuovo e della prima data, il valore scritto) e 2 tolti (le due condizioni
+    # su ``trigger.platform`` del trigger delle 00:00:00)
+    # 10.3.12 (audit 10.3.12, A1-N1): +32, i controlli (fine giro e dopo il ciclo) dei 24 cicli che impongono la
+    # velocità di un'allerta e memorizzano una velocità: scelta registrata salvo la velocità memorizzata (Congelamento
+    # 8 velocità, Δ Temp. 8, Lim. Δ PdR 7: 46 testi nuovi) al posto dei testi di prima (14 non più usati)
+    # 10.3.12 (audit 10.3.12, A1-N7): +5, i modelli nuovi del Rimando della Scelta (Congelamento o Δ Temp. iniziato
+    # mentre il Rimando aspetta la memoria dell'allerta segnata)
+    # 10.3.12 (audit 10.3.12, A1-N3): +8, i testi nuovi del Rimando della Scelta (l'allerta con una velocità
+    # memorizzata alla scelta, il calcolo dell'allerta senza la lettura dopo l'attesa, i comandi nuovi e attesi, l'ora
+    # dell'ultimo, la memoria dell'allerta in corso, la scelta da segnare subito, l'attesa del comando nuovo; la
+    # condizione dopo l'attesa e quella della lettura cambiano testo)
+    # 10.3.12 (audit 10.3.12, A1-N4): +4, la velocità scelta durante il Congelamento che diventa la memoria prima del
+    # ripristino (la variabile, la sua condizione, la memoria da accendere e quelle da spegnere)
+    # 10.3.12 (audit 10.3.12, A2-R1b): +2 nel Registro Comandi e Scelte (condizione e valore dell'ultima
+    # velocità letta annotata alla lettura fallita); 10.3.12 (audit 10.3.12, A1-N2): +1 la variabile
+    # ``eseguito`` del Registro (la condizione della scelta cambia testo)
+    assert len(inv.posti) == 1102
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -137,11 +178,19 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # il contesto si legge dall'evento call_service (3), dalla 10.3.2 nei 7 rilanci «Save
     # Selected … Entity» (dalla 10.3.7 il contesto del cambio dell'elenco, 7) e, dalla 10.3.7,
     # come variabile ``context`` (1: la corsa della finestra Opzioni memorizza il suo); mai
-    # ``this``
+    # ``this``; 10.3.12: +2 ``last_changed``, la lettura fallita e la fine del riallineamento nella
+    # scelta letta dopo letture fallite del Registro Comandi e Scelte; 10.3.12 (audit 10.3.12, A1-N7): +1
+    # ``last_changed``, il Δ Temp. attivato (sensore 'Si' da almeno l'attesa del suo trigger) che ferma la
+    # ripetizione degli invii del Rimando della Scelta; A1-N4: +2 ``last_changed``, l'inizio (spia) e la fine
+    # (sensore) del Congelamento confrontati con l'ora dell'Ultima Scelta prima del ripristino
+    # 10.3.12 (audit 10.3.12, A2-D1): +705 ``last_reported``, l'ora dell'ultima lettura riuscita dello
+    # stato ventola nei 705 controlli «velocità raggiunta letta dopo il comando» dei cicli di conferma;
+    # 10.3.12 (audit 10.3.12, A2-R1b): +1 ``last_changed``, l'ora dell'ultima lettura valida annotata
+    # dal Registro Comandi e Scelte alla lettura fallita
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1005,
+        "last_changed": 1011,
         "context": 11,
-        "last_reported": 1,
+        "last_reported": 706,
     }
     assert not any(catena.split(".")[0] == "this" for catena, _ in inv.radici)
     assert {

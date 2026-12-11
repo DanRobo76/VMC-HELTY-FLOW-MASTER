@@ -196,7 +196,9 @@ async def async_apparecchio_presente(ip: str) -> bool:
     return await _async_porta_apre_o_rifiuta(ip) or await _async_risponde_al_ping(ip)
 
 
-async def async_nome_vmc_due_prove(ip: str) -> str | None:
+async def async_nome_vmc_due_prove(
+    ip: str, *, controlla_apparecchio: bool = True
+) -> str | None:
     """Nome della VMC con una seconda prova se la prima non riceve risposta (la prima
     risposta puo' andare persa): stesse attese di async_nome_vmc, nessuna attesa in piu'.
 
@@ -207,12 +209,14 @@ async def async_nome_vmc_due_prove(ip: str) -> str | None:
     sbagliato).
 
     Lo usano tutte le finestre che leggono il nome a un IP (in_rete, ip_fisso senza MAC,
-    cambia_ip)."""
+    cambia_ip). 10.3.12 (audit 10.3.12, A5-N5): le due prove anche per il titolo della
+    voce, senza guardare se c'e' un altro apparecchio (``controlla_apparecchio`` False:
+    None se nessuna delle due prove riceve risposta)."""
     nome = await async_nome_vmc(ip)
     if nome is None:
         # anche la seconda prova legge il nome, che va confrontato come alla prima
         nome = await async_nome_vmc(ip)
-    if nome is None and await async_apparecchio_presente(ip):
+    if nome is None and controlla_apparecchio and await async_apparecchio_presente(ip):
         # a quell'IP c'e' un apparecchio acceso che non risponde come una VMC
         return ""
     return nome
@@ -290,23 +294,42 @@ def _messaggio(errore: pi.Failure) -> str:
     return errore.message.replace(pi.LED_HINT, "").strip()
 
 
+# 10.3.12 (audit 10.3.12, A5-N6): campo della finestra «rete_vmc» per il campo della
+# richiesta del motore, per nominarlo negli errori che valgono per piu' campi
+CAMPI_DEL_MOTORE = {
+    "ap_password": CONF_PASSWORD_VMC,
+    "home_ssid": CONF_RETE_CASA,
+    "home_password": CONF_PASSWORD_CASA,
+}
+
+
 async def async_messaggio_errore(hass: HomeAssistant, errore: pi.Failure) -> str:
     """Messaggio di un errore del motore nella lingua di Home Assistant.
 
     In italiano resta il messaggio del motore (contiene IP, nomi delle reti...); nelle
     altre lingue si usa il testo inglese della sezione «exceptions» delle traduzioni,
-    cercato per codice dell'errore, o il messaggio del motore se il codice non c'e'."""
+    cercato per codice dell'errore, o il messaggio del motore se il codice non c'e'.
+
+    10.3.12 (audit 10.3.12, A5-N6): gli errori che valgono per piu' campi (solo ASCII,
+    asterisco in fondo) hanno ``{campo}`` nel testo: diventa il nome del campo nella
+    finestra, nella stessa lingua (se il campo non si trova, il messaggio del motore)."""
     lingua = hass.config.language or ""
     if lingua.lower().startswith("it"):
         return _messaggio(errore)
     try:
         testi = await async_get_translations(hass, lingua, "exceptions", {DOMAIN})
+        testo = testi.get(f"component.{DOMAIN}.exceptions.{errore.code}.message") or ""
+        if "{campo}" in testo:
+            nomi = await async_get_translations(hass, lingua, "config", {DOMAIN})
+            campo = nomi.get(
+                f"component.{DOMAIN}.config.step.rete_vmc.data."
+                f"{CAMPI_DEL_MOTORE.get(getattr(errore, 'field', ''), '')}"
+            )
+            testo = testo.replace("{campo}", campo) if campo else ""
     except Exception:  # noqa: BLE001 - un testo mancante non deve fermare la finestra
         _LOGGER.debug("Traduzioni degli errori non disponibili", exc_info=True)
-        testi = {}
-    return testi.get(f"component.{DOMAIN}.exceptions.{errore.code}.message") or _messaggio(
-        errore
-    )
+        testo = ""
+    return testo or _messaggio(errore)
 
 
 def _opzioni_reti(reti: list[dict[str, Any]]) -> list[SelectOptionDict]:
@@ -340,6 +363,25 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
         # rete Wi-Fi del server da ripristinare con una password ("" se non serve)
         self._rete_server = ""
         self._task: asyncio.Task | None = None
+        # 10.3.12: finestra chiusa (un collegamento non riuscito a finestra chiusa si
+        # segnala con una notifica)
+        self._finestra_chiusa = False
+        # 10.3.12 (audit 10.3.12, A5-N1): errore del collegamento arrivato alla finestra
+        # ma non ancora mostrato (finestra «Collegamento non riuscito»)
+        self._errore_non_mostrato: pi.Failure | None = None
+
+    @callback
+    def async_remove(self) -> None:
+        """Finestra chiusa (o flusso finito). 10.3.12 (audit 10.3.12, A5-N1): se il
+        collegamento e' finito con un errore che la finestra non ha ancora mostrato (per
+        esempio la pagina ha perso la connessione), l'errore arriva con una notifica."""
+        self._finestra_chiusa = True
+        errore, self._errore_non_mostrato = self._errore_non_mostrato, None
+        if errore is not None:
+            self.hass.async_create_task(
+                self._async_notifica_collegamento_non_riuscito(errore),
+                f"{DOMAIN}_notifica_collegamento",
+            )
 
     def _nomi_e_ip_in_uso(self, escludi: str | None = None) -> tuple[set[str], set[str]]:
         nomi: set[str] = set()
@@ -504,7 +546,13 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
         return await self.async_step_cerca()
 
     def _avvia(self, azione: str, dati: dict[str, Any] | None = None) -> asyncio.Task:
-        """Avvia il motore in un thread; la barra di avanzamento segue i suoi passi."""
+        """Avvia il motore in un thread; la barra di avanzamento segue i suoi passi.
+
+        10.3.12: come l'Access Point dell'ingranaggio, il lavoro del motore continua anche
+        se la finestra si chiude (Home Assistant annulla solo l'attesa) e un collegamento
+        che non riesce a finestra chiusa si segnala con una notifica: subito se la
+        finestra e' gia' chiusa, altrimenti alla chiusura se la finestra non l'ha ancora
+        mostrato (async_remove)."""
 
         def avanzamento(percento: int) -> None:
             self.hass.loop.call_soon_threadsafe(
@@ -512,11 +560,57 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
             )
 
         async def _esegui() -> dict[str, Any]:
-            return await self.hass.async_add_executor_job(
-                pi.esegui, self.hass.config.config_dir, azione, dati, avanzamento
-            )
+            try:
+                return await self.hass.async_add_executor_job(
+                    pi.esegui, self.hass.config.config_dir, azione, dati, avanzamento
+                )
+            except pi.Failure as errore:
+                if not self._finestra_chiusa:
+                    if azione == "configure":
+                        # finche' la finestra non lo mostra (async_step_errore)
+                        self._errore_non_mostrato = errore
+                    raise  # lo mostra la finestra («Collegamento non riuscito»)
+                if azione == "configure":
+                    # finestra gia' chiusa: l'errore non si perde
+                    await self._async_notifica_collegamento_non_riuscito(errore)
+                return {}
 
-        return self.hass.async_create_task(_esegui(), f"{DOMAIN}_{azione}")
+        lavoro = self.hass.async_create_background_task(_esegui(), f"{DOMAIN}_{azione}")
+
+        async def _attendi() -> dict[str, Any]:
+            return await asyncio.shield(lavoro)
+
+        return self.hass.async_create_task(_attendi(), f"{DOMAIN}_attesa_{azione}")
+
+    async def _async_notifica_collegamento_non_riuscito(self, errore: pi.Failure) -> None:
+        """Collegamento non riuscito con la finestra chiusa: notifica con il testo della
+        finestra «Collegamento non riuscito» (messaggio del motore e tabella dei lampeggi
+        del LED) e come riprovare."""
+        messaggio = await async_messaggio_errore(self.hass, errore)
+        testi = await async_get_translations(
+            self.hass, self.hass.config.language or "en", "config", {DOMAIN}
+        )
+        chiave = f"component.{DOMAIN}.config.step.errore"
+        titolo = testi.get(f"{chiave}.title", "")
+        descrizione = testi.get(f"{chiave}.description", "{errore}").replace(
+            "{errore}", messaggio
+        )
+        if (self.hass.config.language or "").lower().startswith("it"):
+            riprova = (
+                "Per riprovare: *Impostazioni → Dispositivi e servizi → pulsante "
+                "«Aggiungi integrazione» in basso a destra → VMC Master*."
+            )
+        else:
+            riprova = (
+                "To try again: *Settings → Devices & services → «Add integration» button "
+                "at the bottom right → VMC Master*."
+            )
+        persistent_notification.async_create(
+            self.hass,
+            f"{descrizione}\n\n{riprova}",
+            title=f"VMC Master: {titolo}",
+            notification_id=f"{DOMAIN}_collegamento",
+        )
 
     async def async_step_cerca(
         self, user_input: dict[str, Any] | None = None
@@ -682,6 +776,8 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
         """Il server si collega alla rete della VMC, invia la rete di casa e ritrova la VMC."""
         nuovo = self._task is None
         if nuovo:
+            # avviso di un collegamento precedente non riuscito a finestra chiusa
+            persistent_notification.async_dismiss(self.hass, f"{DOMAIN}_collegamento")
             self._task = self._avvia("configure", self._dati_motore())
         if nuovo or not self._task.done():
             return self.async_show_progress(
@@ -718,6 +814,7 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Collegamento non riuscito: messaggio del motore e tabella dei lampeggi del LED."""
         messaggio, self._errore = self._errore, ""
+        self._errore_non_mostrato = None  # mostrato qui: chiudendo, nessuna notifica
         return self.async_show_menu(
             step_id="errore",
             menu_options=["rete_vmc", "cerca"],
@@ -855,11 +952,21 @@ class VmcMasterOptionsFlow(OptionsFlow):
         self._segnaposto_eliminata: dict[str, str] = {}
         # finestra chiusa: un errore dell'Access Point si segnala con una notifica
         self._finestra_chiusa = False
+        # 10.3.12 (audit 10.3.12, A5-N1): errore dell'Access Point arrivato alla finestra
+        # ma non ancora mostrato (finestra «Access Point non riuscito»), con la sua voce
+        self._errore_non_mostrato: tuple[pi.Failure, str] | None = None
 
     @callback
     def async_remove(self) -> None:
-        """Finestra chiusa (o flusso finito)."""
+        """Finestra chiusa (o flusso finito). 10.3.12 (audit 10.3.12, A5-N1): un errore
+        dell'Access Point che la finestra non ha ancora mostrato arriva con una notifica."""
         self._finestra_chiusa = True
+        non_mostrato, self._errore_non_mostrato = self._errore_non_mostrato, None
+        if non_mostrato is not None:
+            self.hass.async_create_task(
+                self._async_notifica_errore_access_point(*non_mostrato),
+                f"{DOMAIN}_notifica_access_point",
+            )
 
     def _segnaposto(self) -> dict[str, str]:
         return {"titolo": self.config_entry.title, "ip": self.config_entry.data[CONF_HOST]}
@@ -986,6 +1093,8 @@ class VmcMasterOptionsFlow(OptionsFlow):
                 )
             except pi.Failure as errore:
                 if not self._finestra_chiusa:
+                    # finche' la finestra non lo mostra (async_step_errore_rete)
+                    self._errore_non_mostrato = (errore, entry_id)
                     raise  # lo mostra la finestra («Access Point non riuscito»)
                 # finestra gia' chiusa: l'errore non si perde
                 await self._async_notifica_errore_access_point(errore, entry_id)
@@ -1063,6 +1172,7 @@ class VmcMasterOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Access Point non riuscito: la voce non e' stata eliminata."""
+        self._errore_non_mostrato = None  # mostrato qui: chiudendo, nessuna notifica
         return self.async_show_menu(
             step_id="errore_rete",
             menu_options=["elimina_dalla_rete", "elimina_solo_ha"],

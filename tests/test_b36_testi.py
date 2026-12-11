@@ -22,6 +22,8 @@ import pytest
 from homeassistant.helpers.template import Template
 from homeassistant.util import yaml as hay
 
+from tests.nativa.scheda.traduci_scheda import correggi_10312
+
 RADICE = Path(__file__).parent.parent
 PKG = RADICE / "custom_components" / "vmc_master" / "package"
 SET_UMIDITA = "input_select.vmc_master_speed_umidita"
@@ -52,7 +54,9 @@ def _descrizione() -> str:
 
 
 def _scheda() -> str:
-    return _testo("vmc_master_scheda_manuale_interfaccia.txt")
+    """La scheda della beta, che resta com'è (10.3.12), con le correzioni della 10.3.12 che hanno anche la descrizione
+    dell'automazione e la scheda nativa (Black-Out senza «riparte da sola a Velocità 1», finestra Telecomando)."""
+    return correggi_10312(_testo("vmc_master_scheda_manuale_interfaccia.txt"))
 
 
 def _voce(numero: int) -> str:
@@ -184,7 +188,7 @@ FRASI_17 = [
      "stato ancora memorizzato (se in quel momento la sua velocità non si legge ancora, riparte 32 Secondi dopo che "
      "torna leggibile, non prima dell'ultima fase del riallineamento);", 1),
     # C1-3 e C1-5: attesa della fine di Congelamento/Δ e comando dello spegnimento del Calendario
-    ("la Fascia riparte, salvo se nel frattempo la Velocità è cambiata (per esempio con il Telecomando); lo stesso vale "
+    ("la Fascia riparte, salvo se nel frattempo la Velocità è cambiata (per esempio con la finestra Telecomando); lo stesso vale "
      "per la Velocità 0 di fine Fascia e per il comando dato spegnendo l'interruttore del Calendario durante una Fascia "
      "(Velocità 0, o Velocità 1 con Inquinanti): appena la velocità torna leggibile il comando viene ripetuto, anche "
      "con l'interruttore del Calendario spento, salvo se nel frattempo la Velocità è cambiata; "

@@ -233,10 +233,18 @@ VELOCITA = Dimensione(
             r"(?<=: )(Velocità [0-4]|Notturna|Iperventilazione|Free Cool\./Heat\.)$",
             r"(?<=velocita_)(0|1|2|3|4|notturna|iperventilazione|freecooling|free_cooling)(?![a-z0-9])",
             r"(?<=Velocità )(0|1|2|3|4|Notturna|Iperventilazione|Free Cool\./Heat\.)(?![0-9])",
-            r"(?<=Vel\. )([0-4])(?![0-9])", r"(?<=Vel\.)([0-4])(?![0-9])"],
+            r"(?<=Vel\. )([0-4])(?![0-9])", r"(?<=Vel\.)([0-4])(?![0-9])",
+            # 10.3.12: il codice della velocità nella scelta segnata per un'allerta dal Rimando della Scelta
+            # («split('|')[::3] == ['0000<codice>', '<allerta>']», nei trigger di memoria della velocità scelta)
+            r"(?<=\['0000)([0-7])(?=', ?')",
+            # 10.3.12 (audit 10.3.12, A1-N1): il codice della velocità che l'allerta ha appena memorizzato, escluso dalla
+            # scelta dell'utente che ferma i cicli di conferma delle allerte che impongono la velocità
+            # («split('|')[0] != '0000<codice>'», Foglio C6, D6, F6, A27)
+            r"(?<=\[0\]!='0000)([0-7])(?=')"],
     mappa_chiavi={"0": "0", "1": "1", "2": "2", "3": "3", "4": "4", "notturna": "N", "iperventilazione": "I",
                   "freecooling": "F", "free_cooling": "F", "free cool./heat.": "F", "free cooling": "F",
-                  **{f"velocità {k}": k for k in "01234"}, **{f"velocita_{k}": k for k in "01234"}},
+                  **{f"velocità {k}": k for k in "01234"}, **{f"velocita_{k}": k for k in "01234"},
+                  "5": "I", "6": "N", "7": "F"},
     max_chiavi=3,
 )
 GIORNO = Dimensione(
@@ -612,7 +620,11 @@ CLASSE_A = {
     "[ramo d'azione] Black-Out Velocità X [OFF, Ripristino]": 18,
     "[trigger] Spia Velocità X CO2/VOC": 1,
     "[ramo d'azione] Spia Velocità X CO2/VOC": 68,
-    "[trigger] Spia Velocità X Congelamento": 1,
+    # 10.3.12 (A1-R1): +1 nel Congelamento e 1 nel Δ Temp., la scelta segnata per l'allerta dal Rimando della Scelta
+    # («['0000<codice>', '<allerta>']») nei trigger di memoria: manca solo nella copia della velocità dell'allerta
+    # (Velocità 0 nel Congelamento, Velocità 1 nel Δ, Foglio C6/D6), che l'allerta non memorizza come scelta
+    "[trigger] Spia Velocità X Congelamento": 2,
+    "[trigger] Spia Velocità X Δ Temp.": 1,
     # b40 (free_v0, decisioni 2-3 del 23-11-2026) 2 -> 3 e 22 -> 28; b41 (decisioni 2-3 del proprietario del
     # 25-11-2026: con la Free sospesa la Velocità 0 scelta durante l'Umidità resta, come nella b39) di nuovo 2 e 22
     "[trigger] Umidità ON Vel. X": 2,
@@ -641,8 +653,11 @@ CLASSE_B = {
     # b36 (b36-umi, Foglio A21): nella protezione della scelta a fine Umidita' ogni velocita' memorizzata (2, 3, 4,
     # Notturna, Iperventilazione) esclude solo se stessa (la Velocita' 1 era gia' in classe A): differenza voluta
     "[opzioni annidate] automazione «spia_umidita_off»: «Velocità 0»": (5, 5),
-    "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «Programmato Mese Free Heating»": (7, 61),
-    "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «Programmato Mese Free Heating»": (7, 61),
+    # 10.3.12 (A1-R2, A2-R2): 61 -> 67 pezzi, stessi 7 gruppi: i cicli che esistono solo nella copia Free Heating
+    # (riscrittura compatta B1-3) hanno nell'«until» 3 pezzi in più (lettura dopo il comando, velocità leggibile, scelta
+    # dell'utente registrata dopo il comando), uguali in tutti i cicli: nessuna differenza nuova tra le copie
+    "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «Programmato Mese Free Heating»": (7, 67),
+    "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «Programmato Mese Free Heating»": (7, 67),
 }
 
 
@@ -874,6 +889,19 @@ def _righe_del_passo_c3_1(delta: Membro) -> set[int]:
     return righe
 
 
+def _righe_del_passo_n4(gelo: Membro) -> set[int]:
+    """Le righe dei due passi che solo il Congelamento ha (audit 10.3.12, A1-N4, Foglio C6: velocità scelta durante
+    l'allerta e non memorizzata, o dopo la fine, che diventa la memoria prima del ripristino)."""
+    righe: set[int] = set()
+    for p in lista(mappa(gelo.nodo)["sequence"]):
+        alias = mappa(p).get("alias")
+        if alias is not None and (alias.value.startswith("Ultima Scelta di Velocità dell'Utente registrata dopo")
+                                  or alias.value.startswith("Velocità scelta dall'utente durante il Congelamento")):
+            righe.update(range(riga(p), fine(p) + 1))
+    assert righe
+    return righe
+
+
 def test_fine_congelamento_e_fine_delta_gemelli() -> None:
     """d7: fine Congelamento contro fine Δ Temp. pezzo per pezzo (il nome dell'allerta diventa un segnaposto). Restano
     solo le differenze giudicate volute dal controllo statico:
@@ -888,17 +916,26 @@ def test_fine_congelamento_e_fine_delta_gemelli() -> None:
     gemello di fine Congelamento no) non c'è più: corretto nella b36.
     b40 (free_v0, decisione 1 del 23-11-2026): nello stesso passo C3-1 del Δ la Velocità 0 scelta con la Free sospesa
     annulla la ripresa Free (A3 20 -> 23 pezzi; A5, C=0, D=2, 2 pezzi: «condition: template» e «input_boolean.turn_off»
-    ripetuti dal passo degli Inquinanti); il Congelamento non ha il passo (C6: con la Velocità 0 non cambia nulla)."""
+    ripetuti dal passo degli Inquinanti); il Congelamento non ha il passo (C6: con la Velocità 0 non cambia nulla).
+    10.3.12 (audit 10.3.12, A1-N4): A6 (C=1, D=0 e C=2, D=0; 23 e 1 pezzi): solo il Congelamento ha il passo della
+    velocità scelta durante l'allerta e non memorizzata, o dopo la fine e prima del ripristino, che diventa la memoria
+    (il ripristino è immediato, C6 TIMING 0); il Δ ha già il passo C3-1 dopo la sua attesa. 2 pezzi del passo C3-1
+    («if:», «condition: template») hanno ora un gemello nel passo nuovo: A3 23 -> 21."""
     gelo, delta = _membri_fine_allerta()
     gruppi = raggruppa(confronta([gelo, delta], ALLERTA))
     misurati = {tuple(sorted(g["conti"].items())): len(g["voci"]) for g in gruppi if g["tipo"] == "riga"}
     assert all(g["tipo"] == "riga" for g in gruppi)
-    assert misurati == {(("C", 1), ("D", 2)): 9, (("C", 8), ("D", 0)): 20, (("C", 0), ("D", 1)): 23,
-                        (("C", 0), ("D", 8)): 10, (("C", 0), ("D", 2)): 2}, misurati
+    assert misurati == {(("C", 1), ("D", 2)): 9, (("C", 8), ("D", 0)): 20, (("C", 0), ("D", 1)): 21,
+                        (("C", 0), ("D", 8)): 10, (("C", 0), ("D", 2)): 2, (("C", 1), ("D", 0)): 23,
+                        (("C", 2), ("D", 0)): 1}, misurati
     passo = _righe_del_passo_c3_1(delta)
     (a3,) = [g for g in gruppi if g["conti"] == {"C": 0, "D": 1}]
     (a5,) = [g for g in gruppi if g["conti"] == {"C": 0, "D": 2}]
     fuori = [(v["righe"]["D"], v["testo"]) for v in a3["voci"] + a5["voci"] if not set(v["righe"]["D"]) <= passo]
+    assert not fuori, fuori
+    passo_n4 = _righe_del_passo_n4(gelo)
+    a6 = [v for g in gruppi if g["conti"] in ({"C": 1, "D": 0}, {"C": 2, "D": 0}) for v in g["voci"]]
+    fuori = [(v["righe"]["C"], v["testo"]) for v in a6 if not set(v["righe"]["C"]) <= passo_n4]
     assert not fuori, fuori
 
 

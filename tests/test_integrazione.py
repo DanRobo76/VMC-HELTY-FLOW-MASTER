@@ -1060,8 +1060,9 @@ def test_id_del_package(tmp_path: Path) -> None:
     # b38: automazioni Registro Comandi e Scelte, Rimando della Scelta e Letture Ravvicinate, 3 input_text del registro;
     # b39: Comando non Eseguito durante una Fascia (input_text);
     # b40: automazione Ripartenza della VMC;
-    # 10.3.7: Ultime Aperture della Finestra Opzioni (input_text)
-    assert len(id_package) == 474
+    # 10.3.7: Ultime Aperture della Finestra Opzioni (input_text);
+    # 10.3.12 (audit A4-N1): Data Totali Aria Scambiata (input_text)
+    assert len(id_package) == 475
     # nessun id in comune con un'altra VMC
     assert id_package.isdisjoint(_id_del_package_della_beta("salab"))
     # tag di Home Assistant e unique_id di blocco dei template (file aggiunti a mano)

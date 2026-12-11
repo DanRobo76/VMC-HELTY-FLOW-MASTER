@@ -65,7 +65,8 @@ MOTORE (sotto le costanti):
 - Fotografia: quando il segnale parte la lampadina si fotografa (acceso/spento, luminosità,
   modo e colore del modo, effetto) e quando finisce (fine fascia, «Solo Allerte» senza
   allerta, fine della Prova, altra lampadina) si rimette com'era. Dalla 10.3.1 Invio su OFF
-  (anche dal Panic Button) la spegne: la fotografia diventa «spenta». La fotografia sta nei
+  (anche dal Panic Button; dalla 10.3.12 il Panic Button anche durante la Prova con Invio
+  già spento) la spegne: la fotografia diventa «spenta». La fotografia sta nei
   dati di ripristino del sensore «Segnale Luminoso in Corso» e sopravvive a un riavvio.
   Dalla 10.3.2 un segnale che riparte mentre la lampadina si sta rimettendo com'era usa la
   fotografia di quella chiamata (``_fotografa``); la fotografia di una lampadina lasciata
@@ -101,7 +102,9 @@ MOTORE (sotto le costanti):
 - Dopo un Black-Out (10.3.1): una chiamata non riuscita (la lampadina non risponde, dalla
   10.3.2 con qualsiasi errore) si ripete dopo ``RIPROVA_SECONDI`` finché riesce, anche quella
   che la rimette o la spegne; il colore fisso che la lampadina non mostra più (riaccesa con
-  il suo colore di partenza, un'altra automazione: ``come_mandata``) si rimanda, al massimo
+  il suo colore di partenza, un'altra automazione: ``come_mandata``; dalla 10.3.12 anche
+  diventata bianca, con la saturazione: ``colore_vicino``; il colore come lo mostra una
+  lampadina Hue, anche «gamut B», vale come il suo: ``rese_hue``) si rimanda, al massimo
   ``CORREZIONI_MAX`` volte per colore (dalla 10.3.11 per lampadina). Dalla 10.3.7 una
   chiamata senza risposta dopo ``TEMPO_MASSIMO_SECONDI`` vale come non riuscita (si ripete,
   prima restava in corso per sempre); in un gruppo il colore fisso si controlla lampadina per lampadina: quella che
@@ -136,14 +139,16 @@ MOTORE (sotto le costanti):
   della 10.3.9 e per una lampadina aggiunta dopo a un gruppo già scelto altrove.
 - Notifica persistente «Aggiornare Manualmente l'Entità Lampadina...» negli stessi momenti
   dell'avviso del cellulare (accendendo Invio, all'avvio e con la VMC di nuovo ON-Line,
-  con Agg. Sensori), tolta appena la lampadina è scelta o l'interruttore si spegne.
+  con Agg. Sensori; dalla 10.3.12 anche scegliendo «Aggiorna Elenco Lampadine» con Invio
+  acceso), tolta appena la lampadina è scelta o l'interruttore si spegne.
   Dalla 10.3.9, con le lampadine a colori tutte scelte in altre VMC, il testo lo dice
   (``NOTIFICA_TUTTE_USATE``) invece di chiedere di sceglierne una.
 - Agganci agli script del motore (``SegnaleLuminoso.agganci``, ``ScriptInterno.aggancia``):
   Booleans Off chiude la finestra (salvo ``mantieni_pannelli``; non spegne Invio, come il
   package non spegne le notifiche audio e di stato), il Profilo Inizializzazione esegue il
-  Profilo Segnale Luminoso, Pulisci Cronologia pulisce anche le 10 entità, Agg. Sensori
-  controlla la notifica.
+  Profilo Segnale Luminoso, Agg. Sensori controlla la notifica. Lo storico delle 10 entità
+  lo cancella «Pulisci cronologia Entità» con le altre entità della VMC che lo script del
+  package non nomina (dalla 10.3.12 un solo aggancio, ``VMCAssemblata._pulisci_cronologia``).
 - Esclusività della finestra con le altre finestre di Opzioni (regola b42: resta aperta
   l'ultima toccata, ogni evento si esegue solo se la finestra è ancora nello stato che lo ha
   fatto scattare, in coda come ``mode: queued``).
@@ -156,9 +161,10 @@ from __future__ import annotations
 import asyncio
 import datetime as dt
 import logging
-from collections.abc import Awaitable, Callable, Iterable, Mapping
+import math
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
-from functools import partial
+from functools import cache, partial
 from typing import TYPE_CHECKING, Any
 
 import probatio
@@ -508,6 +514,68 @@ partenza, un'altra automazione): oltre, la lampadina resta com'è fino al prossi
 TOLLERANZA_TINTA = 30.0
 """Gradi di tinta entro cui il colore della lampadina vale come quello mandato (le
 lampadine arrotondano il colore)."""
+SATURAZIONE_MIN = 60.0
+"""10.3.12 (audit della 10.3.11, A3-R3): saturazione (0-100) da cui il colore della lampadina
+vale come un colore del segnale (tutti saturi al 100 %). Prima si guardava solo la tinta, ma
+per Home Assistant il bianco ha la tinta del rosso (rgb (255, 255, 255) → hs (0, 0)) e un
+bianco freddo è vicino all'azzurro (hs (210, 15)): una lampadina diventata bianca valeva come
+il colore del segnale e il colore non si rimetteva. Da 60 valgono ancora i colori delle
+lampadine che non arrivano al colore pieno (Hue «gamut A»: viola hs (262, 67), azzurro
+(188, 72); «gamut C»: azzurro (188, 78), giallo (49, 79))."""
+TINTE_DEI_BIANCHI = (20.0, 40.0)
+"""10.3.12: le tinte (gradi) dei bianchi caldi, vicine al rosso e al giallo del segnale: fra
+queste tinte nessun colore della lampadina vale come un colore del segnale, a qualunque
+saturazione. Per Home Assistant i bianchi da circa 1200 a 5000 K hanno la tinta fra 20 e 31
+gradi (con la saturazione da 60 in su mai oltre 36: i due bianchi di una rgbww quasi spenti), anche quelli che arrivano come colore a una lampadina rgb, rgbw, rgbww o xy senza la
+temperatura di colore (2700 K → hs (28.4, 65.7); 2200 K → hs (29.8, 84.6) e, in xy, (29.7,
+83.1); 2000 K → hs (30.6, 94.5); il solo bianco caldo di una rgbww (0, 0, 0, 0, 255) → hs
+(30.6, 94.5)); quelli più freddi hanno la saturazione sotto ``SATURAZIONE_MIN`` (5000 K → hs
+(27, 19); 6500 K → (49, 2)). Il rosso e il giallo resi dalle lampadine stanno fuori: rosso Hue
+«gamut A» hs (359.3, 100), «gamut B» (16.5, 100), «gamut C» (10.1, 100); giallo da 49 gradi
+in su (Hue «gamut B» (49.1, 78), «gamut C» (49.3, 79)), e anche un giallo appena più
+arancio chiesto da un'altra automazione (fino a 6 gradi meno) che una Hue «gamut B» o «gamut C»
+mostra da 42 gradi in su (hs (42.3, 81.2)). 10.3.12 (audit della 10.3.12, A3-N1): prima le
+tinte erano 15-45 e da una saturazione di 75 il colore valeva ancora come il rosso o il giallo:
+i bianchi da 2000 a 2400 K e il canale bianco caldo delle rgbww valevano come il colore del
+segnale e il colore non si rimetteva; con 20-45 quel giallo vicino su una Hue valeva come un
+colore cambiato da altri (un comando in più e una correzione consumata)."""
+GAMUT_HUE = (
+    color_util.GamutType(
+        color_util.XYPoint(0.704, 0.296),
+        color_util.XYPoint(0.2151, 0.7106),
+        color_util.XYPoint(0.138, 0.08),
+    ),
+    color_util.GamutType(
+        color_util.XYPoint(0.675, 0.322),
+        color_util.XYPoint(0.409, 0.518),
+        color_util.XYPoint(0.167, 0.04),
+    ),
+    color_util.GamutType(
+        color_util.XYPoint(0.6915, 0.3083),
+        color_util.XYPoint(0.17, 0.7),
+        color_util.XYPoint(0.1532, 0.0475),
+    ),
+)
+"""10.3.12 (audit della 10.3.12, A3-N2): i triangoli dei colori (xy) delle lampadine Hue,
+come li dice il bridge: «gamut A» (le prime LivingColors, Bloom, Iris e LightStrip), «gamut B»
+(le prime lampadine Hue, fino al 2015), «gamut C» (le Hue dal 2015). Il bridge porta un colore
+che la lampadina non sa fare al punto più vicino del suo triangolo e lo dice così (``rese_hue``):
+su una «gamut B» il verde del segnale è hs (66.4, 73.7), a 44 gradi dal verde mandato, e
+l'azzurro (241.7, 27.8)."""
+TOLLERANZA_RESA = 8.5
+"""10.3.12 (audit della 10.3.12, A3-N2): distanza nel cerchio dei colori (la tinta come angolo,
+la saturazione 0-100 come raggio) entro cui il colore di una lampadina in xy vale come il colore
+del segnale reso da una lampadina Hue (``rese_hue``; gli arrotondamenti del bridge e di Home
+Assistant spostano meno di 1). Vale anche un colore vicino chiesto da un'altra automazione
+(fino a 5 gradi dall'azzurro, saturazione da 95): una Hue «gamut B» lo mostra fino a 8 dal suo
+azzurro (hs (238.8, 20.4) e (244.6, 35.7) per l'azzurro (241.7, 27.8)), come una lampadina che
+mostra i colori pieni lo mostra entro ``TOLLERANZA_TINTA`` (prima, con 5, un comando in più e
+una correzione consumata). I bianchi stanno più lontani: dal colore reso meno saturo,
+l'azzurro «gamut B», i bianchi fino a 11000 K distano almeno 9,1 (11000 K su una «gamut B»,
+hs (238.8, 18.8)) e quelli che la lampadina mostra come li riceve almeno 9,9 (12000 K, hs
+(220.8, 25.1)). Limite: una Hue «gamut B» mostra un bianco da circa 11500 K come un azzurro
+vicino al suo (hs (238.8, 19.6)), che vale come l'azzurro (le Hue hanno la temperatura di
+colore: un bianco chiesto in kelvin non arriva in xy)."""
 TOLLERANZA_LUMINOSITA = 26
 """Luminosità (0-255, circa il 10 %) entro cui la lampadina vale come quella mandata."""
 RICORDO_CHIAMATE_SECONDI = CONTEXT_RECENT_TIME_SECONDS
@@ -1033,10 +1101,42 @@ def luminosita_bassa(alta: int) -> int:
     return max(1, round(alta * FRAZIONE_BASSA))
 
 
-def tinta_vicina(tinta: Any, colore: tuple[int, int, int]) -> bool:
-    """La tinta ``tinta`` (``hs_color``) è entro ``TOLLERANZA_TINTA`` da quella di ``colore``."""
+@cache
+def rese_hue(colore: tuple[int, ...]) -> tuple[tuple[float, float], ...]:
+    """10.3.12 (audit della 10.3.12, A3-N2): il colore ``colore`` del segnale come lo mostrano
+    (``hs_color``) le lampadine Hue dei tre ``GAMUT_HUE``: Home Assistant lo manda in xy e il
+    bridge lo porta al punto più vicino del triangolo della lampadina."""
+    return tuple(
+        color_util.color_xy_to_hs(*color_util.color_RGB_to_xy(*colore, gamut))
+        for gamut in GAMUT_HUE
+    )
+
+
+def nel_cerchio(tinta: Any) -> tuple[float, float]:
+    """10.3.12 (audit della 10.3.12, A3-N2): il colore ``tinta`` (``hs_color``) come punto del
+    cerchio dei colori (la tinta come angolo, la saturazione come raggio)."""
+    angolo = math.radians(float(tinta[0]))
+    return float(tinta[1]) * math.cos(angolo), float(tinta[1]) * math.sin(angolo)
+
+
+def colore_vicino(tinta: Any, colore: tuple[int, int, int], modo: Any = None) -> bool:
+    """Il colore ``tinta`` (``hs_color``) vale come ``colore`` del segnale: la tinta entro
+    ``TOLLERANZA_TINTA`` dalla sua e (10.3.12, prima ``tinta_vicina``: solo la tinta) la
+    saturazione da ``SATURAZIONE_MIN`` in su; mai fra le ``TINTE_DEI_BIANCHI`` (10.3.12, audit
+    della 10.3.12, A3-N1: prima da una saturazione di 75): un bianco non vale come un colore.
+    10.3.12 (audit della 10.3.12, A3-N2): per una lampadina in xy (``modo``, il suo
+    ``color_mode``) vale anche il colore come lo mostra una lampadina Hue (``rese_hue``, entro
+    ``TOLLERANZA_RESA``): prima il verde e l'azzurro di una Hue «gamut B» valevano come un
+    colore cambiato da altri, il colore si rimandava subito e le correzioni si consumavano."""
+    if TINTE_DEI_BIANCHI[0] <= float(tinta[0]) % 360 <= TINTE_DEI_BIANCHI[1]:
+        return False
     distanza = abs(float(tinta[0]) - color_util.color_RGB_to_hs(*colore)[0]) % 360
-    return min(distanza, 360 - distanza) <= TOLLERANZA_TINTA
+    if min(distanza, 360 - distanza) <= TOLLERANZA_TINTA and float(tinta[1]) >= SATURAZIONE_MIN:
+        return True
+    return modo == ColorMode.XY and any(
+        math.dist(nel_cerchio(tinta), nel_cerchio(resa)) <= TOLLERANZA_RESA
+        for resa in rese_hue(tuple(colore))
+    )
 
 
 def luce_vicina(luce: Any, luminosita: int) -> bool:
@@ -1046,15 +1146,17 @@ def luce_vicina(luce: Any, luminosita: int) -> bool:
 
 def come_mandata(stato: State, colore: tuple[int, int, int], luminosita: int) -> bool:
     """Se la lampadina mostra il colore fisso mandato (``colore`` alla ``luminosita`` %):
-    accesa, in un modo a colori, con la tinta e la luminosità vicine (``TOLLERANZA_TINTA``,
-    ``TOLLERANZA_LUMINOSITA``). Senza tinta o luminosità negli attributi vale come uguale."""
+    accesa, in un modo a colori, con il colore e la luminosità vicini (``colore_vicino``: tinta
+    e, dalla 10.3.12, saturazione e il colore reso da una lampadina Hue; ``luce_vicina``).
+    Senza tinta o luminosità negli attributi vale come uguale."""
     attributi = stato.attributes
     if stato.state != STATE_ON or attributi.get(ATTR_COLOR_MODE) not in MODI_A_COLORI:
         return False
     tinta, luce = attributi.get(ATTR_HS_COLOR), attributi.get(ATTR_BRIGHTNESS)
     if tinta is None or luce is None:
         return True
-    return tinta_vicina(tinta, colore) and luce_vicina(luce, luminosita)
+    modo = attributi[ATTR_COLOR_MODE]
+    return colore_vicino(tinta, colore, modo) and luce_vicina(luce, luminosita)
 
 
 def gruppo_di_un_integrazione(hass: HomeAssistant, lampadina: str) -> bool:
@@ -1204,10 +1306,14 @@ class Chiamata:
 
     def coerente(self, vecchio: State | None, nuovo: State) -> bool:
         """Il cambio da ``vecchio`` a ``nuovo`` può venire dalla chiamata: spenta per uno
-        spegnimento, accesa per un'accensione e, per un colore del segnale, niente che si
+        spegnimento, accesa per un'accensione (anche ogni stato acceso per la chiamata che
+        rimette la lampadina com'era, ``ripristino``) e, per un colore del segnale
+        (``_accendi``: ``rgb_color`` e ``brightness_pct``), niente che si
         allontani da quello mandato: il modo, la tinta e (senza transizione: nel respiro la
         luminosità è di passaggio) la luminosità, se cambiano, vanno a quelli mandati
-        (``tinta_vicina``, ``luce_vicina``; una lampadina può dire il suo stato a pezzi, prima
+        (``colore_vicino``, dalla 10.3.12 anche con la saturazione: un bianco non è il rosso
+        mandato, e il colore reso da una lampadina Hue in xy vale come quello mandato;
+        ``luce_vicina``; una lampadina può dire il suo stato a pezzi, prima
         acceso e poi luminosità e colore). Il modo e la tinta solo per una lampadina a colori:
         una lampadina bianca dentro un gruppo riceve il colore come una temperatura di bianco
         (Home Assistant lo converte)."""
@@ -1215,8 +1321,12 @@ class Chiamata:
             return nuovo.state == STATE_OFF
         if nuovo.state != STATE_ON:
             return False
-        if (colore := self.dati.get(ATTR_RGB_COLOR)) is None:
-            return True  # la lampadina rimessa com'era
+        colore = self.dati.get(ATTR_RGB_COLOR)
+        if colore is None or ATTR_BRIGHTNESS_PCT not in self.dati:
+            # la lampadina rimessa com'era (``ripristino``; 10.3.12, audit della 10.3.12,
+            # A3-N3: anche quella con il colore in rgb, che non ha ``brightness_pct``: prima
+            # valeva come un colore del segnale e la luminosità cambiata dava KeyError)
+            return True
         prima, dopo = (vecchio.attributes if vecchio is not None else {}), nuovo.attributes
 
         def cambiato(chiave: str) -> Any:
@@ -1226,7 +1336,8 @@ class Chiamata:
         if a_colori(nuovo):
             modo, tinta = cambiato(ATTR_COLOR_MODE), cambiato(ATTR_HS_COLOR)
             if (modo is not None and modo not in MODI_A_COLORI) or (
-                tinta is not None and not tinta_vicina(tinta, colore)
+                tinta is not None
+                and not colore_vicino(tinta, colore, dopo.get(ATTR_COLOR_MODE))
             ):
                 return False
         return (
@@ -1343,7 +1454,6 @@ class SegnaleLuminoso:
         return {
             "azzera_booleans": self._azzera_booleans,
             "profilo_inizializzazione": self._profilo_inizializzazione,
-            "pulisci_cronologia_entita": self._pulisci_cronologia,
             "upgrade_sensors": self._agg_sensori,
             "bottone_panico": self._panico,
         }
@@ -1538,7 +1648,12 @@ class SegnaleLuminoso:
     @callback
     def imposta(self, valori: Mapping[str, Any], contesto: Context | None = None) -> None:
         """Nuovi valori delle impostazioni (dalle entità, dal Profilo, dagli agganci): le
-        entità si riscrivono, poi notifica e lampadina."""
+        entità si riscrivono, poi notifica e lampadina. La notifica per scegliere la lampadina
+        compare (con la VMC ON-Line, ``_controlla_notifica``) accendendo Invio senza una
+        lampadina e (10.3.12, audit della 10.3.11, A3-R1) scegliendo «Aggiorna Elenco
+        Lampadine» con Invio su ON: prima solo accendendo Invio, e la lampadina liberata
+        lasciava la VMC senza lampadina e senza notifica fino al prossimo avviso (VMC di nuovo
+        ON-Line, avvio, Aggiorna Sensori)."""
         accesa = valori.get(OGGETTO_INVIO) is True and not self.valori[OGGETTO_INVIO]
         spenta = valori.get(OGGETTO_INVIO) is False and self.valori[OGGETTO_INVIO]
         self.valori.update(valori)
@@ -1547,28 +1662,37 @@ class SegnaleLuminoso:
             # Prova, come il Panic Button (prima la Prova andava avanti fino alla fine e la
             # lampadina si spegneva solo allora, fino a 24 s dopo)
             self._ferma_prova()
-        if spenta and (foto := self.fotografia) is not None:
-            # 10.3.1: Invio Segnale Luminoso su OFF (anche dal Panic Button) spegne la
-            # lampadina del segnale invece di rimetterla com'era (se ora non risponde, si
-            # spegne appena torna: la «fotografia» diventa «spenta»). 10.3.7: per un gruppo
-            # lampadina per lampadina, anche quella che adesso non risponde (prima la
-            # fotografia «spenta» perdeva le lampadine del gruppo: quella senza corrente
-            # restava accesa del colore del segnale quando tornava); quelle spente a mano
-            # restano come le ha lasciate l'utente
-            self.fotografia = {ATTR_ENTITY_ID: foto[ATTR_ENTITY_ID], ACCESA: False}
-            if MEMBRI in foto:
-                self.fotografia[MEMBRI] = [
-                    {ATTR_ENTITY_ID: membro[ATTR_ENTITY_ID], ACCESA: False}
-                    for membro in foto[MEMBRI]
-                ]
-            if SPENTE in foto:  # 10.3.11: per il comando al gruppo (``_rimetti``)
-                self.fotografia[SPENTE] = list(foto[SPENTE])
+            self._fotografia_spenta()
         self._avvisa_entita(contesto)
         if OGGETTO_LAMPADINA in valori:
             self.avvisa_gli_elenchi(contesto)  # 10.3.9
         if OGGETTO_INVIO in valori or OGGETTO_LAMPADINA in valori:
-            self._controlla_notifica(avvisa=accesa)
+            self._controlla_notifica(
+                avvisa=accesa or valori.get(OGGETTO_LAMPADINA) == AGGIORNA_ELENCO
+            )
         self._valuta(contesto)
+
+    @callback
+    def _fotografia_spenta(self) -> None:
+        """10.3.1: Invio Segnale Luminoso su OFF (anche dal Panic Button) spegne la lampadina
+        del segnale invece di rimetterla com'era (se ora non risponde, si spegne appena torna:
+        la «fotografia» diventa «spenta»). 10.3.7: per un gruppo lampadina per lampadina,
+        anche quella che adesso non risponde (prima la fotografia «spenta» perdeva le
+        lampadine del gruppo: quella senza corrente restava accesa del colore del segnale
+        quando tornava); quelle spente a mano restano come le ha lasciate l'utente. Senza
+        fotografia (la lampadina non mostra il segnale né la Prova) non cambia nulla.
+        10.3.12: un metodo a sé (prima dentro ``imposta``), anche per il Panic Button durante
+        la Prova con Invio già su OFF (``_panico``)."""
+        if (foto := self.fotografia) is None:
+            return
+        self.fotografia = {ATTR_ENTITY_ID: foto[ATTR_ENTITY_ID], ACCESA: False}
+        if MEMBRI in foto:
+            self.fotografia[MEMBRI] = [
+                {ATTR_ENTITY_ID: membro[ATTR_ENTITY_ID], ACCESA: False}
+                for membro in foto[MEMBRI]
+            ]
+        if SPENTE in foto:  # 10.3.11: per il comando al gruppo (``_rimetti``)
+            self.fotografia[SPENTE] = list(foto[SPENTE])
 
     def opzioni_lampadina(self) -> list[str]:
         """«Aggiorna Elenco Lampadine», poi le lampadine a colori (più quella scelta anche
@@ -1699,20 +1823,12 @@ class SegnaleLuminoso:
     def _panico(self, _variabili: Mapping[str, Any]) -> None:
         """Panic Button: spegne Invio Segnale Luminoso (come Invio Notifica Audio) e la
         lampadina si spegne (10.3.1, ferma anche una Prova in corso); la finestra la chiude
-        il suo Booleans Off."""
-        self._ferma_prova()
+        il suo Booleans Off. 10.3.12 (audit della 10.3.11, A3-R2): la lampadina che mostra
+        la Prova si spegne anche con Invio già su OFF (prima tornava com'era: senza il
+        passaggio di Invio da ON a OFF ``imposta`` non rendeva «spenta» la fotografia)."""
+        if self._ferma_prova():
+            self._fotografia_spenta()
         self.imposta({OGGETTO_INVIO: False})
-
-    def _pulisci_cronologia(self, _variabili: Mapping[str, Any]) -> Awaitable[Any] | None:
-        """Pulisci Cronologia Entità: anche le 10 entità del segnale, se c'è il recorder."""
-        if "recorder" not in self.hass.config.components:
-            return None
-        return self.hass.services.async_call(
-            "recorder",
-            "purge_entities",
-            {ATTR_ENTITY_ID: entita_della_vmc(self.nome), "keep_days": 0},
-            blocking=True,
-        )
 
     @callback
     def _agg_sensori(self, _variabili: Mapping[str, Any]) -> None:
@@ -2875,10 +2991,13 @@ class SegnaleLuminoso:
         self._valuta()
 
     @callback
-    def _ferma_prova(self) -> None:
-        if self._prova is not None:
-            self._prova.cancel()
-            self._prova = None
+    def _ferma_prova(self) -> bool:
+        """Ferma la Prova in corso; True se c'era (10.3.12, per ``_panico``)."""
+        if self._prova is None:
+            return False
+        self._prova.cancel()
+        self._prova = None
+        return True
 
     # --- esclusività delle finestre --------------------------------------------------------
 

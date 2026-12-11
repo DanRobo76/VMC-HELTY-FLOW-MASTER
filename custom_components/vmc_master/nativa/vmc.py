@@ -29,6 +29,7 @@ from homeassistant.core import (
     Event,
     EventStateChangedData,
     HomeAssistant,
+    State,
     callback,
 )
 from homeassistant.helpers.restore_state import async_get as restore_state
@@ -50,11 +51,16 @@ from .memoria import (
     come_stato,
     lettura_prima_dell_interruzione,
     memorizzata,
+    ora_ultima_lettura_riuscita,
 )
 from .motore.seguire import cambi_interni, segui_cambi
 from .stato import NON_DISPONIBILE, SCONOSCIUTO, StatoVMC
 
 ATTRIBUTO_INTERRUZIONE = "lettura_prima_dell_interruzione"
+# 10.3.12 (audit A2-D1): ora dell'ultima lettura riuscita prima delle letture fallite in corso
+ATTRIBUTO_ORA_LETTURA = "ora_ultima_lettura_riuscita"
+ATTRIBUTI_MEMORIZZATA = (ATTRIBUTO_INTERRUZIONE, ATTRIBUTO_ORA_LETTURA)
+CHIAVE_VENTOLA = "sensor.status_ventola"
 # lettura -> sua «ultima lettura valida» (solo stato ventola, sensori e nome ne hanno una)
 MEMORIZZATE = {
     "sensor.status_ventola": "sensor.status_ventola_memorizzata",
@@ -201,11 +207,11 @@ class VMCNativa:
             )
             if stato is None:
                 continue
-            attributi = {}
-            if ATTRIBUTO_INTERRUZIONE in stato.attributes:
-                attributi[ATTRIBUTO_INTERRUZIONE] = stato.attributes[
-                    ATTRIBUTO_INTERRUZIONE
-                ]
+            attributi = {
+                nome: stato.attributes[nome]
+                for nome in ATTRIBUTI_MEMORIZZATA
+                if nome in stato.attributes
+            }
             valori[chiave] = (stato.state, attributi)
         if valori:
             self.stato.imposta(valori)
@@ -226,15 +232,38 @@ class VMCNativa:
             return
         self.stato.imposta({chiave: nuova}, evento.context)
         memoria = MEMORIZZATE.get(chiave)
-        if (
-            not self._trigger_attivi
-            or memoria is None
-            or nuova in (NON_DISPONIBILE, SCONOSCIUTO)
-        ):
+        if not self._trigger_attivi or memoria is None:
+            return
+        if nuova in (NON_DISPONIBILE, SCONOSCIUTO):
+            vecchio = evento.data["old_state"]
+            if (
+                chiave == CHIAVE_VENTOLA
+                and nuova == NON_DISPONIBILE
+                and vecchio is not None
+                and vecchio.state not in (NON_DISPONIBILE, SCONOSCIUTO)
+            ):
+                self._lettura_fallita(memoria, vecchio, evento.context)
             return
         self._aggiorna_memorizzata(
             chiave, memoria, TRIGGER_STATO, nuova, precedente, evento.context
         )
+
+    def _lettura_fallita(
+        self, memoria: str, vecchio: State, contesto: Context | None
+    ) -> None:
+        """10.3.12 (audit A2-D1): la lettura dello stato ventola fallisce dopo una lettura
+        valida (trigger «lettura_fallita» del package): l'«ultima lettura valida» annota
+        l'ora dell'ultima lettura riuscita (il last_reported della lettura di prima); stato
+        e lettura di prima dell'interruzione restano."""
+        voce = self.stato.voce(memoria)
+        stato = SCONOSCIUTO if voce is None else voce.stato
+        attributi: dict[str, Any] = {} if voce is None else dict(voce.attributi)
+        attributi.setdefault(ATTRIBUTO_INTERRUZIONE, "")
+        attributi[ATTRIBUTO_ORA_LETTURA] = ora_ultima_lettura_riuscita(
+            vecchio.last_reported
+        )
+        # a ogni trigger, anche senza cambio (come il sensore a trigger di oggi)
+        self.stato.imposta({memoria: (stato, attributi)}, contesto, scrivi_sempre=True)
 
     def _aggiorna_memorizzata(
         self,
@@ -251,9 +280,13 @@ class VMCNativa:
         ora = self.stato.stato(chiave) or SCONOSCIUTO
         risultato = come_stato(memorizzata(piattaforma, nuova, ora, ricordata))
         attributi: dict[str, Any] = {}
-        if chiave == "sensor.status_ventola":
+        if chiave == CHIAVE_VENTOLA:
             attributi[ATTRIBUTO_INTERRUZIONE] = lettura_prima_dell_interruzione(
                 piattaforma, precedente, ricordata, cambiata
+            )
+            # gli altri trigger lasciano l'ora dell'ultima lettura riuscita (10.3.12, A2-D1)
+            attributi[ATTRIBUTO_ORA_LETTURA] = ora_ultima_lettura_riuscita(
+                None, 0 if voce is None else voce.attributi.get(ATTRIBUTO_ORA_LETTURA, 0)
             )
         # a ogni trigger, anche senza cambio (come il sensore a trigger di oggi)
         self.stato.imposta(

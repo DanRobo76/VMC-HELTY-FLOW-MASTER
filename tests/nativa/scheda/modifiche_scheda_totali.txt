@@ -1,7 +1,7 @@
 SCHEDA «VMC MASTER» TRADOTTA AI NOMI DELLE ENTITÀ NATIVE (fase 4) - totali delle modifiche
 
-Righe della scheda master: 14223 -> 14085
-Modifiche: 2618
+Righe della scheda master: 14225 -> 14102
+Modifiche: 2719
 
   1922  nome
            861  input_boolean -> binary_sensor [modello markdown]
@@ -34,6 +34,9 @@ Modifiche: 2618
              1  input_text -> sensor [elenco]
              1  input_text -> text [elenco]
              1  input_text -> text [entity]
+   183  testo
+           150  modello markdown
+            33  image
    159  sottomenu
             23  voce 15
             18  voce 17
@@ -55,16 +58,13 @@ Modifiche: 2618
              5  voce 7
              4  voce 16
              4  voce 6
-   123  elenco
+   124  elenco
+            38  input_text -> (tolta) [elenco]
             38  script -> (tolta) [elenco]
-            37  input_text -> (tolta) [elenco]
             32  input_number -> (tolta) [elenco]
             14  automation -> (tolta) [elenco]
              1  input_boolean -> (tolta) [elenco]
              1  sensor -> (tolta) [elenco]
-    99  testo
-            91  modello markdown
-             8  image
     66  servizio
             48  input_boolean -> switch.toggle
             16  script -> button.press
@@ -80,6 +80,13 @@ Modifiche: 2618
     27  riga tolta
             24  riga condizionale
              3  riga
+    26  voce nuova
+            15  button [elenco]
+             4  select [elenco]
+             2  sensor [elenco]
+             2  switch [elenco]
+             2  time [elenco]
+             1  number [elenco]
     23  comando
             23  shell_command -> button.press
     20  esclusioni
@@ -87,13 +94,6 @@ Modifiche: 2618
     12  frammento
              8  input_datetime -> time [modello markdown]
              4  input_boolean -> binary_sensor [modello markdown]
-    10  voce nuova
-             2  button [elenco]
-             2  select [elenco]
-             2  switch [elenco]
-             2  time [elenco]
-             1  number [elenco]
-             1  sensor [elenco]
      6  aggiunta
              6  modello markdown
      5  chiave tipi

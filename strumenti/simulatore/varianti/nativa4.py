@@ -114,7 +114,8 @@ def prepara_configurazione(cfg_dir: str) -> None:
             del d[dominio]
         pacchetto.scrivi(p, d)
     attesi = {'automation': 14, 'script': 51, 'shell_command': 16, 'timer': 34, 'sensor': 5, 'command_line': 1,
-              'input_boolean': 115, 'input_number': 43, 'input_select': 15, 'input_text': 39, 'input_datetime': 30}
+              'input_boolean': 115, 'input_number': 43, 'input_select': 15, 'input_text': 40, 'input_datetime': 30}
+    # 10.3.12 (audit A4-N1): input_text 40, con la Data Totali Aria Scambiata
     tolto_senza_template = {k: v for k, v in tolto.items() if k != 'template'}
     if tolto_senza_template != attesi:
         raise RuntimeError(f'parti tolte dal package diverse dalle attese: {tolto} invece di {attesi}')

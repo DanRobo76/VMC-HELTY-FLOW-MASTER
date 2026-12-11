@@ -46,7 +46,9 @@ Il traduttore parte dalla scheda della VMC Master senza le due sezioni
   dopo la finestra «Opzioni - Audio», la finestra «Opzioni - Segnale Luminoso»;
 - ``voce nuova`` (10.3): nell'elenco di «Pulisci cronologia», dopo la voce di un'entità di
   oggi, entrano le voci delle entità che ci sono solo domani (``ELENCO_NUOVE``: le 10
-  entità del Segnale Luminoso, dopo le Notifiche Audio);
+  entità del Segnale Luminoso, dopo le Notifiche Audio; 10.3.12: le 2 scelte della voce
+  delle Notifiche Audio ed «Entità escluse dal Recorder» dopo il Media Player, gli altri 13
+  pulsanti dopo «Pulisci cronologia Audio»: tutte le 379 entità della VMC);
 - ``esclusioni``: dal modello di «Pulisci cronologia» esce il ramo per le entità escluse dal
   Recorder (da ``{%- set escluse = ...`` a ``{%- else -%}``, e il suo ``{%- endif -%}``):
   domani nessuna entità è esclusa (un'integrazione del catalogo non può escludere entità dal
@@ -251,12 +253,47 @@ BLOCCHI_NUOVI = (
     ),
 )
 
+# 10.3.12: le entità che l'elenco di «Pulisci cronologia» di oggi non ha e che domani sono
+# entità della VMC (il motore pulisce anche la loro cronologia): «Entità escluse dal
+# Recorder» (oggi esclusa dal Recorder, quindi fuori dall'elenco), il pulsante «Pulisci
+# cronologia Entità» e i 12 pulsanti dei comandi della finestra Telecomando e del pannello
+# (oggi script e comandi di shell senza voce nell'elenco)
+ESCLUSE_RECORDER = "sensor.vmc_master_entita_escluse_recorder"
+PULSANTI_NUOVI_ELENCO = tuple(
+    f"button.vmc_master_{oggetto}"
+    for oggetto in (
+        "pulisci_cronologia_entita",
+        "velocita_0",
+        "velocita_1",
+        "velocita_2",
+        "velocita_3",
+        "velocita_4",
+        "notturna",
+        "iperventilazione",
+        "freecooling",
+        "sensori_on",
+        "sensori_off",
+        "pannello_led_on",
+        "pannello_led_off",
+    )
+)
+
 # 10.3: le voci nuove dell'elenco di «Pulisci cronologia» (entità di oggi -> entità nuove,
 # che entrano subito dopo la sua voce): le 10 entità del Segnale Luminoso dopo le Notifiche
-# Audio (il motore pulisce anche la loro cronologia)
+# Audio (il motore pulisce anche la loro cronologia); 10.3.12: dopo il Media Player le 2
+# scelte della voce delle Notifiche Audio (come le righe nuove) ed «Entità escluse dal
+# Recorder», dopo «Pulisci cronologia Audio» gli altri 13 pulsanti: l'elenco ha tutte le 379
+# entità della VMC
 ELENCO_NUOVE = {
     "input_boolean.vmc_master_notifica_allerta_riepilogo": ENTITA_SEGNALE,
+    "input_select.vmc_master_selected_media_player_entity": (
+        *ENTITA_RIGHE_NUOVE,
+        ESCLUSE_RECORDER,
+    ),
+    "script.vmc_master_pulisci_cronologia_audio": PULSANTI_NUOVI_ELENCO,
 }
+ENTITA_ELENCO_NUOVE = tuple(e for nuove in ELENCO_NUOVE.values() for e in nuove)
+"""Le 26 voci nuove dell'elenco di «Pulisci cronologia»."""
 
 # Chiavi del modello «tipi» di «Pulisci cronologia» (dominio di oggi -> dominio di domani).
 CHIAVI_TIPI = {
@@ -326,6 +363,61 @@ IMMAGINE_23_NUOVA = "20261208"
 # 10.3.11: video v13 (riquadro «Rischio Muffa: Status Medie» di oggi nella slide 12, Pannello
 # Informazioni con 23 voci nella slide 15, «LED azzurro» nella slide 9)
 ANTEPRIMA_VIDEO_NUOVA = "20261208"
+# 10.3.12 (rilievo O1 dell'audit della 10.3.11): le 75 immagini della scheda (gif
+# dell'intestazione, immagini del Pannello Informazioni, Foglio, anteprima del video) nel file
+# vengono da VMC-HELTY-FLOW-MASTER, come i README, come gli altri link della scheda e come la
+# scheda servita (che già cambiava il repository con trasforma.adatta_link_repository): il
+# repository della beta, VMC-HELTY-FLOW, è archiviato (sola lettura) e lì le immagini cambiate
+# dopo (LED verde e viola della 10.3.5, «Azzurro» della 10.3.11, Foglio del 25-11-2026, video
+# v13) non ci sono. Stessi percorsi, stessi «?v=»: l'indirizzo servito non cambia.
+IMMAGINI_DI_PRIMA = "https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/"
+IMMAGINI = "https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/"
+
+# 10.3.12 (A5-R2, A2-N3 e A5 §4 dell'audit della 10.3.11): i testi della voce 17 che sono anche
+# nella descrizione dell'Automazione VMC Master (package/vmc_master_automazione.txt), dove
+# cambiano allo stesso modo; la scheda della beta (package) resta com'è, così le prove che
+# confrontano la descrizione con la sua voce 17 applicano queste stesse correzioni
+# (``correggi_10312``). Regola 4 del proprietario: il Black-Out non dice mai che la VMC riparte
+# da sola a Velocità 1; 10.3.12 (audit 10.3.12, T1): nemmeno che la sua velocità torna leggibile
+# a Velocità 1 o che una scelta non si distingue dalla ripartenza (la velocità della VMC torna
+# leggibile senza un comando); i tasti della scheda sono la «finestra Telecomando».
+CORREZIONI_10312 = (
+    Testo("(Telecomando, scheda o App)", "(finestra Telecomando, scheda o App)", 2),
+    Testo(
+        "(per esempio con il Telecomando)", "(per esempio con la finestra Telecomando)"
+    ),
+    Testo(
+        "(la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'automazione non"
+        " la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi"
+        " da sola a Velocità 1)",
+        "(tranne una Velocità scelta dall'App uguale a quella che la VMC ha già: la lettura"
+        " non cambia e Home Assistant non la vede)",
+    ),
+    Testo(
+        "se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve"
+        " per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna"
+        " leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima"
+        " lettura), la ripartenza vale come un Black-Out:",
+        "un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant"
+        " spento (la velocità della VMC torna leggibile senza un comando di un'altra"
+        " Velocità mandato dopo l'ultima lettura) vale come un Black-Out:",
+    ),
+    Testo(
+        "una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si"
+        " leggeva non si distingue dalla ripartenza)",
+        "una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si"
+        " leggeva non viene riconosciuta come una scelta)",
+    ),
+)
+
+
+def correggi_10312(testo: str) -> str:
+    """``testo`` (la voce 17 della scheda della beta, che resta com'è) con le correzioni della
+    10.3.12 che hanno anche la descrizione dell'automazione e la scheda nativa."""
+    for correzione in CORREZIONI_10312:
+        testo = modello_testo(correzione.prima).sub(lambda _m, c=correzione: c.dopo, testo)
+    return testo
+
 
 # I testi da aggiornare (regola del progetto: quando il comportamento cambia, si aggiornano
 # tutte le descrizioni). Domani non ci sono il package né i suoi file (vmc_master.yaml, le
@@ -514,7 +606,9 @@ TESTI = (
     # 10.3: a fine Fascia il Segnale Luminoso resta com'è (Booleans Off con
     # mantieni_pannelli), il Panic Button spegne Invio Notifica Audio (come nel package) e
     # Invio Segnale Luminoso; 10.3.2: a fine Fascia anche le schede e le finestre aperte
-    # restano aperte (mantieni_pannelli) e la lampadina si spegne solo se mostra il segnale
+    # restano aperte (mantieni_pannelli) e la lampadina si spegne solo se mostra il segnale;
+    # 10.3.12 (audit della 10.3.12, A3-N5): il Panic Button spegne la lampadina anche se mostra
+    # la Prova (voce 23), il testo lo dice
     Testo(
         "le spie (e le schede aperte dell'interfaccia) vengono riportate su OFF, mentre gli"
         " interruttori VMC ON/OFF e le impostazioni Audio restano invariati. Il"
@@ -523,7 +617,7 @@ TESTI = (
         " dell'interfaccia, gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del"
         " Segnale Luminoso restano invariati. Il Panic Button spegne anche gli interruttori"
         " VMC ON/OFF, [Invio Notifica Audio] e [Invio Segnale Luminoso] (dalla 10.3.1 anche"
-        " la sua lampadina, se mostra il segnale) e arresta la VMC.",
+        " la sua lampadina, se mostra il segnale o la Prova) e arresta la VMC.",
     ),
     # lo script non è nella scheda nativa: la sua nota non serve (prova del proprietario del
     # 27-11-2026); il testo parte dalla fine della nota di prima, che resta con il suo «<br>»
@@ -561,7 +655,7 @@ TESTI = (
         "I Secondi indicati sono fissi e non si possono modificare.",
     ),
     Testo("originali. Mentre l'automazione", "Mentre l'integrazione"),
-    Testo("l'automazione non la distingue", "l'integrazione non la distingue"),
+    # 10.3.12 (audit 10.3.12, T1): «l'automazione non la distingue» non c'è più (CORREZIONI_10312)
     Testo(
         "(automazione «VMC Master - Ripartenza della VMC»;",
         "(logica «Ripartenza della VMC» dell'integrazione;",
@@ -821,6 +915,24 @@ TESTI = (
         "(per esempio all'85° giorno la media di 12 Settimane va dal 2° all'85° giorno).",
         "(per esempio dopo 85 giorni la media di 12 Settimane non contiene più il 1° giorno).",
     ),
+    # 10.3.12: le correzioni della voce 17 che ha anche la descrizione dell'automazione
+    *CORREZIONI_10312,
+    # 10.3.12 (A5-R2, A2-N3): la Nota VMC di nuovo ON-Line della voce 1, senza «la VMC riparte
+    # da sola a velocità 1» (regola 4 del proprietario)
+    Testo(
+        "Lo stesso compare se la VMC riparte da sola a velocità 1 dopo un taglio della corrente"
+        " troppo breve per la rilevazione del Black-Out o avvenuto a Home Assistant spento (la"
+        " sua velocità torna leggibile a velocità 1 senza un comando)",
+        "Lo stesso compare anche dopo un taglio della corrente troppo breve per la rilevazione"
+        " del Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna"
+        " leggibile senza un comando)",
+    ),
+    # 10.3.12 (A5 §4): i tasti della scheda sono la «finestra Telecomando» (il telecomando
+    # fisico è il «telecomando della VMC»): voci 2 e 3; niente «camera» negli esempi (voce 8)
+    Testo("<b>Telecomando.</b>", "<b>Finestra Telecomando.</b>", 2),
+    Testo("- Locale Camera: -5°C", "- Zona Notte: -5°C"),
+    # 10.3.12 (O1): le immagini da VMC-HELTY-FLOW-MASTER (vedi IMMAGINI)
+    Testo(IMMAGINI_DI_PRIMA, IMMAGINI, 75),
 )
 # Fra due parole del testo: uno spazio, oppure un a capo con il rientro (mai una riga vuota)
 _SPAZIO = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*)"
@@ -1126,9 +1238,10 @@ COMMENTI = (
     # totali dell'aria scambiata nella voce 20 e in «Pulisci cronologia Entità») e con la
     # 10.3.9 (elenco delle lampadine senza quelle scelte in altre VMC nella voce 23) e con la
     # 10.3.10 (lampadina tolta dal gruppo o aggiunta durante il segnale nella voce 23) e con la
-    # 10.3.11 (correzioni dell'audit della 10.3.9: voci 1, 19, 20, 22, 23, immagine 23): la sua
-    # versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.11]"),
+    # 10.3.11 (correzioni dell'audit della 10.3.9: voci 1, 19, 20, 22, 23, immagine 23) e con la
+    # 10.3.12 (correzioni dell'audit della 10.3.11: immagini, voci 1, 2, 3, 8, 17, pulizia della
+    # cronologia): la sua versione (la scheda del package resta quella della 9.0.0b44)
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.12]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
@@ -1188,7 +1301,7 @@ SOTTOMENU = (
     # 2 Status Routine Sensori
     *_paragrafi(2, "Che cos'è", "Impostazione consigliata: Off"),
     Sottomenu(2, "<b>Con le routine spente</b>", "Con le routine spente"),
-    *_paragrafi(2, "Telecomando"),
+    *_paragrafi(2, "Finestra Telecomando"),
     Sottomenu(2, "<b>N.b.</b>", "N.b."),
     # 4 Congelamento, 5 Diff. Temp.
     *(
@@ -1220,7 +1333,7 @@ SOTTOMENU = (
     Sottomenu(8, "### Spiegazione", "Spiegazione"),
     Sottomenu(
         8,
-        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        f'<a href="{IMMAGINI}immagini/'
         'Informazioni/formula_delta_pdr.png',
         "Confronto del Δ Punto di Rugiada con il Set",
     ),
@@ -1233,7 +1346,7 @@ SOTTOMENU = (
     *_paragrafi(10, "Che cosa indica"),
     Sottomenu(
         10,
-        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        f'<a href="{IMMAGINI}immagini/'
         'Informazioni/11_co2.png',
         "Fasce di concentrazione",
     ),
@@ -1248,7 +1361,7 @@ SOTTOMENU = (
     *_paragrafi(11, "Che cosa indica"),
     Sottomenu(
         11,
-        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        f'<a href="{IMMAGINI}immagini/'
         'Informazioni/12_voc.png',
         "Fasce di concentrazione",
     ),
@@ -1257,7 +1370,7 @@ SOTTOMENU = (
     *_paragrafi(12, "Che cos'è", "Come interviene", "Giorno non valido"),
     Sottomenu(
         12,
-        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        f'<a href="{IMMAGINI}immagini/'
         'Informazioni/13_calendario.png',
         "Esempio di programmazione del Calendario",
     ),
@@ -1366,7 +1479,7 @@ SOTTOMENU = (
     ),
     Sottomenu(
         17,
-        '<a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/'
+        f'<a href="{IMMAGINI}immagini/'
         'Informazioni/18_priorita_allarmi.png',
         "Schemi",
     ),

@@ -26,5 +26,5 @@
   "requirements": [
     "icmplib>=3.0.4"
   ],
-  "version": "10.3.11"
+  "version": "10.3.12"
 }

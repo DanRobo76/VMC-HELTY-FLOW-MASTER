@@ -932,8 +932,23 @@ async def test_modelli_come_home_assistant(
     # notifica del Media Player: almeno un media player nell'elenco); 10.3.2: 1 nuovo
     # (``senza_avvisi`` dei 7 rilanci «Save Selected … Entity», lo stesso testo) e 1 nuovo
     # (``{{ repeat.item }}``, le notifiche tolte spegnendo Invio Notifica); 10.3.7: 1 nuovo (le
-    # ultime aperture della finestra Opzioni, scritte prima di lanciare gli script)
-    assert len(sorgenti) == 1037
+    # ultime aperture della finestra Opzioni, scritte prima di lanciare gli script); 10.3.12: 10
+    # nuovi (la variabile ``ultima`` del Registro Comandi e Scelte e i 9 modelli del Rimando della
+    # Scelta che non rimanda durante Congelamento, Δ Temp. e Lim. Δ PdR); A4-N1: 5 nuovi (la data del
+    # trigger, la data salvata, le due condizioni del giorno nuovo e della prima data, il valore
+    # scritto) e 2 tolti (le due condizioni su ``trigger.platform`` del trigger delle 00:00:00);
+    # 10.3.12 (audit 10.3.12, A1-N1): 32 nuovi, i controlli (fine giro e dopo il ciclo) dei 24 cicli
+    # delle allerte che impongono la velocità con la scelta della velocità appena memorizzata esclusa;
+    # 10.3.12 (audit 10.3.12, A1-N7): 5 nuovi nel Rimando della Scelta (il Congelamento o il Δ Temp.
+    # iniziato durante l'attesa della memoria: le variabili ``superiore`` e ``memoria_superiore``, la
+    # condizione e il valore del nuovo segno, la fine dell'attesa della sua memoria); 10.3.12 (audit
+    # 10.3.12, A1-N3): 8 nuovi nel Rimando della Scelta (comando nuovo dell'automazione durante l'attesa
+    # del comando in viaggio: allerta che impone la velocità iniziata dopo la scelta o ripristino di fine
+    # allerta); 10.3.12 (audit 10.3.12, A1-N4): 4 nuovi nella fine del Congelamento (la velocità scelta
+    # durante l'allerta che diventa la memoria prima del ripristino); 10.3.12 (audit 10.3.12, A2-R1b e A1-N2): 3 nuovi
+    # nel Registro Comandi e Scelte (la condizione e il valore dell'ultima lettura valida annotata con il Registro
+    # vuoto, la variabile ``eseguito``)
+    assert len(sorgenti) == 1102
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

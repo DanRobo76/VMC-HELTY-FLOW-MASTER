@@ -145,6 +145,10 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
         "input_boolean.vmc_master_spia_calendario_": (
             "binary_sensor.vmc_master_spia_calendario_"
         ),
+        # 10.3.12: la memoria della velocità scelta dell'allerta letta dal Rimando della Scelta
+        "input_boolean.vmc_master_spia_velocita_": (
+            "binary_sensor.vmc_master_spia_velocita_"
+        ),
     }
     for nome, testo, oggi in (
         ("modelli.py", modelli, modelli_oggi),
@@ -155,8 +159,10 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
         compile(testo, nome, "exec")
         assert testo != oggi, nome
         assert mappa.indietro(testo) == oggi, nome
-    # le chiamate del package: 575 turn_on e 584 turn_off (come nell'inventario)
-    for servizio, quante in (("turn_on", 575), ("turn_off", 584), ("toggle", 0)):
+    # le chiamate del package: 576 turn_on e 585 turn_off (come nell'inventario)
+    # 10.3.12 (audit 10.3.12, A1-N4): +1 turn_on e +1 turn_off, la memoria della velocità
+    # scelta accesa a fine Congelamento prima di spegnere le altre
+    for servizio, quante in (("turn_on", 576), ("turn_off", 585), ("toggle", 0)):
         assert motore_oggi.count(f"'input_boolean.{servizio}'") == quante
         assert motore.count(f"'nativa_prova.{servizio}'") == quante
 

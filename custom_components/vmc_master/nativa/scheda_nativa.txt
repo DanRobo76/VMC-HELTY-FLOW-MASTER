@@ -1,6 +1,6 @@
 ###########################################################################################################################################################################################################################
 #                                                                                                                                                                                                                         #
-#                                                          SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.11]                                                                                          #
+#                                                          SCHEDA MANUALE INTERFACCIA VMC HELTY FLOW PLUS RELEASE [VER. 10.3.12]                                                                                          #
 #                                                                                                                                                                                                                         #
 # SVILUPPATO DA ING. DANILO ROBOTTI, ALLE PRIME ARMI CON HOME ASSISTANT :)                                                                                                                                                #
 #                                                                                                                                                                                                                         #
@@ -593,7 +593,7 @@ cards:
         type: picture
         alt_text: "VMC OFF-Line o non disponibile"
         image: >-
-          https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/ferma_off_line.webp?v=20261203
+          https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/ferma_off_line.webp?v=20261203
         tap_action:
           action: none
         hold_action:
@@ -8237,7 +8237,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC OFF-Line o non disponibile. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/ferma_off_line.webp?v=20261203
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/ferma_off_line.webp?v=20261203
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8280,7 +8280,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC ferma. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/ferma_normale.webp?v=20261203
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/ferma_normale.webp?v=20261203
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8323,7 +8323,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC ferma per un'allerta. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/ferma_allerta.webp?v=20261107b
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/ferma_allerta.webp?v=20261107b
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8366,7 +8366,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC ferma con avvisi presenti. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/ferma_allerta_lenta.webp?v=20261107b
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/ferma_allerta_lenta.webp?v=20261107b
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8411,7 +8411,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione, Velocità 1 o Notturna. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/normale_velocita_1_notturna.webp?v=20261203
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/normale_velocita_1_notturna.webp?v=20261203
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8455,7 +8455,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione, Velocità 2. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/normale_velocita_2.webp?v=20261203
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/normale_velocita_2.webp?v=20261203
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8502,7 +8502,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione, Velocità 3 o Free. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/normale_velocita_3_free.webp?v=20261203
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/normale_velocita_3_free.webp?v=20261203
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8546,7 +8546,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione, Velocità 4. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/normale_velocita_4.webp?v=20261203
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/normale_velocita_4.webp?v=20261203
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8590,7 +8590,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione, Iperventilazione. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/normale_iperventilazione.webp?v=20261203
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/normale_iperventilazione.webp?v=20261203
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8635,7 +8635,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione per Umidità, Velocità 1 o Notturna. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/umidita_velocita_1_notturna.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/umidita_velocita_1_notturna.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8679,7 +8679,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione per Umidità, Velocità 2. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/umidita_velocita_2.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/umidita_velocita_2.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8726,7 +8726,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione per Umidità, Velocità 3 o Free. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/umidita_velocita_3_free.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/umidita_velocita_3_free.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8770,7 +8770,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione per Umidità, Velocità 4. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/umidita_velocita_4.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/umidita_velocita_4.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8814,7 +8814,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione per Umidità, Iperventilazione. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/umidita_iperventilazione.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/umidita_iperventilazione.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8859,7 +8859,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione per Inquinanti, Velocità 1 o Notturna. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/inquinanti_velocita_1_notturna.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/inquinanti_velocita_1_notturna.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8903,7 +8903,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione per Inquinanti, Velocità 2. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/inquinanti_velocita_2.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/inquinanti_velocita_2.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8950,7 +8950,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione per Inquinanti, Velocità 3 o Free. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/inquinanti_velocita_3_free.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/inquinanti_velocita_3_free.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -8994,7 +8994,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione per Inquinanti, Velocità 4. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/inquinanti_velocita_4.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/inquinanti_velocita_4.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -9038,7 +9038,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione per Inquinanti, Iperventilazione. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/inquinanti_iperventilazione.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/inquinanti_iperventilazione.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -9083,7 +9083,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione con allerta, Velocità 1 o Notturna. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/allerta_velocita_1_notturna.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/allerta_velocita_1_notturna.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -9127,7 +9127,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione con allerta, Velocità 2. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/allerta_velocita_2.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/allerta_velocita_2.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -9174,7 +9174,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione con allerta, Velocità 3 o Free. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/allerta_velocita_3_free.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/allerta_velocita_3_free.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -9218,7 +9218,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione con allerta, Velocità 4. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/allerta_velocita_4.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/allerta_velocita_4.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -9262,7 +9262,7 @@ cards:
             header:
               type: picture
               alt_text: "VMC in funzione con allerta, Iperventilazione. Toccare per mostrare o nascondere gli avvisi"
-              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Intestazione/allerta_iperventilazione.webp?v=20261107
+              image: https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Intestazione/allerta_iperventilazione.webp?v=20261107
               tap_action:
                 action: perform-action
                 perform_action: switch.toggle
@@ -10829,6 +10829,9 @@ cards:
                           'select.vmc_master_selected_notification_device',
                           'select.vmc_master_speed_umidita',
                           'select.vmc_master_selected_media_player_entity',
+                          'select.vmc_master_selected_tts_engine',
+                          'select.vmc_master_selected_tts_voice',
+                          'sensor.vmc_master_entita_escluse_recorder',
                           'number.vmc_master_offset_temp_interna',
                           'number.vmc_master_offset_temp_esterna',
                           'number.vmc_master_offset_umidita_interna',
@@ -11002,6 +11005,19 @@ cards:
                           'button.vmc_master_bottone_panico',
                           'button.vmc_master_azzera_aria_scambiata',
                           'button.vmc_master_pulisci_cronologia_audio',
+                          'button.vmc_master_pulisci_cronologia_entita',
+                          'button.vmc_master_velocita_0',
+                          'button.vmc_master_velocita_1',
+                          'button.vmc_master_velocita_2',
+                          'button.vmc_master_velocita_3',
+                          'button.vmc_master_velocita_4',
+                          'button.vmc_master_notturna',
+                          'button.vmc_master_iperventilazione',
+                          'button.vmc_master_freecooling',
+                          'button.vmc_master_sensori_on',
+                          'button.vmc_master_sensori_off',
+                          'button.vmc_master_pannello_led_on',
+                          'button.vmc_master_pannello_led_off',
                           'binary_sensor.vmc_master_tasto_velocita_0',
                           'binary_sensor.vmc_master_tasto_velocita_1',
                           'binary_sensor.vmc_master_tasto_velocita_2',
@@ -11545,7 +11561,7 @@ cards:
             cards:
               - type: markdown
                 content: >-
-                  <table align="center" width="100%"><tr><td width="45%"><a href="/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&category=integration"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/Video/anteprima_scene_IT.webp?v=20261208" width="100%" alt="Apri la pagina del Marketplace"></a></td><td>
+                  <table align="center" width="100%"><tr><td width="45%"><a href="/marketplace/repository?owner=DanRobo76&repository=VMC-HELTY-FLOW-MASTER&category=integration"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_IT.webp?v=20261208" width="100%" alt="Apri la pagina del Marketplace"></a></td><td>
                   <b>VMC HELTY FLOW Plus/Elite</b><br>
                   Release installata: <b>{{ states('sensor.vmc_master_versione_corrente') }}</b><br>
                   {% set _i = states('sensor.vmc_master_versione_corrente') | trim | regex_replace('^[^0-9]*', '') %}{% set _rr = states('sensor.vmc_master_versione_repository') | trim %}{% set _r = _rr | regex_replace('^[^0-9]*', '') %}{% if not (_i is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$') and _r is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$')) %}<ha-icon icon="mdi:cloud-alert-outline"></ha-icon> {% if _i is match('^[0-9]+([.][0-9]+)*(b[0-9]+)?$') and _rr in ['Errore Connessione', 'unavailable'] %}Controllo aggiornamenti non riuscito (nessuna connessione a GitHub){% else %}Controllo aggiornamenti non riuscito{% endif %}{% else %}{% set _nr = (_r.split('b'))[0].split('.') | map('int') | list %}{% set _ni = (_i.split('b'))[0].split('.') | map('int') | list %}{% if _nr + [0] * (3 - _nr | length) + ([0, (_r.split('b'))[1] | int] if 'b' in _r else [1, 0]) > _ni + [0] * (3 - _ni | length) + ([0, (_i.split('b'))[1] | int] if 'b' in _i else [1, 0]) %}<ha-icon icon="mdi:arrow-up-bold-circle-outline"></ha-icon> <b>Aggiornamento disponibile: {{ states('sensor.vmc_master_versione_repository') }}</b>{% else %}<ha-icon icon="mdi:check-circle-outline"></ha-icon> Nessun aggiornamento{% endif %}{% endif %}<br>
@@ -11576,7 +11592,7 @@ cards:
                   una donazione libera tramite PayPal: ogni contributo aiuta a dedicare tempo a nuove funzioni, correzioni
                   e aggiornamenti.
                   </td></tr></table>
-                  <table><tr><td width="130"><a href="https://www.paypal.com/ncp/payment/8LT4JJW7MHW6U" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/VMC-HELTY-FLOW-qrcode.png" alt="QR code PayPal per sostenere il progetto" width="130"></a></td><td>
+                  <table><tr><td width="130"><a href="https://www.paypal.com/ncp/payment/8LT4JJW7MHW6U" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/VMC-HELTY-FLOW-qrcode.png" alt="QR code PayPal per sostenere il progetto" width="130"></a></td><td>
                   <ha-icon icon="mdi:hand-heart-outline"></ha-icon> <b><a href="https://www.paypal.com/ncp/payment/8LT4JJW7MHW6U" target="_blank">Offrimi un ginseng ☕</a></b><br><br>
                   Inquadra il codice QR oppure tocca il link per aprire la pagina PayPal.<br><br>
                   <b>Grazie per il tuo supporto!</b>
@@ -11663,7 +11679,7 @@ cards:
                   </td></tr></table></details><details><summary>Con le routine spente</summary><table><tr><td align="justify"><b>Con le routine spente</b> i valori dei sensori non compaiono più nella schermata INFO
                   dell'App Mobile e le funzioni e gli allarmi del Firmware della VMC restano disattivati.
                   <br><br>
-                  </td></tr></table></details><details><summary>Telecomando</summary><table><tr><td align="justify"><b>Telecomando.</b> Si illumina il tasto «Sensori On» se le routine sono accese, il tasto
+                  </td></tr></table></details><details><summary>Finestra Telecomando</summary><table><tr><td align="justify"><b>Finestra Telecomando.</b> Si illumina il tasto «Sensori On» se le routine sono accese, il tasto
                   «Sensori Off» se sono spente; se lo stato non è disponibile restano spenti entrambi.
                   <br><br>
                   </td></tr></table></details><details><summary>N.b.</summary><table><tr><td align="justify"><b>N.b.</b> Il Profilo Inizializzazione la disattiva.
@@ -11684,7 +11700,7 @@ cards:
                   <b>Effetto.</b> Riguarda solo la segnalazione luminosa: la ventilazione continua come
                   impostata. Il Profilo Inizializzazione lo attiva.
                   <br><br>
-                  <b>Telecomando.</b> Si illumina il tasto «Led Pannello On» se il LED è acceso, il tasto
+                  <b>Finestra Telecomando.</b> Si illumina il tasto «Led Pannello On» se il LED è acceso, il tasto
                   «Led Pannello Off» se è spento; con «Verificare Filtro» il tasto «Led Pannello On» resta
                   illuminato con l'icona del filtro; se lo stato non è disponibile restano spenti entrambi.
                   </td></tr></table>
@@ -11705,7 +11721,7 @@ cards:
                   VMC resta ferma: se si prova a cambiarle velocità, viene riportata a Velocità 0.
                   </td></tr></table>
 
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/04_congelamento.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/04_congelamento.png?v=20261107" alt="Soglie di Congelamento" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/04_congelamento.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/04_congelamento.png?v=20261107" alt="Soglie di Congelamento" width="100%"></a>
 
                   </details><details><summary>Priorità sulle impostazioni</summary><table><tr><td align="justify">
                   <b>Priorità sulle impostazioni.</b> I sensori interni della VMC hanno priorità sui sensori
@@ -11740,7 +11756,7 @@ cards:
                   differenza è compresa tra 20 °C e 23 °C.
                   </td></tr></table>
 
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/05_diff_temperatura.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/05_diff_temperatura.png?v=20261107" alt="Soglie della differenza di temperatura" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/05_diff_temperatura.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/05_diff_temperatura.png?v=20261107" alt="Soglie della differenza di temperatura" width="100%"></a>
 
                   </details><details><summary>Priorità sulle impostazioni</summary><table><tr><td align="justify">
                   <b>Priorità sulle impostazioni.</b> I sensori interni della VMC hanno priorità sui sensori
@@ -11774,14 +11790,14 @@ cards:
                   ponti termici, e che favorisce la muffa.
                   </td></tr></table>
 
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/06_punto_di_rugiada.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/06_punto_di_rugiada.png?v=20261107" alt="Punto di Rugiada in funzione dell'umidità relativa" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/06_punto_di_rugiada.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/06_punto_di_rugiada.png?v=20261107" alt="Punto di Rugiada in funzione dell'umidità relativa" width="100%"></a>
 
                   </details><details><summary>Calcolo</summary><table><tr><td align="justify">
                   <b>Calcolo.</b> Formula di Magnus-Tetens (sotto), con la temperatura T [°C] e l'umidità relativa UR [%]
                   dell'ambiente Interno ed Esterno. Il valore risulta [Non Calcolabile] se UR ≤ 0 %; oltre il 100 %
                   (ad esempio per l'Offset) l'umidità viene limitata a 100 % e il valore è calcolabile. Più l'aria è umida, più il punto di rugiada si avvicina alla temperatura dell'aria.
                   </td></tr></table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_punto_di_rugiada.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_punto_di_rugiada.png?v=20261107" alt="Formula del Punto di Rugiada" width="60%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_punto_di_rugiada.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_punto_di_rugiada.png?v=20261107" alt="Formula del Punto di Rugiada" width="60%"></a>
                   <table><tr><td align="justify">
                   E<sub>s</sub> = pressione di vapore saturo [hPa]; E = pressione di vapore [hPa]; T<sub>d</sub> = Punto di Rugiada [°C].
                   </td></tr></table>
@@ -11818,7 +11834,7 @@ cards:
                   condizioni sfavorevoli e a fine Inquinanti, dove con un'altra velocità di avvio la VMC va a Velocità 1
                   [Nota 3]).
                   </td></tr></table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/07_umidita_avvio_arresto.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/07_umidita_avvio_arresto.png?v=20261107" alt="Avvio e arresto in funzione dell'umidità" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/07_umidita_avvio_arresto.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/07_umidita_avvio_arresto.png?v=20261107" alt="Avvio e arresto in funzione dell'umidità" width="100%"></a>
                   </details><details><summary>Note</summary><table><tr><td align="justify">
                   <b>Note.</b>
                   <br><br>
@@ -11899,7 +11915,7 @@ cards:
                   Rugiada] è attiva, la VMC si arresta e riparte non appena le condizioni lo permettono.
                   </td></tr></table>
 
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/08_delta_punto_di_rugiada.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/08_delta_punto_di_rugiada.png?v=20261107" alt="Verifica del Lim. Delta Punto di Rugiada" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/08_delta_punto_di_rugiada.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/08_delta_punto_di_rugiada.png?v=20261107" alt="Verifica del Lim. Delta Punto di Rugiada" width="100%"></a>
 
                   </details><details><summary>Tabella di Attivazione della VMC in Base al Punto di Rugiada</summary><b>Tabella di Attivazione della VMC in Base al Punto di
                   Rugiada:</b><br>
@@ -12019,7 +12035,7 @@ cards:
                   </details><details><summary>Confronto del Δ Punto di Rugiada con il Set</summary>
 
 
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_delta_pdr.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_delta_pdr.png?v=20261107" alt="Confronto del Δ Punto di Rugiada con il Set" width="90%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_delta_pdr.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_delta_pdr.png?v=20261107" alt="Confronto del Δ Punto di Rugiada con il Set" width="90%"></a>
                   <table><tr><td align="justify">
                   Si può impiegare = [Nessuna Allerta]; Se ne sconsiglia l'impiego = [Allerta]. Se l'impostazione
                   [VMC ON/OFF, in Funzione del Lim. Δ P. di Rugiada] è attiva e il Δ raggiunge o supera il
@@ -12035,7 +12051,7 @@ cards:
 
                   Suggerimenti di impostazione del [Set Lim. Δ P. di Rugiada]:
                     - Locale Bagno : -7°C
-                    - Locale Camera: -5°C
+                    - Zona Notte: -5°C
                   <br>
 
                   </details></blockquote>
@@ -12055,7 +12071,7 @@ cards:
                   </td></tr></table>
 
 
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_umidita_assoluta.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_umidita_assoluta.png?v=20261107" alt="Formula dell'Umidità Assoluta" width="75%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_umidita_assoluta.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_umidita_assoluta.png?v=20261107" alt="Formula dell'Umidità Assoluta" width="75%"></a>
                   <table><tr><td align="justify">
                   UR = Umidità Relativa [%]; T = Temperatura [°C]; UA = Umidità Assoluta [g/m³]. Si calcola per
                   l'ambiente Interno e per quello Esterno. Solo informativo: non genera allerte.
@@ -12082,7 +12098,7 @@ cards:
                   indicatore della necessità di ricambio d'aria. Oltre 800 ppm compare l'Allerta Pop-Up.
                   </td></tr></table>
 
-                  </details><details><summary>Fasce di concentrazione</summary><a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/11_co2.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/11_co2.png?v=20261107" alt="Fasce di concentrazione CO2" width="100%"></a>
+                  </details><details><summary>Fasce di concentrazione</summary><a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/11_co2.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/11_co2.png?v=20261107" alt="Fasce di concentrazione CO2" width="100%"></a>
 
 
                   <table width="100%">
@@ -12133,7 +12149,7 @@ cards:
                   Pop-Up.
                   </td></tr></table>
 
-                  </details><details><summary>Fasce di concentrazione</summary><a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/12_voc.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/12_voc.png?v=20261107" alt="Fasce di concentrazione VOC" width="100%"></a>
+                  </details><details><summary>Fasce di concentrazione</summary><a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/12_voc.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/12_voc.png?v=20261107" alt="Fasce di concentrazione VOC" width="100%"></a>
 
 
                   <table width="100%">
@@ -12184,7 +12200,7 @@ cards:
                   regole qui sotto: se una regola non è rispettata il giorno risulta «Disabilitata» e nessuna delle due
                   Fasce parte.
                   </td></tr></table>
-                  </details><details><summary>Esempio di programmazione del Calendario</summary><a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/13_calendario.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/13_calendario.png?v=20261107" alt="Esempio di programmazione del Calendario" width="100%"></a>
+                  </details><details><summary>Esempio di programmazione del Calendario</summary><a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/13_calendario.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/13_calendario.png?v=20261107" alt="Esempio di programmazione del Calendario" width="100%"></a>
                   </details><details><summary>Regole</summary><pre style="font-size: smaller;">
 
                   <strong>Regole:</strong>
@@ -12288,7 +12304,7 @@ cards:
                   </td></tr></table></details><details><summary>Come si imposta</summary><table><tr><td align="justify"><b>Come si imposta.</b> Per ogni Fascia (Set Inizio Mese - Set Fine Mese) dal menù
                   "Opzioni -> Opzioni - Free Heating / Free Cooling".
                   </td></tr></table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/14_free_heating_cooling.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/14_free_heating_cooling.png?v=20261107" alt="Programmazione mensile Free Heating / Free Cooling" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/14_free_heating_cooling.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/14_free_heating_cooling.png?v=20261107" alt="Programmazione mensile Free Heating / Free Cooling" width="100%"></a>
                   </details><details><summary>Regole</summary><pre style="font-size: smaller;">
 
                   <strong>Regole:</strong>
@@ -12333,7 +12349,7 @@ cards:
                   <b>Free Heating</b> (riscaldare): serve aria esterna più calda o uguale a quella interna.
                   <b>Free Cooling</b> (raffrescare): serve aria esterna più fresca o uguale a quella interna.
                   </td></tr></table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/15_free_logica.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/15_free_logica.png?v=20261107" alt="Velocità Free Cool./Heat.: logica" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/15_free_logica.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/15_free_logica.png?v=20261107" alt="Velocità Free Cool./Heat.: logica" width="100%"></a>
                   </details><details><summary>Come interviene</summary><table><tr><td align="justify">
                   <b>Come interviene.</b> Nei mesi programmati, se la condizione non è favorevole la VMC si
                   arresta (Velocità 0) dopo 24 secondi, mostrando un avviso, e riparte in Free Cool./Heat. quando
@@ -12373,7 +12389,7 @@ cards:
                   stesso modo, in Free Cooling la VMC porta in casa aria esterna più fresca e riduce il lavoro del
                   condizionatore.
                   </td></tr></table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/15_free_heating_giornata.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/15_free_heating_giornata.png?v=20261107" alt="Esempio di giornata in Free Heating" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/15_free_heating_giornata.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/15_free_heating_giornata.png?v=20261107" alt="Esempio di giornata in Free Heating" width="100%"></a>
                   </details><details><summary>Esempio di programmazione</summary><table><tr><td align="justify">
                   <b>Esempio di programmazione.</b> Free Heating da Novembre a Maggio, Free Cooling da Luglio
                   a Ottobre: il Mese di Giugno è un mese non programmato, pertanto se si impiega la velocità
@@ -12649,10 +12665,10 @@ cards:
                   Black-Out in corso...», la velocità da riprendere
                   («Velocità salvata») e il countdown «Ripristino Velocità
                   tra» (32 secondi): non serve fare nulla. Lo stesso compare
-                  se la VMC riparte da sola a velocità 1 dopo un taglio della
-                  corrente troppo breve per la rilevazione del Black-Out o
-                  avvenuto a Home Assistant spento (la sua velocità torna
-                  leggibile a velocità 1 senza un comando): la VMC riprende
+                  anche dopo un taglio della corrente troppo breve per la
+                  rilevazione del Black-Out o avvenuto a Home Assistant
+                  spento (la velocità della VMC torna leggibile senza un
+                  comando): la VMC riprende
                   la velocità letta prima del taglio (durante una Fascia del
                   Calendario riparte invece la fascia, come descritto sotto);
                   una velocità 1 scelta dall'App o dal telecomando della VMC
@@ -12791,7 +12807,7 @@ cards:
                   aperte dell'interfaccia, gli interruttori VMC ON/OFF, le impostazioni Audio e quelle del
                   Segnale Luminoso restano invariati. Il Panic Button spegne anche gli interruttori VMC ON/OFF,
                   [Invio Notifica Audio] e [Invio Segnale Luminoso] (dalla 10.3.1 anche la sua lampadina, se
-                  mostra il segnale) e arresta la VMC.
+                  mostra il segnale o la Prova) e arresta la VMC.
                   </td></tr></table>
 
                   <br>
@@ -13515,11 +13531,11 @@ cards:
                     </td></tr></table></details><details><summary>- Free Cool./Heat. con Inquinanti</summary><table><tr><td align="justify">- Free Cool./Heat. con Inquinanti: 20 Secondi;<br>
                     </td></tr></table></details><details><summary>- Free Cool./Heat.</summary><table><tr><td align="justify">- Free Cool./Heat.: 24 Secondi. Se durante l'avviso si sceglie un'altra Velocità e la si mantiene per 20 Secondi, la ripresa automatica in Free Cool./Heat. viene annullata e la VMC resta sulla Velocità scelta, anche se le condizioni sono già tornate favorevoli (con Inquinanti la Velocità scelta viene memorizzata dall'allerta Inquinanti dopo 8 Secondi); scegliendo Free Cool./Heat. con le condizioni ancora sfavorevoli la VMC torna a Velocità 0 dopo 24 Secondi; se durante l'avviso il mese corrente esce dalla Fascia, la ripresa viene annullata e la VMC resta a Velocità 0 (Velocità 1 con Inquinanti), ma con un'allerta Umidità in corso va alla [Set Velocità Umidità di Avvio] e a fine Umidità torna a Velocità 0;<br>
                     </td></tr></table></details><details><summary>- Umidità</summary><table><tr><td align="justify">- Umidità: 28 Secondi (la logica Umidità memorizza subito la Velocità in uso); con la [Set Velocità Umidità di Avvio] su Velocità 0 l'allerta Umidità si accende ma la VMC resta ferma, anche con la Free Cool./Heat. sospesa (all'avvio dell'Umidità, all'arresto per condizioni sfavorevoli e a fine Inquinanti, dove con un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3, voce 7]); se durante l'allerta si cambia Velocità, la nuova Velocità viene memorizzata dopo 4 Secondi e mantenuta a fine Umidità (se l'Umidità finisce prima che sia memorizzata, la Velocità scelta resta); se però l'Umidità ha avviato la VMC da Velocità 0 e la VMC risulta ancora, o di nuovo, a Velocità 0, dopo 4 Secondi viene riportata alla [Set Velocità Umidità di Avvio] e a fine Umidità torna a Velocità 0 (per fermarla si spegne l'interruttore dell'Umidità; con la Free Cool./Heat. sospesa nessun cambio: la VMC resta a Velocità 0); se invece prima si sceglie una Velocità diversa da quella di avvio e la si tiene almeno 4 Secondi, la Velocità 0 scelta dopo viene memorizzata e la VMC resta ferma anche a fine Umidità; se l'Umidità ha avviato la VMC da Velocità 0, la VMC è ancora alla [Set Velocità Umidità di Avvio] e a fine Umidità sono ancora presenti gli Inquinanti, la VMC scende a Velocità 1 dopo 28 Secondi e torna a Velocità 0 al rientro degli Inquinanti (se l'utente ha scelto un'altra Velocità, quella resta);<br>
-                    </td></tr></table></details><details><summary>- Black-Out</summary><table><tr><td align="justify">- Black-Out: 32 Secondi per il Rilevamento e per il Ripristino; una Velocità scelta dopo il ritorno della corrente e prima del ripristino (Telecomando, scheda o App) resta e il ripristino non avviene (la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'integrazione non la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi da sola a Velocità 1); le allerte in corso la trattano come una scelta fatta durante l'allerta (Congelamento e Δ Temp. impongono comunque la loro Velocità); se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima lettura), la ripartenza vale come un Black-Out: 32 Secondi dopo che la VMC è di nuovo ON-Line con la velocità leggibile (dopo un riavvio di Home Assistant, a 1° gruppo del riallineamento riattivato) la VMC torna alla Velocità letta prima del taglio, o durante una Fascia riparte con la Velocità della Fascia (logica «Ripartenza della VMC» dell'integrazione; una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non si distingue dalla ripartenza); durante una Fascia del Calendario la rilevazione del Black-Out non è attiva: al ritorno della corrente (VMC OFF-Line almeno 32 Secondi) la VMC riparte con la Velocità della Fascia in corso 32 Secondi dopo che è di nuovo ON-Line con la velocità leggibile (+5 Secondi della procedura della Fascia) (una Velocità scelta nel frattempo resta e la Fascia non riparte); le allerte in corso aspettano il ritorno della Fascia e poi ripartono dalla sua Velocità, come fuori dalle Fasce aspettano il ripristino dopo il Black-Out (con un'allerta Congelamento o Δ Temp. in corso invece la Fascia riparte alla fine dell'allerta, al posto della Velocità memorizzata dall'allerta); il Black-Out resta memorizzato nella Spia Black-Out del Calendario, così la VMC riparte anche dopo un riavvio di Home Assistant o se la corrente torna a Home Assistant spento: in questo caso riparte dall'ultima fase del riallineamento (140 Secondi dall'avvio) più i 32 Secondi; se la corrente torna durante il riallineamento al riavvio (fasi 1-3) dopo almeno 32 Secondi OFF-Line, la VMC riparte 32 Secondi dopo il ritorno ON-Line anche se il Black-Out non è stato ancora memorizzato (se in quel momento la sua velocità non si legge ancora, riparte 32 Secondi dopo che torna leggibile, non prima dell'ultima fase del riallineamento); se invece la VMC risponde al ping ma la sua velocità non si legge (porta 5001), dopo 32 Secondi la Fascia smette di ripetere il comando e, appena la velocità torna leggibile, la Fascia riparte, salvo se nel frattempo la Velocità è cambiata (per esempio con il Telecomando); lo stesso vale per la Velocità 0 di fine Fascia e per il comando dato spegnendo l'interruttore del Calendario durante una Fascia (Velocità 0, o Velocità 1 con Inquinanti): appena la velocità torna leggibile il comando viene ripetuto, anche con l'interruttore del Calendario spento, salvo se nel frattempo la Velocità è cambiata; lo stesso vale per il comando di un'allerta (o del suo ripristino) dato durante una Fascia: dopo 32 Secondi la ripetizione si ferma e, appena la velocità torna leggibile, il comando viene ripetuto, salvo se nel frattempo la Velocità è cambiata o l'allerta è finita (se anche il comando del Calendario non è stato eseguito, prima riparte la Fascia); con un'allerta Congelamento o Δ Temp. in corso il comando del Calendario aspetta la fine dell'allerta: a fine allerta, appena la velocità è leggibile, la Fascia riparte con la sua Velocità (o si ripete la Velocità 0, o 1, in sospeso) al posto della Velocità memorizzata dall'allerta, salvo se si sceglie un'altra Velocità dopo la fine dell'allerta; se invece la corrente manca proprio mentre la Fascia finisce o mentre si spegne l'interruttore del Calendario, al ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità 1, se l'interruttore è stato spento con Inquinanti presenti);<br>
+                    </td></tr></table></details><details><summary>- Black-Out</summary><table><tr><td align="justify">- Black-Out: 32 Secondi per il Rilevamento e per il Ripristino; una Velocità scelta dopo il ritorno della corrente e prima del ripristino (finestra Telecomando, scheda o App) resta e il ripristino non avviene (tranne una Velocità scelta dall'App uguale a quella che la VMC ha già: la lettura non cambia e Home Assistant non la vede); le allerte in corso la trattano come una scelta fatta durante l'allerta (Congelamento e Δ Temp. impongono comunque la loro Velocità); un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile senza un comando di un'altra Velocità mandato dopo l'ultima lettura) vale come un Black-Out: 32 Secondi dopo che la VMC è di nuovo ON-Line con la velocità leggibile (dopo un riavvio di Home Assistant, a 1° gruppo del riallineamento riattivato) la VMC torna alla Velocità letta prima del taglio, o durante una Fascia riparte con la Velocità della Fascia (logica «Ripartenza della VMC» dell'integrazione; una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non viene riconosciuta come una scelta); durante una Fascia del Calendario la rilevazione del Black-Out non è attiva: al ritorno della corrente (VMC OFF-Line almeno 32 Secondi) la VMC riparte con la Velocità della Fascia in corso 32 Secondi dopo che è di nuovo ON-Line con la velocità leggibile (+5 Secondi della procedura della Fascia) (una Velocità scelta nel frattempo resta e la Fascia non riparte); le allerte in corso aspettano il ritorno della Fascia e poi ripartono dalla sua Velocità, come fuori dalle Fasce aspettano il ripristino dopo il Black-Out (con un'allerta Congelamento o Δ Temp. in corso invece la Fascia riparte alla fine dell'allerta, al posto della Velocità memorizzata dall'allerta); il Black-Out resta memorizzato nella Spia Black-Out del Calendario, così la VMC riparte anche dopo un riavvio di Home Assistant o se la corrente torna a Home Assistant spento: in questo caso riparte dall'ultima fase del riallineamento (140 Secondi dall'avvio) più i 32 Secondi; se la corrente torna durante il riallineamento al riavvio (fasi 1-3) dopo almeno 32 Secondi OFF-Line, la VMC riparte 32 Secondi dopo il ritorno ON-Line anche se il Black-Out non è stato ancora memorizzato (se in quel momento la sua velocità non si legge ancora, riparte 32 Secondi dopo che torna leggibile, non prima dell'ultima fase del riallineamento); se invece la VMC risponde al ping ma la sua velocità non si legge (porta 5001), dopo 32 Secondi la Fascia smette di ripetere il comando e, appena la velocità torna leggibile, la Fascia riparte, salvo se nel frattempo la Velocità è cambiata (per esempio con la finestra Telecomando); lo stesso vale per la Velocità 0 di fine Fascia e per il comando dato spegnendo l'interruttore del Calendario durante una Fascia (Velocità 0, o Velocità 1 con Inquinanti): appena la velocità torna leggibile il comando viene ripetuto, anche con l'interruttore del Calendario spento, salvo se nel frattempo la Velocità è cambiata; lo stesso vale per il comando di un'allerta (o del suo ripristino) dato durante una Fascia: dopo 32 Secondi la ripetizione si ferma e, appena la velocità torna leggibile, il comando viene ripetuto, salvo se nel frattempo la Velocità è cambiata o l'allerta è finita (se anche il comando del Calendario non è stato eseguito, prima riparte la Fascia); con un'allerta Congelamento o Δ Temp. in corso il comando del Calendario aspetta la fine dell'allerta: a fine allerta, appena la velocità è leggibile, la Fascia riparte con la sua Velocità (o si ripete la Velocità 0, o 1, in sospeso) al posto della Velocità memorizzata dall'allerta, salvo se si sceglie un'altra Velocità dopo la fine dell'allerta; se invece la corrente manca proprio mentre la Fascia finisce o mentre si spegne l'interruttore del Calendario, al ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità 1, se l'interruttore è stato spento con Inquinanti presenti);<br>
                     </td></tr></table></details><details><summary>- Avvisi</summary><table><tr><td align="justify">- Avvisi (riquadro degli Avvisi e avviso di aggiornamento dell'integrazione): 5 Secondi.<br>
                     <br>
                     </td></tr></table></details><details><summary>Cambio manuale della velocità</summary><table><tr><td align="justify"><b>CAMBIO MANUALE DELLA VELOCITÀ:</b> ogni comando dell'integrazione viene ripetuto ogni 4-5 Secondi finché la VMC non
-                    lo esegue; se nel frattempo si sceglie un'altra Velocità (Telecomando, scheda o App), la ripetizione si interrompe e la scelta
+                    lo esegue; se nel frattempo si sceglie un'altra Velocità (finestra Telecomando, scheda o App), la ripetizione si interrompe e la scelta
                     viene rispettata e gestita dalle regole sopra (es. memorizzata dal Lim. Δ PdR o dall'Umidità). Fanno eccezione Congelamento e
                     Δ Temp., che impongono comunque la loro Velocità, gli Inquinanti ancora presenti, che riavviano la VMC fermata a Velocità 0, e
                     l'Umidità che ha avviato la VMC da Velocità 0, che la riporta alla velocità di avvio. Durante una Fascia la ripetizione
@@ -13528,9 +13544,9 @@ cards:
                     e le allerte dopo di lei, altrimenti il comando si ripete appena la velocità torna leggibile (vedere Black-Out). Fuori dalle Fasce, se arriva l'ora di una Fascia mentre la velocità della VMC non si legge, si ferma anche la ripetizione del ripristino dopo il Black-Out e dei comandi dell'Umidità: la VMC la comanda la Fascia, che parte subito se Home Assistant vede ancora la VMC ON-Line (se la Fascia finisce prima del ritorno della VMC, al ritorno la VMC si arresta), altrimenti al ritorno della VMC; se la Fascia non è partita e il suo orario finisce prima del ritorno, al ritorno la VMC torna alla velocità di prima del Black-Out o a quella di fine Umidità. Una Velocità scelta negli ultimi Secondi di un'attesa (es. i 16 Secondi del Lim. Δ PdR)
                     vale anche se Home Assistant non l'ha ancora letta (la VMC si legge ogni 5 Secondi): allo scadere dell'attesa la velocità
                     viene riletta e, se l'ultimo comando mandato alla VMC (tasto della finestra Telecomando o comando dell'integrazione)
-                    non è ancora stato eseguito, si aspetta che la VMC lo esegua (al massimo 12 Secondi). Una Velocità scelta mentre un comando dell'integrazione con un'altra velocità è ancora in viaggio verso la VMC
+                    non è ancora stato eseguito, si aspetta che la VMC lo esegua (al massimo 12 Secondi). A fine Congelamento, che non ha attesa, il ripristino rimette la Velocità scelta durante l'allerta e non ancora memorizzata (es. il comando della finestra Telecomando ancora in viaggio) o scelta dopo la fine dell'allerta. Una Velocità scelta mentre un comando dell'integrazione con un'altra velocità è ancora in viaggio verso la VMC
                     (una VMC lenta può metterci circa 6 Secondi a eseguirlo) non viene cancellata da quel comando: quando è arrivato, la
-                    scelta viene rimandata alla VMC. I tempi delle attese non cambiano. Dopo ogni comando dell'integrazione la velocità si legge ogni Secondo per 7 Secondi: così anche una Velocità scelta dall'App Air Guard o dal telecomando della VMC, che Home Assistant non vede, viene letta e rimandata. Va persa solo se dura meno di un Secondo o se si sceglie la velocità che la VMC ha ancora (es. 0 con la VMC ancora a 0 in attesa del comando): in quei momenti usare la finestra Telecomando, che Home Assistant vede subito.<br>
+                    scelta viene rimandata alla VMC (con il Congelamento, il Δ Temp. o il Lim. Δ PdR in corso, anche se inizia mentre il comando è in viaggio, non viene rimandata: la memorizza l'allerta, che la imposta a fine allerta; se l'allerta finisce prima di memorizzarla, viene rimandata dopo il ripristino di fine allerta). I tempi delle attese non cambiano. Dopo ogni comando dell'integrazione la velocità si legge ogni Secondo per 7 Secondi: così anche una Velocità scelta dall'App Air Guard o dal telecomando della VMC, che Home Assistant non vede, viene letta e rimandata. Va persa solo se dura meno di un Secondo o se si sceglie la velocità che la VMC ha ancora (es. 0 con la VMC ancora a 0 in attesa del comando): in quei momenti usare la finestra Telecomando, che Home Assistant vede subito.<br>
                     </td></tr></table>
                     </details><details><summary>Cambio di velocità durante un'allerta (comportamento misurato)</summary><table width="100%">
                     <tr><th colspan="3" style="padding: 4px 8px; border: 1px solid #c3c2b7;">CAMBIO DI VELOCITÀ DURANTE UN'ALLERTA (comportamento misurato)</th></tr>
@@ -13560,11 +13576,11 @@ cards:
                     - se la VMC è OFF-Line, la sua velocità non è disponibile o è in corso il ripristino dopo un Black-Out, l'interruttore del Punto di Rugiada o dell'Umidità spento durante l'allerta resta spento (salvo, per l'Umidità, i casi qui sopra in cui il suo interruttore non si può spegnere) e si azzerano solo le memorie della sua allerta, senza comandi alla VMC: al ritorno la VMC resta alla velocità letta (o a quella ripristinata dopo il Black-Out);<br>
                     - se invece la sua funzione non sta comandando la VMC, spegnendo l'interruttore la VMC non cambia Velocità: la funzione semplicemente non interverrà più finché l'interruttore resta spento. Esempio: la VMC gira a Velocità 2 scelta dall'utente e il Punto di Rugiada non è intervenuto; spegnendo il suo interruttore la VMC resta a Velocità 2.<br>
                     </td></tr></table>
-                    </details><details><summary>Schemi</summary><a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/18_priorita_allarmi.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/18_priorita_allarmi.png?v=20261107" alt="Priorità degli allarmi" width="100%"></a>
+                    </details><details><summary>Schemi</summary><a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/18_priorita_allarmi.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/18_priorita_allarmi.png?v=20261107" alt="Priorità degli allarmi" width="100%"></a>
                     <br>
                     <p>&nbsp;&nbsp;&nbsp;&nbsp;
-                      <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/Logiche%20di%20Funzionamento.png">
-                        <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/Logiche%20di%20Funzionamento.png" alt="Logiche di Funzionamento" width="80%">
+                      <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/Logiche%20di%20Funzionamento.png">
+                        <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/Logiche%20di%20Funzionamento.png" alt="Logiche di Funzionamento" width="80%">
                       </a> 
                     </p> 
                   </details></blockquote></details>
@@ -13604,7 +13620,7 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">da 7 a 10 °C</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#66ccff">■</font> Secco</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">&lt; 7 °C</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#9e9d96">■</font> «–» (fuori scala, non classificato)</td></tr>
                   </table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/19_indice_benessere.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/19_indice_benessere.png?v=20261107" alt="Indice di Benessere: come si ricava" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/19_indice_benessere.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/19_indice_benessere.png?v=20261107" alt="Indice di Benessere: come si ricava" width="100%"></a>
                   </details><details><summary>Esempi</summary><table><tr><td align="justify">
                   <b>Esempi.</b> A 20 °C con umidità al 60 % il Punto di Rugiada è 12,0 °C: Confortevole, Liv. 1.
                   A 26 °C con umidità al 70 % sale a 20,1 °C: Fastidioso.
@@ -13618,7 +13634,7 @@ cards:
                   [°C] e ogni colonna un'umidità relativa [%]: la cella riporta il Punto di Rugiada che ne
                   risulta e il colore la fascia dell'Indice di Benessere. Tocca l'immagine per ingrandirla.
                   </td></tr></table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/Indice%20di%20Benessere.png?v=2" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/Indice%20di%20Benessere.png?v=2" alt="Indice di Benessere – tabella" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/Indice%20di%20Benessere.png?v=2" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/Indice%20di%20Benessere.png?v=2" alt="Indice di Benessere – tabella" width="100%"></a>
 
                   </details></blockquote></details>
 
@@ -13632,8 +13648,8 @@ cards:
                   Muffa&nbsp;</strong></summary>
 
                   <blockquote><details><summary>Grafico Muffa</summary><p align="center">
-                    <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/Logiche%20Rischio%20Crescita%20Muffa%20Modello%20di%20Hukka%20e%20Viitanen%20(1999).png" target="_blank">
-                      <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/Logiche%20Rischio%20Crescita%20Muffa%20Modello%20di%20Hukka%20e%20Viitanen%20(1999).png"
+                    <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/Logiche%20Rischio%20Crescita%20Muffa%20Modello%20di%20Hukka%20e%20Viitanen%20(1999).png" target="_blank">
+                      <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/Logiche%20Rischio%20Crescita%20Muffa%20Modello%20di%20Hukka%20e%20Viitanen%20(1999).png"
                            alt="Grafico Muffa – Modello di Hukka & Viitanen (1999)"
                            style="max-width:90%;height:auto;">
                     </a>
@@ -13788,7 +13804,7 @@ cards:
                   T (°C), per ciascun periodo di analisi (4, 8 e 12 Settimane):
 
 
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_rischio_muffa.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_rischio_muffa.png?v=20261107" alt="Curve critiche di umidità del rischio muffa" width="55%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_rischio_muffa.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_rischio_muffa.png?v=20261107" alt="Curve critiche di umidità del rischio muffa" width="55%"></a>
                   <table><tr><td align="justify">
                   T = temperatura media [°C] del periodo; c<sub>1</sub>, c<sub>2</sub>, c<sub>3</sub> = soglie di umidità [%],
                   limitate rispettivamente tra 72 e 100 %, tra 79 e 100 % e tra 84 e 100 %.
@@ -13879,7 +13895,7 @@ cards:
                   deve far passare tanta aria quanto è il volume della stanza. Il tempo si ottiene dividendo il
                   volume della stanza per la portata della velocità in uso:
                   </td></tr></table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_tempo_ricambio.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_tempo_ricambio.png?v=20261107" alt="Tempo per un ricambio completo" width="70%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_tempo_ricambio.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_tempo_ricambio.png?v=20261107" alt="Tempo per un ricambio completo" width="70%"></a>
                   </details><details><summary>Esempio</summary><table><tr><td align="justify">
                   <b>Esempio.</b> A Velocità 1 in una stanza da 50 m³ (20 m² con soffitto a 2,5 m), il tempo per
                   cambiare tutta l'aria è pari a 50 m³ : 10 m³/h, ovvero a 5 ore. Più alta è la portata, più breve è
@@ -13888,7 +13904,7 @@ cards:
                   Di seguito le tempistiche necessarie per cambiare tutta l'aria in funzione delle diverse velocità,
                   prendendo ad esempio la stanza da 50 m³.
                   </td></tr></table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/21_ricambi_aria.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/21_ricambi_aria.png?v=20261107" alt="Tempo per un ricambio d'aria completo" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/21_ricambi_aria.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/21_ricambi_aria.png?v=20261107" alt="Tempo per un ricambio d'aria completo" width="100%"></a>
 
                   </details><details><summary>Ricambio in corso</summary><table><tr><td align="justify">
                   <b>Ricambio in corso.</b> Quando l'aria scambiata raggiunge il [Volume ambiente Int.]
@@ -13896,13 +13912,14 @@ cards:
                   parziale riparte da zero anche quando cambia la velocità e al riavvio di Home Assistant.
                   <br><br>
                   </td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align="justify"><b>Totali del giorno.</b> Totale Aria Scambiata [m³] e Totale N° Ricambi Aria si azzerano a mezzanotte
-                  (o con «Azzera Totale Aria Scambiata»). Il loro grafico mostra il giorno in corso secondo per
+                  (o con «Azzera Totale Aria Scambiata»; se Home Assistant è spento a mezzanotte, appena
+                  riparte). Il loro grafico mostra il giorno in corso secondo per
                   secondo e i giorni passati ora per ora: 30 secondi dopo l'azzeramento (o al riavvio, se Home
                   Assistant si riavvia prima) il dettaglio al secondo si cancella dal database, mentre i valori
                   orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del
                   database non cancella). «Pulisci cronologia Entità» cancella anche i valori orari.
                   </td></tr></table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_numero_ricambi.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/formula_numero_ricambi.png?v=20261107" alt="Numero di ricambi d'aria del giorno" width="75%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_numero_ricambi.png?v=20261107" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/formula_numero_ricambi.png?v=20261107" alt="Numero di ricambi d'aria del giorno" width="75%"></a>
 
                   <br>
 
@@ -13977,7 +13994,7 @@ cards:
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#6dbccb">■</font> Azzurro</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC in funzione per allarme Umidità</td></tr>
                   <tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><font color="#d45b5b">■</font> Rosso</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">in movimento</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">VMC in funzione per allarme Inquinanti, anche insieme all'Umidità o con Punto di Rugiada / Free sfavorevoli</td></tr>
                   </table>
-                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/23_intestazione.png?v=20261208" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/immagini/Informazioni/23_intestazione.png?v=20261208" alt="Colore del LED e del flusso" width="100%"></a>
+                  <a href="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/23_intestazione.png?v=20261208" target="_blank"><img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/23_intestazione.png?v=20261208" alt="Colore del LED e del flusso" width="100%"></a>
                   </details><details><summary>Scritte Alert sotto i tasti</summary><table><tr><td align="justify">
                   <b>Scritte Alert sotto i tasti.</b> Sotto un tasto di velocità compare la scritta Alert quando, premendolo,
                   la VMC viene subito bloccata o ridotta da un'allerta già presente. Il tasto Velocità 0 non mostra mai

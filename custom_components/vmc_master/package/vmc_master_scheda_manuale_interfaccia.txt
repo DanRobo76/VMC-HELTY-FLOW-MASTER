@@ -11209,6 +11209,7 @@ cards:
                           'input_text.vmc_master_last_notification_device',
                           'input_text.vmc_master_tempo_mancante_reset',
                           'input_text.vmc_master_velocita_precedente',
+                          'input_text.vmc_master_data_totali_aria_scambiata',
                           'input_text.vmc_master_last_media_player_entity',
                           'input_select.vmc_master_speed_1_fascia_calendario',
                           'input_select.vmc_master_speed_2_fascia_calendario',
@@ -14598,9 +14599,9 @@ cards:
                     e le allerte dopo di lei, altrimenti il comando si ripete appena la velocità torna leggibile (vedere Black-Out). Fuori dalle Fasce, se arriva l'ora di una Fascia mentre la velocità della VMC non si legge, si ferma anche la ripetizione del ripristino dopo il Black-Out e dei comandi dell'Umidità: la VMC la comanda la Fascia, che parte subito se Home Assistant vede ancora la VMC ON-Line (se la Fascia finisce prima del ritorno della VMC, al ritorno la VMC si arresta), altrimenti al ritorno della VMC; se la Fascia non è partita e il suo orario finisce prima del ritorno, al ritorno la VMC torna alla velocità di prima del Black-Out o a quella di fine Umidità. Una Velocità scelta negli ultimi Secondi di un'attesa (es. i 16 Secondi del Lim. Δ PdR)
                     vale anche se Home Assistant non l'ha ancora letta (la VMC si legge ogni 5 Secondi): allo scadere dell'attesa la velocità
                     viene riletta e, se l'ultimo comando mandato alla VMC (tasto della finestra Telecomando o comando dell'automazione)
-                    non è ancora stato eseguito, si aspetta che la VMC lo esegua (al massimo 12 Secondi). Una Velocità scelta mentre un comando dell'automazione con un'altra velocità è ancora in viaggio verso la VMC
+                    non è ancora stato eseguito, si aspetta che la VMC lo esegua (al massimo 12 Secondi). A fine Congelamento, che non ha attesa, il ripristino rimette la Velocità scelta durante l'allerta e non ancora memorizzata (es. il comando della finestra Telecomando ancora in viaggio) o scelta dopo la fine dell'allerta. Una Velocità scelta mentre un comando dell'automazione con un'altra velocità è ancora in viaggio verso la VMC
                     (una VMC lenta può metterci circa 6 Secondi a eseguirlo) non viene cancellata da quel comando: quando è arrivato, la
-                    scelta viene rimandata alla VMC. I tempi delle attese non cambiano. Dopo ogni comando dell'automazione la velocità si legge ogni Secondo per 7 Secondi: così anche una Velocità scelta dall'App Air Guard o dal telecomando della VMC, che Home Assistant non vede, viene letta e rimandata. Va persa solo se dura meno di un Secondo o se si sceglie la velocità che la VMC ha ancora (es. 0 con la VMC ancora a 0 in attesa del comando): in quei momenti usare la finestra Telecomando, che Home Assistant vede subito.<br>
+                    scelta viene rimandata alla VMC (con il Congelamento, il Δ Temp. o il Lim. Δ PdR in corso, anche se inizia mentre il comando è in viaggio, non viene rimandata: la memorizza l'allerta, che la imposta a fine allerta; se l'allerta finisce prima di memorizzarla, viene rimandata dopo il ripristino di fine allerta). I tempi delle attese non cambiano. Dopo ogni comando dell'automazione la velocità si legge ogni Secondo per 7 Secondi: così anche una Velocità scelta dall'App Air Guard o dal telecomando della VMC, che Home Assistant non vede, viene letta e rimandata. Va persa solo se dura meno di un Secondo o se si sceglie la velocità che la VMC ha ancora (es. 0 con la VMC ancora a 0 in attesa del comando): in quei momenti usare la finestra Telecomando, che Home Assistant vede subito.<br>
                     </td></tr></table>
                     <table width="100%">
                     <tr><th colspan="3" style="padding: 4px 8px; border: 1px solid #c3c2b7;">CAMBIO DI VELOCITÀ DURANTE UN'ALLERTA (comportamento misurato)</th></tr>
@@ -14951,7 +14952,8 @@ cards:
                   parziale riparte da zero anche quando cambia la velocità e al riavvio di Home Assistant.
                   <br><br>
                   <b>Totali del giorno.</b> Totale Aria Scambiata [m³] e Totale N° Ricambi Aria si azzerano a mezzanotte
-                  (o con «Azzera Totale Aria Scambiata»). Il loro grafico mostra il giorno in corso secondo per
+                  (o con «Azzera Totale Aria Scambiata»; se Home Assistant è spento a mezzanotte, appena
+                  riparte). Il loro grafico mostra il giorno in corso secondo per
                   secondo e i giorni passati ora per ora: 30 secondi dopo l'azzeramento il dettaglio al secondo
                   si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home
                   Assistant, che la pulizia periodica del database non cancella).

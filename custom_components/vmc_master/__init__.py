@@ -41,7 +41,11 @@ from homeassistant.helpers import (
 )
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import EntityPlatform
-from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.helpers.event import (
+    async_call_later,
+    async_track_state_change_event,
+    async_track_state_report_event,
+)
 from homeassistant.helpers.http import KEY_HASS
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
@@ -112,6 +116,9 @@ class DatiVoce:
     """La VMC nativa (VMCAssemblata), se e' partita."""
     piattaforme: dict[str, EntityPlatform] = field(default_factory=dict)
     """Le piattaforme della voce per dominio (le registra platform.py)."""
+    da_fermare: list[CALLBACK_TYPE] = field(default_factory=list)
+    """10.3.12: ascolti della voce che si fermano prima della VMC (scaricando la voce le
+    sue entità diventano non disponibili: nessuno deve più seguirle)."""
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -125,6 +132,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.http.register_view(VmcSchedaView())
     async_at_started(hass, _ripristina_wifi_server)
     await _async_togli_resti_della_beta(hass)
+    await _async_controlla_package_rimasti(hass)
 
     @callback
     def _riparazione_cambiata(evento: Event) -> None:
@@ -152,6 +160,51 @@ async def _async_togli_resti_della_beta(hass: HomeAssistant) -> None:
         if dominio == DOMAIN and issue_id.startswith(_AVVISI_DELLA_BETA):
             ir.async_delete_issue(hass, DOMAIN, issue_id)
     await Store(hass, 1, _ARCHIVIO_VMC_ELIMINATE_DELLA_BETA).async_remove()
+
+
+@callback
+def _segnala_package_rimasto(hass: HomeAssistant, nome: str) -> None:
+    """La VMC ``nome`` è stata eliminata, ma la cartella del suo package della beta c'è
+    ancora. Avviso persistente: resta anche dopo i riavvii finché la cartella c'è.
+    All'avvio dell'integrazione (_async_controlla_package_rimasti) si toglie se la cartella
+    non c'è più.
+
+    10.3.12 (audit 10.3.12, A5-N2): di nuovo persistente. Senza VMC Home Assistant non
+    avvia l'integrazione: un avviso non persistente spariva al primo riavvio anche con la
+    cartella ancora lì (e il package ancora caricato). Senza VMC nessuno può toglierlo da
+    solo: il testo dice di premere «Ignora» dopo aver eliminato la cartella."""
+    ir.async_create_issue(
+        hass,
+        DOMAIN,
+        f"{ISSUE_RIMASTO}_{nome}",
+        is_fixable=False,
+        is_persistent=True,
+        severity=ir.IssueSeverity.WARNING,
+        translation_key=ISSUE_RIMASTO,
+        translation_placeholders={"nome": nome},
+    )
+
+
+async def _async_controlla_package_rimasti(hass: HomeAssistant) -> None:
+    """10.3.12: all'avvio, gli avvisi «package della beta ancora presente» (persistenti,
+    anche quelli salvati dalla 10.3.11): restano se la cartella della beta c'è ancora e
+    nessuna voce ha quel nome, altrimenti si tolgono."""
+    prefisso = f"{ISSUE_RIMASTO}_"
+    nomi = {voce.data.get(CONF_NOME) for voce in hass.config_entries.async_entries(DOMAIN)}
+    for dominio, issue_id in list(ir.async_get(hass).issues):
+        if dominio != DOMAIN or not issue_id.startswith(prefisso):
+            continue
+        nome = issue_id.removeprefix(prefisso)
+        if (
+            nome not in nomi
+            and await hass.async_add_executor_job(
+                passaggio.esamina_cartella, hass.config.config_dir, nome
+            )
+            == "beta"
+        ):
+            _segnala_package_rimasto(hass, nome)
+        else:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)
 
 
 # Il file JavaScript della scheda si serve dalla cartella dell'integrazione (URL_FRONTEND,
@@ -487,7 +540,9 @@ async def _async_avvia_nativa(hass: HomeAssistant, entry: ConfigEntry) -> None:
             # VMC riaggiunta con la sua memoria, o passata dalla beta: tiene i suoi valori
             _inizializzata(hass, entry)
         else:
-            entry.async_on_unload(_inizializza_una_volta(hass, entry, vmc))
+            # 10.3.12: si ferma prima della VMC (_async_ferma_nativa), non dopo lo
+            # scaricamento: scaricando la voce lo Status VMC non è più quello della VMC
+            dati.da_fermare.append(_inizializza_una_volta(hass, entry, vmc))
     if confermato:
 
         @callback
@@ -531,6 +586,15 @@ def _togli_entita_tolte(hass: HomeAssistant, entry: ConfigEntry) -> None:
             registro.async_remove(entity_id)
 
 
+@callback
+def _status_vmc(hass: HomeAssistant, nome: str, chiave: str = "status_ip_interfaccia") -> str:
+    """L'entity_id dello «Status VMC» della VMC ``nome`` (con ``chiave`` «status_ip»: il
+    sensore del ping, riscritto a ogni ping anche quando resta uguale)."""
+    return er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"vmc_{nome}_{chiave}"
+    ) or f"sensor.vmc_{nome}_{chiave}"
+
+
 # Il Profilo Inizializzazione automatico di una VMC nuova parte dopo i 140 s dell'avvio
 # (come la riattivazione di tutte le allerte dopo un riavvio di Home Assistant)
 ATTESA_INIZIALIZZAZIONE: Final = 140
@@ -555,10 +619,7 @@ def _inizializza_una_volta(
     dopo un riavvio di Home Assistant. Se Home Assistant si ferma prima, riparte al
     prossimo avvio."""
     nome = entry.data[CONF_NOME]
-    registro = er.async_get(hass)
-    stato_vmc = registro.async_get_entity_id(
-        "sensor", DOMAIN, f"vmc_{nome}_status_ip_interfaccia"
-    ) or f"sensor.vmc_{nome}_status_ip_interfaccia"
+    stato_vmc = _status_vmc(hass, nome)
     pulsante = next(
         p for p in vmc.pulsanti if p.unique_id == f"vmc_{nome}_profilo_inizializzazione"
     )
@@ -605,6 +666,8 @@ def _togli_le_automazioni_di_prima(hass: HomeAssistant, entry: ConfigEntry) -> N
 async def _async_ferma_nativa(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Ferma la VMC nativa (motore compreso) e toglie le sue entita'."""
     dati: DatiVoce = entry.runtime_data
+    while dati.da_fermare:
+        dati.da_fermare.pop()()
     vmc, dati.vmc = dati.vmc, None
     if vmc is None:
         return True
@@ -639,16 +702,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
         )
         == "beta"
     ):
-        ir.async_create_issue(
-            hass,
-            DOMAIN,
-            f"{ISSUE_RIMASTO}_{nome}",
-            is_fixable=False,
-            is_persistent=True,
-            severity=ir.IssueSeverity.WARNING,
-            translation_key=ISSUE_RIMASTO,
-            translation_placeholders={"nome": nome},
-        )
+        _segnala_package_rimasto(hass, nome)
 
 
 async def _async_aggiornata(hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -664,31 +718,100 @@ async def _async_aggiornata(hass: HomeAssistant, entry: ConfigEntry) -> None:
 def _aggiorna_titolo_dopo_avvio(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Titolo della voce = nome della VMC (quello dell'App Air Guard), anche per le VMC
     aggiunte prima della 9.0.0b13 («VMC ‹nome›»). Se l'utente ha rinominato la voce,
-    il suo nome resta. Il nome interno (cartella, entita', scheda) non cambia."""
+    il suo nome resta. Il nome interno (cartella, entita', scheda) non cambia.
 
-    async def _aggiorna() -> None:
-        nome = entry.data[CONF_NOME]
+    10.3.12: se all'avvio il nome non si legge (VMC spenta, per esempio aggiunta con
+    «Aggiungi comunque»), si rilegge quando lo Status VMC torna «ON-Line».
+
+    10.3.12 (audit 10.3.12, A5-N5): ogni lettura fa due prove (la prima risposta può
+    andare persa, come nelle finestre) e l'ascolto si ferma solo dopo una lettura
+    riuscita. Se la VMC è ON-Line ma non risponde ancora sulla porta del nome (risponde
+    al ping prima, appena accesa), si rilegge a ogni ping ON-Line (il giro del ping che
+    c'è già, nessuna attesa nuova); se risponde senza un nome, al ritorno ON-Line dopo."""
+    nome = entry.data[CONF_NOME]
+    annulla: list[CALLBACK_TYPE] = []
+    # in_corso: una lettura alla volta; muta: l'ultima lettura non ha avuto risposta
+    lettura = {"in_corso": False, "muta": False}
+
+    @callback
+    def _ferma() -> None:
+        while annulla:
+            annulla.pop()()
+
+    async def _aggiorna() -> bool:
+        """True se il titolo e' a posto (nome letto, o voce rinominata dall'utente)."""
         if entry.title not in {f"VMC {nome}", entry.data.get(CONF_TITOLO)}:
-            return
+            return True
         try:
-            nome_vmc = await config_flow.async_nome_vmc(entry.data[CONF_HOST])
+            nome_vmc = await config_flow.async_nome_vmc_due_prove(
+                entry.data[CONF_HOST], controlla_apparecchio=False
+            )
         except Exception:  # noqa: BLE001 - VMC spenta o rete assente: resta il titolo
-            return
+            nome_vmc = None
+        lettura["muta"] = nome_vmc is None
         if not nome_vmc:
-            return
+            return False
         titolo = config_flow.titolo_voce(nome_vmc, nome)
         if titolo != entry.title or entry.data.get(CONF_TITOLO) != titolo:
             hass.config_entries.async_update_entry(
                 entry, title=titolo, data={**entry.data, CONF_TITOLO: titolo}
             )
+        return True
+
+    @callback
+    def _rileggi() -> None:
+        if lettura["in_corso"]:
+            return
+        lettura["in_corso"] = True
+        entry.async_create_background_task(
+            hass, _lettura(), f"{DOMAIN}_titolo_on_line_{entry.entry_id}"
+        )
+
+    async def _lettura() -> None:
+        try:
+            if await _aggiorna():
+                _ferma()  # nome letto (o voce rinominata): l'ascolto non serve più
+        finally:
+            lettura["in_corso"] = False
+
+    @callback
+    def _tornata_on_line(evento: Event) -> None:
+        nuovo, vecchio = evento.data["new_state"], evento.data["old_state"]
+        if nuovo is None or nuovo.state != "ON-Line":
+            return
+        if vecchio is None or vecchio.state == "ON-Line":
+            # il primo stato dello Status VMC (la VMC era già in rete) non è un ritorno
+            return
+        _rileggi()
+
+    @callback
+    def _ping_on_line(_evento: Event) -> None:
+        # ping riuscito con la VMC già ON-Line: si riprova solo se la porta del nome
+        # non ha risposto (una VMC che risponde senza nome aspetta il ritorno ON-Line)
+        if lettura["muta"] and hass.states.is_state(_status_vmc(hass, nome), "ON-Line"):
+            _rileggi()
+
+    async def _all_avvio() -> None:
+        if not await _aggiorna():
+            annulla.append(
+                async_track_state_change_event(
+                    hass, [_status_vmc(hass, nome)], _tornata_on_line
+                )
+            )
+            annulla.append(
+                async_track_state_report_event(
+                    hass, [_status_vmc(hass, nome, "status_ip")], _ping_on_line
+                )
+            )
 
     @callback
     def _avvia(_hass: HomeAssistant) -> None:
         entry.async_create_background_task(
-            hass, _aggiorna(), f"{DOMAIN}_titolo_{entry.entry_id}"
+            hass, _all_avvio(), f"{DOMAIN}_titolo_{entry.entry_id}"
         )
 
     entry.async_on_unload(async_at_started(hass, _avvia))
+    entry.async_on_unload(_ferma)
 
 
 @callback

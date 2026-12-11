@@ -33,7 +33,10 @@ Sulla 10.3.10 (36c3ba9) FALLISCONO (rilievi dell'audit):
 - ``test_passeggiata_gruppi_annidati_eliminati`` (semi 11 e 13 dell'audit, 36, 41, 44 e 58
   nuovi; B3): le lampadine di un gruppo eliminato dentro un altro gruppo restano nascoste;
 passano i controlli (gruppi sempre disponibili, gruppi che vanno e vengono, Invio e notifiche).
-Dalla 10.3.11 passano tutte.
+Dalla 10.3.11 passano tutte. 10.3.12 (audit della 10.3.11, A3-R1): con Invio acceso l'oracolo
+aspetta la notifica anche subito dopo la scelta di «Aggiorna Elenco Lampadine» (voce 23); sulla
+10.3.11 le 13 passeggiate con Invio (semi 12, 14, 19, 26, 27, 37, 38, 11, 13, 36, 41, 44, 58)
+non passano più: «notifica di vN: c'è=False attesa=True» dopo quella scelta.
 """
 
 from __future__ import annotations
@@ -242,8 +245,9 @@ async def _passeggiata(hass: HomeAssistant, banco, seme: int, passi: int, gruppi
                                      f"scelte {scelte}; ultimi passi {storia[-8:]}")
             if accettata:
                 scelte[v] = x
-                if x != AGG:
-                    notifica[v] = False
+                # 10.3.12 (audit della 10.3.11, A3-R1): con «Aggiorna Elenco» e Invio acceso
+                # la notifica compare subito (voce 23); fino alla 10.3.11 restava com'era
+                notifica[v] = invio[v] if x == AGG else False
                 conti["accettate"] += 1
             else:
                 conti["rifiutate"] += 1
@@ -328,7 +332,8 @@ async def test_passeggiata_con_invio_e_notifiche(hass: HomeAssistant, banco, fre
     """Controllo (passa anche sulla 10.3.10): come sopra, più Invio acceso/spento (fuori fascia:
     nessun segnale), VMC ON-Line, e la notifica per scegliere la lampadina: c'è quando deve e
     con il testo dell'oracolo (nessuna lampadina a colori / tutte scelte in altre VMC / da
-    scegliere)."""
+    scegliere). Dalla 10.3.12 l'oracolo la aspetta anche scegliendo «Aggiorna Elenco
+    Lampadine» con Invio acceso (audit della 10.3.11, A3-R1: sulla 10.3.11 non passa più)."""
     await _passeggiata(hass, banco, seme, 1000, gruppi_vanno=True, freezer=freezer)
 
 

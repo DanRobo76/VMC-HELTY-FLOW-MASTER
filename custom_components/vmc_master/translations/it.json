@@ -92,7 +92,7 @@
     },
     "progress": {
       "cerca": "Ricerca delle reti Wi-Fi VMC_xxxxxxxx in corso: pochi secondi.",
-      "collega": "Collegamento della VMC alla rete {rete_casa} in corso: da 1 a 3 minuti.\n\nIl Wi-Fi del server passa per circa un minuto sulla rete {rete_vmc}, poi torna com'era. Se Home Assistant è collegato alla rete di casa solo via Wi-Fi, questa pagina può perdere la connessione per quel tempo: la procedura continua lo stesso. Se la finestra si chiude, riaprire *Impostazioni → Dispositivi e servizi → pulsante «Aggiungi integrazione» in basso a destra → VMC Master* e scegliere «Continua con la VMC appena collegata».",
+      "collega": "Collegamento della VMC alla rete {rete_casa} in corso: da 1 a 3 minuti.\n\nIl Wi-Fi del server passa per circa un minuto sulla rete {rete_vmc}, poi torna com'era. Se Home Assistant è collegato alla rete di casa solo via Wi-Fi, questa pagina può perdere la connessione per quel tempo: la procedura continua lo stesso. Se la finestra si chiude, riaprire *Impostazioni → Dispositivi e servizi → pulsante «Aggiungi integrazione» in basso a destra → VMC Master* e scegliere «Continua con la VMC appena collegata». Se il collegamento non riesce, lo dice una notifica.",
       "verifica": "Verifica dell'IP {ip} in corso: deve rispondere la stessa VMC (fino a 30 secondi)."
     },
     "error": {
@@ -216,7 +216,7 @@
     },
     "package_della_beta_rimasto": {
       "title": "VMC Master: package della VMC {nome} ancora presente",
-      "description": "La VMC {nome} è stata eliminata, ma il suo package della beta è ancora in `/config/packages/vmc_helty_flow/{nome}` e Home Assistant lo carica a ogni avvio.\n\n1. Eliminare quella cartella.\n2. Riavviare Home Assistant."
+      "description": "La VMC {nome} è stata eliminata, ma il suo package della beta è ancora in `/config/packages/vmc_helty_flow/{nome}` e Home Assistant lo carica a ogni avvio.\n\n1. Eliminare quella cartella.\n2. Riavviare Home Assistant.\n\nSe non ci sono più VMC, dopo aver eliminato la cartella premere **Ignora**."
     }
   },
   "exceptions": {
@@ -224,7 +224,7 @@
       "message": "Più VMC rispondono con lo stesso nome sulla rete di casa: il collegamento non può essere confermato. Dare nomi diversi alle VMC e riprovare."
     },
     "ambiguous_padding": {
-      "message": "Il campo non può terminare con un asterisco: la VMC usa l'asterisco come riempimento."
+      "message": "«{campo}» non può terminare con un asterisco: la VMC usa l'asterisco come riempimento."
     },
     "ap_not_applied": {
       "message": "La VMC risponde ancora sulla rete di casa: il passaggio in Access Point non è stato applicato."
@@ -254,7 +254,7 @@
       "message": "Operazione non valida."
     },
     "invalid_ap_password": {
-      "message": "Password della rete VMC non valida: da 8 a 32 caratteri (quella di fabbrica è 12345678)."
+      "message": "La password della rete VMC deve avere da 8 a 32 caratteri tra lettere senza accenti, numeri e $ @ ! % ? & (quella di fabbrica è 12345678)."
     },
     "invalid_ap_ssid": {
       "message": "Scrivere il nome della rete della VMC (VMC_xxxxxxxx), al massimo 32 caratteri."
@@ -335,7 +335,7 @@
       "message": "Il Supervisor non risponde: la gestione del Wi-Fi richiede Home Assistant OS con il Supervisor."
     },
     "unsupported_encoding": {
-      "message": "Usare solo caratteri ASCII, senza lettere accentate."
+      "message": "«{campo}»: usare solo caratteri ASCII, senza lettere accentate."
     },
     "unsupported_restore": {
       "message": "Il profilo Wi-Fi attuale del server usa un'autenticazione non supportata."

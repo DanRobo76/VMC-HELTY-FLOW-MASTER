@@ -70,7 +70,7 @@
 - <sub>Visualizza in tempo reale: il numero totale di ricambi d'aria effettuati nella giornata, il volume totale di aria scambiata (m³) e il tempo rimanente prima del prossimo ricambio completo; il grafico dei due totali mostra anche i giorni passati, ora per ora [Cliccare su Telecomando].</sub>
 - <sub>Mostra in tempo reale il «Tempo Mancante» di ogni attesa dell'integrazione (es. «Annullamento Memoria Free Heating», «Cambio Velocità per Lim. Δ PdR», «Ripristino dopo Black-Out») e la «Velocità Registrata» che verrà ripristinata a fine allerta o dopo un Black-Out, in un riquadro compatto sotto il pannello VMC.</sub>
 - <sub>I tempi di attesa sono fissi e non si possono modificare: non compaiono nella scheda.</sub>
-- <sub>L'integrazione esegue gli eventi uno alla volta, nell'ordine in cui arrivano: nessun evento interrompe un comando già avviato (zero collisioni); un evento si esegue solo se la sua condizione è ancora vera quando arriva il suo turno (l'apertura di una finestra della scheda solo se è ancora aperta, chiudendo solo le finestre aperte prima, così resta aperta l'ultima toccata; la chiusura solo se è ancora chiusa; lo spegnimento dell'interruttore dell'Umidità solo se è ancora spento); durante un Black-Out i cicli di conferma della velocità si fermano come prima e, se il Black-Out arriva mentre un'allerta sta finendo, al ripristino la VMC torna alla velocità di fine allerta; una velocità scelta prima del ripristino resta (tranne la Velocità 1 scelta dall'App con la VMC già a Velocità 1); ogni ciclo di conferma si ferma se l'utente sceglie un'altra velocità; una velocità scelta negli ultimi secondi di un'attesa, prima che Home Assistant la legga, vale come scelta dell'utente e una velocità scelta mentre un comando dell'integrazione è ancora in viaggio verso una VMC lenta viene rimandata quando quel comando è arrivato; durante una fascia del Calendario si ferma anche se la velocità della VMC non si legge per 32 secondi e riparte appena torna leggibile (vale per i comandi del Calendario e delle allerte); fuori dalle fasce, il ripristino dopo il Black-Out e i comandi dell'Umidità smettono di ripetersi quando arriva l'ora di una fascia con la velocità della VMC non leggibile, così al ritorno della VMC parte la fascia senza il comando vecchio.</sub>
+- <sub>L'integrazione esegue gli eventi uno alla volta, nell'ordine in cui arrivano: nessun evento interrompe un comando già avviato (zero collisioni); un evento si esegue solo se la sua condizione è ancora vera quando arriva il suo turno (l'apertura di una finestra della scheda solo se è ancora aperta, chiudendo solo le finestre aperte prima, così resta aperta l'ultima toccata; la chiusura solo se è ancora chiusa; lo spegnimento dell'interruttore dell'Umidità solo se è ancora spento); durante un Black-Out i cicli di conferma della velocità si fermano come prima e, se il Black-Out arriva mentre un'allerta sta finendo, al ripristino la VMC torna alla velocità di fine allerta; una velocità scelta prima del ripristino resta (tranne una Velocità scelta dall'App uguale a quella che la VMC ha già); ogni ciclo di conferma si ferma se l'utente sceglie un'altra velocità (con un'allerta Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada in corso la VMC torna comunque alla velocità dell'allerta); una velocità scelta negli ultimi secondi di un'attesa, prima che Home Assistant la legga, vale come scelta dell'utente (anche negli ultimi secondi di un Congelamento o dopo la sua fine, prima del ripristino: la VMC va alla velocità scelta) e una velocità scelta mentre un comando dell'integrazione è ancora in viaggio verso una VMC lenta viene rimandata quando quel comando è arrivato (con un'allerta Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada in corso, anche se inizia mentre il comando è in viaggio, non viene rimandata: resta memorizzata e la VMC ci va alla fine dell'allerta; se l'allerta finisce prima di memorizzarla, viene rimandata dopo il ripristino di fine allerta); durante una fascia del Calendario si ferma anche se la velocità della VMC non si legge per 32 secondi e riparte appena torna leggibile (vale per i comandi del Calendario e delle allerte); fuori dalle fasce, il ripristino dopo il Black-Out e i comandi dell'Umidità smettono di ripetersi quando arriva l'ora di una fascia con la velocità della VMC non leggibile, così al ritorno della VMC parte la fascia senza il comando vecchio.</sub>
   > <sub>**Nota:** Home Assistant non vede l'App Air Guard né il telecomando della VMC: scopre la loro scelta leggendo la VMC, ogni 5 secondi e, dopo ogni comando dell'integrazione, ogni secondo per 7 secondi. Una velocità scelta da lì mentre un comando è in viaggio verso la VMC va persa solo se dura meno di un secondo o se è la velocità che la VMC ha ancora (es. 0 con la VMC ancora a 0 in attesa del comando). In quei momenti usare la finestra Telecomando, che Home Assistant vede subito.</sub>
 - <sub>Mostra il tempo che manca alla prossima lettura della VMC da parte di Home Assistant: Ping (ogni 10 s), Sensori Ventilazione (ogni 5 s), Sensori Ambientali (ogni 1227 s), Sensori Lan (ogni 57641 s) e Sensore Nome (ogni 43227 s) [Sensori - Selezionati → Timer Lettura Dati VMC]. Sensori Ventilazione legge velocità, LED del pannello, sensori accesi o spenti e portata; Sensori Ambientali legge temperature, umidità, CO₂ e VOC delle sonde della VMC. Il tempo si legge come un timer: «13:38» sono 13 minuti e 38 secondi. Sotto ogni voce c'è da quanto tempo quel conto è ripartito: per Ping e Sensori Ventilazione è l'ultima lettura (appena aperta la finestra, l'apertura), per le altre può essere anche un riallineamento del conto o l'apertura della finestra. Ogni controllo Ping invia 3 ping uno dopo l'altro: per ognuno aspetta la risposta al massimo 1 secondo, poi fa 1 secondo di pausa. Basta una risposta perché la VMC risulti ON-Line, e il controllo dura circa 2 secondi; se nessun ping riceve risposta, OFF-Line compare circa 5 secondi dopo l'inizio del controllo. Il conto alla rovescia del Ping parte dalla fine del controllo precedente: il controllo successivo comincia di solito quando il conto segna circa 2-3 secondi. Se Home Assistant resta fermo (per esempio con la memoria del computer piena) fino alla fine dell'attesa della risposta, o così a lungo da non lasciar finire i 3 ping, si ripete subito solo la lettura o il controllo non riuscito, fino a 3 volte: così un blocco di Home Assistant da solo non rende la VMC OFF-Line e non scrive errori nel registro; con la VMC davvero spenta, OFF-Line e l'errore arrivano dopo la ripetizione.</sub>
 - <sub>Nella finestra Telecomando il tasto della velocità attiva è illuminato e quello della velocità da ripristinare è illuminato con l'icona ↺, anche durante un'allerta (le scritte «Alert» compaiono solo sotto i tasti spenti). I tasti Sensori e Led Pannello illuminano lo stato attuale (On oppure Off); con «Verificare Filtro» il tasto «Led Pannello On» mostra l'icona del filtro.</sub>
@@ -82,7 +82,7 @@
   > <sub>**Nota:** per impostazione firmware, la priorità è assegnata al sensore interno della VMC rispetto al valore rilevato dal sensore esterno dell'entità selezionata.</sub>
 - <sub>Permette l'avvio automatico a Velocità 1 in funzione della Differenza Temperatura Interna - Temperatura Esterna se > 23 °C e successiva ripresa.</sub>
   > <sub>**Nota:** per impostazione firmware, la priorità è assegnata ai sensori interni della VMC rispetto ai valori rilevati dal sensore esterno dell'entità selezionata.</sub>
-- <sub>Ripristina la velocità in caso di Black-Out (se la VMC ha linea dedicata al quadro elettrico e/o è installato un relè domotico), anche quando la VMC riparte da sola a velocità 1 dopo un taglio della corrente troppo breve per essere rilevato come Black-Out o avvenuto con Home Assistant spento; durante una fascia del Calendario, al ritorno della corrente, la VMC riparte con la velocità della fascia in corso (se nel frattempo la fascia è finita, si arresta; una velocità scelta prima resta), poi ripartono le allerte in corso (con un'allerta Congelamento o Δ Temp. in corso la fascia riparte alla fine dell'allerta).</sub>
+- <sub>Ripristina la velocità in caso di Black-Out (se la VMC ha linea dedicata al quadro elettrico e/o è installato un relè domotico), anche dopo un taglio della corrente troppo breve per essere rilevato come Black-Out o avvenuto con Home Assistant spento; durante una fascia del Calendario, al ritorno della corrente, la VMC riparte con la velocità della fascia in corso (se nel frattempo la fascia è finita, si arresta; una velocità scelta prima resta), poi ripartono le allerte in corso (con un'allerta Congelamento o Δ Temp. in corso la fascia riparte alla fine dell'allerta).</sub>
 - <sub>Calcola il tempo di ricambio d'aria in funzione della velocità.</sub>
 - <sub>Calcola la portata d'aria (m³/h) in funzione della velocità.</sub>
 - <sub>Calcola l'umidità assoluta esterna e interna (g/m³).</sub>
@@ -172,7 +172,10 @@ actions:
      2. scrivere l'IP: si legge nell'elenco dei dispositivi del router (l'App Air Guard non lo mostra);
      3. premere **Invia**;
      4. se la VMC è spenta compare «VMC non raggiungibile»: scegliere **Aggiungi comunque**;
-     5. premere **Finito**.
+     5. dalla seconda VMC compare «Nome della VMC nell'integrazione»:
+        1. confermare il nome proposto o scriverlo (con la VMC spenta va scritto);
+        2. premere **Invia**;
+     6. premere **Finito**.
 
      Suggerimento: usare lo stesso nome della VMC per conservare la cronologia.
 
@@ -201,12 +204,15 @@ actions:
 3. scegliere la rete `VMC_xxxxxxxx` (password `12345678`);
 4. scegliere la **Rete Wi-Fi di casa**;
 5. scrivere la **Password del Wi-Fi di casa**;
-6. solo se il server di Home Assistant è collegato a una rete Wi-Fi diversa dalla «Rete Wi-Fi di casa», scrivere anche la **«Password del Wi-Fi attuale del server»**;
-7. premere **Invia**;
+6. premere **Invia**;
+7. solo se il server di Home Assistant è collegato a una rete Wi-Fi diversa dalla «Rete Wi-Fi di casa», compare «Password del Wi-Fi attuale del server»:
+   1. scrivere la password di quella rete;
+   2. premere **Invia**;
 8. attendere da 1 a 3 minuti;
 9. se la finestra si chiude:
    1. ripetere il punto 2 dell'Installazione;
    2. scegliere **«Continua con la VMC appena collegata (VMC_xxxxxxxx, IP …)»**;
+   3. se invece arriva la notifica **«VMC Master: Collegamento non riuscito»**: leggere il motivo e ripetere dal punto 2;
 10. prenotare sul router un IP fisso per la VMC;
 11. se l'IP prenotato è uguale a quello mostrato, premere **Invia**;
 12. se è diverso:
@@ -285,6 +291,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 
   In tutti e due i casi:
   - le entità della VMC spariscono subito;
+  - una VMC aggiunta entro 7 giorni con lo stesso nome (la prima VMC si chiama sempre «master») riprende i valori di quella eliminata, senza il Profilo Inizializzazione automatico;
   - togliere la sua scheda dalla plancia;
   - per riaggiungere la VMC: *Impostazioni → Dispositivi e servizi → pulsante «Aggiungi integrazione» in basso a destra → VMC Master*.
 
@@ -361,7 +368,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 
 <p align="center">
   <a href="https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER/raw/main/Video/VMC_MASTER_promo_EN.mp4">
-    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261208" alt="VMC MASTER presentation video (2 minutes 1 second)" width="720">
+    <img src="https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/Video/anteprima_scene_EN.webp?v=20261208" alt="VMC MASTER presentation video (2 minutes 1 second)" width="100%">
   </a>
   <br>
   <sub>Presentation video · 2 minutes 1 second · click to download</sub>
@@ -407,7 +414,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
 - <sub>Shows in real time: the total number of air changes made during the day, the total volume of air exchanged (m³) and the time left before the next full air change; the graph of the two totals also shows past days, hour by hour [click on Telecomando].</sub>
 - <sub>Shows in real time the «Tempo Mancante» (time left) of each integration wait (e.g. «Annullamento Memoria Free Heating», «Cambio Velocità per Lim. Δ PdR», «Ripristino dopo Black-Out») and the «Velocità Registrata» (stored speed) that is restored when the alert ends or after a power failure, in a compact box below the VMC panel.</sub>
 - <sub>The wait times are fixed and cannot be changed: they do not appear on the card.</sub>
-- <sub>The integration runs events one at a time, in the order they arrive: no event interrupts a command already started (zero collisions); an event runs only if its condition is still true when its turn comes (opening a card window only if it is still open, and it closes only the windows opened before it, so the last one tapped stays open; closing a window only if it is still closed; turning off the Humidity switch only if it is still off); during a power failure the speed confirmation cycles stop as before and, if the power failure arrives while an alert is ending, on recovery the unit goes back to the end-of-alert speed; a speed picked before the recovery is kept (except Speed 1 picked from the App while the unit is already at Speed 1); each confirmation cycle stops if the user picks another speed; a speed picked in the last seconds of a wait, before Home Assistant reads it, still counts as the user's choice, and a speed picked while an integration command is still on its way to a slow unit is sent again once that command has arrived; during a Calendar slot it also stops if the unit's speed cannot be read for 32 seconds, and restarts as soon as it can be read again (for both Calendar and alert commands); outside Calendar slots, the power-failure recovery and Humidity commands stop repeating when a slot's start time arrives while the unit's speed cannot be read, so when the unit comes back the slot starts without the old command.</sub>
+- <sub>The integration runs events one at a time, in the order they arrive: no event interrupts a command already started (zero collisions); an event runs only if its condition is still true when its turn comes (opening a card window only if it is still open, and it closes only the windows opened before it, so the last one tapped stays open; closing a window only if it is still closed; turning off the Humidity switch only if it is still off); during a power failure the speed confirmation cycles stop as before and, if the power failure arrives while an alert is ending, on recovery the unit goes back to the end-of-alert speed; a speed picked before the recovery is kept (except a speed picked from the App equal to the one the unit already has); each confirmation cycle stops if the user picks another speed (with a freezing, Δ Temp. or dew point Δ limit alert in progress the unit still goes back to the alert speed); a speed picked in the last seconds of a wait, before Home Assistant reads it, still counts as the user's choice (also in the last seconds of a freezing alert or after it ends, before the restore: the unit goes to the chosen speed), and a speed picked while an integration command is still on its way to a slow unit is sent again once that command has arrived (with a freezing, Δ Temp. or dew point Δ limit alert in progress, even one starting while the command is on its way, it is not sent again: it stays stored and the unit goes to it when the alert ends; if the alert ends before storing it, it is sent again after the end-of-alert restore); during a Calendar slot it also stops if the unit's speed cannot be read for 32 seconds, and restarts as soon as it can be read again (for both Calendar and alert commands); outside Calendar slots, the power-failure recovery and Humidity commands stop repeating when a slot's start time arrives while the unit's speed cannot be read, so when the unit comes back the slot starts without the old command.</sub>
   > <sub>**Note:** Home Assistant cannot see the Air Guard App or the unit's own remote: it finds out about their choice by reading the unit, every 5 seconds and, after each integration command, every second for 7 seconds. A speed picked from there while a command is on its way to the unit is lost only if it lasts less than one second or if it is the speed the unit still has (e.g. 0 with the unit still at 0 waiting for the command). At those moments use the Telecomando window, which Home Assistant sees at once.</sub>
 - <sub>Shows the time left until Home Assistant next reads the unit: Ping (every 10 s), Sensori Ventilazione (every 5 s), Sensori Ambientali (every 1227 s), Sensori Lan (every 57641 s) and Sensore Nome (every 43227 s) [Sensori - Selezionati → Timer Lettura Dati VMC]. Sensori Ventilazione reads speed, panel LEDs, sensors on or off and airflow; Sensori Ambientali reads temperatures, humidity, CO₂ and VOC from the unit's probes. The time reads like a timer: «13:38» is 13 minutes and 38 seconds. Under each item is how long ago that countdown restarted: for Ping and Sensori Ventilazione it is the last read (right after the window opens, the opening), for the others it can also be a realignment of the countdown or the opening of the window. Each Ping check sends 3 pings one after the other: for each it waits at most 1 second for the reply, then pauses 1 second. One reply is enough for the unit to be ON-Line, and the check takes about 2 seconds; if no ping gets a reply, OFF-Line appears about 5 seconds after the check starts. The Ping countdown starts from the end of the previous check: the next check usually begins when the countdown shows about 2-3 seconds. If Home Assistant stays stopped (for example with the computer's memory full) until the end of the wait for the reply, or long enough not to let the 3 pings finish, only the failed read or check is repeated at once, up to 3 times: so a Home Assistant freeze alone does not make the unit OFF-Line or write errors to the log; with the unit really off, OFF-Line and the error come after the repeat.</sub>
 - <sub>In the Telecomando window the button of the active speed is lit and the button of the speed to restore is lit with the ↺ icon, also during an alert (the «Alert» labels appear only under the unlit buttons). The Sensori and Led Pannello buttons light up the current state (On or Off); with «Verificare Filtro» the «Led Pannello On» button shows the filter icon.</sub>
@@ -419,7 +426,7 @@ Ogni pulsante chiede conferma con il popup «Vuoi Procedere?». Per i dettagli a
   > <sub>**Note:** by firmware design, priority goes to the unit's internal sensor over the value read by the selected outdoor entity.</sub>
 - <sub>Automatic start at Speed 1 when indoor temperature minus outdoor temperature is > 23 °C, and later recovery.</sub>
   > <sub>**Note:** by firmware design, priority goes to the unit's internal sensors over the values read by the selected outdoor entity.</sub>
-- <sub>Restores the speed after a power failure (if the unit has a dedicated line in the electrical panel and/or a home automation relay is installed), also when the unit restarts by itself at speed 1 after a power cut too short to be detected as a power failure or that happened while Home Assistant was off; during a Calendar slot, when the power comes back, the unit restarts at the speed of the current slot (if the slot has ended in the meantime, it stops; a speed picked before is kept), then the alerts in progress resume (with a freezing or Δ Temp. alert in progress the slot restarts when the alert ends).</sub>
+- <sub>Restores the speed after a power failure (if the unit has a dedicated line in the electrical panel and/or a home automation relay is installed), also after a power cut too short to be detected as a power failure or that happened while Home Assistant was off; during a Calendar slot, when the power comes back, the unit restarts at the speed of the current slot (if the slot has ended in the meantime, it stops; a speed picked before is kept), then the alerts in progress resume (with a freezing or Δ Temp. alert in progress the slot restarts when the alert ends).</sub>
 - <sub>Calculates the air change time based on the speed.</sub>
 - <sub>Calculates the airflow (m³/h) based on the speed.</sub>
 - <sub>Calculates outdoor and indoor absolute humidity (g/m³).</sub>
@@ -508,7 +515,10 @@ actions:
      2. type the IP: it is shown in the router's device list (the Air Guard app does not show it);
      3. press **Submit**;
      4. if the unit is off, «Unit not reachable» appears: choose **Add anyway**;
-     5. press **Finish**.
+     5. from the second unit on, «Unit name in the integration» appears:
+        1. confirm the proposed name or type it (with the unit off it must be typed);
+        2. press **Submit**;
+     6. press **Finish**.
 
      Tip: use the same VMC name to keep the history.
 
@@ -537,12 +547,15 @@ actions:
 3. pick the `VMC_xxxxxxxx` network (password `12345678`);
 4. pick the **Home Wi-Fi network**;
 5. enter the **Home Wi-Fi password**;
-6. only if the Home Assistant server is connected to a Wi-Fi network other than the «Home Wi-Fi network», also enter the **«Current server Wi-Fi password»**;
-7. press **Submit**;
+6. press **Submit**;
+7. only if the Home Assistant server is connected to a Wi-Fi network other than the «Home Wi-Fi network», «Current server Wi-Fi password» appears:
+   1. enter the password of that network;
+   2. press **Submit**;
 8. wait 1 to 3 minutes;
 9. if the window closes:
    1. repeat step 2 of the Installation;
    2. choose **«Continue with the unit just connected (VMC_xxxxxxxx, IP …)»**;
+   3. if the **«VMC Master: Connection failed»** notification arrives instead: read the reason and repeat from step 2;
 10. reserve a fixed IP for the unit on the router;
 11. if the reserved IP is the same as the one shown, press **Submit**;
 12. if it is different:
@@ -621,6 +634,7 @@ Every button asks for confirmation with the «Vuoi Procedere?» popup. For detai
 
   In both cases:
   - the unit's entities disappear right away;
+  - a unit added within 7 days with the same name (the first unit is always «master») takes back the values of the deleted one, without the automatic Profilo Inizializzazione;
   - remove its card from the dashboard;
   - to add the unit again: *Settings → Devices & services → «Add integration» button at the bottom right → VMC Master*.
 
