@@ -257,6 +257,19 @@ def test_black_out_frase_nuova_ovunque() -> None:
                              "Assistant spento; durante una Fascia del Calendario") == 1
 
 
+def test_black_out_nemmeno_nei_nomi_dei_passi_del_package() -> None:
+    """10.3.12 (unione delle correzioni dell'audit della 10.3.12): la regola vale anche per i nomi dei passi, le
+    descrizioni e i commenti del package (vmc_master.yaml e vmc_master_automazione.txt), letti per intero. Sulla
+    f4a4bc8 fallisce: 10 nomi di passi dei rami del Black-Out dicevano «con cui la VMC può ripartire da sola dopo un
+    Black-Out» (la Velocità 1) o «la ripartenza con cui la VMC può riaccendersi da sola dopo un Black-Out»."""
+    cattivi = []
+    for nome in ("vmc_master.yaml", "vmc_master_automazione.txt"):
+        testo = _piatto((PKG / nome).read_text(encoding="utf-8"))
+        for regola in _RIPARTE_A_VELOCITA_1:
+            cattivi += [f"{nome}: …{testo[max(0, m.start() - 80):m.end() + 30]}…" for m in regola.finditer(testo)]
+    assert cattivi == []
+
+
 # ------------------------------------------------------------------- A5 §4: finestra Telecomando, nomi delle VMC
 # «telecomando» va bene solo come «finestra Telecomando», «telecomando della VMC», tasto della scheda
 # «[Cliccare su Telecomando]», «Non è un semplice telecomando», nome del Pannello nell'elenco dei Pannelli e nome
