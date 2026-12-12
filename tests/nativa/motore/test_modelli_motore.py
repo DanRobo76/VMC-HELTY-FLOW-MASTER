@@ -950,8 +950,9 @@ async def test_modelli_come_home_assistant(
     # vuoto, la variabile ``eseguito``)
     # 10.3.13 (audit B1-N1): +12, i controlli dei cicli del riavvio degli Inquinanti con SCELTA salvo la
     # Velocità 0 (il ciclo del ritorno dell'Umidità cambia testo); audit B1-N3 e B1-X3: i testi del Rimando
-    # della Scelta cambiano senza modelli nuovi
-    assert len(sorgenti) == 1114
+    # della Scelta cambiano senza modelli nuovi; audit B1-N3 (GEM|354 e GEM|2684): +1, la variabile
+    # ``pari_alla_scelta`` del Rimando della Scelta
+    assert len(sorgenti) == 1115
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

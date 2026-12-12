@@ -167,15 +167,17 @@ async def test_b1n1_motore_nativo(hass: HomeAssistant) -> None:
 
 
 # ------------------------------------------------------------------------------------- B1-N3 (automazione vera)
-async def _riavvio_e_scelta(hass: HomeAssistant, freezer, dopo: float) -> list[str]:
-    """Comando di riavvio a Velocità 1 in viaggio (3 s prima), Velocità 0 scelta dal telecomando della VMC; il ciclo di
-    conferma rimanda la Velocità 1 ``dopo`` secondi dopo la scelta (ora annotata dal Registro)."""
+async def _riavvio_e_scelta(hass: HomeAssistant, freezer, dopo: float, prima: float = 3,
+                            scelta_utente: str = "00000|{}|lettura") -> list[str]:
+    """Comando di riavvio a Velocità 1 in viaggio (``prima`` secondi prima della scelta), Velocità 0 scelta dal
+    telecomando della VMC (o ``scelta_utente``); il ciclo di conferma rimanda la Velocità 1 ``dopo`` secondi dopo la
+    scelta (ora annotata dal Registro)."""
     chiamati = await _prepara_rimando(hass, None)
-    await hass.services.async_call("input_text", "set_value", {"entity_id": COMANDI, "value": _comandi(v1=_ora() - 3)},
-                                   blocking=True)
     scelta = _ora()
-    await hass.services.async_call("input_text", "set_value", {"entity_id": SCELTA, "value": f"00000|{scelta}|lettura"},
-                                   blocking=True)
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": COMANDI, "value": _comandi(v1=round(scelta - prima, 1))}, blocking=True)
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": SCELTA, "value": scelta_utente.format(scelta)}, blocking=True)
     await _avanza(hass, freezer, 4)
     # il comando di riavvio arriva (la VMC va a Velocità 1: la scelta è cancellata) e il ciclo lo ha mandato di nuovo
     hass.states.async_set(GREZZA, _ventola(1))
@@ -199,6 +201,17 @@ async def test_b1n3_la_copia_entro_un_secondo_resta_il_comando_in_viaggio(hass: 
     scelta) resta il comando in viaggio: la scelta si rimanda, come prima."""
     chiamati = await _riavvio_e_scelta(hass, freezer, 0.5)
     assert "vmc_master_velocita_0" in chiamati
+
+
+async def test_b1n3_comando_nello_stesso_decimo_di_secondo_della_scelta(hass: HomeAssistant, freezer) -> None:
+    """Scenari GEM|354|CO2|6 e GEM|2684|UMID|0: il comando dell'automazione annotato nello stesso decimo di secondo
+    della scelta (Velocità 4 dalla finestra Telecomando 0,02 s dopo il riavvio degli Inquinanti). Il suo ciclo di
+    conferma non vede la scelta (l'ora della scelta non è maggiore dell'ora prima del comando, arrotondate a 0,1 s) e
+    lo ripete 4 s dopo: la ripetizione resta il comando in viaggio e la scelta si rimanda [Foglio Logiche A27: con
+    un'altra velocità scelta la ripetizione si interrompe]. Con la prima correzione di B1-N3 la ripetizione valeva come
+    un comando nuovo e la scelta andava persa."""
+    chiamati = await _riavvio_e_scelta(hass, freezer, 4.0, prima=0, scelta_utente="00004|{}|scheda")
+    assert "vmc_master_velocita_4" in chiamati
 
 
 # ------------------------------------------------------------------------------------------- B1-X3 (variabili)

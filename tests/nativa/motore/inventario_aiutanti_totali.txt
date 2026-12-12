@@ -55,9 +55,9 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 3505 in tutto, 1114 testi distinti
+  modelli: 3506 in tutto, 1115 testi distinti
     2036  condizione
-     532  variabili
+     533  variabili
      433  trigger
      270  dati del servizio
      133  trigger (for)
@@ -66,23 +66,23 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22508  states
+   22509  states
     5019  is_state
     2343  now
     1117  as_timestamp
      761  state_attr
      270  strptime
       22  expand
-      20  namespace
+      21  namespace
       11  device_name
       11  entity_name
        3  integration_entities
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 29811
+  totale: 29812
   per tipo di lettura:
-     22186  states()
+     22187  states()
       4991  is_state()
       1673  states.dominio.oggetto
        759  state_attr()
@@ -92,7 +92,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      19003  condizione
       9909  trigger
-       335  variabili
+       336  variabili
        206  bersaglio del servizio
        192  dati del servizio
        133  trigger (for)
@@ -103,7 +103,7 @@ Letture nei modelli (entity_id costante)
       7908  altre entità del package: template sensor
       2612  altre entità del package: sensor tcp
       2190  aiutanti: input_number
-       936  aiutanti: input_text
+       937  aiutanti: input_text
        809  altre entità del package: template binary_sensor
        270  aiutanti: input_datetime
        258  aiutanti: input_select
@@ -413,10 +413,10 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 927  (states()=927)
-      per posizione: azioni=39; condizione=839; trigger=49
+    letture: 928  (states()=928)
+      per posizione: azioni=40; condizione=839; trigger=49
       usi del valore letto:
-           880  states() .split('|')
+           881  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()
