@@ -17,9 +17,9 @@
    (``come_mandata`` in ``_luce_cambiata``), la lampadina di un gruppo (``_rimanda``) e un cambio
    entro 5 s da una chiamata del segnale (``Chiamata.coerente``). Il colore vale da
    ``SATURAZIONE_MIN`` (60) in su e mai fra le tinte dei bianchi caldi (``TINTE_DEI_BIANCHI``,
-   20-40 gradi; 10.3.12, audit della 10.3.12, A3-N1: prima 15-45 e da 75 in su, vedi
-   ``test_v10312_audit2_segnale.py``; A3-N4: le prove sul bianco con i valori che Home
-   Assistant scrive davvero per ogni modo colore, prima scritti a mano): i controlli con
+   20-40 gradi, dalla 10.3.13 15-40; 10.3.12, audit della 10.3.12, A3-N1: prima 15-45 e da
+   75 in su, vedi ``test_v10312_audit2_segnale.py``; A3-N4: le prove sul bianco con i valori
+   che Home Assistant scrive davvero per ogni modo colore, prima scritti a mano): i controlli con
    una lampadina Hue «gamut A» (viola hs (262.3, 67.5), azzurro (188.4, 72.5)) provano che i
    colori che una lampadina non sa fare pieni valgono ancora (con 75 dappertutto il battito
    in volo non si riconosceva più e la lampadina spenta a mano si riaccendeva viola).
@@ -406,9 +406,11 @@ def test_soglie_del_bianco() -> None:
     """Le soglie di ``colore_vicino``: il colore vale da ``SATURAZIONE_MIN`` (60) in su e mai
     fra le ``TINTE_DEI_BIANCHI`` (20-40 gradi; 10.3.12, audit della 10.3.12, A3-N1: prima 15-45
     con ``SATURAZIONE_MIN_BIANCHI`` = 75, tolta; poi 20-45, ma un giallo vicino che una Hue
-    mostra fra 42 e 45 gradi non valeva più come il giallo)."""
+    mostra fra 42 e 45 gradi non valeva più come il giallo; 10.3.13, audit della 10.3.12
+    pubblicata, B3-N3: 15-40, i bianchi sotto 1200 K hanno la tinta 15,5-19,8, vedi
+    ``test_v10313_segnale.py``)."""
     assert modulo.SATURAZIONE_MIN == 60.0
-    assert modulo.TINTE_DEI_BIANCHI == (20.0, 40.0)
+    assert modulo.TINTE_DEI_BIANCHI == (15.0, 40.0)
     assert not hasattr(modulo, "SATURAZIONE_MIN_BIANCHI")
 
 
@@ -437,9 +439,13 @@ def test_controllo_colori_del_segnale_arrotondati(
 ) -> None:
     """Controllo: i colori del segnale arrotondati dalla lampadina, o di una lampadina che
     non arriva al colore pieno (Hue «gamut C», la più diffusa, e le più vecchie «gamut A» e
-    «gamut B»), valgono come quelli mandati."""
+    «gamut B»), valgono come quelli mandati. 10.3.13 (audit della 10.3.12 pubblicata, B3-N1):
+    con il gamut che il motore riconosce dal colore che la lampadina scrive dopo il comando
+    (``gamut_riconosciuto``, solo in xy; il rosso «gamut B» (16.5, 100) sta fra le tinte dei
+    bianchi 15-40 e vale solo per una lampadina che mostra i colori come una «gamut B»)."""
     stato = State(SALOTTO, STATE_ON, {"color_mode": modo, "hs_color": hs, "brightness": 153})
-    assert come_mandata(stato, colore, 60) is True
+    gamut = modulo.gamut_riconosciuto(hs, colore) if modo == "xy" else None
+    assert come_mandata(stato, colore, 60, gamut) is True
 
 
 def _com_e(hass: HomeAssistant, lampadina: str) -> tuple[Any, ...]:

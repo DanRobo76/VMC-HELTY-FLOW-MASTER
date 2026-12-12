@@ -1155,6 +1155,18 @@ def _voce_segnale() -> tuple[str, ...]:
         f" il segnale riprende appena torna: riprova ogni {s.RIPROVA_SECONDI} s (anche una"
         f" chiamata senza risposta dopo {s.TEMPO_MASSIMO_SECONDI} s) e rimette il colore se"
         " la lampadina si riaccende con il suo; con un gruppo, lampadina per lampadina.",
+        # 10.3.11: il colore cambiato da altri si rimette (CORREZIONI_MAX); 10.3.12: anche la
+        # lampadina resa bianca, il colore vicino resta; 10.3.13 (audit della 10.3.12
+        # pubblicata, B3-N3): il limite delle Hue «gamut B» (segnale.TINTE_DEI_BIANCHI,
+        # TOLLERANZA_RESA), che mostrano quei bianchi come il rosso e l'azzurro del segnale; B3-N2:
+        # un azzurro vicino verso il verde (da 6 gradi) una «gamut B» lo mostra come un bianco
+        # freddo (segnale.vicino_tagliato) e si rimette
+        "<br>• Se altri (un'app, una scena) cambiano il colore della lampadina o la rendono"
+        f" bianca, la VMC rimette il colore del segnale (al massimo {s.CORREZIONI_MAX} volte per"
+        " colore); un colore vicino resta. Una Hue «gamut B» (le prime Hue, fino al 2015)"
+        " mostra i bianchi mandati come colore sotto i 1300 K come il rosso e da 11300 K in su"
+        " come l'azzurro: quei bianchi restano; un azzurro vicino che tende al verde lì appare"
+        " biancastro e non resta.",
         # 10.3.7 (decisione del proprietario «Resta spenta, le altre vanno»)
         "<br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo"
         " cambio di stato della VMC, anche dopo un riavvio. Con un gruppo, una sua lampadina"
