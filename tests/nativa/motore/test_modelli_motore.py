@@ -948,7 +948,10 @@ async def test_modelli_come_home_assistant(
     # durante l'allerta che diventa la memoria prima del ripristino); 10.3.12 (audit 10.3.12, A2-R1b e A1-N2): 3 nuovi
     # nel Registro Comandi e Scelte (la condizione e il valore dell'ultima lettura valida annotata con il Registro
     # vuoto, la variabile ``eseguito``)
-    assert len(sorgenti) == 1102
+    # 10.3.13 (audit B1-N1): +12, i controlli dei cicli del riavvio degli Inquinanti con SCELTA salvo la
+    # Velocità 0 (il ciclo del ritorno dell'Umidità cambia testo); audit B1-N3 e B1-X3: i testi del Rimando
+    # della Scelta cambiano senza modelli nuovi
+    assert len(sorgenti) == 1114
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

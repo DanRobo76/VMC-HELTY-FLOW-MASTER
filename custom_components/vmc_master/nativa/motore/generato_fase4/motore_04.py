@@ -20,16 +20,17 @@ from .motore_01 import (
     k0423, k0424, k0425, k0426, k0427, k0428, k0429, k0430, k0431, k0432,
     k0433, k0434, k0435, k0436, k0437, k0438, k0439, k0440, k0441, k0442,
     k0443, k0444, k0446, k0447, k0448, k0449, k0450, k0451, k0452, k0453,
-    k0454, k0455, k0456, k0457, k0458, k0459, k0460, k0461, k0462, k0466,
-    k0469, k0470, k0471, k0472, k0473, k0474, k0475, k0476, k0477, k0478,
-    k0479, k0480, k0481, k0482, k0483, k0484, k0485, k0486, k0488, k0489,
-    k0490, k0491, k0492, k0493, k0494, k0496, k0498, k0500, k0502, k0504,
-    k0506, k0507, k0509, k0510, k0511, k0512, k0515, k0516, k0517, k0520,
-    k0522, k0524, k0525, k0526, k0527, k0530, k0533, k0536, k0539, k0542,
-    k0545, k0548,
+    k0454, k0455, k0456, k0457, k0458, k0459, k0460, k0461, k0462, k0464,
+    k0465, k0468, k0471, k0472, k0473, k0474, k0475, k0476, k0477, k0478,
+    k0479, k0480, k0481, k0482, k0483, k0484, k0485, k0486, k0487, k0488,
+    k0489, k0490, k0491, k0492, k0493, k0494, k0495, k0496, k0497, k0498,
+    k0499, k0500, k0502, k0503, k0504, k0505, k0506, k0507, k0508, k0510,
+    k0512, k0514, k0516, k0518, k0520, k0521, k0523, k0524, k0525, k0526,
+    k0529, k0530, k0531, k0534, k0536, k0538, k0539, k0540, k0541, k0544,
+    k0547, k0550, k0553, k0556, k0559, k0562,
 )
 from .motore_05 import (
-    s0988, s0996,
+    s0984, s0985, s0986, s0987, s0988, s0996,
 )
 
 
@@ -1183,41 +1184,41 @@ async def s0815(r):
     # automazione Automazione VMC Master > 2 choose 137
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0466, )):
+    if r.prova((k0468, )):
         await r.sotto(s0816)
-    elif r.prova((k0469, )):
-        await r.sotto(s0820)
     elif r.prova((k0471, )):
-        await r.sotto(s0824)
-    elif r.prova((k0472, )):
-        await r.sotto(s0833)
+        await r.sotto(s0820)
     elif r.prova((k0473, )):
-        await r.sotto(s0837)
+        await r.sotto(s0824)
     elif r.prova((k0474, )):
-        await r.sotto(s0841)
+        await r.sotto(s0833)
     elif r.prova((k0475, )):
-        await r.sotto(s0845)
+        await r.sotto(s0837)
     elif r.prova((k0476, )):
-        await r.sotto(s0849)
+        await r.sotto(s0841)
     elif r.prova((k0477, )):
-        await r.sotto(s0853)
-    elif r.prova((k0478, )):
-        await r.sotto(s0857)
-    elif r.prova((k0479, )):
-        await r.sotto(s0861)
+        await r.sotto(s0845)
     elif r.prova((k0480, )):
-        await r.sotto(s0865)
+        await r.sotto(s0849)
     elif r.prova((k0481, )):
-        await r.sotto(s0869)
-    elif r.prova((k0482, )):
-        await r.sotto(s0873)
-    elif r.prova((k0483, )):
-        await r.sotto(s0877)
+        await r.sotto(s0853)
     elif r.prova((k0484, )):
-        await r.sotto(s0881)
+        await r.sotto(s0857)
     elif r.prova((k0485, )):
+        await r.sotto(s0861)
+    elif r.prova((k0488, )):
+        await r.sotto(s0865)
+    elif r.prova((k0489, )):
+        await r.sotto(s0869)
+    elif r.prova((k0492, )):
+        await r.sotto(s0873)
+    elif r.prova((k0493, )):
+        await r.sotto(s0877)
+    elif r.prova((k0496, )):
+        await r.sotto(s0881)
+    elif r.prova((k0497, )):
         await r.sotto(s0885)
-    elif r.prova((k0486, )):
+    elif r.prova((k0500, )):
         await r.sotto(s0889)
     else:
         await r.sotto(s0893)
@@ -1226,11 +1227,11 @@ async def s0815(r):
 async def s0816(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 0
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0817, (k0171, ))
+    await r.ripeti_finche(s0817, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0818)
     else:
         await r.sotto(s0819)
@@ -1262,11 +1263,11 @@ async def s0819(r):
 async def s0820(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 1
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0821, (k0171, ))
+    await r.ripeti_finche(s0821, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0822)
     else:
         await r.sotto(s0823)
@@ -1299,7 +1300,7 @@ async def s0824(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0470, )):
+    if r.prova((k0472, )):
         await r.sotto(s0825)
     else:
         await r.sotto(s0829)
@@ -1308,11 +1309,11 @@ async def s0824(r):
 async def s0825(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 2 > 0 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0826, (k0171, ))
+    await r.ripeti_finche(s0826, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0827)
     else:
         await r.sotto(s0828)
@@ -1344,11 +1345,11 @@ async def s0828(r):
 async def s0829(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 2 > 0 else
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0830, (k0171, ))
+    await r.ripeti_finche(s0830, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0831)
     else:
         await r.sotto(s0832)
@@ -1380,11 +1381,11 @@ async def s0832(r):
 async def s0833(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 3
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0834, (k0171, ))
+    await r.ripeti_finche(s0834, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0835)
     else:
         await r.sotto(s0836)
@@ -1416,11 +1417,11 @@ async def s0836(r):
 async def s0837(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 4
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0838, (k0171, ))
+    await r.ripeti_finche(s0838, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0839)
     else:
         await r.sotto(s0840)
@@ -1452,11 +1453,11 @@ async def s0840(r):
 async def s0841(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 5
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0842, (k0171, ))
+    await r.ripeti_finche(s0842, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0843)
     else:
         await r.sotto(s0844)
@@ -1487,11 +1488,11 @@ async def s0844(r):
 async def s0845(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 6
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0846, (k0171, ))
+    await r.ripeti_finche(s0846, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0847)
     else:
         await r.sotto(s0848)
@@ -1523,11 +1524,11 @@ async def s0848(r):
 async def s0849(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 7
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0850, (k0178, ))
+    await r.ripeti_finche(s0850, (k0478, ))
     r.verifica()
-    if r.prova((k0179, )):
+    if r.prova((k0479, )):
         await r.sotto(s0851)
     else:
         await r.sotto(s0852)
@@ -1558,11 +1559,11 @@ async def s0852(r):
 async def s0853(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 8
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0854, (k0171, ))
+    await r.ripeti_finche(s0854, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0855)
     else:
         await r.sotto(s0856)
@@ -1594,11 +1595,11 @@ async def s0856(r):
 async def s0857(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 9
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0858, (k0181, ))
+    await r.ripeti_finche(s0858, (k0482, ))
     r.verifica()
-    if r.prova((k0182, )):
+    if r.prova((k0483, )):
         await r.sotto(s0859)
     else:
         await r.sotto(s0860)
@@ -1629,11 +1630,11 @@ async def s0860(r):
 async def s0861(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 10
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0862, (k0171, ))
+    await r.ripeti_finche(s0862, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0863)
     else:
         await r.sotto(s0864)
@@ -1665,11 +1666,11 @@ async def s0864(r):
 async def s0865(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 11
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0866, (k0184, ))
+    await r.ripeti_finche(s0866, (k0486, ))
     r.verifica()
-    if r.prova((k0185, )):
+    if r.prova((k0487, )):
         await r.sotto(s0867)
     else:
         await r.sotto(s0868)
@@ -1700,11 +1701,11 @@ async def s0868(r):
 async def s0869(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 12
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0870, (k0171, ))
+    await r.ripeti_finche(s0870, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0871)
     else:
         await r.sotto(s0872)
@@ -1736,11 +1737,11 @@ async def s0872(r):
 async def s0873(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 13
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0874, (k0187, ))
+    await r.ripeti_finche(s0874, (k0490, ))
     r.verifica()
-    if r.prova((k0188, )):
+    if r.prova((k0491, )):
         await r.sotto(s0875)
     else:
         await r.sotto(s0876)
@@ -1771,11 +1772,11 @@ async def s0876(r):
 async def s0877(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 14
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0878, (k0171, ))
+    await r.ripeti_finche(s0878, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0879)
     else:
         await r.sotto(s0880)
@@ -1807,11 +1808,11 @@ async def s0880(r):
 async def s0881(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 15
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0882, (k0198, ))
+    await r.ripeti_finche(s0882, (k0494, ))
     r.verifica()
-    if r.prova((k0199, )):
+    if r.prova((k0495, )):
         await r.sotto(s0883)
     else:
         await r.sotto(s0884)
@@ -1842,11 +1843,11 @@ async def s0884(r):
 async def s0885(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 16
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0886, (k0171, ))
+    await r.ripeti_finche(s0886, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0887)
     else:
         await r.sotto(s0888)
@@ -1878,11 +1879,11 @@ async def s0888(r):
 async def s0889(r):
     # automazione Automazione VMC Master > 2 choose 137 > 0 choose 17
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
     r.verifica()
-    await r.ripeti_finche(s0890, (k0192, ))
+    await r.ripeti_finche(s0890, (k0498, ))
     r.verifica()
-    if r.prova((k0193, )):
+    if r.prova((k0499, )):
         await r.sotto(s0891)
     else:
         await r.sotto(s0892)
@@ -1915,9 +1916,9 @@ async def s0893(r):
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias='Nessun ramo riconosciuto: la VMC è ferma con Inquinanti in corso -> Velocità 1 (R2, 03-11-2026)')
     r.verifica()
-    await r.ripeti_finche(s0894, (k0171, ))
+    await r.ripeti_finche(s0894, (k0464, ))
     r.verifica()
-    if r.prova((k0172, )):
+    if r.prova((k0465, )):
         await r.sotto(s0895)
     else:
         await r.sotto(s0896)
@@ -1948,13 +1949,13 @@ async def s0897(r):
     # automazione Automazione VMC Master > 2 choose 138
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0489, )):
+    if r.prova((k0503, )):
         await r.sotto(s0898)
-    elif r.prova((k0491, )):
+    elif r.prova((k0505, )):
         await r.sotto(s0900)
-    elif r.prova((k0493, )):
+    elif r.prova((k0507, )):
         await r.sotto(s0902)
-    elif r.prova((k0494, )):
+    elif r.prova((k0508, )):
         await r.sotto(s0904)
 
 
@@ -1963,7 +1964,7 @@ async def s0898(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')]})
     r.verifica()
-    await r.ripeti_finche(s0899, (k0488, ))
+    await r.ripeti_finche(s0899, (k0502, ))
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {})
 
 
@@ -1978,7 +1979,7 @@ async def s0900(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]}, alias="Velocità 1 scelta dall'utente con PdR e VMC in Free Cool./Heat. -> resta la Velocità 1 (prima la VMC tornava in Free Cool./Heat.)")
     r.verifica()
-    await r.ripeti_finche(s0901, (k0490, ))
+    await r.ripeti_finche(s0901, (k0504, ))
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {})
 
 
@@ -1993,7 +1994,7 @@ async def s0902(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s0903, (k0492, ))
+    await r.ripeti_finche(s0903, (k0506, ))
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {})
 
 
@@ -2008,7 +2009,7 @@ async def s0904(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s0905, (k0488, ))
+    await r.ripeti_finche(s0905, (k0502, ))
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {})
 
 
@@ -2023,7 +2024,7 @@ async def s0906(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s0907, (k0496, ))
+    await r.ripeti_finche(s0907, (k0510, ))
 
 
 async def s0907(r):
@@ -2037,7 +2038,7 @@ async def s0908(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s0909, (k0498, ))
+    await r.ripeti_finche(s0909, (k0512, ))
 
 
 async def s0909(r):
@@ -2051,7 +2052,7 @@ async def s0910(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s0911, (k0500, ))
+    await r.ripeti_finche(s0911, (k0514, ))
 
 
 async def s0911(r):
@@ -2065,7 +2066,7 @@ async def s0912(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s0913, (k0502, ))
+    await r.ripeti_finche(s0913, (k0516, ))
 
 
 async def s0913(r):
@@ -2079,7 +2080,7 @@ async def s0914(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s0915, (k0504, ))
+    await r.ripeti_finche(s0915, (k0518, ))
 
 
 async def s0915(r):
@@ -2094,7 +2095,7 @@ async def s0916(r):
     r.verifica()
     if r.prova((k0173, )):
         await r.sotto(s0917)
-    elif r.prova((k0507, )):
+    elif r.prova((k0521, )):
         await r.sotto(s0922)
     elif r.prova((k0174, )):
         await r.sotto(s0927)
@@ -2105,7 +2106,7 @@ async def s0917(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s0918, (k0506, ))
+    await r.ripeti_finche(s0918, (k0520, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0919, (k0192, ))
@@ -2148,7 +2149,7 @@ async def s0922(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s0923, (k0492, ))
+    await r.ripeti_finche(s0923, (k0506, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0924, (k0171, ))
@@ -2191,7 +2192,7 @@ async def s0927(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s0928, (k0492, ))
+    await r.ripeti_finche(s0928, (k0506, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0929, (k0171, ))
@@ -2233,25 +2234,25 @@ async def s0932(r):
     # automazione Automazione VMC Master > 2 choose 145
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0509, )):
+    if r.prova((k0523, )):
         await r.sotto(s0933)
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_congelamento_verifica_soglia_valore_spia')]}, alias='Attivazione Spia Congelamento ≤ -18 [°C] Temp. Esterna')
     r.verifica()
-    if r.prova((k0515, )):
+    if r.prova((k0529, )):
         await r.sotto(s0934)
-    elif r.prova((k0530, )):
+    elif r.prova((k0544, )):
         await r.sotto(s0940)
-    elif r.prova((k0533, )):
+    elif r.prova((k0547, )):
         await r.sotto(s0956)
-    elif r.prova((k0536, )):
+    elif r.prova((k0550, )):
         await r.sotto(s0964)
-    elif r.prova((k0539, )):
+    elif r.prova((k0553, )):
         await r.sotto(s0972)
-    elif r.prova((k0542, )):
+    elif r.prova((k0556, )):
         await r.sotto(s0980)
-    elif r.prova((k0545, )):
+    elif r.prova((k0559, )):
         await r.sotto(s0988)
-    elif r.prova((k0548, )):
+    elif r.prova((k0562, )):
         await r.sotto(s0996)
 
 
@@ -2265,15 +2266,15 @@ async def s0934(r):
     # automazione Automazione VMC Master > 2 choose 145 > 2 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0510, )):
+    if r.prova((k0524, )):
         await r.sotto(s0935)
     else:
         await r.sotto(s0936)
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche C6, A27]")
     r.verifica()
-    await r.ripeti_finche(s0937, (k0511, ))
+    await r.ripeti_finche(s0937, (k0525, ))
     r.verifica()
-    if r.prova((k0512, )):
+    if r.prova((k0526, )):
         await r.sotto(s0938)
     else:
         await r.sotto(s0939)
@@ -2318,9 +2319,9 @@ async def s0940(r):
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_congelamento')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_2_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_3_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_4_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_congelamento')]})
     r.verifica()
-    if r.prova((k0526, )):
+    if r.prova((k0540, )):
         await r.sotto(s0941)
-    elif r.prova((k0527, )):
+    elif r.prova((k0541, )):
         await r.sotto(s0948)
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche C6, A27]")
     r.verifica()
@@ -2336,13 +2337,13 @@ async def s0941(r):
     # automazione Automazione VMC Master > 2 choose 145 > 2 choose 1 > 2 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0520, )):
+    if r.prova((k0534, )):
         await r.sotto(s0942)
-    elif r.prova((k0522, )):
+    elif r.prova((k0536, )):
         await r.sotto(s0945)
-    elif r.prova((k0524, )):
+    elif r.prova((k0538, )):
         await r.sotto(s0946)
-    elif r.prova((k0525, )):
+    elif r.prova((k0539, )):
         await r.sotto(s0947)
 
 
@@ -2350,9 +2351,9 @@ async def s0942(r):
     # automazione Automazione VMC Master > 2 choose 145 > 2 choose 1 > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0516, )):
+    if r.prova((k0530, )):
         await r.sotto(s0943)
-    elif r.prova((k0517, )):
+    elif r.prova((k0531, )):
         await r.sotto(s0944)
 
 
@@ -2402,13 +2403,13 @@ async def s0948(r):
     # automazione Automazione VMC Master > 2 choose 145 > 2 choose 1 > 2 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0520, )):
+    if r.prova((k0534, )):
         await r.sotto(s0949)
-    elif r.prova((k0522, )):
+    elif r.prova((k0536, )):
         await r.sotto(s0950)
-    elif r.prova((k0524, )):
+    elif r.prova((k0538, )):
         await r.sotto(s0951)
-    elif r.prova((k0525, )):
+    elif r.prova((k0539, )):
         await r.sotto(s0952)
 
 
@@ -2474,13 +2475,13 @@ async def s0956(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_1_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_3_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_4_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_congelamento')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    if r.prova((k0522, )):
+    if r.prova((k0536, )):
         await r.sotto(s0957)
-    elif r.prova((k0520, )):
+    elif r.prova((k0534, )):
         await r.sotto(s0958)
-    elif r.prova((k0525, )):
+    elif r.prova((k0539, )):
         await r.sotto(s0959)
-    elif r.prova((k0524, )):
+    elif r.prova((k0538, )):
         await r.sotto(s0960)
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche C6, A27]")
     r.verifica()
@@ -2553,13 +2554,13 @@ async def s0964(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_1_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_2_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_4_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_congelamento')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    if r.prova((k0522, )):
+    if r.prova((k0536, )):
         await r.sotto(s0965)
-    elif r.prova((k0520, )):
+    elif r.prova((k0534, )):
         await r.sotto(s0966)
-    elif r.prova((k0525, )):
+    elif r.prova((k0539, )):
         await r.sotto(s0967)
-    elif r.prova((k0524, )):
+    elif r.prova((k0538, )):
         await r.sotto(s0968)
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche C6, A27]")
     r.verifica()
@@ -2632,13 +2633,13 @@ async def s0972(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_1_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_2_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_3_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_congelamento')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    if r.prova((k0522, )):
+    if r.prova((k0536, )):
         await r.sotto(s0973)
-    elif r.prova((k0520, )):
+    elif r.prova((k0534, )):
         await r.sotto(s0974)
-    elif r.prova((k0525, )):
+    elif r.prova((k0539, )):
         await r.sotto(s0975)
-    elif r.prova((k0524, )):
+    elif r.prova((k0538, )):
         await r.sotto(s0976)
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche C6, A27]")
     r.verifica()
@@ -2711,13 +2712,13 @@ async def s0980(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_1_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_2_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_3_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_4_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_congelamento')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    if r.prova((k0522, )):
+    if r.prova((k0536, )):
         await r.sotto(s0981)
-    elif r.prova((k0520, )):
+    elif r.prova((k0534, )):
         await r.sotto(s0982)
-    elif r.prova((k0525, )):
+    elif r.prova((k0539, )):
         await r.sotto(s0983)
-    elif r.prova((k0524, )):
+    elif r.prova((k0538, )):
         await r.sotto(s0984)
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0370)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche C6, A27]")
     r.verifica()
@@ -2753,31 +2754,3 @@ async def s0983(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]}, alias='Spie Inquinanti OFF')
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]}, alias='Spie PdR OFF')
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})
-
-
-async def s0984(r):
-    # automazione Automazione VMC Master > 2 choose 145 > 2 choose 5 > 3 choose 3
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]}, alias='Spie Inquinanti OFF')
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]}, alias='Spie PdR OFF')
-
-
-async def s0985(r):
-    # automazione Automazione VMC Master > 2 choose 145 > 2 choose 5 > 5 repeat
-    c, V = r.c, r.V
-    await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-    await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
-
-
-async def s0986(r):
-    # automazione Automazione VMC Master > 2 choose 145 > 2 choose 5 > 6 then
-    c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0449)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
-
-
-async def s0987(r):
-    # automazione Automazione VMC Master > 2 choose 145 > 2 choose 5 > 6 else
-    c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")

@@ -293,7 +293,9 @@ def _variabili_rimando(hass: HomeAssistant, indice: int) -> dict:
     blocchi = [p["variables"] for p in _rimando()["actions"] if "variables" in p]
     (prima,) = [b for b in blocchi if "chiave" in b]
     (variabili,) = [b for b in blocchi if "allerta" in b]
-    valori = {"indice": indice, "segna_subito": False, "allerta_ora": ""}
+    # 10.3.13 (audit B1-X3): ``allerta_scelta`` (allerta segnata alla scelta) serve al Δ Temp. iniziato dopo il Lim. Δ
+    # PdR con la VMC ancora alla Velocità 0; qui nessuna allerta alla scelta
+    valori = {"indice": indice, "segna_subito": False, "allerta_ora": "", "allerta_scelta": ""}
     valori["chiave"] = _rendi(hass, prima["chiave"], valori).strip()
     for nome in ("allerta", "memoria"):
         valori[nome] = _rendi(hass, variabili[nome], valori).strip()

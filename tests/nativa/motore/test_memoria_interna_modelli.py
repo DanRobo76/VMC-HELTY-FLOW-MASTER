@@ -58,6 +58,11 @@ class _SenzaInterni:
         self._interni = interni
 
     def get(self, entity_id: str) -> State | None:
+        # 10.3.13: un entity_id che non è un testo (una lista da una variabile del modello, come
+        # ``memoria_superiore`` del Rimando della Scelta nei giri a caso) lo legge la macchina degli
+        # stati vera, con lo stesso errore di Home Assistant
+        if not isinstance(entity_id, str):
+            return self._veri.get(entity_id)  # type: ignore[no-any-return]
         if entity_id in self._interni or entity_id.lower() in self._interni:
             return None
         return self._veri.get(entity_id)  # type: ignore[no-any-return]
