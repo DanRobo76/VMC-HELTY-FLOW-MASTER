@@ -56,8 +56,11 @@ from .traduci_jinja import NonTraducibile
 # condizione del giorno nuovo dell'aria scambiata passa da «>» a «!=» e, in ordine di testo, il secondo modello diventa
 # m0014 (stesso testo di prima, solo rinumerato). 10.3.12 (audit 10.3.12, A2-R1b e A1-N2): i 3 modelli nuovi del
 # Registro Comandi e Scelte spostano di 3 dal quinto in poi (stessi testi, controllato modello per modello).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0385", "m0392", "m0396", "m0397", "m0400", "m0401", "m0425",
-              "m0865", "m1034"]
+# 10.3.13 (audit della 10.3.12 pubblicata, B1-N4, B1-N5, B1-N2): nel Registro Comandi e Scelte 6 modelli nuovi (comandi
+# in viaggio) e 2 tolti (variabili ``scelta`` ed ``eseguito``); in ordine di testo spostano di 3 dal quinto al decimo e
+# di 4 gli ultimi tre (stessi testi, controllato modello per modello).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0388", "m0395", "m0399", "m0400", "m0403", "m0404", "m0429",
+              "m0869", "m1038"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

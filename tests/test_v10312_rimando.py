@@ -59,6 +59,8 @@ BLACK_OUT = "binary_sensor.vmc_master_black_out_rilevato"
 SCELTA = "input_text.vmc_master_ultima_scelta_utente"
 COMANDI = "input_text.vmc_master_ultimi_comandi_automazione"
 LETTURE = "input_text.vmc_master_ultime_letture_velocita"
+# 10.3.13 (audit della 10.3.12 pubblicata, B1-N4, B1-N5, B1-N2): i comandi e i tasti in viaggio verso la VMC
+IN_VIAGGIO = "input_text.vmc_master_comandi_in_viaggio"
 FASE = "input_number.vmc_master_fase_riallineamento_al_riavvio"
 FASE_NATIVA = "sensor.vmc_master_fase_riallineamento_al_riavvio"   # la stessa fase nella modalità nativa
 CHIAVI = ["0", "1", "2", "3", "4", "iperventilazione", "notturna", "freecooling"]
@@ -517,13 +519,19 @@ def test_registro_guarda_anche_le_letture_dopo_letture_fallite() -> None:
     assert "not_from" not in lettura and lettura["not_to"] == ["unavailable", "unknown"]
 
 
-def _variabili_registro(hass: HomeAssistant, trigger: dict, letture: list[float]) -> dict:
-    variabili = {"trigger": trigger, "ora": _ora(), "comandi": [0.0] * 8, "scelta": ["", "0", ""],
-                 "letture": letture}
+def _variabili_registro(hass: HomeAssistant, trigger: dict, letture: list[float], in_viaggio: str = "") -> dict:
+    variabili = {"trigger": trigger, "ora": _ora(), "comandi": [0.0] * 8, "letture": letture}
     if "ultima" in _registro()["variables"]:   # sulla 10.3.11 la variabile non c'è (le prove «controllo» girano anche lì)
         variabili["ultima"] = int(_rendi(hass, _registro()["variables"]["ultima"], variabili))
-    if "eseguito" in _registro()["variables"]:  # 10.3.12 (audit 10.3.12, A1-N2): ora dell'ultimo comando già eseguito
-        variabili["eseguito"] = float(_rendi(hass, _registro()["variables"]["eseguito"], variabili))
+    # 10.3.13 (audit della 10.3.12 pubblicata, B1-N4, B1-N5, B1-N2): al posto delle ore dell'ultimo comando per velocità
+    # e dell'ultima scelta (variabili ``scelta`` ed ``eseguito``) la scelta guarda i comandi e i tasti in viaggio verso la
+    # VMC (``in_viaggio``, dall'aiutante, solo quelli mandati da meno di 20 s) e il primo con la velocità letta
+    # (``spiegata``); qui resi da Home Assistant e dal motore nativo, uguali
+    hass.states.async_set(IN_VIAGGIO, in_viaggio)
+    for nome in ("in_viaggio", "latenza", "spiegata"):
+        testo = _registro()["variables"][nome]
+        _rendi(hass, testo, variabili)
+        variabili[nome] = Template(testo, hass).async_render(variabili)
     return variabili
 
 
@@ -568,8 +576,9 @@ async def test_registro_scelta_dopo_letture_fallite(hass: HomeAssistant, freezer
                                                     tasto: int | None, scelta: bool) -> None:
     """Prima velocità letta dopo letture fallite, diversa dall'ultima letta prima (Velocità 2): è una scelta
     dall'App Air Guard o dal telecomando della VMC, con le regole di sempre (niente comando dell'automazione o tasto
-    della finestra Telecomando della stessa velocità negli ultimi 20 s), salvo la Velocità 1 e salvo le letture
-    fallite iniziate prima della fine del riallineamento delle allerte dopo un avvio di Home Assistant."""
+    della finestra Telecomando della stessa velocità in viaggio, mandato negli ultimi 20 s: 10.3.13), salvo la
+    Velocità 1 e salvo le letture fallite iniziate prima della fine del riallineamento delle allerte dopo un avvio di
+    Home Assistant."""
     if not interruzione_dopo_fase:
         interruzione = dt_util.utcnow()
         freezer.tick(timedelta(seconds=5))
@@ -581,11 +590,9 @@ async def test_registro_scelta_dopo_letture_fallite(hass: HomeAssistant, freezer
     freezer.tick(timedelta(seconds=30))
     trigger = {"id": "lettura", "from_state": State(GREZZA, prima, last_changed=interruzione),
                "to_state": State(GREZZA, _ventola(letta))}
-    variabili = _variabili_registro(hass, trigger, [0.0, 0.0, _ora() - 40, 0.0, 0.0, 0.0, 0.0, 0.0])
-    if comando is not None:
-        variabili["comandi"][letta] = variabili["ora"] - comando
-    if tasto is not None:
-        variabili["scelta"] = [f"0000{letta}", str(variabili["ora"] - tasto), "scheda"]
+    # 10.3.13: il comando o il tasto della stessa velocità è in viaggio verso la VMC (se mandato da meno di 20 s)
+    in_viaggio = "".join(f"|{letta}@{round(_ora() - s, 1)}" for s in (comando, tasto) if s is not None)
+    variabili = _variabili_registro(hass, trigger, [0.0, 0.0, _ora() - 40, 0.0, 0.0, 0.0, 0.0, 0.0], in_viaggio)
     assert _vero(hass, _condizione_scelta_dall_app(), variabili) is scelta
 
 
@@ -595,14 +602,16 @@ async def test_registro_scelta_tra_due_letture_valide_controllo(hass: HomeAssist
     trigger = {"id": "lettura", "from_state": State(GREZZA, _ventola(2)), "to_state": State(GREZZA, _ventola(4))}
     variabili = _variabili_registro(hass, trigger, [0.0, 0.0, _ora() - 40, 0.0, 0.0, 0.0, 0.0, 0.0])
     assert _vero(hass, _condizione_scelta_dall_app(), variabili) is True
-    variabili["comandi"][4] = variabili["ora"] - 5
+    # 10.3.13: comando di Velocità 4 mandato 5 s prima, in viaggio
+    variabili = _variabili_registro(hass, trigger, [0.0, 0.0, _ora() - 40, 0.0, 0.0, 0.0, 0.0, 0.0],
+                                    f"|4@{round(_ora() - 5, 1)}")
     assert _vero(hass, _condizione_scelta_dall_app(), variabili) is False
 
 
 async def _prepara_registro(hass: HomeAssistant, freezer, fase_prima: bool = True) -> None:
     """Automazione Registro Comandi e Scelte vera; letture valide a Velocità 4 e poi a Velocità 2 (riallineamento
     finito)."""
-    testi = {e.split(".", 1)[1]: {"initial": "", "max": 255} for e in (SCELTA, COMANDI, LETTURE)}
+    testi = {e.split(".", 1)[1]: {"initial": "", "max": 255} for e in (SCELTA, COMANDI, LETTURE, IN_VIAGGIO)}
     assert await async_setup_component(hass, "input_text", {"input_text": testi})
     if fase_prima:
         hass.states.async_set(FASE, "0")
@@ -612,9 +621,12 @@ async def _prepara_registro(hass: HomeAssistant, freezer, fase_prima: bool = Tru
     hass.states.async_set(GREZZA, _ventola(4))
     await hass.async_block_till_done()
     freezer.tick(timedelta(seconds=5))
-    # la Velocità 2 è un comando dell'automazione (non una scelta)
-    await hass.services.async_call("input_text", "set_value", {"entity_id": COMANDI, "value": _comandi(v2=_ora())},
-                                   blocking=True)
+    # la Velocità 2 è un comando dell'automazione (non una scelta); 10.3.13: il comando passa dal Registro (entra fra
+    # quelli in viaggio verso la VMC) e la VMC lo esegue mezzo secondo dopo
+    hass.bus.async_fire("call_service", {"domain": "shell_command", "service": "vmc_master_velocita_2",
+                                         "service_data": {}})
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=0.5))
     hass.states.async_set(GREZZA, _ventola(2))
     await hass.async_block_till_done()
     assert hass.states.get(LETTURE).state.split("|")[2] != "0.0"

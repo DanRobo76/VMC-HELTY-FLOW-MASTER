@@ -13,13 +13,13 @@ Le istanze di Home Assistant della prova:
 - D (controllo): una VMC nativa nuova, senza passato, per vedere che ogni valore portato
   cambia davvero qualcosa.
 
-Conto delle 344 voci del package (``DOMANI``), esatto:
+Conto delle 345 voci del package (``DOMANI``), esatto:
 
 - 214 portate: 150 impostazioni visibili e 64 valori interni (stato di B = stato di C;
   10.3.12: +1, la data dei totali dell'aria scambiata); 207 sono diverse da D; le altre 7 sono gli elenchi di scelta delle entità, che dopo
   ogni riavvio tornano alla loro unica opzione configurata;
-- 27 ripartono dal loro ``initial`` (22 visibili, 5 interne; 10.3.7: +1, i contesti delle
-  ultime corse della finestra Opzioni), in B come in C;
+- 28 ripartono dal loro ``initial`` (22 visibili, 6 interne; 10.3.7: +1, i contesti delle
+  ultime corse della finestra Opzioni; 10.3.13: +1, i comandi in viaggio verso la VMC), in B come in C;
 - 34 timer: fermi dopo il riavvio, in C come dopo ogni riavvio della beta (nessuno ha
   ``restore``), anche quelli attivi in B;
 - 66 senza stato: 51 script (13 pulsanti, 38 interni al motore) e 15 comandi di shell
@@ -184,12 +184,12 @@ async def test_passaggio_di_una_vmc(
     senza_stato = [
         k for k in DOMANI if k.split(".", 1)[0] in SENZA_STATO and k not in tolte
     ]
-    assert (len(aiutanti), len(timer), len(senza_stato), len(tolte)) == (241, 34, 66, 3)
+    assert (len(aiutanti), len(timer), len(senza_stato), len(tolte)) == (242, 34, 66, 3)
 
     # A: la beta (anche i 2 aiutanti tolti dalla b46 prendono un valore)
     config = await carica_package(hass, [cartella])
     scritti = await imposta_valori_diversi(hass, "master")
-    assert len(scritti) == 243
+    assert len(scritti) == 244
 
     # B: primo avvio dopo l'aggiornamento, package ancora caricato
     async with riavvio(hass, [master], config_dir) as beta:
@@ -233,7 +233,7 @@ async def test_passaggio_di_una_vmc(
                 "binary_sensor": 15,
                 "input_boolean": 115,
                 "input_number": 43,
-                "input_text": 40,  # 10.3.12: + la data dei totali dell'aria scambiata
+                "input_text": 41,  # 10.3.12: + la data dei totali dell'aria scambiata; 10.3.13: + i comandi in viaggio
                 "input_datetime": 30,
                 "input_select": 15,
                 "timer": 34,
@@ -241,7 +241,7 @@ async def test_passaggio_di_una_vmc(
                 "automation": 14,
             }
         )
-        assert len(voci_b) == 475
+        assert len(voci_b) == 476
         automazioni_b = {
             e: (i, beta.states.get(e).state)
             for e, i in voci_b.items()
@@ -261,7 +261,7 @@ async def test_passaggio_di_una_vmc(
         assert sorted(confermato["timer_attivi"]) == sorted(timer_attivi)
         assert (len(confermato["impostazioni"]), len(confermato["interni"])) == (
             172,
-            69,
+            70,
         )
         assert (len(confermato["memorie"]), confermato["non_letti"]) == (10, [])
 
@@ -298,7 +298,7 @@ async def test_passaggio_di_una_vmc(
                 "master"
             )
 
-            # i 241 aiutanti: stesso valore di B
+            # i 242 aiutanti: stesso valore di B
             valori_c = _valori_nativi(nativa, vmc, "master", aiutanti)
             assert valori_c[ESCLUSE] == "unknown"
             assert _senza_escluse(valori_c) == _senza_escluse(oracolo)
@@ -359,7 +359,7 @@ async def test_passaggio_di_una_vmc(
             assert applicato["stato"] == passaggio.APPLICATO
             assert applicato["conteggi"] == {
                 "impostazioni": 172,
-                "interni": 69,
+                "interni": 70,
                 "memorie": 10,
                 "non_letti": 0,
             }
@@ -388,7 +388,7 @@ async def test_passaggio_di_una_vmc(
         ("visibile", "portata"): 150,
         ("interna", "portata"): 64,
         ("visibile", "initial"): 22,
-        ("interna", "initial"): 5,
+        ("interna", "initial"): 6,
     }
     # ogni valore portato è quello scritto in A ed è diverso da quello di una VMC nuova
     assert {k: oracolo[k] for k in portate} == {k: scritti[k] for k in portate}
@@ -409,7 +409,7 @@ async def test_passaggio_di_una_vmc(
     assert (
         len(portate) + len(con_initial) + len(timer) + len(senza_stato) + len(tolte)
         == len(DOMANI)
-        == 344
+        == 345
     )
 
 
@@ -608,7 +608,7 @@ async def test_cartella_gia_tolta_con_voci_rimaste(
             len(letto["memorie"]),
         ) == (
             172,
-            69,
+            70,
             10,
         )
 
@@ -707,7 +707,7 @@ async def test_valori_sconosciuti_come_dopo_un_riavvio_della_beta(
     )
     letti = passaggio.leggi_valori(hass, "master")
     assert {**letti.impostazioni, **{k: grezzi[k] for k in letti.interni}} == grezzi
-    assert len(letti.non_letti) == len(AIUTANTI) - len(scelte) + 10 == 241 - len(scelte) + 10
+    assert len(letti.non_letti) == len(AIUTANTI) - len(scelte) + 10 == 242 - len(scelte) + 10
     await passaggio.async_salva_letti(hass, "master", letti, passaggio.CONFERMATO)
 
     master = voce("master")

@@ -204,7 +204,9 @@ def test_letture_ravvicinate_dopo_ogni_comando_dell_automazione() -> None:
 # ------------------------------------------------------------------ B e C: le regole dei template
 async def test_registro_scelta_dall_app(hass: HomeAssistant) -> None:
     """Una lettura che cambia è una scelta dall'App solo senza un comando dell'automazione con quella velocità negli
-    ultimi 20 Secondi e senza un tasto della finestra Telecomando con quella velocità negli ultimi 20 Secondi."""
+    ultimi 20 Secondi e senza un tasto della finestra Telecomando con quella velocità negli ultimi 20 Secondi
+    (10.3.13, audit della 10.3.12 pubblicata: ancora in viaggio verso la VMC; i casi con comandi già eseguiti sono in
+    tests/test_v10313_registro.py)."""
     registro = _auto("VMC Master - Registro Comandi e Scelte")
     condizione = Template(registro["actions"][1]["choose"][2]["conditions"][0]["value_template"], hass)
 
@@ -212,23 +214,21 @@ async def test_registro_scelta_dall_app(hass: HomeAssistant) -> None:
         def __init__(self, s: str) -> None:
             self.state = s
 
-    def scelta_app(da: str, a: str, comandi: list[float], scelta: list[str]) -> bool:
+    def scelta_app(da: str, a: str, in_viaggio: str = "") -> bool:
         trigger = {"id": "lettura", "from_state": Stato(f"VMGH,{da},0"), "to_state": Stato(f"VMGH,{a},0")}
-        # 10.3.12 (audit 10.3.12, A1-N2): ``eseguito`` = ora dell'ultimo comando già eseguito dalla VMC (0: nessuno,
-        # valgono le regole di sempre; i casi con un comando già eseguito sono in tests/test_v10312_audit2_registro.py)
-        return result_as_boolean(condizione.async_render(
-            {"trigger": trigger, "ora": 1000.0, "comandi": comandi, "scelta": scelta, "eseguito": 0.0}))
+        # 10.3.13: i comandi e i tasti in viaggio verso la VMC («VELOCITA'@ORA», dall'aiutante) e il primo con la
+        # velocità letta
+        hass.states.async_set("input_text.vmc_master_comandi_in_viaggio", in_viaggio)
+        variabili = {"trigger": trigger, "ora": 1000.0}
+        for nome in ("in_viaggio", "spiegata"):
+            variabili[nome] = Template(registro["variables"][nome], hass).async_render(variabili)
+        return result_as_boolean(condizione.async_render(variabili))
 
-    zero = [0.0] * 8
-    assert scelta_app("00002", "00004", zero, ["", "0", ""]) is True
-    assert scelta_app("00002", "00002", zero, ["", "0", ""]) is False  # codice uguale
-    comandi = list(zero)
-    comandi[4] = 985.0  # comando dell'automazione di Velocità 4 15 s prima: è il suo comando
-    assert scelta_app("00002", "00004", comandi, ["", "0", ""]) is False
-    comandi[4] = 980.0  # 20 s prima: non è più il suo
-    assert scelta_app("00002", "00004", comandi, ["", "0", ""]) is True
-    assert scelta_app("00002", "00004", zero, ["00004", "990.0", "scheda"]) is False  # tasto della finestra Telecomando già annotato
-    assert scelta_app("00002", "00004", zero, ["00004", "990.0", "lettura"]) is True
+    assert scelta_app("00002", "00004") is True
+    assert scelta_app("00002", "00002") is False  # codice uguale
+    assert scelta_app("00002", "00004", "|4@985.0") is False  # comando (o tasto) di Velocità 4 15 s prima: è il suo
+    assert scelta_app("00002", "00004", "|4@980.0") is True  # 20 s prima: non è più il suo
+    assert scelta_app("00002", "00004", "|3@990.0") is True  # in viaggio solo un'altra velocità
 
 
 async def test_rimando_comandi_in_viaggio(hass: HomeAssistant) -> None:

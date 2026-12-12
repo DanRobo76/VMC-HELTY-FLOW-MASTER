@@ -45,9 +45,10 @@ async def test_inventario_aggiornato(hass: HomeAssistant) -> None:
 
 
 async def test_le_voci_sono_quelle_della_fase_1(hass: HomeAssistant) -> None:
-    """Le 344 voci «da aiutante» del package sono quelle dell'inventario approvato (10.3.7: +1,
+    """Le 345 voci «da aiutante» del package sono quelle dell'inventario approvato (10.3.7: +1,
     il valore interno con i contesti delle ultime corse della finestra Opzioni; 10.3.12: +1, la
-    data del giorno dei totali dell'aria scambiata)."""
+    data del giorno dei totali dell'aria scambiata; 10.3.13: +1, i comandi e i tasti in viaggio
+    verso la VMC del Registro Comandi e Scelte)."""
     inv = await _inventario(hass)
     fase1 = leggi_fase1()
     del_package = {e for e, tipo in inv.entita.items() if tipo in DOMINI_SIMILI}
@@ -55,7 +56,7 @@ async def test_le_voci_sono_quelle_della_fase_1(hass: HomeAssistant) -> None:
     assert Counter(riga["Tipo oggi"] for riga in fase1.values()) == {
         "input_boolean": 115,
         "input_number": 43,
-        "input_text": 40,
+        "input_text": 41,
         "input_select": 15,
         "input_datetime": 30,
         "timer": 34,
@@ -64,8 +65,9 @@ async def test_le_voci_sono_quelle_della_fase_1(hass: HomeAssistant) -> None:
     }
     interne = [r for r in fase1.values() if r["Domani"].startswith("interna")]
     # con le 13 automazioni del motore fanno le 123 voci «interne»; dalla b46 3 voci sono
-    # tolte (il campo «Cambia IP VMC», il suo esito e il comando che scriveva l'IP)
-    assert len(interne) == 110
+    # tolte (il campo «Cambia IP VMC», il suo esito e il comando che scriveva l'IP); 10.3.13: +1, i comandi
+    # in viaggio verso la VMC del Registro Comandi e Scelte
+    assert len(interne) == 111
     assert sum(r["Domani"] == "tolta" for r in fase1.values()) == 3
 
 
@@ -135,7 +137,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.12 (audit 10.3.12, A2-R1b): +2 nel Registro Comandi e Scelte, la condizione e il valore
     # dell'ultima velocità letta annotata alla lettura fallita con il Registro vuoto; 10.3.12 (audit
     # 10.3.12, A1-N2): +1, la variabile ``eseguito`` del Registro (ultimo comando già eseguito)
-    assert sum(inv.modelli.values()) == 3505
+    # 10.3.13 (audit della 10.3.12 pubblicata, B1-N4, B1-N5, B1-N2): +4 nel Registro Comandi e Scelte, -2 le
+    # variabili ``scelta`` ed ``eseguito`` (la condizione della scelta cambia testo, resta una), +6 le variabili
+    # ``in_viaggio``, ``latenza`` e ``spiegata``, i comandi in viaggio aggiornati dalla lettura, la condizione e il
+    # valore del comando o tasto messo in viaggio
+    assert sum(inv.modelli.values()) == 3509
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -158,7 +164,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.12 (audit 10.3.12, A2-R1b): +2 nel Registro Comandi e Scelte (condizione e valore dell'ultima
     # velocità letta annotata alla lettura fallita); 10.3.12 (audit 10.3.12, A1-N2): +1 la variabile
     # ``eseguito`` del Registro (la condizione della scelta cambia testo)
-    assert len(inv.posti) == 1102
+    # 10.3.13 (audit della 10.3.12 pubblicata, B1-N4, B1-N5, B1-N2): +4 nel Registro Comandi e Scelte (gli stessi
+    # testi contati sopra: 6 nuovi, 2 non più usati; la condizione della scelta cambia testo)
+    assert len(inv.posti) == 1106
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

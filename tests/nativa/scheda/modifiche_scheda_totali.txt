@@ -1,7 +1,7 @@
 SCHEDA «VMC MASTER» TRADOTTA AI NOMI DELLE ENTITÀ NATIVE (fase 4) - totali delle modifiche
 
-Righe della scheda master: 14225 -> 14102
-Modifiche: 2719
+Righe della scheda master: 14226 -> 14102
+Modifiche: 2720
 
   1922  nome
            861  input_boolean -> binary_sensor [modello markdown]
@@ -58,8 +58,8 @@ Modifiche: 2719
              5  voce 7
              4  voce 16
              4  voce 6
-   124  elenco
-            38  input_text -> (tolta) [elenco]
+   125  elenco
+            39  input_text -> (tolta) [elenco]
             38  script -> (tolta) [elenco]
             32  input_number -> (tolta) [elenco]
             14  automation -> (tolta) [elenco]
