@@ -4021,7 +4021,7 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:clipboard-text-clock
-  vmc_master_comandi_in_viaggio:                                 # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI] 10.3.13: COMANDI E TASTI DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO VERSO LA VMC, NELL'ORDINE DI INVIO (LA VMC LI ESEGUE IN ORDINE): «LATENZA|VELOCITA'@ORA|...» (LATENZA = SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO), SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_comandi_in_viaggio:                                 # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI] 10.3.13: COMANDI E TASTI DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO VERSO LA VMC, NELL'ORDINE DI INVIO (LA VMC LI ESEGUE IN ORDINE): «LATENZA|VELOCITA'@ORA|...» (LATENZA = SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO; «@» IN FONDO = COPIA IN DUBBIO, IN VIAGGIO SOLO FINO A LATENZA + 10 SECONDI), SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Comandi di Velocità in Viaggio verso la VMC"
     initial: ""
     max: 255
@@ -35055,14 +35055,13 @@ automation:
       Annota i comandi di velocità mandati alla VMC. Un comando partito da un tasto della finestra Telecomando
       (Home Assistant sa che lo ha premuto un utente) è una scelta dell'utente; un comando senza utente
       (Automazione VMC Master, Calendario, Rimando della Scelta) è un comando dell'automazione e ne annota l'ora per
-      ogni velocità. Annota l'ora in cui la lettura passa a ogni velocità e tiene in ordine i comandi e i tasti ancora
-      in viaggio verso la VMC, che li esegue nell'ordine in cui arrivano (ognuno per 20 secondi, o per il tempo
-      impiegato dalla VMC per l'ultimo comando eseguito più 10 secondi, se è meno): quando la lettura passa alla
+      ogni velocità. Annota l'ora in cui la lettura passa a ogni velocità e tiene in ordine, per 20 secondi, i comandi e
+      i tasti ancora in viaggio verso la VMC, che li esegue nell'ordine in cui arrivano: quando la lettura passa alla
       velocità di uno di loro, il primo con quella velocità e quelli mandati prima sono eseguiti (non con una lettura
       nello stesso decimo di secondo dell'invio, che può essere di prima); dopo una velocità letta senza un comando o un
-      tasto in viaggio con quella velocità, quelli in testa con la velocità letta prima e mandati da almeno il tempo
-      impiegato dalla VMC per l'ultimo comando eseguito (se noto) più 1 secondo sono eseguiti senza cambiare la
-      velocità. Annota come scelta dell'utente (App Air Guard o telecomando della VMC) una velocità letta che cambia
+      tasto in viaggio con quella velocità, quelli in testa con la velocità letta prima sono eseguiti senza cambiare la
+      velocità se mandati da almeno il tempo impiegato dalla VMC per l'ultimo comando eseguito (se noto) più 1
+      secondo, altrimenti restano in viaggio solo fino a quel tempo più 10 secondi. Annota come scelta dell'utente (App Air Guard o telecomando della VMC) una velocità letta che cambia
       senza un comando o un tasto in viaggio con quella velocità, anche quando
       è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima (anche dopo un avvio di Home
       Assistant, quando il Registro riparte vuoto: alla prima lettura fallita annota l'ultima velocità letta), salvo
@@ -35150,12 +35149,12 @@ automation:
         {%- for t in letture -%}{%- if t > ns.ts -%}{%- set ns.i = loop.index0 -%}{%- set ns.ts = t -%}{%- endif -%}{%- endfor -%}
         {{ ns.i }}
       latenza: "{{ states('input_text.vmc_master_comandi_in_viaggio').split('|')[0] | float(-1) }}"   # 10.3.13: SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO (-1 = NON ANCORA NOTI)
-      in_viaggio: >-                                                            # 10.3.13 (AUDIT B1-N4, B1-N5, B1-N2): COMANDI E TASTI ANCORA IN VIAGGIO VERSO LA VMC NELL'ORDINE DI INVIO, [VELOCITA', ORA] (SOLO QUELLI MANDATI DA MENO DI 20 SECONDI E, CON LA LATENZA NOTA, DA MENO DELLA LATENZA PIU' 10 SECONDI: UNA COPIA DI UN CICLO ESEGUITA SENZA CAMBIARE LA VELOCITA' PRIMA DI UNA SCELTA DALL'APP NON SPIEGA PIU' UNA LETTURA DI MOLTI SECONDI DOPO, RGE|3513): PRIMA UN COMANDO ESEGUITO ERA SOLO L'ULTIMO PER VELOCITA' E UN TASTO SOLO L'ULTIMA SCELTA, COSI' LA LETTURA DI UN TASTO O DI UNA COPIA SEMBRAVA L'ESECUZIONE DI UN COMANDO MANDATO DOPO
+      in_viaggio: >-                                                            # 10.3.13 (AUDIT B1-N4, B1-N5, B1-N2): COMANDI E TASTI ANCORA IN VIAGGIO VERSO LA VMC NELL'ORDINE DI INVIO, [VELOCITA', ORA, IN DUBBIO] (SOLO QUELLI MANDATI DA MENO DI 20 SECONDI, E QUELLI IN DUBBIO DA MENO DELLA LATENZA PIU' 10 SECONDI: UNA COPIA DI UN CICLO ESEGUITA SENZA CAMBIARE LA VELOCITA' POCO PRIMA DI UNA SCELTA DALL'APP NON SPIEGA PIU' UNA LETTURA DI MOLTI SECONDI DOPO, RGE|3513): PRIMA UN COMANDO ESEGUITO ERA SOLO L'ULTIMO PER VELOCITA' E UN TASTO SOLO L'ULTIMA SCELTA, COSI' LA LETTURA DI UN TASTO O DI UNA COPIA SEMBRAVA L'ESECUZIONE DI UN COMANDO MANDATO DOPO
         {%- set ns = namespace(l=[]) -%}
         {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
           {%- set x = e.split('@') -%}
-          {%- if x | length == 2 and x[0] in ['0', '1', '2', '3', '4', '5', '6', '7'] and ora - (x[1] | float(0)) < 20 and (latenza < 0 or ora - (x[1] | float(0)) < latenza + 10) -%}
-            {%- set ns.l = ns.l + [[x[0] | int, x[1] | float(0)]] -%}
+          {%- if x | length in [2, 3] and x[0] in ['0', '1', '2', '3', '4', '5', '6', '7'] and ora - (x[1] | float(0)) < 20 and (x | length == 2 or latenza < 0 or ora - (x[1] | float(0)) < latenza + 10) -%}
+            {%- set ns.l = ns.l + [[x[0] | int, x[1] | float(0), x | length == 3]] -%}
           {%- endif -%}
         {%- endfor -%}
         {{ ns.l }}
@@ -35169,7 +35168,8 @@ automation:
           Lettura passata a un'altra velocità (anche dopo letture fallite o all'avvio, se diversa dall'ultima velocità
           letta) -> ora annotata per quella velocità; il primo comando o tasto in viaggio con quella velocità e quelli
           mandati prima sono eseguiti (se nessuno ha quella velocità, quelli in testa con la velocità letta prima e
-          mandati da almeno il tempo impiegato dalla VMC per l'ultimo comando eseguito, se noto, più 1 secondo)
+          mandati da almeno il tempo impiegato dalla VMC per l'ultimo comando eseguito, se noto, più 1 secondo; quelli
+          più recenti restano in viaggio solo fino a quel tempo più 10 secondi)
         if:
           - condition: template
             value_template: >-
@@ -35187,7 +35187,7 @@ automation:
                 {%- set ns = namespace(l=[]) -%}
                 {%- for t in letture -%}{%- set ns.l = ns.l + [(ora if loop.index0 == i else t) | string] -%}{%- endfor -%}
                 {{ ns.l | join('|') }}
-          - action: input_text.set_value                                       # 10.3.13 (AUDIT B1-N4, B1-N5, B1-N2): COMANDI E TASTI ESEGUITI TOLTI DAL VIAGGIO; LETTURA NELLO STESSO DECIMO DI SECONDO DELL'INVIO = PUO' ESSERE DI PRIMA (NIENTE TOLTO); COPIE ESEGUITE SENZA CAMBIARE LA VELOCITA' TOLTE A UNA SCELTA (MARGINE 1 SECONDO)
+          - action: input_text.set_value                                       # 10.3.13 (AUDIT B1-N4, B1-N5, B1-N2): COMANDI E TASTI ESEGUITI TOLTI DAL VIAGGIO; LETTURA NELLO STESSO DECIMO DI SECONDO DELL'INVIO = PUO' ESSERE DI PRIMA (NIENTE TOLTO); COPIE ESEGUITE SENZA CAMBIARE LA VELOCITA' TOLTE A UNA SCELTA (MARGINE 1 SECONDO), LE PIU' RECENTI IN DUBBIO («@» IN FONDO: SCADONO A LATENZA + 10 SECONDI)
             target:
               entity_id: input_text.vmc_master_comandi_in_viaggio
             data:
@@ -35195,12 +35195,12 @@ automation:
                 {%- set eseguito = spiegata >= 0 and ora - in_viaggio[spiegata][1] >= 0.05 -%}
                 {%- set ns = namespace(l=[], lat=latenza, testa=true) -%}
                 {%- for e in in_viaggio -%}
-                  {%- set copia = spiegata < 0 and ns.testa and latenza >= 0 and e[0] == ultima and ora - e[1] >= latenza + 1 -%}
-                  {%- if not copia and not (eseguito and loop.index0 <= spiegata) -%}{%- set ns.l = ns.l + [e] -%}{%- endif -%}
+                  {%- set copia = spiegata < 0 and ns.testa and latenza >= 0 and e[0] == ultima -%}
+                  {%- if not (copia and ora - e[1] >= latenza + 1) and not (eseguito and loop.index0 <= spiegata) -%}{%- set ns.l = ns.l + [[e[0], e[1], e[2] or copia]] -%}{%- endif -%}
                   {%- set ns.testa = copia -%}
                 {%- endfor -%}
                 {%- if eseguito -%}{%- set ns.lat = (ora - in_viaggio[spiegata][1]) | round(1) -%}{%- endif -%}
-                {{ ns.lat if ns.lat >= 0 else '' }}{%- for e in ns.l -%}|{{ e[0] }}@{{ e[1] }}{%- endfor -%}
+                {{ ns.lat if ns.lat >= 0 else '' }}{%- for e in ns.l -%}|{{ e[0] }}@{{ e[1] }}{{ '@' if e[2] else '' }}{%- endfor -%}
       - choose:
           - alias: Tasto della finestra Telecomando premuto da un utente -> scelta dell'utente
             conditions:
@@ -35228,9 +35228,8 @@ automation:
                     {{ ns.l | join('|') }}
           - alias: >-
               Velocità letta cambiata senza un comando dell'automazione o un tasto della finestra Telecomando in viaggio con
-              quella velocità (mandato da meno di 20 secondi e, se noto, da meno del tempo impiegato dalla VMC per l'ultimo
-              comando eseguito più 10 secondi, non ancora eseguito: la VMC esegue i comandi nell'ordine in cui arrivano) ->
-              scelta dall'App Air Guard o dal
+              quella velocità (mandato da meno di 20 secondi e non ancora eseguito: la VMC esegue i comandi nell'ordine in
+              cui arrivano) -> scelta dall'App Air Guard o dal
               telecomando della VMC; vale anche per la prima velocità letta dopo letture fallite, se diversa dall'ultima letta
               prima, salvo la Velocità 1 (dopo un taglio della corrente la velocità della VMC torna leggibile
               senza un comando: vale come un Black-Out, non come una scelta) e salvo le
@@ -35293,7 +35292,7 @@ automation:
               entity_id: input_text.vmc_master_comandi_in_viaggio
             data:
               value: >-
-                {{ latenza if latenza >= 0 else '' }}{%- for e in (in_viaggio + [[codici[trigger.event.data.service], ora]])[-15:] -%}|{{ e[0] }}@{{ e[1] }}{%- endfor -%}
+                {{ latenza if latenza >= 0 else '' }}{%- for e in (in_viaggio + [[codici[trigger.event.data.service], ora, false]])[-15:] -%}|{{ e[0] }}@{{ e[1] }}{{ '@' if e[2] else '' }}{%- endfor -%}
 ################### Fine Creazione Automazione Registro Comandi e Scelte (9.0.0b38) ###################
 
 ################### Inizio Creazione Automazione Rimando della Scelta (9.0.0b38) ###################

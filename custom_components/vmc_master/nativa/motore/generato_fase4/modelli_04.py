@@ -403,15 +403,15 @@ def m0360(c, V):
     v_ns = J.namespace(l=[], lat=V['latenza'], testa=True)
     for v_e_1, v_loop_1 in J.LoopContext(V['in_viaggio'], J.Indefinito):
         v_copia_1 = J.MANCANTE
-        v_copia_1 = (((((V['spiegata'] < 0) and J.attributo(J.leggi(v_ns, 'ns'), 'testa')) and (V['latenza'] >= 0)) and (J.elemento(v_e_1, 0) == V['ultima'])) and ((V['ora'] - J.elemento(v_e_1, 1)) >= (V['latenza'] + 1)))
-        if ((not J.leggi(v_copia_1, 'copia')) and (not (J.leggi(v_eseguito, 'eseguito') and (J.attributo(v_loop_1, 'index0') <= V['spiegata'])))):
-            J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [v_e_1]))
+        v_copia_1 = ((((V['spiegata'] < 0) and J.attributo(J.leggi(v_ns, 'ns'), 'testa')) and (V['latenza'] >= 0)) and (J.elemento(v_e_1, 0) == V['ultima']))
+        if ((not (J.leggi(v_copia_1, 'copia') and ((V['ora'] - J.elemento(v_e_1, 1)) >= (V['latenza'] + 1)))) and (not (J.leggi(v_eseguito, 'eseguito') and (J.attributo(v_loop_1, 'index0') <= V['spiegata'])))):
+            J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [[J.elemento(v_e_1, 0), J.elemento(v_e_1, 1), (J.elemento(v_e_1, 2) or J.leggi(v_copia_1, 'copia'))]]))
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'testa', J.leggi(v_copia_1, 'copia'))
     if J.leggi(v_eseguito, 'eseguito'):
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'lat', J.f_round((V['ora'] - J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1)), 1))
     _o.append(J.testo((J.attributo(J.leggi(v_ns, 'ns'), 'lat') if (J.attributo(J.leggi(v_ns, 'ns'), 'lat') >= 0) else '')))
     for v_e_1 in J.attributo(J.leggi(v_ns, 'ns'), 'l'):
-        _o.extend(('|', J.testo(J.elemento(v_e_1, 0)), '@', J.testo(J.elemento(v_e_1, 1))))
+        _o.extend(('|', J.testo(J.elemento(v_e_1, 0)), '@', J.testo(J.elemento(v_e_1, 1)), J.testo(('@' if J.elemento(v_e_1, 2) else ''))))
     return ''.join(_o)
 
 
@@ -507,8 +507,8 @@ def m0370(c, V):
     # {{ latenza if latenza >= 0 else '' }}{%- for e in (in_viaggio + [[codici[trigger.event....
     _o = []
     _o.append(J.testo((V['latenza'] if (V['latenza'] >= 0) else '')))
-    for v_e_1 in J.elemento((V['in_viaggio'] + [[J.elemento(V['codici'], J.attributo(J.attributo(J.attributo(V['trigger'], 'event'), 'data'), 'service')), V['ora']]]), slice((-15), None, None)):
-        _o.extend(('|', J.testo(J.elemento(v_e_1, 0)), '@', J.testo(J.elemento(v_e_1, 1))))
+    for v_e_1 in J.elemento((V['in_viaggio'] + [[J.elemento(V['codici'], J.attributo(J.attributo(J.attributo(V['trigger'], 'event'), 'data'), 'service')), V['ora'], False]]), slice((-15), None, None)):
+        _o.extend(('|', J.testo(J.elemento(v_e_1, 0)), '@', J.testo(J.elemento(v_e_1, 1)), J.testo(('@' if J.elemento(v_e_1, 2) else ''))))
     return ''.join(_o)
 
 
@@ -572,8 +572,8 @@ def m0377(c, V):
     for v_e_1 in J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), slice(1, None, None)):
         v_x_1 = J.MANCANTE
         v_x_1 = J.chiama(J.attributo(v_e_1, 'split'), '@')
-        if ((((J.f_length(J.leggi(v_x_1, 'x')) == 2) and (J.elemento(J.leggi(v_x_1, 'x'), 0) in ['0', '1', '2', '3', '4', '5', '6', '7'])) and ((V['ora'] - J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0)) < 20)) and ((V['latenza'] < 0) or ((V['ora'] - J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0)) < (V['latenza'] + 10)))):
-            J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [[J.f_int(J.elemento(J.leggi(v_x_1, 'x'), 0)), J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0)]]))
+        if ((((J.f_length(J.leggi(v_x_1, 'x')) in [2, 3]) and (J.elemento(J.leggi(v_x_1, 'x'), 0) in ['0', '1', '2', '3', '4', '5', '6', '7'])) and ((V['ora'] - J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0)) < 20)) and (((J.f_length(J.leggi(v_x_1, 'x')) == 2) or (V['latenza'] < 0)) or ((V['ora'] - J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0)) < (V['latenza'] + 10)))):
+            J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [[J.f_int(J.elemento(J.leggi(v_x_1, 'x'), 0)), J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0), (J.f_length(J.leggi(v_x_1, 'x')) == 3)]]))
     _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'l')))
     return ''.join(_o)
 
