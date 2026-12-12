@@ -18,7 +18,10 @@ di ``helpers/service.py``) sulle entità native; l'utente usa i servizi del domi
 (switch.turn_on, number.set_value, select.select_option, text.set_value, time.set_value).
 Unica eccezione (10.3.12, ``SensoreEscluseRecorder``): «Entità escluse dal Recorder» non
 copia l'aiutante del package (le entità che il package escludeva dal Recorder), ma dice quali
-entità della VMC il Recorder di Home Assistant non registra.
+entità della VMC il Recorder di Home Assistant non registra. In più (10.3.13,
+``InterruttoreConfermaPulizia``) l'interruttore della conferma di «Pulisci cronologia Entità»,
+se l'utente ha cambiato l'entity_id di qualche entità della VMC, ha l'attributo con quegli
+entity_id (di fabbrica → di adesso) per il riquadro di conferma della scheda.
 """
 
 from __future__ import annotations
@@ -204,6 +207,43 @@ class _AccesoSpento(ComandoVMC, RestoreEntity):
 
 class InterruttoreVMC(_AccesoSpento, SwitchEntity):
     """Un ``input_boolean`` che la scheda comanda: domani è uno ``switch``."""
+
+
+CHIAVE_CONFERMA_PULIZIA = "input_boolean.conferma_pulizia_cronologia"
+"""La chiave dell'interruttore che apre il riquadro di conferma di «Pulisci cronologia
+Entità» (``InterruttoreConfermaPulizia``)."""
+
+
+class InterruttoreConfermaPulizia(InterruttoreVMC):
+    """L'interruttore del riquadro di conferma di «Pulisci cronologia Entità».
+
+    10.3.13 (audit della 10.3.12, B4-N1): l'elenco del riquadro nomina le entità della VMC
+    con l'entity_id di fabbrica; se l'utente ne ha cambiato uno (Impostazioni → Entità) la
+    riga mostrava l'id di fabbrica senza nome. L'attributo ``entita_rinominate`` dà, per
+    ogni entità della VMC con l'entity_id cambiato, l'entity_id di fabbrica → quello di
+    adesso, e la scheda mostra nome e ID di adesso. Lo legge la scheda solo quando il
+    riquadro è aperto, cioè quando questo interruttore (con il suo entity_id di fabbrica) è
+    acceso. Senza entità rinominate l'attributo non c'è (stato e attributi come
+    l'aiutante del package). Le entità rinominate le dà l'assemblaggio (``rinominate``), che
+    riscrive l'interruttore quando le ha aggiunte tutte e quando l'utente cambia un
+    entity_id (``aggiorna``)."""
+
+    def __init__(self, stato: StatoVMC, chiave: str) -> None:
+        """L'interruttore della VMC di ``stato``; nessuna entità rinominata finché
+        l'assemblaggio non le dà."""
+        super().__init__(stato, chiave)
+        self.rinominate: Callable[[], Mapping[str, str]] = dict
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Le entità della VMC con l'entity_id cambiato (di fabbrica → di adesso)."""
+        rinominate = dict(self.rinominate())
+        return {"entita_rinominate": rinominate} if rinominate else None
+
+    @callback
+    def aggiorna(self) -> None:
+        """Riscrive l'interruttore con le entità rinominate di adesso (stato invariato)."""
+        scrivi_stato(self)
 
 
 class SpiaVMC(_AccesoSpento, BinarySensorEntity):
@@ -598,7 +638,11 @@ def crea_comandi(stato: StatoVMC) -> dict[str, list[ComandoVMC]]:
     entita: dict[str, list[ComandoVMC]] = {}
     for chiave in chiavi_comandi():
         dominio = DOMANI[chiave]
-        classe = _CLASSI[(chiave.split(".", 1)[0], dominio)]
+        classe = (
+            InterruttoreConfermaPulizia
+            if chiave == CHIAVE_CONFERMA_PULIZIA
+            else _CLASSI[(chiave.split(".", 1)[0], dominio)]
+        )
         entita.setdefault(dominio, []).append(classe(stato, chiave))
     return entita
 

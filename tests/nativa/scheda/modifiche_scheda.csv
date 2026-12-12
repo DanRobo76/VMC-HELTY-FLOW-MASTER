@@ -2073,6 +2073,7 @@ riga;colonna;tipo;posto;prima;dopo
 11245;1;esclusioni;modello markdown;</details>;
 11246;1;esclusioni;modello markdown;{%- else -%};
 11249;124;testo;modello markdown;elencate qui sotto. Le entità, i loro valori attuali e le impostazioni restano invariati. L'operazione non si può annullare. <table;elencate qui sotto, compresi i valori orari di Totale Aria Scambiata e Totale N° Ricambi Aria. Le entità, i loro valori attuali e le impostazioni restano invariati. L'operazione non si può annullare. <table
+11257;25;id di adesso;modello markdown;{%- for e in elenco -%};{%- set rinominate = state_attr('switch.vmc_master_conferma_pulizia_cronologia', 'entita_rinominate') or {} -%}{%- for voce in elenco -%}{%- set e = rinominate.get(voce, voce) -%}
 11260;1;esclusioni;modello markdown;{%- endif -%};
 11271;45;servizio;perform_action;script.turn_on;button.press
 11273;42;nome;entity_id;script.vmc_master_pulisci_cronologia_entita;button.vmc_master_pulisci_cronologia_entita
