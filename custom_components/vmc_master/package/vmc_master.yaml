@@ -2004,7 +2004,7 @@ template:
         icon: mdi:alarm-light-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_delta_temp_verifica_soglia         # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 19 RICHIAMI] [AUTOMAZIONE, 20 RICHIAMI] SENSORE MONITORAGGIO DIFFERENZA DI TEMPERATURA (> 23 GRADI [°C]) NELLA VMC -> VELOCITA' 1 DELL'UNITA' PER DEFAULT, IMPARTITO DAL COSTRUTTORE - ATTENZIONE I SENSORI IMPIEGATI SONO CORRELATI ALLA VMC
+      - default_entity_id: sensor.vmc_master_delta_temp_verifica_soglia         # [CONFIGURAZIONE, 54 RICHIAMI] [INTERFACCIA, 19 RICHIAMI] [AUTOMAZIONE, 20 RICHIAMI] SENSORE MONITORAGGIO DIFFERENZA DI TEMPERATURA (> 23 GRADI [°C]) NELLA VMC -> VELOCITA' 1 DELL'UNITA' PER DEFAULT, IMPARTITO DAL COSTRUTTORE - ATTENZIONE I SENSORI IMPIEGATI SONO CORRELATI ALLA VMC
         name: "VMC Sensori Int. Δ Temp. > 23 [°C] ?"
         unique_id: vmc_master_delta_temp_verifica_soglia
         state: >
@@ -4006,12 +4006,12 @@ input_text:
     icon: mdi:timer-sand
 ################### Fine Creazione Testi per il Countdown in Scheda delle Attese dell'Automazione ###################
 ################### Inizio Creazione Registro dei Comandi e delle Scelte di Velocità (9.0.0b38) ###################
-  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 401 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 438 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
+  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 401 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 479 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
     name: "Ultima Scelta di Velocità dell'Utente"
     initial: ""
     max: 255
     icon: mdi:gesture-tap-button
-  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 11 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 12 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Ultimi Comandi di Velocità dell'Automazione"
     initial: ""
     max: 255
@@ -5056,7 +5056,7 @@ input_number:
     mode: box
     unit_of_measurement: s
     icon: mdi:timer-cog-outline
-  vmc_master_attesa_delta_avvio:                                               # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] TEMPO DI ATTESA [s] DI 1 TRIGGER DELL'AUTOMAZIONE VMC MASTER (VALORE ORIGINALE 4 s), LETTO ANCHE DAL COUNTDOWN
+  vmc_master_attesa_delta_avvio:                                               # [CONFIGURAZIONE, 12 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] TEMPO DI ATTESA [s] DI 1 TRIGGER DELL'AUTOMAZIONE VMC MASTER (VALORE ORIGINALE 4 s), LETTO ANCHE DAL COUNTDOWN
     name: "Attesa Avvio Allerta Δ Temp."
     min: 1
     max: 300
