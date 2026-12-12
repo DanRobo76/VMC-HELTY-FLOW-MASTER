@@ -172,7 +172,11 @@ def _segnala_package_rimasto(hass: HomeAssistant, nome: str) -> None:
     10.3.12 (audit 10.3.12, A5-N2): di nuovo persistente. Senza VMC Home Assistant non
     avvia l'integrazione: un avviso non persistente spariva al primo riavvio anche con la
     cartella ancora lì (e il package ancora caricato). Senza VMC nessuno può toglierlo da
-    solo: il testo dice di premere «Ignora» dopo aver eliminato la cartella."""
+    solo: il testo dice di premere «Ignora» dopo aver eliminato la cartella.
+
+    10.3.13 (audit della 10.3.12 pubblicata, B5-N2): lo stesso con le VMC rimaste tutte
+    disattivate (Home Assistant non avvia l'integrazione per le sole voci disattivate): il
+    testo lo dice («Se non ci sono più VMC attive (eliminate o tutte disattivate)…»)."""
     ir.async_create_issue(
         hass,
         DOMAIN,
@@ -727,10 +731,16 @@ def _aggiorna_titolo_dopo_avvio(hass: HomeAssistant, entry: ConfigEntry) -> None
     andare persa, come nelle finestre) e l'ascolto si ferma solo dopo una lettura
     riuscita. Se la VMC è ON-Line ma non risponde ancora sulla porta del nome (risponde
     al ping prima, appena accesa), si rilegge a ogni ping ON-Line (il giro del ping che
-    c'è già, nessuna attesa nuova); se risponde senza un nome, al ritorno ON-Line dopo."""
+    c'è già, nessuna attesa nuova).
+
+    10.3.13 (audit della 10.3.12 pubblicata, B5-N1): anche se risponde senza un nome
+    (risposta vuota, appena accesa) si rilegge a ogni ping ON-Line finché il nome si legge,
+    come dice la release 10.3.12; prima aspettava il ritorno ON-Line dopo. Con il nome
+    letto (o la voce rinominata dall'utente) l'ascolto si ferma: nessuna lettura in più."""
     nome = entry.data[CONF_NOME]
     annulla: list[CALLBACK_TYPE] = []
-    # in_corso: una lettura alla volta; muta: l'ultima lettura non ha avuto risposta
+    # in_corso: una lettura alla volta; muta: l'ultima lettura non ha dato il nome (nessuna
+    # risposta, o una risposta senza nome)
     lettura = {"in_corso": False, "muta": False}
 
     @callback
@@ -748,7 +758,7 @@ def _aggiorna_titolo_dopo_avvio(hass: HomeAssistant, entry: ConfigEntry) -> None
             )
         except Exception:  # noqa: BLE001 - VMC spenta o rete assente: resta il titolo
             nome_vmc = None
-        lettura["muta"] = nome_vmc is None
+        lettura["muta"] = not nome_vmc
         if not nome_vmc:
             return False
         titolo = config_flow.titolo_voce(nome_vmc, nome)
@@ -786,8 +796,8 @@ def _aggiorna_titolo_dopo_avvio(hass: HomeAssistant, entry: ConfigEntry) -> None
 
     @callback
     def _ping_on_line(_evento: Event) -> None:
-        # ping riuscito con la VMC già ON-Line: si riprova solo se la porta del nome
-        # non ha risposto (una VMC che risponde senza nome aspetta il ritorno ON-Line)
+        # ping riuscito con la VMC già ON-Line: si riprova se l'ultima lettura non ha
+        # dato il nome (porta muta o risposta senza nome)
         if lettura["muta"] and hass.states.is_state(_status_vmc(hass, nome), "ON-Line"):
             _rileggi()
 

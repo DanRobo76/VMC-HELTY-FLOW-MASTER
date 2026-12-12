@@ -5,13 +5,15 @@ sezione fallisce su 544baef e passa dopo la sua correzione (i «controlli» pass
 
 - A5-N2: l'avviso «package della VMC ‹nome› ancora presente» resta dopo il riavvio anche
   quando non c'è più nessuna VMC (persistente); si toglie all'avvio dell'integrazione se la
-  cartella non c'è più; senza VMC il testo dice di premere «Ignora».
+  cartella non c'è più; senza VMC (dalla 10.3.13 anche con le VMC tutte disattivate) il
+  testo dice di premere «Ignora».
 - A5-N1: collegamento della VMC nuova (e «Elimina la VMC» → «Anche dalla rete»), errore
   arrivato alla finestra ma non mostrato (pagina senza connessione) e finestra chiusa: arriva
   la notifica, come quando la finestra si chiude durante il lavoro.
 - A5-N5: VMC aggiunta spenta: se al ritorno «ON-Line» il nome non si legge, si rilegge
-  (due prove ogni volta; ai ping ON-Line seguenti se la porta del nome non risponde, al
-  ritorno ON-Line dopo se risponde senza nome); l'ascolto si ferma solo col nome letto.
+  (due prove ogni volta; ai ping ON-Line seguenti se la porta del nome non risponde e,
+  dalla 10.3.13 (B5-N1, test_v10313_installazione.py), anche se risponde senza nome);
+  l'ascolto si ferma solo col nome letto.
 - A5-N6: nella finestra dei quattro campi gli errori «solo ASCII» e «asterisco in fondo»
   dicono quale campo è sbagliato in tutte le lingue (prima solo in italiano).
 - A5-R3b: la password della rete VMC ha la regola della nuova password della VMC (da 8 a
@@ -174,10 +176,13 @@ async def test_n2_controllo_con_altra_vmc(hass: HomeAssistant, hass_storage) -> 
 
 def test_n2_testo_dice_ignora_senza_vmc() -> None:
     """IT ed EN (strings.json = en.json): dopo i due passi, cosa fare se non ci sono più
-    VMC (l'integrazione allora non parte e l'avviso non si toglie da solo)."""
+    VMC attive (l'integrazione allora non parte e l'avviso non si toglie da solo); 10.3.13
+    (B5-N2, test_v10313_installazione.py): anche con le VMC tutte disattivate."""
     frasi = {
-        "it": "\n\nSe non ci sono più VMC, dopo aver eliminato la cartella premere **Ignora**.",
-        "en": "\n\nIf there are no units left, after deleting the folder press **Ignore**.",
+        "it": "\n\nSe non ci sono più VMC attive (eliminate o tutte disattivate), dopo aver"
+        " eliminato la cartella premere **Ignora**.",
+        "en": "\n\nIf there are no active units left (deleted or all disabled), after deleting"
+        " the folder press **Ignore**.",
     }
     for lingua, frase in frasi.items():
         testo = _traduzioni(lingua)["issues"]["package_della_beta_rimasto"]["description"]
@@ -615,9 +620,10 @@ async def test_n5_seconda_prova_al_ritorno(hass: HomeAssistant, rete) -> None:
 async def test_n5_risponde_senza_nome_si_rilegge_al_ritorno_dopo(
     hass: HomeAssistant, rete
 ) -> None:
-    """Al ritorno ON-Line la VMC risponde senza un nome: nessuna lettura ai ping (la porta
-    risponde), il nome si rilegge al ritorno ON-Line dopo. 544baef: FALLISCE (l'ascolto
-    si fermava alla prima lettura)."""
+    """Al ritorno ON-Line la VMC risponde senza un nome: il nome si rilegge (10.3.13, B5-N1:
+    a ogni ping ON-Line, una lettura per ping; prima solo al ritorno ON-Line dopo), mai con
+    la VMC spenta, e al ritorno ON-Line dopo. 544baef: FALLISCE (l'ascolto si fermava alla
+    prima lettura)."""
     entry = await _vmc_est_aggiunta_spenta(hass)
     try:
         rete.nome = ""
@@ -625,11 +631,11 @@ async def test_n5_risponde_senza_nome_si_rilegge_al_ritorno_dopo(
         await _giri_del_ping(hass, 1)
         letture = rete.letture
         await _giri_del_ping(hass, 3)
-        assert rete.letture == letture  # risponde: niente letture a ogni ping
+        assert rete.letture == letture + 3  # risponde senza nome: una lettura per ping
         assert entry.title == "VMC est"
         rete.ping = "OFF-Line"
         await _giri_del_ping(hass, 2)
-        assert rete.letture == letture  # VMC spenta: niente letture
+        assert rete.letture == letture + 3  # VMC spenta: niente letture
         rete.nome = "VMC Sud"
         rete.ping = "ON-Line"
         await _giri_del_ping(hass, 1)
