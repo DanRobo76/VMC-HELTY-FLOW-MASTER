@@ -525,10 +525,11 @@ def _variabili_registro(hass: HomeAssistant, trigger: dict, letture: list[float]
         variabili["ultima"] = int(_rendi(hass, _registro()["variables"]["ultima"], variabili))
     # 10.3.13 (audit della 10.3.12 pubblicata, B1-N4, B1-N5, B1-N2): al posto delle ore dell'ultimo comando per velocità
     # e dell'ultima scelta (variabili ``scelta`` ed ``eseguito``) la scelta guarda i comandi e i tasti in viaggio verso la
-    # VMC (``in_viaggio``, dall'aiutante, solo quelli mandati da meno di 20 s) e il primo con la velocità letta
-    # (``spiegata``); qui resi da Home Assistant e dal motore nativo, uguali
+    # VMC (``in_viaggio``, dall'aiutante, solo quelli mandati da meno di 20 s e, con la latenza nota, da meno della
+    # latenza più 10 s) e il primo con la velocità letta (``spiegata``); qui resi da Home Assistant e dal motore nativo,
+    # uguali
     hass.states.async_set(IN_VIAGGIO, in_viaggio)
-    for nome in ("in_viaggio", "latenza", "spiegata"):
+    for nome in ("latenza", "in_viaggio", "spiegata"):
         testo = _registro()["variables"][nome]
         _rendi(hass, testo, variabili)
         variabili[nome] = Template(testo, hass).async_render(variabili)

@@ -565,6 +565,13 @@ def m0375(c, V):
 
 
 def m0376(c, V):
+    # {{ states('input_text.vmc_master_comandi_in_viaggio').split('|')[0] | float(-1) }}
+    _o = []
+    _o.append(J.testo(J.f_float(J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), 0), (-1))))
+    return ''.join(_o)
+
+
+def m0377(c, V):
     # {%- set ns = namespace(l=[]) -%} {%- for e in states('input_text.vmc_master_comandi_in_...
     v_ns = J.MANCANTE
     _o = []
@@ -572,16 +579,9 @@ def m0376(c, V):
     for v_e_1 in J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), slice(1, None, None)):
         v_x_1 = J.MANCANTE
         v_x_1 = J.chiama(J.attributo(v_e_1, 'split'), '@')
-        if (((J.f_length(J.leggi(v_x_1, 'x')) == 2) and (J.elemento(J.leggi(v_x_1, 'x'), 0) in ['0', '1', '2', '3', '4', '5', '6', '7'])) and ((V['ora'] - J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0)) < 20)):
+        if ((((J.f_length(J.leggi(v_x_1, 'x')) == 2) and (J.elemento(J.leggi(v_x_1, 'x'), 0) in ['0', '1', '2', '3', '4', '5', '6', '7'])) and ((V['ora'] - J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0)) < 20)) and ((V['latenza'] < 0) or ((V['ora'] - J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0)) < (V['latenza'] + 10)))):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [[J.f_int(J.elemento(J.leggi(v_x_1, 'x'), 0)), J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0)]]))
     _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'l')))
-    return ''.join(_o)
-
-
-def m0377(c, V):
-    # {{ states('input_text.vmc_master_comandi_in_viaggio').split('|')[0] | float(-1) }}
-    _o = []
-    _o.append(J.testo(J.f_float(J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), 0), (-1))))
     return ''.join(_o)
 
 

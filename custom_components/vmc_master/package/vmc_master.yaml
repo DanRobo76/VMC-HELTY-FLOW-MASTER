@@ -35055,8 +35055,9 @@ automation:
       Annota i comandi di velocità mandati alla VMC. Un comando partito da un tasto della finestra Telecomando
       (Home Assistant sa che lo ha premuto un utente) è una scelta dell'utente; un comando senza utente
       (Automazione VMC Master, Calendario, Rimando della Scelta) è un comando dell'automazione e ne annota l'ora per
-      ogni velocità. Annota l'ora in cui la lettura passa a ogni velocità e tiene in ordine, per 20 secondi, i comandi e
-      i tasti ancora in viaggio verso la VMC, che li esegue nell'ordine in cui arrivano: quando la lettura passa alla
+      ogni velocità. Annota l'ora in cui la lettura passa a ogni velocità e tiene in ordine i comandi e i tasti ancora
+      in viaggio verso la VMC, che li esegue nell'ordine in cui arrivano (ognuno per 20 secondi, o per il tempo
+      impiegato dalla VMC per l'ultimo comando eseguito più 10 secondi, se è meno): quando la lettura passa alla
       velocità di uno di loro, il primo con quella velocità e quelli mandati prima sono eseguiti (non con una lettura
       nello stesso decimo di secondo dell'invio, che può essere di prima); dopo una velocità letta senza un comando o un
       tasto in viaggio con quella velocità, quelli in testa con la velocità letta prima e mandati da almeno il tempo
@@ -35148,16 +35149,16 @@ automation:
         {%- set ns = namespace(i=-1, ts=0) -%}
         {%- for t in letture -%}{%- if t > ns.ts -%}{%- set ns.i = loop.index0 -%}{%- set ns.ts = t -%}{%- endif -%}{%- endfor -%}
         {{ ns.i }}
-      in_viaggio: >-                                                            # 10.3.13 (AUDIT B1-N4, B1-N5, B1-N2): COMANDI E TASTI ANCORA IN VIAGGIO VERSO LA VMC NELL'ORDINE DI INVIO, [VELOCITA', ORA] (SOLO QUELLI MANDATI DA MENO DI 20 SECONDI): PRIMA UN COMANDO ESEGUITO ERA SOLO L'ULTIMO PER VELOCITA' E UN TASTO SOLO L'ULTIMA SCELTA, COSI' LA LETTURA DI UN TASTO O DI UNA COPIA SEMBRAVA L'ESECUZIONE DI UN COMANDO MANDATO DOPO
+      latenza: "{{ states('input_text.vmc_master_comandi_in_viaggio').split('|')[0] | float(-1) }}"   # 10.3.13: SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO (-1 = NON ANCORA NOTI)
+      in_viaggio: >-                                                            # 10.3.13 (AUDIT B1-N4, B1-N5, B1-N2): COMANDI E TASTI ANCORA IN VIAGGIO VERSO LA VMC NELL'ORDINE DI INVIO, [VELOCITA', ORA] (SOLO QUELLI MANDATI DA MENO DI 20 SECONDI E, CON LA LATENZA NOTA, DA MENO DELLA LATENZA PIU' 10 SECONDI: UNA COPIA DI UN CICLO ESEGUITA SENZA CAMBIARE LA VELOCITA' PRIMA DI UNA SCELTA DALL'APP NON SPIEGA PIU' UNA LETTURA DI MOLTI SECONDI DOPO, RGE|3513): PRIMA UN COMANDO ESEGUITO ERA SOLO L'ULTIMO PER VELOCITA' E UN TASTO SOLO L'ULTIMA SCELTA, COSI' LA LETTURA DI UN TASTO O DI UNA COPIA SEMBRAVA L'ESECUZIONE DI UN COMANDO MANDATO DOPO
         {%- set ns = namespace(l=[]) -%}
         {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
           {%- set x = e.split('@') -%}
-          {%- if x | length == 2 and x[0] in ['0', '1', '2', '3', '4', '5', '6', '7'] and ora - (x[1] | float(0)) < 20 -%}
+          {%- if x | length == 2 and x[0] in ['0', '1', '2', '3', '4', '5', '6', '7'] and ora - (x[1] | float(0)) < 20 and (latenza < 0 or ora - (x[1] | float(0)) < latenza + 10) -%}
             {%- set ns.l = ns.l + [[x[0] | int, x[1] | float(0)]] -%}
           {%- endif -%}
         {%- endfor -%}
         {{ ns.l }}
-      latenza: "{{ states('input_text.vmc_master_comandi_in_viaggio').split('|')[0] | float(-1) }}"   # 10.3.13: SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO (-1 = NON ANCORA NOTI)
       spiegata: >-                                                              # 10.3.13: POSIZIONE DEL PRIMO COMANDO O TASTO IN VIAGGIO CON LA VELOCITA' LETTA (-1 = NESSUNO: LA VELOCITA' NON E' STATA MANDATA)
         {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
         {%- set ns = namespace(i=-1) -%}
@@ -35227,8 +35228,9 @@ automation:
                     {{ ns.l | join('|') }}
           - alias: >-
               Velocità letta cambiata senza un comando dell'automazione o un tasto della finestra Telecomando in viaggio con
-              quella velocità (mandato da meno di 20 secondi e non ancora eseguito: la VMC esegue i comandi nell'ordine in
-              cui arrivano) -> scelta dall'App Air Guard o dal
+              quella velocità (mandato da meno di 20 secondi e, se noto, da meno del tempo impiegato dalla VMC per l'ultimo
+              comando eseguito più 10 secondi, non ancora eseguito: la VMC esegue i comandi nell'ordine in cui arrivano) ->
+              scelta dall'App Air Guard o dal
               telecomando della VMC; vale anche per la prima velocità letta dopo letture fallite, se diversa dall'ultima letta
               prima, salvo la Velocità 1 (dopo un taglio della corrente la velocità della VMC torna leggibile
               senza un comando: vale come un Black-Out, non come una scelta) e salvo le

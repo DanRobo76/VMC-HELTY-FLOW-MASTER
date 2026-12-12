@@ -220,7 +220,7 @@ async def test_registro_scelta_dall_app(hass: HomeAssistant) -> None:
         # velocità letta
         hass.states.async_set("input_text.vmc_master_comandi_in_viaggio", in_viaggio)
         variabili = {"trigger": trigger, "ora": 1000.0}
-        for nome in ("in_viaggio", "spiegata"):
+        for nome in ("latenza", "in_viaggio", "spiegata"):   # in_viaggio usa la latenza (scadenza a latenza + 10 s)
             variabili[nome] = Template(registro["variables"][nome], hass).async_render(variabili)
         return result_as_boolean(condizione.async_render(variabili))
 

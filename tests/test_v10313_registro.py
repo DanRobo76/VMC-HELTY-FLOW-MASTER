@@ -15,15 +15,19 @@ prima di un comando eseguito non erano più in viaggio. Tre difetti con la stess
   diventava una scelta «lettura»; (B) dopo due tasti una scelta dall'App uguale a un comando superato non era
   registrata (scenari SVP 26, RPR 26, B2S 14; prove ``prova_b1_tasto_lettura.py`` e ``casi_tasto.json`` A e B).
 
-Dalla 10.3.13 il Registro tiene in ordine, per 20 secondi, i comandi e i tasti ancora in viaggio verso la VMC (aiutante
-«Comandi di Velocità in Viaggio verso la VMC», nella nativa un valore della memoria interna): la VMC li esegue
+Dalla 10.3.13 il Registro tiene in ordine i comandi e i tasti ancora in viaggio verso la VMC (aiutante «Comandi di
+Velocità in Viaggio verso la VMC», nella nativa un valore della memoria interna; ognuno per 20 secondi, o per il tempo
+impiegato dalla VMC per l'ultimo comando eseguito più 10 secondi, se è meno): la VMC li esegue
 nell'ordine in cui arrivano, quindi quando la lettura passa alla velocità di uno di loro il primo con quella velocità e
 quelli mandati prima sono eseguiti (non con una lettura nello stesso decimo di secondo dell'invio, che può essere di
 prima: la correzione f4a4bc8 della 10.3.12 resta). Una velocità letta senza un comando o un tasto in viaggio con quella
 velocità è una scelta dell'utente; dopo una velocità così, i comandi in testa con la velocità letta prima e mandati da
 almeno il tempo impiegato dalla VMC per l'ultimo comando eseguito più 1 secondo sono eseguiti senza cambiare la velocità
 (le copie dei cicli di conferma: senza questo una scelta dall'App uguale a una copia già eseguita andava persa). La copia
-ripetuta di un ciclo ancora in viaggio durante una scelta resta in viaggio (la correzione 2ad533b della 10.3.12 resta).
+ripetuta di un ciclo ancora in viaggio durante una scelta resta in viaggio (la correzione 2ad533b della 10.3.12 resta),
+ma solo fino alla latenza più 10 secondi: una copia eseguita in silenzio poco prima della scelta, che alla scelta non si
+distingue da una copia ancora in viaggio, non spiega più la scelta di quella velocità dall'App molti secondi dopo
+(scenari RGE|3513 e RGE|3524).
 
 Le prove fanno girare il Registro del package passo per passo nei due modi, Home Assistant (variabili, condizioni e valori
 resi da Home Assistant) e nativo (gli stessi testi resi dal motore tradotto, ``generato_fase4``), ciascuno con i propri
@@ -190,6 +194,11 @@ B1_N4 = [("lettura", 0.0, 2), ("comando", 3.5, 0), ("tasto", 6.5, 2), ("comando"
 B1_N5_COPIA = [("lettura", 0.0, 3), ("comando", 1.0, 1), ("lettura", 2.0, 1), ("comando", 5.0, 1),
                ("lettura", 8.0, 2), ("lettura", 12.0, 1)]
 B1_N5 = [("lettura", 0.0, 3), ("comando", 1.0, 1), ("lettura", 2.0, 1), ("lettura", 8.0, 2), ("lettura", 12.0, 1)]
+# B1-N5, copia lenta (scenario RGE|3513, VMC lenta 4,2 s): comando 0 e la sua copia; la lettura del comando 1 s dopo la copia
+# (latenza 5,0 s); Velocità 5 dall'App 5 s dopo la copia (la copia, eseguita poco prima in silenzio, non si distingue da una
+# copia ancora in viaggio), poi di nuovo Velocità 0 dall'App, letta 18,4 s dopo la copia
+B1_N5_COPIA_LENTA = [("lettura", 0.0, 1), ("comando", 1.0, 0), ("comando", 5.0, 0), ("lettura", 6.0, 0),
+                     ("lettura", 10.0, 5), ("lettura", 23.4, 0)]
 # B1-N2 = B2-N3, caso A (casi_tasto.json): tasto 4, tasto 2 prima che la VMC esegua il 4, la VMC esegue il 4
 B1_N2_A = [("lettura", 5.03, 7), ("tasto", 49.43, 4), ("tasto", 57.23, 2), ("lettura", 62.93, 4)]
 # come prova_b1_tasto_lettura.py: tasto 2, tasto 3 4,5 s dopo, la lettura del 2 arriva dopo il tasto 3
@@ -203,6 +212,7 @@ B1_N2_B = [("lettura", 5.03, 2), ("comando", 316.83, 6), ("lettura", 319.23, 6),
     ("B1-N4", B1_N4, ("00002", "scheda")),
     ("B1-N5 copia", B1_N5_COPIA, ("00001", "lettura")),
     ("B1-N5", B1_N5, ("00001", "lettura")),
+    ("B1-N5 copia lenta", B1_N5_COPIA_LENTA, ("00000", "lettura")),
     ("B1-N2 A", B1_N2_A, ("00002", "scheda")),
     ("B1-N2 A prova", B1_N2_A_PROVA, ("00003", "scheda")),
     ("B1-N2 B", B1_N2_B, ("00006", "lettura")),
@@ -237,6 +247,8 @@ ALTRA_IN_VIAGGIO = [("lettura", 0.0, 2), ("comando", 1.0, 4), ("lettura", 3.0, 3
 # comando 4 perso (mai letto): la Velocità 4 dall'App 15 s dopo è il suo comando, 25 s dopo è una scelta
 VENTI_15 = [("lettura", 0.0, 2), ("comando", 15.0, 4), ("lettura", 30.0, 4)]
 VENTI_25 = [("lettura", 0.0, 2), ("comando", 5.0, 4), ("lettura", 30.0, 4)]
+# la VMC diventa lenta (famiglia LRV): latenza 0,5 s, poi un comando letto 7,5 s dopo l'invio: è il suo comando
+LENTA_DOPO = [("lettura", 0.0, 2), ("comando", 1.0, 3), ("lettura", 1.5, 3), ("comando", 10.0, 4), ("lettura", 17.5, 4)]
 # tasto della finestra Telecomando eseguito: resta la scelta del tasto
 TASTO = [("lettura", 0.0, 0), ("tasto", 1.0, 4), ("lettura", 3.0, 4)]
 # A1-N2 (10.3.12): comando 1 con la VMC già a 1, comando 0 eseguito, poi Velocità 1 dall'App: scelta
@@ -250,6 +262,7 @@ J = [("lettura", 0.0, 1), ("comando", 13.0, 1), ("comando", 28.0, 0), ("lettura"
     ("altra velocità in viaggio", ALTRA_IN_VIAGGIO, ("00003", "lettura"), ["00003"]),
     ("20 s, comando 15 s prima", VENTI_15, None, []),
     ("20 s, comando 25 s prima", VENTI_25, ("00004", "lettura"), ["00004"]),
+    ("VMC più lenta", LENTA_DOPO, None, []),
     ("tasto", TASTO, ("00004", "scheda"), []),
     ("A1-N2 J", J, ("00001", "lettura"), ["00001"]),
 ])
@@ -287,6 +300,21 @@ async def test_coda_copie_eseguite_a_una_scelta(hass: HomeAssistant, freezer) ->
     assert _scelta(dopo[-1][SCELTA]) == ("00002", "lettura")
     dopo = _sequenza(hass, freezer, [("lettura", 0.0, 3), ("comando", 1.0, 3), ("lettura", 9.0, 2)])
     assert dopo[-1][IN_VIAGGIO] == f"|3@{INIZIO + 1}"
+
+
+async def test_coda_scadenza_latenza_piu_10_secondi(hass: HomeAssistant, freezer) -> None:
+    """Con la latenza nota, un comando o un tasto mandato da almeno la latenza più 10 secondi non è più in viaggio: la sua
+    velocità letta dopo è una scelta; senza latenza nota restano i 20 secondi."""
+    dopo = _sequenza(hass, freezer, [("lettura", 0.0, 2), ("comando", 1.0, 3), ("lettura", 1.5, 3), ("comando", 10.0, 4),
+                                     ("tasto", 12.0, 1), ("lettura", 20.4, 4)])
+    assert dopo[-2][IN_VIAGGIO] == f"0.5|4@{INIZIO + 10}|1@{INIZIO + 12}"
+    assert dopo[-1][IN_VIAGGIO] == f"10.4|1@{INIZIO + 12}"           # 10,4 s: eseguito (latenza 10,4)
+    dopo = _sequenza(hass, freezer, [("lettura", 0.0, 2), ("comando", 1.0, 3), ("lettura", 1.5, 3), ("comando", 10.0, 4),
+                                     ("tasto", 12.0, 1), ("lettura", 20.5, 4)])
+    assert dopo[-1][IN_VIAGGIO] == f"0.5|1@{INIZIO + 12}"            # 10,5 s: scaduto, la Velocità 4 è una scelta
+    assert _scelta(dopo[-1][SCELTA]) == ("00004", "lettura")
+    dopo = _sequenza(hass, freezer, [("lettura", 0.0, 2), ("comando", 1.0, 4), ("lettura", 19.0, 4)])
+    assert _scelte_lette(dopo) == [] and dopo[-1][IN_VIAGGIO] == "18.0"
 
 
 async def test_coda_20_secondi_15_al_massimo_e_valori_strani(hass: HomeAssistant, freezer) -> None:
@@ -385,7 +413,9 @@ def test_descrizione_e_passi_dicono_la_regola() -> None:
     come finestra di un comando già eseguito."""
     registro = _registro()
     descrizione = " ".join(registro["description"].split())
-    assert "tiene in ordine, per 20 secondi, i comandi e i tasti ancora in viaggio verso la VMC" in descrizione
+    assert ("tiene in ordine i comandi e i tasti ancora in viaggio verso la VMC, che li esegue nell'ordine in cui "
+            "arrivano (ognuno per 20 secondi, o per il tempo impiegato dalla VMC per l'ultimo comando eseguito più 10 "
+            "secondi, se è meno)") in descrizione
     assert "il primo con quella velocità e quelli mandati prima sono eseguiti" in descrizione
     assert "nello stesso decimo di secondo dell'invio" in descrizione
     assert "più 1 secondo" in descrizione
@@ -395,6 +425,8 @@ def test_descrizione_e_passi_dicono_la_regola() -> None:
     assert scelta.startswith("Velocità letta cambiata senza un comando dell'automazione o un tasto della finestra "
                              "Telecomando in viaggio con quella velocità")
     assert "negli ultimi 20 secondi" not in scelta
+    assert ("mandato da meno di 20 secondi e, se noto, da meno del tempo impiegato dalla VMC per l'ultimo comando "
+            "eseguito più 10 secondi, non ancora eseguito") in scelta
     assert "in viaggio verso la VMC, dopo quelli mandati prima" in passi
     assert "il primo comando o tasto in viaggio con quella velocità e quelli mandati prima sono eseguiti" in passi
     assert "eseguito" not in registro["variables"] and "scelta" not in registro["variables"]
