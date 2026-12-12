@@ -226,7 +226,10 @@ class InterruttoreConfermaPulizia(InterruttoreVMC):
     acceso. Senza entità rinominate l'attributo non c'è (stato e attributi come
     l'aiutante del package). Le entità rinominate le dà l'assemblaggio (``rinominate``), che
     riscrive l'interruttore quando le ha aggiunte tutte e quando l'utente cambia un
-    entity_id (``aggiorna``)."""
+    entity_id (``aggiorna``). L'attributo serve solo al riquadro di adesso: il Recorder non
+    lo salva (con tante entità rinominate sarebbe grande e senza storia da mostrare)."""
+
+    _unrecorded_attributes = frozenset({"entita_rinominate"})
 
     def __init__(self, stato: StatoVMC, chiave: str) -> None:
         """L'interruttore della VMC di ``stato``; nessuna entità rinominata finché

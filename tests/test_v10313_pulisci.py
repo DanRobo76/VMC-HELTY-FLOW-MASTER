@@ -193,6 +193,8 @@ async def test_riquadro_con_gli_entity_id_cambiati(hass: HomeAssistant, freezer)
             assert riga[0] != "–" and "Rischio Muffa" in riga[0], riga
             stato = hass.states.get(CONFERMA.format("zeta"))
             assert stato.attributes.get("entita_rinominate") == nuovi, stato.attributes
+            # solo per il riquadro di adesso: il Recorder non lo salva
+            assert "entita_rinominate" in stato.state_info["unrecorded_attributes"]
             # kappa: niente cambia
             assert "entita_rinominate" not in hass.states.get(CONFERMA.format("kappa")).attributes
             modello_k = _modello("kappa", 2)
