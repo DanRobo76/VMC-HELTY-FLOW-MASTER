@@ -35061,8 +35061,9 @@ automation:
       nello stesso decimo di secondo dell'invio, che può essere di prima); dopo una velocità letta senza un comando o un
       tasto in viaggio con quella velocità, quelli in testa con la velocità letta prima sono eseguiti senza cambiare la
       velocità se mandati da almeno il tempo impiegato dalla VMC per l'ultimo comando eseguito (se noto) più 1
-      secondo, altrimenti restano in viaggio solo fino a quel tempo più 10 secondi. Annota come scelta dell'utente (App Air Guard o telecomando della VMC) una velocità letta che cambia
-      senza un comando o un tasto in viaggio con quella velocità, anche quando
+      secondo, altrimenti restano in viaggio solo fino a quel tempo più 10 secondi. Annota come scelta dell'utente (App
+      Air Guard o telecomando della VMC) una velocità letta che cambia senza un comando o un tasto in viaggio con quella
+      velocità, anche quando
       è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima (anche dopo un avvio di Home
       Assistant, quando il Registro riparte vuoto: alla prima lettura fallita annota l'ultima velocità letta), salvo
       la Velocità 1 (dopo un
