@@ -2674,6 +2674,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13641;1139;testo;modello markdown;una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non si distingue dalla ripartenza);una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non viene riconosciuta come una scelta)
 13641;1534;testo;modello markdown;dello script della Fascia;della procedura della Fascia
 13641;2804;testo;modello markdown;(per esempio con il Telecomando);(per esempio con la finestra Telecomando)
+13641;3976;testo;modello markdown;"al ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità 1, se l'interruttore è stato spento con Inquinanti presenti);";"al ritorno della corrente la VMC si arresta dopo 32 Secondi (se l'interruttore è stato spento con Inquinanti presenti, si arresta quando rientrano);"
 13642;21;sottomenu;voce 17;- Avvisi (riquadro degli Avvisi;"</td></tr></table></details><details><summary>- Avvisi</summary><table><tr><td align=""justify"">"
 13642;55;testo;modello markdown;avviso di aggiornamento del Package;avviso di aggiornamento dell'integrazione
 13644;21;sottomenu;voce 17;<b>CAMBIO MANUALE DELLA VELOCITÀ:</b>;"</td></tr></table></details><details><summary>Cambio manuale della velocità</summary><table><tr><td align=""justify"">"

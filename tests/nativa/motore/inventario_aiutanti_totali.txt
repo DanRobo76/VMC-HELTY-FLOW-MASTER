@@ -37,27 +37,27 @@ Automazioni e script validati
        6  homeassistant
        2  time
        2  time_pattern
-  condizioni: 2533
-    2037  template
+  condizioni: 2535
+    2039  template
      235  trigger
      144  and
       98  state
       19  or
-  azioni: 5795
+  azioni: 5799
     2940  action
-    1217  delay
-     621  repeat until
-     432  if
-     252  variables
+    1218  delay
+     622  repeat until
+     433  if
+     253  variables
      240  choose
       53  stop
       28  condition
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 3510 in tutto, 1119 testi distinti
-    2037  condizione
-     534  variabili
+  modelli: 3515 in tutto, 1124 testi distinti
+    2039  condizione
+     537  variabili
      433  trigger
      272  dati del servizio
      133  trigger (for)
@@ -66,13 +66,13 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22510  states
+   22513  states
     5019  is_state
-    2343  now
-    1117  as_timestamp
+    2344  now
+    1118  as_timestamp
      761  state_attr
      270  strptime
-      23  namespace
+      25  namespace
       22  expand
       11  device_name
       11  entity_name
@@ -80,9 +80,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 29813
+  totale: 29816
   per tipo di lettura:
-     22188  states()
+     22191  states()
       4991  is_state()
       1673  states.dominio.oggetto
        759  state_attr()
@@ -90,9 +90,9 @@ Letture nei modelli (entity_id costante)
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     19003  condizione
+     19004  condizione
       9909  trigger
-       337  variabili
+       339  variabili
        206  bersaglio del servizio
        192  dati del servizio
        133  trigger (for)
@@ -103,7 +103,7 @@ Letture nei modelli (entity_id costante)
       7908  altre entità del package: template sensor
       2612  altre entità del package: sensor tcp
       2190  aiutanti: input_number
-       938  aiutanti: input_text
+       941  aiutanti: input_text
        809  altre entità del package: template binary_sensor
        270  aiutanti: input_datetime
        258  aiutanti: input_select
@@ -413,10 +413,10 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 929  (states()=929)
-      per posizione: azioni=41; condizione=839; trigger=49
+    letture: 932  (states()=932)
+      per posizione: azioni=43; condizione=840; trigger=49
       usi del valore letto:
-           882  states() .split('|')
+           885  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()
@@ -426,7 +426,7 @@ Per tipo di oggi e dominio di domani
     trigger a modello che le leggono: 49
     attese che le leggono: 0
     condizioni di stato: 1  (state=reset=1)
-    condizioni a modello che le leggono: 728
+    condizioni a modello che le leggono: 729
     servizi chiamati: 82
           37  recorder.purge_entities [keep_days=<costante>]
           28  input_text.set_value [value=<modello>]
@@ -785,9 +785,9 @@ Entity_id e nomi di servizio dinamici
         16  trigger.to_state
         14  trigger.from_state
         11  trigger.to_state.state.split
+        10  repeat.index
         10  trigger.platform
          8  repeat.item
-         7  repeat.index
          7  trigger.from_state.attributes.options
          7  trigger.to_state.attributes.options
          7  trigger.to_state.context.id

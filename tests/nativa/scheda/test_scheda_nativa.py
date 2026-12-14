@@ -267,8 +267,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # indirizzi delle immagini (VMC-HELTY-FLOW-MASTER), i 5 testi del Black-Out e della
         # finestra Telecomando della voce 17 (CORREZIONI_10312), la Nota VMC di nuovo ON-Line
         # della voce 1, i 2 titoli «Finestra Telecomando.» delle voci 2 e 3 e la «Zona Notte»
-        # della voce 8
-        "testo": 183,
+        # della voce 8; 10.3.13: + il Black-Out a fine Fascia con Inquinanti della voce 17
+        # senza la Velocità 1 (CORREZIONI_10313)
+        "testo": 184,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -290,8 +291,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     # (75 indirizzi delle immagini e 9 testi delle voci 1, 2, 3, 8 e 17) e + 16 voci nuove
     # (riquadro di conferma di «Pulisci cronologia Entità» e voce delle Notifiche Audio); + 1 voce
     # dell'elenco (la data dei totali dell'aria scambiata, interna); 10.3.13: + 1 voce dell'elenco
-    # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna); + 1 (id di adesso, B4-N1)
-    assert sum(per_tipo.values()) == 2562
+    # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna); + 1 (id di adesso, B4-N1);
+    # + 1 testo della voce 17 (Black-Out a fine Fascia con Inquinanti senza la Velocità 1, B2-N2)
+    assert sum(per_tipo.values()) == 2563
 
 
 # ------------------------------------------------------------------------ i testi

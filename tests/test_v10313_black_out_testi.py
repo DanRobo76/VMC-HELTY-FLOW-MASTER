@@ -19,6 +19,17 @@ come «Temp.» o «Lim.»), al punto e virgola o a un elemento di un elenco. Le 
 Out sono escluse una per una, con il motivo: nessuna dice che la VMC va o riparte a Velocità 1 dopo un taglio.
 
 Sulla 97ea01e (10.3.12 pubblicata) falliscono tutti e tre i test.
+
+10.3.13 (F6, rilettura delle 50 frasi escluse con la regola alla lettera): 42 frasi corrette, restano escluse solo le 8
+dei nomi della serie dei rami del Black-Out per ogni velocità in uso («Black-Out Velocità 1 [ON] …», «… [OFF,
+Ripristino]»), dove la Velocità 1 è la velocità in uso memorizzata e ripristinata. Corrette: voce 17 / descrizione /
+motore (al ritorno della corrente la VMC si arresta, «salvo Inquinanti» come nel Foglio A27 senza nominare la
+Velocità 1), riga del Δ Temp. della tabella delle allerte (nella descrizione la nota del Calendario in sospeso con
+«vedere Black-Out» chiude la riga), avviso [MOBILE] della VMC in funzione, il ramo «Velocità 1 scelta prima del
+Ripristino» (senza «Black-Out» nel nome) e i passi che lo citano, i passi dei rami «Black-Out Off» e del ritorno della
+Fascia, «memorizza questa velocità», il comando non confermato dello spegnimento del Calendario, la Velocità 0 degli
+Inquinanti dopo il Black-Out e il motivo dello stop del ramo (ora sono scanditi anche gli «stop»: 43 frasi in tutto).
+Sulla 796ed3b falliscono ``test_classe_velocita_1_mai_con_il_taglio_della_corrente`` e i tre test delle frasi corrette.
 """
 
 from __future__ import annotations
@@ -62,7 +73,7 @@ def _testi() -> tuple[tuple[str, str], ...]:
     """(file, testo) di ogni testo per l'utente."""
     testi: list[tuple[str, str]] = []
     for nome in ("vmc_master.yaml", "vmc_master_automazione.txt"):
-        testi += [(nome, s) for s in _valori(_yaml(PKG / nome), ("description", "alias", "name"))]
+        testi += [(nome, s) for s in _valori(_yaml(PKG / nome), ("description", "alias", "name", "stop"))]
     testi += [("motore.py", m.group(1).replace("\\n", "\n").replace('\\"', '"'))
               for m in re.finditer(r'c\.N\("((?:[^"\\]|\\.)*)"\)', MOTORE.read_text(encoding="utf-8"))]
     for s in _valori(_yaml(SCHEDA_NATIVA), ("name", "title", "alt_text", "content", "text", "label")):
@@ -87,37 +98,15 @@ _CORRENTE = re.compile(
     r"own|by\s+itself)|mancanza\s+(?:di|della)\s+corrente|manca\s+la\s+corrente|ritorno\s+della\s+corrente|"
     r"corrente\s+torna|power\s+(?:comes\s+back|returns?|is\s+restored)")
 
-# frasi escluse: (modello che le riconosce, motivo). Ogni esclusione deve servire ancora (controllo in fondo).
+# frasi escluse: (modello che le riconosce, quante frasi, motivo). Ogni esclusione copre esattamente quelle frasi.
+# 10.3.13 (F6): resta solo la serie dei nomi dei rami del Black-Out per velocità in uso (8 frasi: 5 trigger, 3 rami).
 ESCLUSE = (
-    (r"^Black-Out Velocità 1 \[",
-     "nomi dei rami del Black-Out della VMC in uso a Velocità 1: la velocità in uso memorizzata e ripristinata "
-     "(Foglio A23), non una ripartenza a Velocità 1"),
-    (r"^Black-Out Velocità 1 scelta prima del Ripristino \[",
-     "nomi del ramo della Velocità 1 scelta dall'utente dopo il ritorno della corrente: una scelta (Foglio A23)"),
-    (r"^Velocità 1 scelta dall'utente dopo il ritorno della corrente e prima del ripristino",
-     "stesso ramo: la Velocità 1 scelta dall'utente resta, il ripristino non avviene"),
-    (r"^la riaccensione della VMC arriva da una lettura fallita\), .*la Velocità 1 resta, il ripristino non avviene",
-     "stesso ramo: la Velocità 1 è la scelta dell'utente"),
-    (r"^Velocità scelta dall'utente dopo il ritorno della corrente e prima del (?:ripristino|ritorno della Fascia)",
-     "rami della velocità scelta dopo il ritorno della corrente: la Velocità 1 è nominata solo per dire che la "
-     "riconosce un altro ramo"),
-    (r"^la Velocità 1 scelta dall'utente la riconosce il ramo «Black-Out Velocità 1 scelta prima del Ripristino»",
-     "rimando al ramo della Velocità 1 scelta dall'utente"),
-    (r"^Black-Out prima della conferma -> memorizza la Velocità 1 per il ripristino dopo il Black-Out",
-     "la Velocità 1 comandata e non ancora confermata è la velocità in uso memorizzata per il ripristino"),
-    (r"^Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti",
-     "la Velocità 1 è la scelta dell'utente o il riavvio degli Inquinanti dalla Velocità 0 (Foglio A27)"),
-    (r"^Velocità 1 non confermata perché la VMC risponde al ping ma la sua velocità non si legge",
-     "comando della Velocità 1 del Calendario; il Black-Out c'è solo come «senza Black-Out»"),
-    (r"^Avviso \[MOBILE\] richiamato dall'Automazione VMC Master quando la VMC passa a una velocità diversa",
-     "elenco delle velocità dell'avviso (Velocità 1-4); il ripristino da Black-Out è una condizione dell'avviso"),
-    (r"^Δ Temp\. > 23 °C \(con un comando del Calendario in sospeso a fine allerta riparte quel comando, vedere "
-     r"Black-Out\)",
-     "rimando alla voce del Black-Out; la Velocità 1 è quella dell'allerta Δ Temp."),
-    (r"^se invece la corrente manca proprio mentre la Fascia finisce o mentre si spegne l'interruttore del "
-     r"Calendario",
-     "la Velocità 1 è il comando dato spegnendo l'interruttore del Calendario con Inquinanti presenti, ripetuto al "
-     "ritorno della corrente (comando dell'integrazione, non una ripartenza)"),
+    (r"^Black-Out Velocità 1 \[(?:ON\] - \[RILEVAZIONE DISATTIVATA SE SPIA GIORNO CALENDARIO E' ON\] e \[SPIE "
+     r"INQUINANTI O(?:N|FF)\] e \[SPIE FREE[A-Za-z ]+\]|OFF, Ripristino\])$",
+     8,
+     "nomi della serie dei rami del Black-Out per ogni velocità in uso (Velocità 0-4, Notturna, Iperventilazione, "
+     "Free; solo nelle tracce): la Velocità 1 è la velocità in uso memorizzata e ripristinata (Foglio A23), la regola "
+     "stessa del proprietario; il nome non si può dire senza la velocità né senza il Black-Out"),
 )
 
 # le frasi di B2-N1 / B2-N2 (e quelle tolte nella 10.3.12), in qualunque testo per l'utente
@@ -138,17 +127,18 @@ def _frasi() -> list[tuple[str, str]]:
 
 
 def test_classe_velocita_1_mai_con_il_taglio_della_corrente() -> None:
-    usate: set[str] = set()
+    usate: dict[str, int] = dict.fromkeys((m for m, _volte, _motivo in ESCLUSE), 0)
     cattive = []
     for dove, frase in _frasi():
         if not (_VELOCITA_1.search(frase) and _CORRENTE.search(frase)):
             continue
-        esclusa = [m for m, _motivo in ESCLUSE if re.search(m, frase)]
-        usate.update(esclusa)
+        esclusa = [m for m, _volte, _motivo in ESCLUSE if re.search(m, frase)]
+        for m in esclusa:
+            usate[m] += 1
         if not esclusa:
             cattive.append(f"{dove}: «{frase}»")
     assert cattive == []
-    assert [m for m, _motivo in ESCLUSE if m not in usate] == []   # nessuna esclusione rimasta senza frasi
+    assert usate == {m: volte for m, volte, _motivo in ESCLUSE}   # ogni esclusione copre esattamente le sue frasi
 
 
 def test_frasi_vecchie_della_velocita_1_tolte_ovunque() -> None:
@@ -174,3 +164,62 @@ def test_ripartenza_della_vmc_regola_solo_per_la_velocita_1_letta() -> None:
     trovata = re.search(r"Ripartenza della VMC'\), id=[^,]+, descrizione=c\.N\(\"(.*?)\"\)", motore)
     assert trovata is not None
     assert " ".join(trovata.group(1).replace("\\n", " ").split()) == descrizione
+
+
+# ------------------------------------------------------------------- 10.3.13 (F6): le frasi corrette, una per una
+SALVO_INQUINANTI = ("se invece la corrente manca proprio mentre la Fascia finisce o mentre si spegne l'interruttore "
+                    "del Calendario, al ritorno della corrente la VMC si arresta dopo 32 Secondi (se l'interruttore è "
+                    "stato spento con Inquinanti presenti, si arresta quando rientrano);")
+NOTA_CALENDARIO = "con un comando del Calendario in sospeso a fine allerta riparte quel comando, vedere Black-Out;"
+
+
+def _norm(testo: str) -> str:
+    return " ".join(testo.split())
+
+
+def _descrizioni_automazione() -> tuple[str, str]:
+    """La descrizione dell'Automazione VMC Master nel package e nel motore tradotto."""
+    pacchetto = _norm(_yaml(PKG / "vmc_master_automazione.txt")["description"])
+    trovata = re.search(r"Automazione\(alias=c\.N\('Automazione VMC Master'\), id=[^,]+, descrizione=c\.N\(\"(.*?)\"\)",
+                        MOTORE.read_text(encoding="utf-8"))
+    assert trovata is not None
+    return pacchetto, _norm(trovata.group(1).replace("\\n", " ").replace('\\"', '"'))
+
+
+def test_voce_17_salvo_inquinanti_senza_la_velocita_1() -> None:
+    """Il Black-Out a fine Fascia o allo spegnimento del Calendario: «salvo Inquinanti» (Foglio A27: la VMC si arresta
+    quando rientrano) senza la Velocità 1, nella descrizione, nel motore e nella voce 17 della scheda nativa."""
+    scheda = _norm(SCHEDA_NATIVA.read_text(encoding="utf-8"))
+    for testo in (*_descrizioni_automazione(), scheda):
+        assert testo.count(SALVO_INQUINANTI) == 1
+        assert "(o va a Velocità 1, se l'interruttore" not in testo
+
+
+def test_tabella_delle_allerte_rimando_al_black_out_in_fondo_alla_riga() -> None:
+    """Nella descrizione (e nel motore) la nota del comando del Calendario in sospeso, con «vedere Black-Out», chiude le
+    righe del Congelamento e del Δ Temp.: non è più nella frase «viene riportata a Velocità 1». Nella tabella della
+    scheda nativa resta sotto il nome dell'allerta (cella a parte)."""
+    for testo in _descrizioni_automazione():
+        assert "- Δ Temp. > 23 °C: si sceglie un'altra Velocità → viene riportata a Velocità 1;" in testo
+        assert "- Congelamento: si sceglie un'altra Velocità → viene riportata subito a Velocità 0;" in testo
+        assert testo.count(NOTA_CALENDARIO) == 2
+        assert "(con un comando del Calendario in sospeso" not in testo
+    scheda = SCHEDA_NATIVA.read_text(encoding="utf-8")
+    assert scheda.count("(con un comando del Calendario in sospeso a fine allerta riparte quel comando, vedere "
+                        "Black-Out)</td>") == 2
+
+
+def test_ramo_della_velocita_1_scelta_e_avviso_senza_black_out() -> None:
+    """Il ramo della Velocità 1 scelta dall'utente prima del ripristino e i passi che lo citano senza «Black-Out» nel
+    nome; l'avviso [MOBILE] della VMC in funzione senza l'elenco «Velocità 1-4» nella frase del Black-Out."""
+    automazione = _yaml(PKG / "vmc_master_automazione.txt")
+    nomi = [_norm(s) for s in _valori(automazione, ("alias",))]
+    assert sum(n.startswith("Velocità 1 scelta prima del Ripristino [") for n in nomi) == 3
+    assert not [n for n in nomi if "Black-Out Velocità 1 scelta" in n]
+    assert sum("salvo la Velocità 1 (la riconosce il ramo «Velocità 1 scelta prima del Ripristino»);" in n
+               for n in nomi) == 9
+    assert "Velocità 1 scelta dall'utente mantenuta (nessun ripristino)" in _valori(automazione, ("stop",))
+    avviso = _norm(_yaml(PKG / "vmc_master.yaml")["script"]["vmc_master_notifica_velocita_diversa_da_0"]["description"])
+    assert avviso.startswith("Avviso [MOBILE] richiamato dall'Automazione VMC Master quando la VMC passa a una velocità "
+                             "diversa da Velocità 0 (Notturna, Iperventilazione e Free Cool./Heat. comprese), con Invio "
+                             "Notifica attivo e nessun ripristino da Black-Out in corso.")

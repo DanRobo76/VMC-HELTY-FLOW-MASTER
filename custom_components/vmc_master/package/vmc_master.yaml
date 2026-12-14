@@ -4011,7 +4011,7 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:gesture-tap-button
-  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 12 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 15 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Ultimi Comandi di Velocità dell'Automazione"
     initial: ""
     max: 255
@@ -7403,7 +7403,7 @@ script:
     alias: VMC Master - Invia notifica VMC in Funzione
     description: >
       Avviso [MOBILE] richiamato dall'Automazione VMC Master quando la VMC passa a una velocità diversa
-      da Velocità 0 (Velocità 1-4, Notturna, Iperventilazione, Free Cool./Heat.), con Invio Notifica attivo
+      da Velocità 0 (Notturna, Iperventilazione e Free Cool./Heat. comprese), con Invio Notifica attivo
       e nessun ripristino da Black-Out in corso. Se è selezionato un dispositivo valido, invia la notifica
       push con lo stato della ventola, data e ora e il riepilogo delle verifiche: CO₂ [ppm], VOC [ppb],
       superamento Lim. Δ Punto di Rugiada, Umidità Interna [%], impiego Free H./C., Δ Temp. Int-Est
@@ -35319,7 +35319,8 @@ automation:
       cancellata prima che l'allerta la vedesse) il Rimando la segna per l'allerta, che la memorizza come una velocità
       scelta, dopo la sua attesa, senza mandarla alla VMC; se intanto inizia il Congelamento (o il Δ Temp. dopo il Lim.
       Δ PdR) la segna per la nuova allerta. Smette di rimandare la scelta anche se inizia il Congelamento o il Δ Temp.
-      Il Δ Temp. vale iniziato già dopo l'attesa del suo avvio.
+      Il Δ Temp. vale iniziato già dopo l'attesa del suo avvio. Un ripristino di fine allerta mandato nello stesso
+      istante del rimando, senza vederlo, non cancella la scelta: arrivato il ripristino, la scelta si rimanda di nuovo.
       I tempi dell'automazione non cambiano.
     mode: restart
     triggers:
@@ -35420,6 +35421,7 @@ automation:
               {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
+          comandi_alla_decisione: "{{ states('input_text.vmc_master_ultimi_comandi_automazione').split('|') }}"
           attesi: "{{ in_viaggio + nuovi }}"
           ultimo: >-
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
@@ -35667,10 +35669,12 @@ automation:
           and (allerta != 'pdr' or not delta)) }}
       - variables:
           inizio: "{{ as_timestamp(now()) | round(1) }}"
+          contemporanei: "{{ [] }}"
       - alias: >-
           Rimanda la scelta finché la VMC la esegue (al massimo 5 invii); si ferma con un Black-Out, con la VMC
-          OFF-Line, se l'automazione manda una velocità diversa dopo il primo rimando o se inizia il Congelamento o il Δ
-          Temp. (dopo l'attesa del suo trigger), che impongono la loro velocità [Foglio Logiche C6, D6, A27]
+          OFF-Line, se l'automazione manda una velocità diversa dopo il primo rimando (non il ripristino di fine allerta
+          mandato nello stesso istante del primo rimando) o se inizia il Congelamento o il Δ Temp. (dopo l'attesa del suo
+          trigger), che impongono la loro velocità [Foglio Logiche C6, D6, A27]
         repeat:
           sequence:
             - action: "{{ servizi[indice] }}"
@@ -35679,6 +35683,45 @@ automation:
                 minutes: 0
                 seconds: 1
                 milliseconds: 0
+            - alias: >-
+                Comandi dell'automazione con un'altra velocità annotati dopo la decisione del Rimando e fino a 1 secondo
+                dopo il primo rimando, con un'allerta che impone la velocità memorizzata alla scelta: mandati nello stesso
+                istante del primo rimando senza vederlo (il Registro annota un comando dopo il suo invio), come il
+                ripristino di fine allerta
+              variables:
+                contemporanei: >-
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set ns = namespace(l=contemporanei) -%}
+                  {%- for t in (c if c | length == 8 and comandi_alla_decisione | length == 8 and allerta_scelta != '' and repeat.index == 1 else []) -%}
+                    {%- if loop.index0 != indice and loop.index0 not in ns.l and (t | float(0)) > (comandi_alla_decisione[loop.index0] | float(0))
+                    and (t | float(0)) <= inizio + 1 -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+                  {%- endfor -%}
+                  {{ ns.l }}
+            - alias: >-
+                Ripristino di fine allerta mandato nello stesso istante del primo rimando, che arriva dopo e cancella la
+                scelta -> attesa del suo arrivo: 8 secondi dall'ultimo invio delle sue velocità (il suo ciclo di conferma
+                può ripeterlo), al massimo 30 secondi; poi, se la VMC è alla sua velocità, la scelta si rimanda di nuovo
+                [Foglio Logiche A27 N.B., D6]
+              if:
+                - condition: template
+                  value_template: "{{ repeat.index == 1 and contemporanei | length > 0 }}"
+              then:
+                - repeat:
+                    sequence:
+                      - delay:
+                          hours: 0
+                          minutes: 0
+                          seconds: 1
+                          milliseconds: 0
+                    until:
+                      - condition: template
+                        value_template: >-
+                          {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                          {%- set ns = namespace(ultimo=0) -%}
+                          {%- for t in (c if c | length == 8 else []) -%}
+                            {%- if loop.index0 in contemporanei -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
+                          {%- endfor -%}
+                          {{ as_timestamp(now()) - ns.ultimo >= 8 or repeat.index >= 30 }}
             - action: homeassistant.update_entity
               target:
                 entity_id: sensor.vmc_master_status_ventola
@@ -35694,7 +35737,7 @@ automation:
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
                 {%- set ns = namespace(nuovo=false) -%}
                 {%- for t in (c if c | length == 8 else []) -%}
-                  {%- if loop.index0 != indice and (t | float(0)) > inizio -%}{%- set ns.nuovo = true -%}{%- endif -%}
+                  {%- if loop.index0 != indice and loop.index0 not in contemporanei and (t | float(0)) > inizio -%}{%- set ns.nuovo = true -%}{%- endif -%}
                 {%- endfor -%}
                 {%- set congelamento = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
                   or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}

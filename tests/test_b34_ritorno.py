@@ -261,8 +261,8 @@ def test_descrizioni_e_scheda() -> None:
              "appena la velocità è leggibile, la Fascia riparte con la sua Velocità (o si ripete la Velocità 0, o 1, in "
              "sospeso) al posto della Velocità memorizzata dall'allerta, salvo se si sceglie un'altra Velocità dopo la "
              "fine dell'allerta; se invece la corrente manca proprio mentre la Fascia finisce o mentre si spegne "
-             "l'interruttore del Calendario, al ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità "
-             "1, se l'interruttore è stato spento con Inquinanti presenti);")
+             "l'interruttore del Calendario, al ritorno della corrente la VMC si arresta dopo 32 Secondi (se "
+             "l'interruttore è stato spento con Inquinanti presenti, si arresta quando rientrano);")
     assert frase in " ".join(_automazione()["description"].split())
     # 10.3.12: la scheda della beta resta com'è; la sua voce 17 con le correzioni della 10.3.12 (finestra Telecomando)
     assert frase + "<br>" in " ".join(correggi_10312(_testo("vmc_master_scheda_manuale_interfaccia.txt")).split())

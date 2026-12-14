@@ -143,7 +143,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # valore del comando o tasto messo in viaggio
     # 10.3.13 (audit B1-N3, GEM|354 e GEM|2684): +1, la variabile ``pari_alla_scelta`` del Rimando della Scelta (i
     # comandi in viaggio annotati nello stesso decimo di secondo della scelta)
-    assert sum(inv.modelli.values()) == 3510
+    # 10.3.13 (audit B1-X1): +5 nel Rimando della Scelta, le variabili ``comandi_alla_decisione`` e ``contemporanei``
+    # (valore iniziale e comandi mandati nello stesso istante del primo rimando), la condizione e la fine dell'attesa
+    # del loro arrivo (la fine del ciclo dei rimandi cambia testo, resta una)
+    assert sum(inv.modelli.values()) == 3515
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -172,7 +175,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # Velocità 0 (il ciclo del ritorno dell'Umidità cambia testo); audit B1-N3 e B1-X3: i testi del Rimando
     # della Scelta cambiano senza modelli nuovi; audit B1-N3 (GEM|354 e GEM|2684): +1, la variabile
     # ``pari_alla_scelta`` del Rimando della Scelta
-    assert len(inv.posti) == 1119
+    # 10.3.13 (audit B1-X1): +5, gli stessi testi nuovi del Rimando della Scelta contati sopra (la fine del ciclo dei
+    # rimandi cambia testo)
+    assert len(inv.posti) == 1124
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

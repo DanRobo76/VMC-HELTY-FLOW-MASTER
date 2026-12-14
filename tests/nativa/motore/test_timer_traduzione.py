@@ -65,8 +65,11 @@ from .traduci_jinja import NonTraducibile
 # di 1 gli ultimi tre (m0425, m0877 e m1046; stessi testi, controllato).
 # Unione 10.3.13 (Registro + allerte): i primi dieci come il Registro, gli ultimi tre spostati di 4 + 13
 # (stessi testi, controllato).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0388", "m0395", "m0399", "m0400", "m0403", "m0404", "m0430",
-              "m0882", "m1051"]
+# 10.3.13 (audit B1-X1): i 5 modelli nuovi del Rimando (i comandi mandati nello stesso istante del primo rimando e
+# l'attesa del loro arrivo) spostano di 1 dal quinto al decimo e di 5 gli ultimi tre (stessi testi, controllato
+# modello per modello).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0389", "m0396", "m0400", "m0401", "m0404", "m0405", "m0435",
+              "m0887", "m1056"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
