@@ -209,14 +209,14 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # dal Registro Comandi e Scelte alla lettura fallita; 10.3.13 (audit B1-X3): +8 ``last_changed``, il Δ Temp.
     # che vale iniziato dopo l'attesa del suo trigger anche nelle altre letture del Rimando della Scelta (allerta
     # alla scelta e dopo l'attesa, attesa della memoria, allerta superiore e sua attesa, condizione del rimando)
-    # 10.3.13 (audit B1-X2 e B1-X4): +19 ``last_changed`` (gli eventi che fanno ripartire la logica Inquinanti, 12:
-    # fine del Congelamento e del Δ Temp., le 8 spie del Black-Out, la Spia Black-Out del Calendario e la VMC
-    # ON-Line, confrontati con l'ora della scelta; la fine e l'inizio del Δ Temp. per la velocità tenuta alla sua
+    # 10.3.13 (audit B1-X2 e B1-X4): +11 ``last_changed`` (gli eventi che fanno ripartire la logica Inquinanti, 4:
+    # fine del Congelamento e del Δ Temp., la Spia Black-Out del Calendario e la VMC ON-Line, confrontati con l'ora
+    # della scelta; la fine e l'inizio del Δ Temp. per la velocità tenuta alla sua
     # fine; la fine del Lim. Δ PdR, della CO₂, dei VOC e dell'Umidità per la velocità tenuta alla fine delle allerte
     # con un'attesa; la velocità non leggibile da 32 secondi nel suo ciclo di conferma), +2 ``last_reported`` (il
     # ciclo di conferma della velocità tenuta)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1038,
+        "last_changed": 1030,
         "context": 11,
         "last_reported": 708,
     }

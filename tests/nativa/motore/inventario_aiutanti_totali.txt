@@ -67,9 +67,9 @@ Automazioni e script validati
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
    22531  states
-    5047  is_state
+    5048  is_state
     2347  now
-    1140  as_timestamp
+    1132  as_timestamp
      763  state_attr
      270  strptime
       25  namespace
@@ -80,17 +80,17 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 29884
+  totale: 29877
   per tipo di lettura:
      22209  states()
-      5018  is_state()
-      1694  states.dominio.oggetto
+      5019  is_state()
+      1686  states.dominio.oggetto
        761  state_attr()
        182  expand()
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     19056  condizione
+     19049  condizione
       9909  trigger
        355  variabili
        206  bersaglio del servizio
@@ -99,7 +99,7 @@ Letture nei modelli (entity_id costante)
         24  attesa
          9  nome del servizio
   per entità letta:
-     14846  aiutanti: input_boolean
+     14839  aiutanti: input_boolean
       7928  altre entità del package: template sensor
       2618  altre entità del package: sensor tcp
       2191  aiutanti: input_number
@@ -125,17 +125,17 @@ Per tipo di oggi e dominio di domani
           34  id costante altrove
           57  indicabili da un nome composto
            0  mai toccate
-    letture: 14036  (expand()=9; is_state()=2325; states()=11685; states.dominio.oggetto=17)
-      per posizione: attesa=4; azioni=69; condizione=6973; trigger=6990
-      states.dominio.oggetto: (oggetto)=3; last_changed=14
-      valori di is_state: 'off'=273; 'on'=2052
+    letture: 14029  (expand()=9; is_state()=2326; states()=11685; states.dominio.oggetto=9)
+      per posizione: attesa=4; azioni=69; condizione=6966; trigger=6990
+      states.dominio.oggetto: (oggetto)=3; last_changed=6
+      valori di is_state: 'off'=273; 'on'=2053
       usi del valore letto:
           9650  states() == 'off'
           2021  states() == 'on'
-            13  states.dominio.oggetto argomento di as_timestamp()
              9  expand() | selectattr
              9  states() != 'on'
              5  states() == <espressione>
+             5  states.dominio.oggetto argomento di as_timestamp()
              2  states.dominio.oggetto is none
              1  states.dominio.oggetto <espressione> <= <stato>
              1  states.dominio.oggetto assegnato a una variabile
@@ -153,7 +153,7 @@ Per tipo di oggi e dominio di domani
            7  bersaglio del servizio: in un dizionario
            7  variabili: in un dizionario
     nomi composti che possono indicarle: 460
-    istanti letti: last_changed=15
+    istanti letti: last_changed=7
   input_boolean -> interna: 1 voci
     voci:
            1  lette in un modello
@@ -805,8 +805,8 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 1757  (context=11; last_changed=1038; last_reported=708)
-       936  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
+  usi: 1749  (context=11; last_changed=1030; last_reported=708)
+       928  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
        707  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
         21  last_changed in bersaglio del servizio: trigger.to_state.last_changed
         20  last_changed in condizione: vel.last_changed
@@ -849,14 +849,6 @@ Contesto e istanti
          1  last_changed: input_boolean.vmc_master_spia_calendario_black_out
          1  last_changed: input_boolean.vmc_master_spia_calendario_comando_non_eseguito
          1  last_changed: input_boolean.vmc_master_spia_co2_o_voc
-         1  last_changed: input_boolean.vmc_master_spia_velocita_0
-         1  last_changed: input_boolean.vmc_master_spia_velocita_1
-         1  last_changed: input_boolean.vmc_master_spia_velocita_2
-         1  last_changed: input_boolean.vmc_master_spia_velocita_3
-         1  last_changed: input_boolean.vmc_master_spia_velocita_4
-         1  last_changed: input_boolean.vmc_master_spia_velocita_freecooling
-         1  last_changed: input_boolean.vmc_master_spia_velocita_iperventilazione
-         1  last_changed: input_boolean.vmc_master_spia_velocita_notturna
          1  last_changed: sensor.vmc_master_alert_monitoraggio_co2
          1  last_changed: sensor.vmc_master_alert_monitoraggio_umidita
          1  last_changed: sensor.vmc_master_alert_monitoraggio_voc
