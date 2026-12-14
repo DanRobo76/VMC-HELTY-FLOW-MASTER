@@ -2004,7 +2004,7 @@ template:
         icon: mdi:alarm-light-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_delta_temp_verifica_soglia         # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 19 RICHIAMI] [AUTOMAZIONE, 20 RICHIAMI] SENSORE MONITORAGGIO DIFFERENZA DI TEMPERATURA (> 23 GRADI [°C]) NELLA VMC -> VELOCITA' 1 DELL'UNITA' PER DEFAULT, IMPARTITO DAL COSTRUTTORE - ATTENZIONE I SENSORI IMPIEGATI SONO CORRELATI ALLA VMC
+      - default_entity_id: sensor.vmc_master_delta_temp_verifica_soglia         # [CONFIGURAZIONE, 54 RICHIAMI] [INTERFACCIA, 19 RICHIAMI] [AUTOMAZIONE, 20 RICHIAMI] SENSORE MONITORAGGIO DIFFERENZA DI TEMPERATURA (> 23 GRADI [°C]) NELLA VMC -> VELOCITA' 1 DELL'UNITA' PER DEFAULT, IMPARTITO DAL COSTRUTTORE - ATTENZIONE I SENSORI IMPIEGATI SONO CORRELATI ALLA VMC
         name: "VMC Sensori Int. Δ Temp. > 23 [°C] ?"
         unique_id: vmc_master_delta_temp_verifica_soglia
         state: >
@@ -4006,12 +4006,12 @@ input_text:
     icon: mdi:timer-sand
 ################### Fine Creazione Testi per il Countdown in Scheda delle Attese dell'Automazione ###################
 ################### Inizio Creazione Registro dei Comandi e delle Scelte di Velocità (9.0.0b38) ###################
-  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 400 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 438 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
+  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 400 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 479 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
     name: "Ultima Scelta di Velocità dell'Utente"
     initial: ""
     max: 255
     icon: mdi:gesture-tap-button
-  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 11 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 12 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Ultimi Comandi di Velocità dell'Automazione"
     initial: ""
     max: 255
@@ -5062,7 +5062,7 @@ input_number:
     mode: box
     unit_of_measurement: s
     icon: mdi:timer-cog-outline
-  vmc_master_attesa_delta_avvio:                                               # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] TEMPO DI ATTESA [s] DI 1 TRIGGER DELL'AUTOMAZIONE VMC MASTER (VALORE ORIGINALE 4 s), LETTO ANCHE DAL COUNTDOWN
+  vmc_master_attesa_delta_avvio:                                               # [CONFIGURAZIONE, 12 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 1 RICHIAMO] TEMPO DI ATTESA [s] DI 1 TRIGGER DELL'AUTOMAZIONE VMC MASTER (VALORE ORIGINALE 4 s), LETTO ANCHE DAL COUNTDOWN
     name: "Attesa Avvio Allerta Δ Temp."
     min: 1
     max: 300
@@ -35066,9 +35066,8 @@ automation:
       velocità, anche quando
       è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima (anche dopo un avvio di Home
       Assistant, quando il Registro riparte vuoto: alla prima lettura fallita annota l'ultima velocità letta), salvo
-      la Velocità 1 (dopo un
-      taglio della corrente la velocità della VMC torna leggibile senza un comando: vale come un Black-Out,
-      non come una scelta) e salvo le letture fallite iniziate prima della fine
+      la Velocità 1 letta senza un comando dopo le letture fallite (la gestisce la Ripartenza della VMC: non è una
+      scelta) e salvo le letture fallite iniziate prima della fine
       del riallineamento delle allerte dopo un avvio di Home Assistant. Serve all'Automazione VMC Master, che allo
       scadere di un'attesa aspetta che la VMC esegua un comando ancora in viaggio, e al Rimando della Scelta. È separata
       dall'Automazione VMC Master per non accodarle un evento (mode: queued) a ogni comando.
@@ -35232,8 +35231,8 @@ automation:
               quella velocità (mandato da meno di 20 secondi e non ancora eseguito: la VMC esegue i comandi nell'ordine in
               cui arrivano) -> scelta dall'App Air Guard o dal
               telecomando della VMC; vale anche per la prima velocità letta dopo letture fallite, se diversa dall'ultima letta
-              prima, salvo la Velocità 1 (dopo un taglio della corrente la velocità della VMC torna leggibile
-              senza un comando: vale come un Black-Out, non come una scelta) e salvo le
+              prima, salvo la Velocità 1 letta senza un comando dopo le letture fallite (la gestisce la Ripartenza
+              della VMC: non è una scelta) e salvo le
               letture fallite iniziate prima della fine del riallineamento delle allerte dopo un avvio di Home Assistant (la
               prima lettura dopo l'avvio non è una scelta) [Foglio Logiche A23 e A27]
             conditions:
@@ -35307,10 +35306,12 @@ automation:
       conferma lo ripete ogni 4 secondi. Questa automazione aspetta che il comando sia arrivato (8 secondi dall'ultimo
       invio), rilegge la velocità e, se la VMC è tornata alla velocità di quel comando, rimanda la scelta con il ciclo di
       conferma (al massimo 5 invii, uno ogni 4 secondi). Non rimanda se dopo la scelta l'automazione manda una velocità
-      nuova (è una sua decisione), con un Black-Out o con la VMC OFF-Line; una scelta più recente la fa ripartire da
-      quella. Se la velocità nuova è quella di un'allerta che impone la velocità (Congelamento, Δ Temp., Lim. Δ Punto
-      di Rugiada) iniziata dopo la scelta, la scelta si segna per l'allerta; se è il ripristino di fine dell'allerta in
-      corso al momento della scelta (o finita e in attesa del ripristino), che non l'ha memorizzata, la scelta si
+      nuova (è una sua decisione, anche con la stessa velocità del comando in viaggio mandato prima della scelta, per
+      esempio il riavvio degli Inquinanti o il ritorno dell'Umidità alla velocità di avvio), con un Black-Out o con la
+      VMC OFF-Line; una scelta
+      più recente la fa ripartire da quella. Se la velocità nuova è quella di un'allerta che impone la velocità
+      (Congelamento, Δ Temp., Lim. Δ Punto di Rugiada) iniziata dopo la scelta, la scelta si segna per l'allerta; se è
+      il ripristino di fine dell'allerta in corso al momento della scelta (o finita e in attesa del ripristino), che non l'ha memorizzata, la scelta si
       rimanda quando il ripristino è arrivato.
       Non rimanda nemmeno con il Congelamento in corso, o con il Δ Temp. o il Lim. Δ Punto di Rugiada in corso e
       la VMC alla loro velocità, che queste allerte impongono fino alla fine: la velocità scelta la memorizza l'allerta
@@ -35318,6 +35319,7 @@ automation:
       cancellata prima che l'allerta la vedesse) il Rimando la segna per l'allerta, che la memorizza come una velocità
       scelta, dopo la sua attesa, senza mandarla alla VMC; se intanto inizia il Congelamento (o il Δ Temp. dopo il Lim.
       Δ PdR) la segna per la nuova allerta. Smette di rimandare la scelta anche se inizia il Congelamento o il Δ Temp.
+      Il Δ Temp. vale iniziato già dopo l'attesa del suo avvio.
       I tempi dell'automazione non cambiano.
     mode: restart
     triggers:
@@ -35342,6 +35344,13 @@ automation:
           {%- if loop.index0 != indice and ts_scelta - finestra <= (t | float(0)) <= ts_scelta -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
         {%- endfor -%}
         {{ ns.l }}
+      pari_alla_scelta: >-
+        {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+        {%- set ns = namespace(l=[]) -%}
+        {%- for t in (c if c | length == 8 else []) -%}
+          {%- if loop.index0 in in_viaggio and (t | float(0)) >= ts_scelta -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+        {%- endfor -%}
+        {{ ns.l }}
       allerta_scelta: >-
         {%- set ns = namespace(allerta='') -%}
         {%- for k in ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
@@ -35357,7 +35366,12 @@ automation:
         value_template: "{{ in_viaggio | length > 0 }}"
       - alias: >-
           Attesa dell'arrivo del comando in viaggio: 8 secondi dall'ultimo invio delle sue velocità (il ciclo di
-          conferma può ripeterlo), al massimo 30 secondi; si ferma se l'automazione manda una velocità nuova
+          conferma può ripeterlo), al massimo 30 secondi; si ferma se l'automazione manda una velocità nuova, anche
+          la stessa del comando in viaggio mandata di nuovo più di 1 secondo dopo la scelta (il ciclo di conferma si
+          ferma con la scelta: è una decisione nuova dell'automazione, per esempio il riavvio degli Inquinanti o il
+          ritorno dell'Umidità alla velocità di avvio, o l'allerta che impone la sua velocità) [Foglio Logiche A27];
+          non se il comando in viaggio è stato mandato nello stesso decimo di secondo della scelta (il suo ciclo di
+          conferma può non vedere la scelta e ripeterlo: le ripetizioni restano il comando in viaggio)
         repeat:
           sequence:
             - delay:
@@ -35371,8 +35385,8 @@ automation:
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
                 {%- set ns = namespace(ultimo=0, nuovo=false) -%}
                 {%- for t in (c if c | length == 8 else []) -%}
-                  {%- if loop.index0 in in_viaggio -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}
-                  {%- elif loop.index0 != indice and (t | float(0)) > ts_scelta -%}{%- set ns.nuovo = true -%}{%- endif -%}
+                  {%- if loop.index0 in in_viaggio -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
+                  {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) -%}{%- set ns.nuovo = true -%}{%- endif -%}
                 {%- endfor -%}
                 {{ ns.nuovo or as_timestamp(now()) - ns.ultimo >= 8 or repeat.index >= 30 }}
       - alias: >-
@@ -35388,7 +35402,7 @@ automation:
                 {%- for t in (c if c | length == 8 else []) -%}
                   {%- if loop.index0 != indice and (loop.index0 in in_viaggio or (t | float(0)) > ts_scelta) -%}
                     {%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}
-                    {%- if loop.index0 not in in_viaggio -%}{%- set ns.nuovo = true -%}{%- endif -%}
+                    {%- if loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) -%}{%- set ns.nuovo = true -%}{%- endif -%}
                   {%- endif -%}
                 {%- endfor -%}
                 {{ ns.nuovo and as_timestamp(now()) - ns.ultimo < 8 and repeat.index <= 30 }}
@@ -35403,7 +35417,7 @@ automation:
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
             {%- set ns = namespace(l=[]) -%}
             {%- for t in (c if c | length == 8 else []) -%}
-              {%- if loop.index0 != indice and loop.index0 not in in_viaggio and (t | float(0)) > ts_scelta -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+              {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
           attesi: "{{ in_viaggio + nuovi }}"
@@ -35428,7 +35442,9 @@ automation:
             {%- if (te <= -18 or te_senza_offset <= -18) and comune and (fase == 0 or fase >= 2) -%}
               {{ 'congelamento' }}
             {%- elif states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and te > -18 and te_senza_offset > -18
-                  and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') and not ns.congelamento
+                  and (is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on')
+                  or (now() - states.sensor.vmc_master_delta_temp_verifica_soglia.last_changed).total_seconds()
+                  >= states('input_number.vmc_master_attesa_delta_avvio') | int(4)) and not ns.congelamento
                   and comune and (fase == 0 or fase >= 2) -%}
               {{ 'delta' }}
             {%- elif states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego"
@@ -35495,9 +35511,11 @@ automation:
             {%- elif (te <= -18 or te_senza_offset <= -18) and comune and (fase == 0 or fase >= 2) -%}
               {{ 'congelamento' }}
             {%- elif states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si' and te > -18 and te_senza_offset > -18
-                  and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') and not ns.congelamento
+                  and (is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on')
+                  or (now() - states.sensor.vmc_master_delta_temp_verifica_soglia.last_changed).total_seconds()
+                  >= states('input_number.vmc_master_attesa_delta_avvio') | int(4)) and not ns.congelamento
                   and comune and (fase == 0 or fase >= 2) -%}
-              {{ 'delta' if letta == '00001' else '' }}
+              {{ 'delta' if letta == '00001' or (letta == '00000' and allerta_scelta == 'pdr') else '' }}
             {%- elif states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego"
                   and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', 'on')
                   and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off')
@@ -35512,7 +35530,8 @@ automation:
             'pdr': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_un_solo_avvio'}.get(allerta, '') }}
       - alias: >-
           Congelamento in corso, o Δ Temp. o Lim. Δ Punto di Rugiada in corso con la VMC alla loro velocità (le condizioni
-          dei loro trigger di memoria della velocità scelta, lettura esclusa), e velocità scelta non ancora memorizzata dall'allerta ->
+          dei loro trigger di memoria della velocità scelta, lettura esclusa; il Δ Temp. anche con la VMC ancora alla
+          Velocità 0 del Lim. Δ PdR in corso alla scelta), e velocità scelta non ancora memorizzata dall'allerta ->
           la scelta non si manda alla VMC: si segna per l'allerta («CODICE|ORA|FONTE|ALLERTA») e il trigger dell'allerta
           per quella velocità la memorizza come una velocità scelta, dopo la sua attesa (Δ Temp. 4 secondi, Lim. Δ PdR 16
           secondi); a fine allerta la VMC va alla velocità scelta [Foglio Logiche C6, D6, F6, A27]
@@ -35541,13 +35560,17 @@ automation:
                     {%- set congelamento = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
                       or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
                     {%- set delta = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
-                      and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') -%}
+                      and (is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on')
+                      or (now() - states.sensor.vmc_master_delta_temp_verifica_soglia.last_changed).total_seconds()
+                      >= states('input_number.vmc_master_attesa_delta_avvio') | int(4)) -%}
                     {%- if allerta == 'congelamento' -%}
                       {%- set in_corso = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
                         or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
                     {%- elif allerta == 'delta' -%}
                       {%- set in_corso = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
-                        and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') -%}
+                        and (is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on')
+                        or (now() - states.sensor.vmc_master_delta_temp_verifica_soglia.last_changed).total_seconds()
+                        >= states('input_number.vmc_master_attesa_delta_avvio') | int(4)) -%}
                     {%- else -%}
                       {%- set in_corso = states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego"
                         and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', 'on')
@@ -35560,7 +35583,9 @@ automation:
                 {%- set congelamento = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
                   or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
                 {%- set delta = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
-                  and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') -%}
+                  and (is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on')
+                  or (now() - states.sensor.vmc_master_delta_temp_verifica_soglia.last_changed).total_seconds()
+                  >= states('input_number.vmc_master_attesa_delta_avvio') | int(4)) -%}
                 {{ 'congelamento' if allerta != 'congelamento' and congelamento else ('delta' if allerta == 'pdr' and delta else '') }}
               memoria_superiore: >-
                 {{ {'congelamento': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_congelamento',
@@ -35596,7 +35621,9 @@ automation:
                             or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
                         {%- else -%}
                           {%- set in_corso = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
-                            and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') -%}
+                            and (is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on')
+                            or (now() - states.sensor.vmc_master_delta_temp_verifica_soglia.last_changed).total_seconds()
+                            >= states('input_number.vmc_master_attesa_delta_avvio') | int(4)) -%}
                         {%- endif -%}
                         {{ is_state(memoria_superiore, 'on') or not in_corso or repeat.index >= 60 }}
           - alias: Segno per l'allerta tolto («CODICE|ORA|FONTE|memorizzata»), se nel frattempo non è arrivata una scelta nuova
@@ -35620,13 +35647,17 @@ automation:
           {%- set congelamento = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
             or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
           {%- set delta = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
-            and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') -%}
+            and (is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on')
+            or (now() - states.sensor.vmc_master_delta_temp_verifica_soglia.last_changed).total_seconds()
+            >= states('input_number.vmc_master_attesa_delta_avvio') | int(4)) -%}
           {%- if allerta == 'congelamento' -%}
             {%- set in_corso = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
               or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
           {%- elif allerta == 'delta' -%}
             {%- set in_corso = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
-              and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on') -%}
+              and (is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on')
+              or (now() - states.sensor.vmc_master_delta_temp_verifica_soglia.last_changed).total_seconds()
+              >= states('input_number.vmc_master_attesa_delta_avvio') | int(4)) -%}
           {%- else -%}
             {%- set in_corso = states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego"
               and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', 'on')
@@ -35759,19 +35790,18 @@ automation:
   - id: "vmc_master_ripartenza_della_vmc"                                       # [CONFIGURAZIONE, 3 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI]
     alias: "VMC Master - Ripartenza della VMC"
     description: >
-      Se la velocità della VMC torna leggibile senza un comando dopo un'interruzione (letture fallite, oppure Home
-      Assistant appena riavviato) e dopo l'ultima lettura di prima non è stato mandato nessun comando di un'altra velocità
-      (Automazione VMC Master, Calendario, Rimando della Scelta o tasto della finestra Telecomando), vale come un taglio
-      della corrente troppo breve per essere rilevato come Black-Out (32 Secondi OFF-Line) o avvenuto a Home Assistant
-      spento: si rimanda l'ultima velocità letta prima dell'interruzione, come dopo un
-      Black-Out. Si accende la spia del Black-Out di quella velocità e il ripristino del Black-Out la rimanda dopo 32
-      Secondi con la VMC ON-Line (dopo un riavvio di Home Assistant, a 1° gruppo del riallineamento riattivato),
-      ripetendo il comando finché la VMC lo esegue; durante una Fascia del Calendario si accende invece la Spia Black-Out
-      del Calendario e dopo 32 Secondi riparte la Fascia. Fino al ripristino le allerte restano ferme, come dopo un
-      Black-Out, e non prendono la velocità della ripartenza né la velocità rimandata come una scelta dell'utente; una
-      velocità scelta dall'utente prima del ripristino resta. Non scatta se la VMC era già a Velocità 1, con un Black-Out
-      già rilevato o un ripristino già in attesa, con la Fascia già in ripartenza o con un Comando non eseguito in
-      attesa. Limite: una Velocità 1 scelta dall'App Air Guard o dal telecomando della VMC mentre la velocità non si
+      Se dopo un'interruzione della lettura (letture fallite, oppure Home Assistant appena riavviato) la velocità si
+      legge a Velocità 1 senza che nessun comando l'abbia chiesta (dopo l'ultima lettura di prima nessun comando di
+      un'altra velocità: Automazione VMC Master, Calendario, Rimando della Scelta o tasto della finestra Telecomando), si
+      rimanda l'ultima velocità letta prima dell'interruzione, ripetendo il comando finché la VMC lo esegue. Il rimando
+      usa il ripristino del Black-Out: si accende la spia del Black-Out di quella velocità e il comando parte dopo 32
+      Secondi con la VMC ON-Line (dopo un riavvio di Home Assistant, a 1° gruppo del riallineamento riattivato); durante
+      una Fascia del Calendario si accende invece la Spia Black-Out del Calendario e dopo 32 Secondi riparte la Fascia.
+      Fino al ripristino le allerte restano ferme e non prendono la velocità letta né la velocità rimandata come una
+      scelta dell'utente; una velocità scelta dall'utente prima del ripristino resta. Non scatta se l'ultima velocità
+      letta prima dell'interruzione era la Velocità 1. Non scatta nemmeno con un Black-Out già rilevato o un ripristino
+      già in attesa, con la Fascia già in ripartenza o con un Comando non eseguito in attesa. Limite: una Velocità 1
+      scelta dall'App Air Guard o dal telecomando della VMC mentre la velocità non si
       leggeva (o a Home Assistant spento) non viene riconosciuta come una scelta e viene sostituita dalla velocità di
       prima.
       I tempi dell'automazione non cambiano.
@@ -35799,8 +35829,8 @@ automation:
       scelta: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] }}"
     conditions:
       - alias: >-
-          Velocità della VMC letta di nuovo, a Velocità 1, dopo un'interruzione della lettura (letture fallite o Home
-          Assistant appena riavviato), da meno del tempo di ripristino del Black-Out
+          Prima lettura dopo un'interruzione della lettura (letture fallite o Home Assistant appena riavviato) con la
+          velocità letta a Velocità 1, da meno dell'attesa del ripristino (32 Secondi)
         condition: template
         value_template: >-
           {%- set m = states.sensor.vmc_master_status_ventola_memorizzata -%}
@@ -35813,8 +35843,8 @@ automation:
         value_template: "{{ codice_prima in [0, 2, 3, 4, 5, 6, 7] }}"
       - alias: >-
           Nessun comando di un'altra velocità dopo l'ultima lettura di prima dell'interruzione, né dell'automazione né da un
-          tasto della finestra Telecomando (la Velocità 1 non è stata chiesta e nessun comando di un'altra velocità è
-          ancora in viaggio)
+          tasto della finestra Telecomando (nessun comando ha chiesto la velocità letta e nessun comando di un'altra
+          velocità è ancora in viaggio)
         condition: template
         value_template: >-
           {%- set ns = namespace(comando=false) -%}

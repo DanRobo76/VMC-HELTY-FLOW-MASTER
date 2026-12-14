@@ -141,7 +141,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # variabili ``scelta`` ed ``eseguito`` (la condizione della scelta cambia testo, resta una), +6 le variabili
     # ``in_viaggio``, ``latenza`` e ``spiegata``, i comandi in viaggio aggiornati dalla lettura, la condizione e il
     # valore del comando o tasto messo in viaggio
-    assert sum(inv.modelli.values()) == 3509
+    # 10.3.13 (audit B1-N3, GEM|354 e GEM|2684): +1, la variabile ``pari_alla_scelta`` del Rimando della Scelta (i
+    # comandi in viaggio annotati nello stesso decimo di secondo della scelta)
+    assert sum(inv.modelli.values()) == 3510
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -166,7 +168,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # ``eseguito`` del Registro (la condizione della scelta cambia testo)
     # 10.3.13 (audit della 10.3.12 pubblicata, B1-N4, B1-N5, B1-N2): +4 nel Registro Comandi e Scelte (gli stessi
     # testi contati sopra: 6 nuovi, 2 non più usati; la condizione della scelta cambia testo)
-    assert len(inv.posti) == 1106
+    # 10.3.13 (audit B1-N1): +12, i controlli dei cicli del riavvio degli Inquinanti con SCELTA salvo la
+    # Velocità 0 (il ciclo del ritorno dell'Umidità cambia testo); audit B1-N3 e B1-X3: i testi del Rimando
+    # della Scelta cambiano senza modelli nuovi; audit B1-N3 (GEM|354 e GEM|2684): +1, la variabile
+    # ``pari_alla_scelta`` del Rimando della Scelta
+    assert len(inv.posti) == 1119
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -194,9 +200,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.12 (audit 10.3.12, A2-D1): +705 ``last_reported``, l'ora dell'ultima lettura riuscita dello
     # stato ventola nei 705 controlli «velocità raggiunta letta dopo il comando» dei cicli di conferma;
     # 10.3.12 (audit 10.3.12, A2-R1b): +1 ``last_changed``, l'ora dell'ultima lettura valida annotata
-    # dal Registro Comandi e Scelte alla lettura fallita
+    # dal Registro Comandi e Scelte alla lettura fallita; 10.3.13 (audit B1-X3): +8 ``last_changed``, il Δ Temp.
+    # che vale iniziato dopo l'attesa del suo trigger anche nelle altre letture del Rimando della Scelta (allerta
+    # alla scelta e dopo l'attesa, attesa della memoria, allerta superiore e sua attesa, condizione del rimando)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1011,
+        "last_changed": 1019,
         "context": 11,
         "last_reported": 706,
     }

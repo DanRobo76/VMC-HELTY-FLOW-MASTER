@@ -59,8 +59,14 @@ from .traduci_jinja import NonTraducibile
 # 10.3.13 (audit della 10.3.12 pubblicata, B1-N4, B1-N5, B1-N2): nel Registro Comandi e Scelte 6 modelli nuovi (comandi
 # in viaggio) e 2 tolti (variabili ``scelta`` ed ``eseguito``); in ordine di testo spostano di 3 dal quinto al decimo e
 # di 4 gli ultimi tre (stessi testi, controllato modello per modello).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0388", "m0395", "m0399", "m0400", "m0403", "m0404", "m0429",
-              "m0869", "m1038"]
+# 10.3.13 (audit B1-N1, B1-N3, B1-X3): i 12 modelli nuovi dei cicli del riavvio degli Inquinanti (SCELTA salvo la Velocità 0)
+# vengono prima degli ultimi due e li spostano di 12 (stessi testi); i modelli del Rimando restano agli stessi numeri.
+# 10.3.13 (audit B1-N3, GEM|354 e GEM|2684): il modello nuovo del Rimando (la variabile ``pari_alla_scelta``) sposta
+# di 1 gli ultimi tre (m0425, m0877 e m1046; stessi testi, controllato).
+# Unione 10.3.13 (Registro + allerte): i primi dieci come il Registro, gli ultimi tre spostati di 4 + 13
+# (stessi testi, controllato).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0388", "m0395", "m0399", "m0400", "m0403", "m0404", "m0430",
+              "m0882", "m1051"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
