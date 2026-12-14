@@ -955,7 +955,10 @@ async def test_modelli_come_home_assistant(
     # ``pari_alla_scelta`` del Rimando della Scelta; 10.3.13 (audit B1-X2 e B1-X4): +18, i testi nuovi dei passi della
     # velocità scelta dopo l'evento che fa ripartire gli Inquinanti, della velocità tenuta alla fine del Δ Temp. e
     # delle allerte con un'attesa (con il suo ciclo di conferma) e della condizione nuova del Rimando della Scelta
-    assert len(sorgenti) == 1137
+    # ``pari_alla_scelta`` del Rimando della Scelta; 10.3.13 (audit B1-X1): +5 nel Rimando della Scelta (le
+    # variabili ``comandi_alla_decisione`` e ``contemporanei``, valore iniziale e comandi mandati nello stesso
+    # istante del primo rimando, la condizione e la fine dell'attesa del loro arrivo)
+    assert len(sorgenti) == 1142
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

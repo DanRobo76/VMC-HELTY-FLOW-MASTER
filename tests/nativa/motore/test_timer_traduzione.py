@@ -68,8 +68,13 @@ from .traduci_jinja import NonTraducibile
 # 10.3.13 (audit B1-X2 e B1-X4): i 18 modelli nuovi (velocità scelta dopo l'evento che fa ripartire gli Inquinanti,
 # velocità tenuta alla fine del Δ Temp. e delle allerte con un'attesa, condizione nuova del Rimando) spostano di 1 dal
 # quinto all'undicesimo e di 18 gli ultimi due (stessi testi, controllato modello per modello).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0389", "m0396", "m0400", "m0401", "m0404", "m0405", "m0431",
-              "m0900", "m1069"]
+# 10.3.13 (audit B1-X1): i 5 modelli nuovi del Rimando (i comandi mandati nello stesso istante del primo rimando e
+# l'attesa del loro arrivo) spostano di 1 dal quinto al decimo e di 5 gli ultimi tre (stessi testi, controllato
+# modello per modello).
+# Dopo l'unione di B1-X2/B1-X4 e B1-X1: +2 dal quinto al decimo, +6 l'undicesimo, +23 gli ultimi due (le due
+# serie sopra sommate, stessi testi).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0390", "m0397", "m0401", "m0402", "m0405", "m0406", "m0436",
+              "m0905", "m1074"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

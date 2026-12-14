@@ -461,10 +461,24 @@ CORREZIONI_10312 = (
 )
 
 
+# 10.3.13 (audit della 10.3.12, B2-N2): regola del proprietario, mai la Velocità 1 nella
+# stessa frase del ritorno della corrente o del Black-Out. Il comando dato spegnendo
+# l'interruttore del Calendario con Inquinanti presenti resta detto come nel Foglio Logiche
+# A27 («SALVO INQUINANTI»: la VMC si arresta quando rientrano), senza nominarne la velocità.
+CORREZIONI_10313 = (
+    Testo(
+        "al ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità 1, se"
+        " l'interruttore è stato spento con Inquinanti presenti);",
+        "al ritorno della corrente la VMC si arresta dopo 32 Secondi (se l'interruttore è stato"
+        " spento con Inquinanti presenti, si arresta quando rientrano);",
+    ),
+)
+
+
 def correggi_10312(testo: str) -> str:
     """``testo`` (la voce 17 della scheda della beta, che resta com'è) con le correzioni della
-    10.3.12 che hanno anche la descrizione dell'automazione e la scheda nativa."""
-    for correzione in CORREZIONI_10312:
+    10.3.12 e della 10.3.13 che hanno anche la descrizione dell'automazione e la scheda nativa."""
+    for correzione in (*CORREZIONI_10312, *CORREZIONI_10313):
         testo = modello_testo(correzione.prima).sub(lambda _m, c=correzione: c.dopo, testo)
     return testo
 
@@ -965,8 +979,9 @@ TESTI = (
         "(per esempio all'85° giorno la media di 12 Settimane va dal 2° all'85° giorno).",
         "(per esempio dopo 85 giorni la media di 12 Settimane non contiene più il 1° giorno).",
     ),
-    # 10.3.12: le correzioni della voce 17 che ha anche la descrizione dell'automazione
+    # 10.3.12 e 10.3.13: le correzioni della voce 17 che ha anche la descrizione dell'automazione
     *CORREZIONI_10312,
+    *CORREZIONI_10313,
     # 10.3.12 (A5-R2, A2-N3): la Nota VMC di nuovo ON-Line della voce 1, senza «la VMC riparte
     # da sola a velocità 1» (regola 4 del proprietario)
     Testo(

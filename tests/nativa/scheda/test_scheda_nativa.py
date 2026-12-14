@@ -269,7 +269,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # della voce 1, i 2 titoli «Finestra Telecomando.» delle voci 2 e 3 e la «Zona Notte»
         # della voce 8; 10.3.13 (B1-X4): + i 5 testi della voce 17 sulla velocità dell'allerta
         # scelta nell'attesa della fine allerta (Δ Temp., 2; Inquinanti, Lim. Δ PdR, Umidità)
-        "testo": 188,
+        # della voce 8; 10.3.13: + il Black-Out a fine Fascia con Inquinanti della voce 17
+        # senza la Velocità 1 (CORREZIONI_10313)
+        "testo": 189,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -293,7 +295,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     # dell'elenco (la data dei totali dell'aria scambiata, interna); 10.3.13: + 1 voce dell'elenco
     # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna); + 1 (id di adesso, B4-N1)
     # e + 5 testi della voce 17 (B1-X4)
-    assert sum(per_tipo.values()) == 2567
+    # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna); + 1 (id di adesso, B4-N1);
+    # + 1 testo della voce 17 (Black-Out a fine Fascia con Inquinanti senza la Velocità 1, B2-N2)
+    assert sum(per_tipo.values()) == 2568
 
 
 # ------------------------------------------------------------------------ i testi

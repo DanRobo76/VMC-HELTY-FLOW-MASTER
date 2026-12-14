@@ -31,7 +31,8 @@ CO2 = "sensor.vmc_master_alert_monitoraggio_co2"
 VOC = "sensor.vmc_master_alert_monitoraggio_voc"
 MEMORIE_INQ = [f"input_boolean.vmc_master_spia_velocita_{s}_co2_o_voc" for s in
                ("0", "1", "2", "3", "4", "notturna", "iperventilazione", "freecooling")]
-STOP = "Velocità 1 scelta dall'utente dopo il ritorno della corrente mantenuta (nessun ripristino)"
+# 10.3.13 (audit B2-N2): il motivo dello stop senza il ritorno della corrente (regola del proprietario sulla Velocità 1)
+STOP = "Velocità 1 scelta dall'utente mantenuta (nessun ripristino)"
 CODICI = {"Velocità 0": "00000", "Velocità 1": "00001", "Velocità 2": "00002", "Velocità 3": "00003",
           "Velocità 4": "00004", "Iperventilazione": "00005", "Notturna": "00006", "Free Cooling": "00007"}
 
