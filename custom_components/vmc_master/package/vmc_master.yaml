@@ -35365,6 +35365,15 @@ automation:
         condition: template
         value_template: "{{ in_viaggio | length > 0 }}"
       - alias: >-
+          Velocità dell'allerta (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada) scelta nell'attesa della
+          fine allerta -> niente da rimandare: la scelta non cambia nulla e decide il ripristino di fine allerta, che
+          tiene la velocità scelta durante l'allerta e non ancora memorizzata [Foglio Logiche D6, E6, F6]
+        condition: template
+        value_template: >-
+          {{ not (allerta_scelta == 'delta' and codice == '00001' and not is_state('sensor.vmc_master_delta_temp_verifica_soglia', 'Si')
+          or allerta_scelta == 'pdr' and codice == '00000'
+          and not is_state('sensor.vmc_master_punto_di_rugiada_verifica_confronto', "Se ne sconsiglia l'impiego")) }}
+      - alias: >-
           Attesa dell'arrivo del comando in viaggio: 8 secondi dall'ultimo invio delle sue velocità (il ciclo di
           conferma può ripeterlo), al massimo 30 secondi; si ferma se l'automazione manda una velocità nuova, anche
           la stessa del comando in viaggio mandata di nuovo più di 1 secondo dopo la scelta (il ciclo di conferma si
