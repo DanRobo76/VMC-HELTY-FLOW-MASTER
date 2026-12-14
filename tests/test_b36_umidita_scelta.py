@@ -229,11 +229,19 @@ async def test_velocita_0_e_ripresa_free_come_prima(hass: HomeAssistant) -> None
 def test_descrizione_e_scheda_aggiornate() -> None:
     """Tempo dell'Umidità e 2 righe della tabella del cambio di velocità, nella descrizione e nella scheda (voce 17 e
     tabella HTML); l'uguaglianza dei testi la controlla test_b36_coerenza_testi."""
+    from tests.nativa.scheda.traduci_scheda import correggi_10312
+
     descrizione = " ".join((PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8").split())
-    scheda = " ".join((PKG / "vmc_master_scheda_manuale_interfaccia.txt").read_text(encoding="utf-8").split())
+    # 10.3.13 (B1-X4): la scheda della beta resta com'è; la riga dell'Umidità avviata da Velocità 0 ha la frase nuova
+    # sulla Velocità di avvio scelta nell'attesa della fine Umidità (descrizione, scheda nativa e correzioni 10.3.12).
+    scheda = " ".join(correggi_10312((PKG / "vmc_master_scheda_manuale_interfaccia.txt").read_text(
+        encoding="utf-8")).split())
     for testo in (descrizione, scheda):
         assert testo.count("mantenuta a fine Umidità (se l'Umidità finisce prima che sia memorizzata, la Velocità "
                            "scelta resta)") == 1
         assert testo.count("mantenuta a fine Umidità (se l'Umidità finisce prima che sia memorizzata, resta la "
-                           "Velocità scelta)") == 2
+                           "Velocità scelta)") == 1
+        assert testo.count("mantenuta a fine Umidità (se l'Umidità finisce prima che sia memorizzata, resta la "
+                           "Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie la Velocità di "
+                           "avvio)") == 1
         assert "mantenuta a fine Umidità;" not in testo
