@@ -104,7 +104,8 @@ MOTORE (sotto le costanti):
   che la rimette o la spegne; il colore fisso che la lampadina non mostra più (riaccesa con
   il suo colore di partenza, un'altra automazione: ``come_mandata``; dalla 10.3.12 anche
   diventata bianca, con la saturazione: ``colore_vicino``; il colore come lo mostra una
-  lampadina Hue, anche «gamut B», vale come il suo: ``rese_hue``) si rimanda, al massimo
+  lampadina Hue, anche «gamut B», vale come il suo: ``rese_hue``; dalla 10.3.13 solo quello
+  del gamut che la lampadina mostra davvero, ``SegnaleLuminoso._gamut``) si rimanda, al massimo
   ``CORREZIONI_MAX`` volte per colore (dalla 10.3.11 per lampadina). Dalla 10.3.7 una
   chiamata senza risposta dopo ``TEMPO_MASSIMO_SECONDI`` vale come non riuscita (si ripete,
   prima restava in corso per sempre); in un gruppo il colore fisso si controlla lampadina per lampadina: quella che
@@ -164,7 +165,7 @@ import logging
 import math
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
-from functools import cache, partial
+from functools import cache, lru_cache, partial
 from typing import TYPE_CHECKING, Any
 
 import probatio
@@ -522,23 +523,31 @@ bianco freddo è vicino all'azzurro (hs (210, 15)): una lampadina diventata bian
 il colore del segnale e il colore non si rimetteva. Da 60 valgono ancora i colori delle
 lampadine che non arrivano al colore pieno (Hue «gamut A»: viola hs (262, 67), azzurro
 (188, 72); «gamut C»: azzurro (188, 78), giallo (49, 79))."""
-TINTE_DEI_BIANCHI = (20.0, 40.0)
+TINTE_DEI_BIANCHI = (15.0, 40.0)
 """10.3.12: le tinte (gradi) dei bianchi caldi, vicine al rosso e al giallo del segnale: fra
 queste tinte nessun colore della lampadina vale come un colore del segnale, a qualunque
-saturazione. Per Home Assistant i bianchi da circa 1200 a 5000 K hanno la tinta fra 20 e 31
+saturazione (salvo il colore come lo mostra la lampadina Hue del gamut ricordato,
+``colore_vicino``). Per Home Assistant i bianchi da 1000 a 5000 K hanno la tinta fra 15,5 e 31
 gradi (con la saturazione da 60 in su mai oltre 36: i due bianchi di una rgbww quasi spenti), anche quelli che arrivano come colore a una lampadina rgb, rgbw, rgbww o xy senza la
-temperatura di colore (2700 K → hs (28.4, 65.7); 2200 K → hs (29.8, 84.6) e, in xy, (29.7,
-83.1); 2000 K → hs (30.6, 94.5); il solo bianco caldo di una rgbww (0, 0, 0, 0, 255) → hs
-(30.6, 94.5)); quelli più freddi hanno la saturazione sotto ``SATURAZIONE_MIN`` (5000 K → hs
-(27, 19); 6500 K → (49, 2)). Il rosso e il giallo resi dalle lampadine stanno fuori: rosso Hue
-«gamut A» hs (359.3, 100), «gamut B» (16.5, 100), «gamut C» (10.1, 100); giallo da 49 gradi
-in su (Hue «gamut B» (49.1, 78), «gamut C» (49.3, 79)), e anche un giallo appena più
-arancio chiesto da un'altra automazione (fino a 6 gradi meno) che una Hue «gamut B» o «gamut C»
-mostra da 42 gradi in su (hs (42.3, 81.2)). 10.3.12 (audit della 10.3.12, A3-N1): prima le
-tinte erano 15-45 e da una saturazione di 75 il colore valeva ancora come il rosso o il giallo:
-i bianchi da 2000 a 2400 K e il canale bianco caldo delle rgbww valevano come il colore del
-segnale e il colore non si rimetteva; con 20-45 quel giallo vicino su una Hue valeva come un
-colore cambiato da altri (un comando in più e una correzione consumata)."""
+temperatura di colore (1000 K → hs (15.6, 100), in xy (16, 98.4); 1190 K → (19.8, 100); 2700 K
+→ hs (28.4, 65.7); 2200 K → hs (29.8, 84.6) e, in xy, (29.7, 83.1); 2000 K → hs (30.6, 94.5); il
+solo bianco caldo di una rgbww (0, 0, 0, 0, 255) → hs (30.6, 94.5)); quelli più freddi hanno la
+saturazione sotto ``SATURAZIONE_MIN`` (5000 K → hs (27, 19); 6500 K → (49, 2)). Il rosso e il
+giallo resi dalle lampadine stanno fuori: rosso Hue «gamut A» hs (359.3, 100), «gamut C»
+(10.1, 100); giallo da 49 gradi in su (Hue «gamut B» (49.1, 78), «gamut C» (49.3, 79)), e anche
+un giallo appena più arancio chiesto da un'altra automazione (fino a 6 gradi meno) che una Hue
+«gamut B» o «gamut C» mostra da 42 gradi in su (hs (42.3, 81.2)). 10.3.12 (audit della 10.3.12,
+A3-N1): prima le tinte erano 15-45 e da una saturazione di 75 il colore valeva ancora come il
+rosso o il giallo: i bianchi da 2000 a 2400 K e il canale bianco caldo delle rgbww valevano come
+il colore del segnale e il colore non si rimetteva; con 20-45 quel giallo vicino su una Hue
+valeva come un colore cambiato da altri (un comando in più e una correzione consumata).
+10.3.13 (audit della 10.3.12 pubblicata, B3-N3): da 15 gradi, prima da 20: i bianchi sotto
+1200 K (tinta 15,5-19,8) valevano come il rosso e il colore non si rimetteva; un rosso più
+arancio di 15 gradi vale come un bianco (è lo stesso colore di un bianco da 1000 K). Il rosso di
+una Hue «gamut B» (16.5, 100) sta fra queste tinte: vale come il rosso del segnale solo come
+colore della «gamut B» ricordata per la lampadina (``SegnaleLuminoso._gamut``). Limite: una Hue
+«gamut B» mostra i bianchi sotto 1300 K come il suo rosso (1000 K (16, 98.4), 1250 K (20.2,
+96.5)): valgono come il rosso."""
 GAMUT_HUE = (
     color_util.GamutType(
         color_util.XYPoint(0.704, 0.296),
@@ -573,9 +582,35 @@ mostra i colori pieni lo mostra entro ``TOLLERANZA_TINTA`` (prima, con 5, un com
 una correzione consumata). I bianchi stanno più lontani: dal colore reso meno saturo,
 l'azzurro «gamut B», i bianchi fino a 11000 K distano almeno 9,1 (11000 K su una «gamut B»,
 hs (238.8, 18.8)) e quelli che la lampadina mostra come li riceve almeno 9,9 (12000 K, hs
-(220.8, 25.1)). Limite: una Hue «gamut B» mostra un bianco da circa 11500 K come un azzurro
+(220.8, 25.1)). Limite: una Hue «gamut B» mostra un bianco da 11300 K in su come un azzurro
 vicino al suo (hs (238.8, 19.6)), che vale come l'azzurro (le Hue hanno la temperatura di
-colore: un bianco chiesto in kelvin non arriva in xy)."""
+colore: un bianco chiesto in kelvin non arriva in xy). 10.3.13 (audit della 10.3.12 pubblicata,
+B3-N1): solo la resa del gamut ricordato per la lampadina (``SegnaleLuminoso._gamut``): prima
+le rese dei tre gamut valevano per ogni lampadina in xy e un verde-lime (66.4, 73.7) o un
+lavanda (241.7, 27.8) messi da un'altra automazione su una Hue «gamut A» o «gamut C» o su una
+lampadina xy di un'altra marca valevano come il verde e l'azzurro del segnale."""
+TOLLERANZA_RICONOSCIMENTO = 2.0
+"""10.3.13 (audit della 10.3.12 pubblicata, B3-N1): distanza nel cerchio dei colori entro cui il
+colore che una lampadina in xy scrive dopo un comando del colore del segnale è la resa di un
+gamut Hue (``gamut_riconosciuto``; il bridge e Home Assistant arrotondano meno di 1, le rese
+dei gamut di uno stesso colore che non vale già come il colore distano più di 11)."""
+GAMUT_RICHIESTE = color_util.GamutType(
+    *(
+        color_util.XYPoint(*color_util.color_RGB_to_xy(*rgb))
+        for rgb in ((255, 0, 0), (0, 255, 0), (0, 0, 255))
+    )
+)
+"""10.3.13 (audit della 10.3.12 pubblicata, B3-N2): il triangolo (xy) dei colori che Home
+Assistant manda a una lampadina in xy (i colori pieni, saturazione 100, sono sul bordo)."""
+BORDO_GAMUT = 0.0005
+"""10.3.13 (audit della 10.3.12 pubblicata, B3-N2): distanza (xy) dal bordo del triangolo di una
+Hue entro cui il suo colore è un colore portato lì dal bridge (lo dice con 4 decimali)."""
+PASSO_TAGLIO = 0.004
+"""10.3.13 (audit della 10.3.12 pubblicata, B3-N2): il passo (xy) con cui ``vicino_tagliato``
+cerca i colori che il bridge porta sul bordo, fino a ``LUNGHEZZA_TAGLIO``."""
+LUNGHEZZA_TAGLIO = 0.6
+"""10.3.13 (audit della 10.3.12 pubblicata, B3-N2): fin dove (xy) ``vicino_tagliato`` cerca i
+colori che il bridge porta sul bordo (oltre il triangolo dei colori di Home Assistant)."""
 TOLLERANZA_LUMINOSITA = 26
 """Luminosità (0-255, circa il 10 %) entro cui la lampadina vale come quella mandata."""
 RICORDO_CHIAMATE_SECONDI = CONTEXT_RECENT_TIME_SECONDS
@@ -1119,24 +1154,122 @@ def nel_cerchio(tinta: Any) -> tuple[float, float]:
     return float(tinta[1]) * math.cos(angolo), float(tinta[1]) * math.sin(angolo)
 
 
-def colore_vicino(tinta: Any, colore: tuple[int, int, int], modo: Any = None) -> bool:
+def gamut_riconosciuto(tinta: Any, colore: Iterable[int]) -> int | None:
+    """10.3.13 (audit della 10.3.12 pubblicata, B3-N1): il gamut (``GAMUT_HUE``, l'indice) di una
+    lampadina Hue che mostra il colore ``colore`` del segnale come ``tinta`` (``hs_color``, entro
+    ``TOLLERANZA_RICONOSCIMENTO`` dalla resa, ``rese_hue``), fra quelli la cui resa non vale già
+    come il colore (``colore_vicino``: il verde, l'azzurro e il rosso di una «gamut B»); None se
+    non è nessuno."""
+    colore = tuple(colore)
+    for gamut, resa in enumerate(rese_hue(colore)):
+        if (
+            not colore_vicino(resa, colore)
+            and math.dist(nel_cerchio(tinta), nel_cerchio(resa)) <= TOLLERANZA_RICONOSCIMENTO
+        ):
+            return gamut
+    return None
+
+
+def _uscite(punto: Any, gamut: Any) -> list[tuple[float, float]]:
+    """10.3.13 (audit della 10.3.12 pubblicata, B3-N2): le direzioni (xy, lunghe 1) che
+    escono dal triangolo ``gamut`` dal ``punto`` del suo bordo (entro ``BORDO_GAMUT``): la
+    perpendicolare al lato o, a un vertice, quelle fra le perpendicolari dei suoi due lati.
+    Nessuna se il punto è dentro."""
+    vertici = (gamut.red, gamut.green, gamut.blue)
+    normali: list[tuple[float, float]] = []
+    for lato in range(3):
+        a, b, terzo = vertici[lato], vertici[(lato + 1) % 3], vertici[(lato + 2) % 3]
+        vicino = color_util.get_closest_point_to_line(a, b, punto)
+        if color_util.get_distance_between_two_points(punto, vicino) > BORDO_GAMUT:
+            continue
+        nx, ny = b.y - a.y, a.x - b.x
+        # verso fuori: dalla parte opposta al terzo vertice (in qualunque ordine i vertici)
+        verso = math.copysign(1.0, -(nx * (terzo.x - a.x) + ny * (terzo.y - a.y)))
+        lunghezza = math.hypot(nx, ny) * verso
+        normali.append((nx / lunghezza, ny / lunghezza))
+    if len(normali) < 2:
+        return normali
+    (ax, ay), (bx, by) = normali
+    uscite = []
+    for passo in range(9):
+        frazione = passo / 8
+        dx, dy = ax * (1 - frazione) + bx * frazione, ay * (1 - frazione) + by * frazione
+        lunghezza = math.hypot(dx, dy)
+        uscite.append((dx / lunghezza, dy / lunghezza))
+    return uscite
+
+
+@lru_cache(maxsize=1024)
+def vicino_tagliato(xy: tuple[float, float], colore: tuple[int, ...], gamut: int) -> bool:
+    """10.3.13 (audit della 10.3.12 pubblicata, B3-N2): il colore ``xy`` di una lampadina Hue del
+    ``gamut`` (indice in ``GAMUT_HUE``) è un colore vicino a ``colore`` del segnale (che vale su
+    una lampadina che mostra i colori pieni: ``colore_vicino``) che la lampadina non sa fare e
+    che il bridge ha portato al punto più vicino del suo triangolo. Quel punto sta sul bordo e i
+    colori che il bridge porta lì stanno sulle rette che ne escono (``_uscite``): si cercano fino
+    a ``LUNGHEZZA_TAGLIO``, solo fra i colori che Home Assistant manda (``GAMUT_RICHIESTE``)."""
+    punto = color_util.XYPoint(*xy)
+    for dx, dy in _uscite(punto, GAMUT_HUE[gamut]):
+        for passo in range(1, round(LUNGHEZZA_TAGLIO / PASSO_TAGLIO) + 1):
+            fuori = (xy[0] + dx * passo * PASSO_TAGLIO, xy[1] + dy * passo * PASSO_TAGLIO)
+            if not color_util.check_point_in_lamps_reach(fuori, GAMUT_RICHIESTE):
+                # appena fuori: il colore pieno sul bordo dei colori di Home Assistant
+                bordo = color_util.get_closest_point_to_point(fuori, GAMUT_RICHIESTE)
+                if math.dist(bordo, fuori) > PASSO_TAGLIO:
+                    continue
+                fuori = bordo
+            if colore_vicino(color_util.color_xy_to_hs(*fuori), colore):
+                return True
+    return False
+
+
+def colore_vicino(
+    tinta: Any, colore: Iterable[int], gamut: int | None = None, xy: Any = None
+) -> bool:
     """Il colore ``tinta`` (``hs_color``) vale come ``colore`` del segnale: la tinta entro
     ``TOLLERANZA_TINTA`` dalla sua e (10.3.12, prima ``tinta_vicina``: solo la tinta) la
     saturazione da ``SATURAZIONE_MIN`` in su; mai fra le ``TINTE_DEI_BIANCHI`` (10.3.12, audit
     della 10.3.12, A3-N1: prima da una saturazione di 75): un bianco non vale come un colore.
-    10.3.12 (audit della 10.3.12, A3-N2): per una lampadina in xy (``modo``, il suo
-    ``color_mode``) vale anche il colore come lo mostra una lampadina Hue (``rese_hue``, entro
-    ``TOLLERANZA_RESA``): prima il verde e l'azzurro di una Hue «gamut B» valevano come un
-    colore cambiato da altri, il colore si rimandava subito e le correzioni si consumavano."""
+    10.3.12 (audit della 10.3.12, A3-N2): per una lampadina in xy vale anche il colore come lo
+    mostra una lampadina Hue (``rese_hue``, entro ``TOLLERANZA_RESA``): prima il verde e l'azzurro
+    di una Hue «gamut B» valevano come un colore cambiato da altri, il colore si rimandava subito
+    e le correzioni si consumavano.
+
+    10.3.13 (audit della 10.3.12 pubblicata): ``gamut`` è il gamut che la lampadina in xy mostra
+    davvero (``SegnaleLuminoso._gamut``, riconosciuto dal colore che scrive dopo un comando del
+    segnale; None per le altre lampadine e per i modi non xy). Vale solo la resa di quel gamut
+    (B3-N1: prima le rese dei tre gamut per ogni lampadina in xy: un verde-lime o un lavanda
+    messi da altri su una Hue «gamut A» o «gamut C» o su una lampadina xy di un'altra marca non
+    si rimettevano), anche fra le ``TINTE_DEI_BIANCHI`` (il rosso «gamut B», B3-N3); e (B3-N2) vale
+    anche un colore che la lampadina mostra come mostra il colore del segnale (la tinta entro
+    ``TOLLERANZA_TINTA`` e almeno la stessa saturazione, come la regola di base), se è un colore
+    vicino portato dal bridge sul bordo del suo triangolo (``vicino_tagliato``, con il colore
+    ``xy``): prima su una «gamut B» un azzurro vicino da 6 gradi verso il blu si rimetteva. Un
+    colore meno saturo no: su una «gamut B» un azzurro vicino verso il verde è mostrato come un
+    bianco freddo (da 6 gradi come uno da 11000 K) e un bianco non vale come un colore."""
+    colore = tuple(colore)
+    resa = None if gamut is None else rese_hue(colore)[gamut]
+    if resa is not None and math.dist(nel_cerchio(tinta), nel_cerchio(resa)) <= TOLLERANZA_RESA:
+        return True
     if TINTE_DEI_BIANCHI[0] <= float(tinta[0]) % 360 <= TINTE_DEI_BIANCHI[1]:
         return False
-    distanza = abs(float(tinta[0]) - color_util.color_RGB_to_hs(*colore)[0]) % 360
-    if min(distanza, 360 - distanza) <= TOLLERANZA_TINTA and float(tinta[1]) >= SATURAZIONE_MIN:
+    if (
+        gradi(tinta[0], color_util.color_RGB_to_hs(*colore)[0]) <= TOLLERANZA_TINTA
+        and float(tinta[1]) >= SATURAZIONE_MIN
+    ):
         return True
-    return modo == ColorMode.XY and any(
-        math.dist(nel_cerchio(tinta), nel_cerchio(resa)) <= TOLLERANZA_RESA
-        for resa in rese_hue(tuple(colore))
+    return (
+        resa is not None
+        and xy is not None
+        and gradi(tinta[0], resa[0]) <= TOLLERANZA_TINTA
+        and float(tinta[1]) >= resa[1]
+        and vicino_tagliato((float(xy[0]), float(xy[1])), colore, gamut)
     )
+
+
+def gradi(prima: Any, dopo: Any) -> float:
+    """10.3.13: i gradi fra le tinte ``prima`` e ``dopo`` (0-180, sul cerchio dei colori)."""
+    distanza = abs(float(prima) - float(dopo)) % 360
+    return min(distanza, 360 - distanza)
 
 
 def luce_vicina(luce: Any, luminosita: int) -> bool:
@@ -1144,19 +1277,25 @@ def luce_vicina(luce: Any, luminosita: int) -> bool:
     return abs(float(luce) - round(luminosita * 255 / 100)) <= TOLLERANZA_LUMINOSITA
 
 
-def come_mandata(stato: State, colore: tuple[int, int, int], luminosita: int) -> bool:
+def come_mandata(
+    stato: State, colore: tuple[int, int, int], luminosita: int, gamut: int | None = None
+) -> bool:
     """Se la lampadina mostra il colore fisso mandato (``colore`` alla ``luminosita`` %):
     accesa, in un modo a colori, con il colore e la luminosità vicini (``colore_vicino``: tinta
-    e, dalla 10.3.12, saturazione e il colore reso da una lampadina Hue; ``luce_vicina``).
-    Senza tinta o luminosità negli attributi vale come uguale."""
+    e, dalla 10.3.12, saturazione e il colore reso da una lampadina Hue; dalla 10.3.13 solo del
+    ``gamut`` ricordato per la lampadina, se è in xy; ``luce_vicina``). Senza tinta o luminosità
+    negli attributi vale come uguale."""
     attributi = stato.attributes
     if stato.state != STATE_ON or attributi.get(ATTR_COLOR_MODE) not in MODI_A_COLORI:
         return False
     tinta, luce = attributi.get(ATTR_HS_COLOR), attributi.get(ATTR_BRIGHTNESS)
     if tinta is None or luce is None:
         return True
-    modo = attributi[ATTR_COLOR_MODE]
-    return colore_vicino(tinta, colore, modo) and luce_vicina(luce, luminosita)
+    if attributi[ATTR_COLOR_MODE] != ColorMode.XY:
+        gamut = None
+    return colore_vicino(tinta, colore, gamut, attributi.get(ATTR_XY_COLOR)) and luce_vicina(
+        luce, luminosita
+    )
 
 
 def gruppo_di_un_integrazione(hass: HomeAssistant, lampadina: str) -> bool:
@@ -1304,7 +1443,9 @@ class Chiamata:
     lampadine: frozenset[str]
     finita: float | None = None
 
-    def coerente(self, vecchio: State | None, nuovo: State) -> bool:
+    def coerente(
+        self, vecchio: State | None, nuovo: State, gamut: int | None = None
+    ) -> bool:
         """Il cambio da ``vecchio`` a ``nuovo`` può venire dalla chiamata: spenta per uno
         spegnimento, accesa per un'accensione (anche ogni stato acceso per la chiamata che
         rimette la lampadina com'era, ``ripristino``) e, per un colore del segnale
@@ -1316,7 +1457,14 @@ class Chiamata:
         ``luce_vicina``; una lampadina può dire il suo stato a pezzi, prima
         acceso e poi luminosità e colore). Il modo e la tinta solo per una lampadina a colori:
         una lampadina bianca dentro un gruppo riceve il colore come una temperatura di bianco
-        (Home Assistant lo converte)."""
+        (Home Assistant lo converte). 10.3.13 (audit della 10.3.12 pubblicata, B3-N1): in xy
+        vale la resa del ``gamut`` ricordato per la lampadina (``SegnaleLuminoso._gamut``) e,
+        per riconoscerlo, la resa esatta di un gamut Hue (``gamut_riconosciuto``, entro
+        ``TOLLERANZA_RICONOSCIMENTO``), solo finché la lampadina non ha già mostrato il colore
+        mandato con lo stesso Context (``_gia_mostrato``: dopo, un altro colore viene dalla sua
+        app); prima le rese dei tre gamut entro ``TOLLERANZA_RESA`` per ogni lampadina in xy
+        (un verde-lime scritto dalla sua app entro 5 s da un comando valeva come il verde
+        mandato)."""
         if self.servizio == "turn_off":
             return nuovo.state == STATE_OFF
         if nuovo.state != STATE_ON:
@@ -1335,9 +1483,17 @@ class Chiamata:
 
         if a_colori(nuovo):
             modo, tinta = cambiato(ATTR_COLOR_MODE), cambiato(ATTR_HS_COLOR)
+            in_xy = dopo.get(ATTR_COLOR_MODE) == ColorMode.XY
             if (modo is not None and modo not in MODI_A_COLORI) or (
                 tinta is not None
-                and not colore_vicino(tinta, colore, dopo.get(ATTR_COLOR_MODE))
+                and not colore_vicino(
+                    tinta, colore, gamut if in_xy else None, dopo.get(ATTR_XY_COLOR)
+                )
+                and not (
+                    in_xy
+                    and not _gia_mostrato(vecchio, nuovo, colore, gamut)
+                    and gamut_riconosciuto(tinta, colore) is not None
+                )
             ):
                 return False
         return (
@@ -1345,6 +1501,23 @@ class Chiamata:
             or (luce := cambiato(ATTR_BRIGHTNESS)) is None
             or luce_vicina(luce, self.dati[ATTR_BRIGHTNESS_PCT])
         )
+
+
+def _gia_mostrato(
+    vecchio: State | None, nuovo: State, colore: Iterable[int], gamut: int | None
+) -> bool:
+    """10.3.13 (audit della 10.3.12 pubblicata, B3-N1): la lampadina, nello stato ``vecchio``
+    con lo stesso Context di ``nuovo`` (la stessa chiamata), mostrava già il ``colore`` mandato
+    (``colore_vicino`` con il ``gamut`` ricordato, che quello stato ha già fatto imparare):
+    un colore diverso dopo, anche se è la resa di un gamut, viene dalla sua app (Home
+    Assistant dà il Context della chiamata a ogni stato entro 5 s), non dal bridge che rende
+    il colore."""
+    if vecchio is None or vecchio.context.id != nuovo.context.id:
+        return False
+    tinta = vecchio.attributes.get(ATTR_HS_COLOR)
+    return tinta is not None and colore_vicino(
+        tinta, colore, gamut, vecchio.attributes.get(ATTR_XY_COLOR)
+    )
 
 
 class SegnaleLuminoso:
@@ -1397,6 +1570,13 @@ class SegnaleLuminoso:
         """Le volte che il colore fisso mostrato è stato rimesso (``CORREZIONI_MAX``), per
         lampadina (10.3.11: prima una sola volta per tutto il gruppo: un cambio d'altri su un
         gruppo di 4 lampadine ne lasciava una del colore sbagliato)."""
+        self._gamut: dict[str, int] = {}
+        """10.3.13 (audit della 10.3.12 pubblicata, B3-N1): per lampadina in xy, il gamut Hue
+        (indice in ``GAMUT_HUE``) con cui mostra i colori del segnale, riconosciuto dal colore
+        che scrive dopo un comando del segnale (``_impara``): conta per i cambi d'altri
+        (``come_mandata``) e per quelli che vengono dalle chiamate del segnale
+        (``Chiamata.coerente``). Senza: la lampadina mostra i colori pieni o come una Hue «gamut
+        A» o «gamut C» (che valgono già come i colori del segnale), nessuna resa in più."""
         self._riprova: CALLBACK_TYPE | None = None
         self._rimettendo: dict[str, int] = {}
         """Per lampadina: le chiamate che la rimettono com'era non ancora finite (più
@@ -2014,7 +2194,9 @@ class SegnaleLuminoso:
             and self._prova is None
             and fatte < CORREZIONI_MAX
             and nuovo.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN)
-            and not come_mandata(nuovo, mostrata[1].colore, mostrata[2])
+            and not come_mandata(
+                nuovo, mostrata[1].colore, mostrata[2], self._gamut.get(entity_id)
+            )
         ):
             # al prossimo _valuta (subito dopo, in _cambio) il colore si rimanda
             self._correzioni[entity_id] = fatte + 1
@@ -2030,15 +2212,63 @@ class SegnaleLuminoso:
         fatto dalla sua app, dal suo telecomando o da una scena del bridge: durante il respiro
         e il lampeggio (una chiamata ogni 2 s o 0,5 s) la lampadina spenta così sembrava del
         segnale e si riaccendeva, e con il colore fisso un altro colore entro 5 s restava. Uno
-        spegnimento mentre il segnale non ha mandato «spento» non è mai del segnale."""
+        spegnimento mentre il segnale non ha mandato «spento» non è mai del segnale. 10.3.13
+        (audit della 10.3.12 pubblicata, B3-N1): con il gamut ricordato per la lampadina
+        (``_gamut``), che lo stato del segnale aggiorna (``_impara``)."""
+        gamut = self._gamut.get(lampadina)
         chiamata = self._chiamate.get(nuovo.context.id)
         if (
-            chiamata is not None
-            and lampadina in chiamata.lampadine
-            and chiamata.coerente(vecchio, nuovo)
+            chiamata is None
+            or lampadina not in chiamata.lampadine
+            or not chiamata.coerente(vecchio, nuovo, gamut)
         ):
-            return True
-        return any(c.coerente(vecchio, nuovo) for c in self._in_corso.get(lampadina, ()))
+            chiamata = next(
+                (
+                    c
+                    for c in self._in_corso.get(lampadina, ())
+                    if c.coerente(vecchio, nuovo, gamut)
+                ),
+                None,
+            )
+            if chiamata is None:
+                return False
+        self._impara(lampadina, chiamata, vecchio, nuovo)
+        return True
+
+    @callback
+    def _impara(
+        self, lampadina: str, chiamata: Chiamata, vecchio: State | None, nuovo: State
+    ) -> None:
+        """10.3.13 (audit della 10.3.12 pubblicata, B3-N1): come la lampadina ``lampadina`` in xy
+        mostra i colori del segnale (``_gamut``), dallo stato ``nuovo`` che viene da una
+        ``chiamata`` del segnale con un colore (``_accendi``). Il colore è la resa di una Hue che
+        non arriva al colore (``gamut_riconosciuto``, il verde, l'azzurro e il rosso di una «gamut
+        B»): si ricorda quel gamut. Il colore è cambiato e vale come quello mandato su una
+        lampadina che mostra i colori pieni, ma non è la resa del gamut ricordato (una lampadina
+        nuova con lo stesso entity_id): il gamut si dimentica. Altrimenti (un colore che non dice
+        il gamut, per esempio il giallo, che le Hue «gamut B» e «gamut C» mostrano quasi uguale,
+        o uno stato a pezzi senza il colore nuovo) resta com'era. Prima le rese dei tre gamut
+        valevano per ogni lampadina in xy (un verde-lime o un lavanda messi da altri su una Hue
+        «gamut A» o «gamut C» non si rimettevano)."""
+        colore, attributi = chiamata.dati.get(ATTR_RGB_COLOR), nuovo.attributes
+        tinta = attributi.get(ATTR_HS_COLOR)
+        if (
+            colore is None
+            or ATTR_BRIGHTNESS_PCT not in chiamata.dati
+            or attributi.get(ATTR_COLOR_MODE) != ColorMode.XY
+            or tinta is None
+        ):
+            return
+        if (riconosciuto := gamut_riconosciuto(tinta, colore)) is not None:
+            self._gamut[lampadina] = riconosciuto
+        elif (
+            (noto := self._gamut.get(lampadina)) is not None
+            and (vecchio is None or vecchio.attributes.get(ATTR_HS_COLOR) != tinta)
+            and colore_vicino(tinta, colore)
+            and math.dist(nel_cerchio(tinta), nel_cerchio(rese_hue(tuple(colore))[noto]))
+            > TOLLERANZA_RICONOSCIMENTO
+        ):
+            del self._gamut[lampadina]
 
     @callback
     def _battito_in_volo(
@@ -2177,7 +2407,7 @@ class SegnaleLuminoso:
             mostrata is None
             or mostrata[1].ritmo != FISSO
             or self._prova is not None
-            or come_mandata(nuovo, mostrata[1].colore, mostrata[2])
+            or come_mandata(nuovo, mostrata[1].colore, mostrata[2], self._gamut.get(foglia))
         ):
             return False
         self._accendi(foglia, mostrata[1].colore, mostrata[2])
