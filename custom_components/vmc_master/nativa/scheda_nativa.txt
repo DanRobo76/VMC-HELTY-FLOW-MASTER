@@ -11084,7 +11084,7 @@ cards:
                         </table>
                         <details><summary><b>Elenco completo delle {{ elenco | count }} entità</b></summary>
                         <table width="100%"><tr><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Nome</th><th style="padding: 4px 8px; border: 1px solid #c3c2b7;">Entità</th></tr>
-                        {%- for e in elenco -%}<tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">{{ (state_attr(e, 'friendly_name') or (((device_name(e) or '') ~ ' ' ~ ((entity_name(e) or '') if entity_name is defined else '')) | trim)) or '–' }}</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><small>{{ e }}</small></td></tr>{%- endfor -%}
+                        {%- set rinominate = state_attr('switch.vmc_master_conferma_pulizia_cronologia', 'entita_rinominate') or {} -%}{%- for voce in elenco -%}{%- set e = rinominate.get(voce, voce) -%}<tr><td style="padding: 4px 8px; border: 1px solid #c3c2b7;">{{ (state_attr(e, 'friendly_name') or (((device_name(e) or '') ~ ' ' ~ ((entity_name(e) or '') if entity_name is defined else '')) | trim)) or '–' }}</td><td style="padding: 4px 8px; border: 1px solid #c3c2b7;"><small>{{ e }}</small></td></tr>{%- endfor -%}
                         </table>
                         </details>
                     - type: horizontal-stack

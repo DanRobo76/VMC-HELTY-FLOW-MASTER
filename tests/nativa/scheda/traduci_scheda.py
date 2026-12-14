@@ -54,6 +54,11 @@ Il traduttore parte dalla scheda della VMC Master senza le due sezioni
   domani nessuna entità è esclusa (un'integrazione del catalogo non può escludere entità dal
   Recorder) e il riquadro mostra sempre il ramo che c'era già per questo caso, con tutte le
   entità e il loro numero vero, qualunque cosa scriva il sensore delle entità escluse;
+- ``id di adesso`` (10.3.13, audit della 10.3.12, B4-N1): nell'elenco completo del riquadro
+  di conferma di «Pulisci cronologia» ogni voce (entity_id di fabbrica) passa per l'entity_id
+  di adesso (``CICLO_ID_DI_ADESSO``: attributo ``entita_rinominate`` dell'interruttore della
+  conferma, ``comandi.InterruttoreConfermaPulizia``): per un'entità con l'entity_id cambiato
+  dall'utente la riga mostra il nome e l'ID di adesso, non l'ID di fabbrica senza nome;
 - ``testo``: i testi che domani non sono più veri (il package e i suoi file, i domini degli
   aiutanti, le automazioni e gli script, le esclusioni dal Recorder, i tempi di attesa
   modificabili) e quelli che domani dicono di più (10.1: dove si sceglie la voce delle
@@ -306,6 +311,20 @@ CHIAVI_TIPI = {
 _INIZIO_TIPI = "{%- set tipi = {"
 _INIZIO_ELENCO = "{%- set elenco = ["
 _FINE_ELENCO = "] -%}"
+
+# 10.3.13 (audit della 10.3.12, B4-N1): il ciclo delle righe dell'elenco completo di «Pulisci
+# cronologia» (nome ed entity_id di ogni voce) e quello di domani, che prima di ogni riga
+# passa dall'entity_id di fabbrica della voce a quello di adesso (l'utente può cambiarlo da
+# Impostazioni → Entità): l'interruttore della conferma, acceso quando il riquadro è aperto,
+# ha l'attributo «entita_rinominate» (di fabbrica → di adesso) solo se qualche entità della
+# VMC ha l'entity_id cambiato. Stesso testo reso, carattere per carattere, quando nessuna lo
+# ha cambiato (``{%-`` e ``-%}``).
+CICLO_ELENCO = "{%- for e in elenco -%}"
+CICLO_ID_DI_ADESSO = (
+    "{%- set rinominate = state_attr('switch.vmc_master_conferma_pulizia_cronologia',"
+    " 'entita_rinominate') or {} -%}"
+    "{%- for voce in elenco -%}{%- set e = rinominate.get(voce, voce) -%}"
+)
 
 
 _CELLA = 'style="padding: 4px 8px; border: 1px solid #c3c2b7;"'
@@ -2184,6 +2203,7 @@ class _Traduttore:
             if _INIZIO_ELENCO in nodo.value:
                 self._elenco(nodo)
                 self._esclusioni(nodo, _posto(chiave, padre))
+                self._id_di_adesso(nodo, _posto(chiave, padre))
             if _INIZIO_TIPI in nodo.value:
                 self._tipi(nodo)
 
@@ -2606,6 +2626,32 @@ class _Traduttore:
             fine_testo,
             "",
             (a_fine_se, "esclusioni", posto, _FINE_SE, ""),
+        )
+
+    def _id_di_adesso(self, nodo: yaml.ScalarNode, posto: str) -> None:
+        """Nel modello di «Pulisci cronologia» il ciclo delle righe dell'elenco completo
+        (``CICLO_ELENCO``, al più una volta, fuori dal ramo tolto delle esclusioni; le schede
+        di prova possono non averlo) diventa ``CICLO_ID_DI_ADESSO``: ogni riga mostra nome e
+        entity_id di adesso (10.3.13). Nella scheda vera una volta: test_conteggi_delle_modifiche."""
+        posti = [
+            m.start()
+            for m in re.finditer(
+                re.escape(CICLO_ELENCO),
+                self.testo[nodo.start_mark.index : nodo.end_mark.index],
+            )
+        ]
+        if not posti:
+            return
+        if len(posti) > 1:
+            raise NonTraducibile(
+                f"ciclo dell'elenco di «Pulisci cronologia»: {len(posti)} volte invece di 1"
+            )
+        a = nodo.start_mark.index + posti[0]
+        b = a + len(CICLO_ELENCO)
+        if self._coperto(a, b):
+            raise NonTraducibile("ciclo dell'elenco di «Pulisci cronologia» in un taglio")
+        self._taglio(
+            a, b, CICLO_ID_DI_ADESSO, (a, "id di adesso", posto, CICLO_ELENCO, CICLO_ID_DI_ADESSO)
         )
 
     def _intestazione(self, fine: int) -> None:

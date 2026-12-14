@@ -60,6 +60,8 @@ from .traduci_scheda import (
     AGGIUNTE,
     BLOCCHI_NUOVI,
     CHIAVI_TIPI,
+    CICLO_ELENCO,
+    CICLO_ID_DI_ADESSO,
     COMANDO,
     COMMENTI,
     CONTO_ALLA_ROVESCIA,
@@ -278,6 +280,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "intestazione": 2,
         "riga nuova": 2,
         "blocco nuovo": 2,
+        # 10.3.13 (audit della 10.3.12, B4-N1): il ciclo dell'elenco del riquadro di conferma
+        # di «Pulisci cronologia» con gli entity_id di adesso
+        "id di adesso": 1,
     }
     # 10.3.7: + 1 testo (Segnale Luminoso) e + 1 voce dell'elenco (ultime aperture di
     # Opzioni); 10.3.8: + 2 testi (valori orari dei due totali); 10.3.11: + 5 testi («Azzurro»,
@@ -285,8 +290,8 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     # (75 indirizzi delle immagini e 9 testi delle voci 1, 2, 3, 8 e 17) e + 16 voci nuove
     # (riquadro di conferma di «Pulisci cronologia Entità» e voce delle Notifiche Audio); + 1 voce
     # dell'elenco (la data dei totali dell'aria scambiata, interna); 10.3.13: + 1 voce dell'elenco
-    # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna)
-    assert sum(per_tipo.values()) == 2561
+    # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna); + 1 (id di adesso, B4-N1)
+    assert sum(per_tipo.values()) == 2562
 
 
 # ------------------------------------------------------------------------ i testi
@@ -654,6 +659,10 @@ def _traduci_struttura(config: Any, mappa: Mappa) -> Any:
             )
             testo, chiusi = re.subn(r"\s*\{%- endif -%\}\Z", "", testo)
             assert (tolti, chiusi) == (1, 1)
+        if elenco and CICLO_ELENCO in testo:
+            # 10.3.13 (B4-N1): le righe dell'elenco con gli entity_id di adesso
+            assert testo.count(CICLO_ELENCO) == 1
+            testo = testo.replace(CICLO_ELENCO, CICLO_ID_DI_ADESSO)
         testo = _NOME.sub(sostituisci, _testi_nuovi(testo, trovati))
         if elenco:
             # le voci nuove (10.3), dopo la voce della loro entità (già col nome di domani)
