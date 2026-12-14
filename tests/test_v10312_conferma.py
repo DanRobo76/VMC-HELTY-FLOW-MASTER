@@ -76,8 +76,10 @@ def _scelta_salvo(codice: str) -> str:
 
 COMANDO = re.compile(r"^shell_command\.vmc_master_(velocita_[0-4]|notturna|freecooling|iperventilazione|\{\{.*\}\})$")
 CAMBIO = f"states('{LETTURA}') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']"
-FISSATI = {"memorie_automazione": 213, "memorie_package": 2, "until_automazione": 210, "until_package": 360,
-           "dopo_ciclo_automazione": 135, "cambio_automazione": 1, "cicli_automazione": 211, "cicli_package": 360,
+# 10.3.13 (audit B1-X4): +1 memoria, +1 ciclo, +1 until e +1 controllo dopo il ciclo: il ciclo della velocità scelta
+# durante l'allerta e tenuta alla fine (velocità dell'allerta scelta nell'attesa della fine) [Foglio Logiche F6, E6]
+FISSATI = {"memorie_automazione": 214, "memorie_package": 2, "until_automazione": 211, "until_package": 360,
+           "dopo_ciclo_automazione": 136, "cambio_automazione": 1, "cicli_automazione": 212, "cicli_package": 360,
            # 10.3.12 (audit 10.3.12, A1-N1): controlli (until e dopo il ciclo) dei 24 cicli delle allerte con SCELTA_SALVO;
            # 10.3.13 (audit B1-N1): + 40 controlli dei 20 cicli del riavvio degli Inquinanti e l'until del ciclo del
            # ritorno dell'Umidità alla velocità di avvio, con SCELTA salvo la Velocità 0 [Foglio Logiche A27]
@@ -227,8 +229,9 @@ def test_nessun_controllo_con_la_lettura_di_prima_del_comando() -> None:
 
 # ------------------------------------------------------------------------------------------------ resa (Home Assistant)
 def _variabili(vel_prima: str, ora: float) -> dict[str, Any]:
+    # 10.3.13 (audit B1-X4): ``velocita_tenuta``, la velocità del ciclo della velocità tenuta alla fine delle allerte
     return {"vel_prima_del_comando": vel_prima, "ora_prima_del_comando": ora, "velocita_finale": "Velocità 3",
-            "velocita_del_comando": "Velocità 3"}
+            "velocita_del_comando": "Velocità 3", "velocita_tenuta": "Velocità 3"}
 
 
 def _stati_base(hass: HomeAssistant) -> None:
@@ -381,9 +384,10 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
     modelli = _modelli_nativi_della_classe()
     # 10.3.12 (audit 10.3.12, A1-N1): +32 dei cicli delle allerte; 10.3.13 (audit B1-N1): +12 dei cicli del riavvio
     # degli Inquinanti, con SCELTA salvo la Velocità 0 (e il modello del ritorno dell'Umidità, ora con SCELTA salvo la
-    # Velocità 0, al posto di quello di prima)
-    assert len(modelli) == 92, len(modelli)
-    assert sum(UTENTE in f.sorgente for f in modelli) == 91
+    # Velocità 0, al posto di quello di prima); 10.3.13 (audit B1-X4): +2, l'until e il controllo dopo il ciclo della
+    # velocità tenuta alla fine delle allerte con un'attesa
+    assert len(modelli) == 94, len(modelli)
+    assert sum(UTENTE in f.sorgente for f in modelli) == 93
     # 10.3.12 (audit 10.3.12, A2-D1): ora del comando prima delle letture del test (la lettura leggibile è dopo)
     ora = round(dt_util.utcnow().timestamp() - 100, 1)
 
@@ -433,5 +437,6 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
         if m is not None:
             assert confermate == [m.group(1) or _variabili("", ora)[m.group(2)]], (f.__name__, confermate)
             controllati += 1
-    # 10.3.12 (audit 10.3.12, A1-N1): +32 modelli delle allerte; 10.3.13 (audit B1-N1): +12 del riavvio degli Inquinanti
-    assert controllati == 80, controllati
+    # 10.3.12 (audit 10.3.12, A1-N1): +32 modelli delle allerte; 10.3.13 (audit B1-N1): +12 del riavvio degli Inquinanti;
+    # audit B1-X4: +2 del ciclo della velocità tenuta alla fine delle allerte con un'attesa
+    assert controllati == 82, controllati

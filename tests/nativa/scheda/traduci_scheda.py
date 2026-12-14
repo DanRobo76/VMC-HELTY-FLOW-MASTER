@@ -401,6 +401,37 @@ IMMAGINI = "https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/ma
 # a Velocità 1 o che una scelta non si distingue dalla ripartenza (la velocità della VMC torna
 # leggibile senza un comando); i tasti della scheda sono la «finestra Telecomando».
 CORREZIONI_10312 = (
+    # 10.3.13 (B1-X4 dell'audit della 10.3.12): la velocità dell'allerta scelta nell'attesa della
+    # fine allerta non annulla la Velocità scelta durante l'allerta e non ancora memorizzata, che
+    # resta [Foglio Logiche D6, E6, F6]
+    Testo(
+        "la Velocità scelta resta); scegliere",
+        "la Velocità scelta resta, anche se poi nell'attesa della fine allerta si sceglie"
+        " Velocità 1); scegliere",
+    ),
+    Testo(
+        "resta la Velocità scelta); scegliere Velocità 1",
+        "resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie"
+        " Velocità 1); scegliere Velocità 1",
+    ),
+    Testo(
+        "che ha la sua ripresa)</td>",
+        "che ha la sua ripresa); con la VMC partita da Velocità 0 la Velocità 1 scelta"
+        " nell'attesa non annulla una Velocità scelta prima e non ancora memorizzata, che"
+        " resta</td>",
+    ),
+    Testo(
+        "ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta"
+        " la Velocità scelta)",
+        "ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta"
+        " la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie"
+        " Velocità 0)",
+    ),
+    Testo(
+        "resta la Velocità scelta); la stessa Velocità di avvio",
+        "resta la Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie"
+        " la Velocità di avvio); la stessa Velocità di avvio",
+    ),
     Testo("(Telecomando, scheda o App)", "(finestra Telecomando, scheda o App)", 2),
     Testo(
         "(per esempio con il Telecomando)", "(per esempio con la finestra Telecomando)"

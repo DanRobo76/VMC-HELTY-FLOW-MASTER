@@ -143,7 +143,12 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # valore del comando o tasto messo in viaggio
     # 10.3.13 (audit B1-N3, GEM|354 e GEM|2684): +1, la variabile ``pari_alla_scelta`` del Rimando della Scelta (i
     # comandi in viaggio annotati nello stesso decimo di secondo della scelta)
-    assert sum(inv.modelli.values()) == 3510
+    # 10.3.13 (audit B1-X2 e B1-X4): +20 (9 condizioni, 5 variabili, 4 bersagli, 1 nome e 1 dato del servizio) nei
+    # passi nuovi dell'Automazione VMC Master (la velocità scelta dopo il ripristino di fine Congelamento o Δ Temp.
+    # all'arrivo degli Inquinanti, la velocità scelta durante il Δ Temp. e tenuta alla sua fine, la velocità tenuta
+    # alla fine delle allerte con un'attesa e il suo ciclo di conferma) e nella condizione nuova del Rimando della
+    # Scelta (la velocità dell'allerta scelta nell'attesa della fine non si rimanda)
+    assert sum(inv.modelli.values()) == 3530
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -172,7 +177,8 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # Velocità 0 (il ciclo del ritorno dell'Umidità cambia testo); audit B1-N3 e B1-X3: i testi del Rimando
     # della Scelta cambiano senza modelli nuovi; audit B1-N3 (GEM|354 e GEM|2684): +1, la variabile
     # ``pari_alla_scelta`` del Rimando della Scelta
-    assert len(inv.posti) == 1119
+    # 10.3.13 (audit B1-X2 e B1-X4): +18, i testi nuovi dei modelli contati sopra (20 modelli, 2 testi uguali)
+    assert len(inv.posti) == 1137
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -203,10 +209,16 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # dal Registro Comandi e Scelte alla lettura fallita; 10.3.13 (audit B1-X3): +8 ``last_changed``, il Δ Temp.
     # che vale iniziato dopo l'attesa del suo trigger anche nelle altre letture del Rimando della Scelta (allerta
     # alla scelta e dopo l'attesa, attesa della memoria, allerta superiore e sua attesa, condizione del rimando)
+    # 10.3.13 (audit B1-X2 e B1-X4): +19 ``last_changed`` (gli eventi che fanno ripartire la logica Inquinanti, 12:
+    # fine del Congelamento e del Δ Temp., le 8 spie del Black-Out, la Spia Black-Out del Calendario e la VMC
+    # ON-Line, confrontati con l'ora della scelta; la fine e l'inizio del Δ Temp. per la velocità tenuta alla sua
+    # fine; la fine del Lim. Δ PdR, della CO₂, dei VOC e dell'Umidità per la velocità tenuta alla fine delle allerte
+    # con un'attesa; la velocità non leggibile da 32 secondi nel suo ciclo di conferma), +2 ``last_reported`` (il
+    # ciclo di conferma della velocità tenuta)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1019,
+        "last_changed": 1038,
         "context": 11,
-        "last_reported": 706,
+        "last_reported": 708,
     }
     assert not any(catena.split(".")[0] == "this" for catena, _ in inv.radici)
     assert {

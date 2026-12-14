@@ -293,7 +293,9 @@ def test_dopo_ogni_ciclo_in_fascia_il_comando_non_eseguito() -> None:
         if k + 1 < len(sequenza):
             assert NON_ESEGUITO not in str(sequenza[k + 1]), ids
     testo = _testo("vmc_master_automazione.txt")
-    assert testo.count(f"entity_id: {NON_ESEGUITO}") == 2 * 135 + 1  # 135 passi (then + else) + l'azzeramento nel ramo
+    # 135 passi (then + else) + l'azzeramento nel ramo; 10.3.13 (audit B1-X4): +1 passo, quello del ciclo della velocità
+    # tenuta alla fine delle allerte con un'attesa
+    assert testo.count(f"entity_id: {NON_ESEGUITO}") == 2 * 136 + 1
 
 
 def _ramo_ritorno() -> dict[str, Any]:

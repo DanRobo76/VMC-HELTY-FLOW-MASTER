@@ -20,32 +20,15 @@ from .motore_01 import (
 )
 
 
-async def s2044(r):
-    # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 0 > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc')]})
-    r.verifica()
-    await r.ripeti_finche(s2045, (k0838, ))
-
-
-async def s2045(r):
-    # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 0 > 0 choose 0 > 1 repeat
-    c, V = r.c, r.V
-    await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-    await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
-
-
-async def s2046(r):
+async def s2047(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2047, (k0812, ))
+    await r.ripeti_finche(s2048, (k0812, ))
 
 
-async def s2047(r):
+async def s2048(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -54,15 +37,15 @@ async def s2047(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2048(r):
+async def s2049(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2049, (k0838, ))
+    await r.ripeti_finche(s2050, (k0838, ))
 
 
-async def s2049(r):
+async def s2050(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
@@ -71,14 +54,14 @@ async def s2049(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2050(r):
+async def s2051(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2051, (k0838, ))
+    await r.ripeti_finche(s2052, (k0838, ))
 
 
-async def s2051(r):
+async def s2052(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
@@ -87,29 +70,29 @@ async def s2051(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2052(r):
+async def s2053(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 1
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2053)
+        await r.sotto(s2054)
     elif r.prova((k0813, )):
-        await r.sotto(s2055)
+        await r.sotto(s2056)
     elif r.prova((k0814, )):
-        await r.sotto(s2057)
+        await r.sotto(s2058)
     elif r.prova((k0815, )):
-        await r.sotto(s2059)
+        await r.sotto(s2060)
 
 
-async def s2053(r):
+async def s2054(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2054, (k0812, ))
+    await r.ripeti_finche(s2055, (k0812, ))
 
 
-async def s2054(r):
+async def s2055(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -118,15 +101,15 @@ async def s2054(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2055(r):
+async def s2056(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2056, (k0812, ))
+    await r.ripeti_finche(s2057, (k0812, ))
 
 
-async def s2056(r):
+async def s2057(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -135,14 +118,14 @@ async def s2056(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2057(r):
+async def s2058(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2058, (k0838, ))
+    await r.ripeti_finche(s2059, (k0838, ))
 
 
-async def s2058(r):
+async def s2059(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
@@ -151,14 +134,14 @@ async def s2058(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2059(r):
+async def s2060(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2060, (k0838, ))
+    await r.ripeti_finche(s2061, (k0838, ))
 
 
-async def s2060(r):
+async def s2061(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
@@ -167,29 +150,29 @@ async def s2060(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2061(r):
+async def s2062(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 2
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2062)
+        await r.sotto(s2063)
     elif r.prova((k0813, )):
-        await r.sotto(s2064)
+        await r.sotto(s2065)
     elif r.prova((k0814, )):
-        await r.sotto(s2066)
+        await r.sotto(s2067)
     elif r.prova((k0815, )):
-        await r.sotto(s2068)
+        await r.sotto(s2069)
 
 
-async def s2062(r):
+async def s2063(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2063, (k0838, ))
+    await r.ripeti_finche(s2064, (k0838, ))
 
 
-async def s2063(r):
+async def s2064(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
@@ -198,14 +181,14 @@ async def s2063(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2064(r):
+async def s2065(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2065, (k0838, ))
+    await r.ripeti_finche(s2066, (k0838, ))
 
 
-async def s2065(r):
+async def s2066(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
@@ -214,15 +197,15 @@ async def s2065(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2066(r):
+async def s2067(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2067, (k0838, ))
+    await r.ripeti_finche(s2068, (k0838, ))
 
 
-async def s2067(r):
+async def s2068(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
@@ -231,14 +214,14 @@ async def s2067(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2068(r):
+async def s2069(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2069, (k0838, ))
+    await r.ripeti_finche(s2070, (k0838, ))
 
 
-async def s2069(r):
+async def s2070(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
@@ -247,28 +230,28 @@ async def s2069(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2070(r):
+async def s2071(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 3
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2071)
+        await r.sotto(s2072)
     elif r.prova((k0813, )):
-        await r.sotto(s2073)
+        await r.sotto(s2074)
     elif r.prova((k0814, )):
-        await r.sotto(s2075)
+        await r.sotto(s2076)
     elif r.prova((k0815, )):
-        await r.sotto(s2077)
-
-
-async def s2071(r):
-    # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 3 > 0 choose 0
-    c, V = r.c, r.V
-    r.verifica()
-    await r.ripeti_finche(s2072, (k0838, ))
+        await r.sotto(s2078)
 
 
 async def s2072(r):
+    # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 3 > 0 choose 0
+    c, V = r.c, r.V
+    r.verifica()
+    await r.ripeti_finche(s2073, (k0838, ))
+
+
+async def s2073(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
@@ -277,14 +260,14 @@ async def s2072(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2073(r):
+async def s2074(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 3 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2074, (k0838, ))
+    await r.ripeti_finche(s2075, (k0838, ))
 
 
-async def s2074(r):
+async def s2075(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
@@ -293,14 +276,14 @@ async def s2074(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2075(r):
+async def s2076(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2076, (k0838, ))
+    await r.ripeti_finche(s2077, (k0838, ))
 
 
-async def s2076(r):
+async def s2077(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
@@ -309,14 +292,14 @@ async def s2076(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2077(r):
+async def s2078(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2078, (k0838, ))
+    await r.ripeti_finche(s2079, (k0838, ))
 
 
-async def s2078(r):
+async def s2079(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 5 > 1 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {})
@@ -325,44 +308,44 @@ async def s2078(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2079(r):
+async def s2080(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
     if r.prova((k0818, )):
-        await r.sotto(s2080)
+        await r.sotto(s2081)
     elif r.prova((k0820, )):
-        await r.sotto(s2089)
+        await r.sotto(s2090)
     elif r.prova((k0822, )):
-        await r.sotto(s2098)
+        await r.sotto(s2099)
     elif r.prova((k0823, )):
-        await r.sotto(s2107)
+        await r.sotto(s2108)
 
 
-async def s2080(r):
+async def s2081(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 0
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2081)
+        await r.sotto(s2082)
     elif r.prova((k0813, )):
-        await r.sotto(s2083)
+        await r.sotto(s2084)
     elif r.prova((k0814, )):
-        await r.sotto(s2085)
+        await r.sotto(s2086)
     elif r.prova((k0815, )):
-        await r.sotto(s2087)
+        await r.sotto(s2088)
 
 
-async def s2081(r):
+async def s2082(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2082, (k0841, ))
+    await r.ripeti_finche(s2083, (k0841, ))
 
 
-async def s2082(r):
+async def s2083(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -371,15 +354,15 @@ async def s2082(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2083(r):
+async def s2084(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2084, (k0812, ))
+    await r.ripeti_finche(s2085, (k0812, ))
 
 
-async def s2084(r):
+async def s2085(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -388,15 +371,15 @@ async def s2084(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2085(r):
+async def s2086(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2086, (k0841, ))
+    await r.ripeti_finche(s2087, (k0841, ))
 
 
-async def s2086(r):
+async def s2087(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -405,14 +388,14 @@ async def s2086(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2087(r):
+async def s2088(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2088, (k0841, ))
+    await r.ripeti_finche(s2089, (k0841, ))
 
 
-async def s2088(r):
+async def s2089(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -421,29 +404,29 @@ async def s2088(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2089(r):
+async def s2090(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 1
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2090)
+        await r.sotto(s2091)
     elif r.prova((k0813, )):
-        await r.sotto(s2092)
+        await r.sotto(s2093)
     elif r.prova((k0814, )):
-        await r.sotto(s2094)
+        await r.sotto(s2095)
     elif r.prova((k0815, )):
-        await r.sotto(s2096)
+        await r.sotto(s2097)
 
 
-async def s2090(r):
+async def s2091(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2091, (k0812, ))
+    await r.ripeti_finche(s2092, (k0812, ))
 
 
-async def s2091(r):
+async def s2092(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -452,15 +435,15 @@ async def s2091(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2092(r):
+async def s2093(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2093, (k0812, ))
+    await r.ripeti_finche(s2094, (k0812, ))
 
 
-async def s2093(r):
+async def s2094(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -469,14 +452,14 @@ async def s2093(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2094(r):
+async def s2095(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2095, (k0841, ))
+    await r.ripeti_finche(s2096, (k0841, ))
 
 
-async def s2095(r):
+async def s2096(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -485,14 +468,14 @@ async def s2095(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2096(r):
+async def s2097(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2097, (k0841, ))
+    await r.ripeti_finche(s2098, (k0841, ))
 
 
-async def s2097(r):
+async def s2098(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -501,29 +484,29 @@ async def s2097(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2098(r):
+async def s2099(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 2
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2099)
+        await r.sotto(s2100)
     elif r.prova((k0813, )):
-        await r.sotto(s2101)
+        await r.sotto(s2102)
     elif r.prova((k0814, )):
-        await r.sotto(s2103)
+        await r.sotto(s2104)
     elif r.prova((k0815, )):
-        await r.sotto(s2105)
+        await r.sotto(s2106)
 
 
-async def s2099(r):
+async def s2100(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2100, (k0841, ))
+    await r.ripeti_finche(s2101, (k0841, ))
 
 
-async def s2100(r):
+async def s2101(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -532,14 +515,14 @@ async def s2100(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2101(r):
+async def s2102(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2102, (k0841, ))
+    await r.ripeti_finche(s2103, (k0841, ))
 
 
-async def s2102(r):
+async def s2103(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -548,15 +531,15 @@ async def s2102(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2103(r):
+async def s2104(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2104, (k0841, ))
+    await r.ripeti_finche(s2105, (k0841, ))
 
 
-async def s2104(r):
+async def s2105(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -565,14 +548,14 @@ async def s2104(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2105(r):
+async def s2106(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2106, (k0841, ))
+    await r.ripeti_finche(s2107, (k0841, ))
 
 
-async def s2106(r):
+async def s2107(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -581,28 +564,28 @@ async def s2106(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2107(r):
+async def s2108(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2108)
+        await r.sotto(s2109)
     elif r.prova((k0813, )):
-        await r.sotto(s2110)
+        await r.sotto(s2111)
     elif r.prova((k0814, )):
-        await r.sotto(s2112)
+        await r.sotto(s2113)
     elif r.prova((k0815, )):
-        await r.sotto(s2114)
-
-
-async def s2108(r):
-    # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3 > 0 choose 0
-    c, V = r.c, r.V
-    r.verifica()
-    await r.ripeti_finche(s2109, (k0841, ))
+        await r.sotto(s2115)
 
 
 async def s2109(r):
+    # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3 > 0 choose 0
+    c, V = r.c, r.V
+    r.verifica()
+    await r.ripeti_finche(s2110, (k0841, ))
+
+
+async def s2110(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -611,14 +594,14 @@ async def s2109(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2110(r):
+async def s2111(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2111, (k0841, ))
+    await r.ripeti_finche(s2112, (k0841, ))
 
 
-async def s2111(r):
+async def s2112(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -627,14 +610,14 @@ async def s2111(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2112(r):
+async def s2113(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2113, (k0841, ))
+    await r.ripeti_finche(s2114, (k0841, ))
 
 
-async def s2113(r):
+async def s2114(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -643,14 +626,14 @@ async def s2113(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2114(r):
+async def s2115(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2115, (k0841, ))
+    await r.ripeti_finche(s2116, (k0841, ))
 
 
-async def s2115(r):
+async def s2116(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 6 > 1 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {})
@@ -659,66 +642,66 @@ async def s2115(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2116(r):
+async def s2117(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
     if r.prova((k0847, )):
-        await r.sotto(s2117)
+        await r.sotto(s2118)
     elif r.prova((k0854, )):
-        await r.sotto(s2192)
+        await r.sotto(s2193)
     elif r.prova((k0855, )):
-        await r.sotto(s2239)
+        await r.sotto(s2240)
 
 
-async def s2117(r):
+async def s2118(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0844, )):
-        await r.sotto(s2118)
+        await r.sotto(s2119)
     elif r.prova((k0846, )):
-        await r.sotto(s2155)
+        await r.sotto(s2156)
 
 
-async def s2118(r):
+async def s2119(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0818, )):
-        await r.sotto(s2119)
+        await r.sotto(s2120)
     elif r.prova((k0820, )):
-        await r.sotto(s2128)
+        await r.sotto(s2129)
     elif r.prova((k0822, )):
-        await r.sotto(s2137)
+        await r.sotto(s2138)
     elif r.prova((k0823, )):
-        await r.sotto(s2146)
+        await r.sotto(s2147)
 
 
-async def s2119(r):
+async def s2120(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2120)
+        await r.sotto(s2121)
     elif r.prova((k0813, )):
-        await r.sotto(s2122)
+        await r.sotto(s2123)
     elif r.prova((k0814, )):
-        await r.sotto(s2124)
+        await r.sotto(s2125)
     elif r.prova((k0815, )):
-        await r.sotto(s2126)
+        await r.sotto(s2127)
 
 
-async def s2120(r):
+async def s2121(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2121, (k0810, ))
+    await r.ripeti_finche(s2122, (k0810, ))
 
 
-async def s2121(r):
+async def s2122(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {})
@@ -727,15 +710,15 @@ async def s2121(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2122(r):
+async def s2123(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2123, (k0812, ))
+    await r.ripeti_finche(s2124, (k0812, ))
 
 
-async def s2123(r):
+async def s2124(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -744,15 +727,15 @@ async def s2123(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2124(r):
+async def s2125(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2125, (k0810, ))
+    await r.ripeti_finche(s2126, (k0810, ))
 
 
-async def s2125(r):
+async def s2126(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {})
@@ -761,15 +744,15 @@ async def s2125(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2126(r):
+async def s2127(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 3
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2127, (k0812, ))
+    await r.ripeti_finche(s2128, (k0812, ))
 
 
-async def s2127(r):
+async def s2128(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 3 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -778,29 +761,29 @@ async def s2127(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2128(r):
+async def s2129(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2129)
+        await r.sotto(s2130)
     elif r.prova((k0813, )):
-        await r.sotto(s2131)
+        await r.sotto(s2132)
     elif r.prova((k0814, )):
-        await r.sotto(s2133)
+        await r.sotto(s2134)
     elif r.prova((k0815, )):
-        await r.sotto(s2135)
+        await r.sotto(s2136)
 
 
-async def s2129(r):
+async def s2130(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2130, (k0812, ))
+    await r.ripeti_finche(s2131, (k0812, ))
 
 
-async def s2130(r):
+async def s2131(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -809,15 +792,15 @@ async def s2130(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2131(r):
+async def s2132(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2132, (k0812, ))
+    await r.ripeti_finche(s2133, (k0812, ))
 
 
-async def s2132(r):
+async def s2133(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -826,15 +809,15 @@ async def s2132(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2133(r):
+async def s2134(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2134, (k0812, ))
+    await r.ripeti_finche(s2135, (k0812, ))
 
 
-async def s2134(r):
+async def s2135(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -843,15 +826,15 @@ async def s2134(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2135(r):
+async def s2136(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 3
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2136, (k0812, ))
+    await r.ripeti_finche(s2137, (k0812, ))
 
 
-async def s2136(r):
+async def s2137(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 3 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -860,29 +843,29 @@ async def s2136(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2137(r):
+async def s2138(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2138)
+        await r.sotto(s2139)
     elif r.prova((k0813, )):
-        await r.sotto(s2140)
+        await r.sotto(s2141)
     elif r.prova((k0814, )):
-        await r.sotto(s2142)
+        await r.sotto(s2143)
     elif r.prova((k0815, )):
-        await r.sotto(s2144)
+        await r.sotto(s2145)
 
 
-async def s2138(r):
+async def s2139(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2139, (k0810, ))
+    await r.ripeti_finche(s2140, (k0810, ))
 
 
-async def s2139(r):
+async def s2140(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {})
@@ -891,15 +874,15 @@ async def s2139(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2140(r):
+async def s2141(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2141, (k0812, ))
+    await r.ripeti_finche(s2142, (k0812, ))
 
 
-async def s2141(r):
+async def s2142(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -908,15 +891,15 @@ async def s2141(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2142(r):
+async def s2143(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2143, (k0810, ))
+    await r.ripeti_finche(s2144, (k0810, ))
 
 
-async def s2143(r):
+async def s2144(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {})
@@ -925,15 +908,15 @@ async def s2143(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2144(r):
+async def s2145(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 3
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2145, (k0812, ))
+    await r.ripeti_finche(s2146, (k0812, ))
 
 
-async def s2145(r):
+async def s2146(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 3 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -942,29 +925,29 @@ async def s2145(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2146(r):
+async def s2147(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2147)
+        await r.sotto(s2148)
     elif r.prova((k0813, )):
-        await r.sotto(s2149)
+        await r.sotto(s2150)
     elif r.prova((k0814, )):
-        await r.sotto(s2151)
+        await r.sotto(s2152)
     elif r.prova((k0815, )):
-        await r.sotto(s2153)
+        await r.sotto(s2154)
 
 
-async def s2147(r):
+async def s2148(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2148, (k0812, ))
+    await r.ripeti_finche(s2149, (k0812, ))
 
 
-async def s2148(r):
+async def s2149(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -973,15 +956,15 @@ async def s2148(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2149(r):
+async def s2150(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2150, (k0812, ))
+    await r.ripeti_finche(s2151, (k0812, ))
 
 
-async def s2150(r):
+async def s2151(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -990,15 +973,15 @@ async def s2150(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2151(r):
+async def s2152(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2152, (k0812, ))
+    await r.ripeti_finche(s2153, (k0812, ))
 
 
-async def s2152(r):
+async def s2153(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1007,15 +990,15 @@ async def s2152(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2153(r):
+async def s2154(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 3
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2154, (k0812, ))
+    await r.ripeti_finche(s2155, (k0812, ))
 
 
-async def s2154(r):
+async def s2155(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 3 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1024,43 +1007,43 @@ async def s2154(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2155(r):
+async def s2156(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0818, )):
-        await r.sotto(s2156)
+        await r.sotto(s2157)
     elif r.prova((k0820, )):
-        await r.sotto(s2165)
+        await r.sotto(s2166)
     elif r.prova((k0822, )):
-        await r.sotto(s2174)
+        await r.sotto(s2175)
     elif r.prova((k0823, )):
-        await r.sotto(s2183)
+        await r.sotto(s2184)
 
 
-async def s2156(r):
+async def s2157(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2157)
+        await r.sotto(s2158)
     elif r.prova((k0813, )):
-        await r.sotto(s2159)
+        await r.sotto(s2160)
     elif r.prova((k0814, )):
-        await r.sotto(s2161)
+        await r.sotto(s2162)
     elif r.prova((k0815, )):
-        await r.sotto(s2163)
+        await r.sotto(s2164)
 
 
-async def s2157(r):
+async def s2158(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2158, (k0845, ))
+    await r.ripeti_finche(s2159, (k0845, ))
 
 
-async def s2158(r):
+async def s2159(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1069,15 +1052,15 @@ async def s2158(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2159(r):
+async def s2160(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2160, (k0812, ))
+    await r.ripeti_finche(s2161, (k0812, ))
 
 
-async def s2160(r):
+async def s2161(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1086,15 +1069,15 @@ async def s2160(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2161(r):
+async def s2162(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2162, (k0845, ))
+    await r.ripeti_finche(s2163, (k0845, ))
 
 
-async def s2162(r):
+async def s2163(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1103,14 +1086,14 @@ async def s2162(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2163(r):
+async def s2164(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2164, (k0845, ))
+    await r.ripeti_finche(s2165, (k0845, ))
 
 
-async def s2164(r):
+async def s2165(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1119,29 +1102,29 @@ async def s2164(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2165(r):
+async def s2166(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2166)
+        await r.sotto(s2167)
     elif r.prova((k0813, )):
-        await r.sotto(s2168)
+        await r.sotto(s2169)
     elif r.prova((k0814, )):
-        await r.sotto(s2170)
+        await r.sotto(s2171)
     elif r.prova((k0815, )):
-        await r.sotto(s2172)
+        await r.sotto(s2173)
 
 
-async def s2166(r):
+async def s2167(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2167, (k0812, ))
+    await r.ripeti_finche(s2168, (k0812, ))
 
 
-async def s2167(r):
+async def s2168(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1150,15 +1133,15 @@ async def s2167(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2168(r):
+async def s2169(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2169, (k0812, ))
+    await r.ripeti_finche(s2170, (k0812, ))
 
 
-async def s2169(r):
+async def s2170(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1167,14 +1150,14 @@ async def s2169(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2170(r):
+async def s2171(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2171, (k0845, ))
+    await r.ripeti_finche(s2172, (k0845, ))
 
 
-async def s2171(r):
+async def s2172(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1183,14 +1166,14 @@ async def s2171(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2172(r):
+async def s2173(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2173, (k0845, ))
+    await r.ripeti_finche(s2174, (k0845, ))
 
 
-async def s2173(r):
+async def s2174(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1199,29 +1182,29 @@ async def s2173(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2174(r):
+async def s2175(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2175)
+        await r.sotto(s2176)
     elif r.prova((k0813, )):
-        await r.sotto(s2177)
+        await r.sotto(s2178)
     elif r.prova((k0814, )):
-        await r.sotto(s2179)
+        await r.sotto(s2180)
     elif r.prova((k0815, )):
-        await r.sotto(s2181)
+        await r.sotto(s2182)
 
 
-async def s2175(r):
+async def s2176(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2176, (k0845, ))
+    await r.ripeti_finche(s2177, (k0845, ))
 
 
-async def s2176(r):
+async def s2177(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1230,14 +1213,14 @@ async def s2176(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2177(r):
+async def s2178(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2178, (k0845, ))
+    await r.ripeti_finche(s2179, (k0845, ))
 
 
-async def s2178(r):
+async def s2179(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1246,15 +1229,15 @@ async def s2178(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2179(r):
+async def s2180(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2180, (k0845, ))
+    await r.ripeti_finche(s2181, (k0845, ))
 
 
-async def s2180(r):
+async def s2181(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1263,14 +1246,14 @@ async def s2180(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2181(r):
+async def s2182(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2182, (k0845, ))
+    await r.ripeti_finche(s2183, (k0845, ))
 
 
-async def s2182(r):
+async def s2183(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1279,28 +1262,28 @@ async def s2182(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2183(r):
+async def s2184(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2184)
+        await r.sotto(s2185)
     elif r.prova((k0813, )):
-        await r.sotto(s2186)
+        await r.sotto(s2187)
     elif r.prova((k0814, )):
-        await r.sotto(s2188)
+        await r.sotto(s2189)
     elif r.prova((k0815, )):
-        await r.sotto(s2190)
-
-
-async def s2184(r):
-    # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 0
-    c, V = r.c, r.V
-    r.verifica()
-    await r.ripeti_finche(s2185, (k0845, ))
+        await r.sotto(s2191)
 
 
 async def s2185(r):
+    # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 0
+    c, V = r.c, r.V
+    r.verifica()
+    await r.ripeti_finche(s2186, (k0845, ))
+
+
+async def s2186(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1309,14 +1292,14 @@ async def s2185(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2186(r):
+async def s2187(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2187, (k0845, ))
+    await r.ripeti_finche(s2188, (k0845, ))
 
 
-async def s2187(r):
+async def s2188(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1325,14 +1308,14 @@ async def s2187(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2188(r):
+async def s2189(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2189, (k0845, ))
+    await r.ripeti_finche(s2190, (k0845, ))
 
 
-async def s2189(r):
+async def s2190(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1341,14 +1324,14 @@ async def s2189(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2190(r):
+async def s2191(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2191, (k0845, ))
+    await r.ripeti_finche(s2192, (k0845, ))
 
 
-async def s2191(r):
+async def s2192(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1357,39 +1340,39 @@ async def s2191(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2192(r):
+async def s2193(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0852, )):
-        await r.sotto(s2193)
+        await r.sotto(s2194)
     elif r.prova((k0853, )):
-        await r.sotto(s2202)
+        await r.sotto(s2203)
 
 
-async def s2193(r):
+async def s2194(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0848, )):
-        await r.sotto(s2194)
+        await r.sotto(s2195)
     elif r.prova((k0849, )):
-        await r.sotto(s2196)
+        await r.sotto(s2197)
     elif r.prova((k0850, )):
-        await r.sotto(s2198)
+        await r.sotto(s2199)
     elif r.prova((k0851, )):
-        await r.sotto(s2200)
+        await r.sotto(s2201)
 
 
-async def s2194(r):
+async def s2195(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')]})
     r.verifica()
-    await r.ripeti_finche(s2195, (k0810, ))
+    await r.ripeti_finche(s2196, (k0810, ))
 
 
-async def s2195(r):
+async def s2196(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {})
@@ -1398,15 +1381,15 @@ async def s2195(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2196(r):
+async def s2197(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2197, (k0812, ))
+    await r.ripeti_finche(s2198, (k0812, ))
 
 
-async def s2197(r):
+async def s2198(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1415,15 +1398,15 @@ async def s2197(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2198(r):
+async def s2199(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2199, (k0810, ))
+    await r.ripeti_finche(s2200, (k0810, ))
 
 
-async def s2199(r):
+async def s2200(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {})
@@ -1432,15 +1415,15 @@ async def s2199(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2200(r):
+async def s2201(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 3
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')]})
     r.verifica()
-    await r.ripeti_finche(s2201, (k0812, ))
+    await r.ripeti_finche(s2202, (k0812, ))
 
 
-async def s2201(r):
+async def s2202(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 3 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1449,43 +1432,43 @@ async def s2201(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2202(r):
+async def s2203(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0818, )):
-        await r.sotto(s2203)
+        await r.sotto(s2204)
     elif r.prova((k0820, )):
-        await r.sotto(s2212)
+        await r.sotto(s2213)
     elif r.prova((k0822, )):
-        await r.sotto(s2221)
+        await r.sotto(s2222)
     elif r.prova((k0823, )):
-        await r.sotto(s2230)
+        await r.sotto(s2231)
 
 
-async def s2203(r):
+async def s2204(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2204)
+        await r.sotto(s2205)
     elif r.prova((k0813, )):
-        await r.sotto(s2206)
+        await r.sotto(s2207)
     elif r.prova((k0814, )):
-        await r.sotto(s2208)
+        await r.sotto(s2209)
     elif r.prova((k0815, )):
-        await r.sotto(s2210)
+        await r.sotto(s2211)
 
 
-async def s2204(r):
+async def s2205(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2205, (k0845, ))
+    await r.ripeti_finche(s2206, (k0845, ))
 
 
-async def s2205(r):
+async def s2206(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1494,15 +1477,15 @@ async def s2205(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2206(r):
+async def s2207(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2207, (k0812, ))
+    await r.ripeti_finche(s2208, (k0812, ))
 
 
-async def s2207(r):
+async def s2208(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1511,15 +1494,15 @@ async def s2207(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2208(r):
+async def s2209(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2209, (k0845, ))
+    await r.ripeti_finche(s2210, (k0845, ))
 
 
-async def s2209(r):
+async def s2210(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1528,14 +1511,14 @@ async def s2209(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2210(r):
+async def s2211(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2211, (k0845, ))
+    await r.ripeti_finche(s2212, (k0845, ))
 
 
-async def s2211(r):
+async def s2212(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1544,29 +1527,29 @@ async def s2211(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2212(r):
+async def s2213(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2213)
+        await r.sotto(s2214)
     elif r.prova((k0813, )):
-        await r.sotto(s2215)
+        await r.sotto(s2216)
     elif r.prova((k0814, )):
-        await r.sotto(s2217)
+        await r.sotto(s2218)
     elif r.prova((k0815, )):
-        await r.sotto(s2219)
+        await r.sotto(s2220)
 
 
-async def s2213(r):
+async def s2214(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2214, (k0812, ))
+    await r.ripeti_finche(s2215, (k0812, ))
 
 
-async def s2214(r):
+async def s2215(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1575,15 +1558,15 @@ async def s2214(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2215(r):
+async def s2216(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2216, (k0812, ))
+    await r.ripeti_finche(s2217, (k0812, ))
 
 
-async def s2216(r):
+async def s2217(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1592,14 +1575,14 @@ async def s2216(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2217(r):
+async def s2218(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2218, (k0845, ))
+    await r.ripeti_finche(s2219, (k0845, ))
 
 
-async def s2218(r):
+async def s2219(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1608,14 +1591,14 @@ async def s2218(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2219(r):
+async def s2220(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2220, (k0845, ))
+    await r.ripeti_finche(s2221, (k0845, ))
 
 
-async def s2220(r):
+async def s2221(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1624,29 +1607,29 @@ async def s2220(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2221(r):
+async def s2222(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2222)
+        await r.sotto(s2223)
     elif r.prova((k0813, )):
-        await r.sotto(s2224)
+        await r.sotto(s2225)
     elif r.prova((k0814, )):
-        await r.sotto(s2226)
+        await r.sotto(s2227)
     elif r.prova((k0815, )):
-        await r.sotto(s2228)
+        await r.sotto(s2229)
 
 
-async def s2222(r):
+async def s2223(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2223, (k0845, ))
+    await r.ripeti_finche(s2224, (k0845, ))
 
 
-async def s2223(r):
+async def s2224(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1655,14 +1638,14 @@ async def s2223(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2224(r):
+async def s2225(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2225, (k0845, ))
+    await r.ripeti_finche(s2226, (k0845, ))
 
 
-async def s2225(r):
+async def s2226(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1671,15 +1654,15 @@ async def s2225(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2226(r):
+async def s2227(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2227, (k0845, ))
+    await r.ripeti_finche(s2228, (k0845, ))
 
 
-async def s2227(r):
+async def s2228(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1688,14 +1671,14 @@ async def s2227(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2228(r):
+async def s2229(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2229, (k0845, ))
+    await r.ripeti_finche(s2230, (k0845, ))
 
 
-async def s2229(r):
+async def s2230(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1704,28 +1687,28 @@ async def s2229(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2230(r):
+async def s2231(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2231)
+        await r.sotto(s2232)
     elif r.prova((k0813, )):
-        await r.sotto(s2233)
+        await r.sotto(s2234)
     elif r.prova((k0814, )):
-        await r.sotto(s2235)
+        await r.sotto(s2236)
     elif r.prova((k0815, )):
-        await r.sotto(s2237)
-
-
-async def s2231(r):
-    # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 0
-    c, V = r.c, r.V
-    r.verifica()
-    await r.ripeti_finche(s2232, (k0845, ))
+        await r.sotto(s2238)
 
 
 async def s2232(r):
+    # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 0
+    c, V = r.c, r.V
+    r.verifica()
+    await r.ripeti_finche(s2233, (k0845, ))
+
+
+async def s2233(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1734,14 +1717,14 @@ async def s2232(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2233(r):
+async def s2234(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2234, (k0845, ))
+    await r.ripeti_finche(s2235, (k0845, ))
 
 
-async def s2234(r):
+async def s2235(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1750,14 +1733,14 @@ async def s2234(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2235(r):
+async def s2236(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2236, (k0845, ))
+    await r.ripeti_finche(s2237, (k0845, ))
 
 
-async def s2236(r):
+async def s2237(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1766,14 +1749,14 @@ async def s2236(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2237(r):
+async def s2238(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2238, (k0845, ))
+    await r.ripeti_finche(s2239, (k0845, ))
 
 
-async def s2238(r):
+async def s2239(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1782,43 +1765,43 @@ async def s2238(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2239(r):
+async def s2240(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0818, )):
-        await r.sotto(s2240)
+        await r.sotto(s2241)
     elif r.prova((k0820, )):
-        await r.sotto(s2249)
+        await r.sotto(s2250)
     elif r.prova((k0822, )):
-        await r.sotto(s2258)
+        await r.sotto(s2259)
     elif r.prova((k0823, )):
-        await r.sotto(s2267)
+        await r.sotto(s2268)
 
 
-async def s2240(r):
+async def s2241(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2241)
+        await r.sotto(s2242)
     elif r.prova((k0813, )):
-        await r.sotto(s2243)
+        await r.sotto(s2244)
     elif r.prova((k0814, )):
-        await r.sotto(s2245)
+        await r.sotto(s2246)
     elif r.prova((k0815, )):
-        await r.sotto(s2247)
+        await r.sotto(s2248)
 
 
-async def s2241(r):
+async def s2242(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2242, (k0845, ))
+    await r.ripeti_finche(s2243, (k0845, ))
 
 
-async def s2242(r):
+async def s2243(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1827,15 +1810,15 @@ async def s2242(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2243(r):
+async def s2244(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2244, (k0812, ))
+    await r.ripeti_finche(s2245, (k0812, ))
 
 
-async def s2244(r):
+async def s2245(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1844,15 +1827,15 @@ async def s2244(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2245(r):
+async def s2246(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2246, (k0845, ))
+    await r.ripeti_finche(s2247, (k0845, ))
 
 
-async def s2246(r):
+async def s2247(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1861,14 +1844,14 @@ async def s2246(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2247(r):
+async def s2248(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2248, (k0845, ))
+    await r.ripeti_finche(s2249, (k0845, ))
 
 
-async def s2248(r):
+async def s2249(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1877,29 +1860,29 @@ async def s2248(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2249(r):
+async def s2250(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2250)
+        await r.sotto(s2251)
     elif r.prova((k0813, )):
-        await r.sotto(s2252)
+        await r.sotto(s2253)
     elif r.prova((k0814, )):
-        await r.sotto(s2254)
+        await r.sotto(s2255)
     elif r.prova((k0815, )):
-        await r.sotto(s2256)
+        await r.sotto(s2257)
 
 
-async def s2250(r):
+async def s2251(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2251, (k0812, ))
+    await r.ripeti_finche(s2252, (k0812, ))
 
 
-async def s2251(r):
+async def s2252(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1908,15 +1891,15 @@ async def s2251(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2252(r):
+async def s2253(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2253, (k0812, ))
+    await r.ripeti_finche(s2254, (k0812, ))
 
 
-async def s2253(r):
+async def s2254(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
@@ -1925,14 +1908,14 @@ async def s2253(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2254(r):
+async def s2255(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2255, (k0845, ))
+    await r.ripeti_finche(s2256, (k0845, ))
 
 
-async def s2255(r):
+async def s2256(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1941,14 +1924,14 @@ async def s2255(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2256(r):
+async def s2257(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2257, (k0845, ))
+    await r.ripeti_finche(s2258, (k0845, ))
 
 
-async def s2257(r):
+async def s2258(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1957,29 +1940,29 @@ async def s2257(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2258(r):
+async def s2259(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2259)
+        await r.sotto(s2260)
     elif r.prova((k0813, )):
-        await r.sotto(s2261)
+        await r.sotto(s2262)
     elif r.prova((k0814, )):
-        await r.sotto(s2263)
+        await r.sotto(s2264)
     elif r.prova((k0815, )):
-        await r.sotto(s2265)
+        await r.sotto(s2266)
 
 
-async def s2259(r):
+async def s2260(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2260, (k0845, ))
+    await r.ripeti_finche(s2261, (k0845, ))
 
 
-async def s2260(r):
+async def s2261(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -1988,14 +1971,14 @@ async def s2260(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2261(r):
+async def s2262(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2262, (k0845, ))
+    await r.ripeti_finche(s2263, (k0845, ))
 
 
-async def s2262(r):
+async def s2263(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -2004,15 +1987,15 @@ async def s2262(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2263(r):
+async def s2264(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2264, (k0845, ))
+    await r.ripeti_finche(s2265, (k0845, ))
 
 
-async def s2264(r):
+async def s2265(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -2021,14 +2004,14 @@ async def s2264(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2265(r):
+async def s2266(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2266, (k0845, ))
+    await r.ripeti_finche(s2267, (k0845, ))
 
 
-async def s2266(r):
+async def s2267(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -2037,28 +2020,28 @@ async def s2266(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2267(r):
+async def s2268(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0811, )):
-        await r.sotto(s2268)
+        await r.sotto(s2269)
     elif r.prova((k0813, )):
-        await r.sotto(s2270)
+        await r.sotto(s2271)
     elif r.prova((k0814, )):
-        await r.sotto(s2272)
+        await r.sotto(s2273)
     elif r.prova((k0815, )):
-        await r.sotto(s2274)
-
-
-async def s2268(r):
-    # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 0
-    c, V = r.c, r.V
-    r.verifica()
-    await r.ripeti_finche(s2269, (k0845, ))
+        await r.sotto(s2275)
 
 
 async def s2269(r):
+    # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 0
+    c, V = r.c, r.V
+    r.verifica()
+    await r.ripeti_finche(s2270, (k0845, ))
+
+
+async def s2270(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -2067,14 +2050,14 @@ async def s2269(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2270(r):
+async def s2271(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2271, (k0845, ))
+    await r.ripeti_finche(s2272, (k0845, ))
 
 
-async def s2271(r):
+async def s2272(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -2083,14 +2066,14 @@ async def s2271(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2272(r):
+async def s2273(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2273, (k0845, ))
+    await r.ripeti_finche(s2274, (k0845, ))
 
 
-async def s2273(r):
+async def s2274(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -2099,14 +2082,14 @@ async def s2273(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2274(r):
+async def s2275(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2275, (k0845, ))
+    await r.ripeti_finche(s2276, (k0845, ))
 
 
-async def s2275(r):
+async def s2276(r):
     # script vmc_master_calendario_fascia_2_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {})
@@ -2115,21 +2098,21 @@ async def s2275(r):
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
 
 
-async def s2276(r):
+async def s2277(r):
     # script vmc_master_calendario_fascia_2_on > 6 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', None, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_comando_non_eseguito')]})
 
 
-async def s2277(r):
+async def s2278(r):
     # script vmc_master_audio_status_velocita
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0875, )):
-        await r.sotto(s2278)
+        await r.sotto(s2279)
 
 
-async def s2278(r):
+async def s2279(r):
     # script vmc_master_audio_status_velocita > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2137,15 +2120,15 @@ async def s2278(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2279(r):
+async def s2280(r):
     # script vmc_master_audio_allerta_congelamento
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0876, )):
-        await r.sotto(s2280)
+        await r.sotto(s2281)
 
 
-async def s2280(r):
+async def s2281(r):
     # script vmc_master_audio_allerta_congelamento > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2153,15 +2136,15 @@ async def s2280(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2281(r):
+async def s2282(r):
     # script vmc_master_audio_nessuna_allerta_congelamento
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0877, )):
-        await r.sotto(s2282)
+        await r.sotto(s2283)
 
 
-async def s2282(r):
+async def s2283(r):
     # script vmc_master_audio_nessuna_allerta_congelamento > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2169,15 +2152,15 @@ async def s2282(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2283(r):
+async def s2284(r):
     # script vmc_master_audio_allerta_diff_temp
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0878, )):
-        await r.sotto(s2284)
+        await r.sotto(s2285)
 
 
-async def s2284(r):
+async def s2285(r):
     # script vmc_master_audio_allerta_diff_temp > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2185,15 +2168,15 @@ async def s2284(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2285(r):
+async def s2286(r):
     # script vmc_master_audio_nessuna_allerta_diff_temp
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0879, )):
-        await r.sotto(s2286)
+        await r.sotto(s2287)
 
 
-async def s2286(r):
+async def s2287(r):
     # script vmc_master_audio_nessuna_allerta_diff_temp > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2201,15 +2184,15 @@ async def s2286(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2287(r):
+async def s2288(r):
     # script vmc_master_audio_allerta_co2
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0880, )):
-        await r.sotto(s2288)
+        await r.sotto(s2289)
 
 
-async def s2288(r):
+async def s2289(r):
     # script vmc_master_audio_allerta_co2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2217,15 +2200,15 @@ async def s2288(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2289(r):
+async def s2290(r):
     # script vmc_master_audio_nessuna_allerta_co2
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0880, )):
-        await r.sotto(s2290)
+        await r.sotto(s2291)
 
 
-async def s2290(r):
+async def s2291(r):
     # script vmc_master_audio_nessuna_allerta_co2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2233,15 +2216,15 @@ async def s2290(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2291(r):
+async def s2292(r):
     # script vmc_master_audio_allerta_voc
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0881, )):
-        await r.sotto(s2292)
+        await r.sotto(s2293)
 
 
-async def s2292(r):
+async def s2293(r):
     # script vmc_master_audio_allerta_voc > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2249,15 +2232,15 @@ async def s2292(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2293(r):
+async def s2294(r):
     # script vmc_master_audio_nessuna_allerta_voc
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0881, )):
-        await r.sotto(s2294)
+        await r.sotto(s2295)
 
 
-async def s2294(r):
+async def s2295(r):
     # script vmc_master_audio_nessuna_allerta_voc > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2265,15 +2248,15 @@ async def s2294(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2295(r):
+async def s2296(r):
     # script vmc_master_audio_allerta_pdr
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0882, )):
-        await r.sotto(s2296)
+        await r.sotto(s2297)
 
 
-async def s2296(r):
+async def s2297(r):
     # script vmc_master_audio_allerta_pdr > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2281,15 +2264,15 @@ async def s2296(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2297(r):
+async def s2298(r):
     # script vmc_master_audio_nessuna_allerta_pdr
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0882, )):
-        await r.sotto(s2298)
+        await r.sotto(s2299)
 
 
-async def s2298(r):
+async def s2299(r):
     # script vmc_master_audio_nessuna_allerta_pdr > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2297,15 +2280,15 @@ async def s2298(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2299(r):
+async def s2300(r):
     # script vmc_master_audio_free_heating_o_free_cooling
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0883, )):
-        await r.sotto(s2300)
+        await r.sotto(s2301)
 
 
-async def s2300(r):
+async def s2301(r):
     # script vmc_master_audio_free_heating_o_free_cooling > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2313,15 +2296,15 @@ async def s2300(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2301(r):
+async def s2302(r):
     # script vmc_master_audio_allerta_umidita_interna
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0884, )):
-        await r.sotto(s2302)
+        await r.sotto(s2303)
 
 
-async def s2302(r):
+async def s2303(r):
     # script vmc_master_audio_allerta_umidita_interna > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2329,15 +2312,15 @@ async def s2302(r):
     await r.pausa(timedelta(days=0, seconds=20, microseconds=0))
 
 
-async def s2303(r):
+async def s2304(r):
     # script vmc_master_audio_nessuna_allerta_umidita_interna
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0884, )):
-        await r.sotto(s2304)
+        await r.sotto(s2305)
 
 
-async def s2304(r):
+async def s2305(r):
     # script vmc_master_audio_nessuna_allerta_umidita_interna > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2345,15 +2328,15 @@ async def s2304(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2305(r):
+async def s2306(r):
     # script vmc_master_audio_allerta_black_out
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0885, )):
-        await r.sotto(s2306)
+        await r.sotto(s2307)
 
 
-async def s2306(r):
+async def s2307(r):
     # script vmc_master_audio_allerta_black_out > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2361,15 +2344,15 @@ async def s2306(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2307(r):
+async def s2308(r):
     # script vmc_master_audio_nessuna_allerta_black_out
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0886, )):
-        await r.sotto(s2308)
+        await r.sotto(s2309)
 
 
-async def s2308(r):
+async def s2309(r):
     # script vmc_master_audio_nessuna_allerta_black_out > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1109)}, {'entity_id': Modello(M.m1054)})
@@ -2377,7 +2360,7 @@ async def s2308(r):
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
-async def s2309(r):
+async def s2310(r):
     # script vmc_master_ripristina_tempi_attesa
     c, V = r.c, r.V
     await r.servizio('input_number.set_value', {'value': 16}, {'entity_id': [c.N('input_number.vmc_master_attesa_pdr_cambio')]})

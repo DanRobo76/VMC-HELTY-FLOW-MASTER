@@ -267,8 +267,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # indirizzi delle immagini (VMC-HELTY-FLOW-MASTER), i 5 testi del Black-Out e della
         # finestra Telecomando della voce 17 (CORREZIONI_10312), la Nota VMC di nuovo ON-Line
         # della voce 1, i 2 titoli «Finestra Telecomando.» delle voci 2 e 3 e la «Zona Notte»
-        # della voce 8
-        "testo": 183,
+        # della voce 8; 10.3.13 (B1-X4): + i 5 testi della voce 17 sulla velocità dell'allerta
+        # scelta nell'attesa della fine allerta (Δ Temp., 2; Inquinanti, Lim. Δ PdR, Umidità)
+        "testo": 188,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -291,7 +292,8 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     # (riquadro di conferma di «Pulisci cronologia Entità» e voce delle Notifiche Audio); + 1 voce
     # dell'elenco (la data dei totali dell'aria scambiata, interna); 10.3.13: + 1 voce dell'elenco
     # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna); + 1 (id di adesso, B4-N1)
-    assert sum(per_tipo.values()) == 2562
+    # e + 5 testi della voce 17 (B1-X4)
+    assert sum(per_tipo.values()) == 2567
 
 
 # ------------------------------------------------------------------------ i testi
@@ -989,8 +991,11 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # correzioni della voce 17 sono sulla riga del Black-Out, già contata); 10.3.12 (audit
     # 10.3.12, T1): +1 riga, la quinta riga della Nota VMC di nuovo ON-Line della voce 1
     # («leggibile a velocità 1 senza un comando)» diventa «leggibile senza un comando)»), nel
-    # gruppo delle altre 4
-    assert (len(coperte), len(gruppi)) == (215, 120)
+    # gruppo delle altre 4; 10.3.13 (B1-X4): +5 righe, +2 gruppi, le righe della voce 17 con la
+    # velocità dell'allerta scelta nell'attesa della fine allerta (Δ Temp. tra le Priorità; Δ
+    # Temp., Inquinanti, Lim. Δ PdR e Umidità avviata da Velocità 0 nella tabella del cambio di
+    # velocità durante un'allerta)
+    assert (len(coperte), len(gruppi)) == (220, 122)
     # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: il
     # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più, e la
     # frase della finestra «Timer Lettura Dati VMC», 6 righe in più: -21; 10.3.2: le 3

@@ -100,7 +100,8 @@ def test_b1n1_classe_dei_cicli_del_riavvio() -> None:
     sono quelli dei 2 cicli del Congelamento e del Δ Temp. con la Velocità 0 memorizzata (A1-N1 della 10.3.12)."""
     automazione = yaml.load((PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8"), Loader=_Carica)  # noqa: S506
     cicli = _cicli_per_trigger(automazione["actions"])
-    assert len(cicli) == 211
+    # audit B1-X4: +1, il ciclo della velocità tenuta alla fine delle allerte con un'attesa (non è del riavvio)
+    assert len(cicli) == 212
     for tid, numero in TRIGGER_DEL_RIAVVIO.items():
         # il ramo dell'Umidità ha anche il ciclo che manda la Velocità 0 (escluso: con la Velocità 0 scelta la VMC è
         # già dove la porta il comando)
