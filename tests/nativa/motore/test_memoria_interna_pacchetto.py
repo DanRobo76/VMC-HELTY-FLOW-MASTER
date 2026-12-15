@@ -401,12 +401,14 @@ async def _corsa_ciclo(
         async def finto(chiamata: ServiceCall) -> None:
             annota_chiamata(chiamata)
 
-        async def comando(chiamata: ServiceCall) -> None:
+        async def comando(chiamata: ServiceCall) -> ServiceResponse:
+            # 10.3.14 (C2-N5): risponde come lo shell_command (returncode 0 = comando arrivato
+            # alla VMC, 1 = nc non riesce: VMC spenta); i cicli di ripetizione lo leggono
             annota_chiamata(chiamata)
             codice = VELOCITA.get(chiamata.service)
             if not vmc.accesa:
                 await asyncio.sleep(3)
-                return
+                return {"stdout": "", "stderr": "", "returncode": 1}
             await asyncio.sleep(0.05)
             if codice is not None:
 
@@ -415,6 +417,7 @@ async def _corsa_ciclo(
                         vmc.velocita = codice
 
                 hass.loop.call_later(0.5, applica)
+            return {"stdout": "", "stderr": "", "returncode": 0}
 
         aggiorna_entita = smistatore.segna_aggiornamenti(async_update_entity)
 
@@ -435,7 +438,9 @@ async def _corsa_ciclo(
             return {"statistics": {}}
 
         for nome in pkg["shell_command"]:
-            hass.services.async_register("shell_command", nome, comando)
+            hass.services.async_register(
+                "shell_command", nome, comando, supports_response=SupportsResponse.OPTIONAL
+            )
         for dominio, servizio in FINTI:
             hass.services.async_register(dominio, servizio, finto)
         hass.services.async_register(

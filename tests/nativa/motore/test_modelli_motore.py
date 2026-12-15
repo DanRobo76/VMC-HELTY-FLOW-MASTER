@@ -958,7 +958,8 @@ async def test_modelli_come_home_assistant(
     # ``pari_alla_scelta`` del Rimando della Scelta; 10.3.13 (audit B1-X1): +5 nel Rimando della Scelta (le
     # variabili ``comandi_alla_decisione`` e ``contemporanei``, valore iniziale e comandi mandati nello stesso
     # istante del primo rimando, la condizione e la fine dell'attesa del loro arrivo)
-    assert len(sorgenti) == 1143  # unione 10.3.13: +1 del Rimando della Scelta (``nuovi_in_viaggio``)
+    # 10.3.14 (C2-N5): +4, i nomi dei due passi nuovi dei cicli di ripetizione (con 4,05 e 5,05 Secondi)
+    assert len(sorgenti) == 1147  # unione 10.3.13: +1 del Rimando della Scelta (``nuovi_in_viaggio``)
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

@@ -75,8 +75,10 @@ from .traduci_jinja import NonTraducibile
 # serie sopra sommate, stessi testi).
 # Unione 10.3.13 (Rimando della Scelta, RCN|696): il modello nuovo del Rimando (la variabile ``nuovi_in_viaggio``)
 # sposta di 1 dal quinto all'ultimo (stessi testi, controllato modello per modello).
+# 10.3.14 (C2-N5): m0906 -> m0910 e m1075 -> m1079 (4 testi nuovi prima: i nomi dei due passi nuovi dei cicli di
+# ripetizione, con 4,05 e 5,05 Secondi)
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0391", "m0398", "m0402", "m0403", "m0406", "m0407", "m0437",
-              "m0906", "m1075"]
+              "m0910", "m1079"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
