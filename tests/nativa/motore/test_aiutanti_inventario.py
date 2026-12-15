@@ -155,7 +155,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.14 (audit C1-N9): +1, la variabile ``invio_in_viaggio`` del Rimando della Scelta (la fine dell'attesa del
     # comando in viaggio e la variabile ``ultimo`` cambiano testo); 10.3.14 (audit C1-N6): +1, la variabile
     # ``scelta_nell_attesa`` della fine degli Inquinanti (la condizione della velocità cambiata nell'attesa cambia testo)
-    assert sum(inv.modelli.values()) == 3538
+    # 10.3.14 (audit C1-N2): +21, le pause dopo una seconda Velocità 0 nei 20 cicli del riavvio degli Inquinanti e nel
+    # ciclo del ritorno dell'Umidità alla velocità di avvio; (audit C1-N7): +2 nel Rimando della Scelta, la condizione
+    # «nessun comando in viaggio all'avvio» dell'attesa di 1 secondo e ``in_viaggio`` calcolata di nuovo dopo l'attesa
+    assert sum(inv.modelli.values()) == 3561
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -189,7 +192,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # rimandi cambia testo)
     # 10.3.14 (audit C1-N9): +1, la variabile ``invio_in_viaggio`` del Rimando della Scelta; (audit C1-N6): +1, la
     # variabile ``scelta_nell_attesa`` della fine degli Inquinanti
-    assert len(inv.posti) == 1145
+    # 10.3.14 (audit C1-N2): +2, i testi delle pause dopo una seconda Velocità 0 (Inquinanti, Umidità: 21 pause, 2
+    # testi); (audit C1-N7): +2, i due testi nuovi del Rimando della Scelta contati sopra
+    assert len(inv.posti) == 1149
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

@@ -32,6 +32,18 @@ fermava il Rimando della Scelta. Dalla 10.3.14 una velocità (non 0 o 1) registr
 velocità cambiata dall'utente anche con la VMC tornata a 1: niente ripresa, la scelta resta e il Rimando la rimanda
 (Foglio A27 N.B., A28 N.B.).
 
+C1-N2 (basso): Inquinanti presenti e VMC fermata a Velocità 0: il riavvio a Velocità 1 parte dopo 8 s (A27; l'Umidità
+partita da 0 riporta la VMC alla velocità di avvio dopo 4 s, A21). Se l'utente sceglie di nuovo la Velocità 0 mentre il
+comando di riavvio è in viaggio, la VMC esegue il riavvio e poi lo 0; il ciclo di conferma ripeteva il riavvio alla fine
+del giro e la VMC restava a 0 solo 1-5 s. Dalla 10.3.14 il ciclo ripete il comando solo quando dalla seconda Velocità 0
+sono passati 8 s (4 s con l'Umidità): un passo d'attesa alla fine del giro, 0 s senza una Velocità 0 scelta dopo l'invio.
+
+C1-N7 (basso): tasto della finestra Telecomando premuto nello stesso istante della fine del Congelamento: il ripristino
+di fine allerta parte nello stesso decimo di secondo ma è annotato dopo che il Rimando della Scelta è partito; il Rimando
+non vedeva comandi in viaggio e la VMC restava alla velocità di prima. Dalla 10.3.14, se all'avvio non ci sono comandi in
+viaggio, il Rimando guarda di nuovo dopo 1 s (i comandi mandati nello stesso decimo della scelta sono in viaggio, Foglio
+C6, A27 N.B.).
+
 Le prove del Registro fanno girare il Registro del package passo per passo nei due modi, Home Assistant e nativo (stessi aiutanti dopo
 ogni evento: ``tests/test_v10313_registro.py``). Sulla 10.3.13 (1db8d7d, con questo file copiato nella sua cartella
 tests) falliscono le prove con «rilievo» nel nome (e quelle con «regola», che leggono la variabile nuova della fine degli
@@ -273,3 +285,99 @@ async def test_regola_c1_n6_senza_scelta_nell_attesa(hass: HomeAssistant, scelta
     non c'è)."""
     testo = scelta.format(ora20=round(_ora() - 20, 1), ora2=round(_ora() - 2, 1))
     assert (await _scelta_nell_attesa(hass, testo, fine))[1] is resta
+
+
+# ------------------------------------------------------------------------------------------------ C1-N2
+def _attese_seconda_zero() -> list[tuple[str, str]]:
+    """(nome, modello dei secondi) dei passi d'attesa dopo una seconda Velocità 0 nei cicli del riavvio degli Inquinanti
+    e del ritorno dell'Umidità alla velocità di avvio."""
+    trovati: list[tuple[str, str]] = []
+
+    def visita(nodo) -> None:
+        if isinstance(nodo, dict):
+            if isinstance(nodo.get("delay"), dict) and "Velocità 0 scelta di nuovo" in str(nodo.get("alias", "")):
+                trovati.append((str(nodo["alias"]), str(nodo["delay"]["seconds"])))
+            nodi = list(nodo.values())
+        elif isinstance(nodo, list):
+            nodi = nodo
+        else:
+            return
+        for figlio in nodi:
+            visita(figlio)
+
+    visita(_automazione())
+    return trovati
+
+
+def _attesa(hass: HomeAssistant, modello: str, scelta: str, ora_prima: float) -> float:
+    hass.states.async_set(SCELTA, scelta)
+    return float(_rendi(hass, modello, {"ora_prima_del_comando": ora_prima}).strip())
+
+
+@pytest.mark.parametrize(("dopo_il_comando", "adesso"), [(3.9, 4.0), (0.3, 4.05), (2.0, 5.05)])
+async def test_rilievo_c1_n2_seconda_zero_attende_il_timing(hass: HomeAssistant, dopo_il_comando: float,
+                                                           adesso: float) -> None:
+    """C1-N2: Velocità 0 scelta di nuovo ``dopo_il_comando`` secondi dopo l'invio del riavvio degli Inquinanti (o del
+    ritorno dell'Umidità alla velocità di avvio), fine del giro ``adesso`` secondi dopo l'invio: il comando si ripete solo
+    8 s (Inquinanti, A27) o 4 s (Umidità, A21) dopo la scelta (ora della scelta al decimo + 0,05 s: almeno il TIMING
+    anche con l'arrotondamento). Sulla 10.3.13 il comando si ripeteva alla fine del giro
+    (la VMC restava a 0 solo 1-5 s)."""
+    attese = _attese_seconda_zero()
+    assert len(attese) == 21, "attesa del TIMING del riavvio dopo una seconda Velocità 0 (C1-N2)"
+    assert sum("Umidità" in nome for nome, _ in attese) == 1
+    ora_prima = round(_ora() - adesso, 1)
+    scelta = f"00000|{round(ora_prima + dopo_il_comando, 1)}|scheda"
+    for nome, modello in {m: (n, m) for n, m in attese}.values():
+        timing = 4 if "Umidità" in nome else 8
+        atteso = max(0.0, round(ora_prima + dopo_il_comando + 0.05 + timing - _ora(), 2))
+        assert _attesa(hass, modello, scelta, ora_prima) == pytest.approx(atteso, abs=0.15), nome
+
+
+@pytest.mark.parametrize("scelta", [
+    "00000|{prima}|scheda",          # Velocità 0 scelta prima dell'invio (la prima Velocità 0): nessuna attesa in più
+    "00000|{vecchia}|lettura",       # seconda Velocità 0 di più di 8 s fa: il TIMING è già passato
+    "00003|{dopo}|scheda",           # un'altra velocità scelta dopo l'invio: il ciclo si ferma (nessuna attesa)
+    "",
+])
+async def test_regola_c1_n2_nessuna_attesa_senza_seconda_zero(hass: HomeAssistant, scelta: str) -> None:
+    """Senza una Velocità 0 scelta dopo l'invio (e da meno del TIMING) l'attesa è 0: il ciclo resta com'era."""
+    ora_prima = round(_ora() - 9.5, 1)
+    testo = scelta.format(prima=round(ora_prima - 8, 1), vecchia=round(ora_prima + 0.5, 1), dopo=round(ora_prima + 1, 1))
+    attese = _attese_seconda_zero()
+    assert len(attese) == 21
+    for _, modello in {m: (n, m) for n, m in attese}.values():
+        assert _attesa(hass, modello, testo, ora_prima) == 0
+
+
+# ------------------------------------------------------------------------------------------------ C1-N7
+async def _tasto_alla_fine_del_congelamento(hass: HomeAssistant, freezer, ripristino_dopo: float) -> list[str]:
+    """Fine del Congelamento (VMC a 0): tasto 3 della finestra Telecomando e, ``ripristino_dopo`` secondi dopo, il
+    ripristino 5 (Iperventilazione) dell'automazione, annotato dopo che il Rimando è partito; la VMC esegue il tasto e
+    poi il ripristino."""
+    chiamati = await _prepara_rimando(hass, None)
+    for entita, stato in ((GREZZA, _ventola(0)), (MEMORIZZATA, _ventola(0)), (LETTA, "Velocità 0")):
+        hass.states.async_set(entita, stato)
+    scelta = f"00003|{_ora()}|scheda"
+    await hass.services.async_call("input_text", "set_value", {"entity_id": SCELTA, "value": scelta}, blocking=True)
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": COMANDI, "value": _comandi(v5=round(_ora() + ripristino_dopo, 1))},
+                                   blocking=True)
+    await _avanza(hass, freezer, 2)
+    for entita, stato in ((GREZZA, _ventola(5)), (MEMORIZZATA, _ventola(5)), (LETTA, "Iperventilazione")):
+        hass.states.async_set(entita, stato)
+    await _avanza(hass, freezer, 12)
+    return chiamati
+
+
+async def test_rilievo_c1_n7_ripristino_nello_stesso_istante_del_tasto(hass: HomeAssistant, freezer) -> None:
+    """C1-N7: il ripristino mandato nello stesso decimo di secondo del tasto è in viaggio: arrivato, la scelta si rimanda
+    (Foglio C6, A27 N.B.). Sulla 10.3.13 il Rimando, partito prima dell'annotazione, non vedeva comandi in viaggio e la
+    VMC restava alla velocità di prima."""
+    chiamati = await _tasto_alla_fine_del_congelamento(hass, freezer, 0)
+    assert chiamati and chiamati[0] == "vmc_master_velocita_3"
+
+
+async def test_controllo_c1_n7_comando_dopo_il_tasto(hass: HomeAssistant, freezer) -> None:
+    """Controllo (anche sulla 10.3.13): un comando mandato 0,1 s o più dopo il tasto è una decisione nuova
+    dell'automazione: niente rimando."""
+    assert await _tasto_alla_fine_del_congelamento(hass, freezer, 0.1) == []

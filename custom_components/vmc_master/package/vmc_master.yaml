@@ -35304,7 +35304,7 @@ automation:
     description: >
       Una velocità scelta dall'utente (tasto della finestra Telecomando, App Air Guard, telecomando della VMC)
       mentre un comando dell'automazione con un'altra velocità è ancora in viaggio verso la VMC (mandato fino a 8
-      secondi prima della scelta, o fino a 13 secondi prima della lettura per una scelta dall'App) può essere
+      secondi prima della scelta o nello stesso istante, o fino a 13 secondi prima della lettura per una scelta dall'App) può essere
       cancellata da quel comando, che arriva dopo: una VMC lenta può metterci circa 6 secondi a eseguirlo e il ciclo di
       conferma lo ripete ogni 4 secondi. Questa automazione aspetta che il comando sia arrivato (8 secondi dall'ultimo
       invio; non contano le conferme mandate con la VMC già tornata alla sua velocità), rilegge la velocità e, se la VMC è tornata alla velocità di quel comando, rimanda la scelta con il ciclo di
@@ -35353,20 +35353,6 @@ automation:
           {%- if loop.index0 != indice and 0 <= (ts_scelta - (t | float(0))) | round(1) <= finestra -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
         {%- endfor -%}
         {{ ns.l }}
-      pari_alla_scelta: >-
-        {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-        {%- set ns = namespace(l=[]) -%}
-        {%- for t in (c if c | length == 8 else []) -%}
-          {%- if loop.index0 in in_viaggio and (t | float(0)) >= ts_scelta -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
-        {%- endfor -%}
-        {{ ns.l }}
-      invio_in_viaggio: >-                                                      # 10.3.14 (AUDIT C1-N9): ULTIMO INVIO DEI COMANDI IN VIAGGIO ALLA SCELTA (L'ATTESA DEL LORO ARRIVO PARTE DA QUI; LE CONFERME MANDATE DOPO CON LA VMC GIA' ALLA LORO VELOCITA' NON LA ALLUNGANO)
-        {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-        {%- set ns = namespace(ultimo=0) -%}
-        {%- for t in (c if c | length == 8 else []) -%}
-          {%- if loop.index0 in in_viaggio -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
-        {%- endfor -%}
-        {{ ns.ultimo }}
       allerta_scelta: >-
         {%- set ns = namespace(allerta='') -%}
         {%- for k in ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
@@ -35377,6 +35363,46 @@ automation:
         {%- endfor -%}
         {{ ns.allerta }}
     actions:
+      - alias: >-
+          Nessun comando dell'automazione con un'altra velocità in viaggio all'avvio -> si guarda di nuovo dopo 1 secondo:
+          un comando mandato nello stesso decimo di secondo della scelta può essere annotato subito dopo (per esempio il
+          ripristino di fine Congelamento nello stesso istante di un tasto della finestra Telecomando) ed è in viaggio
+          come quelli mandati prima [Foglio Logiche A27, C6]
+        if:
+          - condition: template
+            value_template: "{{ in_viaggio | length == 0 }}"
+        then:
+          - delay:
+              hours: 0
+              minutes: 0
+              seconds: 1
+              milliseconds: 0
+      - alias: Comandi in viaggio al momento della scelta (calcolati di nuovo dopo l'attesa se all'avvio non ce n'erano)
+        variables:
+          in_viaggio: >-                                                      # 10.3.14 (AUDIT C1-N7): CALCOLATO DI NUOVO DOPO 1 SECONDO SE ALL'AVVIO ERA VUOTO
+            {%- if in_viaggio | length > 0 -%}{{ in_viaggio }}{%- else -%}
+            {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+            {%- set finestra = 8 if trigger.to_state.state.split('|')[2] == 'scheda' else 13 -%}
+            {%- set ns = namespace(l=[]) -%}
+            {%- for t in (c if c | length == 8 else []) -%}
+              {%- if loop.index0 != indice and 0 <= (ts_scelta - (t | float(0))) | round(1) <= finestra -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+            {%- endfor -%}
+            {{ ns.l }}
+            {%- endif -%}
+          pari_alla_scelta: >-
+            {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+            {%- set ns = namespace(l=[]) -%}
+            {%- for t in (c if c | length == 8 else []) -%}
+              {%- if loop.index0 in in_viaggio and (t | float(0)) >= ts_scelta -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+            {%- endfor -%}
+            {{ ns.l }}
+          invio_in_viaggio: >-                                                      # 10.3.14 (AUDIT C1-N9): ULTIMO INVIO DEI COMANDI IN VIAGGIO ALLA SCELTA (L'ATTESA DEL LORO ARRIVO PARTE DA QUI; LE CONFERME MANDATE DOPO CON LA VMC GIA' ALLA LORO VELOCITA' NON LA ALLUNGANO)
+            {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+            {%- set ns = namespace(ultimo=0) -%}
+            {%- for t in (c if c | length == 8 else []) -%}
+              {%- if loop.index0 in in_viaggio -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
+            {%- endfor -%}
+            {{ ns.ultimo }}
       - alias: Nessun comando dell'automazione con un'altra velocità in viaggio al momento della scelta -> niente da rimandare
         condition: template
         value_template: "{{ in_viaggio | length > 0 }}"

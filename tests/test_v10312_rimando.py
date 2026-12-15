@@ -349,7 +349,9 @@ async def test_rimando_delta_non_con_una_memoria_del_congelamento(hass: HomeAssi
 
 def _modelli_del_segno() -> dict[str, str]:
     """I modelli del Rimando che segnano la scelta per l'allerta, aspettano la sua memoria e decidono se rimandare."""
-    (blocco,) = [p for p in _rimando()["actions"] if "if" in p and "then" in p]
+    # 10.3.14 (audit C1-N7): non l'attesa di 1 secondo senza comandi in viaggio all'avvio
+    (blocco,) = [p for p in _rimando()["actions"] if "if" in p and "then" in p
+                 and not str(p.get("alias", "")).startswith("Nessun comando dell'automazione")]
     # 10.3.12 (audit 10.3.12, A1-N7): tra l'attesa e il segno tolto, la nuova allerta iniziata (variabili e segno)
     (segna, attesa, _superiore, _nuovo_segno, togli) = blocco["then"]
     (condizione,) = [p for p in _rimando()["actions"] if str(p.get("alias", "")).startswith("Nessuna di queste allerte")]
