@@ -1046,7 +1046,7 @@ template:
         icon: mdi:code-array
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato # [CONFIGURAZIONE, 1257 RICHIAMI] [INTERFACCIA, 55 RICHIAMI] [AUTOMAZIONE, 1619 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA", PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
+      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato # [CONFIGURAZIONE, 1260 RICHIAMI] [INTERFACCIA, 55 RICHIAMI] [AUTOMAZIONE, 1619 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA", PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
         name: "Status Ventilazione"
         unique_id: vmc_master_status_ventola_lettura_codice_interpretato
         state: >
@@ -4011,7 +4011,7 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:gesture-tap-button
-  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 15 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 3 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 16 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 3 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Ultimi Comandi di Velocità dell'Automazione"
     initial: ""
     max: 255
@@ -35309,7 +35309,8 @@ automation:
       nuova (è una sua decisione, anche con la stessa velocità del comando in viaggio mandato prima della scelta, per
       esempio il riavvio degli Inquinanti o il ritorno dell'Umidità alla velocità di avvio; non lo è la conferma della
       velocità che la VMC ha già da almeno 1 secondo, per esempio l'Umidità che memorizza la velocità portata dal
-      comando in viaggio arrivato), con un Black-Out o con la VMC OFF-Line; una scelta più recente la fa ripartire da
+      comando in viaggio arrivato; una decisione nuova resta tale anche quando il suo ciclo di conferma la ripete con la
+      VMC già alla sua velocità), con un Black-Out o con la VMC OFF-Line; una scelta più recente la fa ripartire da
       quella. Se la velocità nuova è quella di un'allerta che impone la velocità
       (Congelamento, Δ Temp., Lim. Δ Punto di Rugiada) iniziata dopo la scelta, la scelta si segna per l'allerta; se è
       il ripristino di fine dell'allerta in corso al momento della scelta (o finita e in attesa del ripristino), che non l'ha memorizzata, la scelta si
@@ -35409,6 +35410,20 @@ automation:
                 {%- endfor -%}
                 {{ ns.nuovo or as_timestamp(now()) - ns.ultimo >= 8 or repeat.index >= 30 }}
       - alias: >-
+          Comandi in viaggio mandati di nuovo dopo la scelta che alla fine dell'attesa sono una decisione nuova
+          dell'automazione: lo restano anche se poi il loro ciclo di conferma li ripete con la VMC già alla loro velocità
+        variables:
+          nuovi_in_viaggio: >-
+            {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+            {%- set ns = namespace(l=[]) -%}
+            {%- set lettura = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
+            {%- set letta_dalle = as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) if states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none else 0 -%}
+            {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+            {%- for t in (c if c | length == 8 else []) -%}
+              {%- if loop.index0 in in_viaggio and loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + 1 and not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle < (t | float(0)) - 1) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+            {%- endfor -%}
+            {{ ns.l }}
+      - alias: >-
           Velocità nuova mandata dall'automazione dopo la scelta (inizio di un'allerta che impone la velocità o
           ripristino di fine allerta) -> attesa del suo arrivo: 8 secondi dall'ultimo invio dei comandi in viaggio e
           nuovi, al massimo 30 secondi
@@ -35424,7 +35439,7 @@ automation:
                 {%- for t in (c if c | length == 8 else []) -%}
                   {%- if loop.index0 != indice and (loop.index0 in in_viaggio or (t | float(0)) > ts_scelta) -%}
                     {%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}
-                    {%- if loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) and not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle < (t | float(0)) - 1) -%}{%- set ns.nuovo = true -%}{%- endif -%}
+                    {%- if loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) and (loop.index0 in nuovi_in_viaggio or not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle < (t | float(0)) - 1)) -%}{%- set ns.nuovo = true -%}{%- endif -%}
                   {%- endif -%}
                 {%- endfor -%}
                 {{ ns.nuovo and as_timestamp(now()) - ns.ultimo < 8 and repeat.index <= 30 }}
@@ -35442,7 +35457,7 @@ automation:
             {%- set letta_dalle = as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) if states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none else 0 -%}
             {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
             {%- for t in (c if c | length == 8 else []) -%}
-              {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) and not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle < (t | float(0)) - 1) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+              {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) and (loop.index0 in nuovi_in_viaggio or not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle < (t | float(0)) - 1)) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
           comandi_alla_decisione: "{{ states('input_text.vmc_master_ultimi_comandi_automazione').split('|') }}"

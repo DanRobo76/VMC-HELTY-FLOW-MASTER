@@ -38,7 +38,7 @@ async def s0683(r):
     # automazione Automazione VMC Master > 4 choose 127
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_calendario_domenica_1')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0664)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0665)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     if not r.passo_condizione(k0423, 'Allerta a cavallo delle due fasce: se la 2° Fascia di Domenica è già in corso non si ferma la VMC (la comanda la 2° Fascia) e non si azzerano le spie: si evita il comando Velocità 0 subito seguito dalla velocità della 2° Fascia'):
         return
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
@@ -95,7 +95,7 @@ async def s0689(r):
     # automazione Automazione VMC Master > 4 choose 129
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_calendario_domenica_2')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0664)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0665)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
     await r.ripeti_finche(s0690, (k0309, ))
@@ -242,7 +242,7 @@ async def s0702(r):
 async def s0703(r):
     # automazione Automazione VMC Master > 4 choose 135 > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0704(r):
@@ -302,7 +302,7 @@ async def s0709(r):
 async def s0710(r):
     # automazione Automazione VMC Master > 4 choose 135 > 2 choose 1 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0504)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0505)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0711(r):
@@ -362,7 +362,7 @@ async def s0716(r):
 async def s0717(r):
     # automazione Automazione VMC Master > 4 choose 135 > 2 choose 2 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0507)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0508)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0718(r):
@@ -422,7 +422,7 @@ async def s0723(r):
 async def s0724(r):
     # automazione Automazione VMC Master > 4 choose 135 > 2 choose 3 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0510)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0725(r):
@@ -482,7 +482,7 @@ async def s0730(r):
 async def s0731(r):
     # automazione Automazione VMC Master > 4 choose 135 > 2 choose 4 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0513)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0514)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0732(r):
@@ -542,7 +542,7 @@ async def s0737(r):
 async def s0738(r):
     # automazione Automazione VMC Master > 4 choose 135 > 2 choose 5 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0524)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0525)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0739(r):
@@ -576,7 +576,7 @@ async def s0741(r):
 async def s0742(r):
     # automazione Automazione VMC Master > 4 choose 135 > 2 choose 6 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0518)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0519)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0743(r):
@@ -610,7 +610,7 @@ async def s0745(r):
 async def s0746(r):
     # automazione Automazione VMC Master > 4 choose 135 > 2 choose 7 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0747(r):
@@ -678,7 +678,7 @@ async def s0754(r):
 async def s0755(r):
     # automazione Automazione VMC Master > 4 choose 135 > 2 choose 12 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0756(r):
@@ -714,7 +714,7 @@ async def s0758(r):
 async def s0759(r):
     # automazione Automazione VMC Master > 4 choose 135 > 2 choose 13 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0760(r):
@@ -727,7 +727,7 @@ async def s0761(r):
     # automazione Automazione VMC Master > 4 choose 136
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_co2_o_voc')]})
-    r.variabili({'vel_fine_inquinanti': Modello(M.m0001), 'vel_ripristino_inquinanti': Modello(M.m0697)}, alias="Velocità letta a fine allerta Inquinanti e velocità che il ripristino qui sotto rimanderebbe (stesso ordine delle opzioni; Free Cooling per la Free Cool./Heat. memorizzata con le spie «per programmazione» spente; vuota per la Free Cool./Heat. sospesa da un'allerta, che ha la sua ripresa, e quando nessuna opzione vale)")
+    r.variabili({'vel_fine_inquinanti': Modello(M.m0001), 'vel_ripristino_inquinanti': Modello(M.m0698)}, alias="Velocità letta a fine allerta Inquinanti e velocità che il ripristino qui sotto rimanderebbe (stesso ordine delle opzioni; Free Cooling per la Free Cool./Heat. memorizzata con le spie «per programmazione» spente; vuota per la Free Cool./Heat. sospesa da un'allerta, che ha la sua ripresa, e quando nessuna opzione vale)")
     r.verifica()
     if r.prova((k0460, )):
         await r.sotto(s0762)
@@ -816,7 +816,7 @@ async def s0767(r):
 async def s0768(r):
     # automazione Automazione VMC Master > 4 choose 136 > 3 choose 0 > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0476)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0477)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0769(r):
@@ -897,7 +897,7 @@ async def s0776(r):
 async def s0777(r):
     # automazione Automazione VMC Master > 4 choose 136 > 3 choose 1 > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0778(r):
@@ -958,7 +958,7 @@ async def s0783(r):
 async def s0784(r):
     # automazione Automazione VMC Master > 4 choose 136 > 3 choose 2 > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0504)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0505)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0785(r):
@@ -1019,7 +1019,7 @@ async def s0790(r):
 async def s0791(r):
     # automazione Automazione VMC Master > 4 choose 136 > 3 choose 3 > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0507)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0508)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0792(r):
@@ -1080,7 +1080,7 @@ async def s0797(r):
 async def s0798(r):
     # automazione Automazione VMC Master > 4 choose 136 > 3 choose 4 > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0510)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0799(r):
@@ -1141,7 +1141,7 @@ async def s0804(r):
 async def s0805(r):
     # automazione Automazione VMC Master > 4 choose 136 > 3 choose 5 > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0513)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0514)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0806(r):
@@ -1202,7 +1202,7 @@ async def s0811(r):
 async def s0812(r):
     # automazione Automazione VMC Master > 4 choose 136 > 3 choose 6 > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0524)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0525)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0813(r):
@@ -1248,7 +1248,7 @@ async def s0817(r):
         await r.sotto(s0824)
     else:
         await r.sotto(s0825)
-    r.variabili({'velocita_fine_allerta': Modello(M.m0713)}, alias='Velocità di fine allerta (per il ripristino dopo un Black-Out)')
+    r.variabili({'velocita_fine_allerta': Modello(M.m0714)}, alias='Velocità di fine allerta (per il ripristino dopo un Black-Out)')
     r.verifica()
     if r.prova((k0244, )):
         await r.sotto(s0826)
@@ -1306,7 +1306,7 @@ async def s0823(r):
 async def s0824(r):
     # automazione Automazione VMC Master > 4 choose 136 > 3 choose 7 > 0 choose 0 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0711)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0712)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0825(r):
@@ -1318,8 +1318,8 @@ async def s0825(r):
 async def s0826(r):
     # automazione Automazione VMC Master > 4 choose 136 > 3 choose 7 > 0 choose 0 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m0551)})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0552)})
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m0552)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0553)})
 
 
 async def s0827(r):
@@ -1399,7 +1399,7 @@ async def s0830(r):
 async def s0831(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0832(r):
@@ -1435,7 +1435,7 @@ async def s0834(r):
 async def s0835(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 1 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0836(r):
@@ -1481,7 +1481,7 @@ async def s0839(r):
 async def s0840(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 2 > 0 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0841(r):
@@ -1517,7 +1517,7 @@ async def s0843(r):
 async def s0844(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 2 > 0 else > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0845(r):
@@ -1553,7 +1553,7 @@ async def s0847(r):
 async def s0848(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 3 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0849(r):
@@ -1589,7 +1589,7 @@ async def s0851(r):
 async def s0852(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 4 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0853(r):
@@ -1624,7 +1624,7 @@ async def s0855(r):
 async def s0856(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 5 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0857(r):
@@ -1660,7 +1660,7 @@ async def s0859(r):
 async def s0860(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 6 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0861(r):
@@ -1695,7 +1695,7 @@ async def s0863(r):
 async def s0864(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 7 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0504)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0505)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0865(r):
@@ -1731,7 +1731,7 @@ async def s0867(r):
 async def s0868(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 8 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0869(r):
@@ -1766,7 +1766,7 @@ async def s0871(r):
 async def s0872(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 9 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0507)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0508)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0873(r):
@@ -1802,7 +1802,7 @@ async def s0875(r):
 async def s0876(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 10 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0877(r):
@@ -1837,7 +1837,7 @@ async def s0879(r):
 async def s0880(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 11 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0510)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0881(r):
@@ -1873,7 +1873,7 @@ async def s0883(r):
 async def s0884(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 12 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0885(r):
@@ -1908,7 +1908,7 @@ async def s0887(r):
 async def s0888(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 13 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0513)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0514)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0889(r):
@@ -1944,7 +1944,7 @@ async def s0891(r):
 async def s0892(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 14 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0893(r):
@@ -1979,7 +1979,7 @@ async def s0895(r):
 async def s0896(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 15 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0524)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0525)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0897(r):
@@ -2015,7 +2015,7 @@ async def s0899(r):
 async def s0900(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 16 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0901(r):
@@ -2050,7 +2050,7 @@ async def s0903(r):
 async def s0904(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 choose 17 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0518)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0519)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0905(r):
@@ -2084,7 +2084,7 @@ async def s0907(r):
 async def s0908(r):
     # automazione Automazione VMC Master > 4 choose 137 > 0 default > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0909(r):
@@ -2283,7 +2283,7 @@ async def s0932(r):
 async def s0933(r):
     # automazione Automazione VMC Master > 4 choose 144 > 0 choose 0 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0518)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0519)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0934(r):
@@ -2326,7 +2326,7 @@ async def s0937(r):
 async def s0938(r):
     # automazione Automazione VMC Master > 4 choose 144 > 0 choose 1 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0939(r):
@@ -2369,7 +2369,7 @@ async def s0942(r):
 async def s0943(r):
     # automazione Automazione VMC Master > 4 choose 144 > 0 choose 2 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0497)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0498)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0944(r):
@@ -2452,7 +2452,7 @@ async def s0950(r):
 async def s0951(r):
     # automazione Automazione VMC Master > 4 choose 145 > 2 choose 0 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0476)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0477)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0952(r):
@@ -2607,7 +2607,7 @@ async def s0966(r):
 async def s0967(r):
     # automazione Automazione VMC Master > 4 choose 145 > 2 choose 1 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0476)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0477)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0968(r):
@@ -2686,7 +2686,7 @@ async def s0974(r):
 async def s0975(r):
     # automazione Automazione VMC Master > 4 choose 145 > 2 choose 2 > 6 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0476)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0477)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0976(r):
@@ -2765,7 +2765,7 @@ async def s0982(r):
 async def s0983(r):
     # automazione Automazione VMC Master > 4 choose 145 > 2 choose 3 > 6 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0476)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0477)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
 
 
 async def s0984(r):

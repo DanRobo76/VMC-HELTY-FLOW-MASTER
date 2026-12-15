@@ -151,7 +151,8 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.13 (audit B1-X1): +5 nel Rimando della Scelta, le variabili ``comandi_alla_decisione`` e ``contemporanei``
     # (valore iniziale e comandi mandati nello stesso istante del primo rimando), la condizione e la fine dell'attesa
     # del loro arrivo (la fine del ciclo dei rimandi cambia testo, resta una)
-    assert sum(inv.modelli.values()) == 3535
+    # Unione 10.3.13 (Rimando della Scelta, RCN|696): +1 modello e +1 posto (la variabile ``nuovi_in_viaggio``)
+    assert sum(inv.modelli.values()) == 3536
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -183,7 +184,7 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.13 (audit B1-X2 e B1-X4): +18, i testi nuovi dei modelli contati sopra (20 modelli, 2 testi uguali)
     # 10.3.13 (audit B1-X1): +5, gli stessi testi nuovi del Rimando della Scelta contati sopra (la fine del ciclo dei
     # rimandi cambia testo)
-    assert len(inv.posti) == 1142
+    assert len(inv.posti) == 1143
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -220,10 +221,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # fine; la fine del Lim. Δ PdR, della CO₂, dei VOC e dell'Umidità per la velocità tenuta alla fine delle allerte
     # con un'attesa; la velocità non leggibile da 32 secondi nel suo ciclo di conferma), +2 ``last_reported`` (il
     # ciclo di conferma della velocità tenuta)
-    # 10.3.13 (unione delle correzioni, Rimando della Scelta): +3 ``last_changed`` (da quando la VMC ha la velocità di un
-    # comando in viaggio confermato dopo la scelta: la conferma della velocità che la VMC ha già non è una decisione nuova)
+    # 10.3.13 (unione delle correzioni, Rimando della Scelta): +4 ``last_changed`` (da quando la VMC ha la velocità di un
+    # comando in viaggio confermato dopo la scelta: la conferma della velocità che la VMC ha già non è una decisione nuova;
+    # 3 controlli e la variabile ``nuovi_in_viaggio``)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1033,
+        "last_changed": 1034,
         "context": 11,
         "last_reported": 708,
     }

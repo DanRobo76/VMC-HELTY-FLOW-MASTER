@@ -17,16 +17,24 @@ sua attesa). Le decisioni nuove di B1-N3 restano tali: il riavvio degli Inquinan
 velocità di avvio partono con la VMC letta a Velocità 0, e le ripetizioni del loro ciclo di conferma sono mandate prima
 che la VMC sia letta alla loro velocità (il ciclo si ferma appena la legge).
 
+Seconda parte (scenari RCN|696, RCN|3616 e RCN|4645 del banco di B1, passati sulla 97ea01e e sulla ae7cf94): una
+decisione nuova vista alla fine della prima attesa resta nuova anche quando il suo ciclo di conferma la ripete con la
+VMC già alla sua velocità (Velocità 0 del Lim. Δ PdR in viaggio, Velocità 3 scelta, il Congelamento che inizia e
+ripete la Velocità 0 ogni 4 secondi: le ripetizioni con la VMC già a 0 sembravano conferme, l'attesa del comando nuovo
+finiva subito e la scelta non si segnava più per l'allerta; a fine allerte la VMC andava alla Velocità 1 di prima del
+Lim. Δ PdR invece della 3 scelta) [Foglio Logiche A27 N.B., C6, D6]. Variabile nuova ``nuovi_in_viaggio``.
+
 Le prove fanno girare il Rimando del package in Home Assistant con l'orologio finto (VMC e Registro finti, come in
 ``test_v10313_allerte``); la variabile ``nuovi`` è resa anche dal motore della modalità nativa (``_rendi``: stesso
-risultato). Sulla ae7cf94 falliscono la prima prova e i due casi di conferma della variabile.
+risultato). Sulla ae7cf94 falliscono la prima prova e la prova della variabile; sulla 87f0c97 (prima parte)
+falliscono la prova delle ripetizioni dell'allerta e il caso della decisione già vista nella prova della variabile.
 """
 
 from __future__ import annotations
 
 from datetime import timedelta
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant
 
 from tests.test_v10312_rimando import (
     COMANDI,
@@ -43,6 +51,8 @@ from tests.test_v10312_rimando import (
     _rimando,
     _ventola,
 )
+
+DELTA_SEGNATA = "|delta"
 
 
 async def _scelta_e_conferma(hass: HomeAssistant, freezer, scelta_utente: str, in_viaggio: int, letta_dopo: float,
@@ -130,12 +140,14 @@ async def test_variabile_nuovi_con_home_assistant_e_motore_nativo(hass: HomeAssi
     adesso = _ora()
     variabili = {"indice": 4, "ts_scelta": adesso - 3, "in_viaggio": [3], "pari_alla_scelta": []}
     casi = [
-        ("Velocità 0", 2.0, "[3]"),     # VMC non alla velocità del comando: decisione nuova
-        ("Velocità 3", 0.5, "[3]"),     # letta a 3 da 0,5 s all'annotazione: ripetizione prima della lettura
-        ("Velocità 3", 2.0, "[]"),      # letta a 3 da 2 s: conferma della velocità che la VMC ha già
-        ("Velocità 3", 4.0, "[]"),      # letta a 3 da 4 s (memoria dell'Umidità dopo la sua attesa): conferma
+        ("Velocità 0", 2.0, [], "[3]"),     # VMC non alla velocità del comando: decisione nuova
+        ("Velocità 3", 0.5, [], "[3]"),     # letta a 3 da 0,5 s all'annotazione: ripetizione prima della lettura
+        ("Velocità 3", 2.0, [], "[]"),      # letta a 3 da 2 s: conferma della velocità che la VMC ha già
+        ("Velocità 3", 4.0, [], "[]"),      # letta a 3 da 4 s (memoria dell'Umidità dopo la sua attesa): conferma
+        ("Velocità 3", 4.0, [3], "[3]"),    # decisione nuova vista alla fine della prima attesa: resta nuova
     ]
-    for lettura, dopo, atteso in casi:
+    for lettura, dopo, nuovi_in_viaggio, atteso in casi:
+        variabili["nuovi_in_viaggio"] = nuovi_in_viaggio
         hass.states.async_set(LETTA, "Non disponibile")
         freezer.tick(timedelta(seconds=1))
         hass.states.async_set(LETTA, lettura)
@@ -143,4 +155,40 @@ async def test_variabile_nuovi_con_home_assistant_e_motore_nativo(hass: HomeAssi
         await hass.services.async_call("input_text", "set_value",
                                        {"entity_id": COMANDI, "value": _comandi(v3=round(letta_alle + dopo, 1))},
                                        blocking=True)
-        assert _rendi(hass, testo, variabili).strip() == atteso, (lettura, dopo)
+        assert _rendi(hass, testo, variabili).strip() == atteso, (lettura, dopo, nuovi_in_viaggio)
+
+
+async def test_decisione_nuova_resta_con_le_ripetizioni_del_suo_ciclo(hass: HomeAssistant, freezer) -> None:
+    """RCN|696 in piccolo, con il Δ Temp. in corso: Velocità 1 in viaggio, Velocità 3 scelta dalla finestra Telecomando
+    (eseguita subito); la VMC torna a 1 2 s dopo e 0,5 s dopo l'allerta manda la Velocità 1 (decisione nuova: la VMC
+    era a 1 da meno di 1 secondo), poi il suo ciclo la ripete ogni 4 s con la VMC già a 1. La scelta si segna per il
+    Δ Temp. («|delta», la memorizza l'allerta) e non si manda alla VMC. Con la sola prima parte le ripetizioni facevano
+    dimenticare la decisione nuova: niente segno, la scelta andava persa."""
+    chiamati = await _prepara_rimando(hass, "delta")
+    valori: list[str] = []
+
+    def annota(evento: Event) -> None:
+        if evento.data["entity_id"] == SCELTA and evento.data["new_state"] is not None:
+            valori.append(evento.data["new_state"].state)
+
+    hass.bus.async_listen("state_changed", annota)
+    scelta = _ora()
+    hass.states.async_set(GREZZA, _ventola(3))
+    hass.states.async_set(MEMORIZZATA, _ventola(3))
+    hass.states.async_set(LETTA, NOMI[3])
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": COMANDI, "value": _comandi(v1=round(scelta - 0.5, 1))}, blocking=True)
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": SCELTA, "value": f"00003|{scelta}|scheda"}, blocking=True)
+    await _avanza(hass, freezer, 2)
+    hass.states.async_set(GREZZA, _ventola(1))
+    hass.states.async_set(MEMORIZZATA, _ventola(1))
+    hass.states.async_set(LETTA, NOMI[1])
+    for dopo in (2.5, 6.5, 10.5):
+        await hass.services.async_call("input_text", "set_value",
+                                       {"entity_id": COMANDI, "value": _comandi(v1=round(scelta + dopo, 1))},
+                                       blocking=True)
+        await _avanza(hass, freezer, 4)
+    await _avanza(hass, freezer, 40)
+    assert f"00003|{scelta}|scheda{DELTA_SEGNATA}" in valori
+    assert "vmc_master_velocita_3" not in chiamati

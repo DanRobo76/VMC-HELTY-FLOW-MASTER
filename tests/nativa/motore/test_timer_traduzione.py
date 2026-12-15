@@ -73,8 +73,10 @@ from .traduci_jinja import NonTraducibile
 # modello per modello).
 # Dopo l'unione di B1-X2/B1-X4 e B1-X1: +2 dal quinto al decimo, +6 l'undicesimo, +23 gli ultimi due (le due
 # serie sopra sommate, stessi testi).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0390", "m0397", "m0401", "m0402", "m0405", "m0406", "m0436",
-              "m0905", "m1074"]
+# Unione 10.3.13 (Rimando della Scelta, RCN|696): il modello nuovo del Rimando (la variabile ``nuovi_in_viaggio``)
+# sposta di 1 dal quinto all'ultimo (stessi testi, controllato modello per modello).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0391", "m0398", "m0402", "m0403", "m0406", "m0407", "m0437",
+              "m0906", "m1075"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
