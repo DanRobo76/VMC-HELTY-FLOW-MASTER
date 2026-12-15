@@ -205,7 +205,9 @@ def test_memoria_velocita_0_mantenuta_dell_umidita():
     assert allora.index(f"entity_id: {SPIA_U0_MANTENUTA}") < allora.index("- variables:")
     assert f"- {SPIA_U0}\n                    - {SPIA_U0_MANTENUTA}" in altrimenti
     # b32: +1 nella condizione di umidita_velocita_0 (A3-3); b33: +4 (A3-7); b36: +1 C4-5, +4 C4-4 (fine Umidità, TeVsTi x2, R8)
-    assert testo.count(SPIA_U0_MANTENUTA) == 56
+    # 10.3.14 (audit C1-N1, C1-N3): +7, la Velocità 0 mai mantenuta durante l'Umidità partita da Velocità 0 (6 rami della
+    # memoria dell'Umidità e la velocità tenuta alla fine)
+    assert testo.count(SPIA_U0_MANTENUTA) == 63
 
 
 def test_memoria_velocita_0_mantenuta_nel_package_e_nella_scheda():

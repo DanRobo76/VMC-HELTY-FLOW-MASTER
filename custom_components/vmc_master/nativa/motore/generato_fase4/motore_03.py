@@ -22,11 +22,14 @@ from .motore_01 import (
     k0341, k0342, k0343, k0344, k0345, k0346, k0350, k0364, k0365, k0366,
     k0367, k0368, k0371, k0372, k0373, k0374, k0376, k0379, k0380, k0381,
     k0382, k0383, k0384, k0385, k0387, k0388, k0389, k0392, k0393, k0398,
-    k0403, k0408, k0413, k0418, k0423,
+    k0403, k0408, k0413, k0418,
 )
-from .motore_04 import (
-    s0684, s0685, s0686, s0687,
-)
+
+
+async def s0357(r):
+    # automazione Automazione VMC Master > 4 choose 56 > 0 choose 2 > 4 else
+    c, V = r.c, r.V
+    await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
 
 
 async def s0358(r):
@@ -2977,25 +2980,3 @@ async def s0682(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_domenica_1')]})
     await r.servizio(c.N('script.vmc_master_calendario_fascia_1_on'), {})
-
-
-async def s0683(r):
-    # automazione Automazione VMC Master > 4 choose 127
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_domenica_1')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0665)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
-    if not r.passo_condizione(k0423, 'Allerta a cavallo delle due fasce: se la 2° Fascia di Domenica è già in corso non si ferma la VMC (la comanda la 2° Fascia) e non si azzerano le spie: si evita il comando Velocità 0 subito seguito dalla velocità della 2° Fascia'):
-        return
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
-    r.verifica()
-    await r.ripeti_finche(s0684, (k0309, ))
-    await r.servizio(c.N('script.vmc_master_calendario_fascia_1_o_2_off'), {})
-    r.verifica()
-    if r.prova((k0310, )):
-        await r.sotto(s0685)
-    r.verifica()
-    if r.prova((k0311, )):
-        await r.sotto(s0686)
-    r.verifica()
-    if r.prova((k0393, )):
-        await r.sotto(s0687)

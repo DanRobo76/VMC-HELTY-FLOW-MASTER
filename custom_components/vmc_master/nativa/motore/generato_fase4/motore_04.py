@@ -17,21 +17,43 @@ from .motore_01 import (
     k0184, k0185, k0189, k0190, k0192, k0193, k0195, k0196, k0198, k0199,
     k0203, k0204, k0209, k0210, k0214, k0215, k0216, k0223, k0227, k0230,
     k0233, k0236, k0241, k0244, k0247, k0269, k0270, k0309, k0310, k0311,
-    k0393, k0433, k0434, k0435, k0436, k0437, k0438, k0439, k0440, k0441,
-    k0442, k0443, k0444, k0445, k0446, k0447, k0448, k0449, k0450, k0451,
-    k0452, k0453, k0454, k0455, k0456, k0458, k0459, k0460, k0461, k0462,
-    k0463, k0464, k0465, k0466, k0467, k0468, k0469, k0470, k0471, k0472,
-    k0473, k0474, k0476, k0477, k0480, k0483, k0484, k0485, k0486, k0487,
-    k0488, k0489, k0490, k0491, k0492, k0493, k0494, k0495, k0496, k0497,
-    k0498, k0499, k0500, k0501, k0502, k0503, k0504, k0505, k0506, k0507,
-    k0508, k0509, k0510, k0511, k0512, k0514, k0515, k0516, k0517, k0518,
-    k0519, k0520, k0522, k0524, k0526, k0528, k0530, k0532, k0533, k0535,
-    k0536, k0537, k0538, k0541, k0542, k0543, k0546, k0548, k0550, k0551,
-    k0552, k0553, k0556, k0559, k0562, k0565, k0568, k0571, k0574,
+    k0393, k0423, k0433, k0434, k0435, k0436, k0437, k0438, k0439, k0440,
+    k0441, k0442, k0443, k0444, k0445, k0446, k0447, k0448, k0449, k0450,
+    k0451, k0452, k0453, k0454, k0455, k0456, k0458, k0459, k0460, k0461,
+    k0462, k0463, k0464, k0465, k0466, k0467, k0468, k0469, k0470, k0471,
+    k0472, k0473, k0474, k0476, k0477, k0480, k0483, k0484, k0485, k0486,
+    k0487, k0488, k0489, k0490, k0491, k0492, k0493, k0494, k0495, k0496,
+    k0497, k0498, k0499, k0500, k0501, k0502, k0503, k0504, k0505, k0506,
+    k0507, k0508, k0509, k0510, k0511, k0512, k0514, k0515, k0516, k0517,
+    k0518, k0519, k0520, k0522, k0524, k0526, k0528, k0530, k0532, k0533,
+    k0535, k0536, k0537, k0538, k0541, k0542, k0543, k0546, k0548, k0550,
+    k0551, k0552, k0553, k0556, k0559, k0562, k0565, k0568, k0571, k0574,
 )
 from .motore_05 import (
-    s0993, s1001, s1009,
+    s0990, s0991, s0992, s0993, s1001, s1009,
 )
+
+
+async def s0683(r):
+    # automazione Automazione VMC Master > 4 choose 127
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_domenica_1')]})
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0665)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    if not r.passo_condizione(k0423, 'Allerta a cavallo delle due fasce: se la 2° Fascia di Domenica è già in corso non si ferma la VMC (la comanda la 2° Fascia) e non si azzerano le spie: si evita il comando Velocità 0 subito seguito dalla velocità della 2° Fascia'):
+        return
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.verifica()
+    await r.ripeti_finche(s0684, (k0309, ))
+    await r.servizio(c.N('script.vmc_master_calendario_fascia_1_o_2_off'), {})
+    r.verifica()
+    if r.prova((k0310, )):
+        await r.sotto(s0685)
+    r.verifica()
+    if r.prova((k0311, )):
+        await r.sotto(s0686)
+    r.verifica()
+    if r.prova((k0393, )):
+        await r.sotto(s0687)
 
 
 async def s0684(r):
@@ -705,7 +727,7 @@ async def s0761(r):
     # automazione Automazione VMC Master > 4 choose 136
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc')]})
-    r.variabili({'vel_fine_inquinanti': Modello(M.m0001), 'vel_ripristino_inquinanti': Modello(M.m0698)}, alias="Velocità letta a fine allerta Inquinanti e velocità che il ripristino qui sotto rimanderebbe (stesso ordine delle opzioni; Free Cooling per la Free Cool./Heat. memorizzata con le spie «per programmazione» spente; vuota per la Free Cool./Heat. sospesa da un'allerta, che ha la sua ripresa, e quando nessuna opzione vale)")
+    r.variabili({'vel_fine_inquinanti': Modello(M.m0001), 'velocita_1_scelta_nell_attesa': Modello(M.m0698), 'vel_ripristino_inquinanti': Modello(M.m0699)}, alias="Velocità letta a fine allerta Inquinanti e velocità che il ripristino qui sotto rimanderebbe (stesso ordine delle opzioni; Free Cooling per la Free Cool./Heat. memorizzata con le spie «per programmazione» spente; vuota per la Free Cool./Heat. sospesa da un'allerta, che ha la sua ripresa, e quando nessuna opzione vale)")
     r.verifica()
     if r.prova((k0460, )):
         await r.sotto(s0762)
@@ -1226,7 +1248,7 @@ async def s0817(r):
         await r.sotto(s0824)
     else:
         await r.sotto(s0825)
-    r.variabili({'velocita_fine_allerta': Modello(M.m0714)}, alias='Velocità di fine allerta (per il ripristino dopo un Black-Out)')
+    r.variabili({'velocita_fine_allerta': Modello(M.m0715)}, alias='Velocità di fine allerta (per il ripristino dopo un Black-Out)')
     r.verifica()
     if r.prova((k0244, )):
         await r.sotto(s0826)
@@ -1284,7 +1306,7 @@ async def s0823(r):
 async def s0824(r):
     # automazione Automazione VMC Master > 4 choose 136 > 3 choose 7 > 0 choose 0 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0712)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0713)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0825(r):
@@ -2808,24 +2830,3 @@ async def s0989(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]}, alias='Spie Inquinanti OFF')
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]}, alias='Spie PdR OFF')
-
-
-async def s0990(r):
-    # automazione Automazione VMC Master > 4 choose 145 > 2 choose 4 > 5 repeat
-    c, V = r.c, r.V
-    await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {})
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-    await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
-
-
-async def s0991(r):
-    # automazione Automazione VMC Master > 4 choose 145 > 2 choose 4 > 6 then
-    c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0477)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
-
-
-async def s0992(r):
-    # automazione Automazione VMC Master > 4 choose 145 > 2 choose 4 > 6 else
-    c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")

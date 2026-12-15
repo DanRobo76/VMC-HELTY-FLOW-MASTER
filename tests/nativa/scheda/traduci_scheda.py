@@ -403,34 +403,37 @@ IMMAGINI = "https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/ma
 CORREZIONI_10312 = (
     # 10.3.13 (B1-X4 dell'audit della 10.3.12): la velocità dell'allerta scelta nell'attesa della
     # fine allerta non annulla la Velocità scelta durante l'allerta e non ancora memorizzata, che
-    # resta [Foglio Logiche D6, E6, F6]
+    # resta [Foglio Logiche D6, E6, F6]; 10.3.14 (C1-N3, C1-N1, C1-N4 dell'audit della 10.3.13): anche
+    # prima che la Velocità scelta sia letta; l'avvio dell'Umidità scelto nell'attesa non cambia la
+    # memoria; con gli Inquinanti partiti da Velocità 0 la Velocità 1 scelta nell'attesa resta (A28)
     Testo(
         "la Velocità scelta resta); scegliere",
         "la Velocità scelta resta, anche se poi nell'attesa della fine allerta si sceglie"
-        " Velocità 1); scegliere",
+        " Velocità 1, pure prima che la Velocità scelta sia letta); scegliere",
     ),
     Testo(
         "resta la Velocità scelta); scegliere Velocità 1",
         "resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie"
-        " Velocità 1); scegliere Velocità 1",
+        " Velocità 1, pure prima che la Velocità scelta sia letta); scegliere Velocità 1",
     ),
     Testo(
         "che ha la sua ripresa)</td>",
-        "che ha la sua ripresa); con la VMC partita da Velocità 0 la Velocità 1 scelta"
-        " nell'attesa non annulla una Velocità scelta prima e non ancora memorizzata, che"
-        " resta</td>",
+        "che ha la sua ripresa); con la VMC partita da Velocità 0 resta anche la Velocità 1"
+        " scelta nell'attesa (la ripresa a Velocità 0 non avviene)</td>",
     ),
     Testo(
         "ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta"
         " la Velocità scelta)",
         "ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta"
         " la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie"
-        " Velocità 0)",
+        " Velocità 0, pure prima che la Velocità scelta sia letta)",
     ),
     Testo(
-        "resta la Velocità scelta); la stessa Velocità di avvio",
+        "resta la Velocità scelta); la stessa Velocità di avvio non cambia nulla",
         "resta la Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie"
-        " la Velocità di avvio); la stessa Velocità di avvio",
+        " la Velocità di avvio, pure prima che la Velocità scelta sia letta); la stessa"
+        " Velocità di avvio non cambia nulla (scelta nell'attesa della fine Umidità non"
+        " cambia nemmeno la Velocità già memorizzata, che resta)",
     ),
     # 10.3.14 (regola del proprietario): i tasti delle velocità in Home Assistant sono solo la finestra
     # Telecomando; la scelta arriva da lì, dal telecomando della VMC o dall'App (Registro Comandi e Scelte)

@@ -163,8 +163,8 @@ description: >-
   cambia Velocità, la VMC viene riportata a Velocità 1 e la Velocità scelta
   viene memorizzata dopo 4 Secondi e impostata a fine allerta (se l'allerta
   finisce prima che sia memorizzata, la Velocità scelta resta, anche se poi
-  nell'attesa della fine allerta si sceglie Velocità 1); scegliere
-  Velocità 1 non cambia la memoria;
+  nell'attesa della fine allerta si sceglie Velocità 1, pure prima che la
+  Velocità scelta sia letta); scegliere Velocità 1 non cambia la memoria;
 
   - Inquinanti (CO₂ e VOC): 8 Secondi. Se la VMC è partita da Velocità 0 resta a
   Velocità 1 fino al rientro degli Inquinanti, poi torna a Velocità 0; se nel
@@ -347,7 +347,8 @@ description: >-
   - Δ Temp. > 23 °C: si sceglie un'altra Velocità → viene riportata a Velocità 1;
   la Velocità scelta viene memorizzata dopo 4 Secondi e impostata a fine
   allerta (se l'allerta finisce prima che sia memorizzata, resta la Velocità
-  scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1);
+  scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1,
+  pure prima che la Velocità scelta sia letta);
   scegliere Velocità 1 non cambia la memoria; si sceglie Velocità 0 → viene riportata a
   Velocità 1; a fine allerta resta a Velocità 0 (con la Free Cool./Heat. sospesa la ripresa
   automatica in Free si annulla, come con gli Inquinanti, anche se la Velocità 0 è scelta negli
@@ -361,8 +362,8 @@ description: >-
   Velocità scelta durante gli 8 Secondi di attesa dopo il rientro resta (salvo
   con un'allerta Congelamento o Δ Temp. in corso e salvo se la Free Cool./Heat.
   è sospesa da un'allerta, che ha la sua ripresa); con la VMC partita da
-  Velocità 0 la Velocità 1 scelta nell'attesa non annulla una Velocità scelta
-  prima e non ancora memorizzata, che resta; si sceglie Velocità 0 → dopo
+  Velocità 0 resta anche la Velocità 1 scelta nell'attesa (la ripresa a
+  Velocità 0 non avviene); si sceglie Velocità 0 → dopo
   circa 8 Secondi riparte a Velocità 1; al rientro degli Inquinanti torna a
   Velocità 0 (con la Free Cool./Heat. sospesa la ripresa in Free si annulla,
   anche se la Velocità 0 è scelta nell'attesa di 8 Secondi dopo il rientro,
@@ -371,7 +372,8 @@ description: >-
   - Lim. Δ Punto di Rugiada: si sceglie un'altra Velocità → viene riportata a
   Velocità 0; la Velocità scelta viene memorizzata e ripristinata a fine allerta
   (se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta,
-  anche se poi nell'attesa della fine allerta si sceglie Velocità 0);
+  anche se poi nell'attesa della fine allerta si sceglie Velocità 0, pure
+  prima che la Velocità scelta sia letta);
   si sceglie Velocità 0 → la VMC è già ferma: nessun effetto; a fine allerta torna
   alla Velocità di prima;
 
@@ -397,7 +399,9 @@ description: >-
   una Velocità diversa da quella di avvio viene memorizzata dopo 4 Secondi e
   mantenuta a fine Umidità (se l'Umidità finisce prima che sia memorizzata,
   resta la Velocità scelta, anche se poi nell'attesa della fine Umidità si
-  sceglie la Velocità di avvio); la stessa Velocità di avvio non cambia nulla; si
+  sceglie la Velocità di avvio, pure prima che la Velocità scelta sia letta); la
+  stessa Velocità di avvio non cambia nulla (scelta nell'attesa della fine
+  Umidità non cambia nemmeno la Velocità già memorizzata, che resta); si
   sceglie Velocità 0 → dopo 4 Secondi riparte alla [Set Velocità Umidità di
   Avvio]; a fine Umidità torna a Velocità 0. Per fermarla si spegne
   l'interruttore dell'Umidità. Se invece prima si è scelta una Velocità diversa
@@ -11286,9 +11290,11 @@ actions:
       {%- endif -%}
   - alias: >-
       Fine dell'allerta Δ Temp. con la Velocità 1 (la velocità dell'allerta) scelta dall'utente nell'attesa della fine
-      dopo una velocità scelta durante l'allerta, o nell'attesa, e non ancora memorizzata -> la Velocità 1 non cambia
-      nulla: la velocità scelta prima diventa la memoria del Δ Temp. e il ripristino di fine allerta la rimanda alla VMC
-      (resta la velocità scelta) [Foglio Logiche D6, E6, F6]
+      dopo una velocità scelta durante l'allerta, o nell'attesa, e non ancora memorizzata (anche non ancora letta: tasto
+      della finestra Telecomando ancora in viaggio verso la VMC, velocità letta solo dopo la Velocità 1, o letta e
+      riportata a Velocità 1 dal comando dell'allerta prima della memoria) -> la Velocità 1 non cambia nulla: la velocità
+      scelta prima diventa la memoria del Δ Temp. e il ripristino di fine allerta la rimanda alla VMC (resta la velocità
+      scelta) [Foglio Logiche D6, E6, F6, A27]
     if:
       - condition: trigger
         id:
@@ -11301,18 +11307,26 @@ actions:
             {%- set fine = as_timestamp(states.sensor.vmc_master_delta_temp_verifica_soglia.last_changed, 0) -%}
             {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-            {%- set ns = namespace(i=-1, t=0, letta=true) -%}
+            {%- set ns = namespace(i=-1, t=0, da=as_timestamp(states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia.last_changed, 0)) -%}
+            {%- for m in [states.input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore] -%}
+              {%- if m is not none and m.state == 'on' -%}{%- set ns.da = [ns.da, as_timestamp(m.last_changed, 0)] | max -%}{%- endif -%}
+            {%- endfor -%}
             {%- if states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' and s[0] == '00001' and ts >= fine and r | length == 8 -%}
-              {%- for t in r -%}{%- if (ts > t | float(0) or ts == t | float(0) and loop.index0 != 1) and t | float(0) > ns.t -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}{%- endfor -%}
+              {%- for t in r -%}{%- if loop.index0 != 1 and (ts >= t | float(0) or t | float(0) < r[1] | float(0)) and t | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}{%- endfor -%}
               {%- for t in (c if c | length == 8 else []) -%}
-                {%- if loop.index0 != 1 and ts > t | float(0) >= fine and t | float(0) > ns.t -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- set ns.letta = false -%}{%- endif -%}
+                {%- if loop.index0 != 1 and ts > t | float(0) >= fine and t | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}
+              {%- endfor -%}
+              {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
+                {%- set x = e.split('@') -%}
+                {%- if x | length == 2 and x[0] in ['0', '2', '3', '4', '5', '6', '7'] and ts > x[1] | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = x[0] | int -%}{%- set ns.t = x[1] | float(0) -%}{%- endif -%}
               {%- endfor -%}
             {%- endif -%}
-            {{ ns.i if ns.i not in [-1, 1] and (not ns.letta or ns.t > as_timestamp(states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia.last_changed, 0)) else -1 }}
+            {{ ns.i if ns.i not in [-1, 1] else -1 }}
         alias: >-
-          Velocità 1 scelta dall'utente nell'attesa della fine allerta Δ Temp. (dopo la fine della condizione): la
-          velocità in uso, o in viaggio verso la VMC, al momento della scelta (-1 = nessuna velocità scelta durante
-          l'allerta da tenere)
+          Velocità 1 scelta dall'utente nell'attesa della fine allerta Δ Temp. (dopo la fine della condizione): l'ultima
+          velocità diversa dalla Velocità 1 letta dopo la memoria del Δ Temp. (prima della scelta, o dopo ma prima che la
+          VMC esegua la Velocità 1), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC al momento della
+          scelta (-1 = nessuna velocità scelta durante l'allerta da tenere)
       - alias: >-
           Velocità scelta prima da tenere -> diventa l'unica memoria del Δ Temp., che il ripristino di fine allerta
           rimanda alla VMC
@@ -11352,17 +11366,20 @@ actions:
                 | reject('eq', 'input_boolean.vmc_master_spia_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][scelta_prima_della_velocita_1 | int] ~ '_delta_temp_verifica_soglia_valore')
                 | join(',') }}
   - alias: >-
-      Fine di un'allerta con un'attesa (Lim. Δ Punto di Rugiada senza Inquinanti, Inquinanti partiti da Velocità 0,
-      Umidità partita da Velocità 0) con la velocità dell'allerta (Velocità 0 del PdR, Velocità 1 degli Inquinanti,
-      velocità di avvio dell'Umidità) scelta dall'utente nell'attesa della fine dopo una velocità scelta durante
-      l'allerta, o nell'attesa, e non ancora memorizzata -> la velocità dell'allerta non cambia nulla: prima del
-      ripristino la VMC torna alla velocità scelta prima, con il ciclo di conferma, e il ripristino qui sotto la trova in
-      uso e la tiene (resta la velocità scelta) [Foglio Logiche F6, E6, D6, A21]
+      Fine di un'allerta con un'attesa (Lim. Δ Punto di Rugiada senza Inquinanti, Umidità partita da Velocità 0) con la
+      velocità dell'allerta (Velocità 0 del PdR, velocità di avvio dell'Umidità) scelta dall'utente nell'attesa della
+      fine dopo una velocità scelta durante l'allerta, o nell'attesa, e non ancora memorizzata (anche non ancora letta:
+      tasto della finestra Telecomando ancora in viaggio verso la VMC, velocità letta solo dopo la velocità dell'allerta,
+      o letta e riportata alla velocità dell'allerta prima della memoria) oppure, per l'Umidità, già memorizzata -> la
+      velocità dell'allerta non cambia nulla: prima del ripristino la VMC torna alla velocità scelta prima, con il ciclo
+      di conferma, e il ripristino qui sotto la trova in uso e la tiene (resta la velocità scelta). Gli Inquinanti
+      partiti da Velocità 0 non passano di qui: la Velocità 1 scelta nell'attesa della ripresa resta e la ripresa non
+      avviene [Foglio Logiche F6, E6, D6, A21, A27, A28]
     if:
       - condition: template
         value_template: >-
           {{ trigger.id in ['Rip. Vel. 0 No PdR -> Spia PdR Velocità 0 OFF', 'Rip. Vel. 1 No PdR', 'Rip. Vel. 2 No PdR', 'Rip. Vel. 3 No PdR', 'Rip. Vel. 4 No PdR', 'Rip. Notturno No PdR', 'Rip. Iperventilazione No PdR', 'Rip. Free Cool./Heat. No PdR']
-          or trigger.id in ['inquinanti_co2_voc_off', 'spia_umidita_off'] }}
+          or trigger.id == 'spia_umidita_off' }}
     then:
       - variables:
           velocita_tenuta: >-
@@ -11371,29 +11388,36 @@ actions:
             {%- set codici = {'Velocità 0': '00000', 'Velocità 1': '00001', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006', 'Free Cooling': '00007'} -%}
             {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
             {%- set evento = trigger.id -%}
-            {%- if evento == 'inquinanti_co2_voc_off' -%}
-              {%- set allerta = ['Velocità 1'] if is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on') else [] -%}
-              {%- set fine = [as_timestamp(states.sensor.vmc_master_alert_monitoraggio_co2.last_changed, 0), as_timestamp(states.sensor.vmc_master_alert_monitoraggio_voc.last_changed, 0)] | max -%}
-            {%- elif evento == 'spia_umidita_off' -%}
-              {%- set allerta = ((['Free Cooling', 'Velocità 1'] if avvio == 'Free Cool./Heat.' else [avvio]) if is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') else []) -%}
+            {%- if evento == 'spia_umidita_off' -%}
+              {%- set allerta = ((['Free Cooling', 'Velocità 1'] if avvio == 'Free Cool./Heat.' else [avvio]) if is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') or (as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) else []) -%}
               {%- set fine = as_timestamp(states.sensor.vmc_master_alert_monitoraggio_umidita.last_changed, 0) -%}
+              {%- set memorie = [states.input_boolean.vmc_master_spia_umidita_velocita_0, states.input_boolean.vmc_master_spia_umidita_velocita_1, states.input_boolean.vmc_master_spia_umidita_velocita_2, states.input_boolean.vmc_master_spia_umidita_velocita_3, states.input_boolean.vmc_master_spia_umidita_velocita_4, states.input_boolean.vmc_master_spia_umidita_velocita_iperventilazione, states.input_boolean.vmc_master_spia_umidita_velocita_notturna, states.input_boolean.vmc_master_spia_umidita_velocita_freecooling] -%}
             {%- else -%}
               {%- set allerta = ['Velocità 0'] -%}
               {%- set fine = as_timestamp(states.sensor.vmc_master_punto_di_rugiada_verifica_confronto.last_changed, 0) -%}
+              {%- set memorie = [states.input_boolean.vmc_master_spia_velocita_0_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_1_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_2_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_3_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_4_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio] -%}
             {%- endif -%}
             {%- set lettura = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
             {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
             {%- set ts = s[1] | float(0) -%}
             {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-            {%- set ns = namespace(i=-1, t=0, nome='') -%}
+            {%- set ns = namespace(i=-1, t=0, nome='', da=0, mem=-1) -%}
+            {%- for m in memorie -%}
+              {%- if m is not none and m.state == 'on' -%}{%- set ns.da = [ns.da, as_timestamp(m.last_changed, 0)] | max -%}{%- set ns.mem = loop.index0 -%}{%- endif -%}
+            {%- endfor -%}
             {%- if lettura in allerta and s[0] == codici.get(lettura, '') and ts >= fine and r | length == 8 -%}
-              {%- for t in r -%}{%- if (ts > t | float(0) or ts == t | float(0) and nomi[loop.index0] != lettura) and t | float(0) > ns.t -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}{%- endfor -%}
+              {%- for t in r -%}{%- if nomi[loop.index0] not in allerta and (ts >= t | float(0) or t | float(0) < r[codici[lettura] | int] | float(0)) and t | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}{%- endfor -%}
               {%- for t in (c if c | length == 8 else []) -%}
-                {%- if nomi[loop.index0] not in allerta and ts > t | float(0) >= fine and t | float(0) > ns.t -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}
+                {%- if nomi[loop.index0] not in allerta and ts > t | float(0) >= fine and t | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}
               {%- endfor -%}
+              {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
+                {%- set x = e.split('@') -%}
+                {%- if x | length == 2 and x[0] in ['0', '1', '2', '3', '4', '5', '6', '7'] and nomi[x[0] | int] not in allerta and ts > x[1] | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = x[0] | int -%}{%- set ns.t = x[1] | float(0) -%}{%- endif -%}
+              {%- endfor -%}
+              {%- if ns.i < 0 and evento == 'spia_umidita_off' -%}{%- set ns.i = ns.mem -%}{%- endif -%}
               {%- if ns.i >= 0 and nomi[ns.i] not in allerta and nomi[ns.i] != 'Velocità 0'
-                    and not (evento not in ['inquinanti_co2_voc_off', 'spia_umidita_off']
+                    and not (evento != 'spia_umidita_off'
                     and is_state('input_boolean.vmc_master_spia_velocita_' ~ chiavi[ns.i] ~ '_un_solo_avvio', 'on')) -%}
                 {%- set ns.nome = nomi[ns.i] -%}
               {%- endif -%}
@@ -11401,8 +11425,11 @@ actions:
             {{ ns.nome }}
           comando_tenuto: "{{ {'Velocità 1': 'velocita_1', 'Velocità 2': 'velocita_2', 'Velocità 3': 'velocita_3', 'Velocità 4': 'velocita_4', 'Iperventilazione': 'iperventilazione', 'Notturna': 'notturna', 'Free Cooling': 'freecooling'}.get(velocita_tenuta, '') }}"
         alias: >-
-          Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine
-          (vuota: nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino)
+          Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine:
+          l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo
+          ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso
+          la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata (vuota: nessuna velocità scelta durante l'allerta
+          da tenere, o la velocità del ripristino)
       - if:
           - condition: template
             value_template: "{{ comando_tenuto != '' }}"
@@ -26453,6 +26480,7 @@ actions:
             action: input_boolean.turn_off
           - variables:
               vel_fine_inquinanti: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
+              velocita_1_scelta_nell_attesa: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[0] == '00001' and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) >= [as_timestamp(states.sensor.vmc_master_alert_monitoraggio_co2.last_changed, 0), as_timestamp(states.sensor.vmc_master_alert_monitoraggio_voc.last_changed, 0)] | max }}"
               vel_ripristino_inquinanti: "{{ 'Velocità 0' if (is_state('input_boolean.vmc_master_spia_velocita_0_co2_o_voc', 'on') or is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) else 'Velocità 1' if (is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc', 'on') and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'off') and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'off')) else 'Velocità 2' if is_state('input_boolean.vmc_master_spia_velocita_2_co2_o_voc', 'on') else 'Velocità 3' if is_state('input_boolean.vmc_master_spia_velocita_3_co2_o_voc', 'on') else 'Velocità 4' if is_state('input_boolean.vmc_master_spia_velocita_4_co2_o_voc', 'on') else 'Notturna' if is_state('input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc', 'on') else 'Iperventilazione' if is_state('input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc', 'on') else 'Free Cooling' if (is_state('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc', 'on') and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'off')) else '' }}"
             alias: >-
               Velocità letta a fine allerta Inquinanti e velocità che il ripristino qui sotto rimanderebbe (stesso ordine
@@ -26464,12 +26492,13 @@ actions:
               (regola 21-11-2026, C3-2): con Congelamento e Δ Temp. spenti, una velocità valida diversa da quella del
               ripristino; non contano come scelta la Velocità 1 data dagli Inquinanti partiti da ferma (o riavviati da
               Velocità 0), che lascia la ripresa a Velocità 0, e la Velocità 1 imposta durante gli Inquinanti da un altro
-              ramo (memoria Velocità 1 Inquinanti/PdR accesa); esclusa la Free Cool./Heat. sospesa da un'allerta (ha la
+              ramo (memoria Velocità 1 Inquinanti/PdR accesa), salvo la Velocità 1 scelta dall'utente nell'attesa (resta e
+              la ripresa non avviene, Foglio Logiche A28 N.B.); esclusa la Free Cool./Heat. sospesa da un'allerta (ha la
               sua ripresa), salvo la Velocità 0 scelta, che resta e annulla la ripresa (regola del 24-11-2026), mentre la
               Free Cool./Heat. memorizzata senza sospensione vale come le altre velocità
             if:
               - condition: template
-                value_template: "{{ is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((vel_ripristino_inquinanti != '' and vel_fine_inquinanti in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] and vel_fine_inquinanti != vel_ripristino_inquinanti and not (vel_ripristino_inquinanti == 'Velocità 0' and vel_fine_inquinanti == 'Velocità 1') and not (vel_fine_inquinanti == 'Velocità 1' and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'on'))) or (vel_fine_inquinanti == 'Velocità 0' and (is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'on')) and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'off') and is_state('input_boolean.vmc_master_spia_velocita_0_co2_o_voc', 'off'))) }}"
+                value_template: "{{ is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((vel_ripristino_inquinanti != '' and vel_fine_inquinanti in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] and vel_fine_inquinanti != vel_ripristino_inquinanti and (velocita_1_scelta_nell_attesa or not (vel_ripristino_inquinanti == 'Velocità 0' and vel_fine_inquinanti == 'Velocità 1') and not (vel_fine_inquinanti == 'Velocità 1' and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'on')))) or (vel_fine_inquinanti == 'Velocità 0' and (is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'on')) and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'off') and is_state('input_boolean.vmc_master_spia_velocita_0_co2_o_voc', 'off'))) }}"
             then:
               - data: {}
                 target:
@@ -35064,6 +35093,40 @@ actions:
             id:
               - Congelamento OFF
         sequence:
+          - variables:
+              fasce_dentro_l_allerta: >-
+                {%- set g = ['lunedi','martedi','mercoledi','giovedi','venerdi','sabato','domenica'][now().weekday()] -%}
+                {%- set G = ['Lunedi','Martedi','Mercoledi','Giovedi','Venerdi','Sabato','Domenica'][now().weekday()] -%}
+                {%- set n = now().strftime('%H:%M') -%}
+                {%- set sp = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
+                {%- set ns = namespace(spie=[]) -%}
+                {%- if sp is not none and sp.state == 'on' and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') -%}
+                  {%- set inizio = now() - (now() - sp.last_changed) -%}
+                  {%- set da = inizio.strftime('%H:%M') if inizio.strftime('%Y-%m-%d') == now().strftime('%Y-%m-%d') else '00:00' -%}
+                  {%- for f in ['1', '2'] -%}
+                    {%- set suf = '' if f == '1' else '_2' -%}
+                    {%- set acc = states('input_datetime.vmc_master_accensione_' ~ g ~ suf)[0:5] -%}
+                    {%- set spe = states('input_datetime.vmc_master_spegnimento_' ~ g ~ suf)[0:5] -%}
+                    {%- if states('sensor.vmc_master_status_accensione_vmc_tramite_calendario' ~ suf) == G and is_state('input_boolean.vmc_master_spia_calendario_' ~ g ~ '_' ~ f, 'off') and acc >= da and spe <= n -%}
+                      {%- set ns.spie = ns.spie + ['input_boolean.vmc_master_spia_calendario_' ~ g ~ '_' ~ f] -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+                {{ ns.spie | join(',') }}
+            alias: >-
+              Fasce del Calendario di oggi iniziate e finite durante il Congelamento (la Fascia non parte durante l'allerta, quindi la
+              sua Spia è rimasta spenta)
+          - alias: >-
+              Fascia del Calendario iniziata e finita durante il Congelamento -> Spia della Fascia ON: la Fascia risulta finita
+              durante l'allerta, quindi nessuna ripresa e a fine allerta la fine della Fascia porta la VMC a Velocità 0, come
+              per una Fascia iniziata prima dell'allerta [Foglio Logiche C6]
+            if:
+              - condition: template
+                value_template: "{{ fasce_dentro_l_allerta != '' }}"
+            then:
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: "{{ fasce_dentro_l_allerta }}"
           - alias: >-
               Calendario in transizione (fascia finita o iniziata durante Congelamento, anche una fascia di un altro giorno finita
               prima della mezzanotte) -> nessuna ripresa, decide il Calendario (C1/C2); altrimenti, con un comando del Calendario
@@ -39603,6 +39666,12 @@ actions:
             id:
               - umidita_velocita_1
         sequence:
+          - alias: >-
+              Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta
+              durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il
+              ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
+            condition: template
+            value_template: "{{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off') and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta' and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) }}"
           - choose:
               - conditions:
                   - alias: >-
@@ -39784,6 +39853,12 @@ actions:
             id:
               - umidita_velocita_2
         sequence:
+          - alias: >-
+              Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta
+              durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il
+              ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
+            condition: template
+            value_template: "{{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off') and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta' and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) }}"
           - if:
               - condition: template
                 value_template: >-
@@ -39861,6 +39936,12 @@ actions:
             id:
               - umidita_velocita_3
         sequence:
+          - alias: >-
+              Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta
+              durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il
+              ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
+            condition: template
+            value_template: "{{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off') and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta' and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) }}"
           - if:
               - condition: template
                 value_template: >-
@@ -39938,6 +40019,12 @@ actions:
             id:
               - umidita_velocita_4
         sequence:
+          - alias: >-
+              Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta
+              durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il
+              ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
+            condition: template
+            value_template: "{{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off') and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta' and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) }}"
           - if:
               - condition: template
                 value_template: >-
@@ -40015,6 +40102,12 @@ actions:
             id:
               - umidita_velocita_notturna
         sequence:
+          - alias: >-
+              Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta
+              durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il
+              ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
+            condition: template
+            value_template: "{{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off') and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta' and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) }}"
           - if:
               - condition: template
                 value_template: >-
@@ -40092,6 +40185,12 @@ actions:
             id:
               - umidita_velocita_iperventilazione
         sequence:
+          - alias: >-
+              Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta
+              durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il
+              ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
+            condition: template
+            value_template: "{{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off') and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta' and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) }}"
           - if:
               - condition: template
                 value_template: >-
@@ -41023,6 +41122,40 @@ actions:
             id:
               - delta_temp_OFF
         sequence:
+          - variables:
+              fasce_dentro_l_allerta: >-
+                {%- set g = ['lunedi','martedi','mercoledi','giovedi','venerdi','sabato','domenica'][now().weekday()] -%}
+                {%- set G = ['Lunedi','Martedi','Mercoledi','Giovedi','Venerdi','Sabato','Domenica'][now().weekday()] -%}
+                {%- set n = now().strftime('%H:%M') -%}
+                {%- set sp = states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia -%}
+                {%- set ns = namespace(spie=[]) -%}
+                {%- if sp is not none and sp.state == 'on' and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') -%}
+                  {%- set inizio = now() - (now() - sp.last_changed) -%}
+                  {%- set da = inizio.strftime('%H:%M') if inizio.strftime('%Y-%m-%d') == now().strftime('%Y-%m-%d') else '00:00' -%}
+                  {%- for f in ['1', '2'] -%}
+                    {%- set suf = '' if f == '1' else '_2' -%}
+                    {%- set acc = states('input_datetime.vmc_master_accensione_' ~ g ~ suf)[0:5] -%}
+                    {%- set spe = states('input_datetime.vmc_master_spegnimento_' ~ g ~ suf)[0:5] -%}
+                    {%- if states('sensor.vmc_master_status_accensione_vmc_tramite_calendario' ~ suf) == G and is_state('input_boolean.vmc_master_spia_calendario_' ~ g ~ '_' ~ f, 'off') and acc >= da and spe <= n -%}
+                      {%- set ns.spie = ns.spie + ['input_boolean.vmc_master_spia_calendario_' ~ g ~ '_' ~ f] -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+                {{ ns.spie | join(',') }}
+            alias: >-
+              Fasce del Calendario di oggi iniziate e finite durante il Δ Temp. (la Fascia non parte durante l'allerta, quindi la
+              sua Spia è rimasta spenta)
+          - alias: >-
+              Fascia del Calendario iniziata e finita durante il Δ Temp. -> Spia della Fascia ON: la Fascia risulta finita
+              durante l'allerta, quindi nessuna ripresa e a fine allerta la fine della Fascia porta la VMC a Velocità 0, come
+              per una Fascia iniziata prima dell'allerta [Foglio Logiche D6]
+            if:
+              - condition: template
+                value_template: "{{ fasce_dentro_l_allerta != '' }}"
+            then:
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: "{{ fasce_dentro_l_allerta }}"
           - alias: >-
               Calendario in transizione (fascia finita o iniziata durante Δ Temp., anche una fascia di un altro giorno finita
               prima della mezzanotte) -> nessuna ripresa, decide il Calendario (C1/C2); altrimenti, con un comando del Calendario

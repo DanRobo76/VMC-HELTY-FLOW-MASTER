@@ -26,6 +26,12 @@ from .motore_01 import (
 )
 
 
+async def s0356(r):
+    # automazione Automazione VMC Master > 4 choose 56 > 0 choose 2 > 4 then
+    c, V = r.c, r.V
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0519)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+
+
 async def s0357(r):
     # automazione Automazione VMC Master > 4 choose 56 > 0 choose 2 > 4 else
     c, V = r.c, r.V

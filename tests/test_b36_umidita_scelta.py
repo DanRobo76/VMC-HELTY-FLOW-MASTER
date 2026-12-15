@@ -243,5 +243,7 @@ def test_descrizione_e_scheda_aggiornate() -> None:
                            "Velocità scelta)") == 1
         assert testo.count("mantenuta a fine Umidità (se l'Umidità finisce prima che sia memorizzata, resta la "
                            "Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie la Velocità di "
-                           "avvio)") == 1
+                           "avvio, pure prima che la Velocità scelta sia letta); la stessa Velocità di avvio non "
+                           "cambia nulla (scelta nell'attesa della fine Umidità non cambia nemmeno la Velocità già "
+                           "memorizzata, che resta)") == 1
         assert "mantenuta a fine Umidità;" not in testo
