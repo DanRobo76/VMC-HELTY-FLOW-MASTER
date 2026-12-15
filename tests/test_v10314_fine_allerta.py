@@ -204,3 +204,66 @@ async def test_c1n4_inquinanti_velocita_1_prima_dell_attesa_come_prima(hass: Hom
     stati = {**_stati_inquinanti(adesso), SCELTA: f"00001|{adesso - 5}|scheda"}
     comandi = await _esegui_trigger(hass, "inquinanti_co2_voc_off", stati)
     assert comandi[:1] == ["vmc_master_velocita_0"]
+
+
+# ------------------------------------------------------------------------------------------------ C1-N8 Calendario
+def _fascia_e_allerta(hass: HomeAssistant, freezer, ramo: str, inizio: tuple[int, int]) -> None:
+    """Domenica alle 11:00, 1° Fascia 08:00-10:00 e 2° Fascia 18:00-20:00 (Calendario acceso), VMC a Velocità 0
+    dell'allerta e memoria della Velocità 2: l'allerta ``ramo`` è iniziata all'ora ``inizio`` di oggi. La Spia della
+    1° Fascia è spenta: la Fascia non parte durante l'allerta."""
+    from tests.test_b36_calendario import ALLERTE, _allerta_in_corso, _domenica
+
+    adesso = _domenica(hass, freezer, (11, 0))
+    _allerta_in_corso(hass, ramo, adesso)
+    spia, _ = ALLERTE[ramo]
+    hass.states.async_set(spia, "off")
+    hass.states.async_set(spia, "on", timestamp=adesso - ((11 - inizio[0]) * 60 - inizio[1]) * 60)
+    hass.states.async_set("input_boolean.vmc_master_spia_calendario_comando_non_eseguito", "off")
+
+
+def _fine_allerta_c1n8(hass: HomeAssistant, ramo: str) -> tuple[bool, dict[str, list]]:
+    """Esegue il ramo di fine allerta con il piccolo esecutore di test_b35_calendario fino al blocco «Calendario in
+    transizione» compreso; le Spie delle Fasce da accendere (bersaglio a modello) sono rese prima."""
+    from tests.test_b35_calendario import _esegui as _esegui_passi
+    from tests.test_b35_calendario import _nuovo_esito, _render
+    from tests.test_b36_calendario import _fino_alla_transizione
+
+    passi = _fino_alla_transizione(ramo)
+    if "fasce_dentro_l_allerta" in passi[0].get("variables", {}):  # 10.3.14 (su 1db8d7d c'è solo il blocco)
+        fasce, accendi = passi[0], passi[1]
+        valore = _render(hass, fasce["variables"]["fasce_dentro_l_allerta"], {})
+        bersaglio = {"entity_id": valore.split(",") if valore else []}
+        passi = [fasce, {**accendi, "then": [{**accendi["then"][0], "target": bersaglio}]}, *passi[2:]]
+    esito = _nuovo_esito()
+    continua = _esegui_passi(hass, passi, {}, esito)
+    return continua, esito
+
+
+@pytest.mark.parametrize("ramo", ["Congelamento OFF", "delta_temp_OFF"])
+async def test_c1n8_fascia_iniziata_e_finita_durante_l_allerta_velocita_0(hass: HomeAssistant, freezer,
+                                                                          ramo: str) -> None:
+    """Prova CE/DE: allerta dalle 07:30 alle 11:00, 1° Fascia 08:00-10:00 tutta dentro l'allerta. A fine allerta decide
+    il Calendario (C6/D6: «VELOCITA' 0 SE LA FASCIA E' FINITA»): nessuna ripresa della Velocità 2, la Spia della Fascia
+    si accende e la fine della Fascia (trigger «1° Domenica Off», che aspetta la fine di Congelamento e Δ Temp.) porta la
+    VMC a Velocità 0 (10.3.13: ripristino della Velocità 2)."""
+    from tests.test_b36_calendario import ALLERTE, _render, _trigger
+
+    _fascia_e_allerta(hass, freezer, ramo, (7, 30))
+    continua, esito = _fine_allerta_c1n8(hass, ramo)
+    assert not continua and esito["comandi"] == []
+    assert _stato(hass, "input_boolean.vmc_master_spia_calendario_domenica_1") == "on"
+    assert _stato(hass, "input_boolean.vmc_master_spia_calendario_domenica_2") == "off"
+    assert all(_stato(hass, e) == "off" for e in ALLERTE[ramo])
+    assert _render(hass, _trigger("1° Domenica Off")["value_template"]) == "True"
+
+
+@pytest.mark.parametrize("inizio", [(10, 30), (8, 30)], ids=["fascia_prima_dell_allerta", "fascia_gia_iniziata"])
+async def test_c1n8_fascia_non_tutta_dentro_l_allerta_come_prima(hass: HomeAssistant, freezer,
+                                                                 inizio: tuple[int, int]) -> None:
+    """Controlli: Congelamento iniziato alle 10:30 (la 1° Fascia era già finita) o alle 08:30 (Fascia già iniziata
+    prima dell'allerta: non è una Fascia iniziata durante l'allerta): nessuna Spia della Fascia accesa e la ripresa
+    continua come prima."""
+    _fascia_e_allerta(hass, freezer, "Congelamento OFF", inizio)
+    continua, esito = _fine_allerta_c1n8(hass, "Congelamento OFF")
+    assert continua and esito["comandi"] == []
+    assert _stato(hass, "input_boolean.vmc_master_spia_calendario_domenica_1") == "off"

@@ -155,7 +155,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.14 (audit della 10.3.13 pubblicata, C1-N1 e C1-N4): +7, la condizione «velocità di avvio scelta
     # nell'attesa della fine dell'Umidità partita da Velocità 0» nei 6 rami della memoria dell'Umidità e la variabile
     # ``velocita_1_scelta_nell_attesa`` della fine degli Inquinanti
-    assert sum(inv.modelli.values()) == 3543
+    # 10.3.14 (audit C1-N8): +6, nella fine del Congelamento e del Δ Temp. la variabile ``fasce_dentro_l_allerta``
+    # (Fasce del Calendario iniziate e finite durante l'allerta), la sua condizione e le Spie delle Fasce da accendere
+    assert sum(inv.modelli.values()) == 3549
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -188,7 +190,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.13 (audit B1-X1): +5, gli stessi testi nuovi del Rimando della Scelta contati sopra (la fine del ciclo dei
     # rimandi cambia testo)
     # 10.3.14 (audit C1-N1 e C1-N4): +2, i testi nuovi dei modelli contati sopra (la condizione è la stessa nei 6 rami)
-    assert len(inv.posti) == 1145
+    # 10.3.14 (audit C1-N8): +4, i testi nuovi dei modelli contati sopra (la condizione e il bersaglio sono gli stessi
+    # nel Congelamento e nel Δ Temp.)
+    assert len(inv.posti) == 1149
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -233,8 +237,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # dalle Spie Umidità, Velocità 0 e Velocità 0 mantenuta, 4 nella velocità tenuta e 24 nei 6 rami della memoria
     # dell'Umidità; la fine della CO₂ e dei VOC per la Velocità 1 scelta nell'attesa della ripresa, 2, al posto delle 2
     # tolte dalla velocità tenuta)
+    # 10.3.14 (audit C1-N8): +2 ``last_changed`` (l'inizio del Congelamento e del Δ Temp. per le Fasce del Calendario
+    # iniziate e finite durante l'allerta)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1064,
+        "last_changed": 1066,
         "context": 11,
         "last_reported": 708,
     }

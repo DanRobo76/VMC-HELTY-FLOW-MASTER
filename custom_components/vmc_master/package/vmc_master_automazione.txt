@@ -35093,6 +35093,40 @@ actions:
             id:
               - Congelamento OFF
         sequence:
+          - variables:
+              fasce_dentro_l_allerta: >-
+                {%- set g = ['lunedi','martedi','mercoledi','giovedi','venerdi','sabato','domenica'][now().weekday()] -%}
+                {%- set G = ['Lunedi','Martedi','Mercoledi','Giovedi','Venerdi','Sabato','Domenica'][now().weekday()] -%}
+                {%- set n = now().strftime('%H:%M') -%}
+                {%- set sp = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
+                {%- set ns = namespace(spie=[]) -%}
+                {%- if sp is not none and sp.state == 'on' and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') -%}
+                  {%- set inizio = now() - (now() - sp.last_changed) -%}
+                  {%- set da = inizio.strftime('%H:%M') if inizio.strftime('%Y-%m-%d') == now().strftime('%Y-%m-%d') else '00:00' -%}
+                  {%- for f in ['1', '2'] -%}
+                    {%- set suf = '' if f == '1' else '_2' -%}
+                    {%- set acc = states('input_datetime.vmc_master_accensione_' ~ g ~ suf)[0:5] -%}
+                    {%- set spe = states('input_datetime.vmc_master_spegnimento_' ~ g ~ suf)[0:5] -%}
+                    {%- if states('sensor.vmc_master_status_accensione_vmc_tramite_calendario' ~ suf) == G and is_state('input_boolean.vmc_master_spia_calendario_' ~ g ~ '_' ~ f, 'off') and acc >= da and spe <= n -%}
+                      {%- set ns.spie = ns.spie + ['input_boolean.vmc_master_spia_calendario_' ~ g ~ '_' ~ f] -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+                {{ ns.spie | join(',') }}
+            alias: >-
+              Fasce del Calendario di oggi iniziate e finite durante il Congelamento (la Fascia non parte durante l'allerta, quindi la
+              sua Spia è rimasta spenta)
+          - alias: >-
+              Fascia del Calendario iniziata e finita durante il Congelamento -> Spia della Fascia ON: la Fascia risulta finita
+              durante l'allerta, quindi nessuna ripresa e a fine allerta la fine della Fascia porta la VMC a Velocità 0, come
+              per una Fascia iniziata prima dell'allerta [Foglio Logiche C6]
+            if:
+              - condition: template
+                value_template: "{{ fasce_dentro_l_allerta != '' }}"
+            then:
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: "{{ fasce_dentro_l_allerta }}"
           - alias: >-
               Calendario in transizione (fascia finita o iniziata durante Congelamento, anche una fascia di un altro giorno finita
               prima della mezzanotte) -> nessuna ripresa, decide il Calendario (C1/C2); altrimenti, con un comando del Calendario
@@ -41088,6 +41122,40 @@ actions:
             id:
               - delta_temp_OFF
         sequence:
+          - variables:
+              fasce_dentro_l_allerta: >-
+                {%- set g = ['lunedi','martedi','mercoledi','giovedi','venerdi','sabato','domenica'][now().weekday()] -%}
+                {%- set G = ['Lunedi','Martedi','Mercoledi','Giovedi','Venerdi','Sabato','Domenica'][now().weekday()] -%}
+                {%- set n = now().strftime('%H:%M') -%}
+                {%- set sp = states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia -%}
+                {%- set ns = namespace(spie=[]) -%}
+                {%- if sp is not none and sp.state == 'on' and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') -%}
+                  {%- set inizio = now() - (now() - sp.last_changed) -%}
+                  {%- set da = inizio.strftime('%H:%M') if inizio.strftime('%Y-%m-%d') == now().strftime('%Y-%m-%d') else '00:00' -%}
+                  {%- for f in ['1', '2'] -%}
+                    {%- set suf = '' if f == '1' else '_2' -%}
+                    {%- set acc = states('input_datetime.vmc_master_accensione_' ~ g ~ suf)[0:5] -%}
+                    {%- set spe = states('input_datetime.vmc_master_spegnimento_' ~ g ~ suf)[0:5] -%}
+                    {%- if states('sensor.vmc_master_status_accensione_vmc_tramite_calendario' ~ suf) == G and is_state('input_boolean.vmc_master_spia_calendario_' ~ g ~ '_' ~ f, 'off') and acc >= da and spe <= n -%}
+                      {%- set ns.spie = ns.spie + ['input_boolean.vmc_master_spia_calendario_' ~ g ~ '_' ~ f] -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+                {{ ns.spie | join(',') }}
+            alias: >-
+              Fasce del Calendario di oggi iniziate e finite durante il Δ Temp. (la Fascia non parte durante l'allerta, quindi la
+              sua Spia è rimasta spenta)
+          - alias: >-
+              Fascia del Calendario iniziata e finita durante il Δ Temp. -> Spia della Fascia ON: la Fascia risulta finita
+              durante l'allerta, quindi nessuna ripresa e a fine allerta la fine della Fascia porta la VMC a Velocità 0, come
+              per una Fascia iniziata prima dell'allerta [Foglio Logiche D6]
+            if:
+              - condition: template
+                value_template: "{{ fasce_dentro_l_allerta != '' }}"
+            then:
+              - action: input_boolean.turn_on
+                target:
+                  entity_id: "{{ fasce_dentro_l_allerta }}"
           - alias: >-
               Calendario in transizione (fascia finita o iniziata durante Δ Temp., anche una fascia di un altro giorno finita
               prima della mezzanotte) -> nessuna ripresa, decide il Calendario (C1/C2); altrimenti, con un comando del Calendario
