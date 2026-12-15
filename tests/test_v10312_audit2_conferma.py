@@ -50,7 +50,9 @@ DOPO = (f"(states('{LETTURA}') != vel_prima_del_comando or (as_timestamp(states.
 # i 705 controlli della classe: 360 negli script delle Fasce, 345 nell'automazione (210 until + 135 dopo il ciclo);
 # 10.3.13 (audit B1-X4): 707, +2 nell'automazione (until e controllo dopo il ciclo della velocità tenuta alla fine delle
 # allerte con un'attesa)
-ATTESI = {"vmc_master.yaml": 360, "vmc_master_automazione.txt": 347}
+# 10.3.14 (C1-N2, seconda Velocità 0): +20 nell'automazione, la stessa espressione dentro i 20 passi d'attesa dei cicli
+# del riavvio degli Inquinanti (ruolo «attesa»: 0 s con il comando confermato, letto dopo il comando)
+ATTESI = {"vmc_master.yaml": 360, "vmc_master_automazione.txt": 367}
 ETICHETTE = ("Velocità 0", "Velocità 1", "Velocità 2", "Velocità 3", "Velocità 4", "Iperventilazione", "Notturna",
              "Free Cooling")
 T0 = datetime(2026, 12, 10, 10, 0, 0, tzinfo=UTC)
@@ -83,12 +85,14 @@ _BOOLEANI = re.compile(r"\b(?:input_boolean|binary_sensor)\.vmc_master_\w+")
 def _controlli() -> list[tuple[str, str, str]]:
     """(file, ruolo, template) dei controlli della classe: «velocità raggiunta» seguita dal controllo della lettura
     dopo il comando (forma nuova o forma di 544baef). Ruolo «until» (il ciclo si ferma se vero) o «dopo» (controllo
-    «not (...)» dopo il ciclo: il comando è eseguito se falso)."""
+    «not (...)» dopo il ciclo: il comando è eseguito se falso); 10.3.14 (C1-N2): ruolo «attesa» (``seconds`` del passo
+    d'attesa dopo una seconda Velocità 0: 0 s se il comando è confermato)."""
     uscita = []
     for nome in ATTESI:
-        for _percorso, n in _visita(_carica(nome)):
+        for percorso, n in _visita(_carica(nome)):
             if isinstance(n, str) and (DOPO in n or PRIMA in n):
-                uscita.append((nome, "dopo" if n.startswith("{{ not (") else "until", n))
+                ruolo = "attesa" if percorso[-1:] == ("seconds",) else "dopo" if n.startswith("{{ not (") else "until"
+                uscita.append((nome, ruolo, n))
     return uscita
 
 
@@ -108,6 +112,12 @@ def _variabili(x: str, ora: float) -> dict[str, Any]:
 
 
 def _confermato(hass: HomeAssistant, ruolo: str, testo: str, variabili: dict[str, Any]) -> bool:
+    if ruolo == "attesa":
+        # 10.3.14 (C1-N2): passo d'attesa con la Velocità 0 scelta di nuovo 1 s dopo il comando: confermato = 0 s
+        hass.states.async_set(SCELTE, f"00000|{variabili['ora_prima_del_comando'] + 1.0}|scheda")
+        secondi = float(Template(testo, hass).async_render(variabili))
+        hass.states.async_set(SCELTE, "")
+        return secondi == 0
     v = result_as_boolean(Template(testo, hass).async_render(variabili))
     return v if ruolo == "until" else not v
 
@@ -125,6 +135,8 @@ def test_d1_ogni_controllo_ha_la_lettura_dopo_il_comando() -> None:
     controlli = _controlli()
     assert {n: sum(1 for f, _r, _t in controlli if f == n) for n in ATTESI} == ATTESI
     assert sum(r == "dopo" for _f, r, _t in controlli) == 136
+    # 10.3.14 (C1-N2): i 20 passi d'attesa dopo una seconda Velocità 0 dei cicli del riavvio degli Inquinanti
+    assert sum(r == "attesa" for _f, r, _t in controlli) == 20
 
 
 # ------------------------------------------------------------------------------------------------ resa (Home Assistant)
@@ -142,7 +154,8 @@ async def test_d1_letta_dopo_il_comando_e_poi_muta_conferma(hass: HomeAssistant,
     _stati_base(hass)
     adesso = T0.timestamp()
     controlli = _controlli()
-    assert len(controlli) == 707
+    # 10.3.14 (C1-N2): +20 passi d'attesa (ruolo «attesa») dei cicli del riavvio degli Inquinanti
+    assert len(controlli) == 727
     for b in {b for _n, _r, testo in controlli for b in _BOOLEANI.findall(testo)}:
         hass.states.async_set(b, "off")
     sbagliati: list[tuple[str, ...]] = []
@@ -316,8 +329,11 @@ async def test_d1_motore_nativo_letta_dopo_il_comando(hass: HomeAssistant, freez
     funzioni = [getattr(M4, n) for n in dir(M4) if n[:1] == "m" and n[1:].isdigit()]
     modelli = [f for f in funzioni if DOPO in getattr(f, "sorgente", "") or PRIMA in getattr(f, "sorgente", "")]
     # 10.3.13 (audit B1-N1): +12 dei cicli del riavvio degli Inquinanti; audit B1-X4: +2 del ciclo della velocità
-    # tenuta alla fine delle allerte con un'attesa
-    assert len(modelli) == 93, len(modelli)
+    # tenuta alla fine delle allerte con un'attesa; 10.3.14: +7 (C1-N2) i passi d'attesa dopo una seconda Velocità 0
+    # dei cicli del riavvio degli Inquinanti (uno per velocità), +22 (R2, Velocità 0 nello stesso decimo del comando)
+    # i testi diventati distinti dei cicli di avvio degli Inquinanti e dell'Umidità (15 until e 7 condizioni negate)
+    assert len(modelli) == 122, len(modelli)
+    assert sum(f.sorgente.startswith("{{ ([0, ") for f in modelli) == 7
     adesso = T0.timestamp()
 
     def imposta(stati: dict[str, Any]) -> None:
@@ -326,9 +342,15 @@ async def test_d1_motore_nativo_letta_dopo_il_comando(hass: HomeAssistant, freez
             hass.states.async_set(mappa.get(e, e), valore, attributi)
 
     def ferma(f: Any, variabili: dict[str, Any]) -> bool:
+        attesa = f.sorgente.startswith("{{ ([0, ")
+        if attesa:  # 10.3.14 (C1-N2): passo d'attesa, Velocità 0 scelta di nuovo 1 s dopo il comando
+            imposta({SCELTE: f"00000|{variabili['ora_prima_del_comando'] + 1.0}|scheda"})
         nativa = c.testo(f, variabili)
         testo = _ENTITA.sub(lambda m: mappa.get(m.group(0), m.group(0)), f.sorgente)
         assert nativa == Template(testo, hass).async_render(variabili, parse_result=False), f.__name__
+        if attesa:
+            imposta({SCELTE: ""})
+            return float(nativa) == 0
         return nativa == ("False" if f.sorgente.startswith("{{ not (") else "True")
 
     for f in modelli:

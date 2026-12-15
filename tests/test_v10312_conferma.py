@@ -392,9 +392,15 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
     # 10.3.12 (audit 10.3.12, A1-N1): +32 dei cicli delle allerte; 10.3.13 (audit B1-N1): +12 dei cicli del riavvio
     # degli Inquinanti, con SCELTA salvo la Velocità 0 (e il modello del ritorno dell'Umidità, ora con SCELTA salvo la
     # Velocità 0, al posto di quello di prima); 10.3.13 (audit B1-X4): +2, l'until e il controllo dopo il ciclo della
-    # velocità tenuta alla fine delle allerte con un'attesa
-    assert len(modelli) == 94, len(modelli)
-    assert sum(UTENTE in f.sorgente for f in modelli) == 93
+    # velocità tenuta alla fine delle allerte con un'attesa; 10.3.14: +1 (C1-N2) il passo d'attesa dopo una seconda
+    # Velocità 0 del ritorno dell'Umidità alla velocità di avvio (secondi d'attesa, controllato a parte qui sotto), +22
+    # (R2, Velocità 0 nello stesso decimo del comando) i testi diventati distinti dei cicli di avvio degli Inquinanti e
+    # dell'Umidità (15 until e 7 condizioni negate)
+    assert len(modelli) == 117, len(modelli)
+    attese = [f for f in modelli if "| max | round(2)) if not (" in f.sorgente]
+    assert len(attese) == 1, [f.__name__ for f in attese]
+    modelli = [f for f in modelli if f not in attese]
+    assert sum(UTENTE in f.sorgente for f in modelli) == 115
     # 10.3.12 (audit 10.3.12, A2-D1): ora del comando prima delle letture del test (la lettura leggibile è dopo)
     ora = round(dt_util.utcnow().timestamp() - 100, 1)
 
@@ -445,5 +451,18 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
             assert confermate == [m.group(1) or _variabili("", ora)[m.group(2)]], (f.__name__, confermate)
             controllati += 1
     # 10.3.12 (audit 10.3.12, A1-N1): +32 modelli delle allerte; 10.3.13 (audit B1-N1): +12 del riavvio degli Inquinanti;
-    # audit B1-X4: +2 del ciclo della velocità tenuta alla fine delle allerte con un'attesa
-    assert controllati == 82, controllati
+    # audit B1-X4: +2 del ciclo della velocità tenuta alla fine delle allerte con un'attesa; 10.3.14 (R2): +22 dei cicli
+    # di avvio degli Inquinanti e dell'Umidità (Velocità 0 nello stesso decimo del comando)
+    assert controllati == 104, controllati
+    # 10.3.14 (C1-N2): il passo d'attesa del ritorno dell'Umidità, Velocità 0 scelta di nuovo dalla finestra Telecomando
+    # 1 s dopo il comando: attende con la lettura ancora quella di prima del comando, 0 s con la lettura cambiata
+    adesso = round(dt_util.utcnow().timestamp(), 1)
+    imposta({SCELTE: f"00000|{adesso - 1.0}|scheda", STATUS: "VMGH,00002,0"})
+    testo = _ENTITA.sub(lambda m: mappa.get(m.group(0), m.group(0)), attese[0].sorgente)
+    for lettura, attende in (("Velocità 2", True), ("Velocità 3", False)):
+        imposta({LETTURA: lettura})
+        variabili = _variabili("Velocità 2", adesso - 2.0)
+        nativa = float(c.testo(attese[0], variabili))  # secondi da adesso: stesso valore a meno del tempo passato
+        resa_ha = float(Template(testo, hass).async_render(variabili, parse_result=False))
+        assert nativa == pytest.approx(resa_ha, abs=0.5)
+        assert (nativa > 0) is attende, (lettura, nativa)
