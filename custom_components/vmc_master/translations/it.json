@@ -101,6 +101,7 @@
       "ip_non_valido": "IP non valido: quattro numeri da 0 a 255 separati da punti, senza zeri iniziali.\nNon sono ammessi 0.x.x.x, 127.x.x.x, 169.254.x.x e gli indirizzi da 224.0.0.0 in su.",
       "ip_in_uso": "IP già usato da un'altra VMC.",
       "non_e_una_vmc": "A questo IP risponde un apparecchio che non è una VMC (per esempio il router): non risponde come una VMC sulla porta 5001. Controllare l'IP della VMC.",
+      "vmc_senza_nome": "La VMC risponde a questo IP ma non ancora con il suo nome (è appena accesa): attendere qualche secondo e riprovare.",
       "motore": "{errore}",
       "password_server_mancante": "Scrivere la password della rete {rete_del_server}.",
       "ip_non_risponde_riavvia": "La VMC non risponde a questo IP. Spegnerla e riaccenderla dal suo interruttore perché prenda l'IP prenotato, poi premere di nuovo Invia.",
@@ -158,6 +159,7 @@
       "ip_in_uso": "IP già usato da un'altra VMC.",
       "ip_non_risponde": "La VMC non risponde a questo IP sulla porta 5001. Controllare l'IP; per salvarlo comunque premere di nuovo Invia.",
       "ip_altro_dispositivo": "A questo IP risponde un apparecchio che non è una VMC (non risponde come una VMC sulla porta 5001). Controllare l'IP.",
+      "vmc_senza_nome": "La VMC risponde a questo IP ma non ancora con il suo nome (è appena accesa): attendere qualche secondo e riprovare.",
       "ip_nome_diverso": "A questo IP risponde la VMC «{nome_letto}», non {titolo}. Controllare l'IP. Se il nome è stato cambiato nell'App Air Guard, premere di nuovo Invia per salvarlo."
     },
     "abort": {

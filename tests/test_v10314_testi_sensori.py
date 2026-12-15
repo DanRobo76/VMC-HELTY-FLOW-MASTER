@@ -1,0 +1,479 @@
+"""10.3.14: correzioni dell'audit 1:1 della 10.3.13 pubblicata (F4): sensori del clima, Pulisci, finestre
+dell'IP, testi del Black-Out e del Calendario.
+
+- N-C4-1 (basso): Punto di Rugiada Int./Ext. e Indice di Benessere mostravano «[Non Disponibile]», valore che il
+  Pannello non conosce. Ora, come l'Umidità Assoluta: «Non disponibile» se l'Umidità o la Temperatura sono «Non
+  disponibile» (Nota «Entità Scelte non Disponibili»), altrimenti «[Non Calcolabile]» (UR + Offset ≤ 0 %, voci 6 e
+  18). Package (vmc_master.yaml), motore tradotto e copia scritta a mano (nativa/modelli/clima.py); l'Indice di
+  Benessere ricopia il Punto di Rugiada Int.; la Verifica Lim. Δ PdR (logica) resta come con UR = 0 dalla sonda.
+- N-C4-2 (nota, gemella di B4-N1): il riquadro di conferma di «Pulisci cronologia Entità» usava gli ID di fabbrica
+  (interruttore della conferma, pulsante, Nome): ora la scheda servita usa gli entity_id di adesso.
+- C5-N1 (nota): nelle finestre «VMC già sul Wi-Fi», «IP fisso» (senza MAC) e «Cambia IP» una VMC che risponde «VMNM»
+  ancora senza il nome (appena accesa) era detta «non è una VMC (per esempio il router)»: ora errore dedicato.
+- C2-N1 (nota): due nomi del package (uno copiato nel motore) dicevano che la ripartenza / riaccensione della VMC dopo
+  un Black-Out «arriva da una lettura fallita» accanto alla lettura «passata a Velocità 1».
+- C2-N2 (nota): la Ripartenza della VMC guarda solo l'ultimo tasto della finestra Telecomando; descrizione, voce 17 e
+  Nota VMC di nuovo ON-Line ora lo dicono.
+- C2-N4 (nota): «Telecomando» da solo nei nomi e nelle descrizioni del package: ora «finestra Telecomando» o
+  «telecomando della VMC».
+
+Su 1db8d7d (10.3.13) falliscono tutti i test salvo i controlli segnati «controllo».
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+import pytest
+import yaml
+from homeassistant import config_entries
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.template import Template
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+import custom_components.vmc_master as integrazione
+from custom_components.vmc_master import config_flow as cf
+from custom_components.vmc_master import passaggio
+from custom_components.vmc_master.const import CONF_HOST, CONF_NOME, CONF_TITOLO, DOMAIN
+from tests.nativa.passaggio.banco import aggiungi_e_avvia, logiche_spente, senza_rete, voce
+
+RADICE = Path(__file__).resolve().parent.parent
+CC = RADICE / "custom_components" / "vmc_master"
+PKG = CC / "package"
+MOTORE = CC / "nativa" / "motore" / "generato_fase4" / "motore.py"
+SCHEDA_NATIVA = CC / "nativa" / "scheda_nativa.txt"
+
+
+class _Carica(yaml.SafeLoader):
+    """YAML del package: i tag («!secret», «!include»…) non servono qui."""
+
+
+_Carica.add_multi_constructor("!", lambda carica, tag, nodo: None)
+
+
+def _yaml(percorso: Path) -> object:
+    return yaml.load(percorso.read_text(encoding="utf-8"), Loader=_Carica)  # noqa: S506 - SafeLoader
+
+
+def _norm(testo: str) -> str:
+    return " ".join(testo.split())
+
+
+# ============================================================================ N-C4-1: sensori del clima
+P = "sensor.vmc_zeta_"
+SEL = {"temperatura_interna": "21.5", "umidita_interna": "55.0", "temperatura_esterna": "4.0",
+       "umidita_esterna": "80.0"}
+SONDE = {"temp_interna": "20.5", "umidita_interna": "52.0", "temp_esterna": "3.5"}
+
+
+@pytest.fixture
+def rete_finta(hass, tmp_path):
+    hass.config.config_dir = str(tmp_path)
+    with senza_rete(), logiche_spente():
+        yield
+
+
+async def _clima(hass: HomeAssistant, sel: dict, offset: dict, sonde: dict) -> dict[str, str]:
+    """VMC nativa vera «zeta» con le entità scelte, gli Offset e le sonde della VMC dati; rende gli stati del clima."""
+    z = voce("zeta", 0)
+    await aggiungi_e_avvia(hass, [z])
+    try:
+        hass.states.async_set(f"{P}sensori_memorizzata", "F4,presente")
+        await hass.async_block_till_done()
+        offset = {"temp_interna": 0, "temp_esterna": 0, "umidita_interna": 0, "umidita_esterna": 0, **offset}
+        for k, v in offset.items():
+            await hass.services.async_call("number", "set_value",
+                                           {"entity_id": f"number.vmc_zeta_offset_{k}", "value": v}, blocking=True)
+        for k, v in sonde.items():
+            hass.states.async_set(f"{P}{k}_status_senza_offset", v)
+        await hass.async_block_till_done()
+        for k, v in sel.items():
+            hass.states.async_set(f"{P}{k}_selezionata", v)
+        await hass.async_block_till_done()
+        return {k: hass.states.get(P + k).state.strip() for k in (
+            "temp_interna_status", "umidita_interna_status", "temp_esterna_status", "umidita_esterna_status",
+            "umidita_assoluta_interna", "umidita_assoluta_esterna", "punto_di_rugiada_interno",
+            "punto_di_rugiada_esterno", "calcolo_confort_interno", "punto_di_rugiada_interno_esterno_non_calcolabile",
+            "punto_di_rugiada_verifica_confronto")}
+    finally:
+        await hass.config_entries.async_unload(z.entry_id)
+
+
+@pytest.mark.usefixtures("rete_finta")
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_rugiada_e_benessere_con_umidita_interna_a_zero(hass: HomeAssistant) -> None:
+    """UR Int. 12 % con Offset −12 % (= 0 %): «[Non Calcolabile]» come l'Umidità; la verifica del Lim. Δ PdR come con
+    UR = 0 % dalla sonda della VMC (nessun cambio delle logiche)."""
+    st = await _clima(hass, {**SEL, "umidita_interna": "12.0"}, {"umidita_interna": -12}, SONDE)
+    assert st["umidita_interna_status"] == "[Non Calcolabile]"
+    assert st["punto_di_rugiada_interno"] == "[Non Calcolabile]"
+    assert st["calcolo_confort_interno"] == "[Non Calcolabile]"
+    assert st["punto_di_rugiada_interno_esterno_non_calcolabile"] == "[Non Calcolabile]"
+    assert st["punto_di_rugiada_verifica_confronto"] == "[Non Calcolabile]"
+
+
+@pytest.mark.usefixtures("rete_finta")
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_controllo_umidita_zero_dalla_sonda(hass: HomeAssistant) -> None:
+    """Controllo (passa anche su 1db8d7d): la sonda della VMC a 0 % (entità scelta non disponibile) dà gli stessi stati
+    del test qui sopra, anche nella verifica del Lim. Δ PdR."""
+    st = await _clima(hass, {**SEL, "umidita_interna": "unavailable"}, {}, {**SONDE, "umidita_interna": "0"})
+    for k in ("punto_di_rugiada_interno", "calcolo_confort_interno",
+              "punto_di_rugiada_interno_esterno_non_calcolabile", "punto_di_rugiada_verifica_confronto"):
+        assert st[k] == "[Non Calcolabile]", k
+
+
+@pytest.mark.usefixtures("rete_finta")
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_rugiada_esterna_con_umidita_sotto_zero(hass: HomeAssistant) -> None:
+    st = await _clima(hass, {**SEL, "umidita_esterna": "3.0"}, {"umidita_esterna": -8}, SONDE)
+    assert st["umidita_esterna_status"] == "[Non Calcolabile]"
+    assert st["punto_di_rugiada_esterno"] == "[Non Calcolabile]"
+
+
+@pytest.mark.usefixtures("rete_finta")
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_rugiada_esterna_con_umidita_non_disponibile(hass: HomeAssistant) -> None:
+    """Umidità Ext. senza sonda nella VMC: «Non disponibile», come l'Umidità Assoluta Ext."""
+    st = await _clima(hass, {**SEL, "umidita_esterna": "unknown"}, {}, SONDE)
+    assert st["umidita_esterna_status"] == st["umidita_assoluta_esterna"] == "Non disponibile"
+    assert st["punto_di_rugiada_esterno"] == "Non disponibile"
+    assert st["punto_di_rugiada_interno_esterno_non_calcolabile"] == "Non disponibile"
+
+
+@pytest.mark.usefixtures("rete_finta")
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_rugiada_e_benessere_con_temperatura_interna_assente(hass: HomeAssistant) -> None:
+    """Temperatura Int. scelta e sonda della VMC non disponibili: «Non disponibile» come l'Umidità Assoluta Int."""
+    st = await _clima(hass, {**SEL, "temperatura_interna": "unavailable"}, {},
+                      {**SONDE, "temp_interna": "unavailable"})
+    assert st["temp_interna_status"] == st["umidita_assoluta_interna"] == "Non disponibile"
+    assert st["punto_di_rugiada_interno"] == "Non disponibile"
+    assert st["calcolo_confort_interno"] == "Non disponibile"
+
+
+async def test_rugiada_del_package_e_mai_non_disponibile_tra_parentesi(hass: HomeAssistant) -> None:
+    """Il modello del package (sorgente del motore tradotto), reso da Home Assistant: «[Non Disponibile]» non c'è più
+    nei Punti di Rugiada; «Non disponibile» / «[Non Calcolabile]» come l'Umidità Assoluta."""
+    sensori = {s["unique_id"]: s["state"] for b in _yaml(PKG / "vmc_master.yaml")["template"]
+               for s in (b.get("sensor") or []) if isinstance(s, dict) and "unique_id" in s}
+    hass.states.async_set("sensor.vmc_master_sensori_memorizzata", "F4,presente")
+    casi = (("[Non Calcolabile]", "20.0", "[Non Calcolabile]"), ("Non disponibile", "20.0", "Non disponibile"),
+            ("40.0", "Non disponibile", "Non disponibile"), ("unknown", "20.0", "[Non Calcolabile]"))
+    for lato in ("interna", "esterna"):
+        modello = sensori[f"vmc_master_punto_di_rugiada_{lato[:-1]}o"]
+        assert "[Non Disponibile]" not in modello
+        for umidita, temperatura, atteso in casi:
+            hass.states.async_set(f"sensor.vmc_master_umidita_{lato}_status", umidita)
+            hass.states.async_set(f"sensor.vmc_master_temp_{lato}_status", temperatura)
+            assert Template(modello, hass).async_render(parse_result=False).strip() == atteso, (lato, umidita)
+            uguale = sensori[f"vmc_master_umidita_assoluta_{lato}"]
+            assert Template(uguale, hass).async_render(parse_result=False).strip() == atteso, (lato, umidita)
+
+
+def test_copia_scritta_a_mano_senza_non_disponibile_tra_parentesi() -> None:
+    """nativa/modelli/clima.py: il Punto di Rugiada non rende più ND_PARENTESI."""
+    testo = (CC / "nativa" / "modelli" / "clima.py").read_text(encoding="utf-8")
+    funzione = testo[testo.index("def _punto_di_rugiada("):testo.index("@_testo(\"sensor.punto_di_rugiada_interno\")")]
+    assert "ND_PARENTESI" not in funzione and "return ND\n" in funzione and "return NC\n" in funzione
+
+
+# ============================================================================ N-C4-2: Pulisci, ID di adesso
+def _nodi(n):
+    yield n
+    if isinstance(n, dict):
+        for v in n.values():
+            yield from _nodi(v)
+    elif isinstance(n, list):
+        for v in n:
+            yield from _nodi(v)
+
+
+def _riquadro(conf):
+    return next(n for n in _nodi(conf) if isinstance(n, dict) and n.get("type") == "conditional"
+                and isinstance(n.get("card"), dict)
+                and any(isinstance(c, dict) and "set elenco" in str(c.get("content", ""))
+                        for c in n["card"].get("cards", [])))
+
+
+def test_id_di_adesso_interi_e_scambiati() -> None:
+    testo = ("switch.vmc_zeta_a switch.vmc_zeta_a_grafico sensor.vmc_zeta_a 'switch.vmc_zeta_b' "
+             "x.switch.vmc_zeta_a switch.vmc_zeta_b")
+    nuovo = integrazione._con_id_di_adesso(testo, {"switch.vmc_zeta_a": "switch.vmc_zeta_b", "switch.vmc_zeta_b": "switch.casa"})
+    assert nuovo == ("switch.vmc_zeta_b switch.vmc_zeta_a_grafico sensor.vmc_zeta_a 'switch.casa' "
+                     "x.switch.vmc_zeta_a switch.casa")
+
+
+async def _scheda(client, voce_vmc) -> dict:
+    risposta = await client.get(f"/api/vmc_master/scheda/{voce_vmc.entry_id}")
+    assert risposta.status == 200
+    return await risposta.json()
+
+
+@pytest.mark.usefixtures("rete_finta")
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_riquadro_di_pulisci_con_gli_id_di_adesso(hass: HomeAssistant, hass_client) -> None:
+    z = voce("zeta", 0)
+    await aggiungi_e_avvia(hass, [z])
+    try:
+        client = await hass_client()
+        prima = await _scheda(client, z)
+        assert prima == integrazione._configurazione_scheda("zeta", z.data[CONF_HOST])   # controllo: nessuna rinomina
+        reg = er.async_get(hass)
+        nuovi = {"switch.vmc_zeta_conferma_pulizia_cronologia": "switch.conferma_casa",
+                 "button.vmc_zeta_pulisci_cronologia_entita": "button.pulisci_casa",
+                 "sensor.vmc_zeta_nome_status": "sensor.nome_casa"}
+        for vecchio, nuovo in nuovi.items():
+            reg.async_update_entity(vecchio, new_entity_id=nuovo)
+        await hass.async_block_till_done()
+        conf = await _scheda(client, z)
+        testo = json.dumps(conf, ensure_ascii=False)
+        for vecchio, nuovo in nuovi.items():
+            assert not re.search(re.escape(vecchio) + r"(?!\w)", testo), vecchio
+            assert nuovo in testo
+        riquadro = _riquadro(conf)
+        assert riquadro["conditions"][0]["entity"] == "switch.conferma_casa"
+        apri = next(n for n in _nodi(conf) if isinstance(n, dict) and n.get("entity") == "button.pulisci_casa"
+                    and isinstance(n.get("tap_action"), dict))["tap_action"]
+        assert apri["perform_action"] == "switch.turn_on" and apri["target"] == {"entity_id": "switch.conferma_casa"}
+        si = next(n for n in _nodi(riquadro) if isinstance(n, dict)
+                  and n.get("name") == "Sì, pulisci la cronologia")["tap_action"]
+        assert si["target"] == {"entity_id": "button.pulisci_casa"}
+        # «Sì» preme davvero il pulsante di adesso
+        stato = hass.states.get("button.pulisci_casa").state
+        await hass.services.async_call("button", "press", dict(si["target"]), blocking=True)
+        await hass.async_block_till_done()
+        assert hass.states.get("button.pulisci_casa").state != stato
+        md = next(n for n in _nodi(riquadro) if isinstance(n, dict) and n.get("type") == "markdown")["content"]
+        hass.states.async_set("sensor.nome_casa", "Zona Est")
+        resa = Template(md, hass).async_render_to_info({"config": {}, "user": "prova"}, strict=True).result()
+        assert "della VMC «Zona Est»" in resa
+    finally:
+        await hass.config_entries.async_unload(z.entry_id)
+
+
+def test_scheda_della_beta_e_voce_senza_vmc_senza_rinomine() -> None:
+    """La scheda della beta (VMC in attesa del passaggio) e una voce senza VMC partita non cambiano: i parametri della
+    vista restano quelli di prima (nessuna coppia)."""
+    vista = integrazione.VmcSchedaView()
+    chiamate = []
+
+    async def _esegui(funzione, *argomenti):
+        chiamate.append(argomenti)
+        return {}
+
+    for dati in (integrazione.DatiVoce(passaggio.IN_ATTESA, "1.2.3.4", vmc=MagicMock()),
+                 integrazione.DatiVoce(passaggio.NATIVA, "1.2.3.4"), None):
+        voce_vmc = SimpleNamespace(domain=DOMAIN, disabled_by=None, runtime_data=dati,
+                                   data={CONF_NOME: "zeta", CONF_HOST: "1.2.3.4"})
+        hass = SimpleNamespace(config_entries=SimpleNamespace(async_get_entry=lambda _id, v=voce_vmc: v),
+                               async_add_executor_job=_esegui)
+        richiesta = SimpleNamespace(app={__import__("homeassistant.helpers.http", fromlist=["KEY_HASS"]).KEY_HASS:
+                                         hass})
+        asyncio.run(vista.get(richiesta, "x"))
+    assert [a[3] for a in chiamate] == [(), (), ()]
+    assert [a[2] for a in chiamate] == [False, True, True]
+
+
+# ============================================================================ C5-N1: VMC che risponde senza il nome
+IP_VMC = "192.168.1.77"
+
+
+class _VMCLocale:
+    """Server TCP locale che risponde come la VMC (la connessione all'IP della VMC va qui)."""
+
+    def __init__(self) -> None:
+        self.risposta = b""
+        self.porta = 0
+
+    async def gestisci(self, lettore, scrittore) -> None:
+        try:
+            await asyncio.wait_for(lettore.read(16), 2)
+            scrittore.write(self.risposta)
+            await scrittore.drain()
+        finally:
+            scrittore.close()
+
+
+@pytest.fixture
+async def vmc_locale(socket_enabled):
+    v = _VMCLocale()
+    server = await asyncio.start_server(v.gestisci, "127.0.0.1", 0)
+    v.porta = server.sockets[0].getsockname()[1]
+    vero = asyncio.open_connection
+
+    async def _apri(_ip, _porta, *a, **k):
+        return await vero("127.0.0.1", v.porta, *a, **k)
+
+    finto = SimpleNamespace(**{n: getattr(asyncio, n) for n in dir(asyncio) if not n.startswith("__")})
+    finto.open_connection = _apri
+    with patch.object(cf, "asyncio", finto):
+        yield v
+    server.close()
+
+
+@pytest.mark.parametrize("risposta", [b"VMNM ***********", b"VMNM\r\n", b"VMNM      "])
+async def test_lettura_del_nome_senza_nome(vmc_locale, risposta: bytes) -> None:
+    vmc_locale.risposta = risposta
+    assert await cf.async_nome_vmc(IP_VMC) == ""                      # come prima, per il titolo della voce
+    assert await cf.async_nome_vmc(IP_VMC, senza_nome=cf.SENZA_NOME) == cf.SENZA_NOME
+    assert await cf.async_nome_vmc_due_prove(IP_VMC, senza_nome=cf.SENZA_NOME) == cf.SENZA_NOME
+    vmc_locale.risposta = b"VMNMSala"                                  # controllo: non risponde come una VMC
+    assert await cf.async_nome_vmc(IP_VMC, senza_nome=cf.SENZA_NOME) == ""
+
+
+async def test_vmc_gia_sul_wifi_senza_nome(hass: HomeAssistant, vmc_locale) -> None:
+    async def _ip(risposta: bytes) -> dict:
+        vmc_locale.risposta = risposta
+        r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": "in_rete"})
+        r = await hass.config_entries.flow.async_configure(r["flow_id"], {CONF_HOST: IP_VMC})
+        if r["type"] is FlowResultType.FORM:
+            hass.config_entries.flow.async_abort(r["flow_id"])
+        return r
+
+    r = await _ip(b"VMNM ************")
+    assert r["step_id"] == "in_rete" and r["errors"] == {CONF_HOST: "vmc_senza_nome"}
+    r = await _ip(b"HTTP/1.1 400 Bad Request\r\n\r\n")                # controllo: il router
+    assert r["errors"] == {CONF_HOST: "non_e_una_vmc"}
+
+
+async def test_ip_fisso_senza_mac_vmc_senza_nome(hass: HomeAssistant, vmc_locale) -> None:
+    MockConfigEntry(domain=DOMAIN, unique_id="master",
+                    data={CONF_NOME: "master", CONF_HOST: "192.168.1.160"}).add_to_hass(hass)
+    collegata = {"ap_ssid": "VMC_12345678", "ip": "192.168.1.50", "name": "VMC Bagno", "mac": ""}
+    vmc_locale.risposta = b"VMNM            "
+    with (patch.object(cf, "is_hassio", return_value=True),
+          patch("custom_components.vmc_master.prima_installazione.esegui", MagicMock()) as motore,
+          patch("custom_components.vmc_master.prima_installazione.ultima_vmc", return_value=dict(collegata))):
+        r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        r = await hass.config_entries.flow.async_configure(r["flow_id"], {"next_step_id": "riprendi"})
+        assert r["step_id"] == "ip_fisso"
+        r = await hass.config_entries.flow.async_configure(r["flow_id"], {CONF_HOST: IP_VMC})
+        assert r["step_id"] == "ip_fisso" and r["errors"] == {CONF_HOST: "vmc_senza_nome"}
+        hass.config_entries.flow.async_abort(r["flow_id"])
+    motore.assert_not_called()
+
+
+async def test_cambia_ip_vmc_senza_nome(hass: HomeAssistant, vmc_locale) -> None:
+    voce_vmc = MockConfigEntry(domain=DOMAIN, title="VMC Soffitta", unique_id="ovest",
+                               data={CONF_NOME: "ovest", CONF_HOST: "192.168.1.70", CONF_TITOLO: "VMC Soffitta"})
+    voce_vmc.add_to_hass(hass)
+    vmc_locale.risposta = b"VMNM ************"
+    r = await hass.config_entries.options.async_init(voce_vmc.entry_id)
+    r = await hass.config_entries.options.async_configure(r["flow_id"], {"next_step_id": "cambia_ip"})
+    for _volta in range(2):                       # non si salva nemmeno premendo di nuovo Invia
+        r = await hass.config_entries.options.async_configure(r["flow_id"], {CONF_HOST: IP_VMC})
+        assert r["type"] is FlowResultType.FORM and r["errors"] == {CONF_HOST: "vmc_senza_nome"}
+    hass.config_entries.options.async_abort(r["flow_id"])
+    assert voce_vmc.data[CONF_HOST] == "192.168.1.70"
+    assert cf.esito_verifica_ip(cf.SENZA_NOME, "VMC Soffitta") == "senza_nome"
+
+
+def test_testi_dell_errore_vmc_senza_nome() -> None:
+    testi = {n: json.loads((CC / n).read_text(encoding="utf-8")) for n in
+             ("strings.json", "translations/en.json", "translations/it.json")}
+    for dati in testi.values():
+        for sezione in ("config", "options"):
+            assert "vmc_senza_nome" in dati[sezione]["error"]
+    it = testi["translations/it.json"]["config"]["error"]["vmc_senza_nome"]
+    en = testi["translations/en.json"]["config"]["error"]["vmc_senza_nome"]
+    assert it == ("La VMC risponde a questo IP ma non ancora con il suo nome (è appena accesa): attendere qualche "
+                  "secondo e riprovare.")
+    assert en == ("The unit answers at this IP but not with its name yet (it has just been switched on): wait a few "
+                  "seconds and try again.")
+    assert testi["strings.json"] == testi["translations/en.json"]
+
+
+# ============================================================================ C2-N1, C2-N2, C2-N4: testi
+def _valori(nodo: object, chiavi: tuple[str, ...], chiave: object = None) -> list[str]:
+    if isinstance(nodo, dict):
+        return [s for k, v in nodo.items() for s in _valori(v, chiavi, k)]
+    if isinstance(nodo, list):
+        return [s for v in nodo for s in _valori(v, chiavi, chiave)]
+    return [nodo] if isinstance(nodo, str) and chiave in chiavi else []
+
+
+def _testi_package_e_motore() -> list[tuple[str, str]]:
+    """(dove, testo) di nomi, descrizioni, «stop» e id con spazi del package, stringhe c.N(...) e 'alias' del motore
+    tradotto (anche i nomi dei trigger)."""
+    testi = []
+    for nome in ("vmc_master.yaml", "vmc_master_automazione.txt"):
+        testi += [(nome, _norm(s)) for s in _valori(_yaml(PKG / nome), ("description", "alias", "name", "stop", "id"))]
+    for m in re.finditer(r"(?:c\.N\(|'alias': |alias=)(\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')",
+                         MOTORE.read_text(encoding="utf-8")):
+        testi.append(("motore.py", _norm(m.group(1)[1:-1].replace("\\n", " ").replace('\\"', '"')
+                                         .replace("\\'", "'"))))
+    return testi
+
+
+# periodi interi (il «;» non li spezza): la ripartenza / riaccensione della VMC e la VMC letta a Velocità 1
+_RIPARTE = re.compile(r"ripartenza della VMC dopo (un|il) (Black-?Out|taglio)|riaccension\w* della VMC arriva|"
+                      r"VMC riparte da sola|riaccende da sola|torna leggibile a Velocit[àa] 1", re.I)
+_LETTA_V1 = re.compile(r"passat[ao] a Velocit[àa] 1|(va|torna|riparte|ripartita|si riaccende|riaccesa) a "
+                       r"Velocit[àa] 1", re.I)
+
+
+def test_nomi_senza_ripartenza_accanto_alla_velocita_1_letta() -> None:
+    """C2-N1: nessun periodo (fino al punto, non al «;») dice la lettura passata a Velocità 1 e la ripartenza o la
+    riaccensione della VMC dopo un Black-Out; nemmeno nei nomi dei trigger copiati nel motore."""
+    cattivi = [f"{dove}: «{p[:200]}»" for dove, t in _testi_package_e_motore()
+               for p in re.split(r"(?<!Temp)(?<!Lim)(?<!Cool)(?<!Heat)\.(?=\s|$)", t)
+               if _RIPARTE.search(p) and _LETTA_V1.search(p)]
+    assert cattivi == []
+    nomi = [t for _d, t in _testi_package_e_motore()]
+    nuovo = ("Velocità 1 scelta prima del Ripristino [lettura della VMC passata a Velocità 1 da un'altra velocità letta "
+             "(telecomando della VMC, finestra Telecomando, scheda o App), non dopo una lettura fallita]")
+    assert nomi.count(nuovo) == 2                                      # nome del trigger e sua copia nel motore
+
+
+# «Telecomando» da solo: né «finestra Telecomando» né «telecomando della VMC»
+_NUDO = re.compile(r"(?<!finestra )(?<!Finestra )(?<!Cliccare su )\b[Tt]elecomando\b(?! della VMC)(?!_)")
+# nomi di entità e id dei trigger che sono il nome stesso della finestra (non testi da correggere)
+_NOMI_DELLA_FINESTRA = re.compile(r"^(Tasto Telecomando .+|Telecomando|Opzioni Telecomando O(n|ff))$")
+
+
+def test_telecomando_mai_da_solo_nel_package_e_nel_motore() -> None:
+    """C2-N4: in tutto il package (nomi, descrizioni, passi, trigger) e nelle copie del motore «Telecomando» è sempre
+    «finestra Telecomando» (tasti di Home Assistant) o «telecomando della VMC» (telecomando fisico)."""
+    cattivi = [f"{dove}: «{t[:200]}»" for dove, t in _testi_package_e_motore()
+               if _NUDO.search(t) and not _NOMI_DELLA_FINESTRA.match(t)]
+    assert cattivi == []
+    nomi = [t for _d, t in _testi_package_e_motore()]
+    assert sum("prima del ripristino (telecomando della VMC, finestra Telecomando, scheda o App)" in t
+               for t in nomi) == 8
+    assert sum("per esempio con il telecomando della VMC, si rispetta" in t for t in nomi) >= 4
+
+
+_ULTIMO_TASTO = "dei tasti della finestra Telecomando conta solo l'ultimo premuto"
+
+
+def test_ripartenza_della_vmc_solo_l_ultimo_tasto() -> None:
+    """C2-N2: la Ripartenza della VMC guarda solo l'ultimo tasto della finestra Telecomando (scelta dell'utente); la
+    descrizione, la voce 17 (descrizione dell'Automazione VMC Master, motore, scheda) e la Nota VMC di nuovo ON-Line
+    lo dicono."""
+    automazione = next(a for a in _yaml(PKG / "vmc_master.yaml")["automation"]
+                       if a.get("id") == "vmc_master_ripartenza_della_vmc")
+    descrizione = _norm(automazione["description"])
+    assert ("nessun tasto di un'altra velocità come ultimo tasto premuto nella finestra Telecomando: dei tasti conta "
+            "solo l'ultimo, così con un tasto di un'altra velocità e poi il tasto della velocità di prima il rimando "
+            "scatta e la VMC va alla velocità dell'ultimo tasto premuto") in descrizione
+    # il codice guarda davvero solo l'ultima scelta (della finestra Telecomando: «scheda»)
+    condizione = _norm(automazione["conditions"][2]["value_template"])
+    assert "scelta[2] == 'scheda'" in condizione
+    motore = MOTORE.read_text(encoding="utf-8")
+    assert _norm(motore.replace("\\n", " ")).count(descrizione) == 1
+    voce_17 = ("(la velocità della VMC torna leggibile senza un comando di un'altra Velocità mandato dopo l'ultima "
+               f"lettura; {_ULTIMO_TASTO}) vale come un Black-Out")
+    scheda = _norm(re.sub(r"<[^>]*>", " ", SCHEDA_NATIVA.read_text(encoding="utf-8")))
+    for testo in (_norm(_yaml(PKG / "vmc_master_automazione.txt")["description"]), _norm(motore.replace("\\n", " ")),
+                  scheda):
+        assert testo.count(voce_17) == 1
+    assert scheda.count(f"(la velocità della VMC torna leggibile senza un comando; {_ULTIMO_TASTO})") == 1

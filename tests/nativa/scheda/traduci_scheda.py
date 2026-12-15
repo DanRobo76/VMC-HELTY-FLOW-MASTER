@@ -443,6 +443,9 @@ CORREZIONI_10312 = (
         "(tranne una Velocità scelta dall'App uguale a quella che la VMC ha già: la lettura"
         " non cambia e Home Assistant non la vede)",
     ),
+    # 10.3.14 (audit C2-N2 della 10.3.13): dei tasti della finestra Telecomando la Ripartenza della
+    # VMC guarda solo l'ultimo premuto (un tasto di un'altra velocità e poi quello della velocità
+    # di prima non la fermano)
     Testo(
         "se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve"
         " per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna"
@@ -450,7 +453,8 @@ CORREZIONI_10312 = (
         " lettura), la ripartenza vale come un Black-Out:",
         "un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant"
         " spento (la velocità della VMC torna leggibile senza un comando di un'altra"
-        " Velocità mandato dopo l'ultima lettura) vale come un Black-Out:",
+        " Velocità mandato dopo l'ultima lettura; dei tasti della finestra Telecomando conta"
+        " solo l'ultimo premuto) vale come un Black-Out:",
     ),
     Testo(
         "una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si"
@@ -983,14 +987,16 @@ TESTI = (
     *CORREZIONI_10312,
     *CORREZIONI_10313,
     # 10.3.12 (A5-R2, A2-N3): la Nota VMC di nuovo ON-Line della voce 1, senza «la VMC riparte
-    # da sola a velocità 1» (regola 4 del proprietario)
+    # da sola a velocità 1» (regola 4 del proprietario); 10.3.14 (audit C2-N2 della 10.3.13): dei
+    # tasti della finestra Telecomando conta solo l'ultimo premuto
     Testo(
         "Lo stesso compare se la VMC riparte da sola a velocità 1 dopo un taglio della corrente"
         " troppo breve per la rilevazione del Black-Out o avvenuto a Home Assistant spento (la"
         " sua velocità torna leggibile a velocità 1 senza un comando)",
         "Lo stesso compare anche dopo un taglio della corrente troppo breve per la rilevazione"
         " del Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna"
-        " leggibile senza un comando)",
+        " leggibile senza un comando; dei tasti della finestra Telecomando conta solo l'ultimo"
+        " premuto)",
     ),
     # 10.3.12 (A5 §4): i tasti della scheda sono la «finestra Telecomando» (il telecomando
     # fisico è il «telecomando della VMC»): voci 2 e 3; niente «camera» negli esempi (voce 8)

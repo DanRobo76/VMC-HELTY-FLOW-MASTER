@@ -306,7 +306,10 @@ def _punto_di_rugiada(L: Lettore, lato: str, stati_memorizzata: tuple[str | None
     rh = fl(L.v(f"sensor.umidita_{lato}_status"), None)
     tc = fl(L.v(f"sensor.temp_{lato}_status"), None)
     if rh is None or tc is None:
-        return ND_PARENTESI
+        # «Non disponibile» se manca la sonda (come l'Umidità Assoluta), altrimenti UR <= 0 %
+        if ND in (L.v(f"sensor.umidita_{lato}_status"), L.v(f"sensor.temp_{lato}_status")):
+            return ND
+        return NC
     es = 6.11 * 10 ** ((7.5 * tc) / (237.7 + tc))
     e = (es * rh) / 100
     if rh > 0 and rh <= 100 and e > 0:

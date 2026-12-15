@@ -1010,8 +1010,10 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # in più: -14; 10.3.7: la frase sulle letture ripetute riscritta (quando, solo quale
     # lettura, fino a quante volte), 1 riga in più: -13; 10.3.8: la Nota VMC Master - Pulisci
     # cronologia Entità con i valori orari dei due totali, 2 righe in più, la voce 20 che lo
-    # dice, 1 riga in più, e il riquadro di conferma, 1 riga in meno: -11)
-    assert len(righe_con) == len(righe_senza) - 11
+    # dice, 1 riga in più, e il riquadro di conferma, 1 riga in meno: -11; 10.3.14 (audit C2-N2
+    # della 10.3.13): la Nota VMC di nuovo ON-Line della voce 1 con «dei tasti della finestra
+    # Telecomando conta solo l'ultimo premuto», 1 riga in più: -10)
+    assert len(righe_con) == len(righe_senza) - 10
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani

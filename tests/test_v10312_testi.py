@@ -231,13 +231,15 @@ def test_black_out_frase_nuova_ovunque() -> None:
         assert "già a Velocità 1" not in it and "already at Speed 1" not in en
     testi = dict(_testi_it())
     scheda, descrizione = testi["scheda nativa"], testi["descrizione dell'Automazione VMC Master"]
-    # 10.3.12 (audit della 10.3.12, T1): «la velocità della VMC torna leggibile senza un comando», uguale ovunque
+    # 10.3.12 (audit della 10.3.12, T1): «la velocità della VMC torna leggibile senza un comando», uguale ovunque;
+    # 10.3.14 (audit C2-N2 della 10.3.13): dei tasti della finestra Telecomando conta solo l'ultimo premuto
     assert scheda.count("Lo stesso compare anche dopo un taglio della corrente troppo breve per la rilevazione del "
                         "Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile senza un "
-                        "comando)") == 1
+                        "comando; dei tasti della finestra Telecomando conta solo l'ultimo premuto)") == 1
     voce_17 = ("un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la "
                "velocità della VMC torna leggibile senza un comando di un'altra Velocità mandato dopo "
-               "l'ultima lettura) vale come un Black-Out: 32 Secondi dopo")
+               "l'ultima lettura; dei tasti della finestra Telecomando conta solo l'ultimo premuto) vale come un "
+               "Black-Out: 32 Secondi dopo")
     for testo in (scheda, descrizione):
         assert testo.count(voce_17) == 1
         assert testo.count("il ripristino non avviene (tranne una Velocità scelta dall'App uguale a quella che la VMC "

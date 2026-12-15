@@ -206,9 +206,10 @@ async def test_riquadro_con_gli_entity_id_cambiati(hass: HomeAssistant, freezer)
 async def test_rinomina_della_conferma_e_ritorno(
     hass: HomeAssistant, freezer, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """L'interruttore della conferma stesso rinominato (il riquadro della scheda allora non si
-    apre: la scheda usa gli entity_id di fabbrica): il suo attributo dice anche il suo entity_id
-    nuovo, nessun errore. Rimessi gli entity_id di fabbrica l'attributo sparisce."""
+    """L'interruttore della conferma stesso rinominato (10.3.14, audit N-C4-2: la scheda servita
+    usa il suo entity_id nuovo, vedi tests/test_v10314_testi_sensori.py): il suo attributo dice
+    anche il suo entity_id nuovo, nessun errore. Rimessi gli entity_id di fabbrica l'attributo
+    sparisce."""
     zeta, kappa = await _avvia(hass, freezer)
     try:
         caplog.clear()
