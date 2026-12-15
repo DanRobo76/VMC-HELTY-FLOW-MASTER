@@ -227,7 +227,8 @@ async def test_c3_2_quando_vale_la_protezione(hass: HomeAssistant, ripristino: s
                                               altri: dict[str, str], protetta: bool) -> None:
     _, protezione, _ = _passi_fine_inquinanti()
     _imposta(hass, {SPIA_GELO: "off", SPIA_DELTA: "off", V1_PDR: "off", **altri})
-    variabili = {"vel_ripristino_inquinanti": ripristino, "vel_fine_inquinanti": letta}
+    # 10.3.14 (audit C1-N6): nessuna velocità scelta nell'attesa (la variabile ``scelta_nell_attesa`` vuota)
+    variabili = {"vel_ripristino_inquinanti": ripristino, "vel_fine_inquinanti": letta, "scelta_nell_attesa": ""}
     assert _render(hass, protezione["if"][0]["value_template"], variabili) is protetta
 
 

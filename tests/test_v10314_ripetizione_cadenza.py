@@ -244,14 +244,15 @@ def _modello(testo: str):
 def test_forma_dei_corpi_del_motore_nativo() -> None:
     """I 572 corpi del motore nativo ripetuti da ``ripeti_finche`` con un comando e la rilettura: stessa forma del
     package (l'ora d'inizio e l'esito azzerato per primi, ogni comando con la risposta nell'esito, 1 s e rilettura in
-    un corpo che parte solo con il comando arrivato, l'attesa calcolata per ultima, con i modelli tradotti)."""
+    un corpo che parte solo con il comando arrivato, l'attesa calcolata per ultima, con i modelli tradotti). In più il
+    giro del Rimando della Scelta (unione 10.3.14), con la sola rilettura nel corpo condizionato."""
     corpi, chiamati = _corpi_nativi()
     nomi = {_modello(_attesa_nuova(s)).__name__: s for s in GIRO}
     condizione = _modello(CONDIZIONE).__name__
     variabile = (f"r.variabili({{'ora_invio_comando': Modello(M.{_modello(ORA_INVIO).__name__}), "
                  f"'{ESITO}': {{}}}}, alias=")
     conta: dict[int, int] = {}
-    risposte = 0
+    risposte = rimando = 0
     for nome in chiamati:
         corpo = corpi[nome]
         if "'ora_invio_comando'" not in corpo:
@@ -271,16 +272,28 @@ def test_forma_dei_corpi_del_motore_nativo() -> None:
         prova, sotto = righe[-3], re.fullmatch(r"await r\.sotto\((s\d+)\)", righe[-2])
         assert sotto is not None and re.fullmatch(r"if r\.prova\(\((k\d+), \)\):", prova), (nome, righe[-3:])
         dentro = _righe(corpi[sotto.group(1)])
-        assert dentro[2] == "await r.pausa(timedelta(days=0, seconds=1, microseconds=0))", dentro
-        assert dentro[3].startswith("await r.servizio('homeassistant.update_entity', None, "
-                                    "{'entity_id': [c.N('sensor.vmc_master_status_ventola')]}"), dentro
-        assert len(dentro) == 4, dentro
+        if "'contemporanei'" in corpo:
+            # Unione 10.3.14 (F2 con C2-N5): il giro del Rimando della Scelta nella forma 2. L'attesa di 1 s resta fuori
+            # dalla condizione (apre anche la finestra di 1 s dei comandi «contemporanei» del primo rimando): nella
+            # condizione c'è solo la rilettura; l'attesa finale è quella dei cicli con 3 s
+            assert "await r.pausa(timedelta(days=0, seconds=1, microseconds=0))" in righe, righe
+            assert len(dentro) == 3 and dentro[2].startswith(
+                "await r.servizio('homeassistant.update_entity', None, "
+                "{'entity_id': [c.N('sensor.vmc_master_status_ventola')]}"), dentro
+            assert nomi[fine.group(1)] == 3
+            rimando += 1
+        else:
+            assert dentro[2] == "await r.pausa(timedelta(days=0, seconds=1, microseconds=0))", dentro
+            assert dentro[3].startswith("await r.servizio('homeassistant.update_entity', None, "
+                                        "{'entity_id': [c.N('sensor.vmc_master_status_ventola')]}"), dentro
+            assert len(dentro) == 4, dentro
+            conta[nomi[fine.group(1)]] = conta.get(nomi[fine.group(1)], 0) + 1
         chiave = re.fullmatch(r"if r\.prova\(\((k\d+), \)\):", prova).group(1)
         assert re.search(rf"\ndef {chiave}\(c, V\):\n    return C\.modello\(c, M\.{condizione}, V\)\n",
                          "\n".join(_tutti_i_moduli())), chiave
         risposte += corpo.count(f"risposta='{ESITO}'")
-        conta[nomi[fine.group(1)]] = conta.get(nomi[fine.group(1)], 0) + 1
     assert conta == {3: 536, 4: 36}
+    assert rimando == 1
     # ogni comando dei giri (anche nei rami di un if, in corpi a parte) dà la risposta all'esito
     tutti = "\n".join(_tutti_i_moduli())
     assert tutti.count(f"risposta='{ESITO}'") >= risposte > 0

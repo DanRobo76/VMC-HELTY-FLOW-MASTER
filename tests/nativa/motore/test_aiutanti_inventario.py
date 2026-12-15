@@ -161,7 +161,20 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # dell'automazione, 360 degli script), le variabili ``ora_invio_comando`` ed ``esito_invio_comando``, la
     # condizione della rilettura solo con il comando arrivato alla VMC e l'attesa dopo la rilettura che tiene il
     # giro di 4,05 s (5,05 s) dall'invio del comando
-    assert sum(inv.modelli.values()) == 5265
+    # 10.3.14 (audit C1-N9): +1, la variabile ``invio_in_viaggio`` del Rimando della Scelta (la fine dell'attesa del
+    # comando in viaggio e la variabile ``ultimo`` cambiano testo); 10.3.14 (audit C1-N6): +1, la variabile
+    # ``scelta_nell_attesa`` della fine degli Inquinanti (la condizione della velocità cambiata nell'attesa cambia testo)
+    # 10.3.14 (audit C1-N2): +21, le pause dopo una seconda Velocità 0 nei 20 cicli del riavvio degli Inquinanti e nel
+    # ciclo del ritorno dell'Umidità alla velocità di avvio; (audit C1-N7): +2 nel Rimando della Scelta, la condizione
+    # «nessun comando in viaggio all'avvio» dell'attesa di 1 secondo e ``in_viaggio`` calcolata di nuovo dopo l'attesa;
+    # (audit C1-N7, RZD|2108): +4 nel Rimando della Scelta, le variabili del primo giro dell'attesa
+    # (``nello_stesso_istante``, ``in_viaggio``, ``pari_alla_scelta``, ``invio_in_viaggio``); (Foglio A27, giro di 4,05
+    # s): +3 nel ciclo dei rimandi, ``ora_invio_comando`` (inizio del giro e dopo l'attesa del ripristino contemporaneo)
+    # e l'attesa dopo la rilettura; (audit C1-N6, gemella nell'Umidità): +1, la variabile ``scelta_negli_ultimi_secondi``
+    # della fine Umidità partita da Velocità 0 (la condizione della velocità cambiata negli ultimi secondi cambia testo)
+    # Unione 10.3.14 (F1, F3, F4, F5 con F2): 5265 + 33 di F2 + 1 del giro del Rimando della Scelta nella forma 2 di
+    # C2-N5 (la condizione della rilettura solo con il comando arrivato alla VMC)
+    assert sum(inv.modelli.values()) == 5299
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -199,7 +212,20 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.14 (audit della 10.3.13 pubblicata, C2-N5): +4, i testi nuovi dei modelli contati sopra (l'ora
     # dell'invio del comando, la condizione della rilettura con il comando arrivato e le due attese dopo la
     # rilettura, dei cicli con 3 s e con 4 s)
-    assert len(inv.posti) == 1153
+    # 10.3.14 (audit C1-N9): +1, la variabile ``invio_in_viaggio`` del Rimando della Scelta; (audit C1-N6): +1, la
+    # variabile ``scelta_nell_attesa`` della fine degli Inquinanti
+    # 10.3.14 (audit C1-N2): +2, i testi delle pause dopo una seconda Velocità 0 (Inquinanti, Umidità: 21 pause, 2
+    # testi); (audit C1-N7): +2, i due testi nuovi del Rimando della Scelta contati sopra
+    # 10.3.14 (audit C1-N7, RZD|2108, e giro di 4,05 s del Rimando della Scelta): +7, i testi nuovi contati sopra (due,
+    # ``ora_invio_comando`` all'inizio del giro e l'attesa dopo la rilettura, sono gli stessi dei cicli di conferma con
+    # il giro di 4,05 s: dopo l'unione con quella correzione contano una volta sola); (audit C1-N6, gemella
+    # nell'Umidità): +1, la variabile ``scelta_negli_ultimi_secondi``
+    # 10.3.14 (audit C1-N2, GRN|2155): +6, le pause dopo una seconda Velocità 0 guardano la velocità del comando del loro
+    # ciclo (8 testi invece di 2: 7 velocità del riavvio degli Inquinanti e l'Umidità)
+    # Unione 10.3.14 (F1, F3, F4, F5 con F2): 1153 + 20 di F2 - 2 (nel giro dei rimandi nella forma 2 di C2-N5
+    # ``ora_invio_comando`` all'inizio del giro e l'attesa dopo la rilettura hanno lo stesso testo dei cicli di
+    # conferma; la condizione della rilettura del Rimando anche)
+    assert len(inv.posti) == 1171
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -246,10 +272,15 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # tolte dalla velocità tenuta)
     # 10.3.14 (audit C1-N8): +2 ``last_changed`` (l'inizio del Congelamento e del Δ Temp. per le Fasce del Calendario
     # iniziate e finite durante l'allerta)
+    # 10.3.14 (audit C1-N9): +1 ``last_changed`` (la variabile ``ultimo`` del Rimando della Scelta: una conferma mandata
+    # con la VMC già alla velocità del comando in viaggio non allunga l'attesa del suo arrivo)
+    # 10.3.14 (audit C1-N2, GRN|2155): +20 ``last_reported`` (le pause dopo una seconda Velocità 0 nei 20 cicli del
+    # riavvio degli Inquinanti guardano se la VMC è già letta alla velocità del comando, con la condizione del loro ``until``)
+    # Unione 10.3.14 (F1, F3, F4, F5 con F2): 1066 + 1 di F2
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1066,
+        "last_changed": 1067,
         "context": 11,
-        "last_reported": 708,
+        "last_reported": 728,
     }
     assert not any(catena.split(".")[0] == "this" for catena, _ in inv.radici)
     assert {

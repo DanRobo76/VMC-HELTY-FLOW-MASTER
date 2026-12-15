@@ -79,8 +79,14 @@ from .traduci_jinja import NonTraducibile
 # ripetizione, con 4,05 e 5,05 Secondi)
 # Unione 10.3.14 (C1-N1, C1-N4, C1-N8 con C2-N5): m0910 -> m0916 e m1079 -> m1085 (6 testi nuovi prima, della fine
 # delle allerte; stessi testi, controllato modello per modello)
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0391", "m0398", "m0402", "m0403", "m0406", "m0407", "m0437",
-              "m0916", "m1085"]
+# 10.3.14 (audit della 10.3.13 pubblicata, C1-N9, C1-N7, RZD|2108 e giro di 4,05 s del Rimando della Scelta, C1-N6,
+# C1-N2): i 20 testi nuovi spostano di 8 dal quinto al decimo, di 10 l'undicesimo e di 20 gli ultimi due (stessi testi,
+# controllato modello per modello contro la 10.3.13).
+# Unione 10.3.14 (F1, F3, F4, F5 con F2): dalla 10.3.13 +8 dal quinto al decimo, +11 l'undicesimo e +28 gli ultimi
+# due (stessi testi, controllato modello per modello contro la 10.3.13 e il ramo di F2 con il test temporaneo
+# test_zz_dump_f2.py di F2, poi tolto).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0399", "m0406", "m0410", "m0411", "m0414", "m0415", "m0448",
+              "m0934", "m1103"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

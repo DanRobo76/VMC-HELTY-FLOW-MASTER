@@ -141,7 +141,9 @@ def test_rimando_usa_gli_stessi_servizi() -> None:
     elenco = eval(re.search(r"\{\{ (\[.*\]) \}\}", rimando["variables"]["servizi"]).group(1))  # noqa: S307
     assert [_servizi_velocita()[s.split(".", 1)[1]] for s in elenco] == list(range(8))
     ciclo = rimando["actions"][-1]["repeat"]
-    assert ciclo["sequence"][0]["action"] == "{{ servizi[indice] }}"
+    # 10.3.14 (Foglio A27, giro di 4,05 s): il primo passo del giro memorizza l'ora dell'invio, poi il comando
+    assert "ora_invio_comando" in ciclo["sequence"][0]["variables"]
+    assert ciclo["sequence"][1]["action"] == "{{ servizi[indice] }}"
     fine = ciclo["until"][0]["value_template"]
     for pezzo in ("== codice", "binary_sensor.vmc_master_black_out_rilevato", "ON-Line", "ns.nuovo",
                   "repeat.index >= 5"):
