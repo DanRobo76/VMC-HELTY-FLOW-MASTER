@@ -207,10 +207,15 @@ def test_n2_le_due_condizioni_della_scelta() -> None:
     # K: ripristino 3 eseguito dopo il comando 1 dell'allerta
     ("K", [("lettura", 16.0, 1), ("comando", 21.0, 1), ("comando", 28.0, 3), ("lettura", 28.5, 3),
            ("lettura", 30.0, 1)], True),
-    # controllo: il comando 1 e la sua copia (il ciclo lo ripete), la lettura 1 è della prima; poi la VMC passa a 2:
-    # la lettura 1 è la copia, ancora in viaggio verso una VMC lenta
+    # controllo: il comando 1 e la sua copia (il ciclo lo ripete), la lettura 1 è della prima; poi la VMC passa a 2
+    # prima che sia passata la latenza (4,5 s) dalla copia: la lettura 1 è la copia, ancora in viaggio verso una VMC lenta
     ("controllo eseguito lui", [("lettura", 0.0, 3), ("comando", 18.0, 1), ("comando", 22.0, 1), ("lettura", 22.5, 1),
-                                ("lettura", 27.0, 2), ("lettura", 30.0, 1)], False),
+                                ("lettura", 26.0, 2), ("lettura", 30.0, 1)], False),
+    # 10.3.14 (correzione R1 del Registro, classe R3 forma b): la VMC passa a 2 quando la latenza dalla copia è già
+    # passata (22 + 4,5 <= 27): la copia era già arrivata (senza effetto, la VMC era già a 1), quindi la Velocità 1 a
+    # 30 s è una scelta
+    ("copia arrivata prima della lettura 2", [("lettura", 0.0, 3), ("comando", 18.0, 1), ("comando", 22.0, 1),
+                                              ("lettura", 22.5, 1), ("lettura", 27.0, 2), ("lettura", 30.0, 1)], True),
     # tasto Velocità 1 della finestra Telecomando 8 s prima, poi un comando 3 dell'automazione eseguito
     ("tasto superato", [("lettura", 0.0, 2), ("tasto", 22.0, 1), ("comando", 25.0, 3), ("lettura", 25.5, 3),
                         ("lettura", 30.0, 1)], True),
