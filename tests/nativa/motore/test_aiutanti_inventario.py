@@ -153,8 +153,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # del loro arrivo (la fine del ciclo dei rimandi cambia testo, resta una)
     # Unione 10.3.13 (Rimando della Scelta, RCN|696): +1 modello e +1 posto (la variabile ``nuovi_in_viaggio``)
     # 10.3.14 (audit C1-N9): +1, la variabile ``invio_in_viaggio`` del Rimando della Scelta (la fine dell'attesa del
-    # comando in viaggio e la variabile ``ultimo`` cambiano testo)
-    assert sum(inv.modelli.values()) == 3537
+    # comando in viaggio e la variabile ``ultimo`` cambiano testo); 10.3.14 (audit C1-N6): +1, la variabile
+    # ``scelta_nell_attesa`` della fine degli Inquinanti (la condizione della velocità cambiata nell'attesa cambia testo)
+    assert sum(inv.modelli.values()) == 3538
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -186,8 +187,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.13 (audit B1-X2 e B1-X4): +18, i testi nuovi dei modelli contati sopra (20 modelli, 2 testi uguali)
     # 10.3.13 (audit B1-X1): +5, gli stessi testi nuovi del Rimando della Scelta contati sopra (la fine del ciclo dei
     # rimandi cambia testo)
-    # 10.3.14 (audit C1-N9): +1, la variabile ``invio_in_viaggio`` del Rimando della Scelta
-    assert len(inv.posti) == 1144
+    # 10.3.14 (audit C1-N9): +1, la variabile ``invio_in_viaggio`` del Rimando della Scelta; (audit C1-N6): +1, la
+    # variabile ``scelta_nell_attesa`` della fine degli Inquinanti
+    assert len(inv.posti) == 1145
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

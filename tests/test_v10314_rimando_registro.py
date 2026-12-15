@@ -25,9 +25,17 @@ l'attesa parte dall'ultimo invio dei comandi in viaggio al momento della scelta 
 alla loro velocità non la allungano: 8 s dopo il comando in viaggio la scelta si segna per il Δ, che la memorizza e la
 imposta a fine allerta (Foglio D6, A27 N.B.).
 
+C1-N6 (basso): Inquinanti partiti da Velocità 0; nell'attesa della ripresa (8 s dopo la fine) l'utente sceglie una
+velocità dall'App mentre è in viaggio il comando della Velocità 1 della memoria Inquinanti, che arriva dopo e riporta la
+VMC a 1: alla fine dell'attesa la velocità letta è la Velocità 1 «data dagli Inquinanti», la ripresa portava la VMC a 0 e
+fermava il Rimando della Scelta. Dalla 10.3.14 una velocità (non 0 o 1) registrata come scelta nell'attesa vale come
+velocità cambiata dall'utente anche con la VMC tornata a 1: niente ripresa, la scelta resta e il Rimando la rimanda
+(Foglio A27 N.B., A28 N.B.).
+
 Le prove del Registro fanno girare il Registro del package passo per passo nei due modi, Home Assistant e nativo (stessi aiutanti dopo
 ogni evento: ``tests/test_v10313_registro.py``). Sulla 10.3.13 (1db8d7d, con questo file copiato nella sua cartella
-tests) falliscono le prove con «rilievo» nel nome e passano quelle con «controllo».
+tests) falliscono le prove con «rilievo» nel nome (e quelle con «regola», che leggono la variabile nuova della fine degli
+Inquinanti) e passano quelle con «controllo».
 """
 
 from __future__ import annotations
@@ -37,6 +45,9 @@ from homeassistant.core import HomeAssistant
 
 from .test_v10312_rimando import (
     COMANDI,
+    _automazione,
+    _imposta,
+    _rendi,
     GREZZA,
     LETTA,
     MEMORIE,
@@ -192,3 +203,73 @@ async def test_controllo_c1_n9_senza_conferme(hass: HomeAssistant, freezer) -> N
     chiamati, scelta = await _scelta_coperta_nel_delta(hass, freezer, [])
     assert hass.states.get(SCELTA).state == f"{scelta}|delta"
     assert chiamati == []
+
+
+# ------------------------------------------------------------------------------------------------ C1-N6
+def _cerca(nodo, prova):
+    """Il primo dizionario dell'automazione per cui ``prova`` è vera (visita in profondità)."""
+    if isinstance(nodo, dict):
+        if prova(nodo):
+            return nodo
+        nodi = list(nodo.values())
+    elif isinstance(nodo, list):
+        nodi = nodo
+    else:
+        return None
+    for figlio in nodi:
+        trovato = _cerca(figlio, prova)
+        if trovato is not None:
+            return trovato
+    return None
+
+
+def _fine_inquinanti() -> tuple[str, str]:
+    """Il testo della variabile ``scelta_nell_attesa`` e la condizione «velocità cambiata dall'utente durante l'attesa
+    della fine dell'allerta Inquinanti» del ramo ``inquinanti_co2_voc_off``."""
+    automazione = _automazione()
+    variabili = _cerca(automazione, lambda d: isinstance(d.get("variables"), dict)
+                       and "vel_fine_inquinanti" in d["variables"])
+    assert variabili is not None
+    assert "scelta_nell_attesa" in variabili["variables"], "manca la scelta fatta nell'attesa della fine (C1-N6)"
+    condizione = _cerca(automazione, lambda d: "vel_fine_inquinanti != vel_ripristino_inquinanti"
+                        in str(d.get("value_template", "")))
+    return str(variabili["variables"]["scelta_nell_attesa"]), str(condizione["value_template"])
+
+
+async def _scelta_nell_attesa(hass: HomeAssistant, scelta: str, fine: str) -> tuple[str, bool]:
+    variabile, condizione = _fine_inquinanti()
+    for entita in ("input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia",
+                   "input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia",
+                   "input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr"):
+        _imposta(hass, entita, "off")
+    hass.states.async_set("input_number.vmc_master_attesa_inquinanti_fine", "8")
+    hass.states.async_set(SCELTA, scelta)
+    valore = _rendi(hass, variabile, {}).strip()
+    variabili = {"vel_fine_inquinanti": fine, "vel_ripristino_inquinanti": "Velocità 0", "scelta_nell_attesa": valore}
+    return valore, _rendi(hass, condizione, variabili).strip().lower() == "true"
+
+
+@pytest.mark.parametrize(("codice", "secondi"), [("00004", 3), ("00002", 7.9), ("00007", 0)])
+async def test_rilievo_c1_n6_scelta_nell_attesa_coperta_dal_comando_1(hass: HomeAssistant, codice: str,
+                                                                      secondi: float) -> None:
+    """C1-N6: scelta dall'App registrata nell'attesa della ripresa, VMC tornata a 1 per il comando della memoria
+    Inquinanti in viaggio: la scelta resta, niente ripresa (sulla 10.3.13 la ripresa portava la VMC a 0)."""
+    valore, resta = await _scelta_nell_attesa(hass, f"{codice}|{round(_ora() - secondi, 1)}|lettura", "Velocità 1")
+    assert valore == codice
+    assert resta
+
+
+@pytest.mark.parametrize(("scelta", "fine", "resta"), [
+    # nessuna scelta nell'attesa (scelta di 20 s prima): la Velocità 1 data dagli Inquinanti lascia la ripresa a 0
+    ("00004|{ora20}|lettura", "Velocità 1", False),
+    # la Velocità 1 scelta nell'attesa non cambia (C1-N4, regola della 10.3.13 invariata)
+    ("00001|{ora2}|lettura", "Velocità 1", False),
+    # la scelta letta alla fine dell'attesa vale come prima
+    ("00004|{ora2}|lettura", "Velocità 4", True),
+    ("", "Velocità 1", False),
+])
+async def test_regola_c1_n6_senza_scelta_nell_attesa(hass: HomeAssistant, scelta: str, fine: str, resta: bool) -> None:
+    """Senza una scelta (non 0 o 1) nell'attesa la ripresa resta quella di prima (usa la variabile nuova: sulla 10.3.13
+    non c'è)."""
+    testo = scelta.format(ora20=round(_ora() - 20, 1), ora2=round(_ora() - 2, 1))
+    assert (await _scelta_nell_attesa(hass, testo, fine))[1] is resta

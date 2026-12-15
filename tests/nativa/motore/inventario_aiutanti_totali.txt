@@ -55,9 +55,9 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 3537 in tutto, 1144 testi distinti
+  modelli: 3538 in tutto, 1145 testi distinti
     2048  condizione
-     544  variabili
+     545  variabili
      433  trigger
      273  dati del servizio
      133  trigger (for)
@@ -66,10 +66,10 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22541  states
+   22543  states
     5048  is_state
-    2348  now
-    1138  as_timestamp
+    2349  now
+    1139  as_timestamp
      763  state_attr
      270  strptime
       29  namespace
@@ -80,9 +80,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 29897
+  totale: 29899
   per tipo di lettura:
-     22219  states()
+     22221  states()
       5019  is_state()
       1696  states.dominio.oggetto
        761  state_attr()
@@ -92,7 +92,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      19056  condizione
       9909  trigger
-       368  variabili
+       370  variabili
        206  bersaglio del servizio
        192  dati del servizio
        133  trigger (for)
@@ -102,8 +102,8 @@ Letture nei modelli (entity_id costante)
      14839  aiutanti: input_boolean
       7943  altre entità del package: template sensor
       2618  altre entità del package: sensor tcp
-      2191  aiutanti: input_number
-       952  aiutanti: input_text
+      2192  aiutanti: input_number
+       953  aiutanti: input_text
        812  altre entità del package: template binary_sensor
        270  aiutanti: input_datetime
        259  aiutanti: input_select
@@ -256,10 +256,10 @@ Per tipo di oggi e dominio di domani
            8  id costante altrove
           24  indicabili da un nome composto
            0  mai toccate
-    letture: 1058  (states()=1058)
-      per posizione: azioni=4; condizione=921; trigger (for)=133
+    letture: 1059  (states()=1059)
+      per posizione: azioni=5; condizione=921; trigger (for)=133
       usi del valore letto:
-          1057  states() | int
+          1058  states() | int
              1  states() | float
     trigger di stato: 0
     trigger a modello che le leggono: 0
@@ -413,10 +413,10 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 943  (states()=943)
-      per posizione: azioni=51; condizione=843; trigger=49
+    letture: 944  (states()=944)
+      per posizione: azioni=52; condizione=843; trigger=49
       usi del valore letto:
-           896  states() .split('|')
+           897  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()
