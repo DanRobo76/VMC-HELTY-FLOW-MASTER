@@ -203,7 +203,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # ``ora_invio_comando`` all'inizio del giro e l'attesa dopo la rilettura, sono gli stessi dei cicli di conferma con
     # il giro di 4,05 s: dopo l'unione con quella correzione contano una volta sola); (audit C1-N6, gemella
     # nell'Umidità): +1, la variabile ``scelta_negli_ultimi_secondi``
-    assert len(inv.posti) == 1157
+    # 10.3.14 (audit C1-N2, GRN|2155): +6, le pause dopo una seconda Velocità 0 guardano la velocità del comando del loro
+    # ciclo (8 testi invece di 2: 7 velocità del riavvio degli Inquinanti e l'Umidità)
+    assert len(inv.posti) == 1163
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -245,10 +247,12 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 3 controlli e la variabile ``nuovi_in_viaggio``)
     # 10.3.14 (audit C1-N9): +1 ``last_changed`` (la variabile ``ultimo`` del Rimando della Scelta: una conferma mandata
     # con la VMC già alla velocità del comando in viaggio non allunga l'attesa del suo arrivo)
+    # 10.3.14 (audit C1-N2, GRN|2155): +20 ``last_reported`` (le pause dopo una seconda Velocità 0 nei 20 cicli del
+    # riavvio degli Inquinanti guardano se la VMC è già letta alla velocità del comando, con la condizione del loro ``until``)
     assert Counter(c[0] for c in inv.contesto) == {
         "last_changed": 1035,
         "context": 11,
-        "last_reported": 708,
+        "last_reported": 728,
     }
     assert not any(catena.split(".")[0] == "this" for catena, _ in inv.radici)
     assert {

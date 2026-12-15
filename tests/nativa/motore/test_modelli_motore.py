@@ -958,7 +958,11 @@ async def test_modelli_come_home_assistant(
     # ``pari_alla_scelta`` del Rimando della Scelta; 10.3.13 (audit B1-X1): +5 nel Rimando della Scelta (le
     # variabili ``comandi_alla_decisione`` e ``contemporanei``, valore iniziale e comandi mandati nello stesso
     # istante del primo rimando, la condizione e la fine dell'attesa del loro arrivo)
-    assert len(sorgenti) == 1143  # unione 10.3.13: +1 del Rimando della Scelta (``nuovi_in_viaggio``)
+    # 10.3.14 (audit della 10.3.13 pubblicata): +20, i testi nuovi contati anche in ``test_aiutanti_inventario.py``
+    # (C1-N9 +1 ``invio_in_viaggio``; C1-N6 +1 ``scelta_nell_attesa`` e +1 ``scelta_negli_ultimi_secondi`` nell'Umidità;
+    # C1-N2 +8 le pause dopo una seconda Velocità 0, che guardano la velocità del comando del loro ciclo; C1-N7 +2 e
+    # RZD|2108 + giro di 4,05 s del Rimando della Scelta +7)
+    assert len(sorgenti) == 1163  # unione 10.3.13: +1 del Rimando della Scelta (``nuovi_in_viaggio``)
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

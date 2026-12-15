@@ -36,7 +36,8 @@ C1-N2 (basso): Inquinanti presenti e VMC fermata a Velocità 0: il riavvio a Vel
 partita da 0 riporta la VMC alla velocità di avvio dopo 4 s, A21). Se l'utente sceglie di nuovo la Velocità 0 mentre il
 comando di riavvio è in viaggio, la VMC esegue il riavvio e poi lo 0; il ciclo di conferma ripeteva il riavvio alla fine
 del giro e la VMC restava a 0 solo 1-5 s. Dalla 10.3.14 il ciclo ripete il comando solo quando dalla seconda Velocità 0
-sono passati 8 s (4 s con l'Umidità): un passo d'attesa alla fine del giro, 0 s senza una Velocità 0 scelta dopo l'invio.
+sono passati 8 s (4 s con l'Umidità): un passo d'attesa alla fine del giro, 0 s senza una Velocità 0 scelta dopo l'invio
+e 0 s con la VMC già letta alla velocità del comando alla fine del giro (il ciclo finisce come prima, GRN|2155).
 
 C1-N7 (basso): tasto della finestra Telecomando premuto nello stesso istante della fine del Congelamento: il ripristino
 di fine allerta parte nello stesso decimo di secondo ma è annotato dopo che il Rimando della Scelta è partito; il Rimando
@@ -51,6 +52,8 @@ Inquinanti) e passano quelle con «controllo».
 """
 
 from __future__ import annotations
+
+import re
 
 import pytest
 from homeassistant.core import HomeAssistant
@@ -310,9 +313,19 @@ def _attese_seconda_zero() -> list[tuple[str, str]]:
     return trovati
 
 
-def _attesa(hass: HomeAssistant, modello: str, scelta: str, ora_prima: float) -> float:
+def _velocita_del_comando(modello: str) -> str:
+    """La velocità del comando del ciclo (la condizione «comando confermato» nel modello dell'attesa); il ritorno
+    dell'Umidità alla velocità di avvio è confermato da ogni velocità letta diversa da 0 (qui la Velocità 3)."""
+    m = re.search(r"if not \(states\('sensor\.vmc_master_status_ventola_lettura_codice_interpretato'\) == '([^']+)'",
+                  modello)
+    return m.group(1) if m else "Velocità 3"
+
+
+def _attesa(hass: HomeAssistant, modello: str, scelta: str, ora_prima: float, letta: str = "Velocità 0") -> float:
     hass.states.async_set(SCELTA, scelta)
-    return float(_rendi(hass, modello, {"ora_prima_del_comando": ora_prima}).strip())
+    hass.states.async_set(LETTA, letta)
+    return float(_rendi(hass, modello, {"ora_prima_del_comando": ora_prima,
+                                        "vel_prima_del_comando": "Velocità 0"}).strip())
 
 
 @pytest.mark.parametrize(("dopo_il_comando", "adesso"), [(3.9, 4.0), (0.3, 4.05), (2.0, 5.05)])
@@ -348,6 +361,23 @@ async def test_regola_c1_n2_nessuna_attesa_senza_seconda_zero(hass: HomeAssistan
     assert len(attese) == 21
     for _, modello in {m: (n, m) for n, m in attese}.values():
         assert _attesa(hass, modello, testo, ora_prima) == 0
+
+
+@pytest.mark.parametrize(("dopo_il_comando", "adesso"), [(1.0, 4.05), (2.5, 5.05)])
+async def test_regola_c1_n2_nessuna_attesa_con_la_velocita_del_comando_gia_letta(hass: HomeAssistant,
+                                                                                 dopo_il_comando: float,
+                                                                                 adesso: float) -> None:
+    """GRN|2155 (turno 4): seconda Velocità 0 scelta dopo l'invio, ma alla fine del giro la VMC è già letta alla
+    velocità del comando (il riavvio è arrivato prima dello 0): nessuna attesa, il ciclo finisce come sulla 10.3.13 e
+    la memoria riavvia la VMC dopo il TIMING dalla lettura dello 0. Con l'attesa (commit 8e65a23-6dd1559) il ciclo
+    ripeteva il riavvio quando la lettura era già tornata a 0, sovrapposto al riavvio della memoria."""
+    attese = _attese_seconda_zero()
+    assert len(attese) == 21
+    ora_prima = round(_ora() - adesso, 1)
+    scelta = f"00000|{round(ora_prima + dopo_il_comando, 1)}|scheda"
+    for nome, modello in {m: (n, m) for n, m in attese}.values():
+        assert _attesa(hass, modello, scelta, ora_prima, _velocita_del_comando(modello)) == 0, nome
+        assert _attesa(hass, modello, scelta, ora_prima, "Velocità 0") > 0, nome
 
 
 # ------------------------------------------------------------------------------------------------ C1-N7

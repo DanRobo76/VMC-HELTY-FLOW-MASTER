@@ -75,8 +75,11 @@ from .traduci_jinja import NonTraducibile
 # serie sopra sommate, stessi testi).
 # Unione 10.3.13 (Rimando della Scelta, RCN|696): il modello nuovo del Rimando (la variabile ``nuovi_in_viaggio``)
 # sposta di 1 dal quinto all'ultimo (stessi testi, controllato modello per modello).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0391", "m0398", "m0402", "m0403", "m0406", "m0407", "m0437",
-              "m0906", "m1075"]
+# 10.3.14 (audit della 10.3.13 pubblicata, C1-N9, C1-N7, RZD|2108 e giro di 4,05 s del Rimando della Scelta, C1-N6,
+# C1-N2): i 20 testi nuovi spostano di 8 dal quinto al decimo, di 10 l'undicesimo e di 20 gli ultimi due (stessi testi,
+# controllato modello per modello contro la 10.3.13).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0399", "m0406", "m0410", "m0411", "m0414", "m0415", "m0447",
+              "m0926", "m1095"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
