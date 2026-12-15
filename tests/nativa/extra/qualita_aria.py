@@ -13,7 +13,7 @@ EXTRA: dict[str, set[str]] = {
     **{f"sensor.vmc_master_temp_interna_media_{m}": {"-0.1", "50", "50.5"} for m in _MEDIE},
     # letture della VMC: Temp. Ext. -18,0 °C (Congelamento, confine compreso) e -16,0 °C
     # (vicina), CO2 1400 (confine dell'Alta Concentrazione), CO2 900 e VOC 650; l'ultima
-    # ha solo la Temp. Int.: Temp. Ext., CO2 e VOC mancano ([Non Disponibile])
+    # ha solo la Temp. Int.: Temp. Ext., CO2 e VOC mancano («Non disponibile», 10.3.14)
     "sensor.vmc_master_sensori_memorizzata": {
         f"VMGI,00210,10180,00500,01400,{_ZERI},00050,00000,00000,00000",
         f"VMGI,00210,10160,00500,00900,{_ZERI},00650,00000,00000,00000",

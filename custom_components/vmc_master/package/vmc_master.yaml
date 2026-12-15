@@ -1323,7 +1323,7 @@ template:
         icon: mdi:home-thermometer
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_temp_esterna_status                # [CONFIGURAZIONE, 42 RICHIAMI] [INTERFACCIA, 76 RICHIAMI] [AUTOMAZIONE, 38 RICHIAMI] SENSORE DI LETTURA TEMPERATUIRA ESTERNA MEMORIZZATA NEL SENSORE vmc_master_temperatura_esterna_selezionata + OFFSET MANUALE, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC; SE L'ENTITA' SCELTA NON E' DISPONIBILE SI USA LA SONDA DELLA VMC SENZA OFFSET
+      - default_entity_id: sensor.vmc_master_temp_esterna_status                # [CONFIGURAZIONE, 43 RICHIAMI] [INTERFACCIA, 76 RICHIAMI] [AUTOMAZIONE, 38 RICHIAMI] SENSORE DI LETTURA TEMPERATUIRA ESTERNA MEMORIZZATA NEL SENSORE vmc_master_temperatura_esterna_selezionata + OFFSET MANUALE, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC; SE L'ENTITA' SCELTA NON E' DISPONIBILE SI USA LA SONDA DELLA VMC SENZA OFFSET
         name: "Temperatura Ext. [°C]"
         unique_id: vmc_master_temp_esterna_status
         state: >
@@ -1374,7 +1374,7 @@ template:
         icon: mdi:home-thermometer-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_temp_interna_status                # [CONFIGURAZIONE, 14 RICHIAMI] [INTERFACCIA, 75 RICHIAMI] [AUTOMAZIONE, 4 RICHIAMI] SENSORE DI LETTURA TEMPERATURA INTERNA MEMORIZZATA NEL SENSORE vmc_master_temperatura_interna_selezionata + OFFSET MANUALE; SE L'ENTITA' SCELTA NON E' DISPONIBILE SI USA LA SONDA DELLA VMC SENZA OFFSET
+      - default_entity_id: sensor.vmc_master_temp_interna_status                # [CONFIGURAZIONE, 15 RICHIAMI] [INTERFACCIA, 75 RICHIAMI] [AUTOMAZIONE, 4 RICHIAMI] SENSORE DI LETTURA TEMPERATURA INTERNA MEMORIZZATA NEL SENSORE vmc_master_temperatura_interna_selezionata + OFFSET MANUALE; SE L'ENTITA' SCELTA NON E' DISPONIBILE SI USA LA SONDA DELLA VMC SENZA OFFSET
         name: "Temperatura Int. [°C]"
         unique_id: vmc_master_temp_interna_status
         state: >
@@ -1425,7 +1425,7 @@ template:
         icon: mdi:home-thermometer
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_umidita_esterna_status             # [CONFIGURAZIONE, 10 RICHIAMI] [INTERFACCIA, 6 RICHIAMI] [AUTOMAZIONE, 3 RICHIAMI] SENSORE DI LETTURA UMIDITA' ESTERNA MEMORIZZATA NEL SENSORE vmc_master_umidita_esterna_selezionata + OFFSET MANUALE, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC
+      - default_entity_id: sensor.vmc_master_umidita_esterna_status             # [CONFIGURAZIONE, 11 RICHIAMI] [INTERFACCIA, 6 RICHIAMI] [AUTOMAZIONE, 3 RICHIAMI] SENSORE DI LETTURA UMIDITA' ESTERNA MEMORIZZATA NEL SENSORE vmc_master_umidita_esterna_selezionata + OFFSET MANUALE, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC
         name: "Umidità Ext. [%]"
         unique_id: vmc_master_umidita_esterna_status
         state: >
@@ -1450,7 +1450,7 @@ template:
         icon: mdi:cloud-percent-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_umidita_interna_status             # [CONFIGURAZIONE, 16 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 4 RICHIAMI] SENSORE DI LETTURA UMIDITA' INTERNA MEMORIZZATA NEL SENSORE vmc_master_umidita_interna_selezionata + OFFSET MANUALE, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC; SE L'ENTITA' SCELTA NON E' DISPONIBILE SI USA LA SONDA DELLA VMC SENZA OFFSET
+      - default_entity_id: sensor.vmc_master_umidita_interna_status             # [CONFIGURAZIONE, 17 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 4 RICHIAMI] SENSORE DI LETTURA UMIDITA' INTERNA MEMORIZZATA NEL SENSORE vmc_master_umidita_interna_selezionata + OFFSET MANUALE, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC; SE L'ENTITA' SCELTA NON E' DISPONIBILE SI USA LA SONDA DELLA VMC SENZA OFFSET
         name: "Umidità Int. [%]"
         unique_id: vmc_master_umidita_interna_status
         state: >
@@ -1934,7 +1934,7 @@ template:
             {% else %}
               {% set co2 = co2_raw | float(default=none) %}
               {% if co2 is none %}
-                [Non Disponibile]
+                Non disponibile
               {% elif co2 <= 0 %}
                 -
               {% elif co2 > 0 and co2 <= 800 %}
@@ -1965,7 +1965,7 @@ template:
             {% else %}
               {% set voc = voc_raw | float(default=none) %}
               {% if voc is none %}
-                [Non Disponibile]
+                Non disponibile
               {% elif voc <= 0 %}
                 -
               {% elif voc > 0 and voc <= 300 %}
@@ -1992,7 +1992,7 @@ template:
             {% set congelamento_vmc = states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(default=none) %}
             {#- Se manca uno dei due sensori si usa quello disponibile -#}
             {% if congelamento is none and congelamento_vmc is none %}
-              [Non Disponibile]
+              Non disponibile
             {% elif (congelamento is not none and congelamento <= -18) or (congelamento_vmc is not none and congelamento_vmc <= -18) %}
               Si
             {% elif (congelamento is not none and congelamento > -18 and congelamento <= -15) or (congelamento_vmc is not none and congelamento_vmc > -18 and congelamento_vmc <= -15) %}
@@ -2022,7 +2022,7 @@ template:
             {% set delta = ((temperatura_interna - temperatura_esterna) | round(1)) if (temperatura_interna is not none and temperatura_esterna is not none) else none %}
             {% set delta_vmc = ((temperatura_interna_vmc - temperatura_esterna_vmc) | round(1)) if (temperatura_interna_vmc is not none and temperatura_esterna_vmc is not none) else none %}
             {% if delta is none and delta_vmc is none %}
-              [Non Disponibile]
+              Non disponibile
             {% elif (congelamento is not none and congelamento <= -18) or (congelamento_vmc is not none and congelamento_vmc <= -18) %}
               -                                                               
             {% else %}
@@ -2049,7 +2049,11 @@ template:
             {% set Rh = states('sensor.vmc_master_umidita_interna_status') | float(default=none) %}
             {% set Tc = states('sensor.vmc_master_temp_interna_status') | float(default=none) %}
             {% if Rh is none or Tc is none %}
-              [Non Disponibile]
+              {% if states('sensor.vmc_master_umidita_interna_status') == 'Non disponibile' or states('sensor.vmc_master_temp_interna_status') == 'Non disponibile' %}
+                Non disponibile
+              {% else %}
+                [Non Calcolabile]
+              {% endif %}
             {% else %}
               {% set Es = 6.11 * 10**((7.5*Tc)/(237.7+Tc)) %}
               {% set E = (Es * Rh) / 100 %}
@@ -2076,7 +2080,11 @@ template:
             {% set Tc = states('sensor.vmc_master_temp_esterna_status') | float(default=none) %}
       
             {% if Rh is none or Tc is none %}
-              [Non Disponibile]
+              {% if states('sensor.vmc_master_umidita_esterna_status') == 'Non disponibile' or states('sensor.vmc_master_temp_esterna_status') == 'Non disponibile' %}
+                Non disponibile
+              {% else %}
+                [Non Calcolabile]
+              {% endif %}
             {% else %}
               {% set Es = 6.11 * 10**((7.5*Tc)/(237.7+Tc)) %}
               {% set E = Es * Rh / 100 %}
@@ -2132,7 +2140,7 @@ template:
               {% set PdRi_val = PdRi | float(default=none) %}
               {% set PdRe_val = PdRe | float(default=none) %}
               {% if PdRi_val is none or PdRe_val is none or Delta is none %}
-                [Non Disponibile]
+                Non disponibile
               {% else %}
                 {#- Differenza arrotondata a 2 decimali (come i due punti di rugiada): con Δ PdR uguale al SET l'errore di arrotondamento dei float (8.03 - 6.03 = 1.99999…) non la rende minore; Foglio F6: superato con Δ PdR ≥ SET -#}
                 {% if ((PdRe_val - PdRi_val) | round(2)) < Delta %}
@@ -2813,7 +2821,7 @@ template:
           {% else %}
             {% if PdRvc == 'Se ne sconsiglia l\'impiego' %}
               Allerta
-            {% elif PdRvc in ['[Non Calcolabile]', '[Non Disponibile]'] %}
+            {% elif PdRvc in ['[Non Calcolabile]', 'Non disponibile'] %}
               {{ PdRvc }}
             {% else %}
               Nessuna Allerta
@@ -8022,8 +8030,8 @@ script:
   vmc_master_azzera_booleans:                                                   # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI]
     alias: VMC Master - Booleans Off
     description: >
-      Porta su OFF spie e memorie. Gli interruttori dei Pannelli (Telecomando, Monitoraggio, Calendario, Offset, Avvisi,
-      Informazioni e relative finestre) vengono chiusi solo se non viene richiesto mantieni_pannelli: true (fine Fascia
+      Porta su OFF spie e memorie. Gli interruttori della finestra Telecomando e dei Pannelli (Monitoraggio,
+      Calendario, Offset, Avvisi, Informazioni e relative finestre) vengono chiusi solo se non viene richiesto mantieni_pannelli: true (fine Fascia
       del Calendario): un Pannello aperto si chiude solo quando lo decide l'utente.
     fields:
       mantieni_pannelli:
@@ -8794,7 +8802,7 @@ script:
         alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
       - alias: >-
           Ritorno della VMC dopo un comando non eseguito: la Fascia riparte solo se la velocità della VMC non è
-          cambiata nel frattempo (una velocità scelta, per esempio con il telecomando, si rispetta); controllo fatto
+          cambiata nel frattempo (una velocità scelta, per esempio con il telecomando della VMC, si rispetta); controllo fatto
           dopo i 5 s, con le letture già aggiornate
         condition: template
         value_template: "{{ (comando_non_eseguito_dalle | default(0) | float(0)) == 0 or (states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) <= comando_non_eseguito_dalle | float(0)) }}"
@@ -17076,7 +17084,7 @@ script:
         alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
       - alias: >-
           Ritorno della VMC dopo un comando non eseguito: la Fascia riparte solo se la velocità della VMC non è
-          cambiata nel frattempo (una velocità scelta, per esempio con il telecomando, si rispetta); controllo fatto
+          cambiata nel frattempo (una velocità scelta, per esempio con il telecomando della VMC, si rispetta); controllo fatto
           dopo i 5 s, con le letture già aggiornate
         condition: template
         value_template: "{{ (comando_non_eseguito_dalle | default(0) | float(0)) == 0 or (states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) <= comando_non_eseguito_dalle | float(0)) }}"
@@ -35875,8 +35883,10 @@ automation:
     description: >
       Se dopo un'interruzione della lettura (letture fallite, oppure Home Assistant appena riavviato) la velocità si
       legge a Velocità 1 senza che nessun comando l'abbia chiesta (dopo l'ultima lettura di prima nessun comando di
-      un'altra velocità: Automazione VMC Master, Calendario, Rimando della Scelta o tasto della finestra Telecomando), si
-      rimanda l'ultima velocità letta prima dell'interruzione, ripetendo il comando finché la VMC lo esegue. Il rimando
+      un'altra velocità dall'Automazione VMC Master, dal Calendario o dal Rimando della Scelta, e nessun tasto di
+      un'altra velocità come ultimo tasto premuto nella finestra Telecomando: dei tasti conta solo l'ultimo, così con
+      un tasto di un'altra velocità e poi il tasto della velocità di prima il rimando scatta e la VMC va alla velocità
+      dell'ultimo tasto premuto), si rimanda l'ultima velocità letta prima dell'interruzione, ripetendo il comando finché la VMC lo esegue. Il rimando
       usa il ripristino del Black-Out: si accende la spia del Black-Out di quella velocità e il comando parte dopo 32
       Secondi con la VMC ON-Line (dopo un riavvio di Home Assistant, a 1° gruppo del riallineamento riattivato); durante
       una Fascia del Calendario si accende invece la Spia Black-Out del Calendario e dopo 32 Secondi riparte la Fascia.

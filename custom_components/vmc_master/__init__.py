@@ -14,6 +14,7 @@ from __future__ import annotations
 import contextlib
 import importlib
 import logging
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -862,14 +863,44 @@ def _leggi_scheda(file: str) -> str:
         return testo.read()
 
 
-@lru_cache(maxsize=32)
-def _configurazione_scheda(nome: str, ip: str, nativa: bool = True) -> dict[str, Any]:
-    """La scheda della VMC: quella nativa, oppure quella della beta finche' la VMC aspetta
-    il passaggio (le entita' sono ancora quelle del package)."""
-    file = f"nativa/{FILE_SCHEDA_NATIVA}" if nativa else f"package/{FILE_SCHEDA}"
-    return yaml.safe_load(
-        adatta_link_repository(per_vmc(_leggi_scheda(file), nome, ip), REPOSITORY)
+_ELENCO_RIQUADRO = re.compile(r"(\{%- set elenco = \[.*?\] -%\})", re.S)
+
+
+def _con_id_di_adesso(testo: str, rinominate: Mapping[str, str]) -> str:
+    """Il testo della scheda con l'entity_id di adesso al posto di quello di fabbrica per le
+    entità della VMC rinominate dall'utente, tutte in un passaggio (anche due entità che si
+    scambiano l'ID). Un ID si sostituisce solo intero: non ``…_grafico`` di un altro.
+
+    10.3.14 (audit N-C4-2 della 10.3.13, gemella di B4-N1): il riquadro di conferma di
+    «Pulisci cronologia Entità» si apriva, premeva il pulsante e prendeva il nome della VMC
+    con gli ID di fabbrica; ora la scheda servita usa gli ID di adesso dappertutto, salvo
+    l'elenco del riquadro (``{%- set elenco = [...] -%}``): resta con gli ID di fabbrica perché
+    il modello li porta a quelli di adesso con l'attributo ``entita_rinominate`` (B4-N1); con
+    gli ID già cambiati una rinomina in catena si applicherebbe due volte."""
+    trova = re.compile(
+        r"(?<![\w.])("
+        + "|".join(re.escape(f) for f in sorted(rinominate, key=len, reverse=True))
+        + r")(?!\w)"
     )
+    parti = _ELENCO_RIQUADRO.split(testo)
+    return "".join(
+        parte if i % 2 else trova.sub(lambda m: rinominate[m.group(1)], parte)
+        for i, parte in enumerate(parti)
+    )
+
+
+@lru_cache(maxsize=32)
+def _configurazione_scheda(
+    nome: str, ip: str, nativa: bool = True, rinominate: tuple[tuple[str, str], ...] = ()
+) -> dict[str, Any]:
+    """La scheda della VMC: quella nativa, oppure quella della beta finche' la VMC aspetta
+    il passaggio (le entita' sono ancora quelle del package). ``rinominate``: le coppie
+    (entity_id di fabbrica, entity_id di adesso) delle entità rinominate (scheda nativa)."""
+    file = f"nativa/{FILE_SCHEDA_NATIVA}" if nativa else f"package/{FILE_SCHEDA}"
+    testo = adatta_link_repository(per_vmc(_leggi_scheda(file), nome, ip), REPOSITORY)
+    if rinominate:
+        testo = _con_id_di_adesso(testo, dict(rinominate))
+    return yaml.safe_load(testo)
 
 
 class VmcSchedaView(HomeAssistantView):
@@ -890,7 +921,15 @@ class VmcSchedaView(HomeAssistantView):
         nativa = not (
             isinstance(dati, DatiVoce) and dati.situazione != passaggio.NATIVA
         )
+        # 10.3.14 (audit N-C4-2): la scheda nativa con gli entity_id di adesso
+        rinominate: tuple[tuple[str, str], ...] = ()
+        if nativa and isinstance(dati, DatiVoce) and dati.vmc is not None:
+            rinominate = tuple(sorted(dati.vmc.entita_rinominate().items()))
         configurazione = await hass.async_add_executor_job(
-            _configurazione_scheda, voce.data[CONF_NOME], voce.data[CONF_HOST], nativa
+            _configurazione_scheda,
+            voce.data[CONF_NOME],
+            voce.data[CONF_HOST],
+            nativa,
+            rinominate,
         )
         return self.json(configurazione)

@@ -76,6 +76,10 @@ def _testi() -> tuple[tuple[str, str], ...]:
         testi += [(nome, s) for s in _valori(_yaml(PKG / nome), ("description", "alias", "name", "stop"))]
     testi += [("motore.py", m.group(1).replace("\\n", "\n").replace('\\"', '"'))
               for m in re.finditer(r'c\.N\("((?:[^"\\]|\\.)*)"\)', MOTORE.read_text(encoding="utf-8"))]
+    # 10.3.14 (audit C2-N1 della 10.3.13): anche i nomi dei trigger copiati nel motore ('alias': ...)
+    testi += [("motore.py", m.group(1)[1:-1].replace("\\'", "'").replace('\\"', '"'))
+              for m in re.finditer(r"'alias': (\"(?:[^\"\\]|\\.)*\"|'(?:[^'\\]|\\.)*')",
+                                   MOTORE.read_text(encoding="utf-8"))]
     for s in _valori(_yaml(SCHEDA_NATIVA), ("name", "title", "alt_text", "content", "text", "label")):
         testi += [("scheda_nativa.txt", b) for b in re.split(
             r"<(?:br|/?p|/?li|/?div|/?ul|/?ol|/?tr|/?td|/?h\d)[^>]*>|\n\s*\n|\n(?=\s*[-*]\s)", s)]
@@ -99,11 +103,12 @@ _CORRENTE = re.compile(
     r"corrente\s+torna|power\s+(?:comes\s+back|returns?|is\s+restored)")
 
 # frasi escluse: (modello che le riconosce, quante frasi, motivo). Ogni esclusione copre esattamente quelle frasi.
-# 10.3.13 (F6): resta solo la serie dei nomi dei rami del Black-Out per velocità in uso (8 frasi: 5 trigger, 3 rami).
+# 10.3.13 (F6): resta solo la serie dei nomi dei rami del Black-Out per velocità in uso (8 frasi: 5 trigger, 3 rami);
+# 10.3.14 (C2-N1): 13, con le 5 copie dei nomi dei trigger nel motore, ora lette anche loro.
 ESCLUSE = (
     (r"^Black-Out Velocità 1 \[(?:ON\] - \[RILEVAZIONE DISATTIVATA SE SPIA GIORNO CALENDARIO E' ON\] e \[SPIE "
      r"INQUINANTI O(?:N|FF)\] e \[SPIE FREE[A-Za-z ]+\]|OFF, Ripristino\])$",
-     8,
+     13,
      "nomi della serie dei rami del Black-Out per ogni velocità in uso (Velocità 0-4, Notturna, Iperventilazione, "
      "Free; solo nelle tracce): la Velocità 1 è la velocità in uso memorizzata e ripristinata (Foglio A23), la regola "
      "stessa del proprietario; il nome non si può dire senza la velocità né senza il Black-Out"),
@@ -139,6 +144,22 @@ def test_classe_velocita_1_mai_con_il_taglio_della_corrente() -> None:
             cattive.append(f"{dove}: «{frase}»")
     assert cattive == []
     assert usate == {m: volte for m, volte, _motivo in ESCLUSE}   # ogni esclusione copre esattamente le sue frasi
+
+
+# 10.3.14 (audit C2-N1 della 10.3.13): periodi interi (il «;» non li spezza), la lettura passata a Velocità 1 e la
+# ripartenza / riaccensione della VMC dopo un Black-Out nello stesso periodo (in modo implicito: «la ripartenza della
+# VMC dopo un Black-Out arriva invece da una lettura fallita»)
+_RIPARTE = re.compile(r"ripartenza della VMC dopo (un|il) (Black-?Out|taglio)|riaccension\w* della VMC arriva|"
+                      r"VMC riparte da sola|riaccende da sola|torna leggibile a Velocit[àa] 1", re.IGNORECASE)
+_LETTA_V1 = re.compile(r"passat[ao] a Velocit[àa] 1|(va|torna|riparte|ripartita|si riaccende|riaccesa) a "
+                       r"Velocit[àa] 1", re.IGNORECASE)
+
+
+def test_periodi_interi_senza_ripartenza_accanto_alla_velocita_1_letta() -> None:
+    periodi = [(dove, p) for dove, testo in _testi()
+               for p in re.split(_ABBREVIAZIONI + r"[.!?](?=\s|$)", testo)]
+    cattivi = [f"{dove}: «{p[:200]}»" for dove, p in periodi if _RIPARTE.search(p) and _LETTA_V1.search(p)]
+    assert cattivi == []
 
 
 def test_frasi_vecchie_della_velocita_1_tolte_ovunque() -> None:

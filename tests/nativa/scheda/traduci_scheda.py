@@ -432,7 +432,9 @@ CORREZIONI_10312 = (
         "resta la Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie"
         " la Velocità di avvio); la stessa Velocità di avvio",
     ),
-    Testo("(Telecomando, scheda o App)", "(finestra Telecomando, scheda o App)", 2),
+    # 10.3.14 (regola del proprietario): i tasti delle velocità in Home Assistant sono solo la finestra
+    # Telecomando; la scelta arriva da lì, dal telecomando della VMC o dall'App (Registro Comandi e Scelte)
+    Testo("(Telecomando, scheda o App)", "(finestra Telecomando, telecomando della VMC o App)", 2),
     Testo(
         "(per esempio con il Telecomando)", "(per esempio con la finestra Telecomando)"
     ),
@@ -440,9 +442,12 @@ CORREZIONI_10312 = (
         "(la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'automazione non"
         " la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi"
         " da sola a Velocità 1)",
-        "(tranne una Velocità scelta dall'App uguale a quella che la VMC ha già: la lettura"
-        " non cambia e Home Assistant non la vede)",
+        "(tranne una Velocità scelta dal telecomando della VMC o dall'App uguale a quella che"
+        " la VMC ha già: la lettura non cambia e Home Assistant non la vede)",
     ),
+    # 10.3.14 (audit C2-N2 della 10.3.13): dei tasti della finestra Telecomando la Ripartenza della
+    # VMC guarda solo l'ultimo premuto (un tasto di un'altra velocità e poi quello della velocità
+    # di prima non la fermano)
     Testo(
         "se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve"
         " per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna"
@@ -450,7 +455,8 @@ CORREZIONI_10312 = (
         " lettura), la ripartenza vale come un Black-Out:",
         "un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant"
         " spento (la velocità della VMC torna leggibile senza un comando di un'altra"
-        " Velocità mandato dopo l'ultima lettura) vale come un Black-Out:",
+        " Velocità mandato dopo l'ultima lettura; dei tasti della finestra Telecomando conta"
+        " solo l'ultimo premuto) vale come un Black-Out:",
     ),
     Testo(
         "una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si"
@@ -983,14 +989,16 @@ TESTI = (
     *CORREZIONI_10312,
     *CORREZIONI_10313,
     # 10.3.12 (A5-R2, A2-N3): la Nota VMC di nuovo ON-Line della voce 1, senza «la VMC riparte
-    # da sola a velocità 1» (regola 4 del proprietario)
+    # da sola a velocità 1» (regola 4 del proprietario); 10.3.14 (audit C2-N2 della 10.3.13): dei
+    # tasti della finestra Telecomando conta solo l'ultimo premuto
     Testo(
         "Lo stesso compare se la VMC riparte da sola a velocità 1 dopo un taglio della corrente"
         " troppo breve per la rilevazione del Black-Out o avvenuto a Home Assistant spento (la"
         " sua velocità torna leggibile a velocità 1 senza un comando)",
         "Lo stesso compare anche dopo un taglio della corrente troppo breve per la rilevazione"
         " del Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna"
-        " leggibile senza un comando)",
+        " leggibile senza un comando; dei tasti della finestra Telecomando conta solo l'ultimo"
+        " premuto)",
     ),
     # 10.3.12 (A5 §4): i tasti della scheda sono la «finestra Telecomando» (il telecomando
     # fisico è il «telecomando della VMC»): voci 2 e 3; niente «camera» negli esempi (voce 8)
@@ -998,6 +1006,23 @@ TESTI = (
     Testo("- Locale Camera: -5°C", "- Zona Notte: -5°C"),
     # 10.3.12 (O1): le immagini da VMC-HELTY-FLOW-MASTER (vedi IMMAGINI)
     Testo(IMMAGINI_DI_PRIMA, IMMAGINI, 75),
+    # 10.3.14 (classe di N-C4-1, audit della 10.3.13): con il dato mancante i Punti di Rugiada e la
+    # Verifica Lim. Δ P. di Rugiada dicono «Non disponibile» (non più «[Non Disponibile]», valore
+    # che il Pannello non conosce). Il Msg 24 compare come prima: con il Lim. Δ PdR «Non
+    # disponibile» per il dato mancante, non quando manca la lettura delle sonde della VMC
+    # (sensori memorizzata), che dà anch'essa «Non disponibile»
+    Testo(
+        "[NON CALCOLABILE] O [NON DISPONIBILE], L'ALLERTA TERMINA",
+        "[NON CALCOLABILE] O NON DISPONIBILE, L'ALLERTA TERMINA",
+        8,
+    ),
+    Testo(
+        "states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') =="
+        ' "[Non Disponibile]" )',
+        "(states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') =="
+        ' "Non disponibile" and states(\'sensor.vmc_master_sensori_memorizzata\') not in'
+        ' ["sconosciuto", "unknown", "", "unavailable", "Non disponibile"]) )',
+    ),
 )
 # Fra due parole del testo: uno spazio, oppure un a capo con il rientro (mai una riga vuota)
 _SPAZIO = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*)"

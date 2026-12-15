@@ -133,7 +133,7 @@ def _livello_concentrazione(L: Lettore, chiave: str, fasce: tuple[tuple[float, b
         return "-"
     valore = fl(grezzo, None)
     if valore is None:
-        return "[Non Disponibile]"
+        return "Non disponibile"
     if valore <= 0:
         return "-"
     basso: float = 0
@@ -251,7 +251,7 @@ def congelamento_verifica_soglia(L: Lettore) -> str:
     esterna = _temperatura(L, "sensor.temp_esterna_status")
     esterna_vmc = _temperatura(L, "sensor.temp_esterna_status_senza_offset")
     if esterna is None and esterna_vmc is None:
-        return "[Non Disponibile]"
+        return "Non disponibile"
     if _gelo(esterna) or _gelo(esterna_vmc):
         return "Si"
     if _quasi_gelo(esterna) or _quasi_gelo(esterna_vmc):
@@ -278,7 +278,7 @@ def delta_temp_verifica_soglia(L: Lettore) -> str:
     delta = _differenza(interna, esterna)
     delta_vmc = _differenza(interna_vmc, esterna_vmc)
     if delta is None and delta_vmc is None:
-        return "[Non Disponibile]"
+        return "Non disponibile"
     if _gelo(esterna) or _gelo(esterna_vmc):
         return "-"
     if (delta is not None and delta > 23) or (delta_vmc is not None and delta_vmc > 23):
