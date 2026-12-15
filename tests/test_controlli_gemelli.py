@@ -634,7 +634,9 @@ CLASSE_A = {
     "[opzioni annidate] automazione «Congelamento ON» (+8 trigger): «Velocità 0»": 41,
     "[opzioni annidate] automazione «Congelamento OFF»: «Spia Velocità 0 per Congelamento»": 3,
     # b36 (b36-umi): 7 -> 11, protezione della scelta con esclusioni proprie nei casi Velocità 0, 1 e Free Cooling
-    "[opzioni annidate] automazione «spia_umidita_off»: «Velocità 0»": 11,
+    # 10.3.14 (audit C1-N6, gemella nell'Umidità): 11 -> 13, solo il caso Velocità 0 (Umidità partita da ferma) ha la
+    # variabile ``scelta_negli_ultimi_secondi`` e la condizione con la scelta coperta dal comando di avvio in viaggio
+    "[opzioni annidate] automazione «spia_umidita_off»: «Velocità 0»": 13,
     # b40 (free_v0, decisione 1 del 23-11-2026): 6 -> 8, solo l'opzione Velocità 0 annulla la ripresa Free (le altre
     # velocità scelte la annullano già a fine allerta con il trigger «Cambio Velocità quanto Spia ... - Inquinanti OFF»)
     "[opzioni annidate] automazione «delta_temp_ON» (+8 trigger): «Velocità 0»": 8,
