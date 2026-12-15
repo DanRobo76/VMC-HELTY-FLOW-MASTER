@@ -115,6 +115,22 @@ def _e_rilettura(passo: Any) -> bool:
             and passo.get("target", {}).get("entity_id") == VENTOLA)
 
 
+def _e_passo_aggiunto(passo: Any) -> bool:
+    """Un passo aggiunto dopo l'attesa finale del giro (per esempio l'attesa del riavvio degli Inquinanti con la
+    Velocità 0 scelta di nuovo): solo ``alias`` e ``delay`` con un modello, senza comandi e senza riletture. Lo script
+    di trasformazione (``f5-scratch/trasforma_cicli.py``) lo lascia com'è, dopo l'attesa finale."""
+    return (isinstance(passo, dict) and set(passo) == {"alias", "delay"} and "{{" in str(passo["delay"])
+            and "shell_command." not in str(passo) and "update_entity" not in str(passo))
+
+
+def _senza_aggiunti(passi: list[Any]) -> list[Any]:
+    """I passi del giro fino all'attesa finale (senza al massimo 3 passi aggiunti dopo)."""
+    fine = len(passi)
+    while fine > len(passi) - 3 and fine > 0 and _e_passo_aggiunto(passi[fine - 1]):
+        fine -= 1
+    return passi[:fine]
+
+
 def _coda_vecchia(passi: list[Any]) -> bool:
     """«1 s → rilettura → attesa» (forma di prima, sulla 1db8d7d)."""
     return len(passi) >= 4 and _e_attesa_di(passi[-3], 1) and _e_rilettura(passi[-2]) and "delay" in passi[-1]
@@ -135,7 +151,7 @@ def _cicli(nodo: Any):
     if isinstance(nodo, dict):
         ripeti = nodo.get("repeat")
         if isinstance(ripeti, dict) and "until" in ripeti and isinstance(ripeti.get("sequence"), list):
-            passi = ripeti["sequence"]
+            passi = _senza_aggiunti(ripeti["sequence"])
             if ((_coda_vecchia(passi) and "shell_command.vmc_master_" in str(passi[:-3]))
                     or (_coda_nuova(passi) and "shell_command.vmc_master_" in str(passi[:-2]))):
                 yield ripeti
@@ -148,7 +164,7 @@ def _cicli(nodo: Any):
 
 def _attesa_finale(ripeti: dict) -> int:
     """I secondi dell'attesa dopo la rilettura (3 o 4: quelli di prima o quelli del giro scritto nel modello)."""
-    secondi = ripeti["sequence"][-1]["delay"]["seconds"]
+    secondi = _senza_aggiunti(ripeti["sequence"])[-1]["delay"]["seconds"]
     if isinstance(secondi, int):
         return secondi
     return {"4.05": 3, "5.05": 4}[re.match(r"\{\{ \[0, (\d\.\d\d) - ", secondi).group(1)]
@@ -178,7 +194,7 @@ def test_forma_di_tutti_i_cicli_del_package(nome: str, attese: dict[int, int], c
     conta: dict[int, int] = {}
     contati = 0
     for ripeti in cicli:
-        passi = ripeti["sequence"]
+        passi = _senza_aggiunti(ripeti["sequence"])
         assert _coda_nuova(passi), passi[-3:]
         secondi = _attesa_finale(ripeti)
         conta[secondi] = conta.get(secondi, 0) + 1
@@ -243,6 +259,12 @@ def test_forma_dei_corpi_del_motore_nativo() -> None:
             continue
         righe = _righe(corpo)
         assert righe[1] == "c, V = r.c, r.V" and righe[2].startswith(variabile), nome
+        # senza le attese aggiunte dopo l'attesa finale (con un altro modello e il loro alias), come nel package
+        for _ in range(3):
+            aggiunta = re.fullmatch(r"await r\.pausa\(\{'seconds': Modello\(M\.(m\d+)\)\}, alias=.*\)", righe[-1])
+            if aggiunta is None or aggiunta.group(1) in nomi:
+                break
+            righe = righe[:-1]
         fine = re.fullmatch(r"await r\.pausa\(\{(?:'hours': 0, 'minutes': 0, )?'seconds': Modello\(M\.(m\d+)\)"
                             r"(?:, 'milliseconds': 0)?\}\)", righe[-1])
         assert fine is not None and fine.group(1) in nomi, (nome, righe[-1])
