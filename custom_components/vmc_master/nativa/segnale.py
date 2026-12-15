@@ -546,8 +546,9 @@ valeva come un colore cambiato da altri (un comando in più e una correzione con
 arancio di 15 gradi vale come un bianco (è lo stesso colore di un bianco da 1000 K). Il rosso di
 una Hue «gamut B» (16.5, 100) sta fra queste tinte: vale come il rosso del segnale solo come
 colore della «gamut B» ricordata per la lampadina (``SegnaleLuminoso._gamut``). Limite: una Hue
-«gamut B» mostra i bianchi sotto 1300 K come il suo rosso (1000 K (16, 98.4), 1250 K (20.2,
-96.5)): valgono come il rosso."""
+«gamut B» mostra i bianchi fino a 1293 K come il suo rosso (1000 K (16, 98.4), 1250 K (20.2,
+96.5)): valgono come il rosso (10.3.14, audit della 10.3.13 pubblicata, C3-N2: prima qui e nei
+testi «sotto 1300 K»)."""
 GAMUT_HUE = (
     color_util.GamutType(
         color_util.XYPoint(0.704, 0.296),
@@ -582,7 +583,8 @@ mostra i colori pieni lo mostra entro ``TOLLERANZA_TINTA`` (prima, con 5, un com
 una correzione consumata). I bianchi stanno più lontani: dal colore reso meno saturo,
 l'azzurro «gamut B», i bianchi fino a 11000 K distano almeno 9,1 (11000 K su una «gamut B»,
 hs (238.8, 18.8)) e quelli che la lampadina mostra come li riceve almeno 9,9 (12000 K, hs
-(220.8, 25.1)). Limite: una Hue «gamut B» mostra un bianco da 11300 K in su come un azzurro
+(220.8, 25.1)). Limite: una Hue «gamut B» mostra un bianco da 11296 K in su (10.3.14, C3-N2:
+prima qui e nei testi «da 11300 K») come un azzurro
 vicino al suo (hs (238.8, 19.6)), che vale come l'azzurro (le Hue hanno la temperatura di
 colore: un bianco chiesto in kelvin non arriva in xy). 10.3.13 (audit della 10.3.12 pubblicata,
 B3-N1): solo la resa del gamut ricordato per la lampadina (``SegnaleLuminoso._gamut``): prima
