@@ -617,7 +617,7 @@ def m0381(c, V):
     for v_t_1, v_loop_1 in J.LoopContext((J.leggi(v_c, 'c') if (J.f_length(J.leggi(v_c, 'c')) == 8) else []), J.Indefinito):
         if (J.attributo(v_loop_1, 'index0') in V['in_viaggio']):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'ultimo', J.f_max([J.attributo(J.leggi(v_ns, 'ns'), 'ultimo'), J.f_float(v_t_1, 0)]))
-        if ((((J.attributo(v_loop_1, 'index0') != V['indice']) and (J.attributo(v_loop_1, 'index0') not in V['pari_alla_scelta'])) and (J.f_float(v_t_1, 0) > (V['ts_scelta'] + (1 if (J.attributo(v_loop_1, 'index0') in V['in_viaggio']) else 0)))) and (not (((J.attributo(v_loop_1, 'index0') in V['in_viaggio']) and (J.leggi(v_lettura, 'lettura') == J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(v_loop_1, 'index0')))) and (J.leggi(v_letta_dalle, 'letta_dalle') < (J.f_float(v_t_1, 0) - 1))))):
+        if ((((J.attributo(v_loop_1, 'index0') != V['indice']) and (J.attributo(v_loop_1, 'index0') not in V['pari_alla_scelta'])) and (J.f_float(v_t_1, 0) > (V['ts_scelta'] + (1 if (J.attributo(v_loop_1, 'index0') in V['in_viaggio']) else 0)))) and (not (((J.attributo(v_loop_1, 'index0') in V['in_viaggio']) and (J.leggi(v_lettura, 'lettura') == J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(v_loop_1, 'index0')))) and (J.leggi(v_letta_dalle, 'letta_dalle') <= (J.f_float(v_t_1, 0) + 0.05))))):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'nuovo', True)
     _o.append(J.testo(((J.attributo(J.leggi(v_ns, 'ns'), 'nuovo') or ((J.as_timestamp(c.now()) - J.attributo(J.leggi(v_ns, 'ns'), 'ultimo')) >= 8)) or (J.attributo(V['repeat'], 'index') >= 30))))
     return ''.join(_o)
@@ -633,7 +633,7 @@ def m0382(c, V):
     v_letta_dalle = (J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')), 'last_changed'), 0) if (not J.t_none(c.oggetto(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')))) else 0)
     v_nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling']
     for v_t_1, v_loop_1 in J.LoopContext((J.leggi(v_c, 'c') if (J.f_length(J.leggi(v_c, 'c')) == 8) else []), J.Indefinito):
-        if ((((J.attributo(v_loop_1, 'index0') in V['in_viaggio']) and (J.attributo(v_loop_1, 'index0') not in V['pari_alla_scelta'])) and (J.f_float(v_t_1, 0) > (V['ts_scelta'] + 1))) and (not (((J.attributo(v_loop_1, 'index0') in V['in_viaggio']) and (J.leggi(v_lettura, 'lettura') == J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(v_loop_1, 'index0')))) and (J.leggi(v_letta_dalle, 'letta_dalle') < (J.f_float(v_t_1, 0) - 1))))):
+        if ((((J.attributo(v_loop_1, 'index0') in V['in_viaggio']) and (J.attributo(v_loop_1, 'index0') not in V['pari_alla_scelta'])) and (J.f_float(v_t_1, 0) > (V['ts_scelta'] + 1))) and (not (((J.attributo(v_loop_1, 'index0') in V['in_viaggio']) and (J.leggi(v_lettura, 'lettura') == J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(v_loop_1, 'index0')))) and (J.leggi(v_letta_dalle, 'letta_dalle') <= (J.f_float(v_t_1, 0) + 0.05))))):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [J.attributo(v_loop_1, 'index0')]))
     _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'l')))
     return ''.join(_o)
@@ -651,7 +651,7 @@ def m0383(c, V):
     for v_t_1, v_loop_1 in J.LoopContext((J.leggi(v_c, 'c') if (J.f_length(J.leggi(v_c, 'c')) == 8) else []), J.Indefinito):
         if ((J.attributo(v_loop_1, 'index0') != V['indice']) and ((J.attributo(v_loop_1, 'index0') in V['in_viaggio']) or (J.f_float(v_t_1, 0) > V['ts_scelta']))):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'ultimo', J.f_max([J.attributo(J.leggi(v_ns, 'ns'), 'ultimo'), J.f_float(v_t_1, 0)]))
-            if (((J.attributo(v_loop_1, 'index0') not in V['pari_alla_scelta']) and (J.f_float(v_t_1, 0) > (V['ts_scelta'] + (1 if (J.attributo(v_loop_1, 'index0') in V['in_viaggio']) else 0)))) and ((J.attributo(v_loop_1, 'index0') in V['nuovi_in_viaggio']) or (not (((J.attributo(v_loop_1, 'index0') in V['in_viaggio']) and (J.leggi(v_lettura, 'lettura') == J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(v_loop_1, 'index0')))) and (J.leggi(v_letta_dalle, 'letta_dalle') < (J.f_float(v_t_1, 0) - 1)))))):
+            if (((J.attributo(v_loop_1, 'index0') not in V['pari_alla_scelta']) and (J.f_float(v_t_1, 0) > (V['ts_scelta'] + (1 if (J.attributo(v_loop_1, 'index0') in V['in_viaggio']) else 0)))) and ((J.attributo(v_loop_1, 'index0') in V['nuovi_in_viaggio']) or (not (((J.attributo(v_loop_1, 'index0') in V['in_viaggio']) and (J.leggi(v_lettura, 'lettura') == J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(v_loop_1, 'index0')))) and (J.leggi(v_letta_dalle, 'letta_dalle') <= (J.f_float(v_t_1, 0) + 0.05)))))):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'nuovo', True)
     _o.append(J.testo(((J.attributo(J.leggi(v_ns, 'ns'), 'nuovo') and ((J.as_timestamp(c.now()) - J.attributo(J.leggi(v_ns, 'ns'), 'ultimo')) < 8)) and (J.attributo(V['repeat'], 'index') <= 30))))
     return ''.join(_o)
@@ -667,7 +667,7 @@ def m0384(c, V):
     v_letta_dalle = (J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')), 'last_changed'), 0) if (not J.t_none(c.oggetto(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')))) else 0)
     v_nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling']
     for v_t_1, v_loop_1 in J.LoopContext((J.leggi(v_c, 'c') if (J.f_length(J.leggi(v_c, 'c')) == 8) else []), J.Indefinito):
-        if ((((J.attributo(v_loop_1, 'index0') != V['indice']) and (J.attributo(v_loop_1, 'index0') not in V['pari_alla_scelta'])) and (J.f_float(v_t_1, 0) > (V['ts_scelta'] + (1 if (J.attributo(v_loop_1, 'index0') in V['in_viaggio']) else 0)))) and ((J.attributo(v_loop_1, 'index0') in V['nuovi_in_viaggio']) or (not (((J.attributo(v_loop_1, 'index0') in V['in_viaggio']) and (J.leggi(v_lettura, 'lettura') == J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(v_loop_1, 'index0')))) and (J.leggi(v_letta_dalle, 'letta_dalle') < (J.f_float(v_t_1, 0) - 1)))))):
+        if ((((J.attributo(v_loop_1, 'index0') != V['indice']) and (J.attributo(v_loop_1, 'index0') not in V['pari_alla_scelta'])) and (J.f_float(v_t_1, 0) > (V['ts_scelta'] + (1 if (J.attributo(v_loop_1, 'index0') in V['in_viaggio']) else 0)))) and ((J.attributo(v_loop_1, 'index0') in V['nuovi_in_viaggio']) or (not (((J.attributo(v_loop_1, 'index0') in V['in_viaggio']) and (J.leggi(v_lettura, 'lettura') == J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(v_loop_1, 'index0')))) and (J.leggi(v_letta_dalle, 'letta_dalle') <= (J.f_float(v_t_1, 0) + 0.05)))))):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [J.attributo(v_loop_1, 'index0')]))
     _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'l')))
     return ''.join(_o)

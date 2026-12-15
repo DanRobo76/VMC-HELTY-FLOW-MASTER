@@ -35308,8 +35308,8 @@ automation:
       conferma (al massimo 5 invii, uno ogni 4 secondi). Non rimanda se dopo la scelta l'automazione manda una velocità
       nuova (è una sua decisione, anche con la stessa velocità del comando in viaggio mandato prima della scelta, per
       esempio il riavvio degli Inquinanti o il ritorno dell'Umidità alla velocità di avvio; non lo è la conferma della
-      velocità che la VMC ha già da almeno 1 secondo, per esempio l'Umidità che memorizza la velocità portata dal
-      comando in viaggio arrivato; una decisione nuova resta tale anche quando il suo ciclo di conferma la ripete con la
+      velocità che la VMC ha già quando parte il comando, per esempio un'allerta che conferma o memorizza la velocità
+      portata dal comando in viaggio arrivato, subito o dopo la sua attesa; una decisione nuova resta tale anche quando il suo ciclo di conferma la ripete con la
       VMC già alla sua velocità), con un Black-Out o con la VMC OFF-Line; una scelta più recente la fa ripartire da
       quella. Se la velocità nuova è quella di un'allerta che impone la velocità
       (Congelamento, Δ Temp., Lim. Δ Punto di Rugiada) iniziata dopo la scelta, la scelta si segna per l'allerta; se è
@@ -35387,8 +35387,9 @@ automation:
           ritorno dell'Umidità alla velocità di avvio, o l'allerta che impone la sua velocità) [Foglio Logiche A27];
           non se il comando in viaggio è stato mandato nello stesso decimo di secondo della scelta (il suo ciclo di
           conferma può non vedere la scelta e ripeterlo: le ripetizioni restano il comando in viaggio), né se conferma
-          la velocità che la VMC ha già da almeno 1 secondo (l'Umidità o un'altra allerta che memorizza la velocità
-          portata dal comando in viaggio arrivato: la scelta si rimanda) [Foglio Logiche A21, A27]
+          la velocità che la VMC ha già quando parte (un'allerta che conferma o memorizza la velocità portata dal
+          comando in viaggio arrivato, subito o dopo la sua attesa: la scelta si rimanda; una lettura e un comando nello
+          stesso decimo di secondo contano come conferma) [Foglio Logiche A21, A27]
         repeat:
           sequence:
             - delay:
@@ -35406,7 +35407,7 @@ automation:
                 {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
                 {%- for t in (c if c | length == 8 else []) -%}
                   {%- if loop.index0 in in_viaggio -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
-                  {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) and not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle < (t | float(0)) - 1) -%}{%- set ns.nuovo = true -%}{%- endif -%}
+                  {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) and not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05) -%}{%- set ns.nuovo = true -%}{%- endif -%}
                 {%- endfor -%}
                 {{ ns.nuovo or as_timestamp(now()) - ns.ultimo >= 8 or repeat.index >= 30 }}
       - alias: >-
@@ -35420,7 +35421,7 @@ automation:
             {%- set letta_dalle = as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) if states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none else 0 -%}
             {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
             {%- for t in (c if c | length == 8 else []) -%}
-              {%- if loop.index0 in in_viaggio and loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + 1 and not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle < (t | float(0)) - 1) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+              {%- if loop.index0 in in_viaggio and loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + 1 and not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
       - alias: >-
@@ -35439,7 +35440,7 @@ automation:
                 {%- for t in (c if c | length == 8 else []) -%}
                   {%- if loop.index0 != indice and (loop.index0 in in_viaggio or (t | float(0)) > ts_scelta) -%}
                     {%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}
-                    {%- if loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) and (loop.index0 in nuovi_in_viaggio or not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle < (t | float(0)) - 1)) -%}{%- set ns.nuovo = true -%}{%- endif -%}
+                    {%- if loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) and (loop.index0 in nuovi_in_viaggio or not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05)) -%}{%- set ns.nuovo = true -%}{%- endif -%}
                   {%- endif -%}
                 {%- endfor -%}
                 {{ ns.nuovo and as_timestamp(now()) - ns.ultimo < 8 and repeat.index <= 30 }}
@@ -35457,7 +35458,7 @@ automation:
             {%- set letta_dalle = as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) if states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none else 0 -%}
             {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
             {%- for t in (c if c | length == 8 else []) -%}
-              {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) and (loop.index0 in nuovi_in_viaggio or not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle < (t | float(0)) - 1)) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+              {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and (t | float(0)) > ts_scelta + (1 if loop.index0 in in_viaggio else 0) and (loop.index0 in nuovi_in_viaggio or not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05)) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
           comandi_alla_decisione: "{{ states('input_text.vmc_master_ultimi_comandi_automazione').split('|') }}"
