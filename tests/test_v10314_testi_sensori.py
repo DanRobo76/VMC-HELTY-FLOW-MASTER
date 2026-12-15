@@ -234,7 +234,8 @@ async def test_riquadro_di_pulisci_con_gli_id_di_adesso(hass: HomeAssistant, has
             reg.async_update_entity(vecchio, new_entity_id=nuovo)
         await hass.async_block_till_done()
         conf = await _scheda(client, z)
-        testo = json.dumps(conf, ensure_ascii=False)
+        # fuori dall'elenco del riquadro (ID di fabbrica portati a quelli di adesso dall'attributo, B4-N1)
+        testo = re.sub(r"\{%- set elenco = \[.*?\] -%\}", "", json.dumps(conf, ensure_ascii=False))
         for vecchio, nuovo in nuovi.items():
             assert not re.search(re.escape(vecchio) + r"(?!\w)", testo), vecchio
             assert nuovo in testo
@@ -255,6 +256,43 @@ async def test_riquadro_di_pulisci_con_gli_id_di_adesso(hass: HomeAssistant, has
         hass.states.async_set("sensor.nome_casa", "Zona Est")
         resa = Template(md, hass).async_render_to_info({"config": {}, "user": "prova"}, strict=True).result()
         assert "della VMC «Zona Est»" in resa
+    finally:
+        await hass.config_entries.async_unload(z.entry_id)
+
+
+@pytest.mark.usefixtures("rete_finta")
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+@pytest.mark.parametrize("con_la_conferma", [False, True])
+async def test_righe_del_riquadro_con_rinomine_in_catena(hass: HomeAssistant, hass_client, con_la_conferma) -> None:
+    """Le righe del riquadro (release 10.3.13: «la mostra con il suo nome e il suo ID nuovo») nella scheda servita con
+    rinomine in catena e scambi: l'elenco resta con gli ID di fabbrica (il modello li porta a quelli di adesso con
+    l'attributo dell'interruttore della conferma), così una catena non si applica due volte. Su 1db8d7d fallisce il
+    caso con l'interruttore della conferma rinominato (attributo letto all'ID di fabbrica)."""
+    z = voce("zeta", 0)
+    await aggiungi_e_avvia(hass, [z])
+    try:
+        reg = er.async_get(hass)
+        passi = [(P + "ip", "sensor.casa_ip"), (P + "lan", P + "ip"),
+                 (P + "co2_status", "sensor.provvisorio"), (P + "voc_status", P + "co2_status"),
+                 ("sensor.provvisorio", P + "voc_status")]
+        if con_la_conferma:
+            passi.insert(0, ("switch.vmc_zeta_conferma_pulizia_cronologia", "switch.conferma_casa"))
+        adesso: dict[str, str] = {}
+        for vecchio, nuovo in passi:
+            reg.async_update_entity(vecchio, new_entity_id=nuovo)
+            await hass.async_block_till_done()
+            fabbrica = next((f for f, a in adesso.items() if a == vecchio), vecchio)
+            adesso[fabbrica] = nuovo
+        conf = await _scheda(await hass_client(), z)
+        md = next(n for n in _nodi(conf) if isinstance(n, str) and "{%- set elenco = [" in n)
+        elenco = re.findall(r"'([a-z_]+\.[a-z0-9_]+)'", md.split("{%- set elenco = [", 1)[1].split("]", 1)[0])
+        resa = Template(md, hass).async_render_to_info({"config": {"type": "markdown"}, "user": "prova"},
+                                                       strict=True).result()
+        righe = re.findall(r"<tr><td[^>]*>([^<]*)</td><td[^>]*><small>([^<]*)</small></td></tr>", resa)
+        assert len(elenco) == 379
+        attese = [(hass.states.get(adesso.get(f, f)).attributes["friendly_name"], adesso.get(f, f)) for f in elenco]
+        assert righe == attese
+        assert {"sensor.casa_ip", P + "ip", P + "co2_status", P + "voc_status"} <= {i for _, i in righe}
     finally:
         await hass.config_entries.async_unload(z.entry_id)
 
