@@ -132,7 +132,8 @@ def _esegui(hass, passi: list[dict[str, Any]], variabili: dict[str, Any], esito:
             if not _esegui(hass, sequenza, variabili, esito, al_ciclo):
                 return False
         elif "repeat" in passo:
-            esito["comandi"].append(passo["repeat"]["sequence"][0]["action"].removeprefix("shell_command.vmc_master_"))
+            # 10.3.14 (C2-N5): il primo passo del ciclo è l'ora dell'invio del comando, il comando è il secondo
+            esito["comandi"].append(passo["repeat"]["sequence"][1]["action"].removeprefix("shell_command.vmc_master_"))
             if al_ciclo is not None:
                 al_ciclo()
             esito["uscita"].append(_vera(hass, passo["repeat"]["until"][0], variabili))

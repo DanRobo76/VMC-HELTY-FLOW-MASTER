@@ -9,7 +9,7 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
-def m1284(c, V):
+def m1288(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -42,7 +42,7 @@ def m1284(c, V):
     return ''.join(_o)
 
 
-def m1285(c, V):
+def m1289(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -75,7 +75,7 @@ def m1285(c, V):
     return ''.join(_o)
 
 
-def m1286(c, V):
+def m1290(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_input1 = V.get('input1', J.MANCANTE)
     v_input2 = V.get('input2', J.MANCANTE)
@@ -260,7 +260,7 @@ def m1286(c, V):
     return ''.join(_o)
 
 
-def m1287(c, V):
+def m1291(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_input1_freeheating = V.get('input1_freeheating', J.MANCANTE)
     v_input2_freeheating = V.get('input2_freeheating', J.MANCANTE)
@@ -375,7 +375,7 @@ def m1287(c, V):
     return ''.join(_o)
 
 
-def m1288(c, V):
+def m1292(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_input1_freecooling = V.get('input1_freecooling', J.MANCANTE)
     v_input2_freecooling = V.get('input2_freecooling', J.MANCANTE)
@@ -490,7 +490,7 @@ def m1288(c, V):
     return ''.join(_o)
 
 
-def m1289(c, V):
+def m1293(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_input1 = V.get('input1', J.MANCANTE)
     v_input2 = V.get('input2', J.MANCANTE)
@@ -527,42 +527,42 @@ def m1289(c, V):
     return ''.join(_o)
 
 
-def m1290(c, V):
+def m1294(c, V):
     # {{ states('input_select.vmc_master_speed_1_fascia_calendario') | default('') }}
     _o = []
     _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_speed_1_fascia_calendario')), '')))
     return ''.join(_o)
 
 
-def m1291(c, V):
+def m1295(c, V):
     # {{ states('input_select.vmc_master_speed_2_fascia_calendario') | default('') }}
     _o = []
     _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_speed_2_fascia_calendario')), '')))
     return ''.join(_o)
 
 
-def m1292(c, V):
+def m1296(c, V):
     # {{ states('input_select.vmc_master_mese_1_fascia_freeheating') | default('') }}
     _o = []
     _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_mese_1_fascia_freeheating')), '')))
     return ''.join(_o)
 
 
-def m1293(c, V):
+def m1297(c, V):
     # {{ states('input_select.vmc_master_mese_2_fascia_freeheating') | default('') }}
     _o = []
     _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_mese_2_fascia_freeheating')), '')))
     return ''.join(_o)
 
 
-def m1294(c, V):
+def m1298(c, V):
     # {{ states('input_select.vmc_master_mese_1_fascia_freecooling') | default('') }}
     _o = []
     _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_mese_1_fascia_freecooling')), '')))
     return ''.join(_o)
 
 
-def m1295(c, V):
+def m1299(c, V):
     # {{ states('input_select.vmc_master_mese_2_fascia_freecooling') | default('') }}
     _o = []
     _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_mese_2_fascia_freecooling')), '')))

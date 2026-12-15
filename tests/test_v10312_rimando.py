@@ -50,6 +50,7 @@ from custom_components.vmc_master.nativa.motore.contesto import Contesto
 from custom_components.vmc_master.nativa.motore.generato_fase4 import modelli as modelli_nativi
 from custom_components.vmc_master.nativa.motore.timer import TimerDelMotore
 from custom_components.vmc_master.nativa.tabelle import DOMANI
+from tests.test_v10314_ripetizione_cadenza import registra_comando
 
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vmc_master" / "package"
 GREZZA = "sensor.vmc_master_status_ventola"
@@ -407,7 +408,7 @@ async def _prepara_rimando(hass: HomeAssistant, allerta: str | None) -> list[str
         return
 
     for servizio in SERVIZI:
-        hass.services.async_register("shell_command", servizio, comando)
+        registra_comando(hass, servizio, comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     hass.services.async_register("homeassistant", "update_entity", lettura)
     testi = {e.split(".", 1)[1]: {"initial": "", "max": 255} for e in (SCELTA, COMANDI)}
     assert await async_setup_component(hass, "input_text", {"input_text": testi})
@@ -717,7 +718,7 @@ async def test_letture_ravvicinate_automazione_vera_vmc_vista_off_line(hass: Hom
         lette.append(dt_util.utcnow().timestamp())
 
     for servizio in SERVIZI:
-        hass.services.async_register("shell_command", servizio, comando)
+        registra_comando(hass, servizio, comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     hass.services.async_register("homeassistant", "update_entity", lettura)
     hass.states.async_set(IP, "OFF-Line")
     hass.states.async_set(GREZZA, _ventola(2))

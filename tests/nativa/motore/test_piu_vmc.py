@@ -492,6 +492,12 @@ async def _corsa(freezer: FrozenDateTimeFactory, *, motore: bool) -> dict[str, A
                     if (nome := ventole.get(entita)) is not None:
                         hass.states.async_set(entita, _ventola(velocita[nome]))
 
+        async def comando(chiamata: ServiceCall) -> ServiceResponse:
+            # 10.3.14 (C2-N5): risponde come lo shell_command (returncode 0 = comando
+            # arrivato alla VMC); i cicli di ripetizione lo leggono
+            await finto(chiamata)
+            return {"stdout": "", "stderr": "", "returncode": 0}
+
         async def statistiche(chiamata: ServiceCall) -> ServiceResponse:
             annota_chiamata(chiamata)
             return {}
@@ -537,7 +543,12 @@ async def _corsa(freezer: FrozenDateTimeFactory, *, motore: bool) -> dict[str, A
         hass.states.async_set("device_tracker.telefono", "home")
         for nome in NOMI:
             for nome_servizio in _file(nome)["package"]["shell_command"]:
-                hass.services.async_register("shell_command", nome_servizio, finto)
+                hass.services.async_register(
+                    "shell_command",
+                    nome_servizio,
+                    comando,
+                    supports_response=SupportsResponse.OPTIONAL,
+                )
             for entita, valore in _stati_vmc(nome, 1).items():
                 hass.states.async_set(entita, valore)
         modelli: list[Any] = []

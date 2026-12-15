@@ -37,27 +37,28 @@ Automazioni e script validati
        6  homeassistant
        2  time
        2  time_pattern
-  condizioni: 2553
-    2056  template
+  condizioni: 3125
+    2628  template
      236  trigger
      144  and
       98  state
       19  or
-  azioni: 5838
+  azioni: 6982
     2952  action
     1220  delay
+    1015  if
+     831  variables
      623  repeat until
-     443  if
-     259  variables
      240  choose
       54  stop
       35  condition
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 3549 in tutto, 1149 testi distinti
-    2056  condizione
-     546  variabili
+  modelli: 5265 in tutto, 1153 testi distinti
+    2628  condizione
+    1118  variabili
+     572  pausa
      433  trigger
      273  dati del servizio
      133  trigger (for)
@@ -68,8 +69,8 @@ Automazioni e script validati
   funzioni chiamate nei modelli:
    22567  states
     5057  is_state
-    2360  now
-    1167  as_timestamp
+    3504  now
+    2311  as_timestamp
      763  state_attr
      270  strptime
       30  namespace

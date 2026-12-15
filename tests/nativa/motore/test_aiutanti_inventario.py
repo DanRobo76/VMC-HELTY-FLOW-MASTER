@@ -157,7 +157,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # ``velocita_1_scelta_nell_attesa`` della fine degli Inquinanti
     # 10.3.14 (audit C1-N8): +6, nella fine del Congelamento e del Δ Temp. la variabile ``fasce_dentro_l_allerta``
     # (Fasce del Calendario iniziate e finite durante l'allerta), la sua condizione e le Spie delle Fasce da accendere
-    assert sum(inv.modelli.values()) == 3549
+    # 10.3.14 (audit della 10.3.13 pubblicata, C2-N5): +1716 nei 572 cicli di ripetizione di un comando (212
+    # dell'automazione, 360 degli script), le variabili ``ora_invio_comando`` ed ``esito_invio_comando``, la
+    # condizione della rilettura solo con il comando arrivato alla VMC e l'attesa dopo la rilettura che tiene il
+    # giro di 4,05 s (5,05 s) dall'invio del comando
+    assert sum(inv.modelli.values()) == 5265
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -192,7 +196,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.14 (audit C1-N1 e C1-N4): +2, i testi nuovi dei modelli contati sopra (la condizione è la stessa nei 6 rami)
     # 10.3.14 (audit C1-N8): +4, i testi nuovi dei modelli contati sopra (la condizione e il bersaglio sono gli stessi
     # nel Congelamento e nel Δ Temp.)
-    assert len(inv.posti) == 1149
+    # 10.3.14 (audit della 10.3.13 pubblicata, C2-N5): +4, i testi nuovi dei modelli contati sopra (l'ora
+    # dell'invio del comando, la condizione della rilettura con il comando arrivato e le due attese dopo la
+    # rilettura, dei cicli con 3 s e con 4 s)
+    assert len(inv.posti) == 1153
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

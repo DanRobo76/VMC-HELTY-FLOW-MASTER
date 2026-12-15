@@ -93,7 +93,7 @@ def test_b1_1_il_sensore_letto_e_quello_tcp() -> None:
 def _until_fascia() -> str:
     fasce, _ = _cicli_calendario()
     return next(c["until"][0]["value_template"] for c in fasce
-                if c["sequence"][0]["action"] == "shell_command.vmc_master_velocita_2")
+                if c["sequence"][1]["action"] == "shell_command.vmc_master_velocita_2")  # 10.3.14: [0] ora dell'invio
 
 
 @pytest.mark.parametrize(
@@ -161,7 +161,8 @@ def _esegui(hass, passi: list[dict[str, Any]], esito: dict[str, Any]) -> dict[st
                 _esegui(hass, passo["default"], esito)
         elif "repeat" in passo:
             assert esito["comando"] is None
-            esito["comando"] = passo["repeat"]["sequence"][0]["action"].removeprefix("shell_command.vmc_master_")
+            # 10.3.14 (C2-N5): il primo passo del ciclo è l'ora dell'invio del comando, il comando è il secondo
+            esito["comando"] = passo["repeat"]["sequence"][1]["action"].removeprefix("shell_command.vmc_master_")
         elif passo.get("action") == "input_boolean.turn_on":
             bersaglio = passo["target"]["entity_id"]
             esito["accese"] |= {bersaglio} if isinstance(bersaglio, str) else set(bersaglio)

@@ -9,7 +9,7 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
-def m1165(c, V):
+def m1169(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_codice = V.get('codice', J.MANCANTE)
@@ -35,168 +35,168 @@ def m1165(c, V):
     return ''.join(_o)
 
 
-def m1166(c, V):
+def m1170(c, V):
     # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') =...
     _o = []
     _o.append(J.testo(((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Velocità 0') or ('Velocità 0' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))))
     return ''.join(_o)
 
 
-def m1167(c, V):
+def m1171(c, V):
     # {{ 'mdi:numeric-0-box' if states('sensor.vmc_master_status_ventola_lettura_codice_inter...
     _o = []
     _o.append(J.testo(('mdi:numeric-0-box' if ((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Velocità 0') or (not ('Velocità 0' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))) else 'mdi:restore')))
     return ''.join(_o)
 
 
-def m1168(c, V):
+def m1172(c, V):
     # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') =...
     _o = []
     _o.append(J.testo(((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Velocità 1') or ('Velocità 1' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))))
     return ''.join(_o)
 
 
-def m1169(c, V):
+def m1173(c, V):
     # {{ 'mdi:numeric-1-box' if states('sensor.vmc_master_status_ventola_lettura_codice_inter...
     _o = []
     _o.append(J.testo(('mdi:numeric-1-box' if ((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Velocità 1') or (not ('Velocità 1' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))) else 'mdi:restore')))
     return ''.join(_o)
 
 
-def m1170(c, V):
+def m1174(c, V):
     # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') =...
     _o = []
     _o.append(J.testo(((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Velocità 2') or ('Velocità 2' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))))
     return ''.join(_o)
 
 
-def m1171(c, V):
+def m1175(c, V):
     # {{ 'mdi:numeric-2-box' if states('sensor.vmc_master_status_ventola_lettura_codice_inter...
     _o = []
     _o.append(J.testo(('mdi:numeric-2-box' if ((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Velocità 2') or (not ('Velocità 2' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))) else 'mdi:restore')))
     return ''.join(_o)
 
 
-def m1172(c, V):
+def m1176(c, V):
     # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') =...
     _o = []
     _o.append(J.testo(((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Velocità 3') or ('Velocità 3' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))))
     return ''.join(_o)
 
 
-def m1173(c, V):
+def m1177(c, V):
     # {{ 'mdi:numeric-3-box' if states('sensor.vmc_master_status_ventola_lettura_codice_inter...
     _o = []
     _o.append(J.testo(('mdi:numeric-3-box' if ((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Velocità 3') or (not ('Velocità 3' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))) else 'mdi:restore')))
     return ''.join(_o)
 
 
-def m1174(c, V):
+def m1178(c, V):
     # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') =...
     _o = []
     _o.append(J.testo(((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Velocità 4') or ('Velocità 4' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))))
     return ''.join(_o)
 
 
-def m1175(c, V):
+def m1179(c, V):
     # {{ 'mdi:numeric-4-box' if states('sensor.vmc_master_status_ventola_lettura_codice_inter...
     _o = []
     _o.append(J.testo(('mdi:numeric-4-box' if ((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Velocità 4') or (not ('Velocità 4' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))) else 'mdi:restore')))
     return ''.join(_o)
 
 
-def m1176(c, V):
+def m1180(c, V):
     # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') =...
     _o = []
     _o.append(J.testo(((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Notturna') or ('Notturna' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))))
     return ''.join(_o)
 
 
-def m1177(c, V):
+def m1181(c, V):
     # {{ 'mdi:weather-night' if states('sensor.vmc_master_status_ventola_lettura_codice_inter...
     _o = []
     _o.append(J.testo(('mdi:weather-night' if ((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Notturna') or (not ('Notturna' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))) else 'mdi:restore')))
     return ''.join(_o)
 
 
-def m1178(c, V):
+def m1182(c, V):
     # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') =...
     _o = []
     _o.append(J.testo(((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Iperventilazione') or ('Iperventilazione' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))))
     return ''.join(_o)
 
 
-def m1179(c, V):
+def m1183(c, V):
     # {{ 'mdi:wind-power' if states('sensor.vmc_master_status_ventola_lettura_codice_interpre...
     _o = []
     _o.append(J.testo(('mdi:wind-power' if ((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Iperventilazione') or (not ('Iperventilazione' in J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · ')))) else 'mdi:restore')))
     return ''.join(_o)
 
 
-def m1180(c, V):
+def m1184(c, V):
     # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia').s...
     _o = []
     _o.append(J.testo((J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')), 'startswith'), 'Free') or (J.f_count(J.f_list(J.f_select(J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · '), 'match', 'Free'))) > 0))))
     return ''.join(_o)
 
 
-def m1181(c, V):
+def m1185(c, V):
     # {{ 'mdi:weather-sunny' if states('sensor.vmc_master_status_ventola_lettura_codice_inter...
     _o = []
     _o.append(J.testo(('mdi:weather-sunny' if (J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')), 'startswith'), 'Free') or (not (J.f_count(J.f_list(J.f_select(J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · '), 'match', 'Free'))) > 0))) else 'mdi:restore')))
     return ''.join(_o)
 
 
-def m1182(c, V):
+def m1186(c, V):
     # {{ 'mdi:snowflake' if states('sensor.vmc_master_status_ventola_lettura_codice_interpret...
     _o = []
     _o.append(J.testo(('mdi:snowflake' if (J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')), 'startswith'), 'Free') or (not (J.f_count(J.f_list(J.f_select(J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · '), 'match', 'Free'))) > 0))) else 'mdi:restore')))
     return ''.join(_o)
 
 
-def m1183(c, V):
+def m1187(c, V):
     # {{ 'mdi:sun-snowflake-variant' if states('sensor.vmc_master_status_ventola_lettura_codi...
     _o = []
     _o.append(J.testo(('mdi:sun-snowflake-variant' if (J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')), 'startswith'), 'Free') or (not (J.f_count(J.f_list(J.f_select(J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_velocita_registrata')), 'split'), ' · '), 'match', 'Free'))) > 0))) else 'mdi:restore')))
     return ''.join(_o)
 
 
-def m1184(c, V):
+def m1188(c, V):
     # {{ states('sensor.vmc_master_status_sensori_lettura_codice_interpretato') == 'Accesi' }}
     _o = []
     _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_sensori_lettura_codice_interpretato')) == 'Accesi')))
     return ''.join(_o)
 
 
-def m1185(c, V):
+def m1189(c, V):
     # {{ states('sensor.vmc_master_status_sensori_lettura_codice_interpretato') == 'Spenti' }}
     _o = []
     _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_sensori_lettura_codice_interpretato')) == 'Spenti')))
     return ''.join(_o)
 
 
-def m1186(c, V):
+def m1190(c, V):
     # {{ states('sensor.vmc_master_status_led_pannello_lettura_codice_interpretato') in ['Acc...
     _o = []
     _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_led_pannello_lettura_codice_interpretato')) in ['Acceso', 'Verificare Filtro'])))
     return ''.join(_o)
 
 
-def m1187(c, V):
+def m1191(c, V):
     # {{ 'mdi:air-filter' if states('sensor.vmc_master_status_led_pannello_lettura_codice_int...
     _o = []
     _o.append(J.testo(('mdi:air-filter' if (c.states(c.N('sensor.vmc_master_status_led_pannello_lettura_codice_interpretato')) == 'Verificare Filtro') else 'mdi:led-on')))
     return ''.join(_o)
 
 
-def m1188(c, V):
+def m1192(c, V):
     # {{ states('sensor.vmc_master_status_led_pannello_lettura_codice_interpretato') == 'Spen...
     _o = []
     _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_led_pannello_lettura_codice_interpretato')) == 'Spento')))
     return ''.join(_o)
 
 
-def m1189(c, V):
+def m1193(c, V):
     # {%- set mese_free = states('sensor.vmc_master_status_mese_corrente_freeheating_o_freeco...
     v_mese_free = v_nome_free = v_nomi = v_annullata = v_att = v_att_k = v_allerte = v_ns = J.MANCANTE
     _o = []
@@ -217,7 +217,7 @@ def m1189(c, V):
     return ''.join(_o)
 
 
-def m1190(c, V):
+def m1194(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_codici = V.get('codici', J.MANCANTE)
     v_componenti = V.get('componenti', J.MANCANTE)
@@ -263,7 +263,7 @@ def m1190(c, V):
     return ''.join(_o)
 
 
-def m1191(c, V):
+def m1195(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_codice = V.get('codice', J.MANCANTE)
@@ -289,7 +289,7 @@ def m1191(c, V):
     return ''.join(_o)
 
 
-def m1192(c, V):
+def m1196(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_codice = V.get('codice', J.MANCANTE)
@@ -320,7 +320,7 @@ def m1192(c, V):
     return ''.join(_o)
 
 
-def m1193(c, V):
+def m1197(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_first_digit = V.get('first_digit', J.MANCANTE)
@@ -349,7 +349,7 @@ def m1193(c, V):
     return ''.join(_o)
 
 
-def m1194(c, V):
+def m1198(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_first_digit = V.get('first_digit', J.MANCANTE)
@@ -378,7 +378,7 @@ def m1194(c, V):
     return ''.join(_o)
 
 
-def m1195(c, V):
+def m1199(c, V):
     # {% set stati = ['unknown', 'unavailable', '-100', 'Non disponibile'] %} {% set temp_ext...
     v_vmc = V.get('vmc', J.MANCANTE)
     v_temp_float = V.get('temp_float', J.MANCANTE)
@@ -403,7 +403,7 @@ def m1195(c, V):
     return ''.join(_o)
 
 
-def m1196(c, V):
+def m1200(c, V):
     # {% set stati = ['unknown', 'unavailable', '-100', 'Non disponibile'] %} {% set sensor_v...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_raw_temp = V.get('raw_temp', J.MANCANTE)
@@ -445,7 +445,7 @@ def m1196(c, V):
     return ''.join(_o)
 
 
-def m1197(c, V):
+def m1201(c, V):
     # {% set stati = ['unknown', 'unavailable', '-100', 'Non disponibile'] %} {% set temp_int...
     v_vmc = V.get('vmc', J.MANCANTE)
     v_temp_float = V.get('temp_float', J.MANCANTE)
@@ -470,7 +470,7 @@ def m1197(c, V):
     return ''.join(_o)
 
 
-def m1198(c, V):
+def m1202(c, V):
     # {% set stati = ['unknown', 'unavailable', '-100', 'Non disponibile'] %} {% set sensor_v...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_raw_temp = V.get('raw_temp', J.MANCANTE)
@@ -512,7 +512,7 @@ def m1198(c, V):
     return ''.join(_o)
 
 
-def m1199(c, V):
+def m1203(c, V):
     # {% set stati = ['unknown', 'unavailable', '-100', 'Non disponibile'] %} {% if states('s...
     v_humidity = V.get('humidity', J.MANCANTE)
     v_umidita_relativa_esterna = V.get('umidita_relativa_esterna', J.MANCANTE)
@@ -543,7 +543,7 @@ def m1199(c, V):
     return ''.join(_o)
 
 
-def m1200(c, V):
+def m1204(c, V):
     # {% set stati = ['unknown', 'unavailable', '-100', 'Non disponibile'] %} {% set umidita_...
     v_vmc = V.get('vmc', J.MANCANTE)
     v_umidita_float = V.get('umidita_float', J.MANCANTE)
@@ -580,7 +580,7 @@ def m1200(c, V):
     return ''.join(_o)
 
 
-def m1201(c, V):
+def m1205(c, V):
     # {% set stati = ['unknown', 'unavailable', '-100', 'Non disponibile'] %} {% set dati_sen...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_umidita_relativa = V.get('umidita_relativa', J.MANCANTE)
@@ -613,7 +613,7 @@ def m1201(c, V):
     return ''.join(_o)
 
 
-def m1202(c, V):
+def m1206(c, V):
     # {% set stati = ['unknown', 'unavailable', '-100', 'Non disponibile'] %} {% set co2_int ...
     v_vmc = V.get('vmc', J.MANCANTE)
     v_co2_float = V.get('co2_float', J.MANCANTE)
@@ -651,7 +651,7 @@ def m1202(c, V):
     return ''.join(_o)
 
 
-def m1203(c, V):
+def m1207(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_co2 = V.get('co2', J.MANCANTE)
@@ -682,7 +682,7 @@ def m1203(c, V):
     return ''.join(_o)
 
 
-def m1204(c, V):
+def m1208(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_voc = V.get('voc', J.MANCANTE)
@@ -712,7 +712,7 @@ def m1204(c, V):
     return ''.join(_o)
 
 
-def m1205(c, V):
+def m1209(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_voc = V.get('voc', J.MANCANTE)
@@ -743,231 +743,231 @@ def m1205(c, V):
     return ''.join(_o)
 
 
-def m1206(c, V):
+def m1210(c, V):
     # {{ is_number(states('sensor.vmc_master_temp_esterna_status')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_temp_esterna_status')))))
     return ''.join(_o)
 
 
-def m1207(c, V):
+def m1211(c, V):
     # {{ states('sensor.vmc_master_temp_esterna_status') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_temp_esterna_status'))))
     return ''.join(_o)
 
 
-def m1208(c, V):
+def m1212(c, V):
     # {{ is_number(states('sensor.vmc_master_temp_interna_status')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_temp_interna_status')))))
     return ''.join(_o)
 
 
-def m1209(c, V):
+def m1213(c, V):
     # {{ states('sensor.vmc_master_temp_interna_status') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_temp_interna_status'))))
     return ''.join(_o)
 
 
-def m1210(c, V):
+def m1214(c, V):
     # {{ is_number(states('sensor.vmc_master_umidita_esterna_status')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_umidita_esterna_status')))))
     return ''.join(_o)
 
 
-def m1211(c, V):
+def m1215(c, V):
     # {{ states('sensor.vmc_master_umidita_esterna_status') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_umidita_esterna_status'))))
     return ''.join(_o)
 
 
-def m1212(c, V):
+def m1216(c, V):
     # {{ is_number(states('sensor.vmc_master_umidita_interna_status')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_umidita_interna_status')))))
     return ''.join(_o)
 
 
-def m1213(c, V):
+def m1217(c, V):
     # {{ states('sensor.vmc_master_umidita_interna_status') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_umidita_interna_status'))))
     return ''.join(_o)
 
 
-def m1214(c, V):
+def m1218(c, V):
     # {{ is_number(states('sensor.vmc_master_co2_status')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_co2_status')))))
     return ''.join(_o)
 
 
-def m1215(c, V):
+def m1219(c, V):
     # {{ states('sensor.vmc_master_co2_status') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_co2_status'))))
     return ''.join(_o)
 
 
-def m1216(c, V):
+def m1220(c, V):
     # {{ is_number(states('sensor.vmc_master_voc_status')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_voc_status')))))
     return ''.join(_o)
 
 
-def m1217(c, V):
+def m1221(c, V):
     # {{ states('sensor.vmc_master_voc_status') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_voc_status'))))
     return ''.join(_o)
 
 
-def m1218(c, V):
+def m1222(c, V):
     # {{ is_number(states('sensor.vmc_master_punto_di_rugiada_esterno')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_punto_di_rugiada_esterno')))))
     return ''.join(_o)
 
 
-def m1219(c, V):
+def m1223(c, V):
     # {{ states('sensor.vmc_master_punto_di_rugiada_esterno') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_punto_di_rugiada_esterno'))))
     return ''.join(_o)
 
 
-def m1220(c, V):
+def m1224(c, V):
     # {{ is_number(states('sensor.vmc_master_punto_di_rugiada_interno')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_punto_di_rugiada_interno')))))
     return ''.join(_o)
 
 
-def m1221(c, V):
+def m1225(c, V):
     # {{ states('sensor.vmc_master_punto_di_rugiada_interno') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_punto_di_rugiada_interno'))))
     return ''.join(_o)
 
 
-def m1222(c, V):
+def m1226(c, V):
     # {{ is_number(states('sensor.vmc_master_punto_di_rugiada_valore')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_punto_di_rugiada_valore')))))
     return ''.join(_o)
 
 
-def m1223(c, V):
+def m1227(c, V):
     # {{ states('sensor.vmc_master_punto_di_rugiada_valore') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_punto_di_rugiada_valore'))))
     return ''.join(_o)
 
 
-def m1224(c, V):
+def m1228(c, V):
     # {{ is_number(states('sensor.vmc_master_umidita_assoluta_esterna')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_umidita_assoluta_esterna')))))
     return ''.join(_o)
 
 
-def m1225(c, V):
+def m1229(c, V):
     # {{ states('sensor.vmc_master_umidita_assoluta_esterna') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_umidita_assoluta_esterna'))))
     return ''.join(_o)
 
 
-def m1226(c, V):
+def m1230(c, V):
     # {{ is_number(states('sensor.vmc_master_umidita_assoluta_interna')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_umidita_assoluta_interna')))))
     return ''.join(_o)
 
 
-def m1227(c, V):
+def m1231(c, V):
     # {{ states('sensor.vmc_master_umidita_assoluta_interna') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_umidita_assoluta_interna'))))
     return ''.join(_o)
 
 
-def m1228(c, V):
+def m1232(c, V):
     # {{ is_number(states('sensor.vmc_master_temp_esterna_status_senza_offset')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_temp_esterna_status_senza_offset')))))
     return ''.join(_o)
 
 
-def m1229(c, V):
+def m1233(c, V):
     # {{ states('sensor.vmc_master_temp_esterna_status_senza_offset') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_temp_esterna_status_senza_offset'))))
     return ''.join(_o)
 
 
-def m1230(c, V):
+def m1234(c, V):
     # {{ is_number(states('sensor.vmc_master_temp_interna_status_senza_offset')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_temp_interna_status_senza_offset')))))
     return ''.join(_o)
 
 
-def m1231(c, V):
+def m1235(c, V):
     # {{ states('sensor.vmc_master_temp_interna_status_senza_offset') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_temp_interna_status_senza_offset'))))
     return ''.join(_o)
 
 
-def m1232(c, V):
+def m1236(c, V):
     # {{ is_number(states('sensor.vmc_master_umidita_interna_status_senza_offset')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_umidita_interna_status_senza_offset')))))
     return ''.join(_o)
 
 
-def m1233(c, V):
+def m1237(c, V):
     # {{ states('sensor.vmc_master_umidita_interna_status_senza_offset') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_umidita_interna_status_senza_offset'))))
     return ''.join(_o)
 
 
-def m1234(c, V):
+def m1238(c, V):
     # {{ is_number(states('sensor.vmc_master_co2_status_senza_offset')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_co2_status_senza_offset')))))
     return ''.join(_o)
 
 
-def m1235(c, V):
+def m1239(c, V):
     # {{ states('sensor.vmc_master_co2_status_senza_offset') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_co2_status_senza_offset'))))
     return ''.join(_o)
 
 
-def m1236(c, V):
+def m1240(c, V):
     # {{ is_number(states('sensor.vmc_master_voc_status_senza_offset')) }}
     _o = []
     _o.append(J.testo(J.f_is_number(c.states(c.N('sensor.vmc_master_voc_status_senza_offset')))))
     return ''.join(_o)
 
 
-def m1237(c, V):
+def m1241(c, V):
     # {{ states('sensor.vmc_master_voc_status_senza_offset') }}
     _o = []
     _o.append(J.testo(c.states(c.N('sensor.vmc_master_voc_status_senza_offset'))))
     return ''.join(_o)
 
 
-def m1238(c, V):
+def m1242(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_umidita_soglia_float = V.get('umidita_soglia_float', J.MANCANTE)
     v_stati = v_umidita_soglia = v_umidita_soglia_limite = J.MANCANTE
@@ -1001,7 +1001,7 @@ def m1238(c, V):
     return ''.join(_o)
 
 
-def m1239(c, V):
+def m1243(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_PdRi_str = V.get('PdRi_str', J.MANCANTE)
     v_PdRe_str = V.get('PdRe_str', J.MANCANTE)
@@ -1066,7 +1066,7 @@ def m1239(c, V):
     return ''.join(_o)
 
 
-def m1240(c, V):
+def m1244(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_PdRi_str = V.get('PdRi_str', J.MANCANTE)
     v_PdRe_str = V.get('PdRe_str', J.MANCANTE)
@@ -1115,7 +1115,7 @@ def m1240(c, V):
     return ''.join(_o)
 
 
-def m1241(c, V):
+def m1245(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_umidita_soglia = V.get('umidita_soglia', J.MANCANTE)
     v_umidita_soglia_limite = V.get('umidita_soglia_limite', J.MANCANTE)
@@ -1156,7 +1156,7 @@ def m1241(c, V):
     return ''.join(_o)
 
 
-def m1242(c, V):
+def m1246(c, V):
     # {% set co2_raw = states('sensor.vmc_master_co2_status') %} {% set stati = ["sconosciuto...
     v_co2 = V.get('co2', J.MANCANTE)
     v_co2_raw = v_stati = J.MANCANTE
@@ -1192,7 +1192,7 @@ def m1242(c, V):
     return ''.join(_o)
 
 
-def m1243(c, V):
+def m1247(c, V):
     # {% set voc_raw = states('sensor.vmc_master_voc_status') %} {% set stati = ["sconosciuto...
     v_voc = V.get('voc', J.MANCANTE)
     v_voc_raw = v_stati = J.MANCANTE
@@ -1226,7 +1226,7 @@ def m1243(c, V):
     return ''.join(_o)
 
 
-def m1244(c, V):
+def m1248(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_congelamento = V.get('congelamento', J.MANCANTE)
     v_congelamento_vmc = V.get('congelamento_vmc', J.MANCANTE)
@@ -1253,7 +1253,7 @@ def m1244(c, V):
     return ''.join(_o)
 
 
-def m1245(c, V):
+def m1249(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_temperatura_esterna = V.get('temperatura_esterna', J.MANCANTE)
     v_temperatura_interna = V.get('temperatura_interna', J.MANCANTE)
@@ -1303,7 +1303,7 @@ def m1245(c, V):
     return ''.join(_o)
 
 
-def m1246(c, V):
+def m1250(c, V):
     # {% set stati = ['unknown','unavailable'] %} {% if states('sensor.vmc_master_sensori_mem...
     v_Rh = V.get('Rh', J.MANCANTE)
     v_Tc = V.get('Tc', J.MANCANTE)
@@ -1346,7 +1346,7 @@ def m1246(c, V):
     return ''.join(_o)
 
 
-def m1247(c, V):
+def m1251(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_Rh = V.get('Rh', J.MANCANTE)
     v_Tc = V.get('Tc', J.MANCANTE)
@@ -1389,7 +1389,7 @@ def m1247(c, V):
     return ''.join(_o)
 
 
-def m1248(c, V):
+def m1252(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_PdRi = V.get('PdRi', J.MANCANTE)
     v_PdRe = V.get('PdRe', J.MANCANTE)
@@ -1415,7 +1415,7 @@ def m1248(c, V):
     return ''.join(_o)
 
 
-def m1249(c, V):
+def m1253(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_PdRi = V.get('PdRi', J.MANCANTE)
     v_PdRe = V.get('PdRe', J.MANCANTE)
@@ -1460,7 +1460,7 @@ def m1249(c, V):
     return ''.join(_o)
 
 
-def m1250(c, V):
+def m1254(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_h_str = V.get('h_str', J.MANCANTE)
     v_t_str = V.get('t_str', J.MANCANTE)
@@ -1497,7 +1497,7 @@ def m1250(c, V):
     return ''.join(_o)
 
 
-def m1251(c, V):
+def m1255(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_h_str = V.get('h_str', J.MANCANTE)
     v_t_str = V.get('t_str', J.MANCANTE)
@@ -1534,7 +1534,7 @@ def m1251(c, V):
     return ''.join(_o)
 
 
-def m1252(c, V):
+def m1256(c, V):
     # {%- set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] ...
     v_dp_raw = V.get('dp_raw', J.MANCANTE)
     v_dp = V.get('dp', J.MANCANTE)
@@ -1573,7 +1573,7 @@ def m1252(c, V):
     return ''.join(_o)
 
 
-def m1253(c, V):
+def m1257(c, V):
     # {%- set invalidi = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile...
     v_congelamento = V.get('congelamento', J.MANCANTE)
     v_delta = V.get('delta', J.MANCANTE)
@@ -1610,7 +1610,7 @@ def m1253(c, V):
     return ''.join(_o)
 
 
-def m1254(c, V):
+def m1258(c, V):
     # {#- Alert = PdR sfavorevole (interruttore PdR ON) o Congelamento: tutti i tasti di velo...
     v_congelamento = V.get('congelamento', J.MANCANTE)
     v_delta = V.get('delta', J.MANCANTE)
@@ -1640,7 +1640,7 @@ def m1254(c, V):
     return ''.join(_o)
 
 
-def m1255(c, V):
+def m1259(c, V):
     # {% set v = states('sensor.vmc_master_temp_interna_status') | float(none) %} {{ v if v i...
     v_v = J.MANCANTE
     _o = []
@@ -1649,7 +1649,7 @@ def m1255(c, V):
     return ''.join(_o)
 
 
-def m1256(c, V):
+def m1260(c, V):
     # {% set v = states('sensor.vmc_master_umidita_interna_status') | float(none) %} {{ v if ...
     v_v = J.MANCANTE
     _o = []
@@ -1658,7 +1658,7 @@ def m1256(c, V):
     return ''.join(_o)
 
 
-def m1257(c, V):
+def m1261(c, V):
     # {%- set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] ...
     v_c1 = V.get('c1', J.MANCANTE)
     v_c2 = V.get('c2', J.MANCANTE)
@@ -1694,7 +1694,7 @@ def m1257(c, V):
     return ''.join(_o)
 
 
-def m1258(c, V):
+def m1262(c, V):
     # {%- set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] ...
     v_c1 = V.get('c1', J.MANCANTE)
     v_c2 = V.get('c2', J.MANCANTE)
@@ -1730,7 +1730,7 @@ def m1258(c, V):
     return ''.join(_o)
 
 
-def m1259(c, V):
+def m1263(c, V):
     # {%- set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] ...
     v_c1 = V.get('c1', J.MANCANTE)
     v_c2 = V.get('c2', J.MANCANTE)
@@ -1766,7 +1766,7 @@ def m1259(c, V):
     return ''.join(_o)
 
 
-def m1260(c, V):
+def m1264(c, V):
     # {%- set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] ...
     v_stati = v_map = v_s12 = v_s8 = v_s4 = J.MANCANTE
     _o = []
@@ -1792,7 +1792,7 @@ def m1260(c, V):
     return ''.join(_o)
 
 
-def m1261(c, V):
+def m1265(c, V):
     # {%- set stati = ["sconosciuto","unknown","","unavailable",none,"Non disponibile", "[Non...
     v_m = V.get('m', J.MANCANTE)
     v_stati = v_txt = J.MANCANTE
@@ -1807,7 +1807,7 @@ def m1261(c, V):
     return ''.join(_o)
 
 
-def m1262(c, V):
+def m1266(c, V):
     # {% set v = states('sensor.vmc_master_trend_muffa_level') | float(none) %} {{ v if v is ...
     v_v = J.MANCANTE
     _o = []
@@ -1816,7 +1816,7 @@ def m1262(c, V):
     return ''.join(_o)
 
 
-def m1263(c, V):
+def m1267(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_codice = V.get('codice', J.MANCANTE)
@@ -1843,7 +1843,7 @@ def m1263(c, V):
     return ''.join(_o)
 
 
-def m1264(c, V):
+def m1268(c, V):
     # {% set stati_invalidi = ["sconosciuto", "unknown", "", none, "unavailable", "Non dispon...
     v_portata = V.get('portata', J.MANCANTE)
     v_volume = V.get('volume', J.MANCANTE)
@@ -1890,7 +1890,7 @@ def m1264(c, V):
     return ''.join(_o)
 
 
-def m1265(c, V):
+def m1269(c, V):
     # {% set totale = ( states('input_number.vmc_master_aria_scambiata_v1') | float(0) + stat...
     v_totale = v_prima = J.MANCANTE
     _o = []
@@ -1901,7 +1901,7 @@ def m1265(c, V):
     return ''.join(_o)
 
 
-def m1266(c, V):
+def m1270(c, V):
     # {% set volume = states('input_number.vmc_master_volume_da_inserire') | float(1) %} {% s...
     v_volume = v_aria_totale = J.MANCANTE
     _o = []
@@ -1916,7 +1916,7 @@ def m1266(c, V):
     return ''.join(_o)
 
 
-def m1267(c, V):
+def m1271(c, V):
     # {% set portata_str = states('sensor.vmc_master_status_portata_ventola_lettura_codice_in...
     v_portata = V.get('portata', J.MANCANTE)
     v_volume = V.get('volume', J.MANCANTE)
@@ -1990,7 +1990,7 @@ def m1267(c, V):
     return ''.join(_o)
 
 
-def m1268(c, V):
+def m1272(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_umidità = V.get('umidità', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -2011,7 +2011,7 @@ def m1268(c, V):
     return ''.join(_o)
 
 
-def m1269(c, V):
+def m1273(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_co2 = V.get('co2', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -2032,7 +2032,7 @@ def m1269(c, V):
     return ''.join(_o)
 
 
-def m1270(c, V):
+def m1274(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_voc = V.get('voc', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -2053,7 +2053,7 @@ def m1270(c, V):
     return ''.join(_o)
 
 
-def m1271(c, V):
+def m1275(c, V):
     # {% set stati_non_validi = ["sconosciuto", "unknown", "", none, "unavailable", "Non disp...
     v_stati_non_validi = v_PdRvc = J.MANCANTE
     _o = []
@@ -2075,7 +2075,7 @@ def m1271(c, V):
     return ''.join(_o)
 
 
-def m1272(c, V):
+def m1276(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_congelamento = V.get('congelamento', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -2096,7 +2096,7 @@ def m1272(c, V):
     return ''.join(_o)
 
 
-def m1273(c, V):
+def m1277(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_delta = V.get('delta', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -2117,7 +2117,7 @@ def m1273(c, V):
     return ''.join(_o)
 
 
-def m1274(c, V):
+def m1278(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_automazione_free_cooling = V.get('automazione_free_cooling', J.MANCANTE)
     v_automazione_free_heating = V.get('automazione_free_heating', J.MANCANTE)
@@ -2184,7 +2184,7 @@ def m1274(c, V):
     return ''.join(_o)
 
 
-def m1275(c, V):
+def m1279(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_spia_free_cooling = V.get('spia_free_cooling', J.MANCANTE)
     v_spia_free_heating = V.get('spia_free_heating', J.MANCANTE)
@@ -2339,7 +2339,7 @@ def m1275(c, V):
     return ''.join(_o)
 
 
-def m1276(c, V):
+def m1280(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_avviso_disabilitato = V.get('avviso_disabilitato', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -2360,7 +2360,7 @@ def m1276(c, V):
     return ''.join(_o)
 
 
-def m1277(c, V):
+def m1281(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_valore_minimo_temp_esterna = V.get('valore_minimo_temp_esterna', J.MANCANTE)
     v_valore_minimo_temp_interna = V.get('valore_minimo_temp_interna', J.MANCANTE)
@@ -2396,7 +2396,7 @@ def m1277(c, V):
     return ''.join(_o)
 
 
-def m1278(c, V):
+def m1282(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_stati = J.MANCANTE
     _o = []
@@ -2414,7 +2414,7 @@ def m1278(c, V):
     return ''.join(_o)
 
 
-def m1279(c, V):
+def m1283(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_umidità = V.get('umidità', J.MANCANTE)
     v_umidità_non_calcolabile = V.get('umidità_non_calcolabile', J.MANCANTE)
@@ -2471,7 +2471,7 @@ def m1279(c, V):
     return ''.join(_o)
 
 
-def m1280(c, V):
+def m1284(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_monitoraggio = V.get('monitoraggio', J.MANCANTE)
     v_spia_avvisi = V.get('spia_avvisi', J.MANCANTE)
@@ -2497,7 +2497,7 @@ def m1280(c, V):
     return ''.join(_o)
 
 
-def m1281(c, V):
+def m1285(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -2530,7 +2530,7 @@ def m1281(c, V):
     return ''.join(_o)
 
 
-def m1282(c, V):
+def m1286(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -2563,7 +2563,7 @@ def m1282(c, V):
     return ''.join(_o)
 
 
-def m1283(c, V):
+def m1287(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE

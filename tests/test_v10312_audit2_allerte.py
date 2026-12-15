@@ -47,6 +47,7 @@ from homeassistant.helpers.template import Template, result_as_boolean
 from homeassistant.util import dt as dt_util
 from homeassistant.util import yaml as hay
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from tests.test_v10314_ripetizione_cadenza import registra_comando
 
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vmc_master" / "package"
 LETTA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
@@ -341,7 +342,7 @@ async def _ciclo_vero(hass: HomeAssistant, freezer, c: dict[str, Any], prima: st
             hass.states.async_set(e, "off")
 
     for nome in COMANDI:
-        hass.services.async_register("shell_command", f"vmc_master_{nome}", comando)
+        registra_comando(hass, f"vmc_master_{nome}", comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     hass.services.async_register("homeassistant", "update_entity", niente)
     hass.services.async_register("input_boolean", "turn_on", accendi)
     hass.services.async_register("input_boolean", "turn_off", spegni)
@@ -419,7 +420,7 @@ async def _prepara(hass: HomeAssistant, allerta: str | None, esegue: bool = True
             chiamati.append(chiamata.service)
 
         for servizio in R.SERVIZI:
-            hass.services.async_register("shell_command", servizio, comando)
+            registra_comando(hass, servizio, comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     return chiamati
 
 

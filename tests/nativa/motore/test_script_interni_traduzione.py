@@ -122,7 +122,7 @@ AUTOMAZIONE = {
             "non solo script del package",
         ),
         (
-            {"action": "shell_command.c", "response_variable": "r"},
+            {"action": "script.s", "response_variable": "r"},
             "con response_variable",
         ),
     ],
