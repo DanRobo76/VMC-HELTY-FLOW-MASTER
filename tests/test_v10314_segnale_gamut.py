@@ -222,17 +222,18 @@ async def test_gruppo_di_un_integrazione_stati_dopo_la_chiamata(
 async def test_gruppo_di_un_integrazione_colore_d_altri_dopo_si_rimette(
     hass: HomeAssistant, banco, freezer
 ) -> None:
-    """Dopo la chiamata al gruppo un'altra automazione mette su una lampadina del gruppo un
-    colore lontano (magenta), o la resa «gamut B» di un altro colore: la VMC rimette il colore
-    su quella lampadina (una correzione ciascuna). Prima la «gamut B» aveva già ricevuto un
-    comando in più (2 comandi, 2 correzioni)."""
+    """Dopo la chiamata al gruppo (entro 5 s) la sua app mette su una lampadina del gruppo un
+    colore lontano (magenta, sulla «gamut B») o, sulla lampadina xy di un'altra marca che mostra
+    già l'azzurro pieno, il lavanda (l'azzurro come lo mostra una «gamut B», ``_resa_dal_gruppo``:
+    non è la sua resa): la VMC rimette il colore su quella lampadina (una correzione ciascuna).
+    Prima la «gamut B» aveva già ricevuto un comando in più (2 comandi, 2 correzioni)."""
     membri = [LampadinaAColori("m_b", ColorMode.XY, "B"), LampadinaAColori("m_x", ColorMode.XY)]
     gruppo = GruppoHue(membri)
     segnale_ = await _fisso(hass, banco, freezer, [*membri, gruppo], gruppo.entity_id, "azzurro")
     gruppo.bridge()
     await hass.async_block_till_done()
     membri[0].dalla_sua_app(xy_color=color_util.color_hs_to_xy(300.0, 100.0))
-    membri[1].dalla_sua_app(xy_color=color_util.color_hs_to_xy(66.4, 73.7))
+    membri[1].dalla_sua_app(xy_color=color_util.color_hs_to_xy(*resa_hue(AZZURRO, "B")))
     await hass.async_block_till_done()
     await _avanza(hass, freezer, 3)
     assert [_turn_on(m) for m in membri] == [1, 1]
