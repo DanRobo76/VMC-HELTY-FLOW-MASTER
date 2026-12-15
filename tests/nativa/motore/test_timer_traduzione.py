@@ -77,8 +77,10 @@ from .traduci_jinja import NonTraducibile
 # sposta di 1 dal quinto all'ultimo (stessi testi, controllato modello per modello).
 # 10.3.14 (C2-N5): m0906 -> m0910 e m1075 -> m1079 (4 testi nuovi prima: i nomi dei due passi nuovi dei cicli di
 # ripetizione, con 4,05 e 5,05 Secondi)
+# Unione 10.3.14 (C1-N1, C1-N4, C1-N8 con C2-N5): m0910 -> m0916 e m1079 -> m1085 (6 testi nuovi prima, della fine
+# delle allerte; stessi testi, controllato modello per modello)
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0391", "m0398", "m0402", "m0403", "m0406", "m0407", "m0437",
-              "m0910", "m1079"]
+              "m0916", "m1085"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

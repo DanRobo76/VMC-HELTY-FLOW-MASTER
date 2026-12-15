@@ -165,8 +165,9 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
     # memoria del Δ Temp. della velocità tenuta alla sua fine, la memoria del Black-Out del ciclo della velocità tenuta
     # alla fine delle allerte con un'attesa) e +4 turn_off (le memorie Inquinanti di prima alla ripartenza degli
     # Inquinanti, le altre memorie del Δ Temp., la ripresa in Free annullata dalla Velocità 0 tenuta, le altre memorie
-    # del Black-Out)
-    for servizio, quante in (("turn_on", 578), ("turn_off", 589), ("toggle", 0)):
+    # del Black-Out); 10.3.14 (audit C1-N8): +2 turn_on, le Spie delle Fasce del Calendario iniziate e finite durante
+    # l'allerta, accese alla fine del Congelamento e del Δ Temp.
+    for servizio, quante in (("turn_on", 580), ("turn_off", 589), ("toggle", 0)):
         assert motore_oggi.count(f"'input_boolean.{servizio}'") == quante
         assert motore.count(f"'nativa_prova.{servizio}'") == quante
 
