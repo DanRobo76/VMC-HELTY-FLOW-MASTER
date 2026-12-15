@@ -174,7 +174,8 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # della fine Umidità partita da Velocità 0 (la condizione della velocità cambiata negli ultimi secondi cambia testo)
     # Unione 10.3.14 (F1, F3, F4, F5 con F2): 5265 + 33 di F2 + 1 del giro del Rimando della Scelta nella forma 2 di
     # C2-N5 (la condizione della rilettura solo con il comando arrivato alla VMC)
-    assert sum(inv.modelli.values()) == 5299
+    # 10.3.14 (correzione R1 del Registro Comandi e Scelte, classe R2): +1, la variabile ``tasto_non_eseguito``
+    assert sum(inv.modelli.values()) == 5300
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -225,7 +226,8 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # Unione 10.3.14 (F1, F3, F4, F5 con F2): 1153 + 20 di F2 - 2 (nel giro dei rimandi nella forma 2 di C2-N5
     # ``ora_invio_comando`` all'inizio del giro e l'attesa dopo la rilettura hanno lo stesso testo dei cicli di
     # conferma; la condizione della rilettura del Rimando anche)
-    assert len(inv.posti) == 1171
+    # 10.3.14 (correzione R1 del Registro Comandi e Scelte, classe R2): +1, la variabile ``tasto_non_eseguito``
+    assert len(inv.posti) == 1172
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

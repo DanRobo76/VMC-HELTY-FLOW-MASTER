@@ -37,26 +37,26 @@ async def s1573(r):
 async def s1574(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_interna'), 'title': Modello(M.m0840), 'message': "Aggiornare Manualmente l'Entità Temperatura Interna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_interna'), 'title': Modello(M.m0841), 'message': "Aggiornare Manualmente l'Entità Temperatura Interna"})
 
 
 async def s1575(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1047)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1048)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_internal_entity')]})
 
 
 async def s1576(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1047)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1048)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_interna')})
 
 
 async def s1577(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m1050)}, {'entity_id': [c.N('input_select.vmc_master_selected_humidity_external_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m1051)}, {'entity_id': [c.N('input_select.vmc_master_selected_humidity_external_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
     if r.prova((k0785, )):
@@ -84,7 +84,7 @@ async def s1578(r):
 async def s1579(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m1051)}, {'entity_id': [c.N('input_select.vmc_master_selected_humidity_external_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m1052)}, {'entity_id': [c.N('input_select.vmc_master_selected_humidity_external_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_esterna')})
 
 
@@ -100,26 +100,26 @@ async def s1580(r):
 async def s1581(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_esterna'), 'title': Modello(M.m0840), 'message': "Aggiornare Manualmente l'Entità Umidità Esterna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_esterna'), 'title': Modello(M.m0841), 'message': "Aggiornare Manualmente l'Entità Umidità Esterna"})
 
 
 async def s1582(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1055)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_external_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1056)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_external_entity')]})
 
 
 async def s1583(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1055)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_external_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1056)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_external_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_esterna')})
 
 
 async def s1584(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m1058)}, {'entity_id': [c.N('input_select.vmc_master_selected_humidity_internal_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m1059)}, {'entity_id': [c.N('input_select.vmc_master_selected_humidity_internal_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
     if r.prova((k0790, )):
@@ -147,7 +147,7 @@ async def s1585(r):
 async def s1586(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m1059)}, {'entity_id': [c.N('input_select.vmc_master_selected_humidity_internal_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m1060)}, {'entity_id': [c.N('input_select.vmc_master_selected_humidity_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_interna')})
 
 
@@ -163,26 +163,26 @@ async def s1587(r):
 async def s1588(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_interna'), 'title': Modello(M.m0840), 'message': "Aggiornare Manualmente l'Entità Umidità Interna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_interna'), 'title': Modello(M.m0841), 'message': "Aggiornare Manualmente l'Entità Umidità Interna"})
 
 
 async def s1589(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1063)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1064)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_internal_entity')]})
 
 
 async def s1590(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1063)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1064)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_interna')})
 
 
 async def s1591(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m1066)}, {'entity_id': [c.N('input_select.vmc_master_selected_co2_internal_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m1067)}, {'entity_id': [c.N('input_select.vmc_master_selected_co2_internal_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
     if r.prova((k0795, )):
@@ -210,7 +210,7 @@ async def s1592(r):
 async def s1593(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m1067)}, {'entity_id': [c.N('input_select.vmc_master_selected_co2_internal_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m1068)}, {'entity_id': [c.N('input_select.vmc_master_selected_co2_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_co2_interna')})
 
 
@@ -226,26 +226,26 @@ async def s1594(r):
 async def s1595(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_co2_interna'), 'title': Modello(M.m0840), 'message': "Aggiornare Manualmente l'Entità CO2 Interna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_co2_interna'), 'title': Modello(M.m0841), 'message': "Aggiornare Manualmente l'Entità CO2 Interna"})
 
 
 async def s1596(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1071)}, {'entity_id': [c.N('input_text.vmc_master_last_co2_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1072)}, {'entity_id': [c.N('input_text.vmc_master_last_co2_internal_entity')]})
 
 
 async def s1597(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1071)}, {'entity_id': [c.N('input_text.vmc_master_last_co2_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1072)}, {'entity_id': [c.N('input_text.vmc_master_last_co2_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_co2_interna')})
 
 
 async def s1598(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m1074)}, {'entity_id': [c.N('input_select.vmc_master_selected_notification_device')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m1075)}, {'entity_id': [c.N('input_select.vmc_master_selected_notification_device')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
     if r.prova((k0801, )):
@@ -273,7 +273,7 @@ async def s1599(r):
 async def s1600(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m1075)}, {'entity_id': [c.N('input_select.vmc_master_selected_notification_device')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m1076)}, {'entity_id': [c.N('input_select.vmc_master_selected_notification_device')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica')})
 
 
@@ -299,32 +299,32 @@ async def s1602(r):
 async def s1603(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 1 choose 0 > 1 then > 0 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica'), 'title': Modello(M.m0840), 'message': "Aggiornare Manualmente l'Entità Dispositivo di Notifica"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica'), 'title': Modello(M.m0841), 'message': "Aggiornare Manualmente l'Entità Dispositivo di Notifica"})
 
 
 async def s1604(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 1 choose 0 > 1 then > 0 else
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica'), 'title': Modello(M.m0840), 'message': "Nessun cellulare con l'app Home Assistant: installare l'app sul cellulare, accedere a Home Assistant e poi scegliere il cellulare nella finestra «Opzioni - Sensori da Selezionare», «Seleziona Dispositivo per Invio Notifica»"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica'), 'title': Modello(M.m0841), 'message': "Nessun cellulare con l'app Home Assistant: installare l'app sul cellulare, accedere a Home Assistant e poi scegliere il cellulare nella finestra «Opzioni - Sensori da Selezionare», «Seleziona Dispositivo per Invio Notifica»"})
 
 
 async def s1605(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1080)}, {'entity_id': [c.N('input_text.vmc_master_last_notification_device')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1081)}, {'entity_id': [c.N('input_text.vmc_master_last_notification_device')]})
 
 
 async def s1606(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1080)}, {'entity_id': [c.N('input_text.vmc_master_last_notification_device')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1081)}, {'entity_id': [c.N('input_text.vmc_master_last_notification_device')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica')})
 
 
 async def s1607(r):
     # script vmc_master_aggiorna_elenco_entita_media_player
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m1083)}, {'entity_id': [c.N('input_select.vmc_master_selected_media_player_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m1084)}, {'entity_id': [c.N('input_select.vmc_master_selected_media_player_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
     if r.prova((k0806, )):
@@ -352,7 +352,7 @@ async def s1608(r):
 async def s1609(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m1084)}, {'entity_id': [c.N('input_select.vmc_master_selected_media_player_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m1085)}, {'entity_id': [c.N('input_select.vmc_master_selected_media_player_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player')})
 
 
@@ -378,25 +378,25 @@ async def s1611(r):
 async def s1612(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 1 choose 0 > 1 then > 0 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player'), 'title': Modello(M.m0840), 'message': "Aggiornare Manualmente l'Entità Media Player"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player'), 'title': Modello(M.m0841), 'message': "Aggiornare Manualmente l'Entità Media Player"})
 
 
 async def s1613(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 1 choose 0 > 1 then > 0 else
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player'), 'title': Modello(M.m0840), 'message': 'Nessun media player in Home Assistant: aggiungere il media player (per esempio un altoparlante smart) a Home Assistant e poi sceglierlo nella finestra «Opzioni - Audio», «Seleziona Media Player»'})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player'), 'title': Modello(M.m0841), 'message': 'Nessun media player in Home Assistant: aggiungere il media player (per esempio un altoparlante smart) a Home Assistant e poi sceglierlo nella finestra «Opzioni - Audio», «Seleziona Media Player»'})
 
 
 async def s1614(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1088)}, {'entity_id': [c.N('input_text.vmc_master_last_media_player_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1089)}, {'entity_id': [c.N('input_text.vmc_master_last_media_player_entity')]})
 
 
 async def s1615(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1088)}, {'entity_id': [c.N('input_text.vmc_master_last_media_player_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1089)}, {'entity_id': [c.N('input_text.vmc_master_last_media_player_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player')})
 
 
@@ -411,7 +411,7 @@ async def s1616(r):
 async def s1617(r):
     # script vmc_master_notifica_errore_temp_esterna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1091), {'title': Modello(M.m1092), 'message': Modello(M.m1093)})
+    await r.servizio(Modello(M.m1092), {'title': Modello(M.m1093), 'message': Modello(M.m1094)})
 
 
 async def s1618(r):
@@ -425,7 +425,7 @@ async def s1618(r):
 async def s1619(r):
     # script vmc_master_notifica_errore_temp_interna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1091), {'title': Modello(M.m1092), 'message': Modello(M.m1095)})
+    await r.servizio(Modello(M.m1092), {'title': Modello(M.m1093), 'message': Modello(M.m1096)})
 
 
 async def s1620(r):
@@ -439,7 +439,7 @@ async def s1620(r):
 async def s1621(r):
     # script vmc_master_notifica_errore_umidita_esterna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1091), {'title': Modello(M.m1092), 'message': Modello(M.m1096)})
+    await r.servizio(Modello(M.m1092), {'title': Modello(M.m1093), 'message': Modello(M.m1097)})
 
 
 async def s1622(r):
@@ -453,7 +453,7 @@ async def s1622(r):
 async def s1623(r):
     # script vmc_master_notifica_errore_umidita_interna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1091), {'title': Modello(M.m1092), 'message': Modello(M.m1097)})
+    await r.servizio(Modello(M.m1092), {'title': Modello(M.m1093), 'message': Modello(M.m1098)})
 
 
 async def s1624(r):
@@ -467,7 +467,7 @@ async def s1624(r):
 async def s1625(r):
     # script vmc_master_notifica_errore_co2_interna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1091), {'title': Modello(M.m1092), 'message': Modello(M.m1098)})
+    await r.servizio(Modello(M.m1092), {'title': Modello(M.m1093), 'message': Modello(M.m1099)})
 
 
 async def s1626(r):
@@ -481,7 +481,7 @@ async def s1626(r):
 async def s1627(r):
     # script vmc_master_notifica_cambio_filtro > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1091), {'title': Modello(M.m1092), 'message': Modello(M.m1099)})
+    await r.servizio(Modello(M.m1092), {'title': Modello(M.m1093), 'message': Modello(M.m1100)})
 
 
 async def s1628(r):
@@ -495,7 +495,7 @@ async def s1628(r):
 async def s1629(r):
     # script vmc_master_notifica_velocita_0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1091), {'title': Modello(M.m1092), 'message': Modello(M.m1100)})
+    await r.servizio(Modello(M.m1092), {'title': Modello(M.m1093), 'message': Modello(M.m1101)})
 
 
 async def s1630(r):
@@ -509,7 +509,7 @@ async def s1630(r):
 async def s1631(r):
     # script vmc_master_notifica_velocita_diversa_da_0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1091), {'title': Modello(M.m1092), 'message': Modello(M.m1100)})
+    await r.servizio(Modello(M.m1092), {'title': Modello(M.m1093), 'message': Modello(M.m1101)})
 
 
 async def s1632(r):
@@ -523,7 +523,7 @@ async def s1632(r):
 async def s1633(r):
     # script vmc_master_notifica_errore_media_player > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1091), {'title': Modello(M.m1092), 'message': Modello(M.m1103)})
+    await r.servizio(Modello(M.m1092), {'title': Modello(M.m1093), 'message': Modello(M.m1104)})
 
 
 async def s1634(r):
@@ -714,11 +714,11 @@ async def s1649(r):
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
     await r.servizio('timer.start', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_panic_button')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_avvisi'), c.N('input_boolean.vmc_master_notifica_status_vmc'), c.N('input_boolean.vmc_master_notifica_audio'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc'), c.N('input_boolean.vmc_master_avvio_home_assistant_in_corso_per_audio')]})
-    await r.attendi(M.m1106, timeout=timedelta(days=0, seconds=60, microseconds=0))
+    await r.attendi(M.m1107, timeout=timedelta(days=0, seconds=60, microseconds=0))
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]})
-    r.variabili({'delta_in_corso': Modello(M.m1107), 'congelamento_in_corso': Modello(M.m1108)})
+    r.variabili({'delta_in_corso': Modello(M.m1108), 'congelamento_in_corso': Modello(M.m1109)})
     await r.servizio(c.N('script.vmc_master_azzera_booleans'), {})
     r.verifica()
     if r.prova((k0812, )):
@@ -726,7 +726,7 @@ async def s1649(r):
     r.verifica()
     if r.prova((k0813, )):
         await r.sotto(s1651)
-    await r.attendi(M.m1111, timeout=timedelta(days=0, seconds=10, microseconds=0))
+    await r.attendi(M.m1112, timeout=timedelta(days=0, seconds=10, microseconds=0))
     r.verifica()
     if r.prova((k0814, )):
         await r.sotto(s1652)
@@ -828,12 +828,12 @@ async def s1657(r):
 async def s1658(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1659)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1659(r):
@@ -853,12 +853,12 @@ async def s1660(r):
 async def s1661(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 0 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1662)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1662(r):
@@ -879,12 +879,12 @@ async def s1663(r):
 async def s1664(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1665)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1665(r):
@@ -904,12 +904,12 @@ async def s1666(r):
 async def s1667(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1668)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1668(r):
@@ -943,12 +943,12 @@ async def s1670(r):
 async def s1671(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 1 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1672)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1672(r):
@@ -968,12 +968,12 @@ async def s1673(r):
 async def s1674(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 1 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1675)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1675(r):
@@ -993,12 +993,12 @@ async def s1676(r):
 async def s1677(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1678)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1678(r):
@@ -1018,12 +1018,12 @@ async def s1679(r):
 async def s1680(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1681)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1681(r):
@@ -1058,12 +1058,12 @@ async def s1683(r):
 async def s1684(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1685)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1685(r):
@@ -1083,12 +1083,12 @@ async def s1686(r):
 async def s1687(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1688)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1688(r):
@@ -1109,12 +1109,12 @@ async def s1689(r):
 async def s1690(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1691)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1691(r):
@@ -1134,12 +1134,12 @@ async def s1692(r):
 async def s1693(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1694)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1694(r):
@@ -1173,12 +1173,12 @@ async def s1696(r):
 async def s1697(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1698)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1698(r):
@@ -1198,12 +1198,12 @@ async def s1699(r):
 async def s1700(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1701)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1701(r):
@@ -1223,12 +1223,12 @@ async def s1702(r):
 async def s1703(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1704)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1704(r):
@@ -1248,12 +1248,12 @@ async def s1705(r):
 async def s1706(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 0 > 1 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1707)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1707(r):
@@ -1303,12 +1303,12 @@ async def s1710(r):
 async def s1711(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1712)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1712(r):
@@ -1329,12 +1329,12 @@ async def s1713(r):
 async def s1714(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1715)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1715(r):
@@ -1355,12 +1355,12 @@ async def s1716(r):
 async def s1717(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1718)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1718(r):
@@ -1380,12 +1380,12 @@ async def s1719(r):
 async def s1720(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1721)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1721(r):
@@ -1420,12 +1420,12 @@ async def s1723(r):
 async def s1724(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1725)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1725(r):
@@ -1446,12 +1446,12 @@ async def s1726(r):
 async def s1727(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1728)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1728(r):
@@ -1471,12 +1471,12 @@ async def s1729(r):
 async def s1730(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1731)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1731(r):
@@ -1496,12 +1496,12 @@ async def s1732(r):
 async def s1733(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1734)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1734(r):
@@ -1536,12 +1536,12 @@ async def s1736(r):
 async def s1737(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1738)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1738(r):
@@ -1561,12 +1561,12 @@ async def s1739(r):
 async def s1740(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1741)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1741(r):
@@ -1587,12 +1587,12 @@ async def s1742(r):
 async def s1743(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1744)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1744(r):
@@ -1612,12 +1612,12 @@ async def s1745(r):
 async def s1746(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1747)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1747(r):
@@ -1651,12 +1651,12 @@ async def s1749(r):
 async def s1750(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1751)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1751(r):
@@ -1676,12 +1676,12 @@ async def s1752(r):
 async def s1753(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1754)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1754(r):
@@ -1701,12 +1701,12 @@ async def s1755(r):
 async def s1756(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1757)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1757(r):
@@ -1726,12 +1726,12 @@ async def s1758(r):
 async def s1759(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 1 > 1 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1760)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1760(r):
@@ -1781,12 +1781,12 @@ async def s1763(r):
 async def s1764(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1765)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1765(r):
@@ -1807,12 +1807,12 @@ async def s1766(r):
 async def s1767(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1768)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1768(r):
@@ -1833,12 +1833,12 @@ async def s1769(r):
 async def s1770(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1771)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1771(r):
@@ -1858,12 +1858,12 @@ async def s1772(r):
 async def s1773(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1774)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1774(r):
@@ -1898,12 +1898,12 @@ async def s1776(r):
 async def s1777(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1778)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1778(r):
@@ -1924,12 +1924,12 @@ async def s1779(r):
 async def s1780(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1781)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1781(r):
@@ -1949,12 +1949,12 @@ async def s1782(r):
 async def s1783(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1784)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1784(r):
@@ -1974,12 +1974,12 @@ async def s1785(r):
 async def s1786(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1787)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1787(r):
@@ -2014,12 +2014,12 @@ async def s1789(r):
 async def s1790(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1791)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1791(r):
@@ -2039,12 +2039,12 @@ async def s1792(r):
 async def s1793(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1794)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1794(r):
@@ -2065,12 +2065,12 @@ async def s1795(r):
 async def s1796(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1797)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1797(r):
@@ -2090,12 +2090,12 @@ async def s1798(r):
 async def s1799(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1800)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1800(r):
@@ -2129,12 +2129,12 @@ async def s1802(r):
 async def s1803(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1804)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1804(r):
@@ -2154,12 +2154,12 @@ async def s1805(r):
 async def s1806(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1807)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1807(r):
@@ -2179,12 +2179,12 @@ async def s1808(r):
 async def s1809(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1810)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1810(r):
@@ -2204,12 +2204,12 @@ async def s1811(r):
 async def s1812(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 2 > 1 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1813)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1813(r):
@@ -2259,12 +2259,12 @@ async def s1816(r):
 async def s1817(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1818)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1818(r):
@@ -2285,12 +2285,12 @@ async def s1819(r):
 async def s1820(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1821)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1821(r):
@@ -2311,12 +2311,12 @@ async def s1822(r):
 async def s1823(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1824)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1824(r):
@@ -2336,12 +2336,12 @@ async def s1825(r):
 async def s1826(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1827)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1827(r):
@@ -2376,12 +2376,12 @@ async def s1829(r):
 async def s1830(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1831)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1831(r):
@@ -2402,12 +2402,12 @@ async def s1832(r):
 async def s1833(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1834)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1834(r):
@@ -2427,12 +2427,12 @@ async def s1835(r):
 async def s1836(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1837)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1837(r):
@@ -2452,12 +2452,12 @@ async def s1838(r):
 async def s1839(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1840)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1840(r):
@@ -2492,12 +2492,12 @@ async def s1842(r):
 async def s1843(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1844)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1844(r):
@@ -2517,12 +2517,12 @@ async def s1845(r):
 async def s1846(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1847)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1847(r):
@@ -2543,12 +2543,12 @@ async def s1848(r):
 async def s1849(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1850)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1850(r):
@@ -2568,12 +2568,12 @@ async def s1851(r):
 async def s1852(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1853)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1853(r):
@@ -2607,12 +2607,12 @@ async def s1855(r):
 async def s1856(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1857)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1857(r):
@@ -2632,12 +2632,12 @@ async def s1858(r):
 async def s1859(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1860)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1860(r):
@@ -2657,12 +2657,12 @@ async def s1861(r):
 async def s1862(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1863)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1863(r):
@@ -2682,12 +2682,12 @@ async def s1864(r):
 async def s1865(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1866)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1866(r):
@@ -2737,12 +2737,12 @@ async def s1869(r):
 async def s1870(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1871)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1871(r):
@@ -2763,12 +2763,12 @@ async def s1872(r):
 async def s1873(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1874)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1874(r):
@@ -2789,12 +2789,12 @@ async def s1875(r):
 async def s1876(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1877)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1877(r):
@@ -2814,12 +2814,12 @@ async def s1878(r):
 async def s1879(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1880)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1880(r):
@@ -2854,12 +2854,12 @@ async def s1882(r):
 async def s1883(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1884)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1884(r):
@@ -2880,12 +2880,12 @@ async def s1885(r):
 async def s1886(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1887)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1887(r):
@@ -2905,12 +2905,12 @@ async def s1888(r):
 async def s1889(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1890)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1890(r):
@@ -2930,12 +2930,12 @@ async def s1891(r):
 async def s1892(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1893)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1893(r):
@@ -2970,12 +2970,12 @@ async def s1895(r):
 async def s1896(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1897)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s1897(r):
@@ -2995,9 +2995,9 @@ async def s1898(r):
 async def s1899(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0417), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0076, )):
         await r.sotto(s1900)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0424), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})

@@ -1,0 +1,146 @@
+"""10.3.14, correzione R1 dei casi XAT rimasti dell'audit 1:1 della 10.3.13 pubblicata: Registro Comandi e Scelte.
+
+Classe R2 («lettura arrivata dopo l'invio del tasto», 17 casi XAT, es. XAT|300): l'utente sceglie Y dall'App Air Guard o
+dal telecomando della VMC e subito dopo preme Z nella finestra Telecomando; la lettura di Y arriva DOPO l'invio del tasto Z,
+quando la VMC non ha ancora eseguito Z (lo esegue dopo, nell'ordine di arrivo). Il Registro scriveva Y come Ultima Scelta
+SOPRA il tasto Z ancora in viaggio; poi la lettura di Z era spiegata dal tasto: l'Ultima Scelta restava Y, ma l'ultima
+velocità scelta (e quella che la VMC ha alla fine) è Z. Così a fine allerta, con Z = velocità dell'allerta («non cambia
+nulla», Foglio F6, D6, A21; A28 N.B. per la Velocità 1 nell'attesa della ripresa degli Inquinanti), il ramo della
+velocità dell'allerta scelta nell'attesa non partiva e la scelta Y si perdeva. Dalla 10.3.14 una velocità letta mentre
+l'Ultima Scelta è un tasto della finestra Telecomando ancora in viaggio e mandato da meno della latenza (il tempo
+impiegato dalla VMC per l'ultimo comando eseguito: la VMC non può ancora averlo eseguito) è stata scelta prima del tasto e
+non lo sostituisce come Ultima Scelta.
+
+Classe R3 forma b (A28, «Velocità 1 letta presa per una copia del comando 1», es. XAT|1174): nell'attesa della ripresa
+degli Inquinanti l'utente sceglie Y dal telecomando della VMC e poi la Velocità 1. La lettura di Y arriva almeno la latenza
+dopo la copia del comando 1 (la VMC l'aveva già eseguita, senza cambiare velocità) ma prima della latenza più 1 s: la
+copia restava in viaggio «in dubbio» per la latenza più 10 s e spiegava la lettura della Velocità 1 scelta dall'utente
+(Ultima Scelta = Y: la ripresa portava a 0 o il Rimando della Scelta rimandava Y). Dalla 10.3.14 un comando o un tasto in
+dubbio non spiega più la lettura della sua velocità se dopo il suo invio è arrivata, almeno la latenza dopo l'invio, la
+lettura di un'altra velocità (Foglio A27 N.B.: una velocità scelta dall'App o dal telecomando della VMC «viene letta e
+rimandata; va persa solo se dura meno di un secondo o se si sceglie la velocità che la VMC ha ancora»; A28 N.B.).
+
+Le prove fanno girare il Registro del package passo per passo nei due modi, Home Assistant e nativo (stessi aiutanti dopo
+ogni evento: ``tests/test_v10313_registro.py``). Su 101feae (codice unito delle correzioni 10.3.14 prima di R1) e sulla
+10.3.13 (1db8d7d) falliscono le prove con «rilievo» nel nome e passano quelle con «controllo».
+"""
+
+from __future__ import annotations
+
+import pytest
+from homeassistant.core import HomeAssistant
+
+from .test_v10313_registro import IN_VIAGGIO, INIZIO, SCELTA, _scelta, _scelte_lette, _sequenza
+
+# ------------------------------------------------------------------------------------------------ R2
+# come XAT|300 (Lim. Δ PdR da 2, VMC 1,7 s): comando 0 dell'allerta eseguito (latenza 2,0 s); nell'attesa della fine il
+# telecomando della VMC sceglie Iperventilazione, il tasto 0 della finestra parte 0,23 s prima della lettura di 5 (la
+# VMC non l'ha ancora eseguito: lo esegue dopo, letto a 15,0 s)
+R2_XAT_300 = [("lettura", 0.0, 2), ("comando", 1.0, 0), ("lettura", 3.0, 0), ("tasto", 10.0, 0), ("lettura", 10.3, 5),
+              ("lettura", 15.0, 0)]
+# altri valori: VMC lenta (latenza 4,5 s), Velocità 4 dal telecomando letta 3,0 s dopo il tasto 1 (Δ Temp.)
+R2_NUOVA = [("lettura", 0.0, 3), ("comando", 1.0, 1), ("lettura", 5.5, 1), ("tasto", 20.0, 1), ("lettura", 23.0, 4),
+            ("lettura", 26.0, 1)]
+
+
+@pytest.mark.parametrize(("nome", "eventi", "tasto"), [
+    ("XAT|300", R2_XAT_300, "00000"),
+    ("latenza 4,5", R2_NUOVA, "00001"),
+])
+async def test_rilievo_r2_lettura_arrivata_dopo_l_invio_del_tasto(hass: HomeAssistant, freezer, nome: str,
+                                                                   eventi: list[tuple], tasto: str) -> None:
+    """R2: la velocità letta dopo l'invio del tasto, prima che la VMC possa eseguirlo, è stata scelta prima del tasto:
+    l'Ultima Scelta resta il tasto (su 101feae: la lettura scritta sopra il tasto, Ultima Scelta = velocità letta)."""
+    dopo = _sequenza(hass, freezer, eventi)
+    assert _scelte_lette(dopo) == [], nome
+    assert _scelta(dopo[-1][SCELTA]) == (tasto, "scheda"), nome
+    assert dopo[-1][SCELTA].split("|")[1] == str(INIZIO + eventi[3][1]), nome
+
+
+@pytest.mark.parametrize(("nome", "eventi", "attesa", "lette"), [
+    # la lettura arriva 5,0 s dopo il tasto, almeno la latenza di 4,5 s: la VMC ha già eseguito il tasto e la velocità
+    # letta è stata scelta dopo: è l'Ultima Scelta (regola di sempre)
+    ("tasto già eseguito", [*R2_NUOVA[:4], ("lettura", 25.0, 4)], ("00004", "lettura"), ["00004"]),
+    # al bordo esatto della latenza (4,5 s): come sopra
+    ("bordo della latenza", [*R2_NUOVA[:4], ("lettura", 24.5, 4)], ("00004", "lettura"), ["00004"]),
+    # latenza non ancora nota (nessun comando eseguito): regola di sempre
+    ("latenza non nota", [("lettura", 0.0, 3), ("tasto", 1.0, 1), ("lettura", 1.5, 4)], ("00004", "lettura"),
+     ["00004"]),
+    # l'ultima scelta è un tasto ma non è più in viaggio (letto ed eseguito): la velocità letta dopo è una scelta
+    ("tasto letto", [*R2_NUOVA[:3], ("tasto", 20.0, 2), ("lettura", 21.0, 2), ("lettura", 22.0, 4)],
+     ("00004", "lettura"), ["00004"]),
+    # il comando in viaggio è dell'automazione, non un tasto: la velocità letta è una scelta (Rimando della Scelta)
+    ("comando dell'automazione", [*R2_NUOVA[:3], ("comando", 20.0, 2), ("lettura", 21.0, 4)], ("00004", "lettura"),
+     ["00004"]),
+])
+async def test_controllo_r2(hass: HomeAssistant, freezer, nome: str, eventi: list[tuple], attesa: tuple[str, str],
+                            lette: list[str]) -> None:
+    """Controlli (anche su 101feae): senza un tasto ancora in viaggio e mandato da meno della latenza le regole non
+    cambiano."""
+    dopo = _sequenza(hass, freezer, eventi)
+    assert _scelta(dopo[-1][SCELTA]) == attesa, nome
+    assert _scelte_lette(dopo) == lette, nome
+
+
+# ------------------------------------------------------------------------------------------------ R3 (forma b)
+# come XAT|1174 (CO2 da 0, VMC 0,71 s, latenza 1,0 s): copia del comando 1 a 10,0 s (VMC già a 1); Velocità 3 dal
+# telecomando della VMC letta 1,0 s dopo la copia (la latenza: la copia era già eseguita); Velocità 1 dal telecomando
+# letta a 15,0 s: è una scelta
+R3_XAT_1174 = [("lettura", 0.0, 0), ("comando", 1.0, 1), ("lettura", 2.0, 1), ("comando", 10.0, 1),
+               ("lettura", 11.0, 3), ("lettura", 15.0, 1)]
+# altri valori: latenza 2,5 s, Velocità 4 letta 2,8 s dopo la copia, Velocità 1 letta 9,0 s dopo la copia
+R3_NUOVA = [("lettura", 0.0, 0), ("comando", 1.0, 1), ("lettura", 3.5, 1), ("comando", 10.0, 1), ("lettura", 12.8, 4),
+            ("lettura", 19.0, 1)]
+# le sequenze dei controlli della 10.3.13 e di C2-N3 con la scelta letta almeno la latenza dopo la copia: la copia (o il
+# comando) resta in viaggio in dubbio ma non spiega più la lettura della sua velocità
+R3_COPIA_1_7 = [("lettura", 0.0, 3), ("comando", 0.2, 1), ("lettura", 1.0, 1), ("comando", 1.2, 1), ("lettura", 2.9, 2),
+                ("lettura", 5.0, 1)]
+R3_CODA = [("lettura", 0.0, 1), ("comando", 1.0, 0), ("comando", 5.0, 0), ("comando", 7.0, 3), ("lettura", 6.0, 0),
+           ("lettura", 10.0, 5), ("lettura", 19.9, 0)]
+
+
+@pytest.mark.parametrize(("nome", "eventi", "lette"), [
+    ("XAT|1174", R3_XAT_1174, ["00003", "00001"]),
+    ("latenza 2,5", R3_NUOVA, ["00004", "00001"]),
+    ("copia 1,7 s prima (C2-N3)", R3_COPIA_1_7, ["00002", "00001"]),
+    ("coda della 10.3.13", R3_CODA, ["00005", "00000"]),
+])
+async def test_rilievo_r3_copia_in_dubbio_gia_eseguita(hass: HomeAssistant, freezer, nome: str, eventi: list[tuple],
+                                                       lette: list[str]) -> None:
+    """R3 forma b: la copia in dubbio non spiega la lettura della sua velocità dopo la lettura di un'altra velocità
+    arrivata almeno la latenza dopo il suo invio; la velocità letta è una scelta (su 101feae: spiegata dalla copia)."""
+    dopo = _sequenza(hass, freezer, eventi)
+    assert _scelte_lette(dopo) == lette, nome
+    assert _scelta(dopo[-1][SCELTA]) == (lette[-1], "lettura"), nome
+
+
+@pytest.mark.parametrize(("nome", "eventi", "attesa", "lette"), [
+    # Velocità 4 letta 2,3 s dopo la copia (meno della latenza di 2,5 s: la copia può essere ancora in viaggio), poi la
+    # copia arriva (Velocità 1 letta 3,5 s dopo l'invio): la spiega (Foglio A27 N.B.: la scelta 4 resta e il Rimando la
+    # rimanda)
+    ("copia arrivata dopo la scelta", [*R3_NUOVA[:4], ("lettura", 12.3, 4), ("lettura", 13.5, 1)],
+     ("00004", "lettura"), ["00004"]),
+    # come sopra, con la Velocità 1 letta 9,0 s dopo la copia: entro la latenza più 10 s la copia in dubbio la spiega
+    # ancora (regola della 10.3.13, invariata)
+    ("entro latenza + 10 s", [*R3_NUOVA[:4], ("lettura", 12.3, 4), ("lettura", 19.0, 1)], ("00004", "lettura"),
+     ["00004"]),
+    # un comando non in dubbio (mandato dopo la scelta) spiega sempre la sua velocità
+    ("comando dopo la scelta", [*R3_NUOVA[:5], ("comando", 13.0, 1), ("lettura", 14.0, 1)], ("00004", "lettura"),
+     ["00004"]),
+])
+async def test_controllo_r3(hass: HomeAssistant, freezer, nome: str, eventi: list[tuple], attesa: tuple[str, str],
+                            lette: list[str]) -> None:
+    """Controlli (anche su 101feae): con la scelta letta prima della latenza dall'invio la copia in dubbio spiega ancora
+    la lettura della sua velocità."""
+    dopo = _sequenza(hass, freezer, eventi)
+    assert _scelta(dopo[-1][SCELTA]) == attesa, nome
+    assert _scelte_lette(dopo) == lette, nome
+
+
+async def test_controllo_r3_copia_resta_in_viaggio_in_dubbio(hass: HomeAssistant, freezer) -> None:
+    """Controllo (anche su 101feae): con la scelta letta fra la latenza e la latenza più 1 s dopo la copia la copia resta
+    in viaggio in dubbio (bordo di C2-N3 invariato); è tolta solo dalla latenza più 1 s."""
+    dopo = _sequenza(hass, freezer, R3_COPIA_1_7[:5])
+    assert dopo[-1][IN_VIAGGIO] == f"0.8|1@{INIZIO + 1.2}@"
+    dopo = _sequenza(hass, freezer, [*R3_COPIA_1_7[:4], ("lettura", 3.0, 2)])
+    assert dopo[-1][IN_VIAGGIO] == "0.8"

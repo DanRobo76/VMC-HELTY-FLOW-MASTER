@@ -117,10 +117,15 @@ async def test_rilievo_c2_n3_copia_in_dubbio_scaduta_al_bordo(hass: HomeAssistan
 
 
 @pytest.mark.parametrize(("nome", "eventi", "attesa", "lette"), [
-    # 0,1 s prima del bordo: la copia resta in dubbio e spiega il ritorno a 1 (regola della 10.3.13, invariata)
-    ("copia 1,7 s prima", [*C2_N3_A[:4], ("lettura", 2.9, 2), ("lettura", 5.0, 1)], ("00002", "lettura"), ["00002"]),
-    # 0,1 s prima della scadenza: la copia in dubbio spiega ancora la lettura della sua velocità
-    ("scadenza 10,7 s", [*C2_N3_SCADENZA[:5], ("lettura", 11.9, 1)], ("00002", "lettura"), ["00002"]),
+    # scelta letta 0,7 s dopo la copia (meno della latenza di 0,8 s: la copia può essere ancora in viaggio): la copia
+    # resta in dubbio e spiega il ritorno a 1 (regola della 10.3.13, invariata). 10.3.14 (correzione R1, classe R3): con
+    # la scelta letta almeno la latenza dopo la copia (per esempio 1,7 s, 0,1 s prima del bordo della latenza + 1 s) la
+    # copia resta in viaggio in dubbio ma era già eseguita e non spiega più il ritorno (tests/test_v10314_registro_tasti.py)
+    ("copia 0,7 s prima", [*C2_N3_A[:4], ("lettura", 1.9, 2), ("lettura", 5.0, 1)], ("00002", "lettura"), ["00002"]),
+    # 0,1 s prima della scadenza: la copia in dubbio spiega ancora la lettura della sua velocità (scelta letta 0,7 s dopo
+    # la copia, come sopra)
+    ("scadenza 10,7 s", [*C2_N3_SCADENZA[:4], ("lettura", 1.9, 2), ("lettura", 11.9, 1)], ("00002", "lettura"),
+     ["00002"]),
     # 20 s esatti dopo un comando non eseguito: non è più in viaggio, la sua velocità letta è una scelta
     ("20 s esatti", [("lettura", 0.0, 2), ("comando", 1.3, 4), ("lettura", 21.3, 4)], ("00004", "lettura"), ["00004"]),
     ("19,9 s", [("lettura", 0.0, 2), ("comando", 1.3, 4), ("lettura", 21.2, 4)], None, []),
@@ -160,11 +165,15 @@ async def test_rilievo_c1_n5_comando_eseguito_non_letto(hass: HomeAssistant, fre
 
 
 @pytest.mark.parametrize(("nome", "eventi", "attesa", "lette"), [
-    # il comando 4 è ancora in viaggio alla scelta dall'App e arriva 2,6 s dopo l'invio: non è una scelta (Foglio A27 N.B.:
-    # la scelta 2 resta e il Rimando della Scelta la rimanda)
-    ("comando arrivato dopo la scelta", [*C1_N5_NUOVA[:5], ("lettura", 12.6, 4)], ("00002", "lettura"), ["00002"]),
+    # il comando 4 è ancora in viaggio alla scelta dall'App (letta 2,0 s dopo l'invio, meno della latenza di 2,5 s) e
+    # arriva 2,6 s dopo l'invio: non è una scelta (Foglio A27 N.B.: la scelta 2 resta e il Rimando della Scelta la
+    # rimanda). 10.3.14 (correzione R1, classe R3): con la scelta letta almeno la latenza dopo l'invio il comando era già
+    # eseguito (tests/test_v10314_registro_tasti.py)
+    ("comando arrivato dopo la scelta", [*C1_N5_NUOVA[:4], ("lettura", 12.0, 2), ("lettura", 12.6, 4)],
+     ("00002", "lettura"), ["00002"]),
     # ritorno dall'App prima della latenza più 10 s: il comando in dubbio lo spiega ancora (come le copie della 10.3.13)
-    ("ritorno entro latenza + 10 s", [*C1_N5_NUOVA[:5], ("lettura", 22.4, 4)], ("00002", "lettura"), ["00002"]),
+    ("ritorno entro latenza + 10 s", [*C1_N5_NUOVA[:4], ("lettura", 12.0, 2), ("lettura", 22.4, 4)],
+     ("00002", "lettura"), ["00002"]),
     # scelta letta dopo letture fallite: i comandi in viaggio restano 20 s (correzione 9d5bed7 della 10.3.13)
     ("dopo letture fallite", [*C1_N5_NUOVA[:4], ("lettura", 11.0, "unavailable"), ("lettura", 13.0, 2),
                               ("lettura", 25.0, 4)], ("00002", "lettura"), ["00002"]),

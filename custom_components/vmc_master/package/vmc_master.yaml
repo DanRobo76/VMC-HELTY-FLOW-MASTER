@@ -4014,7 +4014,7 @@ input_text:
     icon: mdi:timer-sand
 ################### Fine Creazione Testi per il Countdown in Scheda delle Attese dell'Automazione ###################
 ################### Inizio Creazione Registro dei Comandi e delle Scelte di Velocità (9.0.0b38) ###################
-  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 400 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 552 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
+  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 401 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 552 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
     name: "Ultima Scelta di Velocità dell'Utente"
     initial: ""
     max: 255
@@ -38671,9 +38671,13 @@ automation:
       velocità se mandati da almeno il tempo impiegato dalla VMC per l'ultimo comando eseguito (se noto) più 1
       secondo, altrimenti restano in viaggio solo fino a quel tempo più 10 secondi; se la velocità letta prima era una
       lettura valida, anche gli altri comandi e tasti in viaggio restano in viaggio solo fino a quel tempo più 10 secondi
-      (la VMC può averli già eseguiti prima della scelta). Annota come scelta dell'utente (App
+      (la VMC può averli già eseguiti prima della scelta); un comando o un tasto in dubbio non spiega più la lettura della
+      sua velocità se dopo il suo invio è arrivata, almeno quel tempo dopo l'invio, la lettura di un'altra velocità (la
+      VMC lo aveva già eseguito). Annota come scelta dell'utente (App
       Air Guard o telecomando della VMC) una velocità letta che cambia senza un comando o un tasto in viaggio con quella
-      velocità, anche quando
+      velocità, salvo quando l'ultima scelta è un tasto della finestra Telecomando ancora in viaggio e mandato da meno
+      del tempo impiegato dalla VMC per l'ultimo comando eseguito (la VMC non può ancora averlo eseguito: la velocità
+      letta è stata scelta prima del tasto e l'ultima scelta resta il tasto), anche quando
       è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima (anche dopo un avvio di Home
       Assistant, quando il Registro riparte vuoto: alla prima lettura fallita annota l'ultima velocità letta), salvo
       la Velocità 1 letta senza un comando dopo le letture fallite (la gestisce la Ripartenza della VMC: non è una
@@ -38768,17 +38772,30 @@ automation:
           {%- endif -%}
         {%- endfor -%}
         {{ ns.l }}
-      spiegata: >-                                                              # 10.3.13: POSIZIONE DEL PRIMO COMANDO O TASTO IN VIAGGIO CON LA VELOCITA' LETTA (-1 = NESSUNO: LA VELOCITA' NON E' STATA MANDATA)
+      spiegata: >-                                                              # 10.3.13: POSIZIONE DEL PRIMO COMANDO O TASTO IN VIAGGIO CON LA VELOCITA' LETTA (-1 = NESSUNO: LA VELOCITA' NON E' STATA MANDATA); 10.3.14 (CORREZIONE R1, CLASSE R3): UN COMANDO O TASTO IN DUBBIO NON SPIEGA LA LETTURA SE DOPO IL SUO INVIO E' ARRIVATA, ALMENO LA LATENZA DOPO L'INVIO, LA LETTURA DI UN'ALTRA VELOCITA' (ERA GIA' ESEGUITO: LA VELOCITA' 1 SCELTA DAL TELECOMANDO DELLA VMC NELL'ATTESA DELLA RIPRESA DEGLI INQUINANTI NON E' PIU' PRESA PER LA COPIA DEL COMANDO 1, XAT|1174)
         {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
-        {%- set ns = namespace(i=-1) -%}
-        {%- for e in in_viaggio -%}{%- if ns.i < 0 and a | length > 1 and (a[1] | int(-1)) == e[0] -%}{%- set ns.i = loop.index0 -%}{%- endif -%}{%- endfor -%}
+        {%- set ns = namespace(i=-1, eseguito=false) -%}
+        {%- for e in in_viaggio -%}{%- if ns.i < 0 and a | length > 1 and (a[1] | int(-1)) == e[0] -%}
+          {%- set ns.eseguito = false -%}
+          {%- if e[2] and latenza >= 0 -%}{%- for t in letture -%}{%- if loop.index0 != e[0] and (t - e[1]) | round(1) >= latenza | round(1) -%}{%- set ns.eseguito = true -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+          {%- if not ns.eseguito -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
+        {%- endif -%}{%- endfor -%}
         {{ ns.i }}
+      tasto_non_eseguito: >-                                                    # 10.3.14 (CORREZIONE R1, CLASSE R2): ULTIMA SCELTA = TASTO DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO E MANDATO DA MENO DELLA LATENZA (LA VMC NON PUO' ANCORA AVERLO ESEGUITO: UNA VELOCITA' LETTA ORA E' STATA SCELTA PRIMA DEL TASTO E NON LO SOSTITUISCE COME ULTIMA SCELTA, XAT|300)
+        {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+        {%- set ns = namespace(t=false) -%}
+        {%- if s | length > 2 and s[2] == 'scheda' and latenza >= 0 -%}
+          {%- for e in in_viaggio -%}{%- if ('0000' ~ e[0]) == s[0] and (e[1] - (s[1] | float(0))) | abs < 0.05 and (ora - e[1]) | round(1) < latenza | round(1) -%}{%- set ns.t = true -%}{%- endif -%}{%- endfor -%}
+        {%- endif -%}
+        {{ ns.t }}
     actions:
       - alias: >-
           Lettura passata a un'altra velocità (anche dopo letture fallite o all'avvio, se diversa dall'ultima velocità
           letta) -> ora annotata per quella velocità; il primo comando o tasto in viaggio con quella velocità e quelli
-          mandati prima sono eseguiti (se nessuno ha quella velocità, quelli in testa con la velocità letta prima e
-          mandati da almeno il tempo impiegato dalla VMC per l'ultimo comando eseguito, se noto, più 1 secondo; quelli
+          mandati prima sono eseguiti (non uno in dubbio se dopo il suo invio è arrivata, almeno il tempo impiegato dalla
+          VMC per l'ultimo comando eseguito dopo l'invio, la lettura di un'altra velocità: era già eseguito; se nessuno
+          ha quella velocità, quelli in testa con la velocità letta prima e mandati da almeno il tempo impiegato dalla VMC
+          per l'ultimo comando eseguito, se noto, più 1 secondo; quelli
           più recenti, e dopo una lettura valida anche gli altri, restano in viaggio solo fino a quel tempo più 10 secondi)
         if:
           - condition: template
@@ -38843,7 +38860,10 @@ automation:
               cui arrivano) -> scelta dall'App Air Guard o dal
               telecomando della VMC; vale anche per la prima velocità letta dopo letture fallite, se diversa dall'ultima letta
               prima, salvo la Velocità 1 letta senza un comando dopo le letture fallite (la gestisce la Ripartenza
-              della VMC: non è una scelta) e salvo le
+              della VMC: non è una scelta), salvo la velocità letta con l'ultima scelta che è un tasto della finestra
+              Telecomando ancora in viaggio e mandato da meno del tempo impiegato dalla VMC per l'ultimo comando eseguito (la
+              VMC non può ancora averlo eseguito: la velocità letta è stata scelta prima del tasto, che resta l'ultima
+              scelta) e salvo le
               letture fallite iniziate prima della fine del riallineamento delle allerte dopo un avvio di Home Assistant (la
               prima lettura dopo l'avvio non è una scelta) [Foglio Logiche A23 e A27]
             conditions:
@@ -38853,13 +38873,13 @@ automation:
                   {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
                   {%- if da | length > 1 and a | length > 1 and a[1] != da[1] and a[1] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] -%}
-                    {{ spiegata < 0 }}
+                    {{ spiegata < 0 and not tasto_non_eseguito }}
                   {%- elif a | length > 1 and a[1] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007']
                         and trigger.from_state is not none and trigger.from_state.state == 'unavailable'
                         and ultima >= 0 and (a[1] | int) != ultima
                         and (fase is none or (fase.state | float(0) == 0
                              and as_timestamp(trigger.from_state.last_changed) > as_timestamp(fase.last_changed))) -%}
-                    {{ spiegata < 0 }}
+                    {{ spiegata < 0 and not tasto_non_eseguito }}
                   {%- else -%}
                     false
                   {%- endif -%}
