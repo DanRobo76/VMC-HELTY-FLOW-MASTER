@@ -32,6 +32,7 @@ correzione, tranne quelle con «controllo» nel nome, che passano su tutte e due
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pytest
@@ -414,3 +415,165 @@ async def test_controllo_limite_gamut_b_sulla_lampadina(
     await _servizio(hass, "light", "turn_on", alfa.entity_id, hs_color=list(hs))
     await _avanza(hass, freezer, 3)
     assert segnale_._correzioni.get(alfa.entity_id, 0) == correzioni  # noqa: SLF001
+
+
+# =========================== 5. C3-N1: il limite rimasto (la resa «gamut B» dalla sua app)
+LIMITE_APP_IT = (
+    "Se entro 5 secondi da un comando del segnale l'app di una lampadina che mostra i colori"
+    " pieni mette proprio il colore che mostra una «gamut B» (verde-lime al posto del verde,"
+    " lavanda al posto dell'azzurro, rosso-arancio al posto del rosso, fino a 2 punti di"
+    " distanza nel cerchio dei colori con la saturazione da 0 a 100), quel colore resta e la"
+    " lampadina vale come una «gamut B» fino al prossimo colore del segnale: così risponde una"
+    " «gamut B» con ZHA o MQTT."
+)
+LIMITE_APP_EN = (
+    "If within 5 seconds of a signal command the app of a bulb that shows full colours sets"
+    " exactly the colour a «gamut B» bulb shows (lime instead of the green, lavender instead of"
+    " the light blue, orange-red instead of the red, up to 2 points away on the colour wheel"
+    " with saturation 0-100), that colour stays and the bulb counts as a «gamut B» one until the"
+    " next signal colour: this is how a «gamut B» bulb answers with ZHA or MQTT."
+)
+
+
+def test_limite_colore_gamut_b_dalla_sua_app_nei_testi() -> None:
+    """La voce 23 e i due README (IT ed EN) dicono il limite rimasto, con i numeri del motore:
+    5 s (``RICORDO_CHIAMATE_SECONDI``, il Context che Home Assistant dà agli stati dopo una
+    chiamata) e 2 punti (``TOLLERANZA_RICONOSCIMENTO``); le tre rese «gamut B» riconoscibili
+    sono quelle del verde, dell'azzurro e del rosso. Prima la frase non c'era."""
+    assert segnale.RICORDO_CHIAMATE_SECONDI == 5
+    assert segnale.TOLLERANZA_RICONOSCIMENTO == 2.0
+    riconoscibili = [
+        nome
+        for nome, colore in (
+            ("verde", segnale.VERDE), ("azzurro", AZZURRO), ("rosso", ROSSO),
+            ("giallo", segnale.GIALLO), ("viola", segnale.VIOLA),
+        )
+        if segnale.gamut_riconosciuto(segnale.rese_hue(colore)[B], colore) == B
+    ]
+    assert riconoscibili == ["verde", "azzurro", "rosso"]
+    assert _voce(23).count(LIMITE_APP_IT) == 1
+    for percorso in README:
+        it, en = _it_en(percorso)
+        assert it.count(LIMITE_APP_IT) == 1 and LIMITE_APP_EN not in it, percorso
+        assert en.count(LIMITE_APP_EN) == 1 and LIMITE_APP_IT not in en, percorso
+
+
+class _ColoriPieni(LampadinaAColori):
+    """Una lampadina in xy che mostra i colori pieni (scrive l'xy chiesto da Home Assistant)."""
+
+
+class _OttimistaPiena(LampadinaOttimista):
+    """Una lampadina di un'integrazione ottimista che mostra i colori pieni."""
+
+
+def _resa_spostata(fisso: str, punti: float, direzione: float) -> tuple[float, float]:
+    """La resa «gamut B» del colore ``fisso`` spostata di ``punti`` nel cerchio dei colori."""
+    tinta, saturazione = segnale.rese_hue(tuple(FISSI[fisso][3]))[B]
+    x, y = segnale.nel_cerchio((tinta, saturazione))
+    x += punti * math.cos(math.radians(direzione))
+    y += punti * math.sin(math.radians(direzione))
+    return math.degrees(math.atan2(y, x)) % 360, math.hypot(x, y)
+
+
+async def _dalla_sua_app_dopo(
+    hass: HomeAssistant, banco, freezer, classe: type, fisso: str, secondi: float,
+    hs: tuple[float, float],
+) -> tuple[LampadinaAColori, SegnaleLuminoso]:
+    alfa = classe("alfa", ColorMode.XY)
+    segnale_ = await _fisso(hass, banco, freezer, [alfa], alfa.entity_id, fisso)
+    if isinstance(alfa, LampadinaOttimista):
+        alfa.vero()
+        await hass.async_block_till_done()
+    assert _turn_on(alfa) == 1
+    await _avanza(hass, freezer, secondi)
+    alfa.dalla_sua_app(xy_color=color_util.color_hs_to_xy(*hs))
+    await hass.async_block_till_done()
+    await _avanza(hass, freezer, 3)
+    return alfa, segnale_
+
+
+@pytest.mark.parametrize(
+    ("classe", "fisso", "secondi", "punti", "direzione"),
+    [
+        (_ColoriPieni, "verde", 5.0, 0, 0),
+        (_OttimistaPiena, "verde", 1.0, 1.9, 90),
+        (_ColoriPieni, "azzurro", 4.9, 1.9, 90),
+        (_OttimistaPiena, "azzurro", 5.0, 0, 0),
+        (_ColoriPieni, "rosso", 1.0, 0, 0),
+    ],
+)
+async def test_limite_colore_gamut_b_dalla_sua_app_resta(
+    hass: HomeAssistant, banco, freezer, classe: type, fisso: str, secondi: float, punti: float,
+    direzione: float,
+) -> None:
+    """Il limite scritto: la resa «gamut B» (entro 2 punti) che la sua app mette entro 5 s da
+    un comando del segnale su una lampadina che mostra i colori pieni resta (nessuna correzione)
+    e la lampadina vale come una «gamut B». Prima si rimetteva."""
+    alfa, segnale_ = await _dalla_sua_app_dopo(
+        hass, banco, freezer, classe, fisso, secondi, _resa_spostata(fisso, punti, direzione)
+    )
+    assert _turn_on(alfa) == 1
+    assert segnale_._correzioni == {}  # noqa: SLF001
+    assert segnale_._gamut == {alfa.entity_id: B}  # noqa: SLF001
+
+
+@pytest.mark.parametrize(
+    ("classe", "fisso", "secondi", "punti", "direzione"),
+    [
+        (_ColoriPieni, "verde", 5.1, 0, 0),
+        (_OttimistaPiena, "azzurro", 5.1, 0, 0),
+        (_ColoriPieni, "azzurro", 1.0, 2.1, 90),
+        (_OttimistaPiena, "verde", 1.0, 2.1, 90),
+        (_ColoriPieni, "rosso", 1.0, 2.1, 90),
+    ],
+)
+async def test_controllo_limite_colore_gamut_b_dalla_sua_app_si_rimette(
+    hass: HomeAssistant, banco, freezer, classe: type, fisso: str, secondi: float, punti: float,
+    direzione: float,
+) -> None:
+    """Controllo, oltre i numeri del limite: dopo 5 s, o a più di 2 punti dalla resa «gamut B»,
+    il colore della sua app si rimette (una correzione) e nessun gamut è imparato."""
+    alfa, segnale_ = await _dalla_sua_app_dopo(
+        hass, banco, freezer, classe, fisso, secondi, _resa_spostata(fisso, punti, direzione)
+    )
+    assert _turn_on(alfa) == 2
+    assert segnale_._correzioni == {alfa.entity_id: 1}  # noqa: SLF001
+    assert segnale_._gamut == {}  # noqa: SLF001
+
+
+async def test_limite_colore_gamut_b_dalla_sua_app_fino_al_prossimo_colore(
+    hass: HomeAssistant, banco, freezer
+) -> None:
+    """Il verde-lime della sua app 1 s dopo il verde resta e la lampadina vale come una «gamut
+    B»: 30 s dopo un verde-lime spostato di 5 punti resta anche lui. Il segnale passa
+    all'azzurro (la lampadina lo mostra pieno): il gamut si dimentica e il lavanda della sua app
+    10 s dopo si rimette. Un verde-lime di un'altra automazione di Home Assistant (non la sua
+    app) si rimette sempre. Prima il verde-lime della sua app si rimetteva."""
+    alfa, segnale_ = await _dalla_sua_app_dopo(
+        hass, banco, freezer, _ColoriPieni, "verde", 1.0, _resa_spostata("verde", 0, 0)
+    )
+    await _avanza(hass, freezer, 30)
+    alfa.dalla_sua_app(xy_color=color_util.color_hs_to_xy(*_resa_spostata("verde", 5, 90)))
+    await hass.async_block_till_done()
+    await _avanza(hass, freezer, 3)
+    assert _turn_on(alfa) == 1
+    assert segnale_._correzioni == {} and segnale_._gamut == {alfa.entity_id: B}  # noqa: SLF001
+    led, velocita, _testo_, _colore = FISSI["azzurro"]
+    _vmc(hass, led, velocita)
+    await hass.async_block_till_done()
+    await _avanza(hass, freezer, 10)
+    assert _turn_on(alfa) == 2 and segnale_._gamut == {}  # noqa: SLF001
+    alfa.dalla_sua_app(xy_color=color_util.color_hs_to_xy(*_resa_spostata("azzurro", 0, 0)))
+    await hass.async_block_till_done()
+    await _avanza(hass, freezer, 3)
+    assert _turn_on(alfa) == 3
+    assert segnale_._correzioni == {alfa.entity_id: 1}  # noqa: SLF001
+    _vmc(hass, "bianco", "Velocità 1")
+    await hass.async_block_till_done()
+    await _avanza(hass, freezer, 10)
+    assert _turn_on(alfa) == 4
+    lime = list(_resa_spostata("verde", 0, 0))
+    await _servizio(hass, "light", "turn_on", alfa.entity_id, hs_color=lime)
+    await _avanza(hass, freezer, 3)
+    assert _turn_on(alfa) == 6  # l'altra automazione e il colore rimesso
+    assert segnale_._correzioni == {alfa.entity_id: 1}  # noqa: SLF001

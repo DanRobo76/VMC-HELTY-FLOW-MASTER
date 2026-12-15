@@ -1228,14 +1228,24 @@ def _voce_segnale() -> tuple[str, ...]:
         # freddo (segnale.vicino_tagliato) e si rimette; 10.3.14 (audit della 10.3.13
         # pubblicata, C3-N2): i numeri esatti del motore (prima «sotto i 1300 K», «da 11300 K» e
         # «non resta»: restavano i bianchi fino a 1293 K e da 11296 K, e l'azzurro vicino verso
-        # il verde fino a 5 gradi), controllati da tests/test_v10314_segnale_gamut.py
+        # il verde fino a 5 gradi), controllati da tests/test_v10314_segnale_gamut.py; C3-N1: il
+        # limite della resa «gamut B» scritta dalla sua app entro 5 s da un comando
+        # (segnale.RICORDO_CHIAMATE_SECONDI) su una lampadina che mostra i colori pieni, entro 2
+        # (segnale.TOLLERANZA_RICONOSCIMENTO): è quello che scrive una «gamut B» di
+        # un'integrazione ottimista (segnale._chiesto), non si distingue
         "<br>• Se altri (un'app, una scena) cambiano il colore della lampadina o la rendono"
         f" bianca, la VMC rimette il colore del segnale (al massimo {s.CORREZIONI_MAX} volte per"
         " colore); un colore vicino resta. Una Hue «gamut B» (le prime Hue, fino al 2015)"
         " mostra i bianchi mandati come colore fino a 1293 K come il rosso e da 11296 K in su"
         " come l'azzurro: quei bianchi restano. Lì un azzurro vicino che tende al verde appare"
         " biancastro: resta fino a 5 gradi di tinta con saturazione da 80 in su (con"
-        " saturazione 60 fino a 2 gradi); da 6 gradi la VMC rimette il colore del segnale.",
+        " saturazione 60 fino a 2 gradi); da 6 gradi la VMC rimette il colore del segnale."
+        " Se entro 5 secondi da un comando del segnale l'app di una lampadina che mostra i"
+        " colori pieni mette proprio il colore che mostra una «gamut B» (verde-lime al posto"
+        " del verde, lavanda al posto dell'azzurro, rosso-arancio al posto del rosso, fino a 2"
+        " punti di distanza nel cerchio dei colori con la saturazione da 0 a 100), quel colore"
+        " resta e la lampadina vale come una «gamut B» fino al prossimo colore del segnale:"
+        " così risponde una «gamut B» con ZHA o MQTT.",
         # 10.3.7 (decisione del proprietario «Resta spenta, le altre vanno»)
         "<br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo"
         " cambio di stato della VMC, anche dopo un riavvio. Con un gruppo, una sua lampadina"
