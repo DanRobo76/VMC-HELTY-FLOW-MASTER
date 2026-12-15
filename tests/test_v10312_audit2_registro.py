@@ -190,10 +190,14 @@ DOPO_N2 = ("{{ (ora - comandi[a[1] | int] >= 20 or comandi[a[1] | int] < eseguit
 def test_n2_le_due_condizioni_della_scelta() -> None:
     """Le due condizioni della scelta del Registro (lettura valida -> valida, prima lettura dopo letture fallite) hanno
     la stessa forma; 10.3.13: nessuna velocità in viaggio con la velocità letta, né la forma di 544baef né quella della
-    10.3.12."""
+    10.3.12; 10.3.14 (correzione R1 del Registro, classe R2: lettura arrivata dopo un tasto della finestra Telecomando
+    non ancora eseguito): anche niente tasto della finestra Telecomando ancora non eseguito (``tasto_non_eseguito``),
+    nelle due condizioni."""
     condizione = _registro()["actions"][1]["choose"][2]["conditions"][0]["value_template"]
-    assert condizione.count("{{ spiegata < 0 }}") == 2 and PRIMA_N2 not in condizione and DOPO_N2 not in condizione
+    assert condizione.count("{{ spiegata < 0 and not tasto_non_eseguito }}") == 2
+    assert PRIMA_N2 not in condizione and DOPO_N2 not in condizione
     assert "spiegata" in _registro()["variables"] and "eseguito" not in _registro()["variables"]
+    assert "tasto_non_eseguito" in _registro()["variables"]
 
 
 @pytest.mark.parametrize(("caso", "eventi", "atteso"), [
