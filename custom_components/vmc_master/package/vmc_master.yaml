@@ -38956,7 +38956,9 @@ automation:
       istante del rimando, senza vederlo, non cancella la scelta: arrivato il ripristino, la scelta si rimanda di nuovo.
       La Velocità 0 scelta con gli Inquinanti o con l'Umidità partita da Velocità 0 in corso, anche nello stesso istante
       di un loro comando, ferma il loro ciclo: il riavvio degli Inquinanti o il ritorno alla velocità di avvio
-      dell'Umidità che arriva dopo è una loro decisione e la Velocità 0 non si rimanda.
+      dell'Umidità che arriva dopo è una loro decisione e la Velocità 0 non si rimanda. Non vale se nello stesso
+      istante inizia o finisce il Congelamento o il Δ Temp., o se è in corso un'allerta che impone la velocità: il
+      loro comando non vede la scelta, e la Velocità 0 si rimanda come le altre scelte.
       Non rimanda la velocità dell'allerta (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada, velocità
       di avvio dell'Umidità partita da Velocità 0) scelta nell'attesa della fine allerta: non cambia nulla e il
       ripristino di fine allerta tiene la velocità scelta durante l'allerta (per l'Umidità anche già memorizzata).
@@ -39020,9 +39022,11 @@ automation:
             {%- endfor -%}
             {{ ns.l }}
             {%- endif -%}
-          zero_vista: >-                                                      # 10.3.14 (R2, PUNTO 2): VELOCITA' 0 SCELTA CON GLI INQUINANTI O CON L'UMIDITA' PARTITA DA VELOCITA' 0 IN CORSO: I LORO CICLI LA VEDONO ANCHE NELLO STESSO DECIMO DEL COMANDO
-            {{ codice == '00000' and (is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
-            or is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')) }}
+          zero_vista: >-                                                      # 10.3.14 (R2, PUNTO 2; W-2): VELOCITA' 0 SCELTA CON GLI INQUINANTI O CON L'UMIDITA' PARTITA DA VELOCITA' 0 IN CORSO: I LORO CICLI LA VEDONO ANCHE NELLO STESSO DECIMO DEL COMANDO; NON CON IL CONGELAMENTO O IL Δ TEMP. IN CORSO O INIZIATO/FINITO NELLO STESSO DECIMO (IL LORO COMANDO NON LA VEDE)
+            {{ codice == '00000' and allerta_scelta == '' and (is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
+            or is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on'))
+            and not (((as_timestamp(states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia.last_changed, 0) - ts_scelta) | round(1)) | abs <= 0.1
+            or ((as_timestamp(states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia.last_changed, 0) - ts_scelta) | round(1)) | abs <= 0.1) }}
           pari_alla_scelta: >-
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
             {%- set ns = namespace(l=[]) -%}
@@ -39072,7 +39076,9 @@ automation:
           subito dopo l'avvio (il suo ciclo di conferma può non vedere la scelta e ripeterlo: le ripetizioni restano il
           comando in viaggio; non per la Velocità 0 scelta con gli Inquinanti o con l'Umidità partita da Velocità 0 in
           corso, che i loro cicli vedono: il riavvio o il ritorno alla velocità di avvio mandato dopo è una decisione
-          nuova), né se conferma
+          nuova, e il loro comando dello stesso decimo annotato dopo l'avvio non è in viaggio; non se nello stesso decimo
+          inizia o finisce il Congelamento o il Δ Temp., o se è in corso un'allerta che impone la velocità, il cui comando
+          non vede la scelta), né se conferma
           la velocità che la VMC ha già quando parte (un'allerta che conferma o memorizza la velocità portata dal
           comando in viaggio arrivato, subito o dopo la sua attesa: la scelta si rimanda; una lettura e un comando nello
           stesso decimo di secondo contano come conferma) [Foglio Logiche A21, A27]
@@ -39088,7 +39094,10 @@ automation:
                 della scelta e annotato dopo l'avvio, con un altro comando già in viaggio (per esempio il ripristino di
                 fine Congelamento nello stesso istante di un tasto della finestra Telecomando), è in viaggio come quelli
                 mandati prima e mandato nello stesso istante della scelta: il Rimando aspetta anche il suo arrivo e le
-                sue ripetizioni restano il comando in viaggio [Foglio Logiche A27, C6]
+                sue ripetizioni restano il comando in viaggio (non con la Velocità 0 scelta con gli Inquinanti o con
+                l'Umidità partita da Velocità 0 in corso: il loro comando dello stesso decimo è una decisione presa vedendo
+                la scelta e non è in viaggio; sì se nello stesso decimo inizia o finisce il Congelamento o il Δ Temp.)
+                [Foglio Logiche A27, C6]
               variables:
                 nello_stesso_istante: >-                                          # 10.3.14 (AUDIT C1-N7 RZD|2108): COMANDI DELLO STESSO DECIMO DELLA SCELTA ANNOTATI DOPO L'AVVIO DEL RIMANDO
                   {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
@@ -39097,9 +39106,12 @@ automation:
                     {%- if loop.index0 != indice and loop.index0 not in in_viaggio and ((t | float(0)) - ts_scelta) | round(1) == 0 -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
                   {%- endfor -%}
                   {{ ns.l }}
-                in_viaggio: "{{ in_viaggio + nello_stesso_istante }}"
+                zero_vista: >-                                                    # 10.3.14 (W-2): DI NUOVO AL PRIMO GIRO: CONGELAMENTO O Δ TEMP. INIZIATO O FINITO NELLO STESSO DECIMO DELLA SCELTA E ANNOTATO DOPO L'AVVIO
+                  {{ zero_vista and not (((as_timestamp(states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia.last_changed, 0) - ts_scelta) | round(1)) | abs <= 0.1
+                  or ((as_timestamp(states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia.last_changed, 0) - ts_scelta) | round(1)) | abs <= 0.1) }}
+                in_viaggio: "{{ in_viaggio + ([] if zero_vista else nello_stesso_istante) }}"                                                      # 10.3.14 (W-3): CON zero_vista IL COMANDO DELLO STESSO DECIMO ANNOTATO DOPO L'AVVIO E' UNA DECISIONE DEL CICLO CHE HA VISTO LA VELOCITA' 0: NON E' IN VIAGGIO
                 pari_alla_scelta: "{{ pari_alla_scelta + ([] if zero_vista else nello_stesso_istante) }}"
-                invio_in_viaggio: "{{ [invio_in_viaggio | float(0), ts_scelta] | max if nello_stesso_istante | length > 0 else invio_in_viaggio }}"
+                invio_in_viaggio: "{{ [invio_in_viaggio | float(0), ts_scelta] | max if nello_stesso_istante | length > 0 and not zero_vista else invio_in_viaggio }}"
           until:
             - condition: template
               value_template: >-

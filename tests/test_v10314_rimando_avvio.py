@@ -347,7 +347,7 @@ async def test_rimando_velocita_0_nello_stesso_decimo_con_inquinanti_o_umidita(
     hass.states.async_set("binary_sensor.vmc_master_spia_co2_o_voc", inquinanti)   # lo stesso aiutante nella nativa
     _imposta(hass, SPIA_UMIDITA, "on" if umidita_da_0 else "off", ora - 30)
     _imposta(hass, SPIA_U0, "on" if umidita_da_0 else "off", ora - 30)
-    valori: dict = {"codice": codice, "indice": int(codice), "ts_scelta": ora, "in_viaggio": [1],
+    valori: dict = {"codice": codice, "indice": int(codice), "ts_scelta": ora, "in_viaggio": [1], "allerta_scelta": "",
                     "trigger": {"to_state": {"state": f"{codice}|{ora}|scheda"}}}
     for nome, testo in _variabili_in_viaggio().items():
         reso = _rendi(hass, str(testo), valori).strip()
@@ -361,3 +361,83 @@ async def test_rimando_velocita_0_nello_stesso_decimo_con_inquinanti_o_umidita(
     somma = str(primo["variables"]["pari_alla_scelta"])
     valori.update({"nello_stesso_istante": [3]})
     assert ast.literal_eval(_rendi(hass, somma, valori).strip()) == pari + ([] if pari == [] else [3])
+
+
+# 10.3.14 (verifica finale della 10.3.14, W-2 e W-3; scenari XIQ|1335 e XIQ|2722 dell'audit della 10.3.13 pubblicata):
+# W-2: con gli Inquinanti in corso il ripristino di fine Congelamento mandato nello stesso decimo di un tasto Velocità 0
+# della finestra Telecomando non vede la scelta: le sue ripetizioni restano il comando in viaggio e lo 0 si rimanda (come
+# nella 10.3.13); con ``zero_vista`` la ripetizione era una «decisione nuova» e lo 0 si perdeva. W-3: con gli Inquinanti in
+# corso l'avvio degli Inquinanti mandato nello stesso decimo della Velocità 0 letta (telecomando della VMC) e annotato
+# dopo l'avvio del Rimando è una decisione presa vedendo la scelta: non è in viaggio e lo 0 non si rimanda (come nella
+# 10.3.13); con la correzione C1-N7 era in viaggio e il Rimando rimandava lo 0 a Inquinanti già ripartiti.
+CONGELAMENTO = "input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia"
+DELTA_SPIA = "input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia"
+
+
+def _imposta_spia_allerta(hass: HomeAssistant, entity_id: str, stato: str, ora: float) -> None:
+    hass.states.async_set(entity_id, stato, timestamp=ora)
+    hass.states.async_set(entity_id.replace("input_boolean.", "binary_sensor."), stato, timestamp=ora)
+
+
+@pytest.mark.parametrize(("congelamento", "delta", "allerta_scelta", "zero"), [
+    (0.0, -100.0, "", False),          # RILIEVO W-2: Congelamento finito nello stesso decimo della scelta
+    (-0.08, -100.0, "", False),        # Congelamento finito 0,08 s prima della scelta (stesso decimo arrotondato)
+    (-100.0, 0.05, "", False),         # Δ Temp. iniziato o finito nello stesso decimo
+    (-100.0, -100.0, "congelamento", False),   # Congelamento in corso (velocità memorizzata alla scelta)
+    (-100.0, -8.0, "", True),          # regola W-3: Δ Temp. finito 8 s prima: gli Inquinanti vedono lo 0 (come R2)
+    (-100.0, -100.0, "", True),        # regola R2 (RZD|4202): nessuna allerta che impone la velocità
+])
+async def test_rimando_zero_vista_non_con_congelamento_o_delta_nello_stesso_decimo(
+        hass: HomeAssistant, congelamento: float, delta: float, allerta_scelta: str, zero: bool) -> None:
+    import ast
+
+    ora = round(time.time() - 2, 1)
+    hass.states.async_set("input_text.vmc_master_ultimi_comandi_automazione", f"0|{ora}|0|0|0|0|0|0")
+    hass.states.async_set("input_boolean.vmc_master_spia_co2_o_voc", "on")
+    hass.states.async_set("binary_sensor.vmc_master_spia_co2_o_voc", "on")
+    _imposta(hass, SPIA_UMIDITA, "off", ora - 30)
+    _imposta(hass, SPIA_U0, "off", ora - 30)
+    _imposta_spia_allerta(hass, CONGELAMENTO, "off", ora + congelamento)
+    _imposta_spia_allerta(hass, DELTA_SPIA, "off", ora + delta)
+    valori: dict = {"codice": "00000", "indice": 0, "ts_scelta": ora, "in_viaggio": [1], "allerta_scelta": allerta_scelta,
+                    "trigger": {"to_state": {"state": f"00000|{ora}|scheda"}}}
+    for nome, testo in _variabili_in_viaggio().items():
+        reso = _rendi(hass, str(testo), valori).strip()
+        valori[nome] = ast.literal_eval(reso) if nome in ("in_viaggio", "pari_alla_scelta") else (
+            reso.lower() == "true" if nome == "zero_vista" else reso)
+    assert valori["zero_vista"] is zero
+    assert valori["pari_alla_scelta"] == ([] if zero else [1])
+
+
+def _primo_giro() -> dict:
+    primo = _cerca(_rimando()["actions"], lambda d: "nello_stesso_istante" in d.get("variables", {}))
+    assert primo is not None
+    return primo["variables"]
+
+
+@pytest.mark.parametrize(("zero", "congelamento", "zero_dopo", "in_viaggio", "pari", "invio"), [
+    (True, -100.0, True, [6], [], "INVIO"),         # RILIEVO W-3: avvio degli Inquinanti dello stesso decimo: non in viaggio
+    (True, 0.03, False, [6, 3], [3], "SCELTA"),     # Congelamento finito nello stesso decimo, annotato dopo l'avvio
+    (False, -100.0, False, [6, 3], [3], "SCELTA"),  # senza zero_vista: come la correzione C1-N7 (RZD|2108)
+])
+async def test_rimando_primo_giro_stesso_decimo_con_zero_vista(
+        hass: HomeAssistant, zero: bool, congelamento: float, zero_dopo: bool, in_viaggio: list[int], pari: list[int],
+        invio: str) -> None:
+    import ast
+
+    ora = round(time.time() - 2, 1)
+    invio_prima = ora - 8.0
+    hass.states.async_set("input_text.vmc_master_ultimi_comandi_automazione", f"0|0|0|{ora}|0|0|{invio_prima}|0")
+    _imposta_spia_allerta(hass, CONGELAMENTO, "off", ora + congelamento)
+    _imposta_spia_allerta(hass, DELTA_SPIA, "off", ora - 100)
+    valori: dict = {"codice": "00000", "indice": 0, "ts_scelta": ora, "in_viaggio": [6], "pari_alla_scelta": [],
+                    "zero_vista": zero, "invio_in_viaggio": invio_prima, "repeat": {"index": 1, "first": True}}
+    for nome, testo in _primo_giro().items():
+        reso = _rendi(hass, str(testo), valori).strip()
+        valori[nome] = ast.literal_eval(reso) if nome in ("in_viaggio", "pari_alla_scelta", "nello_stesso_istante") else (
+            reso.lower() == "true" if nome == "zero_vista" else float(reso))
+    assert valori["nello_stesso_istante"] == [3]
+    assert valori["zero_vista"] is zero_dopo
+    assert valori["in_viaggio"] == in_viaggio
+    assert valori["pari_alla_scelta"] == pari
+    assert valori["invio_in_viaggio"] == pytest.approx(invio_prima if invio == "INVIO" else ora)

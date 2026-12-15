@@ -180,7 +180,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.14 (correzione R1, Inquinanti: tasto della finestra Telecomando mai letto): +4, la variabile
     # ``tasto_mai_letto_inquinanti``, la condizione e i due bersagli della memoria nuova a fine Inquinanti
     # Unione 10.3.14 di R1 con R2: 5300 + 5 di R1
-    assert sum(inv.modelli.values()) == 5305
+    # 10.3.14 (verifica finale, W-2 e W-3): +1, ``zero_vista`` calcolata di nuovo al primo giro dell'attesa del Rimando
+    # della Scelta (Congelamento o Δ Temp. iniziato o finito nello stesso decimo della scelta e annotato dopo l'avvio)
+    assert sum(inv.modelli.values()) == 5306
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -243,7 +245,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.14 (correzione R1, Inquinanti: tasto della finestra Telecomando mai letto): +4, la variabile
     # ``tasto_mai_letto_inquinanti``, la condizione e i due bersagli della memoria nuova
     # Unione 10.3.14 di R1 con R2: 1194 + 5 di R1
-    assert len(inv.posti) == 1199
+    # 10.3.14 (verifica finale, W-2 e W-3): +1, ``zero_vista`` del primo giro dell'attesa del Rimando della Scelta (la
+    # ``zero_vista`` del passo «Comandi in viaggio», ``in_viaggio`` e ``invio_in_viaggio`` del primo giro cambiano testo)
+    assert len(inv.posti) == 1200
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
