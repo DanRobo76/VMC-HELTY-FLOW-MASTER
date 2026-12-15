@@ -350,7 +350,8 @@ async def test_ramo_del_comando_non_eseguito(hass: HomeAssistant, freezer) -> No
     assert azzera["action"] == "input_text.set_value" and azzera["target"] == {"entity_id": NON_ESEGUITO}
     assert azzera["data"] == {"value": ""}
     assert memoria["variables"] == MEMORIA  # 10.3.12: con l'ora del comando
-    sequenza = ciclo["repeat"]["sequence"]
+    ora, *sequenza = ciclo["repeat"]["sequence"]
+    assert ora["variables"] == {"ora_invio_comando": "{{ as_timestamp(now()) }}"}  # 10.3.14 (C2-N5)
     assert sequenza[0]["action"] == "shell_command.vmc_master_{{ comando_vmc }}"
     assert [list(p)[0] for p in sequenza[1:]] == ["delay", "action", "delay"]
     fine = ciclo["repeat"]["until"][0]["value_template"]
