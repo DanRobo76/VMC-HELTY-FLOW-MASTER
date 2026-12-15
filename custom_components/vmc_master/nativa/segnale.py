@@ -1511,12 +1511,28 @@ def _gia_mostrato(
     (``colore_vicino`` con il ``gamut`` ricordato, che quello stato ha già fatto imparare):
     un colore diverso dopo, anche se è la resa di un gamut, viene dalla sua app (Home
     Assistant dà il Context della chiamata a ogni stato entro 5 s), non dal bridge che rende
-    il colore."""
+    il colore. 10.3.14 (audit della 10.3.13 pubblicata, C3-N1): non il colore chiesto scritto
+    da un'integrazione «ottimista» (``_chiesto``)."""
     if vecchio is None or vecchio.context.id != nuovo.context.id:
         return False
-    tinta = vecchio.attributes.get(ATTR_HS_COLOR)
-    return tinta is not None and colore_vicino(
-        tinta, colore, gamut, vecchio.attributes.get(ATTR_XY_COLOR)
+    tinta, xy = vecchio.attributes.get(ATTR_HS_COLOR), vecchio.attributes.get(ATTR_XY_COLOR)
+    return (
+        tinta is not None
+        and not _chiesto(xy, colore)
+        and colore_vicino(tinta, colore, gamut, xy)
+    )
+
+
+def _chiesto(xy: Any, colore: Iterable[int]) -> bool:
+    """10.3.14 (audit della 10.3.13 pubblicata, C3-N1): il colore ``xy`` è il ``colore`` del
+    segnale come lo chiede Home Assistant a una lampadina in xy (3 decimali), non ancora portato
+    nel triangolo della lampadina: lo scrive un'integrazione «ottimista» (ZHA, MQTT) prima del
+    colore che la lampadina mostra davvero, che arriva dopo con lo stesso Context. Prima quel
+    colore vero, la resa di una Hue «gamut B», sembrava cambiato dalla sua app
+    (``_gia_mostrato``): a ogni colore 1 comando più le 3 correzioni, poi un colore messo da
+    un'app restava."""
+    return xy is not None and tuple(round(float(v), 3) for v in xy) == (
+        color_util.color_RGB_to_xy(*colore)
     )
 
 
@@ -1576,7 +1592,12 @@ class SegnaleLuminoso:
         che scrive dopo un comando del segnale (``_impara``): conta per i cambi d'altri
         (``come_mandata``) e per quelli che vengono dalle chiamate del segnale
         (``Chiamata.coerente``). Senza: la lampadina mostra i colori pieni o come una Hue «gamut
-        A» o «gamut C» (che valgono già come i colori del segnale), nessuna resa in più."""
+        A» o «gamut C» (che valgono già come i colori del segnale), nessuna resa in più.
+        10.3.14 (audit della 10.3.13 pubblicata, C3-N1): anche dallo stato che la lampadina
+        mostra a chiamata finita (``_impara_a_fine``: dopo un riavvio), dalla resa che una
+        lampadina di un gruppo di un'integrazione scrive dopo la chiamata al gruppo
+        (``_resa_dal_gruppo``) e da quella che un'integrazione «ottimista» scrive dopo il colore
+        chiesto (``_chiesto``)."""
         self._riprova: CALLBACK_TYPE | None = None
         self._rimettendo: dict[str, int] = {}
         """Per lampadina: le chiamate che la rimettono com'era non ancora finite (più
@@ -2214,7 +2235,9 @@ class SegnaleLuminoso:
         segnale e si riaccendeva, e con il colore fisso un altro colore entro 5 s restava. Uno
         spegnimento mentre il segnale non ha mandato «spento» non è mai del segnale. 10.3.13
         (audit della 10.3.12 pubblicata, B3-N1): con il gamut ricordato per la lampadina
-        (``_gamut``), che lo stato del segnale aggiorna (``_impara``)."""
+        (``_gamut``), che lo stato del segnale aggiorna (``_impara``). 10.3.14 (audit della
+        10.3.13 pubblicata, C3-N1): anche la resa di una lampadina di un gruppo di
+        un'integrazione scritta dopo la fine della chiamata al gruppo (``_resa_dal_gruppo``)."""
         gamut = self._gamut.get(lampadina)
         chiamata = self._chiamate.get(nuovo.context.id)
         if (
@@ -2229,11 +2252,42 @@ class SegnaleLuminoso:
                     if c.coerente(vecchio, nuovo, gamut)
                 ),
                 None,
-            )
+            ) or self._resa_dal_gruppo(lampadina, vecchio, nuovo)
             if chiamata is None:
                 return False
         self._impara(lampadina, chiamata, vecchio, nuovo)
         return True
+
+    def _resa_dal_gruppo(
+        self, lampadina: str, vecchio: State | None, nuovo: State
+    ) -> Chiamata | None:
+        """10.3.14 (audit della 10.3.13 pubblicata, C3-N1): la chiamata del segnale con un colore
+        a un gruppo di un'integrazione (Hue, ZHA, MQTT: un solo comando al gruppo) di cui la
+        lampadina ``lampadina`` scrive il suo stato dopo la fine della chiamata (gli eventi del
+        bridge, senza il Context della chiamata), se lo stato ``nuovo`` è la resa esatta di un
+        gamut Hue del colore mandato (``gamut_riconosciuto``, con ``Chiamata.coerente``): l'ultima
+        chiamata che raggiunge la lampadina, finita da al massimo ``RICORDO_CHIAMATE_SECONDI``.
+        Prima quello stato valeva come un colore cambiato da altri: a ogni colore la Hue «gamut
+        B» del gruppo riceveva un comando in più, che non cambiava il suo stato (così il gamut
+        non si imparava mai)."""
+        adesso = self.hass.loop.time()
+        chiamata = next(
+            (c for c in reversed(self._chiamate.values()) if lampadina in c.lampadine), None
+        )
+        if (
+            chiamata is None
+            or chiamata.dati[ATTR_ENTITY_ID] == lampadina
+            or chiamata.finita is None
+            or adesso - chiamata.finita > RICORDO_CHIAMATE_SECONDI
+            or (colore := chiamata.dati.get(ATTR_RGB_COLOR)) is None
+            or ATTR_BRIGHTNESS_PCT not in chiamata.dati
+            or nuovo.attributes.get(ATTR_COLOR_MODE) != ColorMode.XY
+            or (tinta := nuovo.attributes.get(ATTR_HS_COLOR)) is None
+            or gamut_riconosciuto(tinta, colore) is None
+            or not chiamata.coerente(vecchio, nuovo, self._gamut.get(lampadina))
+        ):
+            return None
+        return chiamata
 
     @callback
     def _impara(
@@ -2269,6 +2323,19 @@ class SegnaleLuminoso:
             > TOLLERANZA_RICONOSCIMENTO
         ):
             del self._gamut[lampadina]
+
+    @callback
+    def _impara_a_fine(self, chiamata: Chiamata) -> None:
+        """10.3.14 (audit della 10.3.13 pubblicata, C3-N1): a chiamata riuscita, il gamut di ogni
+        lampadina che la ``chiamata`` raggiunge dallo stato che mostra adesso (``_impara``, senza
+        dimenticare: lo stato non è cambiato), anche se la chiamata non l'ha cambiato. Dopo un
+        riavvio di Home Assistant il gamut ricordato riparte vuoto e la lampadina mostra già il
+        colore del segnale; il colore rimandato a una lampadina che lo mostrava già non cambia il
+        suo stato. Prima, senza un cambio, il gamut non si imparava: dopo un riavvio il primo
+        colore vicino messo da altri su una Hue «gamut B» si rimetteva."""
+        for lampadina in chiamata.lampadine:
+            if (stato := self.hass.states.get(lampadina)) is not None:
+                self._impara(lampadina, chiamata, stato, stato)
 
     @callback
     def _battito_in_volo(
@@ -3102,6 +3169,8 @@ class SegnaleLuminoso:
             riuscita = True
         finally:
             self._finita(self._chiamate[contesto.id])  # 10.3.11
+        if riuscita:
+            self._impara_a_fine(self._chiamate[contesto.id])  # 10.3.14
         if foto is None:
             if not riuscita:
                 self._non_riuscita(dati, None)

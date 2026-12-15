@@ -1225,13 +1225,17 @@ def _voce_segnale() -> tuple[str, ...]:
         # pubblicata, B3-N3): il limite delle Hue «gamut B» (segnale.TINTE_DEI_BIANCHI,
         # TOLLERANZA_RESA), che mostrano quei bianchi come il rosso e l'azzurro del segnale; B3-N2:
         # un azzurro vicino verso il verde (da 6 gradi) una «gamut B» lo mostra come un bianco
-        # freddo (segnale.vicino_tagliato) e si rimette
+        # freddo (segnale.vicino_tagliato) e si rimette; 10.3.14 (audit della 10.3.13
+        # pubblicata, C3-N2): i numeri esatti del motore (prima «sotto i 1300 K», «da 11300 K» e
+        # «non resta»: restavano i bianchi fino a 1293 K e da 11296 K, e l'azzurro vicino verso
+        # il verde fino a 5 gradi), controllati da tests/test_v10314_segnale_gamut.py
         "<br>• Se altri (un'app, una scena) cambiano il colore della lampadina o la rendono"
         f" bianca, la VMC rimette il colore del segnale (al massimo {s.CORREZIONI_MAX} volte per"
         " colore); un colore vicino resta. Una Hue «gamut B» (le prime Hue, fino al 2015)"
-        " mostra i bianchi mandati come colore sotto i 1300 K come il rosso e da 11300 K in su"
-        " come l'azzurro: quei bianchi restano; un azzurro vicino che tende al verde lì appare"
-        " biancastro e non resta.",
+        " mostra i bianchi mandati come colore fino a 1293 K come il rosso e da 11296 K in su"
+        " come l'azzurro: quei bianchi restano. Lì un azzurro vicino che tende al verde appare"
+        " biancastro: resta fino a 5 gradi di tinta con saturazione da 80 in su (con"
+        " saturazione 60 fino a 2 gradi); da 6 gradi la VMC rimette il colore del segnale.",
         # 10.3.7 (decisione del proprietario «Resta spenta, le altre vanno»)
         "<br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo"
         " cambio di stato della VMC, anche dopo un riavvio. Con un gruppo, una sua lampadina"
