@@ -619,7 +619,9 @@ CLASSE_A = {
     "[ramo d'azione] Black-Out Velocità X [ON]": 2,
     "[ramo d'azione] Black-Out Velocità X [OFF, Ripristino]": 18,
     "[trigger] Spia Velocità X CO2/VOC": 1,
-    "[ramo d'azione] Spia Velocità X CO2/VOC": 68,
+    # 10.3.14 (audit C1-N2, GRN|2155): 68 -> 72, la pausa dopo una seconda Velocità 0 nei cicli del riavvio ripete la
+    # condizione «comando confermato» del suo ciclo (con la velocità del comando del ciclo), come il suo ``until``
+    "[ramo d'azione] Spia Velocità X CO2/VOC": 72,
     # 10.3.12 (A1-R1): +1 nel Congelamento e 1 nel Δ Temp., la scelta segnata per l'allerta dal Rimando della Scelta
     # («['0000<codice>', '<allerta>']») nei trigger di memoria: manca solo nella copia della velocità dell'allerta
     # (Velocità 0 nel Congelamento, Velocità 1 nel Δ, Foglio C6/D6), che l'allerta non memorizza come scelta

@@ -37,7 +37,9 @@ partita da 0 riporta la VMC alla velocità di avvio dopo 4 s, A21). Se l'utente 
 comando di riavvio è in viaggio, la VMC esegue il riavvio e poi lo 0; il ciclo di conferma ripeteva il riavvio alla fine
 del giro e la VMC restava a 0 solo 1-5 s. Dalla 10.3.14 il ciclo ripete il comando solo quando dalla seconda Velocità 0
 sono passati 8 s (4 s con l'Umidità): un passo d'attesa alla fine del giro, 0 s senza una Velocità 0 scelta dopo l'invio
-e 0 s con la VMC già letta alla velocità del comando alla fine del giro (il ciclo finisce come prima, GRN|2155).
+e 0 s con la VMC già letta alla velocità del comando alla fine del giro (il ciclo finisce come prima, GRN|2155) o, nel
+ritorno dell'Umidità alla velocità di avvio, con la Velocità 0 dall'App o dal telecomando della VMC e un comando del ciclo
+ancora in viaggio (GRN|526).
 
 C1-N7 (basso): tasto della finestra Telecomando premuto nello stesso istante della fine del Congelamento: il ripristino
 di fine allerta parte nello stesso decimo di secondo ma è annotato dopo che il Rimando della Scelta è partito; il Rimando
@@ -321,9 +323,11 @@ def _velocita_del_comando(modello: str) -> str:
     return m.group(1) if m else "Velocità 3"
 
 
-def _attesa(hass: HomeAssistant, modello: str, scelta: str, ora_prima: float, letta: str = "Velocità 0") -> float:
+def _attesa(hass: HomeAssistant, modello: str, scelta: str, ora_prima: float, letta: str = "Velocità 0",
+            in_viaggio: str = "") -> float:
     hass.states.async_set(SCELTA, scelta)
     hass.states.async_set(LETTA, letta)
+    hass.states.async_set(IN_VIAGGIO, in_viaggio)
     return float(_rendi(hass, modello, {"ora_prima_del_comando": ora_prima,
                                         "vel_prima_del_comando": "Velocità 0"}).strip())
 
@@ -378,6 +382,33 @@ async def test_regola_c1_n2_nessuna_attesa_con_la_velocita_del_comando_gia_letta
     for nome, modello in {m: (n, m) for n, m in attese}.values():
         assert _attesa(hass, modello, scelta, ora_prima, _velocita_del_comando(modello)) == 0, nome
         assert _attesa(hass, modello, scelta, ora_prima, "Velocità 0") > 0, nome
+
+
+@pytest.mark.parametrize(("fonte", "in_viaggio", "attende"), [
+    ("lettura", "5.8|3@{invio}@", False),   # GRN|526: 0 dall'App, comando del ciclo in viaggio (in dubbio): nessuna attesa
+    #                                         (solo nel ritorno dell'Umidità; negli Inquinanti l'attesa resta)
+    ("lettura", "5.7|1@{invio}", False),    # comando del ciclo in viaggio (non in dubbio): nessuna attesa
+    ("scheda", "5.8|3@{invio}|0@{scelta}", True),  # tasto della finestra Telecomando, mandato dopo: attesa del TIMING
+    ("lettura", "", True),                  # 0 dall'App senza comandi del ciclo in viaggio: attesa del TIMING
+    ("lettura", "5.8|3@{prima}", True),     # comando in viaggio mandato prima del ciclo: non è del ciclo
+])
+async def test_regola_c1_n2_zero_dall_app_con_il_comando_del_ciclo_in_viaggio(hass: HomeAssistant, fonte: str,
+                                                                            in_viaggio: str, attende: bool) -> None:
+    """GRN|526, 913, 2994 (turno 4): Umidità partita da Velocità 0, seconda Velocità 0 dall'App o dal telecomando della
+    VMC (eseguita subito) con un comando del ritorno alla velocità di avvio ancora in viaggio (Registro Comandi e
+    Scelte): il comando arriva dopo lo 0 e riporta lui la VMC alla velocità di avvio; il ciclo non aspetta e ripete il
+    comando alla fine del giro come sulla 10.3.13 (per il Rimando della Scelta è la decisione nuova che non fa rimandare
+    lo 0). Con il tasto della finestra Telecomando o senza comandi del ciclo in viaggio l'attesa dei 4 s resta. Nei 20
+    cicli del riavvio degli Inquinanti l'attesa resta sempre (TIMING di 8 s: il rimando dello 0 dopo l'arrivo del
+    comando e il riavvio 8 s dopo la lettura dello 0 danno il TIMING, GRN|53)."""
+    attese = _attese_seconda_zero()
+    assert len(attese) == 21
+    ora_prima = round(_ora() - 4.05, 1)
+    invio, scelta, prima = round(ora_prima + 0.1, 1), round(ora_prima + 2.0, 1), round(ora_prima - 3, 1)
+    testo = in_viaggio.format(invio=invio, scelta=scelta, prima=prima)
+    for nome, modello in {m: (n, m) for n, m in attese}.values():
+        attesa = _attesa(hass, modello, f"00000|{scelta}|{fonte}", ora_prima, "Velocità 0", testo)
+        assert (attesa > 0) is (attende or "Umidità" not in nome), nome
 
 
 # ------------------------------------------------------------------------------------------------ C1-N7
