@@ -37,13 +37,13 @@ Automazioni e script validati
        6  homeassistant
        2  time
        2  time_pattern
-  condizioni: 2545
-    2048  template
+  condizioni: 2551
+    2054  template
      236  trigger
      144  and
       98  state
       19  or
-  azioni: 5826
+  azioni: 5832
     2950  action
     1220  delay
      623  repeat until
@@ -51,13 +51,13 @@ Automazioni e script validati
      257  variables
      240  choose
       54  stop
-      29  condition
+      35  condition
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 3536 in tutto, 1143 testi distinti
-    2048  condizione
-     543  variabili
+  modelli: 3543 in tutto, 1145 testi distinti
+    2054  condizione
+     544  variabili
      433  trigger
      273  dati del servizio
      133  trigger (for)
@@ -66,10 +66,10 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22539  states
-    5048  is_state
+   22561  states
+    5053  is_state
     2348  now
-    1137  as_timestamp
+    1167  as_timestamp
      763  state_attr
      270  strptime
       28  namespace
@@ -80,33 +80,33 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 29893
+  totale: 29972
   per tipo di lettura:
-     22217  states()
-      5019  is_state()
-      1694  states.dominio.oggetto
+     22239  states()
+      5024  is_state()
+      1746  states.dominio.oggetto
        761  state_attr()
        182  expand()
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     19056  condizione
+     19104  condizione
       9909  trigger
-       364  variabili
+       395  variabili
        206  bersaglio del servizio
        192  dati del servizio
        133  trigger (for)
         24  attesa
          9  nome del servizio
   per entità letta:
-     14839  aiutanti: input_boolean
-      7940  altre entità del package: template sensor
+     14896  aiutanti: input_boolean
+      7952  altre entità del package: template sensor
       2618  altre entità del package: sensor tcp
       2191  aiutanti: input_number
-       951  aiutanti: input_text
+       955  aiutanti: input_text
        812  altre entità del package: template binary_sensor
        270  aiutanti: input_datetime
-       259  aiutanti: input_select
+       265  aiutanti: input_select
         12  altre entità del package: sensor rest
          1  altre entità del package: automation
 
@@ -125,17 +125,18 @@ Per tipo di oggi e dominio di domani
           34  id costante altrove
           57  indicabili da un nome composto
            0  mai toccate
-    letture: 14029  (expand()=9; is_state()=2326; states()=11685; states.dominio.oggetto=9)
-      per posizione: attesa=4; azioni=69; condizione=6966; trigger=6990
-      states.dominio.oggetto: (oggetto)=3; last_changed=6
-      valori di is_state: 'off'=273; 'on'=2053
+    letture: 14079  (expand()=9; is_state()=2331; states()=11685; states.dominio.oggetto=54)
+      per posizione: attesa=4; azioni=95; condizione=6990; trigger=6990
+      states.dominio.oggetto: (oggetto)=27; last_changed=27
+      valori di is_state: 'off'=279; 'on'=2052
       usi del valore letto:
           9650  states() == 'off'
           2021  states() == 'on'
+            26  states.dominio.oggetto argomento di as_timestamp()
+            24  states.dominio.oggetto in una lista o dizionario
              9  expand() | selectattr
              9  states() != 'on'
              5  states() == <espressione>
-             5  states.dominio.oggetto argomento di as_timestamp()
              2  states.dominio.oggetto is none
              1  states.dominio.oggetto <espressione> <= <stato>
              1  states.dominio.oggetto assegnato a una variabile
@@ -143,7 +144,7 @@ Per tipo di oggi e dominio di domani
     trigger a modello che le leggono: 433
     attese che le leggono: 2
     condizioni di stato: 8  (state=off=2; state=on=6)
-    condizioni a modello che le leggono: 610
+    condizioni a modello che le leggono: 616
     servizi chiamati: 5069
         4299  input_boolean.turn_off [(senza dati)]
          693  input_boolean.turn_on [(senza dati)]
@@ -153,7 +154,7 @@ Per tipo di oggi e dominio di domani
            7  bersaglio del servizio: in un dizionario
            7  variabili: in un dizionario
     nomi composti che possono indicarle: 460
-    istanti letti: last_changed=7
+    istanti letti: last_changed=28
   input_boolean -> interna: 1 voci
     voci:
            1  lette in un modello
@@ -167,20 +168,23 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
            0  indicabili da un nome composto
            0  mai toccate
-    letture: 6  (is_state()=2; states()=4)
-      per posizione: condizione=3; trigger=3
+    letture: 13  (is_state()=2; states()=4; states.dominio.oggetto=7)
+      per posizione: azioni=1; condizione=9; trigger=3
+      states.dominio.oggetto: last_changed=7
       valori di is_state: 'off'=2
       usi del valore letto:
+             7  states.dominio.oggetto argomento di as_timestamp()
              4  states() == 'on'
     trigger di stato: 0
     trigger a modello che le leggono: 3
     attese che le leggono: 0
     condizioni di stato: 0
-    condizioni a modello che le leggono: 3
+    condizioni a modello che le leggono: 9
     servizi chiamati: 54
           52  input_boolean.turn_off [(senza dati)]
            1  input_boolean.turn_on [(senza dati)]
            1  recorder.purge_entities [keep_days=<costante>]
+    istanti letti: last_changed=7
   input_boolean -> switch: 37 voci
     voci:
           35  lette in un modello
@@ -339,8 +343,8 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
            0  indicabili da un nome composto
            0  mai toccate
-    letture: 259  (state_attr()=42; states()=217)
-      per posizione: azioni=70; condizione=149; trigger=40
+    letture: 265  (state_attr()=42; states()=223)
+      per posizione: azioni=70; condizione=155; trigger=40
       attributi (state_attr): options=42
       usi del valore letto:
             56  states() scritto {{ }}
@@ -352,6 +356,7 @@ Per tipo di oggi e dominio di domani
             14  state_attr() | reject
             12  states() == 'Free Cool./Heat.'
              7  states() != <espressione>
+             7  states() == <espressione>
              4  states() <espressione> == <stato>
              3  states() ramo di un if
              2  states() not in <espressione>
@@ -363,7 +368,6 @@ Per tipo di oggi e dominio di domani
              1  states() == 'Velocità 2'
              1  states() == 'Velocità 3'
              1  states() == 'Velocità 4'
-             1  states() == <espressione>
              1  states() argomento di device_name()
              1  states() argomento di entity_name()
              1  states() argomento di state_attr()
@@ -372,7 +376,7 @@ Per tipo di oggi e dominio di domani
     trigger a modello che le leggono: 29
     attese che le leggono: 0
     condizioni di stato: 0
-    condizioni a modello che le leggono: 104
+    condizioni a modello che le leggono: 110
     servizi chiamati: 60
           18  homeassistant.update_entity [(senza dati)]
           14  input_select.select_option [option=<costante>]
@@ -413,10 +417,10 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 942  (states()=942)
-      per posizione: azioni=50; condizione=843; trigger=49
+    letture: 946  (states()=946)
+      per posizione: azioni=54; condizione=843; trigger=49
       usi del valore letto:
-           895  states() .split('|')
+           899  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()
@@ -805,12 +809,12 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 1753  (context=11; last_changed=1034; last_reported=708)
-       930  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
+  usi: 1783  (context=11; last_changed=1064; last_reported=708)
+       954  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
        707  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
         21  last_changed in bersaglio del servizio: trigger.to_state.last_changed
         20  last_changed in condizione: vel.last_changed
-        12  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
+        16  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
         10  last_changed in condizione: fase.last_changed
          9  last_changed in condizione: rete.last_changed
          7  context in dati del servizio: trigger.to_state.context.id
@@ -821,6 +825,7 @@ Contesto e istanti
          3  last_changed in condizione: trigger.from_state.last_changed
          2  last_changed in bersaglio del servizio: expand(['input_boolean.vmc_master_opzioni_free_heating_o_free_cooling', 'inpu...
          2  last_changed in condizione: trigger.to_state.last_changed
+         2  last_changed in variabili: m.last_changed
          1  context in dati del servizio: context.id
          1  last_changed in bersaglio del servizio: expand(['input_boolean.vmc_master_opzione_finestra_prossime_letture']) | sele...
          1  last_changed in bersaglio del servizio: expand(['input_boolean.vmc_master_opzione_finestra_tempi_attesa']) | selectat...
@@ -838,11 +843,14 @@ Contesto e istanti
        707  last_reported: sensor.vmc_master_status_ventola
        552  last_changed: sensor.vmc_master_status_ventola
        370  last_changed: sensor.vmc_master_status_ip_interfaccia
-        49  last_changed: (da trigger o da una variabile)
+        51  last_changed: (da trigger o da una variabile)
         29  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
+        14  last_changed: input_boolean.vmc_master_umidita_verifica_soglia_valore_spia
         11  context: (da trigger o da una variabile)
         10  last_changed: input_number.vmc_master_fase_riallineamento_al_riavvio
         10  last_changed: sensor.vmc_master_delta_temp_verifica_soglia
+         7  last_changed: input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0
+         7  last_changed: input_boolean.vmc_master_spia_umidita_velocita_0
          2  last_changed: input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia
          2  last_changed: input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia
          1  last_changed: input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr

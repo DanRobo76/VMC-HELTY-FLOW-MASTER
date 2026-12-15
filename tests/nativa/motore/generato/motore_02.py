@@ -53,17 +53,17 @@ from .motore_01 import (
     k0623, k0624, k0625, k0626, k0627, k0628, k0629, k0630, k0631, k0632,
     k0633, k0634, k0635, k0636, k0637, k0638, k0639, k0642, k0643, k0644,
     k0645, k0646, k0647, k0648, k0649, k0650, k0669, k0671, k0697, k0701,
-    k0705, k0706, k0707, k0708, k0709, k0710, k0712, k0755,
+    k0706, k0707, k0708, k0709, k0710, k0711, k0713, k0756,
 )
 from .motore_03 import (
-    s0357, s0358, s0359, s0361, s0363, s0370, s0377, s0384, s0385, s0392,
-    s0396, s0403, s0407, s0413, s0419, s0425, s0431, s0440, s0449, s0458,
-    s0467, s0474, s0480, s0486, s0489, s0497, s0498, s0501, s0526, s0527,
-    s0528, s0531, s0536, s0537, s0542, s0543, s0548, s0549, s0554, s0555,
-    s0560, s0561, s0566, s0567, s0584, s0585, s0590, s0595, s0606, s0610,
-    s0611, s0616, s0617, s0622, s0623, s0628, s0629, s0634, s0635, s0640,
-    s0641, s0646, s0647, s0652, s0653, s0658, s0659, s0664, s0665, s0670,
-    s0671, s0676, s0677, s0682,
+    s0356, s0357, s0358, s0359, s0361, s0363, s0370, s0377, s0384, s0385,
+    s0392, s0396, s0403, s0407, s0413, s0419, s0425, s0431, s0440, s0449,
+    s0458, s0467, s0474, s0480, s0486, s0489, s0497, s0498, s0501, s0526,
+    s0527, s0528, s0531, s0536, s0537, s0542, s0543, s0548, s0549, s0554,
+    s0555, s0560, s0561, s0566, s0567, s0584, s0585, s0590, s0595, s0606,
+    s0610, s0611, s0616, s0617, s0622, s0623, s0628, s0629, s0634, s0635,
+    s0640, s0641, s0646, s0647, s0652, s0653, s0658, s0659, s0664, s0665,
+    s0670, s0671, s0676, s0677, s0682,
 )
 from .motore_04 import (
     s0683, s0688, s0689, s0694, s0695, s0696, s0697, s0698, s0699, s0761,
@@ -1222,21 +1222,21 @@ async def s0088(r):
         await r.sotto(s1186)
     elif r.prova((k0701, )):
         await r.sotto(s1222)
-    elif r.prova((k0705, )):
-        await r.sotto(s1227)
     elif r.prova((k0706, )):
-        await r.sotto(s1233)
+        await r.sotto(s1227)
     elif r.prova((k0707, )):
-        await r.sotto(s1237)
+        await r.sotto(s1233)
     elif r.prova((k0708, )):
-        await r.sotto(s1241)
+        await r.sotto(s1237)
     elif r.prova((k0709, )):
-        await r.sotto(s1245)
+        await r.sotto(s1241)
     elif r.prova((k0710, )):
+        await r.sotto(s1245)
+    elif r.prova((k0711, )):
         await r.sotto(s1249)
-    elif r.prova((k0712, )):
+    elif r.prova((k0713, )):
         await r.sotto(s1253)
-    elif r.prova((k0755, )):
+    elif r.prova((k0756, )):
         await r.sotto(s1257)
     elif r.prova((k0096, )):
         await r.sotto(s1293)
@@ -1261,7 +1261,7 @@ async def s0090(r):
 async def s0091(r):
     # automazione Automazione VMC Master > 2 then
     c, V = r.c, r.V
-    r.variabili({'scelta_prima_della_velocita_1': Modello(M.m0445)}, alias="Velocità 1 scelta dall'utente nell'attesa della fine allerta Δ Temp. (dopo la fine della condizione): la velocità in uso, o in viaggio verso la VMC, al momento della scelta (-1 = nessuna velocità scelta durante l'allerta da tenere)")
+    r.variabili({'scelta_prima_della_velocita_1': Modello(M.m0445)}, alias="Velocità 1 scelta dall'utente nell'attesa della fine allerta Δ Temp. (dopo la fine della condizione): l'ultima velocità diversa dalla Velocità 1 letta dopo la memoria del Δ Temp. (prima della scelta, o dopo ma prima che la VMC esegua la Velocità 1), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC al momento della scelta (-1 = nessuna velocità scelta durante l'allerta da tenere)")
     r.verifica()
     if r.prova((k0095, )):
         await r.sotto(s0092)
@@ -1286,7 +1286,7 @@ async def s0093(r):
 async def s0094(r):
     # automazione Automazione VMC Master > 3 then
     c, V = r.c, r.V
-    r.variabili({'velocita_tenuta': Modello(M.m0450), 'comando_tenuto': Modello(M.m0451)}, alias="Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine (vuota: nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino)")
+    r.variabili({'velocita_tenuta': Modello(M.m0450), 'comando_tenuto': Modello(M.m0451)}, alias="Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine: l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata (vuota: nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino)")
     r.verifica()
     if r.prova((k0100, )):
         await r.sotto(s0095)
@@ -3614,9 +3614,3 @@ async def s0355(r):
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
-
-
-async def s0356(r):
-    # automazione Automazione VMC Master > 4 choose 56 > 0 choose 2 > 4 then
-    c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0519)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
