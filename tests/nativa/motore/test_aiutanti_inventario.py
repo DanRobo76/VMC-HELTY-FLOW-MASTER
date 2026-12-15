@@ -277,8 +277,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.14 (audit C1-N2, GRN|2155): +20 ``last_reported`` (le pause dopo una seconda Velocità 0 nei 20 cicli del
     # riavvio degli Inquinanti guardano se la VMC è già letta alla velocità del comando, con la condizione del loro ``until``)
     # Unione 10.3.14 (F1, F3, F4, F5 con F2): 1066 + 1 di F2
+    # 10.3.14 (R2-U): +5 ``last_changed`` nella condizione del Rimando della Scelta «velocità dell'allerta scelta
+    # nell'attesa della fine» (la velocità di avvio dell'Umidità partita da Velocità 0: la fine dell'umidità e le Spie
+    # Umidità, Velocità 0 e Velocità 0 mantenuta, come nella velocità tenuta a fine Umidità)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1067,
+        "last_changed": 1072,
         "context": 11,
         "last_reported": 728,
     }

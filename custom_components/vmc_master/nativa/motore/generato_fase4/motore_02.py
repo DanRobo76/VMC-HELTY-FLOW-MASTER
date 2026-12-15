@@ -624,7 +624,7 @@ async def s0066(r):
     r.variabili({'in_viaggio': Modello(M.m0380), 'pari_alla_scelta': Modello(M.m0381), 'invio_in_viaggio': Modello(M.m0382)}, alias="Comandi in viaggio al momento della scelta (calcolati di nuovo dopo l'attesa se all'avvio non ce n'erano)")
     if not r.passo_condizione(k0062, "Nessun comando dell'automazione con un'altra velocità in viaggio al momento della scelta -> niente da rimandare"):
         return
-    if not r.passo_condizione(k0063, "Velocità dell'allerta (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada) scelta nell'attesa della fine allerta -> niente da rimandare: la scelta non cambia nulla e decide il ripristino di fine allerta, che tiene la velocità scelta durante l'allerta e non ancora memorizzata [Foglio Logiche D6, E6, F6]"):
+    if not r.passo_condizione(k0063, "Velocità dell'allerta (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada, velocità di avvio dell'Umidità partita da Velocità 0) scelta nell'attesa della fine allerta -> niente da rimandare: la scelta non cambia nulla e decide il ripristino di fine allerta, che tiene la velocità scelta durante l'allerta (per l'Umidità anche già memorizzata) [Foglio Logiche A21, D6, E6, F6]"):
         return
     r.verifica()
     await r.ripeti_finche(s0068, (k0064, ))
