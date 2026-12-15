@@ -55,9 +55,9 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 3568 in tutto, 1156 testi distinti
+  modelli: 3569 in tutto, 1157 testi distinti
     2049  condizione
-     552  variabili
+     553  variabili
      433  trigger
      273  dati del servizio
      133  trigger (for)
@@ -67,10 +67,10 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22629  states
+   22634  states
     5048  is_state
-    2373  now
-    1163  as_timestamp
+    2374  now
+    1164  as_timestamp
      763  state_attr
      270  strptime
       31  namespace
@@ -81,9 +81,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 29985
+  totale: 29990
   per tipo di lettura:
-     22307  states()
+     22312  states()
       5019  is_state()
       1696  states.dominio.oggetto
        761  state_attr()
@@ -91,9 +91,9 @@ Letture nei modelli (entity_id costante)
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     19056  condizione
+     19058  condizione
       9909  trigger
-       372  variabili
+       375  variabili
        206  bersaglio del servizio
        192  dati del servizio
        133  trigger (for)
@@ -104,11 +104,11 @@ Letture nei modelli (entity_id costante)
      14839  aiutanti: input_boolean
       7943  altre entità del package: template sensor
       2618  altre entità del package: sensor tcp
-      2213  aiutanti: input_number
-      1018  aiutanti: input_text
+      2214  aiutanti: input_number
+      1019  aiutanti: input_text
        812  altre entità del package: template binary_sensor
        270  aiutanti: input_datetime
-       259  aiutanti: input_select
+       262  aiutanti: input_select
         12  altre entità del package: sensor rest
          1  altre entità del package: automation
 
@@ -258,10 +258,10 @@ Per tipo di oggi e dominio di domani
            8  id costante altrove
           24  indicabili da un nome composto
            0  mai toccate
-    letture: 1080  (states()=1080)
-      per posizione: azioni=26; condizione=921; trigger (for)=133
+    letture: 1081  (states()=1081)
+      per posizione: azioni=27; condizione=921; trigger (for)=133
       usi del valore letto:
-          1079  states() | int
+          1080  states() | int
              1  states() | float
     trigger di stato: 0
     trigger a modello che le leggono: 0
@@ -341,21 +341,22 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
            0  indicabili da un nome composto
            0  mai toccate
-    letture: 259  (state_attr()=42; states()=217)
-      per posizione: azioni=70; condizione=149; trigger=40
+    letture: 262  (state_attr()=42; states()=220)
+      per posizione: azioni=71; condizione=151; trigger=40
       attributi (state_attr): options=42
       usi del valore letto:
             56  states() scritto {{ }}
-            46  states() assegnato a una variabile
+            47  states() assegnato a una variabile
             33  states() != 'Velocità 0'
             28  state_attr() assegnato a una variabile
             22  states() .startswith('Aggiorna Elenco')
             17  states() == 'Velocità 0'
             14  state_attr() | reject
-            12  states() == 'Free Cool./Heat.'
+            13  states() == 'Free Cool./Heat.'
              7  states() != <espressione>
              4  states() <espressione> == <stato>
              3  states() ramo di un if
+             2  states() in una lista o dizionario
              2  states() not in <espressione>
              2  states() not in ['Aggiorna Elenco Dispositivi per Invio Notifica', '', 'sconosciuto', 'unknown', None, 'unavailable', 'Non disponibile']
              2  states() not in ['unknown', 'unavailable', '']
@@ -369,7 +370,6 @@ Per tipo di oggi e dominio di domani
              1  states() argomento di device_name()
              1  states() argomento di entity_name()
              1  states() argomento di state_attr()
-             1  states() in una lista o dizionario
     trigger di stato: 7  ((qualsiasi cambio)=7)
     trigger a modello che le leggono: 29
     attese che le leggono: 0
@@ -415,10 +415,10 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1009  (states()=1009)
-      per posizione: azioni=117; condizione=843; trigger=49
+    letture: 1010  (states()=1010)
+      per posizione: azioni=118; condizione=843; trigger=49
       usi del valore letto:
-           962  states() .split('|')
+           963  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()

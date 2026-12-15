@@ -38927,7 +38927,14 @@ actions:
                   - variables:
                       vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
                       ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
-                    alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
+                      scelta_negli_ultimi_secondi: >-                                 # 10.3.14 (AUDIT C1-N6, GEMELLA UMIDITA'): VELOCITA' SCELTA DALL'UTENTE NEGLI ULTIMI SECONDI DELL'ALLERTA (NON 0 E NON QUELLA DI AVVIO), ANCHE SE CANCELLATA DAL COMANDO DELLA VELOCITA' DI AVVIO ANCORA IN VIAGGIO
+                        {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
+                        {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
+                        {%- set escluse = ['00000', '00001', '00007'] if avvio == 'Free Cool./Heat.' else ['00000', {'Velocità 1': '00001', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006'}.get(avvio, '00000')] -%}
+                        {{ s[0] if s[0] in ['00001', '00002', '00003', '00004', '00005', '00006', '00007'] and s[0] not in escluse and (s[1] | float(0)) >= (as_timestamp(now()) - (states('input_number.vmc_master_attesa_umidita_memoria') | int(4))) | round(1) else '' }}
+                    alias: >-
+                      Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma
+                      il ciclo di conferma) e la velocità scelta dall'utente negli ultimi secondi dell'allerta
                   - alias: >-
                       Velocità cambiata dall'utente negli ultimi Secondi dell'allerta Umidità e non ancora memorizzata (Umidità
                       finita prima dei 4 Secondi della memorizzazione) -> resta la velocità scelta, nessun comando; Spia e memorie
@@ -38935,10 +38942,12 @@ actions:
                       avviato la VMC da Velocità 0): non sono una scelta la [Set Velocità Umidità di Avvio], con Free Cool./Heat.
                       anche la Velocità 1 data dalle allerte Free [Nota 3], e la Velocità 0 (scelta durante l'Umidità, a fine
                       Umidità torna a Velocità 0); con [Set Velocità Umidità di Avvio] su Velocità 0 la VMC è rimasta ferma e ogni
-                      altra velocità è una scelta
+                      altra velocità è una scelta. Una velocità (non 0 e non quella di avvio) scelta dall'utente negli ultimi
+                      Secondi e cancellata dal comando della velocità di avvio ancora in viaggio resta: niente ritorno a Velocità
+                      0, il Rimando della Scelta la rimanda [Foglio Logiche A21, A27 N.B.]
                     if:
                       - condition: template
-                        value_template: "{{ vel_prima_del_comando in ['Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] and vel_prima_del_comando not in (['Free Cooling', 'Velocità 1'] if states('input_select.vmc_master_speed_umidita') == 'Free Cool./Heat.' else [states('input_select.vmc_master_speed_umidita')]) }}"
+                        value_template: "{{ vel_prima_del_comando in ['Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] and vel_prima_del_comando not in (['Free Cooling', 'Velocità 1'] if states('input_select.vmc_master_speed_umidita') == 'Free Cool./Heat.' else [states('input_select.vmc_master_speed_umidita')]) or (vel_prima_del_comando in (['Free Cooling', 'Velocità 1'] if states('input_select.vmc_master_speed_umidita') == 'Free Cool./Heat.' else [states('input_select.vmc_master_speed_umidita')]) and scelta_negli_ultimi_secondi != '') }}"
                     then:
                       - stop: Velocità scelta dall'utente durante l'allerta Umidità mantenuta
                   - repeat:

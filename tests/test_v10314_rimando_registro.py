@@ -508,3 +508,60 @@ async def test_controllo_rimando_ogni_4_secondi_con_la_vmc_che_risponde(hass: Ho
     """Controllo (anche sulla 10.3.13): con la VMC che risponde (comando 0,05 s) il giro resta 0,05 + 1 + 3 s."""
     intervalli = await _giri_del_rimando(hass, freezer, 0.05)
     assert len(intervalli) == 4 and set(intervalli) == {4.05}, intervalli
+
+
+# ------------------------------------------------------------------------------------------------ C1-N6, gemella Umidità
+def _fine_umidita_da_zero() -> tuple[str, str]:
+    """Il testo della variabile ``scelta_negli_ultimi_secondi`` e la condizione «velocità cambiata dall'utente negli
+    ultimi Secondi dell'allerta Umidità» del ramo con la memoria Velocità 0 (fine Umidità partita da Velocità 0)."""
+    automazione = _automazione()
+    variabili = _cerca(automazione, lambda d: isinstance(d.get("variables"), dict)
+                       and "vel_prima_del_comando" in d["variables"]
+                       and "scelta_negli_ultimi_secondi" in d["variables"])
+    assert variabili is not None, "manca la scelta fatta negli ultimi secondi dell'Umidità (C1-N6, gemella)"
+    condizione = _cerca(automazione, lambda d: "vel_prima_del_comando not in (['Free Cooling', 'Velocità 1']"
+                        in str(d.get("value_template", "")))
+    return str(variabili["variables"]["scelta_negli_ultimi_secondi"]), str(condizione["value_template"])
+
+
+async def _scelta_negli_ultimi_secondi(hass: HomeAssistant, avvio: str, scelta: str, letta: str) -> tuple[str, bool]:
+    variabile, condizione = _fine_umidita_da_zero()
+    hass.states.async_set("input_select.vmc_master_speed_umidita", avvio)
+    hass.states.async_set("select.vmc_master_speed_umidita", avvio)          # lo stesso aiutante nel motore nativo
+    hass.states.async_set("input_number.vmc_master_attesa_umidita_memoria", "4")
+    hass.states.async_set(SCELTA, scelta)
+    valore = _rendi(hass, variabile, {}).strip()
+    variabili = {"vel_prima_del_comando": letta, "scelta_negli_ultimi_secondi": valore}
+    return valore, _rendi(hass, condizione, variabili).strip().lower() == "true"
+
+
+@pytest.mark.parametrize(("avvio", "codice", "secondi", "letta"), [
+    ("Velocità 3", "00004", 2, "Velocità 3"),
+    ("Free Cool./Heat.", "00003", 1, "Free Cooling"),
+    ("Free Cool./Heat.", "00006", 0, "Velocità 1"),
+    ("Velocità 2", "00005", 3.9, "Velocità 2"),
+])
+async def test_rilievo_c1_n6_umidita_scelta_coperta_dal_comando_di_avvio(hass: HomeAssistant, avvio: str, codice: str,
+                                                                        secondi: float, letta: str) -> None:
+    """C1-N6, gemella nell'Umidità partita da Velocità 0: la velocità scelta negli ultimi secondi e cancellata dal
+    comando della velocità di avvio in viaggio (letta = velocità di avvio) resta: niente ritorno a Velocità 0."""
+    scelta = f"{codice}|{round(_ora() - secondi, 1)}|scheda"
+    valore, resta = await _scelta_negli_ultimi_secondi(hass, avvio, scelta, letta)
+    assert valore == codice and resta
+
+
+@pytest.mark.parametrize(("avvio", "scelta", "letta", "resta"), [
+    ("Velocità 3", ("00004", 4.1), "Velocità 3", False),       # scelta di più di 4 s fa (già memorizzata o vecchia)
+    ("Velocità 3", ("00000", 1), "Velocità 3", False),         # la Velocità 0: a fine Umidità torna a 0
+    ("Velocità 3", ("00003", 1), "Velocità 3", False),         # la velocità di avvio non è una scelta
+    ("Free Cool./Heat.", ("00001", 1), "Velocità 1", False),   # Velocità 1 delle allerte Free [Nota 3]
+    ("Free Cool./Heat.", ("00007", 1), "Free Cooling", False),
+    ("Velocità 3", None, "Velocità 3", False),                 # nessuna scelta
+    ("Velocità 3", ("00004", 1), "Velocità 4", True),          # scelta letta: regola di prima
+    ("Velocità 3", ("00004", 1), "Velocità 0", False),         # VMC letta a 0: torna a 0 (regola di prima)
+])
+async def test_regola_c1_n6_umidita(hass: HomeAssistant, avvio: str, scelta: tuple | None, letta: str,
+                                    resta: bool) -> None:
+    testo = "" if scelta is None else f"{scelta[0]}|{round(_ora() - scelta[1], 1)}|lettura"
+    _valore, risultato = await _scelta_negli_ultimi_secondi(hass, avvio, testo, letta)
+    assert risultato is resta
