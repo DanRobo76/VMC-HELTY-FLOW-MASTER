@@ -24,6 +24,7 @@ from homeassistant.util import yaml as hay
 from tests.test_b40 import FASCIA58
 from tests.test_v10312_conferma import DOPO_RAGGIUNTA
 from tests.test_v10312_conferma import MEMORIA as MEMORIA_10312
+from tests.test_v10314_ripetizione_cadenza import ATTESA_3, ATTESA_4, ORA_INVIO_COMANDO
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 LETTURA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
@@ -36,8 +37,9 @@ ETICHETTA = {
 # 10.3.12 (A1-R2): con la velocita' anche l'ora del comando (tests/test_v10312_conferma.py)
 MEMORIA = MEMORIA_10312
 UNO = {"delay": {"hours": 0, "minutes": 0, "seconds": 1, "milliseconds": 0}}
-TRE = {"delay": {"hours": 0, "minutes": 0, "seconds": 3, "milliseconds": 0}}
-QUATTRO = {"delay": {"hours": 0, "minutes": 0, "seconds": 4, "milliseconds": 0}}
+# 10.3.14 (C2-N5): dopo la rilettura si aspetta fino a 4,05 s (5,05 s) dall'invio del comando, al massimo 3 s (4 s)
+TRE = ATTESA_3
+QUATTRO = ATTESA_4
 RILETTURA = {
     "action": "homeassistant.update_entity",
     "target": {"entity_id": "sensor.vmc_master_status_ventola"},
@@ -113,7 +115,8 @@ def _ciclo_standard(precedente: dict[str, Any], passo: dict[str, Any], fascia: b
     assert precedente.get("variables") == MEMORIA
     ciclo = passo["repeat"]
     assert set(ciclo) == {"sequence", "until"}
-    comando, uno, rilettura, tre = ciclo["sequence"]
+    ora, comando, uno, rilettura, tre = ciclo["sequence"]
+    assert ora["variables"] == ORA_INVIO_COMANDO  # 10.3.14 (C2-N5): l'ora dell'invio del comando
     assert set(comando) == {"data", "action"} and comando["data"] == {}
     nome = comando["action"].removeprefix("shell_command.vmc_master_")
     assert (uno, rilettura, tre) == (UNO, RILETTURA, TRE)

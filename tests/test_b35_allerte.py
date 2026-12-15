@@ -226,7 +226,9 @@ async def test_c3_3_ramo_spegne_spia_e_memorie_e_ferma_la_vmc(hass: HomeAssistan
     Velocità 1 Inquinanti/PdR e porta la VMC a Velocità 0; con Congelamento o Δ Temp. riaccende l'interruttore."""
     ramo = _ramo(TID_C33)
     opzioni = ramo["sequence"][0]["choose"]
-    ciclo = opzioni[0]["sequence"][1]["repeat"]["sequence"]
+    # 10.3.14 (C2-N5): il primo passo del ciclo memorizza l'ora dell'invio del comando
+    ora, *ciclo = opzioni[0]["sequence"][1]["repeat"]["sequence"]
+    assert ora["variables"] == {"ora_invio_comando": "{{ as_timestamp(now()) }}"}
     spente = ciclo[0]["target"]["entity_id"]
     assert ciclo[0]["action"] == "input_boolean.turn_off"
     assert SPIA_CO2 in spente and V1_PDR in spente and PARTENZA in spente

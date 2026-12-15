@@ -15,6 +15,7 @@ from typing import Any
 from homeassistant.util import yaml as hay
 
 from tests.test_v10312_conferma import DOPO_RAGGIUNTA, MEMORIA
+from tests.test_v10314_ripetizione_cadenza import ATTESA_3, ORA_INVIO_COMANDO
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 LETTURA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
@@ -73,13 +74,15 @@ def _controlla_ciclo(ciclo: dict[str, Any], fascia: bool) -> str:
     """Il ciclo standard: comando, 1 s, rilettura della velocita', 3 s; until velocita' raggiunta, scelta
     dell'utente o Black-Out rilevato (in Fascia anche VMC OFF-Line per il tempo di rilevazione del Black-Out); b34: in
     Fascia e nei rami «Off» anche lettura della velocita' persa per il tempo di rilevazione del Black-Out."""
-    comando, uno, rilettura, tre = ciclo["sequence"]
+    ora, comando, uno, rilettura, tre = ciclo["sequence"]
+    # 10.3.14 (C2-N5): l'ora dell'invio del comando, poi dopo la rilettura l'attesa fino a 4,05 s dall'invio
+    assert ora["variables"] == ORA_INVIO_COMANDO
     assert comando["action"].startswith("shell_command.vmc_master_")
     nome = comando["action"].removeprefix("shell_command.vmc_master_")
     assert uno == {"delay": {"hours": 0, "minutes": 0, "seconds": 1, "milliseconds": 0}}
     assert rilettura["action"] == "homeassistant.update_entity"
     assert rilettura["target"] == {"entity_id": "sensor.vmc_master_status_ventola"}
-    assert tre == {"delay": {"hours": 0, "minutes": 0, "seconds": 3, "milliseconds": 0}}
+    assert tre == ATTESA_3
     (fine,) = ciclo["until"]
     # 10.3.12: velocita' raggiunta letta dopo il comando e scelta dell'utente registrata dopo il comando (A2-R2, A1-R2)
     assert f" or {UTENTE} or " in DOPO_RAGGIUNTA

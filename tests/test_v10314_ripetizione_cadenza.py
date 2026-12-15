@@ -54,6 +54,12 @@ def _attesa_nuova(secondi: int) -> str:
             "| round(2) }}")
 
 
+# la forma nuova del giro, per i test che controllano i cicli passo per passo
+ORA_INVIO_COMANDO = {"ora_invio_comando": ORA_INVIO}
+ATTESA_3 = {"delay": {"hours": 0, "minutes": 0, "seconds": _attesa_nuova(3), "milliseconds": 0}}
+ATTESA_4 = {"delay": {"hours": 0, "minutes": 0, "seconds": _attesa_nuova(4), "milliseconds": 0}}
+
+
 @lru_cache
 def _file(nome: str) -> Any:
     return hay.load_yaml(str(PKG / nome))
