@@ -157,8 +157,12 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # ``scelta_nell_attesa`` della fine degli Inquinanti (la condizione della velocità cambiata nell'attesa cambia testo)
     # 10.3.14 (audit C1-N2): +21, le pause dopo una seconda Velocità 0 nei 20 cicli del riavvio degli Inquinanti e nel
     # ciclo del ritorno dell'Umidità alla velocità di avvio; (audit C1-N7): +2 nel Rimando della Scelta, la condizione
-    # «nessun comando in viaggio all'avvio» dell'attesa di 1 secondo e ``in_viaggio`` calcolata di nuovo dopo l'attesa
-    assert sum(inv.modelli.values()) == 3561
+    # «nessun comando in viaggio all'avvio» dell'attesa di 1 secondo e ``in_viaggio`` calcolata di nuovo dopo l'attesa;
+    # (audit C1-N7, RZD|2108): +4 nel Rimando della Scelta, le variabili del primo giro dell'attesa
+    # (``nello_stesso_istante``, ``in_viaggio``, ``pari_alla_scelta``, ``invio_in_viaggio``); (Foglio A27, giro di 4,05
+    # s): +3 nel ciclo dei rimandi, ``ora_invio_comando`` (inizio del giro e dopo l'attesa del ripristino contemporaneo)
+    # e l'attesa dopo la rilettura
+    assert sum(inv.modelli.values()) == 3568
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -194,7 +198,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # variabile ``scelta_nell_attesa`` della fine degli Inquinanti
     # 10.3.14 (audit C1-N2): +2, i testi delle pause dopo una seconda Velocità 0 (Inquinanti, Umidità: 21 pause, 2
     # testi); (audit C1-N7): +2, i due testi nuovi del Rimando della Scelta contati sopra
-    assert len(inv.posti) == 1149
+    # 10.3.14 (audit C1-N7, RZD|2108, e giro di 4,05 s del Rimando della Scelta): +7, i testi nuovi contati sopra (due,
+    # ``ora_invio_comando`` all'inizio del giro e l'attesa dopo la rilettura, sono gli stessi dei cicli di conferma con
+    # il giro di 4,05 s: dopo l'unione con quella correzione contano una volta sola)
+    assert len(inv.posti) == 1156
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

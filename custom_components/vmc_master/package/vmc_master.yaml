@@ -35308,7 +35308,7 @@ automation:
       cancellata da quel comando, che arriva dopo: una VMC lenta può metterci circa 6 secondi a eseguirlo e il ciclo di
       conferma lo ripete ogni 4 secondi. Questa automazione aspetta che il comando sia arrivato (8 secondi dall'ultimo
       invio; non contano le conferme mandate con la VMC già tornata alla sua velocità), rilegge la velocità e, se la VMC è tornata alla velocità di quel comando, rimanda la scelta con il ciclo di
-      conferma (al massimo 5 invii, uno ogni 4 secondi). Non rimanda se dopo la scelta l'automazione manda una velocità
+      conferma (al massimo 5 invii, uno ogni 4 secondi; 4-5 secondi anche se la VMC non risponde). Non rimanda se dopo la scelta l'automazione manda una velocità
       nuova (è una sua decisione, anche con la stessa velocità del comando in viaggio mandato prima della scelta, per
       esempio il riavvio degli Inquinanti o il ritorno dell'Umidità alla velocità di avvio; non lo è la conferma della
       velocità che la VMC ha già quando parte il comando, per esempio un'allerta che conferma o memorizza la velocità
@@ -35423,8 +35423,9 @@ automation:
           la stessa del comando in viaggio mandata di nuovo più di 1 secondo dopo la scelta (il ciclo di conferma si
           ferma con la scelta: è una decisione nuova dell'automazione, per esempio il riavvio degli Inquinanti o il
           ritorno dell'Umidità alla velocità di avvio, o l'allerta che impone la sua velocità) [Foglio Logiche A27];
-          non se il comando in viaggio è stato mandato nello stesso decimo di secondo della scelta (il suo ciclo di
-          conferma può non vedere la scelta e ripeterlo: le ripetizioni restano il comando in viaggio), né se conferma
+          non se il comando in viaggio è stato mandato nello stesso decimo di secondo della scelta, anche se annotato
+          subito dopo l'avvio (il suo ciclo di conferma può non vedere la scelta e ripeterlo: le ripetizioni restano il
+          comando in viaggio), né se conferma
           la velocità che la VMC ha già quando parte (un'allerta che conferma o memorizza la velocità portata dal
           comando in viaggio arrivato, subito o dopo la sua attesa: la scelta si rimanda; una lettura e un comando nello
           stesso decimo di secondo contano come conferma) [Foglio Logiche A21, A27]
@@ -35435,6 +35436,23 @@ automation:
                 minutes: 0
                 seconds: 1
                 milliseconds: 0
+            - alias: >-
+                Primo giro (1 secondo dopo la scelta): un comando dell'automazione mandato nello stesso decimo di secondo
+                della scelta e annotato dopo l'avvio, con un altro comando già in viaggio (per esempio il ripristino di
+                fine Congelamento nello stesso istante di un tasto della finestra Telecomando), è in viaggio come quelli
+                mandati prima e mandato nello stesso istante della scelta: il Rimando aspetta anche il suo arrivo e le
+                sue ripetizioni restano il comando in viaggio [Foglio Logiche A27, C6]
+              variables:
+                nello_stesso_istante: >-                                          # 10.3.14 (AUDIT C1-N7 RZD|2108): COMANDI DELLO STESSO DECIMO DELLA SCELTA ANNOTATI DOPO L'AVVIO DEL RIMANDO
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set ns = namespace(l=[]) -%}
+                  {%- for t in (c if c | length == 8 and repeat.index == 1 else []) -%}
+                    {%- if loop.index0 != indice and loop.index0 not in in_viaggio and ((t | float(0)) - ts_scelta) | round(1) == 0 -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+                  {%- endfor -%}
+                  {{ ns.l }}
+                in_viaggio: "{{ in_viaggio + nello_stesso_istante }}"
+                pari_alla_scelta: "{{ pari_alla_scelta + nello_stesso_istante }}"
+                invio_in_viaggio: "{{ [invio_in_viaggio | float(0), ts_scelta] | max if nello_stesso_istante | length > 0 else invio_in_viaggio }}"
           until:
             - condition: template
               value_template: >-
@@ -35752,12 +35770,16 @@ automation:
           inizio: "{{ as_timestamp(now()) | round(1) }}"
           contemporanei: "{{ [] }}"
       - alias: >-
-          Rimanda la scelta finché la VMC la esegue (al massimo 5 invii); si ferma con un Black-Out, con la VMC
+          Rimanda la scelta finché la VMC la esegue (al massimo 5 invii, uno ogni 4-5 secondi anche se la VMC non risponde
+          o la sua velocità non si legge); si ferma con un Black-Out, con la VMC
           OFF-Line, se l'automazione manda una velocità diversa dopo il primo rimando (non il ripristino di fine allerta
           mandato nello stesso istante del primo rimando) o se inizia il Congelamento o il Δ Temp. (dopo l'attesa del suo
           trigger), che impongono la loro velocità [Foglio Logiche C6, D6, A27]
         repeat:
           sequence:
+            - variables:
+                ora_invio_comando: "{{ as_timestamp(now()) }}"
+              alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
             - action: "{{ servizi[indice] }}"
             - delay:
                 hours: 0
@@ -35803,6 +35825,11 @@ automation:
                             {%- if loop.index0 in contemporanei -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
                           {%- endfor -%}
                           {{ as_timestamp(now()) - ns.ultimo >= 8 or repeat.index >= 30 }}
+            - alias: >-
+                Dopo l'attesa del ripristino mandato nello stesso istante del primo rimando il giro riparte 1 secondo prima
+                della rilettura (come dopo l'attesa di 1 secondo dall'invio: la rilettura e l'attesa dopo non cambiano)
+              variables:
+                ora_invio_comando: "{{ (as_timestamp(now()) - 1) if repeat.index == 1 and contemporanei | length > 0 else ora_invio_comando }}"
             - action: homeassistant.update_entity
               target:
                 entity_id: sensor.vmc_master_status_ventola
@@ -35810,7 +35837,7 @@ automation:
             - delay:
                 hours: 0
                 minutes: 0
-                seconds: 3
+                seconds: "{{ [3, [0, 4.05 - (as_timestamp(now()) - ora_invio_comando)] | max] | min | round(2) }}"
                 milliseconds: 0
           until:
             - condition: template

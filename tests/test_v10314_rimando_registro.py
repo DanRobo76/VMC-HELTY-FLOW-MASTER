@@ -68,6 +68,7 @@ from .test_v10312_rimando import (
     _comandi,
     _ora,
     _prepara_rimando,
+    _rimando,
     _ventola,
 )
 from .test_v10313_registro import IN_VIAGGIO, INIZIO, SCELTA, _scelta, _scelte_lette, _sequenza
@@ -381,3 +382,129 @@ async def test_controllo_c1_n7_comando_dopo_il_tasto(hass: HomeAssistant, freeze
     """Controllo (anche sulla 10.3.13): un comando mandato 0,1 s o più dopo il tasto è una decisione nuova
     dell'automazione: niente rimando."""
     assert await _tasto_alla_fine_del_congelamento(hass, freezer, 0.1) == []
+
+
+# ------------------------------------------------------------------------------------------------ C1-N7, resto (RZD|2108)
+async def _tasto_con_un_altro_comando_in_viaggio(hass: HomeAssistant, freezer) -> tuple[list[str], list[str]]:
+    """Fine del Congelamento con la VMC a 0 (il comando 0 del Congelamento è stato mandato 6,6 s prima e letto dopo: è
+    in viaggio): tasto 5 della finestra Telecomando e, nello stesso decimo di secondo, il ripristino 2 di fine allerta,
+    annotato dopo che il Rimando è partito; 4 s dopo il ciclo del ripristino, che non vede la scelta (stessa ora), ripete
+    il 2, che la VMC esegue (letto 1 s dopo). Ritorna i comandi mandati dal Rimando a 6 s e a 20 s dalla scelta."""
+    chiamati = await _prepara_rimando(hass, None)
+    adesso = _ora()
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": COMANDI, "value": _comandi(v0=round(adesso - 6.6, 1))}, blocking=True)
+    for entita, stato in ((GREZZA, _ventola(0)), (MEMORIZZATA, _ventola(0)), (LETTA, "Velocità 0")):
+        hass.states.async_set(entita, stato)
+    scelta = f"00005|{adesso}|scheda"
+    await hass.services.async_call("input_text", "set_value", {"entity_id": SCELTA, "value": scelta}, blocking=True)
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": COMANDI, "value": _comandi(v0=round(adesso - 6.6, 1), v2=adesso)},
+                                   blocking=True)
+    await _avanza(hass, freezer, 4)
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": COMANDI, "value": _comandi(v0=round(adesso - 6.6, 1), v2=_ora())},
+                                   blocking=True)
+    for entita, stato in ((GREZZA, _ventola(2)), (MEMORIZZATA, _ventola(2))):
+        hass.states.async_set(entita, stato)
+    await _avanza(hass, freezer, 1)
+    hass.states.async_set(LETTA, "Velocità 2")
+    await _avanza(hass, freezer, 1)
+    a_6_secondi = list(chiamati)
+    await _avanza(hass, freezer, 14)
+    return a_6_secondi, chiamati
+
+
+async def test_rilievo_c1_n7_ripristino_nello_stesso_istante_con_un_altro_comando_in_viaggio(
+        hass: HomeAssistant, freezer) -> None:
+    """C1-N7 (RZD|2108): il ripristino mandato nello stesso decimo del tasto è in viaggio anche se all'avvio del Rimando
+    c'era già un altro comando in viaggio: il Rimando aspetta il suo arrivo (8 s dall'ultima ripetizione) e poi rimanda
+    la scelta; la VMC finisce alla velocità del tasto (Foglio C6, A27 N.B.). Sulla 10.3.13 e sulla prima correzione di
+    C1-N7 il Rimando rimandava la scelta 2 s dopo (8 s dal comando 0), la ripetizione del ripristino lo fermava come una
+    decisione nuova e la VMC restava alla velocità del ripristino."""
+    a_6_secondi, chiamati = await _tasto_con_un_altro_comando_in_viaggio(hass, freezer)
+    assert a_6_secondi == []
+    assert chiamati == ["vmc_master_iperventilazione"]
+    assert hass.states.get(GREZZA).state == _ventola(5)
+
+
+@pytest.mark.parametrize(("giro", "comandi", "atteso"), [
+    (1, {"v0": -6.6, "v2": 0.0}, [2]),        # ripristino nello stesso decimo, annotato dopo l'avvio
+    (1, {"v0": -6.6, "v2": 0.04}, [2]),       # stesso decimo arrotondato
+    (1, {"v0": -6.6, "v2": 0.1}, []),         # 0,1 s dopo: decisione nuova, non in viaggio
+    (1, {"v0": -6.6, "v2": -0.1}, []),        # già in viaggio all'avvio (qui escluso: è in in_viaggio) o prima
+    (2, {"v0": -6.6, "v2": 0.0}, []),         # dal secondo giro non si aggiunge più niente
+    (1, {"v0": -6.6, "v5": 0.0}, []),         # la velocità scelta non è un comando in viaggio
+])
+async def test_regola_c1_n7_nello_stesso_istante(hass: HomeAssistant, giro: int, comandi: dict, atteso: list) -> None:
+    passo = _cerca(_rimando(), lambda d: isinstance(d.get("variables"), dict)
+                   and "nello_stesso_istante" in d["variables"])
+    assert passo is not None
+    adesso = 1797000000.0
+    ore = {k: round(adesso + v, 2) for k, v in comandi.items()}
+    hass.states.async_set(COMANDI, _comandi(**ore))
+    in_viaggio = [0] + ([2] if comandi.get("v2", 1) == -0.1 else [])
+    variabili = {"indice": 5, "ts_scelta": adesso, "in_viaggio": in_viaggio, "repeat": {"index": giro}}
+    reso = _rendi(hass, str(passo["variables"]["nello_stesso_istante"]), variabili)
+    assert [int(x) for x in reso.strip(" []").split(",") if x.strip()] == atteso
+
+
+# ------------------------------------------------------------------------------------------------ Rimando a 4,05 s
+async def _giri_del_rimando(hass: HomeAssistant, freezer, durata_comando: float) -> list[float]:
+    """Rimando vero: comando 2 dell'automazione mandato 3 s prima del tasto 4 e arrivato (la VMC è a 2); dopo l'attesa
+    il Rimando rimanda il 4 con il suo ciclo. Ogni comando di velocità dura ``durata_comando`` (3 s: la VMC non
+    risponde e il comando aspetta la risposta; 0,05 s: la VMC risponde) e la VMC resta a 2. Ritorna gli intervalli fra
+    i rimandi."""
+    from homeassistant.core import ServiceCall, callback
+    from homeassistant.helpers.event import async_call_later
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import async_fire_time_changed_exact
+    import asyncio
+    from datetime import timedelta
+
+    from .test_v10312_rimando import SERVIZI
+
+    freezer.move_to("2026-12-15 10:00:00+00:00")
+    await _prepara_rimando(hass, None)
+    ore: list[float] = []
+
+    async def comando(chiamata: ServiceCall) -> None:
+        ore.append(dt_util.utcnow().timestamp())
+        fatto = hass.loop.create_future()
+
+        @callback
+        def _risposta(_ora) -> None:
+            if not fatto.done():
+                fatto.set_result(None)
+
+        async_call_later(hass, durata_comando, _risposta)
+        await fatto
+
+    for servizio in SERVIZI:
+        hass.services.async_register("shell_command", servizio, comando)
+    adesso = _ora()
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": COMANDI, "value": _comandi(v2=round(adesso - 3, 1))}, blocking=True)
+    for entita, stato in ((GREZZA, _ventola(2)), (MEMORIZZATA, _ventola(2)), (LETTA, "Velocità 2")):
+        hass.states.async_set(entita, stato)
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": SCELTA, "value": f"00004|{adesso}|scheda"}, blocking=True)
+    for _ in range(800):
+        freezer.tick(timedelta(seconds=0.05))
+        async_fire_time_changed_exact(hass)
+        for _ in range(20):
+            await asyncio.sleep(0)
+    return [round(b - a, 2) for a, b in zip(ore, ore[1:])]
+
+
+async def test_rilievo_rimando_ogni_4_secondi_con_la_vmc_che_non_risponde(hass: HomeAssistant, freezer) -> None:
+    """Foglio A27 («ogni comando dell'automazione viene ripetuto ogni 4-5 secondi finché la VMC non lo esegue»): con la
+    VMC che non risponde (comando 3 s) il Rimando rimanda la scelta ogni 4,05 s, non ogni 7 s (10.3.13)."""
+    intervalli = await _giri_del_rimando(hass, freezer, 3.0)
+    assert len(intervalli) == 4 and set(intervalli) == {4.05}, intervalli
+
+
+async def test_controllo_rimando_ogni_4_secondi_con_la_vmc_che_risponde(hass: HomeAssistant, freezer) -> None:
+    """Controllo (anche sulla 10.3.13): con la VMC che risponde (comando 0,05 s) il giro resta 0,05 + 1 + 3 s."""
+    intervalli = await _giri_del_rimando(hass, freezer, 0.05)
+    assert len(intervalli) == 4 and set(intervalli) == {4.05}, intervalli

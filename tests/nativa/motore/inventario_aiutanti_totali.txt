@@ -43,37 +43,37 @@ Automazioni e script validati
      144  and
       98  state
       19  or
-  azioni: 5850
+  azioni: 5853
     2950  action
     1242  delay
      623  repeat until
      442  if
-     258  variables
+     261  variables
      240  choose
       54  stop
       29  condition
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 3561 in tutto, 1149 testi distinti
+  modelli: 3568 in tutto, 1156 testi distinti
     2049  condizione
-     546  variabili
+     552  variabili
      433  trigger
      273  dati del servizio
      133  trigger (for)
       83  bersaglio del servizio
-      21  pausa
+      22  pausa
       15  nome del servizio
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22628  states
+   22629  states
     5048  is_state
-    2370  now
-    1160  as_timestamp
+    2373  now
+    1163  as_timestamp
      763  state_attr
      270  strptime
-      30  namespace
+      31  namespace
       22  expand
       11  device_name
       11  entity_name
@@ -81,9 +81,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 29984
+  totale: 29985
   per tipo di lettura:
-     22306  states()
+     22307  states()
       5019  is_state()
       1696  states.dominio.oggetto
        761  state_attr()
@@ -93,7 +93,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      19056  condizione
       9909  trigger
-       371  variabili
+       372  variabili
        206  bersaglio del servizio
        192  dati del servizio
        133  trigger (for)
@@ -105,7 +105,7 @@ Letture nei modelli (entity_id costante)
       7943  altre entità del package: template sensor
       2618  altre entità del package: sensor tcp
       2213  aiutanti: input_number
-      1017  aiutanti: input_text
+      1018  aiutanti: input_text
        812  altre entità del package: template binary_sensor
        270  aiutanti: input_datetime
        259  aiutanti: input_select
@@ -415,10 +415,10 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1008  (states()=1008)
-      per posizione: azioni=116; condizione=843; trigger=49
+    letture: 1009  (states()=1009)
+      per posizione: azioni=117; condizione=843; trigger=49
       usi del valore letto:
-           961  states() .split('|')
+           962  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()
@@ -786,8 +786,8 @@ Entity_id e nomi di servizio dinamici
         23  trigger.to_state.last_changed
         16  trigger.to_state
         15  trigger.from_state
+        12  repeat.index
         12  trigger.to_state.state.split
-        10  repeat.index
         10  trigger.platform
          8  repeat.item
          7  trigger.from_state.attributes.options
