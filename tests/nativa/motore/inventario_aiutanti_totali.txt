@@ -43,21 +43,22 @@ Automazioni e script validati
      144  and
       98  state
       19  or
-  azioni: 5826
+  azioni: 6398
     2950  action
     1220  delay
+     829  variables
      623  repeat until
      441  if
-     257  variables
      240  choose
       54  stop
       29  condition
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 3536 in tutto, 1143 testi distinti
+  modelli: 4680 in tutto, 1146 testi distinti
     2048  condizione
-     543  variabili
+    1115  variabili
+     572  pausa
      433  trigger
      273  dati del servizio
      133  trigger (for)
@@ -68,8 +69,8 @@ Automazioni e script validati
   funzioni chiamate nei modelli:
    22539  states
     5048  is_state
-    2348  now
-    1137  as_timestamp
+    3492  now
+    2281  as_timestamp
      763  state_attr
      270  strptime
       28  namespace
