@@ -220,8 +220,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # fine; la fine del Lim. Δ PdR, della CO₂, dei VOC e dell'Umidità per la velocità tenuta alla fine delle allerte
     # con un'attesa; la velocità non leggibile da 32 secondi nel suo ciclo di conferma), +2 ``last_reported`` (il
     # ciclo di conferma della velocità tenuta)
+    # 10.3.13 (unione delle correzioni, Rimando della Scelta): +3 ``last_changed`` (da quando la VMC ha la velocità di un
+    # comando in viaggio confermato dopo la scelta: la conferma della velocità che la VMC ha già non è una decisione nuova)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1030,
+        "last_changed": 1033,
         "context": 11,
         "last_reported": 708,
     }

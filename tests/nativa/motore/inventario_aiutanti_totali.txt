@@ -66,10 +66,10 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22534  states
+   22537  states
     5048  is_state
     2348  now
-    1133  as_timestamp
+    1136  as_timestamp
      763  state_attr
      270  strptime
       27  namespace
@@ -80,19 +80,19 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 29880
+  totale: 29889
   per tipo di lettura:
-     22212  states()
+     22215  states()
       5019  is_state()
-      1686  states.dominio.oggetto
+      1692  states.dominio.oggetto
        761  state_attr()
        182  expand()
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     19050  condizione
+     19056  condizione
       9909  trigger
-       357  variabili
+       360  variabili
        206  bersaglio del servizio
        192  dati del servizio
        133  trigger (for)
@@ -100,7 +100,7 @@ Letture nei modelli (entity_id costante)
          9  nome del servizio
   per entità letta:
      14839  aiutanti: input_boolean
-      7928  altre entità del package: template sensor
+      7937  altre entità del package: template sensor
       2618  altre entità del package: sensor tcp
       2191  aiutanti: input_number
        950  aiutanti: input_text
@@ -805,13 +805,13 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 1749  (context=11; last_changed=1030; last_reported=708)
-       928  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
+  usi: 1752  (context=11; last_changed=1033; last_reported=708)
+       930  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
        707  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
         21  last_changed in bersaglio del servizio: trigger.to_state.last_changed
         20  last_changed in condizione: vel.last_changed
+        11  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
         10  last_changed in condizione: fase.last_changed
-        10  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
          9  last_changed in condizione: rete.last_changed
          7  context in dati del servizio: trigger.to_state.context.id
          7  last_changed in bersaglio del servizio: expand(['input_boolean.vmc_master_opzioni_calendario_main', 'input_boolean.vm...
@@ -839,7 +839,7 @@ Contesto e istanti
        552  last_changed: sensor.vmc_master_status_ventola
        370  last_changed: sensor.vmc_master_status_ip_interfaccia
         49  last_changed: (da trigger o da una variabile)
-        25  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
+        28  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
         11  context: (da trigger o da una variabile)
         10  last_changed: input_number.vmc_master_fase_riallineamento_al_riavvio
         10  last_changed: sensor.vmc_master_delta_temp_verifica_soglia
