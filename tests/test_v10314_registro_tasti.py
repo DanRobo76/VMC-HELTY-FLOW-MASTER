@@ -31,6 +31,11 @@ velocità dell'allerta data dal telecomando della VMC «non cambia nulla»): dal
 dell'allerta scelta nell'attesa (B1-X4) tengono anche il tasto premuto nell'attesa della fine e mai letto, con la VMC
 letta alla velocità dell'allerta (prove sui rami di fine veri: ``tests/test_v10313_osservazioni.py``).
 
+Classe R1 sottoclasse «durante l'allerta» (es. XAT|113, 514: Umidità partita da Velocità 0): lo stesso tasto premuto
+durante l'allerta, dopo l'ultima memoria dell'allerta e mai letto (la memoria si accende solo da una lettura che dura i
+Secondi della memoria): vale come velocità scelta e non ancora memorizzata («se l'allerta finisce prima che sia
+memorizzata, resta la velocità scelta», Foglio F6, D6, A21): a fine allerta la VMC va alla velocità del tasto.
+
 Le prove fanno girare il Registro del package passo per passo nei due modi, Home Assistant e nativo (stessi aiutanti dopo
 ogni evento: ``tests/test_v10313_registro.py``). Su 101feae (codice unito delle correzioni 10.3.14 prima di R1) e sulla
 10.3.13 (1db8d7d) falliscono le prove con «rilievo» nel nome e passano quelle con «controllo».
@@ -198,3 +203,47 @@ async def test_controllo_r1(hass: HomeAssistant, trigger_id: str, stati, codice:
     st = {**stati(adesso, **{k: adesso + v for k, v in (letture or {}).items()}), SCELTA: f"{codice}|{quando}|scheda"}
     comandi = await _esegui_trigger(hass, trigger_id, st)
     assert comandi[:1] == [comando]
+
+
+# ------------------------------------------------------------------------------------------------ R1 (durante l'allerta)
+# Tasto della finestra Telecomando premuto durante l'allerta, dopo l'ultima memoria dell'allerta (accesa 60 s fa) e prima
+# che una lettura lo mostri per i Secondi della memoria (non ancora memorizzato), mai letto: la VMC è letta alla velocità
+# dell'allerta (il telecomando della VMC l'ha riportata lì prima della lettura, come XAT|113 e 514). Vale come velocità
+# scelta e non memorizzata: «se l'allerta finisce prima che sia memorizzata, resta la velocità scelta» (Foglio F6, D6, A21).
+MEMORIA_DELTA = ("input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore",
+                 "input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia")
+MEMORIA_PDR = ("input_boolean.vmc_master_spia_velocita_3_un_solo_avvio",)
+MEMORIA_UMIDITA = ("input_boolean.vmc_master_spia_umidita_velocita_0",)
+
+
+async def _fine_con_memoria(hass: HomeAssistant, trigger_id: str, stati, memoria: tuple[str, ...], codice: str,
+                            prima: float) -> list[str]:
+    adesso = time.time()
+    for entita in memoria:
+        hass.states.async_set(entita, "on", timestamp=adesso - 60)
+    return await _esegui_trigger(hass, trigger_id, {**stati(adesso), SCELTA: f"{codice}|{adesso - prima}|scheda"})
+
+
+@pytest.mark.parametrize(("trigger_id", "stati", "memoria", "codice", "comando"), [
+    ("delta_temp_OFF", _stati_delta, MEMORIA_DELTA, "00003", "vmc_master_velocita_3"),
+    ("Rip. Vel. 3 No PdR", _stati_pdr, MEMORIA_PDR, "00005", "vmc_master_iperventilazione"),
+    ("spia_umidita_off", _stati_umidita, MEMORIA_UMIDITA, "00003", "vmc_master_velocita_3"),       # come XAT|113
+    ("spia_umidita_off", _stati_umidita, MEMORIA_UMIDITA, "00005", "vmc_master_iperventilazione"),  # come XAT|514
+])
+async def test_rilievo_r1_tasto_mai_letto_durante_l_allerta(hass: HomeAssistant, trigger_id: str, stati,
+                                                           memoria: tuple[str, ...], codice: str, comando: str) -> None:
+    """R1: tasto premuto 20 s prima della fine, dopo l'ultima memoria: a fine allerta la VMC va alla velocità del tasto (su
+    101feae: la memoria dell'allerta o il ritorno a Velocità 0)."""
+    assert (await _fine_con_memoria(hass, trigger_id, stati, memoria, codice, 20))[:1] == [comando]
+
+
+@pytest.mark.parametrize(("trigger_id", "stati", "memoria", "codice", "comando"), [
+    ("delta_temp_OFF", _stati_delta, MEMORIA_DELTA, "00003", "vmc_master_iperventilazione"),
+    ("Rip. Vel. 3 No PdR", _stati_pdr, MEMORIA_PDR, "00005", "vmc_master_velocita_3"),
+    ("spia_umidita_off", _stati_umidita, MEMORIA_UMIDITA, "00003", "vmc_master_velocita_0"),
+])
+async def test_controllo_r1_tasto_prima_dell_ultima_memoria(hass: HomeAssistant, trigger_id: str, stati,
+                                                           memoria: tuple[str, ...], codice: str, comando: str) -> None:
+    """Controlli (anche su 101feae): tasto premuto 70 s prima della fine, PRIMA dell'ultima memoria dell'allerta (la memoria
+    venuta dopo vale): torna la memoria dell'allerta o la Velocità 0."""
+    assert (await _fine_con_memoria(hass, trigger_id, stati, memoria, codice, 70))[:1] == [comando]

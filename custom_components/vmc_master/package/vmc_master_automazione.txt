@@ -317,8 +317,9 @@ description: >-
   velocità viene riletta e, se l'ultimo comando mandato alla VMC (tasto della
   finestra Telecomando o comando dell'automazione) non è ancora stato eseguito, si
   aspetta che la VMC lo esegua (al massimo 12 Secondi). Un tasto della finestra
-  Telecomando premuto nell'attesa della fine di un'allerta Δ Temp., Lim. Δ PdR o
-  Umidità partita da Velocità 0 vale come Velocità scelta anche se nessuna lettura
+  Telecomando premuto durante un'allerta Δ Temp., Lim. Δ PdR o Umidità partita da
+  Velocità 0 (e non ancora memorizzato) o nell'attesa della sua fine vale come
+  Velocità scelta anche se nessuna lettura
   lo mostra (il telecomando della VMC ha riportato la VMC alla velocità
   dell'allerta prima della lettura): a fine allerta la VMC va alla velocità del
   tasto. A fine Congelamento, che
@@ -11299,8 +11300,8 @@ actions:
       della finestra Telecomando ancora in viaggio verso la VMC, velocità letta solo dopo la Velocità 1, o letta e
       riportata a Velocità 1 dal comando dell'allerta prima della memoria) -> la Velocità 1 non cambia nulla: la velocità
       scelta prima diventa la memoria del Δ Temp. e il ripristino di fine allerta la rimanda alla VMC (resta la velocità
-      scelta); lo stesso con un tasto della finestra Telecomando premuto nell'attesa della fine e mai letto, con la VMC
-      letta alla Velocità 1 (riportata alla Velocità 1 dal telecomando della VMC prima della lettura: Home Assistant non
+      scelta); lo stesso con un tasto della finestra Telecomando premuto dopo la memoria del Δ Temp. (durante l'allerta,
+      non ancora memorizzato, o nell'attesa della fine) e mai letto, con la VMC letta alla Velocità 1 (riportata alla Velocità 1 dal telecomando della VMC prima della lettura: Home Assistant non
       lo vede) [Foglio Logiche D6, E6, F6, A27]
     if:
       - condition: trigger
@@ -11329,8 +11330,8 @@ actions:
               {%- endfor -%}
             {%- endif -%}
             {%- if ns.i < 0 and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' and s[2] == 'scheda'
-                  and s[0] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007'] and ts >= fine and r | length == 8
-                  and r[s[0] | int] | float(0) < ts -%}
+                  and s[0] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007'] and (ts >= fine or 0 < ns.da < ts)
+                  and r | length == 8 and r[s[0] | int] | float(0) < ts -%}
               {%- set ns.i = s[0] | int -%}
             {%- endif -%}
             {{ ns.i if ns.i not in [-1, 1] else -1 }}
@@ -11338,8 +11339,8 @@ actions:
           Velocità 1 scelta dall'utente nell'attesa della fine allerta Δ Temp. (dopo la fine della condizione): l'ultima
           velocità diversa dalla Velocità 1 letta dopo la memoria del Δ Temp. (prima della scelta, o dopo ma prima che la
           VMC esegua la Velocità 1), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC al momento della
-          scelta; se non ce n'è, il tasto della finestra Telecomando premuto nell'attesa e mai letto, con la VMC letta
-          alla Velocità 1 (-1 = nessuna velocità scelta durante l'allerta da tenere)
+          scelta; se non ce n'è, il tasto della finestra Telecomando premuto dopo la memoria (durante l'allerta o
+          nell'attesa) e mai letto, con la VMC letta alla Velocità 1 (-1 = nessuna velocità scelta durante l'allerta da tenere)
       - alias: >-
           Velocità scelta prima da tenere -> diventa l'unica memoria del Δ Temp., che il ripristino di fine allerta
           rimanda alla VMC
@@ -11384,8 +11385,8 @@ actions:
       fine dopo una velocità scelta durante l'allerta, o nell'attesa, e non ancora memorizzata (anche non ancora letta:
       tasto della finestra Telecomando ancora in viaggio verso la VMC, velocità letta solo dopo la velocità dell'allerta,
       o letta e riportata alla velocità dell'allerta prima della memoria) oppure, per l'Umidità, già memorizzata; lo
-      stesso con un tasto della finestra Telecomando premuto nell'attesa della fine e mai letto, con la VMC letta alla
-      velocità dell'allerta (riportata lì dal telecomando della VMC prima della lettura: Home Assistant non lo vede) -> la
+      stesso con un tasto della finestra Telecomando premuto dopo l'ultima memoria dell'allerta (durante l'allerta, non
+      ancora memorizzato, o nell'attesa della fine) e mai letto, con la VMC letta alla velocità dell'allerta (riportata lì dal telecomando della VMC prima della lettura: Home Assistant non lo vede) -> la
       velocità dell'allerta non cambia nulla: prima del ripristino la VMC torna alla velocità scelta prima, con il ciclo
       di conferma, e il ripristino qui sotto la trova in uso e la tiene (resta la velocità scelta). Gli Inquinanti
       partiti da Velocità 0 non passano di qui: la Velocità 1 scelta nell'attesa della ripresa resta e la ripresa non
@@ -11438,8 +11439,8 @@ actions:
               {%- endif -%}
             {%- endif -%}
             {%- if ns.nome == '' and lettura in allerta and s[2] == 'scheda'
-                  and s[0] in ['00001', '00002', '00003', '00004', '00005', '00006', '00007'] and ts >= fine and r | length == 8
-                  and r[s[0] | int] | float(0) < ts and nomi[s[0] | int] not in allerta
+                  and s[0] in ['00001', '00002', '00003', '00004', '00005', '00006', '00007'] and (ts >= fine or 0 < ns.da < ts)
+                  and r | length == 8 and r[s[0] | int] | float(0) < ts and nomi[s[0] | int] not in allerta
                   and not (evento != 'spia_umidita_off'
                   and is_state('input_boolean.vmc_master_spia_velocita_' ~ chiavi[s[0] | int] ~ '_un_solo_avvio', 'on')) -%}
               {%- set ns.nome = nomi[s[0] | int] -%}
@@ -11451,7 +11452,8 @@ actions:
           l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo
           ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso
           la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata; se non c'è nemmeno quella, il tasto della
-          finestra Telecomando premuto nell'attesa e mai letto, con la VMC letta alla velocità dell'allerta (vuota:
+          finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto, con la VMC
+          letta alla velocità dell'allerta (vuota:
           nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino)
       - if:
           - condition: template

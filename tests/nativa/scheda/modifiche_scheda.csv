@@ -2691,7 +2691,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13644;64;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13645;78;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, telecomando della VMC o App)
 13653;111;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13654;698;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13654;736;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13656;378;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13658;21;sottomenu;voce 17;"<table width=""100%"">";</details><details><summary>Cambio di velocità durante un'allerta (comportamento misurato)</summary>
 13662;417;testo;modello markdown;"resta la Velocità scelta); scegliere Velocità 1";"resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1, pure prima che la Velocità scelta sia letta); scegliere Velocità 1"
