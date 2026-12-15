@@ -212,13 +212,19 @@ def test_n1_controllo_gli_altri_cicli_come_a1r2() -> None:
     come la correzione A1-R2: la scelta registrata dopo il comando li ferma, qualunque velocità. 10.3.13 (audit B1-N1):
     tranne i 21 cicli del riavvio degli Inquinanti e del ritorno dell'Umidità alla velocità di avvio (Foglio Logiche
     A27, eccezioni): la scelta li ferma salvo la Velocità 0 (prova in tests/test_v10313_allerte.py). 10.3.13 (audit
-    B1-X4): +1, il ciclo della velocità tenuta alla fine delle allerte con un'attesa (la scelta lo ferma)."""
+    B1-X4): +1, il ciclo della velocità tenuta alla fine delle allerte con un'attesa (la scelta lo ferma). 10.3.14 (R2):
+    nei 27 cicli di avvio da Velocità 0 degli Inquinanti (10) e dell'Umidità (17) la scelta li ferma anche con la
+    Velocità 0 registrata nello stesso decimo di secondo del comando (prova in tests/test_v10312_conferma.py)."""
+    from tests.test_v10312_conferma import SCELTA_ZERO
+
     altri = [c for c in _cicli() if c not in _delle_allerte()]
     assert len(altri) + len(_delle_allerte()) == 212
     salvo_0 = [c for c in altri if _scelta_salvo("00000") in c["fine"]]
     assert len(salvo_0) == 21
+    zero = [c for c in altri if f" or {SCELTA_ZERO}" in c["fine"]]
+    assert len(zero) == 27 and not [c for c in zero if c in salvo_0]
     assert all(f" or {SCELTA_DOPO}" in c["fine"] and f"(states('{SCELTA}').split('|')[0]" not in c["fine"]
-               for c in altri if c not in salvo_0)
+               for c in altri if c not in salvo_0 and c not in zero)
 
 
 def _stati_del_ciclo(hass: HomeAssistant, vel_prima: str) -> None:

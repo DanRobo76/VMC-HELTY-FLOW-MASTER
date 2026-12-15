@@ -22,7 +22,7 @@ from typing import Any
 from homeassistant.util import yaml as hay
 
 from tests.test_b40 import FASCIA58
-from tests.test_v10312_conferma import DOPO_RAGGIUNTA
+from tests.test_v10312_conferma import DOPO_RAGGIUNTA, DOPO_RAGGIUNTA_ZERO
 from tests.test_v10312_conferma import MEMORIA as MEMORIA_10312
 from tests.test_v10314_ripetizione_cadenza import ATTESA_3, ATTESA_4, ESITO, ORA_INVIO_COMANDO, rilettura_se_arrivato
 
@@ -60,12 +60,15 @@ LETTURA_PERSA_IN_FASCIA = (
     "states('input_number.vmc_master_attesa_blackout_rilevazione') | int(32) and (" + FASCIA + "))")
 
 
-def _fine(etichetta: str, fascia: bool = True) -> str:
+def _fine(etichetta: str, fascia: bool = True, zero: bool = False) -> str:
     # b40 (fascia58): i cicli fuori Fascia si fermano quando inizia una Fascia con la velocita' non leggibile
     persa = f" or {LETTURA_PERSA_IN_FASCIA}" if fascia else f" or {FASCIA58}"
-    # 10.3.12: velocita' raggiunta letta dopo il comando, scelta dell'utente registrata dopo il comando (A2-R2, A1-R2)
-    assert DOPO_RAGGIUNTA.startswith(" and ") and f" or {UTENTE} or " in DOPO_RAGGIUNTA
-    return f"{{{{ states('{LETTURA}') == '{etichetta}'{DOPO_RAGGIUNTA} or {BLACK_OUT}{persa} }}}}"
+    # 10.3.12: velocita' raggiunta letta dopo il comando, scelta dell'utente registrata dopo il comando (A2-R2, A1-R2);
+    # 10.3.14 (R2, ``zero``): nei cicli di avvio degli Inquinanti da Velocità 0 la scelta della Velocità 0 conta anche
+    # nello stesso decimo di secondo del comando
+    dopo = DOPO_RAGGIUNTA_ZERO if zero else DOPO_RAGGIUNTA
+    assert dopo.startswith(" and ") and f" or {UTENTE} or " in dopo
+    return f"{{{{ states('{LETTURA}') == '{etichetta}'{dopo} or {BLACK_OUT}{persa} }}}}"
 
 
 def _automazione() -> dict[str, Any]:
@@ -109,7 +112,8 @@ def _coppie(nodo: Any) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
             yield from _coppie(valore)
 
 
-def _ciclo_standard(precedente: dict[str, Any], passo: dict[str, Any], fascia: bool = True) -> str:
+def _ciclo_standard(precedente: dict[str, Any], passo: dict[str, Any], fascia: bool = True,
+                    zero: bool = False) -> str:
     """La forma esatta del ciclo standard (fascia: ramo che puo' girare anche in Fascia, b39); restituisce il nome del
     comando."""
     assert precedente.get("variables") == MEMORIA
@@ -124,7 +128,7 @@ def _ciclo_standard(precedente: dict[str, Any], passo: dict[str, Any], fascia: b
     assert comando["response_variable"] == ESITO
     nome = comando["action"].removeprefix("shell_command.vmc_master_")
     assert (uno, rilettura, tre) == (UNO, RILETTURA, TRE)
-    assert ciclo["until"] == [{"condition": "template", "value_template": _fine(ETICHETTA[nome], fascia)}]
+    assert ciclo["until"] == [{"condition": "template", "value_template": _fine(ETICHETTA[nome], fascia, zero)}]
     return nome
 
 
@@ -249,4 +253,5 @@ def test_inquinanti_on_iperventilazione_ciclo_delle_spie_prima() -> None:
         assert spie["alias"] == "Ripeti FInchè Le Spie rispettano Le Regole", nome
         assert not list(_comandi(spie)), nome
         attesi = "velocita_" + nome if nome.isdigit() else nome.lower()
-        assert _ciclo_standard(memoria, comando) == attesi, nome
+        # 10.3.14 (R2): ciclo di avvio degli Inquinanti da Velocità 0, Velocità 0 anche nello stesso decimo del comando
+        assert _ciclo_standard(memoria, comando, zero=True) == attesi, nome
