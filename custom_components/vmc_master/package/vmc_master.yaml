@@ -4014,7 +4014,7 @@ input_text:
     icon: mdi:timer-sand
 ################### Fine Creazione Testi per il Countdown in Scheda delle Attese dell'Automazione ###################
 ################### Inizio Creazione Registro dei Comandi e delle Scelte di Velocità (9.0.0b38) ###################
-  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 400 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 552 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
+  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 400 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 668 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
     name: "Ultima Scelta di Velocità dell'Utente"
     initial: ""
     max: 255
@@ -5387,7 +5387,7 @@ input_boolean:
     name: "Spia su Programmazione Velocità Free Heating 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 11 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 89 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 12 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 89 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 0"
     icon: mdi:memory
 
@@ -5425,7 +5425,7 @@ input_boolean:
 ################### Fine Creazione Switch Booleani impiegati nell'Automazione, per valutare la Velocità in caso di Black-Out e/o SUPERAMENTO DEL Set Lim. Δ Punto di Rugiada ##############################################
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare gli inquinanti CO2 e VOC ##############################################
 
-  vmc_master_spia_co2_o_voc:                                                    # [CONFIGURAZIONE, 150 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 305 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC
+  vmc_master_spia_co2_o_voc:                                                    # [CONFIGURAZIONE, 151 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 305 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC
     name: "Spia Inquinanti CO₂ e/o VOC"
     icon: mdi:memory
 
@@ -5514,7 +5514,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare UMIDITA' ############################
 
-  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 41 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 84 RICHIAMI] SENSORE TRACCIAMENTO umidità
+  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 42 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 84 RICHIAMI] SENSORE TRACCIAMENTO umidità
     name: "Spia VMC Umidità"
     icon: mdi:memory
 
@@ -38934,6 +38934,9 @@ automation:
       Δ PdR) la segna per la nuova allerta. Smette di rimandare la scelta anche se inizia il Congelamento o il Δ Temp.
       Il Δ Temp. vale iniziato già dopo l'attesa del suo avvio. Un ripristino di fine allerta mandato nello stesso
       istante del rimando, senza vederlo, non cancella la scelta: arrivato il ripristino, la scelta si rimanda di nuovo.
+      La Velocità 0 scelta con gli Inquinanti o con l'Umidità partita da Velocità 0 in corso, anche nello stesso istante
+      di un loro comando, ferma il loro ciclo: il riavvio degli Inquinanti o il ritorno alla velocità di avvio
+      dell'Umidità che arriva dopo è una loro decisione e la Velocità 0 non si rimanda.
       Non rimanda la velocità dell'allerta (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada, velocità
       di avvio dell'Umidità partita da Velocità 0) scelta nell'attesa della fine allerta: non cambia nulla e il
       ripristino di fine allerta tiene la velocità scelta durante l'allerta (per l'Umidità anche già memorizzata).
@@ -38997,10 +39000,13 @@ automation:
             {%- endfor -%}
             {{ ns.l }}
             {%- endif -%}
+          zero_vista: >-                                                      # 10.3.14 (R2, PUNTO 2): VELOCITA' 0 SCELTA CON GLI INQUINANTI O CON L'UMIDITA' PARTITA DA VELOCITA' 0 IN CORSO: I LORO CICLI LA VEDONO ANCHE NELLO STESSO DECIMO DEL COMANDO
+            {{ codice == '00000' and (is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
+            or is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')) }}
           pari_alla_scelta: >-
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
             {%- set ns = namespace(l=[]) -%}
-            {%- for t in (c if c | length == 8 else []) -%}
+            {%- for t in (c if c | length == 8 and not zero_vista else []) -%}
               {%- if loop.index0 in in_viaggio and (t | float(0)) >= ts_scelta -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
@@ -39044,7 +39050,9 @@ automation:
           ritorno dell'Umidità alla velocità di avvio, o l'allerta che impone la sua velocità) [Foglio Logiche A27];
           non se il comando in viaggio è stato mandato nello stesso decimo di secondo della scelta, anche se annotato
           subito dopo l'avvio (il suo ciclo di conferma può non vedere la scelta e ripeterlo: le ripetizioni restano il
-          comando in viaggio), né se conferma
+          comando in viaggio; non per la Velocità 0 scelta con gli Inquinanti o con l'Umidità partita da Velocità 0 in
+          corso, che i loro cicli vedono: il riavvio o il ritorno alla velocità di avvio mandato dopo è una decisione
+          nuova), né se conferma
           la velocità che la VMC ha già quando parte (un'allerta che conferma o memorizza la velocità portata dal
           comando in viaggio arrivato, subito o dopo la sua attesa: la scelta si rimanda; una lettura e un comando nello
           stesso decimo di secondo contano come conferma) [Foglio Logiche A21, A27]
@@ -39070,7 +39078,7 @@ automation:
                   {%- endfor -%}
                   {{ ns.l }}
                 in_viaggio: "{{ in_viaggio + nello_stesso_istante }}"
-                pari_alla_scelta: "{{ pari_alla_scelta + nello_stesso_istante }}"
+                pari_alla_scelta: "{{ pari_alla_scelta + ([] if zero_vista else nello_stesso_istante) }}"
                 invio_in_viaggio: "{{ [invio_in_viaggio | float(0), ts_scelta] | max if nello_stesso_istante | length > 0 else invio_in_viaggio }}"
           until:
             - condition: template

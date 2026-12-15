@@ -85,8 +85,10 @@ from .traduci_jinja import NonTraducibile
 # Unione 10.3.14 (F1, F3, F4, F5 con F2): dalla 10.3.13 +8 dal quinto al decimo, +11 l'undicesimo e +28 gli ultimi
 # due (stessi testi, controllato modello per modello contro la 10.3.13 e il ramo di F2 con il test temporaneo
 # test_zz_dump_f2.py di F2, poi tolto).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0399", "m0406", "m0410", "m0411", "m0414", "m0415", "m0448",
-              "m0934", "m1103"]
+# 10.3.14 (R2, Velocità 0 nello stesso decimo del comando): +1 dal quinto all'undicesimo e +23 gli ultimi due (stessi
+# testi, controllato modello per modello contro il codice di prima: stesso sorgente)
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0400", "m0407", "m0411", "m0412", "m0415", "m0416", "m0449",
+              "m0957", "m1126"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

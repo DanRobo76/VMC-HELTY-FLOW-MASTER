@@ -968,7 +968,9 @@ async def test_modelli_come_home_assistant(
     # C1-N2 +8 le pause dopo una seconda Velocità 0, che guardano la velocità del comando del loro ciclo; C1-N7 +2 e
     # RZD|2108 + giro di 4,05 s del Rimando della Scelta +7)
     # Unione 10.3.14 (F1, F3, F4, F5 con F2): 1153 + 20 di F2 - 2 (gli stessi testi dell'inventario degli aiutanti)
-    assert len(sorgenti) == 1171  # unione 10.3.13: +1 del Rimando della Scelta (``nuovi_in_viaggio``)
+    # 10.3.14 (R2, Velocità 0 nello stesso decimo del comando): +23, gli stessi testi nuovi dell'inventario degli
+    # aiutanti (+15 until e +7 condizioni negate dei cicli di avvio, +1 ``zero_vista`` del Rimando della Scelta)
+    assert len(sorgenti) == 1194  # unione 10.3.13: +1 del Rimando della Scelta (``nuovi_in_viaggio``)
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

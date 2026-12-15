@@ -66,6 +66,11 @@ ORA = "{{ as_timestamp(now()) | round(1) }}"
 MEMORIA = {"vel_prima_del_comando": f"{{{{ states('{LETTURA}') }}}}", "ora_prima_del_comando": ORA}
 # ciò che nei controlli del ciclo segue la «velocità raggiunta»
 DOPO_RAGGIUNTA = f" and {FRESCA} or {UTENTE} or {SCELTA}"
+# 10.3.14 (R2, Velocità 0 nello stesso decimo del comando): nei 37 controlli dei cicli di avvio degli Inquinanti (10 until
+# e 10 condizioni negate) e dell'Umidità (17 until) l'uscita SCELTA vale anche per la Velocità 0 dello stesso decimo
+SCELTA_ZERO = (f"({SCELTA} or (states('{SCELTE}').split('|')[0] == '00000' and ((states('{SCELTE}').split('|') + "
+               f"['', '0'])[1] | float(0) - ora_prima_del_comando | float(0)) | round(1) == 0))")
+DOPO_RAGGIUNTA_ZERO = f" and {FRESCA} or {UTENTE} or {SCELTA_ZERO}"
 # 10.3.12 (audit 10.3.12, A1-N1): uscita SCELTA dei 24 cicli delle allerte che memorizzano la velocità X (codice)
 CODICI = ("00000", "00001", "00002", "00003", "00004", "00005", "00006", "00007")
 
@@ -224,7 +229,9 @@ def test_nessun_controllo_con_la_lettura_di_prima_del_comando() -> None:
         # 10.3.13 (audit B1-N1): + 40 dei cicli del riavvio degli Inquinanti (SCELTA salvo la Velocità 0)
         salvo = sum(testo.count(f" and {FRESCA} or {UTENTE} or {_scelta_salvo(x)}") for x in CODICI)
         assert salvo == (88 if nome == "vmc_master_automazione.txt" else 0), (nome, salvo)
-        assert testo.count(UTENTE) == testo.count(DOPO_RAGGIUNTA) + salvo > 300, nome
+        zero = testo.count(DOPO_RAGGIUNTA_ZERO)
+        assert zero == (37 if nome == "vmc_master_automazione.txt" else 0), (nome, zero)
+        assert testo.count(UTENTE) == testo.count(DOPO_RAGGIUNTA) + zero + salvo > 300, nome
 
 
 # ------------------------------------------------------------------------------------------------ resa (Home Assistant)

@@ -174,7 +174,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # della fine Umidità partita da Velocità 0 (la condizione della velocità cambiata negli ultimi secondi cambia testo)
     # Unione 10.3.14 (F1, F3, F4, F5 con F2): 5265 + 33 di F2 + 1 del giro del Rimando della Scelta nella forma 2 di
     # C2-N5 (la condizione della rilettura solo con il comando arrivato alla VMC)
-    assert sum(inv.modelli.values()) == 5299
+    # 10.3.14 (R2, Velocità 0 nello stesso decimo del comando): +1, la variabile ``zero_vista`` del Rimando della Scelta
+    # (``pari_alla_scelta`` e la sua somma con ``nello_stesso_istante`` cambiano testo)
+    assert sum(inv.modelli.values()) == 5300
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -225,7 +227,15 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # Unione 10.3.14 (F1, F3, F4, F5 con F2): 1153 + 20 di F2 - 2 (nel giro dei rimandi nella forma 2 di C2-N5
     # ``ora_invio_comando`` all'inizio del giro e l'attesa dopo la rilettura hanno lo stesso testo dei cicli di
     # conferma; la condizione della rilettura del Rimando anche)
-    assert len(inv.posti) == 1171
+    # 10.3.14 (R2, gemella di C1-N2 nel ciclo di avvio, RZD|4202, RZD|2953, XIQ|4430): +15, la condizione di fine dei 27
+    # cicli di avvio degli Inquinanti (10) e dell'Umidità (17) con la Velocità 0 scelta nello stesso decimo di secondo
+    # del comando ha un testo nuovo (15 testi distinti, nuovi; i 15 testi di prima restano usati da altri cicli); +7, la
+    # stessa condizione negata nel passo «Comando non eseguito» dopo i 10 cicli degli Inquinanti (7 testi distinti, nuovi)
+    # 10.3.14 (R2, la stessa Velocità 0 nel riavvio degli Inquinanti, nel ritorno dell'Umidità e nel Rimando della
+    # Scelta): +1, la variabile ``zero_vista`` del Rimando; le 21 pause «Velocità 0 scelta di nuovo dopo l'invio del
+    # comando» (20 del riavvio degli Inquinanti, 1 del ritorno dell'Umidità) cambiano testo (8 testi distinti prima e
+    # dopo), ``pari_alla_scelta`` e la sua somma con ``nello_stesso_istante`` anche
+    assert len(inv.posti) == 1194
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

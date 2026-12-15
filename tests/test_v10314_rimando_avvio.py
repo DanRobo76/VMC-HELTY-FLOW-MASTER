@@ -13,6 +13,13 @@ Velocità 0 accesa, o spenta dalla memoria di una velocità scelta durante l'Umi
 stessa regola del ripristino di fine Umidità), scelta nell'attesa della fine; con [Set Velocità Umidità di Avvio] su Free
 Cool./Heat. la Velocità 1 o Free Cooling.
 
+Punto 2 e punto 4 di R2 (RZD|4202, RZD|2953, XIQ|4430; gemella di C1-N2): la Velocità 0 scelta nello stesso decimo di
+secondo di un comando di avvio, di riavvio degli Inquinanti o di ritorno alla velocità di avvio dell'Umidità vale come
+scelta fatta dopo (ferma il ciclo di avvio; la ripetizione del riavvio/ritorno aspetta il TIMING dalla scelta); la
+guardia b38 la prende per l'ultimo comando mandato; il Rimando della Scelta, con gli Inquinanti o con l'Umidità partita
+da Velocità 0 in corso, non tiene il comando dello stesso decimo per «mandato nello stesso istante della scelta», così il
+riavvio o il ritorno mandato dopo è una decisione nuova e lo 0 non si rimanda [Foglio A21, A27].
+
 La condizione è resa da Home Assistant e dal motore nativo (``_rendi``: stesso risultato). Sulla 101feae (codice unito
 prima di R2, con questo file copiato nella sua cartella tests) falliscono le prove con «rilievo» nel nome e passano
 quelle con «regola» (la condizione di prima rimanda sempre la velocità di avvio).
@@ -112,3 +119,245 @@ async def test_regola_r2u_delta_e_pdr_come_prima(hass: HomeAssistant, allerta_sc
     come prima (anche senza Umidità)."""
     assert _rimanda(hass, spia="off", allerta_scelta=allerta_scelta, codice=codice) is False
 
+
+# ------------------------------------------------------------------------------------------------ cicli di avvio
+# Gemella di C1-N2 nel ciclo di AVVIO (RZD|4202, RZD|2953; prova ``r2-scratch/prove/prova_r2_avvio_zero.py``): Inquinanti
+# partiti con la VMC a Velocità 0 (ramo ``inquinanti_co2_voc_on``) o Umidità all'avvio (ramo ``spia_umidita_on``); la
+# Velocità 0 scelta nello STESSO decimo di secondo del comando di avvio non fermava il ciclo (scelta contata solo se
+# registrata dopo l'ora del comando, al decimo): il ciclo ripeteva l'avvio alla fine del primo giro, la VMC restava a 0
+# solo 4-5 s, il Rimando della Scelta rimandava lo 0 e poi l'allerta riavviava la VMC. Dalla 10.3.14 la Velocità 0 dello
+# stesso decimo ferma il ciclo come una scelta fatta dopo (le altre velocità come prima: le rimanda il Rimando).
+SCELTA = "input_text.vmc_master_ultima_scelta_utente"
+LETTA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
+GREZZA = "sensor.vmc_master_status_ventola"
+
+
+def _cicli_di_avvio() -> list[str]:
+    """Le condizioni ``until`` dei cicli di avvio dei rami ``inquinanti_co2_voc_on`` (10) e ``spia_umidita_on`` (17)
+    che si fermano con una scelta dell'utente registrata dopo il comando."""
+    from tests.test_v10312_rimando import _automazione
+
+    automazione = _automazione()
+    trovati: list[str] = []
+    for tid, quanti in (("inquinanti_co2_voc_on", 10), ("spia_umidita_on", 17)):
+        def _opzione(d: dict, tid: str = tid) -> bool:
+            condizioni = d.get("conditions")
+            return isinstance(condizioni, list) and any(
+                isinstance(c, dict) and c.get("condition") == "trigger"
+                and tid in (c["id"] if isinstance(c.get("id"), list) else [c.get("id")]) for c in condizioni)
+
+        opzione = _cerca(automazione["actions"], _opzione)
+        assert opzione is not None
+        cicli: list[str] = []
+
+        def _visita(nodo) -> None:
+            if isinstance(nodo, dict):
+                ripeti = nodo.get("repeat")
+                if isinstance(ripeti, dict) and "until" in ripeti:
+                    testo = str(ripeti["until"][0]["value_template"])
+                    if "> ora_prima_del_comando | float(0)" in testo and "vmc_master_ultima_scelta_utente" in testo:
+                        cicli.append(testo)
+                for valore in nodo.values():
+                    _visita(valore)
+            elif isinstance(nodo, list):
+                for valore in nodo:
+                    _visita(valore)
+
+        _visita(opzione["sequence"])
+        assert len(cicli) == quanti, (tid, len(cicli))
+        trovati += cicli
+    return trovati
+
+
+def _si_ferma(hass: HomeAssistant, testo: str, scelta: str | None, dopo: float) -> bool:
+    """Fine del primo giro di un ciclo di avvio: VMC letta ancora a Velocità 0 (la velocità di prima del comando) e
+    l'ultima lettura prima del comando; ``scelta`` registrata ``dopo`` secondi dopo l'ora del comando (al decimo)."""
+    ora = round(time.time() - 4, 1)
+    hass.states.async_set(LETTA, "Velocità 0", timestamp=ora - 30)
+    hass.states.async_set(GREZZA, "VMGO,00000", timestamp=ora - 1)
+    hass.states.async_set("binary_sensor.vmc_master_black_out_rilevato", "off")
+    hass.states.async_set(SCELTA, "" if scelta is None else f"{scelta}|{round(ora + dopo, 1)}|scheda")
+    variabili = {"vel_prima_del_comando": "Velocità 0", "ora_prima_del_comando": ora}
+    return _rendi(hass, testo, variabili).strip().lower() == "true"
+
+
+async def test_rilievo_avvio_velocita_0_nello_stesso_decimo_ferma_il_ciclo(hass: HomeAssistant) -> None:
+    """La Velocità 0 scelta nello stesso decimo di secondo del comando di avvio ferma il ciclo in tutti i 27 cicli (sulla
+    101feae il ciclo ripeteva l'avvio)."""
+    for testo in _cicli_di_avvio():
+        assert _si_ferma(hass, testo, "00000", 0) is True
+
+
+@pytest.mark.parametrize(("scelta", "dopo", "ferma"), [
+    ("00000", 0.1, True),      # Velocità 0 scelta dopo il comando: come prima
+    ("00003", 0.1, True),      # un'altra velocità scelta dopo il comando: come prima
+    ("00003", 0, False),       # un'altra velocità nello stesso decimo: come prima (la rimanda il Rimando della Scelta)
+    ("00000", -0.1, False),    # Velocità 0 scelta prima del comando: come prima
+    (None, 0, False),          # nessuna scelta
+])
+async def test_regola_avvio_altre_scelte_come_prima(hass: HomeAssistant, scelta: str | None, dopo: float,
+                                                    ferma: bool) -> None:
+    for testo in _cicli_di_avvio():
+        assert _si_ferma(hass, testo, scelta, dopo) is ferma
+
+
+# Stessa classe nel ciclo di RIAVVIO degli Inquinanti (XIQ|4430; ramo ``spia_velocita_0_inquinanti_co2_voc``, 20 cicli)
+# e nel ciclo che riporta la VMC alla velocità di avvio dell'Umidità (ramo ``umidita_velocita_0``, 2 cicli): la Velocità 0
+# scelta nello stesso decimo di secondo del comando ferma il ciclo e sposta la ripetizione al TIMING dalla scelta (8 s
+# Inquinanti, 4 s Umidità); la guardia b38 «Rilettura della velocità allo scadere di un'attesa» prende quella Velocità 0
+# per l'ultimo comando mandato alla VMC (prima rileggeva fino a 12 s dal comando e il riavvio partiva 6 s dopo); il Rimando
+# della Scelta, con gli Inquinanti o con l'Umidità partita da Velocità 0 in corso, non prende il comando dello stesso
+# decimo per «mandato nello stesso istante della scelta» (le sue ripetizioni restavano il comando in viaggio: il riavvio
+# arrivato dopo sembrava una ripetizione e lo 0 si rimandava dopo il riavvio, RZD|4202 a 27,36 s) [Foglio A21, A27].
+RIAVVIO_E_RITORNO = (("spia_velocita_0_inquinanti_co2_voc", 20, 20), ("umidita_velocita_0", 2, 1))
+
+
+def _opzione_del_trigger(tid: str) -> dict:
+    from tests.test_v10312_rimando import _automazione
+
+    def _opzione(d: dict) -> bool:
+        condizioni = d.get("conditions")
+        return isinstance(condizioni, list) and any(
+            isinstance(c, dict) and c.get("condition") == "trigger"
+            and tid in (c["id"] if isinstance(c.get("id"), list) else [c.get("id")]) for c in condizioni)
+
+    opzione = _cerca(_automazione()["actions"], _opzione)
+    assert opzione is not None
+    return opzione
+
+
+def _cicli_e_pause(tid: str) -> tuple[list[str], list[str]]:
+    """Le condizioni ``until`` dei cicli che si fermano con una scelta registrata dopo il comando e le pause «Velocità 0
+    scelta di nuovo dopo l'invio del comando» del ramo ``tid``."""
+    cicli: list[str] = []
+    pause: list[str] = []
+
+    def _visita(nodo) -> None:
+        if isinstance(nodo, dict):
+            ripeti = nodo.get("repeat")
+            if isinstance(ripeti, dict) and "until" in ripeti:
+                testo = str(ripeti["until"][0]["value_template"])
+                if "> ora_prima_del_comando | float(0)" in testo and "vmc_master_ultima_scelta_utente" in testo:
+                    cicli.append(testo)
+            pausa = nodo.get("delay")
+            if isinstance(pausa, dict) and "ora_prima_del_comando" in str(pausa.get("seconds", "")) \
+                    and "vmc_master_ultima_scelta_utente" in str(pausa.get("seconds", "")):
+                pause.append(str(pausa["seconds"]))
+            for valore in nodo.values():
+                _visita(valore)
+        elif isinstance(nodo, list):
+            for valore in nodo:
+                _visita(valore)
+
+    _visita(_opzione_del_trigger(tid)["sequence"])
+    return cicli, pause
+
+
+def _pausa(hass: HomeAssistant, testo: str, scelta: str, dopo: float) -> float:
+    """Pausa resa 3 s dopo il comando, VMC ancora letta a Velocità 0 (la velocità di prima del comando); ``scelta``
+    della finestra Telecomando registrata ``dopo`` secondi dopo l'ora del comando (al decimo)."""
+    ora = round(time.time() - 3, 1)
+    hass.states.async_set(LETTA, "Velocità 0", timestamp=ora - 30)
+    hass.states.async_set(GREZZA, "VMGO,00000", timestamp=ora - 1)
+    hass.states.async_set(SCELTA, f"{scelta}|{round(ora + dopo, 1)}|scheda")
+    variabili = {"vel_prima_del_comando": "Velocità 0", "ora_prima_del_comando": ora}
+    return float(_rendi(hass, testo, variabili))
+
+
+@pytest.mark.parametrize(("tid", "quanti_cicli", "quante_pause"), RIAVVIO_E_RITORNO)
+async def test_rilievo_riavvio_e_ritorno_velocita_0_nello_stesso_decimo(hass: HomeAssistant, tid: str,
+                                                                       quanti_cicli: int, quante_pause: int) -> None:
+    """XIQ|4430 (riavvio degli Inquinanti) e ritorno dell'Umidità alla velocità di avvio: con la Velocità 0 nello stesso
+    decimo del comando la ripetizione aspetta il TIMING dalla scelta, 8 s Inquinanti e 4 s Umidità (sulla 101feae il
+    ciclo ripeteva il comando alla fine del giro, 4,05 s dopo, e cancellava lo 0). Gli ``until`` di questi cicli non si
+    fermano con la Velocità 0 (la ripetizione la decide la pausa): restano come prima."""
+    cicli, pause = _cicli_e_pause(tid)
+    assert (len(cicli), len(pause)) == (quanti_cicli, quante_pause)
+    timing = 8 if tid.startswith("spia_velocita_0") else 4
+    for testo in pause:
+        # la ripetizione aspetta fino a TIMING + 0,05 s dalla scelta: ancora circa TIMING - 3 s
+        assert timing - 3 - 0.4 < _pausa(hass, testo, "00000", 0) <= timing - 3 + 0.4
+
+
+@pytest.mark.parametrize(("scelta", "dopo", "aspetta"), [
+    ("00000", 0.1, True),      # Velocità 0 scelta dopo il comando: come prima (regola C1-N2)
+    ("00003", 0, False),       # un'altra velocità nello stesso decimo: come prima
+    ("00000", -0.1, False),    # Velocità 0 scelta prima del comando: come prima
+])
+async def test_regola_riavvio_e_ritorno_altre_scelte_come_prima(hass: HomeAssistant, scelta: str, dopo: float,
+                                                               aspetta: bool) -> None:
+    for tid, _cicli, _pause in RIAVVIO_E_RITORNO:
+        for testo in _cicli_e_pause(tid)[1]:
+            assert (_pausa(hass, testo, scelta, dopo) > 0) is aspetta
+
+
+def _guardia_b38() -> str:
+    from tests.test_v10312_rimando import _automazione
+
+    trovato = _cerca(_automazione()["actions"], lambda d: "namespace(i=-1, ts=0)" in str(d.get("value_template", "")))
+    assert trovato is not None
+    return str(trovato["value_template"])
+
+
+@pytest.mark.parametrize(("scelta", "dopo", "rilegge"), [
+    ("00000", 0, False),       # RILIEVO: Velocità 0 della finestra Telecomando nello stesso decimo del comando 1
+    ("00000", 0.1, False),     # Velocità 0 dopo il comando: come prima (ultimo comando = la Velocità 0, già letta)
+    ("00003", 0, True),        # un'altra velocità nello stesso decimo: come prima (ultimo comando = l'1, non letto)
+    ("00000", -0.1, True),     # Velocità 0 prima del comando: come prima
+])
+async def test_guardia_b38_velocita_0_nello_stesso_decimo(hass: HomeAssistant, scelta: str, dopo: float,
+                                                         rilegge: bool) -> None:
+    """Allo scadere di un'attesa (trigger con ``for``) la guardia rilegge la VMC se l'ultimo comando mandato non è
+    ancora letto: con la Velocità 0 della finestra Telecomando nello stesso decimo del comando 1 dell'automazione e la
+    VMC letta a 0, l'ultimo comando è lo 0 (letto) e la guardia non rilegge (sulla 101feae rileggeva fino a 12 s)."""
+    ora = round(time.time() - 3, 1)
+    hass.states.async_set("input_text.vmc_master_ultimi_comandi_automazione", f"0|{ora}|0|0|0|0|0|0")
+    hass.states.async_set("input_text.vmc_master_ultime_letture_velocita", "0|0|0|0|0|0|0|0")
+    hass.states.async_set(SCELTA, f"{scelta}|{round(ora + dopo, 1)}|scheda")
+    hass.states.async_set(GREZZA, "VMGO,00000", timestamp=ora + 1)
+    hass.states.async_set("sensor.vmc_master_status_ip_interfaccia", "ON-Line")
+    variabili = {"repeat": {"index": 1, "first": True}}
+    assert _rendi(hass, _guardia_b38(), variabili).strip().lower() == str(rilegge).lower()
+
+
+def _variabili_in_viaggio() -> dict:
+    """Il passo «Comandi in viaggio al momento della scelta» del Rimando della Scelta."""
+    blocchi = [p["variables"] for p in _rimando()["actions"] if "variables" in p]
+    (blocco,) = [b for b in blocchi if "pari_alla_scelta" in b and "invio_in_viaggio" in b]
+    return blocco
+
+
+@pytest.mark.parametrize(("codice", "inquinanti", "umidita_da_0", "pari"), [
+    ("00000", "on", False, []),    # RILIEVO RZD|4202: Velocità 0 con gli Inquinanti in corso
+    ("00000", "off", True, []),    # RILIEVO RZD|2953: Velocità 0 con l'Umidità partita da Velocità 0 in corso
+    ("00000", "off", False, [1]),  # nessuna delle due allerte: come prima (le ripetizioni restano il comando in viaggio)
+    ("00003", "on", False, [1]),   # un'altra velocità: come prima
+])
+async def test_rimando_velocita_0_nello_stesso_decimo_con_inquinanti_o_umidita(
+        hass: HomeAssistant, codice: str, inquinanti: str, umidita_da_0: bool, pari: list[int]) -> None:
+    """Rimando della Scelta, scelta nello stesso decimo del comando 1 in viaggio: con la Velocità 0 e gli Inquinanti (o
+    l'Umidità partita da Velocità 0) in corso il comando non è «mandato nello stesso istante della scelta» (i cicli di
+    queste allerte vedono lo 0: il riavvio o il ritorno mandato dopo è una decisione nuova e lo 0 non si rimanda); sulla
+    101feae era sempre [1]."""
+    import ast
+
+    ora = round(time.time() - 2, 1)
+    hass.states.async_set("input_text.vmc_master_ultimi_comandi_automazione", f"0|{ora}|0|0|0|0|0|0")
+    hass.states.async_set("input_boolean.vmc_master_spia_co2_o_voc", inquinanti)
+    hass.states.async_set("binary_sensor.vmc_master_spia_co2_o_voc", inquinanti)   # lo stesso aiutante nella nativa
+    _imposta(hass, SPIA_UMIDITA, "on" if umidita_da_0 else "off", ora - 30)
+    _imposta(hass, SPIA_U0, "on" if umidita_da_0 else "off", ora - 30)
+    valori: dict = {"codice": codice, "indice": int(codice), "ts_scelta": ora, "in_viaggio": [1],
+                    "trigger": {"to_state": {"state": f"{codice}|{ora}|scheda"}}}
+    for nome, testo in _variabili_in_viaggio().items():
+        reso = _rendi(hass, str(testo), valori).strip()
+        valori[nome] = ast.literal_eval(reso) if nome in ("in_viaggio", "pari_alla_scelta") else (
+            reso.lower() == "true" if nome == "zero_vista" else reso)
+    assert valori["in_viaggio"] == [1]
+    assert valori["pari_alla_scelta"] == pari
+    # primo giro dell'attesa: il comando dello stesso decimo annotato dopo l'avvio non diventa «pari alla scelta»
+    primo = _cerca(_rimando()["actions"], lambda d: "nello_stesso_istante" in d.get("variables", {}))
+    assert primo is not None
+    somma = str(primo["variables"]["pari_alla_scelta"])
+    valori.update({"nello_stesso_istante": [3]})
+    assert ast.literal_eval(_rendi(hass, somma, valori).strip()) == pari + ([] if pari == [] else [3])

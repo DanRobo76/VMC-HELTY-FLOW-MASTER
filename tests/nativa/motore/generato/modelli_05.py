@@ -1,4 +1,4 @@
-"""Modelli Jinja del package, tradotti in Python (parte 5 di 9).
+"""Modelli Jinja del package, tradotti in Python (parte 5 di 10).
 
 Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare a mano.
 """
@@ -9,7 +9,7 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
-def m0455(c, V):
+def m0456(c, V):
     # {%- if trigger.platform != 'template' -%} true {%- elif trigger.id == 'PdR Vel. 1-> Imp...
     v__i = V.get('_i', J.MANCANTE)
     v__r = V.get('_r', J.MANCANTE)
