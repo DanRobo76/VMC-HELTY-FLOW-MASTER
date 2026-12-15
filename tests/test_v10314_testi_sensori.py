@@ -7,8 +7,8 @@ dell'IP, testi del Black-Out e del Calendario.
   18). Package (vmc_master.yaml), motore tradotto e copia scritta a mano (nativa/modelli/clima.py); l'Indice di
   Benessere ricopia il Punto di Rugiada Int.; la Verifica Lim. Δ PdR (logica) resta come con UR = 0 dalla sonda.
   Stessa classe: Livello CO₂, Livello VOC, Congelamento e Δ Temp. con il dato mancante mostrano «Non disponibile»
-  (nessuna logica legge quel valore); la Verifica Lim. Δ PdR resta «[Non Disponibile]» perché il Superamento
-  Lim. Δ PdR lo legge.
+  (nessuna logica legge quel valore); la Verifica Lim. Δ PdR anche, insieme a chi la legge (Superamento Lim. Δ PdR,
+  che ricopia il valore, e Msg 24 della scheda nativa, che compare come prima): le allerte non cambiano.
 - N-C4-2 (nota, gemella di B4-N1): il riquadro di conferma di «Pulisci cronologia Entità» usava gli ID di fabbrica
   (interruttore della conferma, pulsante, Nome): ora la scheda servita usa gli entity_id di adesso.
 - C5-N1 (nota): nelle finestre «VMC già sul Wi-Fi», «IP fisso» (senza MAC) e «Cambia IP» una VMC che risponde «VMNM»
@@ -203,7 +203,8 @@ async def _dati_mancanti(hass: HomeAssistant) -> dict[str, str]:
             hass.states.async_set(P + k, v)
         await hass.async_block_till_done()
         return {k: hass.states.get(P + k).state.strip() for k in (
-            "temp_esterna_status", "co2_status", "voc_status", *VERIFICHE, *ALLERTE)}
+            "temp_esterna_status", "co2_status", "voc_status", *VERIFICHE, *ALLERTE, "punto_di_rugiada_esterno",
+            "punto_di_rugiada_verifica_confronto", "alert_monitoraggio_pdr")}
     finally:
         await hass.config_entries.async_unload(z.entry_id)
 
@@ -211,11 +212,14 @@ async def _dati_mancanti(hass: HomeAssistant) -> dict[str, str]:
 @pytest.mark.usefixtures("rete_finta")
 @pytest.mark.parametrize("expected_lingering_timers", [True])
 async def test_livelli_e_verifiche_con_i_dati_mancanti(hass: HomeAssistant) -> None:
-    """I quattro sensori mostrano «Non disponibile» (Nota «Entità Scelte non Disponibili»), mai «[Non Disponibile]»."""
+    """I quattro sensori mostrano «Non disponibile» (Nota «Entità Scelte non Disponibili»), mai «[Non Disponibile]»;
+    turno 3: anche la Verifica Lim. Δ PdR e il Superamento Lim. Δ PdR, che ricopia il suo valore."""
     st = await _dati_mancanti(hass)
     assert st["temp_esterna_status"] == st["co2_status"] == st["voc_status"] == "Non disponibile"
     for k in VERIFICHE:
         assert st[k] == "Non disponibile", k
+    assert st["punto_di_rugiada_esterno"] == "Non disponibile"
+    assert st["punto_di_rugiada_verifica_confronto"] == st["alert_monitoraggio_pdr"] == "Non disponibile"
 
 
 @pytest.mark.usefixtures("rete_finta")
@@ -226,17 +230,21 @@ async def test_allerte_con_i_dati_mancanti(hass: HomeAssistant) -> None:
     st = await _dati_mancanti(hass)
     for k in ALLERTE:
         assert st[k] == "Nessuna Allerta", k
+    # Superamento Lim. Δ PdR né «Allerta» né «Nessuna Allerta» (prima «[Non Disponibile]», ora «Non disponibile»):
+    # l'audio (trigger «to: Allerta / Nessuna Allerta») e lo Status Monitoraggio (== 'Allerta') lo trattano uguale;
+    # la Verifica non è «Se ne sconsiglia l'impiego», l'unico valore che le logiche leggono
+    assert st["alert_monitoraggio_pdr"] not in ("Allerta", "Nessuna Allerta")
+    assert st["punto_di_rugiada_verifica_confronto"] != "Se ne sconsiglia l'impiego"
 
 
 async def test_livelli_e_verifiche_del_package(hass: HomeAssistant) -> None:
     """Il modello del package (sorgente del motore tradotto), reso da Home Assistant: con il dato mancante
-    «Non disponibile»; gli altri valori non cambiano. La Verifica Lim. Δ PdR resta «[Non Disponibile]»: la legge il
-    Superamento Lim. Δ PdR (escluso, controllo)."""
+    «Non disponibile»; gli altri valori non cambiano. La Verifica Lim. Δ PdR: vedi
+    test_verifica_e_superamento_lim_delta_pdr_del_package."""
     sensori = {s["unique_id"]: s["state"] for b in _yaml(PKG / "vmc_master.yaml")["template"]
                for s in (b.get("sensor") or []) if isinstance(s, dict) and "unique_id" in s}
     for k in VERIFICHE:
         assert "[Non Disponibile]" not in sensori[f"vmc_master_{k}"], k
-    assert "[Non Disponibile]" in sensori["vmc_master_punto_di_rugiada_verifica_confronto"]
     hass.states.async_set("sensor.vmc_master_sensori_memorizzata", "F4,presente")
 
     def rendi(k: str, stati: dict[str, str]) -> str:
@@ -263,6 +271,83 @@ async def test_livelli_e_verifiche_del_package(hass: HomeAssistant) -> None:
     for stati, congelamento, delta in temperature:
         assert rendi("congelamento_verifica_soglia", stati) == congelamento, stati
         assert rendi("delta_temp_verifica_soglia", stati) == delta, stati
+
+
+# Turno 3: la Verifica Lim. Δ PdR con chi la legge (Superamento Lim. Δ PdR, Msg 24 della scheda nativa)
+MEMORIZZATA_NON_VALIDA = ("unknown", "unavailable", "", "Non disponibile", "sconosciuto")
+
+
+async def test_verifica_e_superamento_lim_delta_pdr_del_package(hass: HomeAssistant) -> None:
+    """Modelli del package resi da Home Assistant: con un Punto di Rugiada «Non disponibile» la Verifica Lim. Δ PdR
+    dice «Non disponibile» (prima «[Non Disponibile]») e il Superamento Lim. Δ PdR lo ricopia; «Allerta» e «Nessuna
+    Allerta» del Superamento restano esattamente quelle di prima (tabella completa dei valori della Verifica)."""
+    sensori = {s["unique_id"]: s["state"] for b in _yaml(PKG / "vmc_master.yaml")["template"]
+               for s in (b.get("sensor") or []) if isinstance(s, dict) and "unique_id" in s}
+    verifica = sensori["vmc_master_punto_di_rugiada_verifica_confronto"]
+    superamento = sensori["vmc_master_alert_monitoraggio_pdr"]
+    assert "[Non Disponibile]" not in verifica and "[Non Disponibile]" not in superamento
+
+    def rendi(modello: str, stati: dict[str, str]) -> str:
+        for e, v in stati.items():
+            hass.states.async_set(e if "." in e else f"sensor.vmc_master_{e}", v)
+        return Template(modello, hass).async_render(parse_result=False).strip()
+
+    valida = {"sensori_memorizzata": "F4,presente", "input_number.vmc_master_offset_verifica_impiego_vmc": "3"}
+    for pdri, pdre, calcolabile, atteso in (
+            ("Non disponibile", "11.5", "Non disponibile", "Non disponibile"),
+            ("12.25", "Non disponibile", "Non disponibile", "Non disponibile"),
+            ("unknown", "9.0", "Si può impiegare", "Non disponibile"),
+            ("[Non Calcolabile]", "9.0", "[Non Calcolabile]", "[Non Calcolabile]"),
+            ("12.0", "14.99", "Si può impiegare", "Si può impiegare"),
+            ("12.0", "15.0", "Si può impiegare", "Se ne sconsiglia l'impiego")):
+        stati = {**valida, "punto_di_rugiada_interno": pdri, "punto_di_rugiada_esterno": pdre,
+                 "punto_di_rugiada_interno_esterno_non_calcolabile": calcolabile}
+        assert rendi(verifica, stati) == atteso, (pdri, pdre)
+    for memorizzata in MEMORIZZATA_NON_VALIDA:
+        assert rendi(verifica, {"sensori_memorizzata": memorizzata, "punto_di_rugiada_interno": "12.0",
+                                "punto_di_rugiada_esterno": "15.0"}) == "Non disponibile", memorizzata
+    # Superamento: valore della Verifica -> stato (prima con «[Non Disponibile]» -> «[Non Disponibile]»)
+    for valore, atteso in (("Se ne sconsiglia l'impiego", "Allerta"), ("Si può impiegare", "Nessuna Allerta"),
+                           ("[Non Calcolabile]", "[Non Calcolabile]"), ("Non disponibile", "Non disponibile"),
+                           ("unknown", "Nessuna Allerta")):
+        assert rendi(superamento, {"sensori_memorizzata": "F4,presente",
+                                   "punto_di_rugiada_verifica_confronto": valore}) == atteso, valore
+        for memorizzata in MEMORIZZATA_NON_VALIDA:
+            assert rendi(superamento, {"sensori_memorizzata": memorizzata,
+                                       "punto_di_rugiada_verifica_confronto": valore}) == "Non disponibile"
+
+
+def _msg_24() -> str:
+    """Il modello markdown della scheda nativa con il Msg 24 (Lim. Δ PdR non calcolabile)."""
+    trovati = [n["content"] for n in _nodi(_yaml(SCHEDA_NATIVA)) if isinstance(n, dict)
+               and "LIM. Δ PUNTO DI RUGIADA NON CALCOLABILE" in str(n.get("content", ""))]
+    assert len(trovati) == 1
+    return trovati[0]
+
+
+async def test_msg_24_della_scheda_nativa_con_la_verifica_non_disponibile(hass: HomeAssistant) -> None:
+    """Il Msg 24 compare come prima: con la Verifica Lim. Δ PdR «[Non Calcolabile]» o «Non disponibile» per il dato
+    mancante (prima «[Non Disponibile]»), non quando manca la lettura delle sonde della VMC (sensori memorizzata,
+    Verifica «Non disponibile» anche prima); i testi della scheda dicono «[NON CALCOLABILE] O NON DISPONIBILE»."""
+    msg = _msg_24()
+    scheda = SCHEDA_NATIVA.read_text(encoding="utf-8")
+    assert "[Non Disponibile]" not in msg and "[NON DISPONIBILE]" not in scheda
+    assert scheda.count("DIVENTA [NON CALCOLABILE] O NON DISPONIBILE, L'ALLERTA TERMINA") == 8
+
+    def compare(verifica: str, memorizzata: str, ip: str = "ON-Line") -> bool:
+        for e, v in (("sensor.vmc_master_punto_di_rugiada_verifica_confronto", verifica),
+                     ("sensor.vmc_master_sensori_memorizzata", memorizzata),
+                     ("sensor.vmc_master_status_ip_interfaccia", ip)):
+            hass.states.async_set(e, v)
+        reso = Template(msg, hass).async_render(parse_result=False)
+        return "LIM. Δ PUNTO DI RUGIADA NON CALCOLABILE" in reso
+
+    assert compare("Non disponibile", "F4,presente")
+    assert compare("[Non Calcolabile]", "F4,presente") and compare("[Non Calcolabile]", "Non disponibile")
+    for memorizzata in MEMORIZZATA_NON_VALIDA:
+        assert not compare("Non disponibile", memorizzata), memorizzata
+    assert not compare("Non disponibile", "F4,presente", "OFF-Line")
+    assert not compare("Si può impiegare", "F4,presente")
 
 
 def test_copia_scritta_a_mano_senza_non_disponibile_tra_parentesi() -> None:

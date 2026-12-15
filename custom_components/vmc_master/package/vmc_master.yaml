@@ -2140,7 +2140,7 @@ template:
               {% set PdRi_val = PdRi | float(default=none) %}
               {% set PdRe_val = PdRe | float(default=none) %}
               {% if PdRi_val is none or PdRe_val is none or Delta is none %}
-                [Non Disponibile]
+                Non disponibile
               {% else %}
                 {#- Differenza arrotondata a 2 decimali (come i due punti di rugiada): con Δ PdR uguale al SET l'errore di arrotondamento dei float (8.03 - 6.03 = 1.99999…) non la rende minore; Foglio F6: superato con Δ PdR ≥ SET -#}
                 {% if ((PdRe_val - PdRi_val) | round(2)) < Delta %}
@@ -2821,7 +2821,7 @@ template:
           {% else %}
             {% if PdRvc == 'Se ne sconsiglia l\'impiego' %}
               Allerta
-            {% elif PdRvc in ['[Non Calcolabile]', '[Non Disponibile]'] %}
+            {% elif PdRvc in ['[Non Calcolabile]', 'Non disponibile'] %}
               {{ PdRvc }}
             {% else %}
               Nessuna Allerta

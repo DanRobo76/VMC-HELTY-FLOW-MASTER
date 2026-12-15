@@ -1261,7 +1261,7 @@ def m1243(c, V):
             v_PdRe_val = J.f_float(J.leggi(v_PdRe, 'PdRe'), default=None)
             _o.append('\n    ')
             if ((J.t_none(J.leggi(v_PdRi_val, 'PdRi_val')) or J.t_none(J.leggi(v_PdRe_val, 'PdRe_val'))) or J.t_none(J.leggi(v_Delta, 'Delta'))):
-                _o.append('\n      [Non Disponibile]\n    ')
+                _o.append('\n      Non disponibile\n    ')
             else:
                 if (J.f_round((J.leggi(v_PdRe_val, 'PdRe_val') - J.leggi(v_PdRi_val, 'PdRi_val')), 2) < J.leggi(v_Delta, 'Delta')):
                     _o.append('\n        Si può impiegare\n      ')
@@ -1880,7 +1880,7 @@ def m1265(c, V):
         _o.append('\n  ')
         if (J.leggi(v_PdRvc, 'PdRvc') == "Se ne sconsiglia l'impiego"):
             _o.append('\n    Allerta\n  ')
-        elif (J.leggi(v_PdRvc, 'PdRvc') in ['[Non Calcolabile]', '[Non Disponibile]']):
+        elif (J.leggi(v_PdRvc, 'PdRvc') in ['[Non Calcolabile]', 'Non disponibile']):
             _o.extend(('\n    ', J.testo(J.leggi(v_PdRvc, 'PdRvc')), '\n  '))
         else:
             _o.append('\n    Nessuna Allerta\n  ')

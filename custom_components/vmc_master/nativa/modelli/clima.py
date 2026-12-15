@@ -384,7 +384,7 @@ def punto_di_rugiada_verifica_confronto(L: Lettore) -> str:
     interno = fl(interno_testo, None)
     esterno = fl(esterno_testo, None)
     if interno is None or esterno is None or limite is None:
-        return ND_PARENTESI
+        return ND
     if _delta_rugiada(interno, esterno) < limite:
         return "Si può impiegare"
     return "Se ne sconsiglia l'impiego"

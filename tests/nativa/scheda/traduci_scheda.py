@@ -1006,6 +1006,23 @@ TESTI = (
     Testo("- Locale Camera: -5°C", "- Zona Notte: -5°C"),
     # 10.3.12 (O1): le immagini da VMC-HELTY-FLOW-MASTER (vedi IMMAGINI)
     Testo(IMMAGINI_DI_PRIMA, IMMAGINI, 75),
+    # 10.3.14 (classe di N-C4-1, audit della 10.3.13): con il dato mancante i Punti di Rugiada e la
+    # Verifica Lim. Δ P. di Rugiada dicono «Non disponibile» (non più «[Non Disponibile]», valore
+    # che il Pannello non conosce). Il Msg 24 compare come prima: con il Lim. Δ PdR «Non
+    # disponibile» per il dato mancante, non quando manca la lettura delle sonde della VMC
+    # (sensori memorizzata), che dà anch'essa «Non disponibile»
+    Testo(
+        "[NON CALCOLABILE] O [NON DISPONIBILE], L'ALLERTA TERMINA",
+        "[NON CALCOLABILE] O NON DISPONIBILE, L'ALLERTA TERMINA",
+        8,
+    ),
+    Testo(
+        "states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') =="
+        ' "[Non Disponibile]" )',
+        "(states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') =="
+        ' "Non disponibile" and states(\'sensor.vmc_master_sensori_memorizzata\') not in'
+        ' ["sconosciuto", "unknown", "", "unavailable", "Non disponibile"]) )',
+    ),
 )
 # Fra due parole del testo: uno spazio, oppure un a capo con il rientro (mai una riga vuota)
 _SPAZIO = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*)"

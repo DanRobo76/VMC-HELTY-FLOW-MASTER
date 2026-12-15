@@ -270,8 +270,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # della voce 8; 10.3.13 (B1-X4): + i 5 testi della voce 17 sulla velocità dell'allerta
         # scelta nell'attesa della fine allerta (Δ Temp., 2; Inquinanti, Lim. Δ PdR, Umidità)
         # della voce 8; 10.3.13: + il Black-Out a fine Fascia con Inquinanti della voce 17
-        # senza la Velocità 1 (CORREZIONI_10313)
-        "testo": 189,
+        # senza la Velocità 1 (CORREZIONI_10313); 10.3.14 (classe di N-C4-1): + le 8 righe
+        # «[NON CALCOLABILE] O NON DISPONIBILE» delle allerte Lim. Δ PdR e la condizione del Msg 24
+        "testo": 198,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -296,8 +297,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna); + 1 (id di adesso, B4-N1)
     # e + 5 testi della voce 17 (B1-X4)
     # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna); + 1 (id di adesso, B4-N1);
-    # + 1 testo della voce 17 (Black-Out a fine Fascia con Inquinanti senza la Velocità 1, B2-N2)
-    assert sum(per_tipo.values()) == 2568
+    # + 1 testo della voce 17 (Black-Out a fine Fascia con Inquinanti senza la Velocità 1, B2-N2);
+    # 10.3.14: + 9 testi (Verifica Lim. Δ PdR «Non disponibile»: 8 testi delle allerte e il Msg 24)
+    assert sum(per_tipo.values()) == 2577
 
 
 # ------------------------------------------------------------------------ i testi
@@ -998,8 +1000,10 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # gruppo delle altre 4; 10.3.13 (B1-X4): +5 righe, +2 gruppi, le righe della voce 17 con la
     # velocità dell'allerta scelta nell'attesa della fine allerta (Δ Temp. tra le Priorità; Δ
     # Temp., Inquinanti, Lim. Δ PdR e Umidità avviata da Velocità 0 nella tabella del cambio di
-    # velocità durante un'allerta)
-    assert (len(coperte), len(gruppi)) == (220, 122)
+    # velocità durante un'allerta); 10.3.14 (classe di N-C4-1 dell'audit della 10.3.13): +10
+    # righe, +9 gruppi, le 8 righe «[NON CALCOLABILE] O NON DISPONIBILE» delle allerte Lim. Δ
+    # PdR e le 2 righe della condizione del Msg 24 con la Verifica Lim. Δ PdR «Non disponibile»
+    assert (len(coperte), len(gruppi)) == (230, 131)
     # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: il
     # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più, e la
     # frase della finestra «Timer Lettura Dati VMC», 6 righe in più: -21; 10.3.2: le 3
@@ -1012,8 +1016,9 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # cronologia Entità con i valori orari dei due totali, 2 righe in più, la voce 20 che lo
     # dice, 1 riga in più, e il riquadro di conferma, 1 riga in meno: -11; 10.3.14 (audit C2-N2
     # della 10.3.13): la Nota VMC di nuovo ON-Line della voce 1 con «dei tasti della finestra
-    # Telecomando conta solo l'ultimo premuto», 1 riga in più: -10)
-    assert len(righe_con) == len(righe_senza) - 10
+    # Telecomando conta solo l'ultimo premuto», 1 riga in più: -10; 10.3.14 (classe di N-C4-1):
+    # la condizione del Msg 24 con la lettura delle sonde della VMC, 2 righe in più: -8)
+    assert len(righe_con) == len(righe_senza) - 8
 
 
 # ------------------------------------------ stessi risultati con gli stati di domani
