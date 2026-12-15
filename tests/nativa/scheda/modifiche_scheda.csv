@@ -2668,8 +2668,8 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13640;21;sottomenu;voce 17;- Umidità: 28 Secondi;"</td></tr></table></details><details><summary>- Umidità</summary><table><tr><td align=""justify"">"
 13640;337;testo;modello markdown;un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3];un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3, voce 7]
 13641;21;sottomenu;voce 17;- Black-Out:;"</td></tr></table></details><details><summary>- Black-Out</summary><table><tr><td align=""justify"">"
-13641;159;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, scheda o App)
-13641;221;testo;modello markdown;(la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'automazione non la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi da sola a Velocità 1);(tranne una Velocità scelta dall'App uguale a quella che la VMC ha già: la lettura non cambia e Home Assistant non la vede)
+13641;159;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, telecomando della VMC o App)
+13641;221;testo;modello markdown;(la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'automazione non la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi da sola a Velocità 1);(tranne una Velocità scelta dal telecomando della VMC o dall'App uguale a quella che la VMC ha già: la lettura non cambia e Home Assistant non la vede)
 13641;539;testo;modello markdown;se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima lettura), la ripartenza vale come un Black-Out:;"un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile senza un comando di un'altra Velocità mandato dopo l'ultima lettura; dei tasti della finestra Telecomando conta solo l'ultimo premuto) vale come un Black-Out:"
 13641;1089;testo;modello markdown;"(automazione «VMC Master - Ripartenza della VMC»;";"(logica «Ripartenza della VMC» dell'integrazione;"
 13641;1139;testo;modello markdown;una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non si distingue dalla ripartenza);una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non viene riconosciuta come una scelta)
@@ -2680,7 +2680,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13642;55;testo;modello markdown;avviso di aggiornamento del Package;avviso di aggiornamento dell'integrazione
 13644;21;sottomenu;voce 17;<b>CAMBIO MANUALE DELLA VELOCITÀ:</b>;"</td></tr></table></details><details><summary>Cambio manuale della velocità</summary><table><tr><td align=""justify"">"
 13644;64;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13645;78;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, scheda o App)
+13645;78;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, telecomando della VMC o App)
 13653;111;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13654;359;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13656;378;testo;modello markdown;comando dell'automazione;comando dell'integrazione

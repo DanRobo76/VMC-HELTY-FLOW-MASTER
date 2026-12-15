@@ -555,7 +555,7 @@ def test_nomi_senza_ripartenza_accanto_alla_velocita_1_letta() -> None:
     assert cattivi == []
     nomi = [t for _d, t in _testi_package_e_motore()]
     nuovo = ("Velocità 1 scelta prima del Ripristino [lettura della VMC passata a Velocità 1 da un'altra velocità letta "
-             "(telecomando della VMC, finestra Telecomando, scheda o App), non dopo una lettura fallita]")
+             "(telecomando della VMC, finestra Telecomando o App), non dopo una lettura fallita]")
     assert nomi.count(nuovo) == 2                                      # nome del trigger e sua copia nel motore
 
 
@@ -572,9 +572,43 @@ def test_telecomando_mai_da_solo_nel_package_e_nel_motore() -> None:
                if _NUDO.search(t) and not _NOMI_DELLA_FINESTRA.match(t)]
     assert cattivi == []
     nomi = [t for _d, t in _testi_package_e_motore()]
-    assert sum("prima del ripristino (telecomando della VMC, finestra Telecomando, scheda o App)" in t
+    assert sum("prima del ripristino (telecomando della VMC, finestra Telecomando o App)" in t
                for t in nomi) == 8
     assert sum("per esempio con il telecomando della VMC, si rispetta" in t for t in nomi) >= 4
+
+
+# Regola del proprietario: i tasti delle velocità in Home Assistant sono solo la «finestra Telecomando», mai «scheda o
+# Telecomando»; il telecomando fisico è il «telecomando della VMC»
+_SCHEDA_COME_FONTE = re.compile(r"(?i)telecomando,? (o )?(dalla )?scheda\b|\bscheda,? o (dall')?app\b|"
+                                r"\bscheda o (il |dal )?telecomando")
+_FONTI = "(finestra Telecomando, telecomando della VMC o App)"
+
+
+def test_scelta_della_velocita_mai_dalla_scheda() -> None:
+    """Voce 17 (Black-Out e cambio manuale della velocità) e nomi del Black-Out: la scelta dell'utente arriva dalla
+    finestra Telecomando, dal telecomando della VMC o dall'App (Registro Comandi e Scelte: un tasto della finestra
+    Telecomando, o una velocità letta che cambia senza un comando); «scheda» non è una fonte. Package, motore, scheda
+    nativa e README (IT/EN): anche l'eccezione della velocità uguale vale per l'App e il telecomando della VMC."""
+    registro = next(a for a in _yaml(PKG / "vmc_master.yaml")["automation"]
+                    if a.get("id") == "vmc_master_registro_comandi_e_scelte")
+    assert "(App Air Guard o telecomando della VMC)" in _norm(registro["description"])
+    testi = [*_testi_package_e_motore(), ("scheda nativa", re.sub(r"<[^>]*>", " ",
+                                                                   SCHEDA_NATIVA.read_text(encoding="utf-8")))]
+    testi += [(f, (RADICE / f).read_text(encoding="utf-8")) for f in ("README.md", ".github/README.md")]
+    cattivi = [f"{dove}: «{t[max(0, m.start() - 80):m.end() + 40]}»" for dove, t in testi
+               for m in _SCHEDA_COME_FONTE.finditer(t)]
+    assert cattivi == []
+    voce = _norm(next(t for d, t in _testi_package_e_motore() if t.startswith("Automazione VMC Master:")))
+    assert voce.count(_FONTI) == 2
+    assert ("(tranne una Velocità scelta dal telecomando della VMC o dall'App uguale a quella che la VMC ha già: la "
+            "lettura non cambia e Home Assistant non la vede)") in voce
+    assert _norm(MOTORE.read_text(encoding="utf-8").replace("\\n", " ")).count(_FONTI) == 2
+    scheda = _norm(testi[-3][1])
+    assert scheda.count(_FONTI) == 2 and "scelta dal telecomando della VMC o dall'App uguale" in scheda
+    for f in ("README.md", ".github/README.md"):
+        testo = (RADICE / f).read_text(encoding="utf-8")
+        assert "(tranne una Velocità scelta dall'App o dal telecomando della VMC uguale a quella che la VMC ha già)" in testo
+        assert "(except a speed picked from the App or the unit's own remote equal to the one the unit already has)" in testo
 
 
 _ULTIMO_TASTO = "dei tasti della finestra Telecomando conta solo l'ultimo premuto"

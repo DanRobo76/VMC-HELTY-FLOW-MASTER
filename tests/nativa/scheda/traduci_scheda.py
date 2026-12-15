@@ -432,7 +432,9 @@ CORREZIONI_10312 = (
         "resta la Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie"
         " la Velocità di avvio); la stessa Velocità di avvio",
     ),
-    Testo("(Telecomando, scheda o App)", "(finestra Telecomando, scheda o App)", 2),
+    # 10.3.14 (regola del proprietario): i tasti delle velocità in Home Assistant sono solo la finestra
+    # Telecomando; la scelta arriva da lì, dal telecomando della VMC o dall'App (Registro Comandi e Scelte)
+    Testo("(Telecomando, scheda o App)", "(finestra Telecomando, telecomando della VMC o App)", 2),
     Testo(
         "(per esempio con il Telecomando)", "(per esempio con la finestra Telecomando)"
     ),
@@ -440,8 +442,8 @@ CORREZIONI_10312 = (
         "(la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'automazione non"
         " la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi"
         " da sola a Velocità 1)",
-        "(tranne una Velocità scelta dall'App uguale a quella che la VMC ha già: la lettura"
-        " non cambia e Home Assistant non la vede)",
+        "(tranne una Velocità scelta dal telecomando della VMC o dall'App uguale a quella che"
+        " la VMC ha già: la lettura non cambia e Home Assistant non la vede)",
     ),
     # 10.3.14 (audit C2-N2 della 10.3.13): dei tasti della finestra Telecomando la Ripartenza della
     # VMC guarda solo l'ultimo premuto (un tasto di un'altra velocità e poi quello della velocità
