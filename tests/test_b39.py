@@ -351,9 +351,12 @@ async def test_ramo_del_comando_non_eseguito(hass: HomeAssistant, freezer) -> No
     assert azzera["data"] == {"value": ""}
     assert memoria["variables"] == MEMORIA  # 10.3.12: con l'ora del comando
     ora, *sequenza = ciclo["repeat"]["sequence"]
-    assert ora["variables"] == {"ora_invio_comando": "{{ as_timestamp(now()) }}"}  # 10.3.14 (C2-N5)
+    # 10.3.14 (C2-N5): l'ora dell'invio e l'esito del comando, 1 s e rilettura solo con il comando arrivato
+    assert ora["variables"] == {"ora_invio_comando": "{{ as_timestamp(now()) }}", "esito_invio_comando": {}}
     assert sequenza[0]["action"] == "shell_command.vmc_master_{{ comando_vmc }}"
-    assert [list(p)[0] for p in sequenza[1:]] == ["delay", "action", "delay"]
+    assert sequenza[0]["response_variable"] == "esito_invio_comando"
+    assert [list(p)[0] for p in sequenza[1:]] == ["alias", "delay"]
+    assert [list(p)[0] for p in sequenza[1]["then"]] == ["delay", "action"]
     fine = ciclo["repeat"]["until"][0]["value_template"]
     assert fine.startswith(f"{{{{ states('{LETTURA}') == velocita_del_comando{DOPO_RAGGIUNTA} or ")
     assert fine.endswith(BLACK_OUT + " or " + LETTURA_PERSA_IN_FASCIA + " }}")

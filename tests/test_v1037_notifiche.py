@@ -66,6 +66,7 @@ from tests.test_v1032_notifiche import (
     _rami,
 )
 from tests.test_v1032_testi import _voce
+from tests.test_v10314_ripetizione_cadenza import registra_comando
 
 ULTIME = "input_text.vmc_master_ultime_aperture_finestra_opzioni"
 NID = {elenco: nid for elenco, (_s, nid, _n, _a) in ELENCHI.items()}
@@ -127,7 +128,7 @@ class _Package(_Nativa):
             config = await carica_package(hass_, cartelle)
             for file in sorted(f for cartella in cartelle for f in cartella.glob("*.yaml")):
                 for nome in parse_yaml(file.read_text(encoding="utf-8")).get("shell_command") or {}:
-                    hass.services.async_register("shell_command", nome, comando)
+                    registra_comando(hass, nome, comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
             return config
 
         with patch("tests.test_v1032_notifiche.carica_package", carica):

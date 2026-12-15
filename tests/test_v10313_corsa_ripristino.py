@@ -54,6 +54,7 @@ from tests.test_v10312_rimando import (
     _rimando,
     _ventola,
 )
+from tests.test_v10314_ripetizione_cadenza import registra_comando
 
 LATENZA = 5.36
 SCELTA_UTENTE = 5          # Iperventilazione dal telecomando della VMC
@@ -123,7 +124,7 @@ async def _corsa(hass: HomeAssistant, freezer, ordine: str, memoria: bool = True
             ripristino()
 
     for servizio in SERVIZI:
-        hass.services.async_register("shell_command", servizio, comando)
+        registra_comando(hass, servizio, comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     hass.services.async_register("homeassistant", "update_entity", lettura)
     testi = {e.split(".", 1)[1]: {"initial": "", "max": 255} for e in (SCELTA, COMANDI)}
     assert await async_setup_component(hass, "input_text", {"input_text": testi})

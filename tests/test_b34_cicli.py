@@ -24,7 +24,7 @@ from homeassistant.util import yaml as hay
 from tests.test_b40 import FASCIA58
 from tests.test_v10312_conferma import DOPO_RAGGIUNTA
 from tests.test_v10312_conferma import MEMORIA as MEMORIA_10312
-from tests.test_v10314_ripetizione_cadenza import ATTESA_3, ATTESA_4, ORA_INVIO_COMANDO
+from tests.test_v10314_ripetizione_cadenza import ATTESA_3, ATTESA_4, ESITO, ORA_INVIO_COMANDO, rilettura_se_arrivato
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 LETTURA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
@@ -115,9 +115,13 @@ def _ciclo_standard(precedente: dict[str, Any], passo: dict[str, Any], fascia: b
     assert precedente.get("variables") == MEMORIA
     ciclo = passo["repeat"]
     assert set(ciclo) == {"sequence", "until"}
-    ora, comando, uno, rilettura, tre = ciclo["sequence"]
-    assert ora["variables"] == ORA_INVIO_COMANDO  # 10.3.14 (C2-N5): l'ora dell'invio del comando
-    assert set(comando) == {"data", "action"} and comando["data"] == {}
+    ora, comando, se, tre = ciclo["sequence"]
+    # 10.3.14 (C2-N5): l'ora dell'invio del comando e l'esito azzerato, il comando con la risposta nell'esito, 1 s e
+    # rilettura solo con il comando arrivato
+    assert ora["variables"] == ORA_INVIO_COMANDO
+    uno, rilettura = rilettura_se_arrivato(se)
+    assert set(comando) == {"data", "action", "response_variable"} and comando["data"] == {}
+    assert comando["response_variable"] == ESITO
     nome = comando["action"].removeprefix("shell_command.vmc_master_")
     assert (uno, rilettura, tre) == (UNO, RILETTURA, TRE)
     assert ciclo["until"] == [{"condition": "template", "value_template": _fine(ETICHETTA[nome], fascia)}]
@@ -202,13 +206,15 @@ def test_ogni_ciclo_dell_automazione_ha_la_rilettura_immediata() -> None:
         ((precedente, passo),) = list(_coppie(rami[ident]["sequence"]))
         assert precedente.get("variables") == MEMORIA or ident == "Rip. Free Cool./Heat. No PdR", ident
         sequenza = passo["repeat"]["sequence"]
-        assert "if" in sequenza[-4], ident
-        assert sequenza[-3:] == [UNO, RILETTURA, TRE], ident
+        # 10.3.14 (C2-N5): 1 s e rilettura solo con il comando arrivato (un passo «if» prima dell'attesa)
+        assert "if" in sequenza[-3], ident
+        assert [*rilettura_se_arrivato(sequenza[-2]), sequenza[-1]] == [UNO, RILETTURA, TRE], ident
         assert all(dentro for _, dentro in _comandi(rami[ident])), ident
     senza = [c for _, c in _coppie(dati["actions"])
-             if not any(p.get("action") == "homeassistant.update_entity" for p in c["repeat"]["sequence"])]
+             if "'action': 'homeassistant.update_entity'" not in str(c["repeat"]["sequence"])]
     assert senza == []
-    finali = [c["repeat"]["sequence"][-3:] for _, c in _coppie(dati["actions"])
+    finali = [[*rilettura_se_arrivato(c["repeat"]["sequence"][-2]), c["repeat"]["sequence"][-1]]
+              for _, c in _coppie(dati["actions"])
               if "else 'Free Cooling')" in c["repeat"]["until"][0]["value_template"]]
     assert finali.count([UNO, RILETTURA, TRE]) == 2  # Rip. Free Cool./Heat. No PdR, fine Inquinanti in Free
     assert finali.count([UNO, RILETTURA, QUATTRO]) == 1  # fine Umidita' in Free

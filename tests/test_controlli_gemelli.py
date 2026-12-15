@@ -656,10 +656,11 @@ CLASSE_B = {
     # 10.3.12 (A1-R2, A2-R2): 61 -> 67 pezzi, stessi 7 gruppi: i cicli che esistono solo nella copia Free Heating
     # (riscrittura compatta B1-3) hanno nell'«until» 3 pezzi in più (lettura dopo il comando, velocità leggibile, scelta
     # dell'utente registrata dopo il comando), uguali in tutti i cicli: nessuna differenza nuova tra le copie
-    # 10.3.14 (C2-N5): 67 -> 69 pezzi, stessi 7 gruppi: in quei cicli 2 pezzi in più (l'ora dell'invio del comando e
-    # l'attesa dopo la rilettura fino a 4,05 s dall'invio), uguali in tutti i cicli: nessuna differenza nuova
-    "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «Programmato Mese Free Heating»": (7, 69),
-    "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «Programmato Mese Free Heating»": (7, 69),
+    # 10.3.14 (C2-N5): 67 -> 75 pezzi, stessi 7 gruppi: in quei cicli 8 pezzi in più, tutti della forma nuova del giro
+    # (l'ora dell'invio e l'esito del comando, la risposta del comando, 1 s e rilettura solo con il comando arrivato,
+    # l'attesa fino a 4,05 s dall'invio), uguali in tutti i cicli: nessuna differenza nuova tra le copie
+    "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «Programmato Mese Free Heating»": (7, 75),
+    "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «Programmato Mese Free Heating»": (7, 75),
 }
 
 

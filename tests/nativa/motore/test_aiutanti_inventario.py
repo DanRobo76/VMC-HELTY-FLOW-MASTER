@@ -152,10 +152,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # (valore iniziale e comandi mandati nello stesso istante del primo rimando), la condizione e la fine dell'attesa
     # del loro arrivo (la fine del ciclo dei rimandi cambia testo, resta una)
     # Unione 10.3.13 (Rimando della Scelta, RCN|696): +1 modello e +1 posto (la variabile ``nuovi_in_viaggio``)
-    # 10.3.14 (audit della 10.3.13 pubblicata, C2-N5): +1144 nei 572 cicli di ripetizione di un comando (212
-    # dell'automazione, 360 degli script), la variabile ``ora_invio_comando`` e l'attesa dopo la rilettura che
-    # tiene il giro di 4,05 s (5,05 s) dall'invio del comando
-    assert sum(inv.modelli.values()) == 4680
+    # 10.3.14 (audit della 10.3.13 pubblicata, C2-N5): +1716 nei 572 cicli di ripetizione di un comando (212
+    # dell'automazione, 360 degli script), le variabili ``ora_invio_comando`` ed ``esito_invio_comando``, la
+    # condizione della rilettura solo con il comando arrivato alla VMC e l'attesa dopo la rilettura che tiene il
+    # giro di 4,05 s (5,05 s) dall'invio del comando
+    assert sum(inv.modelli.values()) == 5252
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -187,9 +188,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.13 (audit B1-X2 e B1-X4): +18, i testi nuovi dei modelli contati sopra (20 modelli, 2 testi uguali)
     # 10.3.13 (audit B1-X1): +5, gli stessi testi nuovi del Rimando della Scelta contati sopra (la fine del ciclo dei
     # rimandi cambia testo)
-    # 10.3.14 (audit della 10.3.13 pubblicata, C2-N5): +3, i testi nuovi dei modelli contati sopra (l'ora
-    # dell'invio del comando e le due attese dopo la rilettura, dei cicli con 3 s e con 4 s)
-    assert len(inv.posti) == 1146
+    # 10.3.14 (audit della 10.3.13 pubblicata, C2-N5): +4, i testi nuovi dei modelli contati sopra (l'ora
+    # dell'invio del comando, la condizione della rilettura con il comando arrivato e le due attese dopo la
+    # rilettura, dei cicli con 3 s e con 4 s)
+    assert len(inv.posti) == 1147
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

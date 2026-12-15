@@ -15,7 +15,7 @@ from typing import Any
 from homeassistant.util import yaml as hay
 
 from tests.test_v10312_conferma import DOPO_RAGGIUNTA, MEMORIA
-from tests.test_v10314_ripetizione_cadenza import ATTESA_3, ORA_INVIO_COMANDO
+from tests.test_v10314_ripetizione_cadenza import ATTESA_3, ESITO, ORA_INVIO_COMANDO, rilettura_se_arrivato
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 LETTURA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
@@ -74,9 +74,12 @@ def _controlla_ciclo(ciclo: dict[str, Any], fascia: bool) -> str:
     """Il ciclo standard: comando, 1 s, rilettura della velocita', 3 s; until velocita' raggiunta, scelta
     dell'utente o Black-Out rilevato (in Fascia anche VMC OFF-Line per il tempo di rilevazione del Black-Out); b34: in
     Fascia e nei rami «Off» anche lettura della velocita' persa per il tempo di rilevazione del Black-Out."""
-    ora, comando, uno, rilettura, tre = ciclo["sequence"]
-    # 10.3.14 (C2-N5): l'ora dell'invio del comando, poi dopo la rilettura l'attesa fino a 4,05 s dall'invio
+    ora, comando, se, tre = ciclo["sequence"]
+    # 10.3.14 (C2-N5): l'ora dell'invio del comando e l'esito azzerato, il comando con la risposta nell'esito, 1 s e
+    # rilettura solo con il comando arrivato, poi l'attesa fino a 4,05 s dall'invio
     assert ora["variables"] == ORA_INVIO_COMANDO
+    assert comando["response_variable"] == ESITO
+    uno, rilettura = rilettura_se_arrivato(se)
     assert comando["action"].startswith("shell_command.vmc_master_")
     nome = comando["action"].removeprefix("shell_command.vmc_master_")
     assert uno == {"delay": {"hours": 0, "minutes": 0, "seconds": 1, "milliseconds": 0}}

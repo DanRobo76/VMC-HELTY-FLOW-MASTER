@@ -68,6 +68,7 @@ from tests.test_b35_allerte import (
     _testo,
     _trigger,
 )
+from tests.test_v10314_ripetizione_cadenza import registra_comando
 
 SPIA_GELO = "input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia"
 MEMORIE_GELO = [f"input_boolean.vmc_master_spia_velocita_{s}_congelamento" for s in SUFFISSI]
@@ -119,7 +120,7 @@ async def _esegui(hass: HomeAssistant, sequenza: list[dict[str, Any]], stati: di
     hass.services.async_register("input_boolean", "turn_off", _spegni)
     hass.services.async_register("homeassistant", "update_entity", _niente)
     for nome in COMANDI:
-        hass.services.async_register("shell_command", f"vmc_master_{nome}", _comando)
+        registra_comando(hass, f"vmc_master_{nome}", _comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     _imposta(hass, stati)
     script = Script(hass, cv.SCRIPT_SCHEMA(sequenza), "Prova b36", "test_b36_allerte")
     corsa = hass.async_create_task(script.async_run(run_variables=variabili, context=Context()))

@@ -30,6 +30,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.script import Script
 from homeassistant.helpers.template import Template
 from homeassistant.util import yaml as hay
+from tests.test_v10314_ripetizione_cadenza import registra_comando
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 LETTURA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
@@ -168,7 +169,7 @@ async def _esegui(hass: HomeAssistant, sequenza: list[dict[str, Any]], stati: di
     hass.services.async_register("input_boolean", "turn_off", _spegni)
     hass.services.async_register("homeassistant", "update_entity", _niente)
     for nome in COMANDI:
-        hass.services.async_register("shell_command", f"vmc_master_{nome}", _comando)
+        registra_comando(hass, f"vmc_master_{nome}", _comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     _imposta(hass, stati)
     script = Script(hass, cv.SCRIPT_SCHEMA(sequenza), "Prova b35", "test_b35_allerte")
     corsa = hass.async_create_task(script.async_run(context=Context()))
@@ -226,9 +227,9 @@ async def test_c3_3_ramo_spegne_spia_e_memorie_e_ferma_la_vmc(hass: HomeAssistan
     Velocità 1 Inquinanti/PdR e porta la VMC a Velocità 0; con Congelamento o Δ Temp. riaccende l'interruttore."""
     ramo = _ramo(TID_C33)
     opzioni = ramo["sequence"][0]["choose"]
-    # 10.3.14 (C2-N5): il primo passo del ciclo memorizza l'ora dell'invio del comando
+    # 10.3.14 (C2-N5): il primo passo del ciclo memorizza l'ora dell'invio del comando e azzera il suo esito
     ora, *ciclo = opzioni[0]["sequence"][1]["repeat"]["sequence"]
-    assert ora["variables"] == {"ora_invio_comando": "{{ as_timestamp(now()) }}"}
+    assert ora["variables"] == {"ora_invio_comando": "{{ as_timestamp(now()) }}", "esito_invio_comando": {}}
     spente = ciclo[0]["target"]["entity_id"]
     assert ciclo[0]["action"] == "input_boolean.turn_off"
     assert SPIA_CO2 in spente and V1_PDR in spente and PARTENZA in spente

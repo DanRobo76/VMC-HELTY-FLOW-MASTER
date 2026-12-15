@@ -462,15 +462,17 @@ class Generatore:
     def _controlla_interni(self, azione: Mapping[str, Any]) -> None:
         """Con script e comandi dentro il motore: ogni ``script.*`` e
         ``shell_command.*`` dal nome costante è uno script o un comando del package (i
-        nomi resi da un modello li sceglie il motore mentre gira) e nessuno chiede una
-        risposta."""
+        nomi resi da un modello li sceglie il motore mentre gira) e nessuno script chiede
+        una risposta. 10.3.14 (C2-N5): un comando sì (``ComandiVMC.esegui`` con
+        ``risposta``: ``returncode`` 0 con il comando inviato alla VMC, 1 senza), come lo
+        shell_command."""
         nome = azione["action"]
         if not isinstance(nome, str):
             return
         dominio, _, servizio = nome.partition(".")
         if dominio not in ("script", "shell_command"):
             return
-        if "response_variable" in azione:
+        if "response_variable" in azione and dominio == "script":
             raise NonTraducibile(f"{nome} con response_variable")
         if dominio == "shell_command":
             if servizio not in (self.comandi or {}):
