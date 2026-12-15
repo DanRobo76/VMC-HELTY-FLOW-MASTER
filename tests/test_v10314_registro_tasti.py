@@ -34,7 +34,10 @@ letta alla velocità dell'allerta (prove sui rami di fine veri: ``tests/test_v10
 Classe R1 sottoclasse «durante l'allerta» (es. XAT|113, 514: Umidità partita da Velocità 0): lo stesso tasto premuto
 durante l'allerta, dopo l'ultima memoria dell'allerta e mai letto (la memoria si accende solo da una lettura che dura i
 Secondi della memoria): vale come velocità scelta e non ancora memorizzata («se l'allerta finisce prima che sia
-memorizzata, resta la velocità scelta», Foglio F6, D6, A21): a fine allerta la VMC va alla velocità del tasto.
+memorizzata, resta la velocità scelta», Foglio F6, D6, A21): a fine allerta la VMC va alla velocità del tasto. Per gli
+Inquinanti partiti da Velocità 0 (XAT|252, 4783, 5720: velocità dell'allerta = Velocità 1), decisione del proprietario
+(Foglio E6 «scelta memorizzata ... e mantenuta a fine allerta»): il tasto premuto durante l'allerta o nell'attesa della
+fine e mai letto diventa la memoria degli Inquinanti come una scelta letta e a fine allerta la VMC va alla sua velocità.
 
 Le prove fanno girare il Registro del package passo per passo nei due modi, Home Assistant e nativo (stessi aiutanti dopo
 ogni evento: ``tests/test_v10313_registro.py``). Su 101feae (codice unito delle correzioni 10.3.14 prima di R1) e sulla
@@ -48,7 +51,9 @@ import time
 import pytest
 from homeassistant.core import HomeAssistant
 
-from .test_v10313_osservazioni import _esegui_trigger, _stati_delta, _stati_pdr, _stati_umidita
+from .test_b35_allerte import PARTENZA
+from .test_b36_allerte import _stato
+from .test_v10313_osservazioni import _esegui_trigger, _stati_delta, _stati_inquinanti, _stati_pdr, _stati_umidita
 from .test_v10313_registro import IN_VIAGGIO, INIZIO, SCELTA, _scelta, _scelte_lette, _sequenza
 
 # ------------------------------------------------------------------------------------------------ R2
@@ -247,3 +252,44 @@ async def test_controllo_r1_tasto_prima_dell_ultima_memoria(hass: HomeAssistant,
     """Controlli (anche su 101feae): tasto premuto 70 s prima della fine, PRIMA dell'ultima memoria dell'allerta (la memoria
     venuta dopo vale): torna la memoria dell'allerta o la Velocità 0."""
     assert (await _fine_con_memoria(hass, trigger_id, stati, memoria, codice, 70))[:1] == [comando]
+
+
+# ------------------------------------------------------------------------------------------------ R1 (Inquinanti)
+# Inquinanti partiti da Velocità 0 (memoria della ripresa a Velocità 0 accesa 60 s fa, VMC letta alla Velocità 1
+# dell'allerta): tasto della finestra Telecomando premuto durante l'allerta o nell'attesa della fine e mai letto (il
+# telecomando della VMC ha riportato la VMC alla Velocità 1 prima della lettura, come XAT|252, 4783, 5720). Decisione del
+# proprietario (Foglio E6 «scelta memorizzata ... e mantenuta a fine allerta»): diventa la memoria degli Inquinanti come una
+# scelta letta e a fine allerta la VMC va alla velocità del tasto.
+def _fine_inquinanti(hass: HomeAssistant, codice: str, quando: float, **letture: float) -> dict[str, str]:
+    adesso = time.time()
+    hass.states.async_set(PARTENZA, "on", timestamp=adesso - 60)
+    return {**_stati_inquinanti(adesso, **{k: adesso + v for k, v in letture.items()}),
+            SCELTA: f"{codice}|{adesso + quando}|scheda"}
+
+
+@pytest.mark.parametrize(("codice", "quando", "comando"), [
+    ("00003", -20, "vmc_master_velocita_3"),       # come XAT|252 (tasto durante l'allerta)
+    ("00004", 2, "vmc_master_velocita_4"),         # come XAT|4783 (tasto nell'attesa della fine)
+    ("00006", 3, "vmc_master_notturna"),           # come XAT|5720
+    ("00005", -40, "vmc_master_iperventilazione"),
+    ("00007", -10, "vmc_master_freecooling"),
+])
+async def test_rilievo_r1_inquinanti_tasto_mai_letto(hass: HomeAssistant, codice: str, quando: float,
+                                                     comando: str) -> None:
+    """R1: il tasto mai letto diventa la memoria degli Inquinanti e il ripristino la manda (su 101feae: la ripresa a
+    Velocità 0, o nell'attesa nessun comando)."""
+    comandi = await _esegui_trigger(hass, "inquinanti_co2_voc_off", _fine_inquinanti(hass, codice, quando))
+    assert comandi[:1] == [comando]
+    assert _stato(hass, PARTENZA) == "off"
+
+
+@pytest.mark.parametrize(("codice", "quando", "letture", "comando"), [
+    ("00003", -20, {"v3": -19}, "vmc_master_velocita_0"),   # tasto letto dopo l'invio: regole di prima (ripresa)
+    ("00003", -70, {}, "vmc_master_velocita_0"),            # tasto premuto prima della memoria della ripresa
+    ("00000", -20, {}, "vmc_master_velocita_0"),            # tasto Velocità 0: la ripresa porta comunque a 0
+])
+async def test_controllo_r1_inquinanti(hass: HomeAssistant, codice: str, quando: float, letture: dict,
+                                       comando: str) -> None:
+    """Controlli (anche su 101feae)."""
+    comandi = await _esegui_trigger(hass, "inquinanti_co2_voc_off", _fine_inquinanti(hass, codice, quando, **letture))
+    assert comandi[:1] == [comando]

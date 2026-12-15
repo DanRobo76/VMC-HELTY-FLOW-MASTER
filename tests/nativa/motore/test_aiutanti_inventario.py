@@ -175,7 +175,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # Unione 10.3.14 (F1, F3, F4, F5 con F2): 5265 + 33 di F2 + 1 del giro del Rimando della Scelta nella forma 2 di
     # C2-N5 (la condizione della rilettura solo con il comando arrivato alla VMC)
     # 10.3.14 (correzione R1 del Registro Comandi e Scelte, classe R2): +1, la variabile ``tasto_non_eseguito``
-    assert sum(inv.modelli.values()) == 5300
+    # 10.3.14 (correzione R1, Inquinanti: tasto della finestra Telecomando mai letto): +4, la variabile
+    # ``tasto_mai_letto_inquinanti``, la condizione e i due bersagli della memoria nuova a fine Inquinanti
+    assert sum(inv.modelli.values()) == 5304
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -227,7 +229,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # ``ora_invio_comando`` all'inizio del giro e l'attesa dopo la rilettura hanno lo stesso testo dei cicli di
     # conferma; la condizione della rilettura del Rimando anche)
     # 10.3.14 (correzione R1 del Registro Comandi e Scelte, classe R2): +1, la variabile ``tasto_non_eseguito``
-    assert len(inv.posti) == 1172
+    # 10.3.14 (correzione R1, Inquinanti: tasto della finestra Telecomando mai letto): +4, la variabile
+    # ``tasto_mai_letto_inquinanti``, la condizione e i due bersagli della memoria nuova
+    assert len(inv.posti) == 1176
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -279,8 +283,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.14 (audit C1-N2, GRN|2155): +20 ``last_reported`` (le pause dopo una seconda Velocità 0 nei 20 cicli del
     # riavvio degli Inquinanti guardano se la VMC è già letta alla velocità del comando, con la condizione del loro ``until``)
     # Unione 10.3.14 (F1, F3, F4, F5 con F2): 1066 + 1 di F2
+    # 10.3.14 (correzione R1, Inquinanti): +2 ``last_changed`` (la variabile ``tasto_mai_letto_inquinanti`` guarda quando
+    # si sono accese la Spia Partenza e Ritorno a Velocità 0 e la memoria Velocità 0 degli Inquinanti)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1067,
+        "last_changed": 1069,
         "context": 11,
         "last_reported": 728,
     }

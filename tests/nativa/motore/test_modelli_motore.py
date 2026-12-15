@@ -970,7 +970,9 @@ async def test_modelli_come_home_assistant(
     # Unione 10.3.14 (F1, F3, F4, F5 con F2): 1153 + 20 di F2 - 2 (gli stessi testi dell'inventario degli aiutanti)
     # 10.3.14 (correzione R1 del Registro Comandi e Scelte, classe R2): +1, la variabile ``tasto_non_eseguito``
     # (lo stesso testo nuovo dell'inventario degli aiutanti)
-    assert len(sorgenti) == 1172  # unione 10.3.13: +1 del Rimando della Scelta (``nuovi_in_viaggio``)
+    # 10.3.14 (correzione R1, Inquinanti: tasto della finestra Telecomando mai letto): +4, la variabile
+    # ``tasto_mai_letto_inquinanti``, la condizione e i due bersagli (gli stessi testi nuovi dell'inventario degli aiutanti)
+    assert len(sorgenti) == 1176  # unione 10.3.13: +1 del Rimando della Scelta (``nuovi_in_viaggio``)
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(
