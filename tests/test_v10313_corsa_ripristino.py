@@ -92,6 +92,10 @@ async def _corsa(hass: HomeAssistant, freezer, ordine: str, memoria: bool = True
     un ripristino che ha visto il rimando e lascia la scelta). Il ciclo di conferma del ripristino lo ripete 4 s dopo
     (la VMC lenta non l'ha ancora eseguito), mezzo secondo dopo la ripetizione del rimando (ordine fisso). Restituisce i
     comandi mandati."""
+    # Unione 10.3.14 (giro del Rimando nella forma 2 di C2-N5, 4,05 s dall'invio): l'orologio parte a un secondo
+    # intero, così il Rimando decide sempre 5 s dopo la scelta (con l'ora vera i decimi arrotondati lo spostavano a
+    # volte al secondo dopo e la ripetizione del rimando, a 4,05 s, cadeva dopo la ripetizione del ripristino)
+    freezer.move_to("2026-12-15 10:00:00+00:00")
     inviati: list[int] = []
     coda: list[int] = []
     resta = {"ripristino": ordine in ("dopo", "prima")}
