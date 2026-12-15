@@ -783,7 +783,7 @@ Entity_id e nomi di servizio dinamici
         25  trigger.entity_id
         23  trigger.to_state.last_changed
         16  trigger.to_state
-        14  trigger.from_state
+        15  trigger.from_state
         11  trigger.to_state.state.split
         10  repeat.index
         10  trigger.platform
@@ -791,7 +791,7 @@ Entity_id e nomi di servizio dinamici
          7  trigger.from_state.attributes.options
          7  trigger.to_state.attributes.options
          7  trigger.to_state.context.id
-         5  trigger.from_state.state.split
+         6  trigger.from_state.state.split
          4  trigger.from_state.last_changed
          3  trigger.event.context.user_id
          3  trigger.event.data.service

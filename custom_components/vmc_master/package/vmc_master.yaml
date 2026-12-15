@@ -35061,7 +35061,9 @@ automation:
       nello stesso decimo di secondo dell'invio, che può essere di prima); dopo una velocità letta senza un comando o un
       tasto in viaggio con quella velocità, quelli in testa con la velocità letta prima sono eseguiti senza cambiare la
       velocità se mandati da almeno il tempo impiegato dalla VMC per l'ultimo comando eseguito (se noto) più 1
-      secondo, altrimenti restano in viaggio solo fino a quel tempo più 10 secondi. Annota come scelta dell'utente (App
+      secondo, altrimenti restano in viaggio solo fino a quel tempo più 10 secondi; se la velocità letta prima era una
+      lettura valida, anche gli altri comandi e tasti in viaggio restano in viaggio solo fino a quel tempo più 10 secondi
+      (la VMC può averli già eseguiti prima della scelta). Annota come scelta dell'utente (App
       Air Guard o telecomando della VMC) una velocità letta che cambia senza un comando o un tasto in viaggio con quella
       velocità, anche quando
       è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima (anche dopo un avvio di Home
@@ -35169,7 +35171,7 @@ automation:
           letta) -> ora annotata per quella velocità; il primo comando o tasto in viaggio con quella velocità e quelli
           mandati prima sono eseguiti (se nessuno ha quella velocità, quelli in testa con la velocità letta prima e
           mandati da almeno il tempo impiegato dalla VMC per l'ultimo comando eseguito, se noto, più 1 secondo; quelli
-          più recenti restano in viaggio solo fino a quel tempo più 10 secondi)
+          più recenti, e dopo una lettura valida anche gli altri, restano in viaggio solo fino a quel tempo più 10 secondi)
         if:
           - condition: template
             value_template: >-
@@ -35187,16 +35189,17 @@ automation:
                 {%- set ns = namespace(l=[]) -%}
                 {%- for t in letture -%}{%- set ns.l = ns.l + [(ora if loop.index0 == i else t) | string] -%}{%- endfor -%}
                 {{ ns.l | join('|') }}
-          - action: input_text.set_value                                       # 10.3.13 (AUDIT B1-N4, B1-N5, B1-N2): COMANDI E TASTI ESEGUITI TOLTI DAL VIAGGIO; LETTURA NELLO STESSO DECIMO DI SECONDO DELL'INVIO = PUO' ESSERE DI PRIMA (NIENTE TOLTO); COPIE ESEGUITE SENZA CAMBIARE LA VELOCITA' TOLTE A UNA SCELTA (MARGINE 1 SECONDO), LE PIU' RECENTI IN DUBBIO («@» IN FONDO: SCADONO A LATENZA + 10 SECONDI)
+          - action: input_text.set_value                                       # 10.3.13 (AUDIT B1-N4, B1-N5, B1-N2): COMANDI E TASTI ESEGUITI TOLTI DAL VIAGGIO; LETTURA NELLO STESSO DECIMO DI SECONDO DELL'INVIO = PUO' ESSERE DI PRIMA (NIENTE TOLTO); COPIE ESEGUITE SENZA CAMBIARE LA VELOCITA' TOLTE A UNA SCELTA (MARGINE 1 SECONDO), LE PIU' RECENTI IN DUBBIO («@» IN FONDO: SCADONO A LATENZA + 10 SECONDI); 10.3.14 (AUDIT C1-N5): A UNA SCELTA DOPO UNA LETTURA VALIDA IN DUBBIO ANCHE GLI ALTRI (UN COMANDO ESEGUITO MA NON LETTO PRIMA DELLA SCELTA NON SPIEGA PIU' PER 20 SECONDI IL RITORNO DELL'UTENTE ALLA SUA VELOCITA')
             target:
               entity_id: input_text.vmc_master_comandi_in_viaggio
             data:
               value: >-
                 {%- set eseguito = spiegata >= 0 and ora - in_viaggio[spiegata][1] >= 0.05 -%}
+                {%- set dopo_lettura_valida = spiegata < 0 and latenza >= 0 and trigger.from_state is not none and trigger.from_state.state.split(',') | length > 1 -%}
                 {%- set ns = namespace(l=[], lat=latenza, testa=true) -%}
                 {%- for e in in_viaggio -%}
                   {%- set copia = spiegata < 0 and ns.testa and latenza >= 0 and e[0] == ultima -%}
-                  {%- if not (copia and (ora - e[1]) | round(1) >= (latenza + 1) | round(1)) and not (eseguito and loop.index0 <= spiegata) -%}{%- set ns.l = ns.l + [[e[0], e[1], e[2] or copia]] -%}{%- endif -%}
+                  {%- if not (copia and (ora - e[1]) | round(1) >= (latenza + 1) | round(1)) and not (eseguito and loop.index0 <= spiegata) -%}{%- set ns.l = ns.l + [[e[0], e[1], e[2] or copia or dopo_lettura_valida]] -%}{%- endif -%}
                   {%- set ns.testa = copia -%}
                 {%- endfor -%}
                 {%- if eseguito -%}{%- set ns.lat = (ora - in_viaggio[spiegata][1]) | round(1) -%}{%- endif -%}
