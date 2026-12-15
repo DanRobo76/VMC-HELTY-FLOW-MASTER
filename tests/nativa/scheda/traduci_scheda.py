@@ -1360,8 +1360,10 @@ COMMENTI = (
     # 10.3.11 (correzioni dell'audit della 10.3.9: voci 1, 19, 20, 22, 23, immagine 23) e con la
     # 10.3.12 (correzioni dell'audit della 10.3.11: immagini, voci 1, 2, 3, 8, 17, pulizia della
     # cronologia) e con la 10.3.13 (correzioni dell'audit della 10.3.12 pubblicata: voci 17 e 23, riquadro di
-    # conferma della pulizia): la sua versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.13]"),
+    # conferma della pulizia) e con la 10.3.14 (correzioni dell'audit 1:1 della 10.3.13 pubblicata: Punti di
+    # Rugiada «Non disponibile», finestra Telecomando, fine delle allerte, Segnale Luminoso): la sua versione (la
+    # scheda del package resta quella della 9.0.0b44)
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.14]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
