@@ -522,14 +522,17 @@ def test_c5_2_eccezione_a21_nella_descrizione_nella_voce_17_e_nella_tabella() ->
 
 
 def test_testi_delta_e_pdr_aggiornati() -> None:
-    # 10.3.13 (B1-X4): anche con la Velocità 1 scelta nell'attesa della fine allerta (voce 17 con le correzioni)
+    # 10.3.13 (B1-X4): anche con la Velocità 1 scelta nell'attesa della fine allerta (voce 17 con le correzioni);
+    # 10.3.14 (C1-N3): pure prima che la Velocità scelta sia letta
     for nome, testo in (("vmc_master_automazione.txt", _testo("vmc_master_automazione.txt")),
                         ("vmc_master_scheda_manuale_interfaccia.txt", _scheda_corretta())):
         piatto = _norm(testo)
         assert piatto.count("impostata a fine allerta (se l'allerta finisce prima che sia memorizzata, la Velocità "
-                            "scelta resta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1)") == 1, nome
+                            "scelta resta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1, pure prima "
+                            "che la Velocità scelta sia letta)") == 1, nome
         assert piatto.count("impostata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta la "
-                            "Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1)") == 1, nome
+                            "Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1, pure "
+                            "prima che la Velocità scelta sia letta)") == 1, nome
         assert piatto.count("l'Umidità non la avvia fino al termine dell'allerta e un'eventuale ripresa in Free "
                             "Cool./Heat. in attesa riparte solo al termine dell'allerta") == 1, nome
     assert ("(dopo 24 secondi; 20 con Inquinanti). Con un'allerta Lim. Δ PdR in corso la ripresa attende il termine "
