@@ -16,20 +16,39 @@ from .motore_01 import (
     k0076, k0184, k0185, k0191, k0192, k0194, k0195, k0197, k0198, k0200,
     k0201, k0205, k0206, k0211, k0212, k0216, k0217, k0218, k0225, k0229,
     k0232, k0235, k0238, k0243, k0246, k0249, k0271, k0272, k0307, k0308,
-    k0309, k0311, k0312, k0313, k0375, k0376, k0381, k0382, k0383, k0384,
-    k0385, k0386, k0387, k0389, k0390, k0391, k0394, k0395, k0400, k0405,
-    k0410, k0415, k0420, k0425, k0435, k0436, k0437, k0438, k0439, k0440,
-    k0441, k0442, k0443, k0444, k0445, k0446, k0447, k0448, k0449, k0450,
-    k0451, k0452, k0453, k0454, k0455, k0456, k0457, k0458, k0460, k0461,
-    k0462, k0463, k0464, k0465, k0466, k0467, k0468, k0469, k0470, k0471,
-    k0472, k0473, k0474, k0475, k0476, k0478, k0479, k0482, k0485, k0486,
-    k0487, k0488, k0489, k0490, k0491, k0492, k0493, k0494, k0495, k0496,
-    k0497, k0498, k0499, k0500, k0501, k0502, k0503, k0506, k0507, k0510,
-    k0511, k0514,
+    k0309, k0311, k0312, k0313, k0373, k0374, k0375, k0376, k0378, k0381,
+    k0382, k0383, k0384, k0385, k0386, k0387, k0389, k0390, k0391, k0394,
+    k0395, k0400, k0405, k0410, k0415, k0420, k0425, k0435, k0436, k0437,
+    k0438, k0439, k0440, k0441, k0442, k0443, k0444, k0445, k0446, k0447,
+    k0448, k0449, k0450, k0451, k0452, k0453, k0454, k0455, k0456, k0457,
+    k0458, k0460, k0461, k0462, k0463, k0464, k0465, k0466, k0467, k0468,
+    k0469, k0470, k0471, k0472, k0473, k0474, k0475, k0476, k0478, k0479,
+    k0482, k0485, k0486, k0487, k0488, k0489, k0490, k0491, k0492, k0493,
+    k0494, k0495, k0496, k0497, k0498, k0499, k0500, k0501, k0502, k0503,
+    k0506, k0507, k0510, k0511, k0514,
 )
 from .motore_05 import (
     s1013, s1015, s1016, s1017, s1022, s1027, s1032, s1037, s1042,
 )
+
+
+async def s0672(r):
+    # automazione Automazione VMC Master > 4 choose 99
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_black_out')]}, alias='Spia Black-Out del Calendario OFF (il ritorno della corrente si gestisce una sola volta)')
+    r.verifica()
+    if r.prova((k0378, )):
+        await r.sotto(s0673)
+    if not r.passo_condizione(k0373, 'Interruttore del Calendario acceso, VMC ON-Line e velocità della VMC disponibile'):
+        return
+    r.verifica()
+    if r.prova((k0374, )):
+        await r.sotto(s0674)
+    r.verifica()
+    if r.prova((k0375, )):
+        await r.sotto(s0675)
+    elif r.prova((k0376, )):
+        await r.sotto(s0676)
 
 
 async def s0673(r):

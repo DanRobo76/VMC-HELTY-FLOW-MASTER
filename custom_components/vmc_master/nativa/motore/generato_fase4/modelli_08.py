@@ -9,6 +9,69 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
+def m0856(c, V):
+    # {{ states('input_select.vmc_master_speed_umidita') == 'Velocità 4' }}
+    _o = []
+    _o.append(J.testo((c.states(c.N('select.vmc_master_speed_umidita')) == 'Velocità 4')))
+    return ''.join(_o)
+
+
+def m0857(c, V):
+    # {{ states('input_select.vmc_master_speed_umidita') == 'Notturna' }}
+    _o = []
+    _o.append(J.testo((c.states(c.N('select.vmc_master_speed_umidita')) == 'Notturna')))
+    return ''.join(_o)
+
+
+def m0858(c, V):
+    # {{ states('input_select.vmc_master_speed_umidita') == 'Free Cool./Heat.' and not ( stat...
+    _o = []
+    _o.append(J.testo(((c.states(c.N('select.vmc_master_speed_umidita')) == 'Free Cool./Heat.') and (not (c.states(c.N('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi')) in ['Allerta Free Heating Programmato (Raffrescamento Arrestato)', 'Allerta Free Heating Programmato (Raffrescamento in atto)', 'Allerta Free Heating Programmato (Raffrescamento in atto, Presenza di Inquinanti)', 'Allerta Free Heating Programmato (Raffrescamento Arrestato, Presenza di Inquinanti)', 'Allerta Free Cooling Programmato (Riscaldamento in atto)', 'Allerta Free Cooling Programmato (Riscaldamento Arrestato)', 'Allerta Free Cooling Programmato (Riscaldamento Arrestato, Presenza di Inquinanti)', 'Allerta Free Cooling Programmato (Riscaldamento in atto, Presenza di Inquinanti)', 'Allerta Raffrescamento in atto', 'Allerta Riscaldamento in atto', 'Allerta Riscaldamento in atto, Presenza di Inquinanti', 'Allerta Raffrescamento in atto, Presenza di Inquinanti', 'Non Avviare in Velocità Free Heating Programmato (Allerta Raffrescamento)', 'Non Avviare in Velocità Free Heating Programmato (Allerta Raffrescamento, Presenza di Inquinanti)', 'Non Avviare in Velocità Free Cooling Programmato (Allerta Riscaldamento)', 'Non Avviare in Velocità Free Cooling Programmato (Allerta Riscaldamento, Presenza di Inquinanti)'])))))
+    return ''.join(_o)
+
+
+def m0859(c, V):
+    # {{ states('input_select.vmc_master_speed_umidita') == 'Iperventilazione' }}
+    _o = []
+    _o.append(J.testo((c.states(c.N('select.vmc_master_speed_umidita')) == 'Iperventilazione')))
+    return ''.join(_o)
+
+
+def m0860(c, V):
+    # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità ...
+    _o = []
+    _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 0')))
+    return ''.join(_o)
+
+
+def m0861(c, V):
+    # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità ...
+    _o = []
+    _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 1')))
+    return ''.join(_o)
+
+
+def m0862(c, V):
+    # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità ...
+    _o = []
+    _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 2')))
+    return ''.join(_o)
+
+
+def m0863(c, V):
+    # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità ...
+    _o = []
+    _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 3')))
+    return ''.join(_o)
+
+
+def m0864(c, V):
+    # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità ...
+    _o = []
+    _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 4')))
+    return ''.join(_o)
+
+
 def m0865(c, V):
     # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Notturna'}}
     _o = []

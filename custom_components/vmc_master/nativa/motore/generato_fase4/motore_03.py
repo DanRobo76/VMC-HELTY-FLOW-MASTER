@@ -22,11 +22,15 @@ from .motore_01 import (
     k0328, k0329, k0330, k0331, k0332, k0333, k0334, k0335, k0336, k0337,
     k0338, k0339, k0340, k0341, k0342, k0343, k0344, k0345, k0346, k0347,
     k0348, k0352, k0366, k0367, k0368, k0369, k0370, k0373, k0374, k0375,
-    k0376, k0378,
+    k0376,
 )
-from .motore_04 import (
-    s0673, s0674, s0675, s0676,
-)
+
+
+async def s0355(r):
+    # automazione Automazione VMC Master > 4 choose 53 > 3 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
 async def s0356(r):
@@ -2866,22 +2870,3 @@ async def s0671(r):
     # automazione Automazione VMC Master > 4 choose 98 > 4 choose 1
     c, V = r.c, r.V
     await r.servizio(c.N('script.vmc_master_calendario_fascia_2_on'), {})
-
-
-async def s0672(r):
-    # automazione Automazione VMC Master > 4 choose 99
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_black_out')]}, alias='Spia Black-Out del Calendario OFF (il ritorno della corrente si gestisce una sola volta)')
-    r.verifica()
-    if r.prova((k0378, )):
-        await r.sotto(s0673)
-    if not r.passo_condizione(k0373, 'Interruttore del Calendario acceso, VMC ON-Line e velocità della VMC disponibile'):
-        return
-    r.verifica()
-    if r.prova((k0374, )):
-        await r.sotto(s0674)
-    r.verifica()
-    if r.prova((k0375, )):
-        await r.sotto(s0675)
-    elif r.prova((k0376, )):
-        await r.sotto(s0676)

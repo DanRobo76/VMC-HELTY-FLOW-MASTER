@@ -67,8 +67,8 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22706  states
-    5077  is_state
+   22707  states
+    5078  is_state
     3531  now
     2359  as_timestamp
      783  state_attr
@@ -81,9 +81,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 30177
+  totale: 30178
   per tipo di lettura:
-     22378  states()
+     22379  states()
       5046  is_state()
       1770  states.dominio.oggetto
        781  state_attr()
@@ -93,7 +93,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      19106  condizione
       9909  trigger
-       411  variabili
+       412  variabili
        206  bersaglio del servizio
        192  dati del servizio
        187  pausa
@@ -102,7 +102,7 @@ Letture nei modelli (entity_id costante)
          9  nome del servizio
   per entità letta:
      14900  aiutanti: input_boolean
-      8016  altre entità del package: template sensor
+      8017  altre entità del package: template sensor
       2658  altre entità del package: sensor tcp
       2214  aiutanti: input_number
       1026  aiutanti: input_text
@@ -155,7 +155,7 @@ Per tipo di oggi e dominio di domani
           74  bersaglio del servizio: in una lista
            7  bersaglio del servizio: in un dizionario
            7  variabili: in un dizionario
-    nomi composti che possono indicarle: 524
+    nomi composti che possono indicarle: 532
     istanti letti: last_changed=30
   input_boolean -> interna: 1 voci
     voci:
@@ -726,9 +726,9 @@ Entity_id e nomi di servizio dinamici
   «uso»: un nome non costante dove si legge o si scrive; «costruzione»: il testo
   composto che lo forma (gli stessi casi visti da dentro: non si sommano agli
   usi); «elenco»: entità trovate scorrendo gli stati.
-  uso: 465 occorrenze, 85 casi distinti
+  uso: 466 occorrenze, 86 casi distinti
        328  states() con entity_id non costante
-        31  is_state() con entity_id non costante
+        32  is_state() con entity_id non costante
         21  bersaglio di input_boolean.turn_off [(senza dati)]: nome letto dallo stato di un'altra entità
         16  bersaglio di media_player.volume_set [volume_level=<modello>]: nome letto dallo stato di un'altra entità
         16  bersaglio di tts.google_translate_say [language=<costante>, message=<modello>]: nome letto dallo stato di un'altra entità
@@ -751,8 +751,8 @@ Entity_id e nomi di servizio dinamici
          1  device_name() con entity_id non costante
          1  entity_name() con entity_id non costante
          1  nome del servizio: nome in una variabile
-  costruzione: 392 occorrenze, 54 casi distinti
-       361  testo composto con ~ (frammento)
+  costruzione: 393 occorrenze, 55 casi distinti
+       362  testo composto con ~ (frammento)
         16  testo del modello con espressioni (frammento)
          8  testo composto con | join (frammento, id)
          2  testo composto con + (frammento)
@@ -772,7 +772,7 @@ Entity_id e nomi di servizio dinamici
        4  input_boolean.vmc_master_spia_velocita_…: 43 entità possibili (stesso inizio e fine); domani: binary_sensor=43
        9  input_boolean.vmc_master_spia_velocita_…_congelamento: 8 entità possibili (stesso inizio e fine); domani: binary_sensor=8
        6  input_boolean.vmc_master_spia_velocita_…_delta_temp_verifica_soglia_valore: 8 entità possibili (stesso inizio e fine); domani: binary_sensor=8
-       4  input_boolean.vmc_master_spia_velocita_…_un_solo_avvio: 8 entità possibili (stesso inizio e fine); domani: binary_sensor=8
+       5  input_boolean.vmc_master_spia_velocita_…_un_solo_avvio: 8 entità possibili (stesso inizio e fine); domani: binary_sensor=8
       81  input_datetime.vmc_master_accensione_…: 14 entità possibili (stesso inizio e fine); domani: time=14
       79  input_datetime.vmc_master_accensione_…_2: 7 entità possibili (stesso inizio e fine); domani: time=7
       81  input_datetime.vmc_master_spegnimento_…: 14 entità possibili (stesso inizio e fine); domani: time=14
@@ -783,7 +783,7 @@ Entity_id e nomi di servizio dinamici
        2  timer.vmc_master_countdown_…: 29 entità possibili (stesso inizio e fine); domani: sensor=29
        2  timer.vmc_master_lettura_…: 5 entità possibili (stesso inizio e fine); domani: sensor=5
   testi con «master» che non sono un entity_id intero, per classe:
-       379  frammento
+       380  frammento
         43  nome non di entità
         25  nome
   catene da trigger/this/repeat/wait/context:

@@ -32,6 +32,26 @@ from .motore_05 import (
 )
 
 
+async def s0669(r):
+    # automazione Automazione VMC Master > 4 choose 98 > 3 then
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_calendario_comando_non_eseguito')]})
+    r.verifica()
+    raise Ferma("Fascia rimandata alla fine dell'allerta Congelamento o Δ Temp.")
+
+
+async def s0670(r):
+    # automazione Automazione VMC Master > 4 choose 98 > 4 choose 0
+    c, V = r.c, r.V
+    await r.servizio(c.N('script.vmc_master_calendario_fascia_1_on'), {})
+
+
+async def s0671(r):
+    # automazione Automazione VMC Master > 4 choose 98 > 4 choose 1
+    c, V = r.c, r.V
+    await r.servizio(c.N('script.vmc_master_calendario_fascia_2_on'), {})
+
+
 async def s0672(r):
     # automazione Automazione VMC Master > 4 choose 99
     c, V = r.c, r.V

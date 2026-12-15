@@ -55,17 +55,17 @@ from .motore_01 import (
     k0704, k0709, k0710, k0711, k0712, k0713, k0714, k0716, k0759,
 )
 from .motore_03 import (
-    s0356, s0357, s0358, s0359, s0367, s0375, s0404, s0412, s0420, s0428,
-    s0429, s0437, s0442, s0450, s0455, s0462, s0469, s0476, s0483, s0493,
-    s0503, s0513, s0523, s0531, s0538, s0545, s0548, s0557, s0558, s0561,
-    s0596, s0597, s0598, s0601, s0607, s0608, s0614, s0615, s0621, s0622,
-    s0628, s0629, s0635, s0636, s0642, s0643, s0666, s0667, s0672,
+    s0355, s0356, s0357, s0358, s0359, s0367, s0375, s0404, s0412, s0420,
+    s0428, s0429, s0437, s0442, s0450, s0455, s0462, s0469, s0476, s0483,
+    s0493, s0503, s0513, s0523, s0531, s0538, s0545, s0548, s0557, s0558,
+    s0561, s0596, s0597, s0598, s0601, s0607, s0608, s0614, s0615, s0621,
+    s0622, s0628, s0629, s0635, s0636, s0642, s0643, s0666, s0667,
 )
 from .motore_04 import (
-    s0677, s0690, s0695, s0696, s0702, s0703, s0709, s0710, s0716, s0717,
-    s0723, s0724, s0730, s0731, s0737, s0738, s0744, s0745, s0751, s0752,
-    s0758, s0759, s0765, s0766, s0772, s0773, s0779, s0780, s0786, s0787,
-    s0793, s0794, s0795, s0796, s0797, s0798, s0870, s0945,
+    s0672, s0677, s0690, s0695, s0696, s0702, s0703, s0709, s0710, s0716,
+    s0717, s0723, s0724, s0730, s0731, s0737, s0738, s0744, s0745, s0751,
+    s0752, s0758, s0759, s0765, s0766, s0772, s0773, s0779, s0780, s0786,
+    s0787, s0793, s0794, s0795, s0796, s0797, s0798, s0870, s0945,
 )
 from .motore_05 import (
     s1047, s1056, s1058, s1060, s1062, s1064, s1066, s1085, s1171, s1240,
@@ -1257,7 +1257,7 @@ async def s0092(r):
 async def s0093(r):
     # automazione Automazione VMC Master > 2 then
     c, V = r.c, r.V
-    r.variabili({'scelta_prima_della_velocita_1': Modello(M.m0457)}, alias="Velocità 1 scelta dall'utente nell'attesa della fine allerta Δ Temp. (dopo la fine della condizione): l'ultima velocità diversa dalla Velocità 1 letta dopo la memoria del Δ Temp. (prima della scelta, o dopo ma prima che la VMC esegua la Velocità 1), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC al momento della scelta (-1 = nessuna velocità scelta durante l'allerta da tenere)")
+    r.variabili({'scelta_prima_della_velocita_1': Modello(M.m0457)}, alias="Velocità 1 scelta dall'utente nell'attesa della fine allerta Δ Temp. (dopo la fine della condizione): l'ultima velocità diversa dalla Velocità 1 letta dopo la memoria del Δ Temp. (prima della scelta, o dopo ma prima che la VMC esegua la Velocità 1), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC al momento della scelta; se non ce n'è, il tasto della finestra Telecomando premuto nell'attesa e mai letto, con la VMC letta alla Velocità 1 (-1 = nessuna velocità scelta durante l'allerta da tenere)")
     r.verifica()
     if r.prova((k0097, )):
         await r.sotto(s0094)
@@ -1282,7 +1282,7 @@ async def s0095(r):
 async def s0096(r):
     # automazione Automazione VMC Master > 3 then
     c, V = r.c, r.V
-    r.variabili({'velocita_tenuta': Modello(M.m0462), 'comando_tenuto': Modello(M.m0463)}, alias="Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine: l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata (vuota: nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino)")
+    r.variabili({'velocita_tenuta': Modello(M.m0462), 'comando_tenuto': Modello(M.m0463)}, alias="Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine: l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata; se non c'è nemmeno quella, il tasto della finestra Telecomando premuto nell'attesa e mai letto, con la VMC letta alla velocità dell'allerta (vuota: nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino)")
     r.verifica()
     if r.prova((k0102, )):
         await r.sotto(s0097)
@@ -3578,10 +3578,3 @@ async def s0354(r):
     if r.prova((k0076, )):
         await r.sotto(s0355)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
-
-
-async def s0355(r):
-    # automazione Automazione VMC Master > 4 choose 53 > 3 repeat > 2 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")

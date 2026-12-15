@@ -20,6 +20,17 @@ dubbio non spiega più la lettura della sua velocità se dopo il suo invio è ar
 lettura di un'altra velocità (Foglio A27 N.B.: una velocità scelta dall'App o dal telecomando della VMC «viene letta e
 rimandata; va persa solo se dura meno di un secondo o se si sceglie la velocità che la VMC ha ancora»; A28 N.B.).
 
+Classe R1 sottoclasse «attesa della fine» («tasto della finestra Telecomando mai letto», 23 casi XAT, es. XAT|1136,
+XAT|1315): nell'attesa della fine di un'allerta Δ Temp., Lim. Δ PdR o Umidità partita da Velocità 0 l'utente preme il tasto
+Y della finestra Telecomando; la VMC lo esegue e il telecomando della VMC la riporta alla velocità dell'allerta prima della
+lettura (o la VMC non l'ha ancora eseguito alla fine): nessuna lettura mostra mai Y. A fine allerta i rami di fine
+guardavano solo la velocità letta e le memorie dell'allerta (accese solo da letture): tornava la memoria dell'allerta o
+la Velocità 0. Il tasto è un comando mandato da Home Assistant, che lo conosce anche se non l'ha mai letto (Foglio F6,
+D6, A21, A27 N.B. «una velocità scelta negli ultimi secondi di un'attesa vale anche se non è ancora stata letta»; la
+velocità dell'allerta data dal telecomando della VMC «non cambia nulla»): dalla 10.3.14 i rami della velocità
+dell'allerta scelta nell'attesa (B1-X4) tengono anche il tasto premuto nell'attesa della fine e mai letto, con la VMC
+letta alla velocità dell'allerta (prove sui rami di fine veri: ``tests/test_v10313_osservazioni.py``).
+
 Le prove fanno girare il Registro del package passo per passo nei due modi, Home Assistant e nativo (stessi aiutanti dopo
 ogni evento: ``tests/test_v10313_registro.py``). Su 101feae (codice unito delle correzioni 10.3.14 prima di R1) e sulla
 10.3.13 (1db8d7d) falliscono le prove con «rilievo» nel nome e passano quelle con «controllo».
@@ -27,9 +38,12 @@ ogni evento: ``tests/test_v10313_registro.py``). Su 101feae (codice unito delle 
 
 from __future__ import annotations
 
+import time
+
 import pytest
 from homeassistant.core import HomeAssistant
 
+from .test_v10313_osservazioni import _esegui_trigger, _stati_delta, _stati_pdr, _stati_umidita
 from .test_v10313_registro import IN_VIAGGIO, INIZIO, SCELTA, _scelta, _scelte_lette, _sequenza
 
 # ------------------------------------------------------------------------------------------------ R2
@@ -144,3 +158,43 @@ async def test_controllo_r3_copia_resta_in_viaggio_in_dubbio(hass: HomeAssistant
     assert dopo[-1][IN_VIAGGIO] == f"0.8|1@{INIZIO + 1.2}@"
     dopo = _sequenza(hass, freezer, [*R3_COPIA_1_7[:4], ("lettura", 3.0, 2)])
     assert dopo[-1][IN_VIAGGIO] == "0.8"
+
+
+# ------------------------------------------------------------------------------------------------ R1 (attesa della fine)
+# Tasto della finestra Telecomando premuto nell'attesa della fine (2 s dopo la fine della condizione), mai letto: la VMC
+# è letta alla velocità dell'allerta (il telecomando della VMC l'ha riportata lì prima della lettura, «non cambia nulla»).
+# Rami di fine allerta B1-X4 nell'automazione vera (stati e aiutanti delle prove di tests/test_v10313_osservazioni.py).
+@pytest.mark.parametrize(("trigger_id", "stati", "codice", "comando"), [
+    ("delta_temp_OFF", _stati_delta, "00003", "vmc_master_velocita_3"),          # come XAT|3715
+    ("delta_temp_OFF", _stati_delta, "00000", "vmc_master_velocita_0"),          # come XAT|1315
+    ("Rip. Vel. 3 No PdR", _stati_pdr, "00005", "vmc_master_iperventilazione"),  # come XAT|1136
+    ("Rip. Vel. 3 No PdR", _stati_pdr, "00004", "vmc_master_velocita_4"),
+    ("spia_umidita_off", _stati_umidita, "00004", "vmc_master_velocita_4"),      # come XAT|2934
+    ("spia_umidita_off", _stati_umidita, "00006", "vmc_master_notturna"),
+])
+async def test_rilievo_r1_tasto_mai_letto_nell_attesa_della_fine(hass: HomeAssistant, trigger_id: str, stati,
+                                                                codice: str, comando: str) -> None:
+    """R1: il tasto mai letto vale come velocità scelta e non memorizzata: a fine allerta la VMC ci va (su 101feae: la
+    memoria dell'allerta o il ritorno a Velocità 0)."""
+    adesso = time.time()
+    comandi = await _esegui_trigger(hass, trigger_id, {**stati(adesso), SCELTA: f"{codice}|{adesso + 2}|scheda"})
+    assert comandi[:1] == [comando]
+
+
+@pytest.mark.parametrize(("trigger_id", "stati", "codice", "letture", "comando"), [
+    # tasto letto dopo l'invio (la VMC l'ha eseguito e la lettura l'ha visto): regole di prima, torna la memoria
+    ("delta_temp_OFF", _stati_delta, "00003", {"v3": 3}, "vmc_master_iperventilazione"),
+    ("Rip. Vel. 3 No PdR", _stati_pdr, "00005", {"v5": 3}, "vmc_master_velocita_3"),
+    # tasto premuto prima della fine della condizione (durante l'allerta): non è una scelta nell'attesa
+    ("delta_temp_OFF", _stati_delta, "00003", None, "vmc_master_iperventilazione"),
+    # tasto della velocità della memoria PdR: torna la memoria (la stessa velocità)
+    ("Rip. Vel. 3 No PdR", _stati_pdr, "00003", {}, "vmc_master_velocita_3"),
+])
+async def test_controllo_r1(hass: HomeAssistant, trigger_id: str, stati, codice: str, letture: dict | None,
+                            comando: str) -> None:
+    """Controlli (anche su 101feae)."""
+    adesso = time.time()
+    quando = adesso - 2 if letture is None else adesso + 2
+    st = {**stati(adesso, **{k: adesso + v for k, v in (letture or {}).items()}), SCELTA: f"{codice}|{quando}|scheda"}
+    comandi = await _esegui_trigger(hass, trigger_id, st)
+    assert comandi[:1] == [comando]

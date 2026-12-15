@@ -24,6 +24,20 @@ from .motore_01 import (
     k0348, k0352, k0366, k0367, k0368, k0369, k0370, k0373, k0374, k0375,
     k0376,
 )
+from .motore_04 import (
+    s0669, s0670, s0671,
+)
+
+
+async def s0354(r):
+    # automazione Automazione VMC Master > 4 choose 53 > 3 repeat
+    c, V = r.c, r.V
+    r.variabili({'ora_invio_comando': Modello(M.m0418), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
+    r.verifica()
+    if r.prova((k0076, )):
+        await r.sotto(s0355)
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0425), 'milliseconds': 0})
 
 
 async def s0355(r):
@@ -2850,23 +2864,3 @@ async def s0668(r):
     c, V = r.c, r.V
     r.verifica()
     raise Ferma("Velocità scelta dall'utente dopo il ritorno della corrente mantenuta (la Fascia non riparte)")
-
-
-async def s0669(r):
-    # automazione Automazione VMC Master > 4 choose 98 > 3 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_calendario_comando_non_eseguito')]})
-    r.verifica()
-    raise Ferma("Fascia rimandata alla fine dell'allerta Congelamento o Δ Temp.")
-
-
-async def s0670(r):
-    # automazione Automazione VMC Master > 4 choose 98 > 4 choose 0
-    c, V = r.c, r.V
-    await r.servizio(c.N('script.vmc_master_calendario_fascia_1_on'), {})
-
-
-async def s0671(r):
-    # automazione Automazione VMC Master > 4 choose 98 > 4 choose 1
-    c, V = r.c, r.V
-    await r.servizio(c.N('script.vmc_master_calendario_fascia_2_on'), {})
