@@ -474,6 +474,9 @@ class Generatore:
             "vmc_master_ultime_letture_velocita",
         ):
             candidati.append("|".join("0" for _ in range(8)))
+        if nome == "vmc_master_comandi_in_viaggio":
+            # 10.3.13: «LATENZA|VELOCITA'@ORA|...» (anche con parti illeggibili)
+            candidati += ["0.5|2@1.0|4@2.5", "x|9@1.0|3|4@abc"]
         valore = r.choice(candidati)
         massimo = int(self.pkg["input_text"][nome].get("max", 100))
         return valore[:massimo]

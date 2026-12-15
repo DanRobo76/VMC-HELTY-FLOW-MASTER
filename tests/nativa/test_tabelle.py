@@ -18,7 +18,8 @@ def test_tabelle_aggiornate() -> None:
 def test_conteggi() -> None:
     """136 sensori (120 modelli, 10 con memoria, 4 letture, ping, versione) e 275 helper (10.3.7:
     +1 ``input_text``, i contesti delle ultime corse della finestra Opzioni; 10.3.12, audit A4-N1:
-    +1 ``input_text``, la data dei totali dell'aria scambiata)."""
+    +1 ``input_text``, la data dei totali dell'aria scambiata; 10.3.13: +1 ``input_text``, i comandi in
+    viaggio verso la VMC del Registro Comandi e Scelte)."""
     tipi: dict[str, int] = {}
     for voce in tabelle.SENSORI.values():
         tipi[voce["tipo"]] = tipi.get(voce["tipo"], 0) + 1
@@ -31,7 +32,7 @@ def test_conteggi() -> None:
         "input_boolean": 115,
         "input_number": 43,
         "input_select": 15,
-        "input_text": 38,
+        "input_text": 39,
         "input_datetime": 30,
         "timer": 34,
     }
@@ -61,10 +62,11 @@ def test_memoria() -> None:
 
 
 def test_domani() -> None:
-    """DOMANI: la colonna «Domani» della fase 1 per le 344 voci del package (aiutanti,
+    """DOMANI: la colonna «Domani» della fase 1 per le 345 voci del package (aiutanti,
     script e shell_command): 172 impostazioni visibili, 34 timer come sensori, 25
-    pulsanti, 110 interne (10.3.7: +1, i contesti delle ultime corse della finestra
-    Opzioni; 10.3.12, audit A4-N1: +1, la data dei totali dell'aria scambiata) e 3 tolte (b46: il campo dell'IP, il suo esito e il comando che scriveva
+    pulsanti, 111 interne (10.3.7: +1, i contesti delle ultime corse della finestra
+    Opzioni; 10.3.12, audit A4-N1: +1, la data dei totali dell'aria scambiata; 10.3.13: +1, i
+    comandi in viaggio verso la VMC) e 3 tolte (b46: il campo dell'IP, il suo esito e il comando che scriveva
     l'IP)."""
     coppie: dict[tuple[str, str], int] = {}
     for chiave, dominio in tabelle.DOMANI.items():
@@ -80,7 +82,7 @@ def test_domani() -> None:
         ("input_number", "sensor"): 1,
         ("input_select", "select"): 14,
         ("input_select", "sensor"): 1,
-        ("input_text", "interna"): 36,
+        ("input_text", "interna"): 37,
         ("input_text", "sensor"): 1,
         ("input_text", "text"): 1,
         ("input_text", "tolta"): 2,

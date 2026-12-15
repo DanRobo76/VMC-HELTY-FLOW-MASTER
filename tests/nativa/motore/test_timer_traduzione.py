@@ -56,8 +56,27 @@ from .traduci_jinja import NonTraducibile
 # condizione del giorno nuovo dell'aria scambiata passa da «>» a «!=» e, in ordine di testo, il secondo modello diventa
 # m0014 (stesso testo di prima, solo rinumerato). 10.3.12 (audit 10.3.12, A2-R1b e A1-N2): i 3 modelli nuovi del
 # Registro Comandi e Scelte spostano di 3 dal quinto in poi (stessi testi, controllato modello per modello).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0385", "m0392", "m0396", "m0397", "m0400", "m0401", "m0425",
-              "m0865", "m1034"]
+# 10.3.13 (audit della 10.3.12 pubblicata, B1-N4, B1-N5, B1-N2): nel Registro Comandi e Scelte 6 modelli nuovi (comandi
+# in viaggio) e 2 tolti (variabili ``scelta`` ed ``eseguito``); in ordine di testo spostano di 3 dal quinto al decimo e
+# di 4 gli ultimi tre (stessi testi, controllato modello per modello).
+# 10.3.13 (audit B1-N1, B1-N3, B1-X3): i 12 modelli nuovi dei cicli del riavvio degli Inquinanti (SCELTA salvo la Velocità 0)
+# vengono prima degli ultimi due e li spostano di 12 (stessi testi); i modelli del Rimando restano agli stessi numeri.
+# 10.3.13 (audit B1-N3, GEM|354 e GEM|2684): il modello nuovo del Rimando (la variabile ``pari_alla_scelta``) sposta
+# di 1 gli ultimi tre (m0425, m0877 e m1046; stessi testi, controllato).
+# Unione 10.3.13 (Registro + allerte): i primi dieci come il Registro, gli ultimi tre spostati di 4 + 13
+# (stessi testi, controllato).
+# 10.3.13 (audit B1-X2 e B1-X4): i 18 modelli nuovi (velocità scelta dopo l'evento che fa ripartire gli Inquinanti,
+# velocità tenuta alla fine del Δ Temp. e delle allerte con un'attesa, condizione nuova del Rimando) spostano di 1 dal
+# quinto all'undicesimo e di 18 gli ultimi due (stessi testi, controllato modello per modello).
+# 10.3.13 (audit B1-X1): i 5 modelli nuovi del Rimando (i comandi mandati nello stesso istante del primo rimando e
+# l'attesa del loro arrivo) spostano di 1 dal quinto al decimo e di 5 gli ultimi tre (stessi testi, controllato
+# modello per modello).
+# Dopo l'unione di B1-X2/B1-X4 e B1-X1: +2 dal quinto al decimo, +6 l'undicesimo, +23 gli ultimi due (le due
+# serie sopra sommate, stessi testi).
+# Unione 10.3.13 (Rimando della Scelta, RCN|696): il modello nuovo del Rimando (la variabile ``nuovi_in_viaggio``)
+# sposta di 1 dal quinto all'ultimo (stessi testi, controllato modello per modello).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0391", "m0398", "m0402", "m0403", "m0406", "m0407", "m0437",
+              "m0906", "m1075"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

@@ -54,6 +54,11 @@ Il traduttore parte dalla scheda della VMC Master senza le due sezioni
   domani nessuna entità è esclusa (un'integrazione del catalogo non può escludere entità dal
   Recorder) e il riquadro mostra sempre il ramo che c'era già per questo caso, con tutte le
   entità e il loro numero vero, qualunque cosa scriva il sensore delle entità escluse;
+- ``id di adesso`` (10.3.13, audit della 10.3.12, B4-N1): nell'elenco completo del riquadro
+  di conferma di «Pulisci cronologia» ogni voce (entity_id di fabbrica) passa per l'entity_id
+  di adesso (``CICLO_ID_DI_ADESSO``: attributo ``entita_rinominate`` dell'interruttore della
+  conferma, ``comandi.InterruttoreConfermaPulizia``): per un'entità con l'entity_id cambiato
+  dall'utente la riga mostra il nome e l'ID di adesso, non l'ID di fabbrica senza nome;
 - ``testo``: i testi che domani non sono più veri (il package e i suoi file, i domini degli
   aiutanti, le automazioni e gli script, le esclusioni dal Recorder, i tempi di attesa
   modificabili) e quelli che domani dicono di più (10.1: dove si sceglie la voce delle
@@ -307,6 +312,20 @@ _INIZIO_TIPI = "{%- set tipi = {"
 _INIZIO_ELENCO = "{%- set elenco = ["
 _FINE_ELENCO = "] -%}"
 
+# 10.3.13 (audit della 10.3.12, B4-N1): il ciclo delle righe dell'elenco completo di «Pulisci
+# cronologia» (nome ed entity_id di ogni voce) e quello di domani, che prima di ogni riga
+# passa dall'entity_id di fabbrica della voce a quello di adesso (l'utente può cambiarlo da
+# Impostazioni → Entità): l'interruttore della conferma, acceso quando il riquadro è aperto,
+# ha l'attributo «entita_rinominate» (di fabbrica → di adesso) solo se qualche entità della
+# VMC ha l'entity_id cambiato. Stesso testo reso, carattere per carattere, quando nessuna lo
+# ha cambiato (``{%-`` e ``-%}``).
+CICLO_ELENCO = "{%- for e in elenco -%}"
+CICLO_ID_DI_ADESSO = (
+    "{%- set rinominate = state_attr('switch.vmc_master_conferma_pulizia_cronologia',"
+    " 'entita_rinominate') or {} -%}"
+    "{%- for voce in elenco -%}{%- set e = rinominate.get(voce, voce) -%}"
+)
+
 
 _CELLA = 'style="padding: 4px 8px; border: 1px solid #c3c2b7;"'
 # 10.3.7 (decisione del proprietario «Sì, viola come la gif»): quando il LED della gif in
@@ -382,6 +401,37 @@ IMMAGINI = "https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/ma
 # a Velocità 1 o che una scelta non si distingue dalla ripartenza (la velocità della VMC torna
 # leggibile senza un comando); i tasti della scheda sono la «finestra Telecomando».
 CORREZIONI_10312 = (
+    # 10.3.13 (B1-X4 dell'audit della 10.3.12): la velocità dell'allerta scelta nell'attesa della
+    # fine allerta non annulla la Velocità scelta durante l'allerta e non ancora memorizzata, che
+    # resta [Foglio Logiche D6, E6, F6]
+    Testo(
+        "la Velocità scelta resta); scegliere",
+        "la Velocità scelta resta, anche se poi nell'attesa della fine allerta si sceglie"
+        " Velocità 1); scegliere",
+    ),
+    Testo(
+        "resta la Velocità scelta); scegliere Velocità 1",
+        "resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie"
+        " Velocità 1); scegliere Velocità 1",
+    ),
+    Testo(
+        "che ha la sua ripresa)</td>",
+        "che ha la sua ripresa); con la VMC partita da Velocità 0 la Velocità 1 scelta"
+        " nell'attesa non annulla una Velocità scelta prima e non ancora memorizzata, che"
+        " resta</td>",
+    ),
+    Testo(
+        "ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta"
+        " la Velocità scelta)",
+        "ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta"
+        " la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie"
+        " Velocità 0)",
+    ),
+    Testo(
+        "resta la Velocità scelta); la stessa Velocità di avvio",
+        "resta la Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie"
+        " la Velocità di avvio); la stessa Velocità di avvio",
+    ),
     Testo("(Telecomando, scheda o App)", "(finestra Telecomando, scheda o App)", 2),
     Testo(
         "(per esempio con il Telecomando)", "(per esempio con la finestra Telecomando)"
@@ -411,10 +461,24 @@ CORREZIONI_10312 = (
 )
 
 
+# 10.3.13 (audit della 10.3.12, B2-N2): regola del proprietario, mai la Velocità 1 nella
+# stessa frase del ritorno della corrente o del Black-Out. Il comando dato spegnendo
+# l'interruttore del Calendario con Inquinanti presenti resta detto come nel Foglio Logiche
+# A27 («SALVO INQUINANTI»: la VMC si arresta quando rientrano), senza nominarne la velocità.
+CORREZIONI_10313 = (
+    Testo(
+        "al ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità 1, se"
+        " l'interruttore è stato spento con Inquinanti presenti);",
+        "al ritorno della corrente la VMC si arresta dopo 32 Secondi (se l'interruttore è stato"
+        " spento con Inquinanti presenti, si arresta quando rientrano);",
+    ),
+)
+
+
 def correggi_10312(testo: str) -> str:
     """``testo`` (la voce 17 della scheda della beta, che resta com'è) con le correzioni della
-    10.3.12 che hanno anche la descrizione dell'automazione e la scheda nativa."""
-    for correzione in CORREZIONI_10312:
+    10.3.12 e della 10.3.13 che hanno anche la descrizione dell'automazione e la scheda nativa."""
+    for correzione in (*CORREZIONI_10312, *CORREZIONI_10313):
         testo = modello_testo(correzione.prima).sub(lambda _m, c=correzione: c.dopo, testo)
     return testo
 
@@ -915,8 +979,9 @@ TESTI = (
         "(per esempio all'85° giorno la media di 12 Settimane va dal 2° all'85° giorno).",
         "(per esempio dopo 85 giorni la media di 12 Settimane non contiene più il 1° giorno).",
     ),
-    # 10.3.12: le correzioni della voce 17 che ha anche la descrizione dell'automazione
+    # 10.3.12 e 10.3.13: le correzioni della voce 17 che ha anche la descrizione dell'automazione
     *CORREZIONI_10312,
+    *CORREZIONI_10313,
     # 10.3.12 (A5-R2, A2-N3): la Nota VMC di nuovo ON-Line della voce 1, senza «la VMC riparte
     # da sola a velocità 1» (regola 4 del proprietario)
     Testo(
@@ -1155,6 +1220,18 @@ def _voce_segnale() -> tuple[str, ...]:
         f" il segnale riprende appena torna: riprova ogni {s.RIPROVA_SECONDI} s (anche una"
         f" chiamata senza risposta dopo {s.TEMPO_MASSIMO_SECONDI} s) e rimette il colore se"
         " la lampadina si riaccende con il suo; con un gruppo, lampadina per lampadina.",
+        # 10.3.11: il colore cambiato da altri si rimette (CORREZIONI_MAX); 10.3.12: anche la
+        # lampadina resa bianca, il colore vicino resta; 10.3.13 (audit della 10.3.12
+        # pubblicata, B3-N3): il limite delle Hue «gamut B» (segnale.TINTE_DEI_BIANCHI,
+        # TOLLERANZA_RESA), che mostrano quei bianchi come il rosso e l'azzurro del segnale; B3-N2:
+        # un azzurro vicino verso il verde (da 6 gradi) una «gamut B» lo mostra come un bianco
+        # freddo (segnale.vicino_tagliato) e si rimette
+        "<br>• Se altri (un'app, una scena) cambiano il colore della lampadina o la rendono"
+        f" bianca, la VMC rimette il colore del segnale (al massimo {s.CORREZIONI_MAX} volte per"
+        " colore); un colore vicino resta. Una Hue «gamut B» (le prime Hue, fino al 2015)"
+        " mostra i bianchi mandati come colore sotto i 1300 K come il rosso e da 11300 K in su"
+        " come l'azzurro: quei bianchi restano; un azzurro vicino che tende al verde lì appare"
+        " biancastro e non resta.",
         # 10.3.7 (decisione del proprietario «Resta spenta, le altre vanno»)
         "<br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo"
         " cambio di stato della VMC, anche dopo un riavvio. Con un gruppo, una sua lampadina"
@@ -1240,8 +1317,9 @@ COMMENTI = (
     # 10.3.10 (lampadina tolta dal gruppo o aggiunta durante il segnale nella voce 23) e con la
     # 10.3.11 (correzioni dell'audit della 10.3.9: voci 1, 19, 20, 22, 23, immagine 23) e con la
     # 10.3.12 (correzioni dell'audit della 10.3.11: immagini, voci 1, 2, 3, 8, 17, pulizia della
-    # cronologia): la sua versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.12]"),
+    # cronologia) e con la 10.3.13 (correzioni dell'audit della 10.3.12 pubblicata: voci 17 e 23, riquadro di
+    # conferma della pulizia): la sua versione (la scheda del package resta quella della 9.0.0b44)
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.13]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
@@ -2172,6 +2250,7 @@ class _Traduttore:
             if _INIZIO_ELENCO in nodo.value:
                 self._elenco(nodo)
                 self._esclusioni(nodo, _posto(chiave, padre))
+                self._id_di_adesso(nodo, _posto(chiave, padre))
             if _INIZIO_TIPI in nodo.value:
                 self._tipi(nodo)
 
@@ -2594,6 +2673,32 @@ class _Traduttore:
             fine_testo,
             "",
             (a_fine_se, "esclusioni", posto, _FINE_SE, ""),
+        )
+
+    def _id_di_adesso(self, nodo: yaml.ScalarNode, posto: str) -> None:
+        """Nel modello di «Pulisci cronologia» il ciclo delle righe dell'elenco completo
+        (``CICLO_ELENCO``, al più una volta, fuori dal ramo tolto delle esclusioni; le schede
+        di prova possono non averlo) diventa ``CICLO_ID_DI_ADESSO``: ogni riga mostra nome e
+        entity_id di adesso (10.3.13). Nella scheda vera una volta: test_conteggi_delle_modifiche."""
+        posti = [
+            m.start()
+            for m in re.finditer(
+                re.escape(CICLO_ELENCO),
+                self.testo[nodo.start_mark.index : nodo.end_mark.index],
+            )
+        ]
+        if not posti:
+            return
+        if len(posti) > 1:
+            raise NonTraducibile(
+                f"ciclo dell'elenco di «Pulisci cronologia»: {len(posti)} volte invece di 1"
+            )
+        a = nodo.start_mark.index + posti[0]
+        b = a + len(CICLO_ELENCO)
+        if self._coperto(a, b):
+            raise NonTraducibile("ciclo dell'elenco di «Pulisci cronologia» in un taglio")
+        self._taglio(
+            a, b, CICLO_ID_DI_ADESSO, (a, "id di adesso", posto, CICLO_ELENCO, CICLO_ID_DI_ADESSO)
         )
 
     def _intestazione(self, fine: int) -> None:

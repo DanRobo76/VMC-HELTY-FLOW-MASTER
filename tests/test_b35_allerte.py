@@ -494,10 +494,19 @@ def _voce(testo: str, inizio: str) -> str:
     return _norm(testo.split("\n  - " + inizio, 1)[1].split(";\n\n", 1)[0])
 
 
+def _scheda_corretta() -> str:
+    """La voce 17 della scheda della beta (che resta com'è) con le correzioni che hanno anche la descrizione
+    dell'automazione e la scheda nativa (10.3.12; 10.3.13, B1-X4: la velocità dell'allerta scelta nell'attesa della
+    fine allerta)."""
+    from tests.nativa.scheda.traduci_scheda import correggi_10312
+
+    return correggi_10312(_testo("vmc_master_scheda_manuale_interfaccia.txt"))
+
+
 @pytest.mark.parametrize("inizio", ["VMC Sensori Int. Δ Temp. > 23 [°C]: ", "Sup. Lim. Δ PdR: ", "Umidità: "])
 def test_descrizione_e_voce_17_uguali(inizio: str) -> None:
     descrizione = _voce(_testo("vmc_master_automazione.txt"), inizio)
-    assert "- " + inizio + descrizione + ";<br>" in _norm(_testo("vmc_master_scheda_manuale_interfaccia.txt"))
+    assert "- " + inizio + descrizione + ";<br>" in _norm(_scheda_corretta())
 
 
 def test_c5_2_eccezione_a21_nella_descrizione_nella_voce_17_e_nella_tabella() -> None:
@@ -513,12 +522,14 @@ def test_c5_2_eccezione_a21_nella_descrizione_nella_voce_17_e_nella_tabella() ->
 
 
 def test_testi_delta_e_pdr_aggiornati() -> None:
-    for nome in ("vmc_master_automazione.txt", "vmc_master_scheda_manuale_interfaccia.txt"):
-        piatto = _norm(_testo(nome))
+    # 10.3.13 (B1-X4): anche con la Velocità 1 scelta nell'attesa della fine allerta (voce 17 con le correzioni)
+    for nome, testo in (("vmc_master_automazione.txt", _testo("vmc_master_automazione.txt")),
+                        ("vmc_master_scheda_manuale_interfaccia.txt", _scheda_corretta())):
+        piatto = _norm(testo)
         assert piatto.count("impostata a fine allerta (se l'allerta finisce prima che sia memorizzata, la Velocità "
-                            "scelta resta)") == 1, nome
+                            "scelta resta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1)") == 1, nome
         assert piatto.count("impostata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta la "
-                            "Velocità scelta)") == 1, nome
+                            "Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1)") == 1, nome
         assert piatto.count("l'Umidità non la avvia fino al termine dell'allerta e un'eventuale ripresa in Free "
                             "Cool./Heat. in attesa riparte solo al termine dell'allerta") == 1, nome
     assert ("(dopo 24 secondi; 20 con Inquinanti). Con un'allerta Lim. Δ PdR in corso la ripresa attende il termine "

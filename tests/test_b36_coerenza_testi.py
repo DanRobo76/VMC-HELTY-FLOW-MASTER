@@ -82,7 +82,12 @@ def _righe_tabella_scheda() -> dict[str, list[str]]:
         if "<tr>" in riga and "<td" in riga:
             celle = [_norma(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", riga)]
             if len(celle) >= 3:
-                righe[celle[0]] = celle[1:]
+                # 10.3.13 (audit B2-N2): la nota del comando del Calendario in sospeso, nella scheda sotto il nome
+                # dell'allerta (Congelamento, Δ Temp.), nella descrizione chiude la riga, fuori dalla frase della
+                # Velocità dell'allerta
+                nome, sospeso, nota = celle[0].partition(" (con un comando del Calendario in sospeso ")
+                righe[nome] = celle[1:] + ([f"con un comando del Calendario in sospeso {nota.removesuffix(')')}"]
+                                           if sospeso else [])
     return righe
 
 

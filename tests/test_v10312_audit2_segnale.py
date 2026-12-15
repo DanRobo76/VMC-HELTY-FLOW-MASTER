@@ -38,8 +38,17 @@
    la spegne anche se mostra la Prova (come dice la voce 23): ora «se mostra il segnale o la
    Prova».
 
-Ogni prova ``test_*`` qui sotto non passa sulla 10.3.12 di prima (544baef) e passa con la
-correzione, tranne quelle con «controllo» nel nome, che passano su tutte e due.
+Ogni prova ``test_*`` qui sotto non passava sulla 10.3.12 di prima (544baef) e passava con la
+correzione, tranne quelle con «controllo» nel nome e le 12 di ``test_giallo_vicino_reso_da_una_hue``
+(10 casi) e ``test_giallo_vicino_d_altri_su_una_hue`` (2 casi), che passano su tutte e due: queste
+provano che la prima correzione di A3-N1 (tinte dei bianchi 20-45) era sbagliata (non regressione),
+non un difetto di 544baef (10.3.13, audit della 10.3.12 pubblicata, B3-N4: prima il commento le
+lasciava fuori).
+
+10.3.13 (audit della 10.3.12 pubblicata, B3-N1): il colore reso da una Hue vale solo per la
+lampadina che lo mostra (il gamut che il motore riconosce dal colore scritto dopo un suo comando,
+``gamut_riconosciuto``, e ricorda per lampadina): le prove di ``come_mandata`` con le rese lo
+passano (vedi ``test_v10313_segnale.py``).
 """
 
 from __future__ import annotations
@@ -65,6 +74,7 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import color as color_util
 
 import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
+from custom_components.vmc_master.nativa import segnale
 from custom_components.vmc_master.nativa.assemblaggio import aggiungi_con_piattaforme
 from custom_components.vmc_master.nativa.segnale import (
     AZZURRO,
@@ -115,6 +125,9 @@ GAMUT_HUE = {
         color_util.XYPoint(0.1532, 0.0475),
     ),
 }
+
+INDICE_GAMUT = {"A": 0, "B": 1, "C": 2}
+"""10.3.13: l'indice del gamut in ``segnale.GAMUT_HUE`` (il gamut ricordato per la lampadina)."""
 
 FISSI = {
     # colore fisso: Stato LED Interfaccia, velocità, testo del sensore, colore mandato
@@ -445,10 +458,13 @@ async def test_giallo_vicino_d_altri_su_una_hue(
 def test_colore_reso_da_una_hue_gamut_b(fisso: str) -> None:
     """``come_mandata`` (e ``colore_vicino``, che usa anche ``Chiamata.coerente``): il verde
     (66.4, 73.7) e l'azzurro (241.7, 27.8) di una Hue «gamut B» in xy valgono come quelli
-    mandati. Prima no (44 e 56 gradi dalla tinta mandata, l'azzurro con saturazione 28)."""
+    mandati. Prima no (44 e 56 gradi dalla tinta mandata, l'azzurro con saturazione 28).
+    10.3.13 (B3-N1): il motore riconosce dalla resa il gamut della lampadina e lo ricorda."""
     resa = resa_hue(FISSI[fisso][3], "B")
     stato = State("light.alfa", STATE_ON, {"color_mode": "xy", "hs_color": resa, "brightness": 153})
-    assert come_mandata(stato, FISSI[fisso][3], 60) is True
+    gamut = segnale.gamut_riconosciuto(resa, FISSI[fisso][3])
+    assert gamut == INDICE_GAMUT["B"]
+    assert come_mandata(stato, FISSI[fisso][3], 60, gamut) is True
 
 
 @pytest.mark.parametrize(
@@ -462,13 +478,11 @@ def test_colore_reso_da_una_hue_gamut_b(fisso: str) -> None:
 )
 def test_controllo_colori_resi_dalle_hue(gamut: str, colore: tuple[int, int, int]) -> None:
     """Controllo: gli altri colori del segnale resi dalle Hue valevano già (e valgono ancora)
-    come quelli mandati."""
-    stato = State(
-        "light.alfa",
-        STATE_ON,
-        {"color_mode": "xy", "hs_color": resa_hue(colore, gamut), "brightness": 153},
-    )
-    assert come_mandata(stato, colore, 60) is True
+    come quelli mandati. 10.3.13 (B3-N1, B3-N3): il rosso «gamut B» (16.5, 100), fra le tinte
+    dei bianchi 15-40, con il gamut riconosciuto dalla resa (gli altri non lo dicono)."""
+    resa = resa_hue(colore, gamut)
+    stato = State("light.alfa", STATE_ON, {"color_mode": "xy", "hs_color": resa, "brightness": 153})
+    assert come_mandata(stato, colore, 60, segnale.gamut_riconosciuto(resa, colore)) is True
 
 
 @pytest.mark.parametrize(
@@ -486,9 +500,11 @@ def test_controllo_colore_reso_solo_in_xy_e_mai_un_bianco(
     modo: str, hs: tuple[float, float], colore: tuple[int, int, int]
 ) -> None:
     """Controllo: il colore reso da una Hue vale solo per una lampadina in xy (una lampadina in
-    hs o rgb mostra il colore pieno) e un bianco freddo non vale come l'azzurro «gamut B»."""
+    hs o rgb mostra il colore pieno) e un bianco freddo non vale come l'azzurro «gamut B»
+    (10.3.13: anche con la «gamut B» ricordata per la lampadina)."""
     stato = State("light.alfa", STATE_ON, {"color_mode": modo, "hs_color": hs, "brightness": 153})
     assert come_mandata(stato, colore, 60) is False
+    assert come_mandata(stato, colore, 60, INDICE_GAMUT["B"]) is False
 
 
 @pytest.mark.parametrize("fisso", ["verde", "azzurro"])
@@ -572,20 +588,32 @@ def test_azzurro_vicino_reso_da_una_hue_gamut_b(spostamento: int, saturazione: i
     un'altra automazione a una Hue «gamut B»: la lampadina lo mostra vicino al suo azzurro
     (hs (238.8, 20.4)... (244.6, 35.7), fino a 8 da (241.7, 27.8)) e vale come l'azzurro (su
     una lampadina che mostra i colori pieni vale entro 30 gradi). Con ``TOLLERANZA_RESA`` 5
-    valeva come un colore cambiato: un comando in più e una correzione consumata."""
+    valeva come un colore cambiato: un comando in più e una correzione consumata. 10.3.13
+    (B3-N1): con la «gamut B» ricordata per la lampadina."""
     tinta = color_util.color_RGB_to_hs(*AZZURRO)[0] + spostamento
     resa = resa_di((tinta, saturazione), "B")
     stato = State("light.alfa", STATE_ON, {"color_mode": "xy", "hs_color": resa, "brightness": 153})
-    assert come_mandata(stato, AZZURRO, 60) is True
+    assert come_mandata(stato, AZZURRO, 60, INDICE_GAMUT["B"]) is True
 
 
 @pytest.mark.parametrize("kelvin", [6500, 8000, 9000, 10000, 11000])
 def test_controllo_bianco_freddo_su_una_hue_gamut_b(kelvin: int) -> None:
     """Controllo: un bianco freddo fino a 11000 K che una Hue «gamut B» mostra in xy (hs
-    (238.8, 18.8) per 11000 K, a 9,1 dal suo azzurro) non vale come l'azzurro."""
-    resa = resa_di(color_util.color_temperature_to_hs(kelvin), "B")
-    stato = State("light.alfa", STATE_ON, {"color_mode": "xy", "hs_color": resa, "brightness": 153})
+    (238.8, 18.8) per 11000 K, a 9,1 dal suo azzurro) non vale come l'azzurro (10.3.13: anche
+    con la «gamut B» ricordata per la lampadina e il suo colore xy, meno saturo dell'azzurro)."""
+    xy = color_util.color_hs_to_xy(*color_util.color_temperature_to_hs(kelvin))
+    if not color_util.check_point_in_lamps_reach(xy, GAMUT_HUE["B"]):
+        xy = color_util.get_closest_point_to_point(xy, GAMUT_HUE["B"])
+    xy = (round(xy[0], 4), round(xy[1], 4))
+    resa = color_util.color_xy_to_hs(*xy)
+    assert resa == resa_di(color_util.color_temperature_to_hs(kelvin), "B")
+    stato = State(
+        "light.alfa",
+        STATE_ON,
+        {"color_mode": "xy", "hs_color": resa, "xy_color": xy, "brightness": 153},
+    )
     assert come_mandata(stato, AZZURRO, 60) is False
+    assert come_mandata(stato, AZZURRO, 60, INDICE_GAMUT["B"]) is False
 
 
 async def test_azzurro_vicino_d_altri_su_una_hue_gamut_b(hass: HomeAssistant, banco, freezer) -> None:

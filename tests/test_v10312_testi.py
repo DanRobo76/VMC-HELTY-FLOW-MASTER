@@ -245,13 +245,21 @@ def test_black_out_frase_nuova_ovunque() -> None:
         assert testo.count("mentre la velocità non si leggeva non viene riconosciuta come una scelta); durante una "
                            "Fascia") == 1
     # descrizioni del Registro Comandi e Scelte e della Ripartenza della VMC (package e motore tradotto)
+    # 10.3.13 (audit B2-N1, B2-N2): la frase resta solo nella voce 17 (Automazione VMC Master), dove è vera; la
+    # Ripartenza rimanda solo con la Velocità 1 letta senza un comando (B2-N1) e né la Ripartenza né il Registro
+    # mettono la Velocità 1 nella stessa frase del taglio della corrente o del Black-Out (B2-N2)
     frase = "la velocità della VMC torna leggibile senza un comando"
-    for nome in ("Registro Comandi e Scelte", "Ripartenza della VMC"):
+    nuove = {"Registro Comandi e Scelte": "salvo la Velocità 1 letta senza un comando dopo le letture fallite (la "
+                                          "gestisce la Ripartenza della VMC: non è una scelta)",
+             "Ripartenza della VMC": "la velocità si legge a Velocità 1 senza che nessun comando l'abbia chiesta"}
+    for nome, nuova in nuove.items():
         automazione = next(a for a in hay.load_yaml(str(PKG / "vmc_master.yaml"))["automation"]
                            if a["alias"] == f"VMC Master - {nome}")
-        assert frase in _piatto(automazione["description"]), nome
-    # nel motore tradotto: Registro Comandi e Scelte, Ripartenza della VMC e Automazione VMC Master
-    assert sum(testo.count(frase) for dove, testo in _testi_it() if dove.startswith("descrizione nel motore")) == 3
+        assert frase not in _piatto(automazione["description"]), nome
+        assert _piatto(automazione["description"]).count(nuova) == 1, nome
+        assert sum(testo.count(nuova) for dove, testo in _testi_it() if dove.startswith("descrizione nel motore")) == 1
+    # nel motore tradotto: solo l'Automazione VMC Master
+    assert sum(testo.count(frase) for dove, testo in _testi_it() if dove.startswith("descrizione nel motore")) == 1
     assert scheda.count(frase) == 2   # Nota VMC di nuovo ON-Line della voce 1 e voce 17
     assert descrizione.count("anche dopo un taglio della corrente troppo breve per essere rilevato o avvenuto a Home "
                              "Assistant spento; durante una Fascia del Calendario") == 1

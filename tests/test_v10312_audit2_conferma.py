@@ -47,8 +47,10 @@ PRIMA = f"(states('{LETTURA}') != vel_prima_del_comando or not is_state('{STATUS
 DOPO = (f"(states('{LETTURA}') != vel_prima_del_comando or (as_timestamp(states.{STATUS}.last_reported, 0) | round(1) "
         f"if not is_state('{STATUS}', 'unavailable') else state_attr('{MEMORIZZATA}', '{ORA_LETTURA}') | float(0)) > "
         f"ora_prima_del_comando | float(0))")
-# i 705 controlli della classe: 360 negli script delle Fasce, 345 nell'automazione (210 until + 135 dopo il ciclo)
-ATTESI = {"vmc_master.yaml": 360, "vmc_master_automazione.txt": 345}
+# i 705 controlli della classe: 360 negli script delle Fasce, 345 nell'automazione (210 until + 135 dopo il ciclo);
+# 10.3.13 (audit B1-X4): 707, +2 nell'automazione (until e controllo dopo il ciclo della velocità tenuta alla fine delle
+# allerte con un'attesa)
+ATTESI = {"vmc_master.yaml": 360, "vmc_master_automazione.txt": 347}
 ETICHETTE = ("Velocità 0", "Velocità 1", "Velocità 2", "Velocità 3", "Velocità 4", "Iperventilazione", "Notturna",
              "Free Cooling")
 T0 = datetime(2026, 12, 10, 10, 0, 0, tzinfo=UTC)
@@ -101,7 +103,8 @@ def _stati_base(hass: HomeAssistant) -> None:
 
 def _variabili(x: str, ora: float) -> dict[str, Any]:
     """Variabili del ciclo: velocità di prima del comando = velocità del comando (caso di A2-R2 e A2-D1)."""
-    return {"vel_prima_del_comando": x, "ora_prima_del_comando": ora, "velocita_finale": x, "velocita_del_comando": x}
+    return {"vel_prima_del_comando": x, "ora_prima_del_comando": ora, "velocita_finale": x, "velocita_del_comando": x,
+            "velocita_tenuta": x}
 
 
 def _confermato(hass: HomeAssistant, ruolo: str, testo: str, variabili: dict[str, Any]) -> bool:
@@ -121,7 +124,7 @@ def test_d1_ogni_controllo_ha_la_lettura_dopo_il_comando() -> None:
         assert testo.count("not is_state('sensor.vmc_master_status_ventola', 'unavailable'))") == 0, nome
     controlli = _controlli()
     assert {n: sum(1 for f, _r, _t in controlli if f == n) for n in ATTESI} == ATTESI
-    assert sum(r == "dopo" for _f, r, _t in controlli) == 135
+    assert sum(r == "dopo" for _f, r, _t in controlli) == 136
 
 
 # ------------------------------------------------------------------------------------------------ resa (Home Assistant)
@@ -139,7 +142,7 @@ async def test_d1_letta_dopo_il_comando_e_poi_muta_conferma(hass: HomeAssistant,
     _stati_base(hass)
     adesso = T0.timestamp()
     controlli = _controlli()
-    assert len(controlli) == 705
+    assert len(controlli) == 707
     for b in {b for _n, _r, testo in controlli for b in _BOOLEANI.findall(testo)}:
         hass.states.async_set(b, "off")
     sbagliati: list[tuple[str, ...]] = []
@@ -299,8 +302,8 @@ _ENTITA = re.compile(r"\b(?:input_boolean|input_number|input_text|input_select|b
 
 
 async def test_d1_motore_nativo_letta_dopo_il_comando(hass: HomeAssistant, freezer) -> None:
-    """I 79 modelli del motore nativo (generato_fase4) con il controllo della classe, resi con il motore nativo e con
-    Home Assistant (stesso testo Jinja, nomi della fase 4): testi uguali e
+    """I 91 modelli (10.3.12: 79; 10.3.13, audit B1-N1: +12) del motore nativo (generato_fase4) con il controllo
+    della classe, resi con il motore nativo e con Home Assistant (stesso testo Jinja, nomi della fase 4): testi uguali e
     - A2-D1: velocità letta dopo il comando e poi non leggibile: confermato (su 544baef no);
     - ultima lettura riuscita prima del comando: non confermato (A2-R2)."""
     from custom_components.vmc_master.nativa.motore.contesto import Contesto
@@ -312,7 +315,9 @@ async def test_d1_motore_nativo_letta_dopo_il_comando(hass: HomeAssistant, freez
     c = Contesto(hass)
     funzioni = [getattr(M4, n) for n in dir(M4) if n[:1] == "m" and n[1:].isdigit()]
     modelli = [f for f in funzioni if DOPO in getattr(f, "sorgente", "") or PRIMA in getattr(f, "sorgente", "")]
-    assert len(modelli) == 79, len(modelli)
+    # 10.3.13 (audit B1-N1): +12 dei cicli del riavvio degli Inquinanti; audit B1-X4: +2 del ciclo della velocità
+    # tenuta alla fine delle allerte con un'attesa
+    assert len(modelli) == 93, len(modelli)
     adesso = T0.timestamp()
 
     def imposta(stati: dict[str, Any]) -> None:

@@ -60,6 +60,8 @@ from .traduci_scheda import (
     AGGIUNTE,
     BLOCCHI_NUOVI,
     CHIAVI_TIPI,
+    CICLO_ELENCO,
+    CICLO_ID_DI_ADESSO,
     COMANDO,
     COMMENTI,
     CONTO_ALLA_ROVESCIA,
@@ -245,7 +247,7 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     per_tipo = Counter(m.tipo for m in traduzione.modifiche if m.tipo != "sottomenu")
     assert per_tipo == {
         "nome": 1922,
-        "elenco": 124,  # 10.3.7: + i contesti delle ultime corse della finestra Opzioni (interna); 10.3.12: + la data dei totali dell'aria scambiata (interna)
+        "elenco": 125,  # 10.3.7: + i contesti delle ultime corse della finestra Opzioni (interna); 10.3.12: + la data dei totali dell'aria scambiata (interna); 10.3.13: + i comandi in viaggio verso la VMC (interna)
         "servizio": 66,
         "condizione timer": 62,
         "riga conto alla rovescia": 39,
@@ -265,8 +267,11 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # indirizzi delle immagini (VMC-HELTY-FLOW-MASTER), i 5 testi del Black-Out e della
         # finestra Telecomando della voce 17 (CORREZIONI_10312), la Nota VMC di nuovo ON-Line
         # della voce 1, i 2 titoli «Finestra Telecomando.» delle voci 2 e 3 e la «Zona Notte»
-        # della voce 8
-        "testo": 183,
+        # della voce 8; 10.3.13 (B1-X4): + i 5 testi della voce 17 sulla velocità dell'allerta
+        # scelta nell'attesa della fine allerta (Δ Temp., 2; Inquinanti, Lim. Δ PdR, Umidità)
+        # della voce 8; 10.3.13: + il Black-Out a fine Fascia con Inquinanti della voce 17
+        # senza la Velocità 1 (CORREZIONI_10313)
+        "testo": 189,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -278,14 +283,21 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "intestazione": 2,
         "riga nuova": 2,
         "blocco nuovo": 2,
+        # 10.3.13 (audit della 10.3.12, B4-N1): il ciclo dell'elenco del riquadro di conferma
+        # di «Pulisci cronologia» con gli entity_id di adesso
+        "id di adesso": 1,
     }
     # 10.3.7: + 1 testo (Segnale Luminoso) e + 1 voce dell'elenco (ultime aperture di
     # Opzioni); 10.3.8: + 2 testi (valori orari dei due totali); 10.3.11: + 5 testi («Azzurro»,
     # i 3 giorni per difetto dello Status Medie, l'esempio dell'85° giorno); 10.3.12: + 84 testi
     # (75 indirizzi delle immagini e 9 testi delle voci 1, 2, 3, 8 e 17) e + 16 voci nuove
     # (riquadro di conferma di «Pulisci cronologia Entità» e voce delle Notifiche Audio); + 1 voce
-    # dell'elenco (la data dei totali dell'aria scambiata, interna)
-    assert sum(per_tipo.values()) == 2560
+    # dell'elenco (la data dei totali dell'aria scambiata, interna); 10.3.13: + 1 voce dell'elenco
+    # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna); + 1 (id di adesso, B4-N1)
+    # e + 5 testi della voce 17 (B1-X4)
+    # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna); + 1 (id di adesso, B4-N1);
+    # + 1 testo della voce 17 (Black-Out a fine Fascia con Inquinanti senza la Velocità 1, B2-N2)
+    assert sum(per_tipo.values()) == 2568
 
 
 # ------------------------------------------------------------------------ i testi
@@ -392,7 +404,7 @@ def test_link_al_repository_nuovo(traduzione) -> None:
         2,
         10,
     ]
-    assert "RELEASE [VER. 10.3.12]" in righe_domani[2]
+    assert "RELEASE [VER. 10.3.13]" in righe_domani[2]
     assert righe_domani[10].startswith(
         f"# Copyright © 2023-2026 Ing. Danilo Robotti {COMMENTI[0].dopo} "
     )
@@ -400,9 +412,10 @@ def test_link_al_repository_nuovo(traduzione) -> None:
 
 # --------------------------------------------------------------------- le tabelle
 def test_tabelle_della_fase_1() -> None:
-    """Le due tabelle della fase 1 coincidono; 219 voci su 328 (aiutanti e script) restano
-    entità, 107 diventano interne (10.3.7: +1, i contesti delle ultime corse della finestra
-    Opzioni; 10.3.12: +1, la data dei totali dell'aria scambiata) e 2 sono tolte; i 16 comandi di shell: 12 pulsanti, 3
+    """Le due tabelle della fase 1 coincidono; 219 voci su 329 (aiutanti e script) restano
+    entità, 108 diventano interne (10.3.7: +1, i contesti delle ultime corse della finestra
+    Opzioni; 10.3.12: +1, la data dei totali dell'aria scambiata; 10.3.13: +1, i comandi in
+    viaggio verso la VMC) e 2 sono tolte; i 16 comandi di shell: 12 pulsanti, 3
     interni e 1 tolto; 13 delle 14 automazioni diventano il motore, 1 è tolta; 1 sensore è
     tolto (b46: il campo «Cambia IP VMC» e chi lo serve)."""
     mappa, tolte = mappa_fase_1(), tolte_fase_1()
@@ -428,7 +441,7 @@ def test_tabelle_della_fase_1() -> None:
             assert domani.split(".", 1)[1] == oggi.split(".", 1)[1], oggi
     assert +tipi == {
         ("voce", "entità"): 219,
-        ("voce", "interna"): 107,
+        ("voce", "interna"): 108,
         ("voce", "tolta"): 2,
         ("comando", "entità"): 12,
         ("comando", "interna"): 3,
@@ -504,7 +517,7 @@ def test_nessuna_entita_persa(schede) -> None:
     }
     assert trovati == attesi | set(ENTITA_NUOVE)
     assert (
-        len(nomi_oggi - set(SERVIZI)) == 491 - 0
+        len(nomi_oggi - set(SERVIZI)) == 492 - 0
     )  # come le righe di traduzione_scheda.csv
     assert {n for n in nomi_oggi if mappa[n] is None} == nativi.interne() - {
         e for e in nativi.interne() if e.startswith(COMANDO)
@@ -652,6 +665,10 @@ def _traduci_struttura(config: Any, mappa: Mappa) -> Any:
             )
             testo, chiusi = re.subn(r"\s*\{%- endif -%\}\Z", "", testo)
             assert (tolti, chiusi) == (1, 1)
+        if elenco and CICLO_ELENCO in testo:
+            # 10.3.13 (B4-N1): le righe dell'elenco con gli entity_id di adesso
+            assert testo.count(CICLO_ELENCO) == 1
+            testo = testo.replace(CICLO_ELENCO, CICLO_ID_DI_ADESSO)
         testo = _NOME.sub(sostituisci, _testi_nuovi(testo, trovati))
         if elenco:
             # le voci nuove (10.3), dopo la voce della loro entità (già col nome di domani)
@@ -859,25 +876,27 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     # 39 righe «color:» delle righe dei timer, per i 23 comandi 23 «target:» e 23
     # «entity_id:», le 4 righe nuove, 2 di «Seleziona Voce Notifiche Audio» (10.1) e 2 di
     # «Seleziona Nome Voce» (10.2) e, per il Segnale Luminoso (10.3), le 10 voci nuove
-    # dell'elenco, le 47 righe dei blocchi nuovi (1 del pulsante, 46 della finestra) e le 54
+    # dell'elenco, le 47 righe dei blocchi nuovi (1 del pulsante, 46 della finestra) e le 56
     # righe aggiunte (12 del riquadro del 7° Profilo e 41 della voce 23 dalla 10.3.1, più 1
-    # della voce 23 dalla 10.3.3: i gruppi di lampadine, e 1 dalla 10.3.7: colore e ritmo
-    # lampadina per lampadina); 10.3.7: 123 voci nell'elenco (l'aiutante interno delle ultime
+    # della voce 23 dalla 10.3.3: i gruppi di lampadine, 1 dalla 10.3.7: colore e ritmo
+    # lampadina per lampadina, e 1 dalla 10.3.13: il colore rimesso e il limite delle Hue
+    # «gamut B»); 10.3.7: 123 voci nell'elenco (l'aiutante interno delle ultime
     # aperture della finestra Opzioni); 10.3.12: 16 voci nuove in più nell'elenco (2 scelte
     # della voce delle Notifiche Audio, «Entità escluse dal Recorder», 13 pulsanti) e 124 voci
-    # nell'elenco (l'aiutante interno con la data dei totali dell'aria scambiata)
-    assert len(elenco) == 124 and len(esclusioni) == 20 and len(righe_tolte) == 27
+    # nell'elenco (l'aiutante interno con la data dei totali dell'aria scambiata); 10.3.13: 125
+    # voci nell'elenco (l'aiutante interno con i comandi in viaggio verso la VMC)
+    assert len(elenco) == 125 and len(esclusioni) == 20 and len(righe_tolte) == 27
     assert Counter(m.posto for m in righe_tolte) == {"riga": 3, "riga condizionale": 24}
     assert not righe_toccate & set(range(556, 635))
     assert [m.prima for m in esclusioni][:3] == list(RAMO_ESCLUSE)
     assert [m.prima for m in esclusioni][-2:] == ["{%- else -%}", "{%- endif -%}"]
     assert not righe_toccate & {m.riga for m in esclusioni}
-    assert sum(tolte.values()) == len(righe_toccate) + 124 + 20 + 17 + 237
+    assert sum(tolte.values()) == len(righe_toccate) + 125 + 20 + 17 + 237
     assert Counter(m.prima for m in esclusioni) <= Counter(
         r.strip() for r in tolte.elements()
     )
     assert tolte[next(r for r in tolte if r.strip() == "target: {}")] == 17
-    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 4 + 26 + 47 + 55
+    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 4 + 26 + 47 + 56
     nuove = Counter(r.strip() for r in aggiunte.elements())
     assert nuove[f"type: {RIGA_CONTO}"] == 39 and nuove["target:"] >= 23
     assert nuove["color: state"] == 30 and nuove["color: none"] == 9
@@ -886,12 +905,13 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     assert nuove["- entity: select.vmc_master_selected_tts_engine"] == 1
     assert nuove["- entity: select.vmc_master_selected_tts_voice"] == 1
     assert [len(b.righe) for b in BLOCCHI_NUOVI] == [1, 46]
-    assert sorted(len(a.righe) for a in AGGIUNTE if a.righe) == [12, 43]  # 10.3.3, 10.3.7: +1
+    # 10.3.3, 10.3.7 e 10.3.13 (+1)
+    assert sorted(len(a.righe) for a in AGGIUNTE if a.righe) == [12, 44]
     assert nuove[f"- entity: {SEGNALE[segnale.OGGETTO_FINESTRA]}"] == 1
     assert nuove["title: Opzioni - Segnale Luminoso"] == 1
     assert nuove["<summary><b>23 Segnale Luminoso</b></summary>"] == 1
     assert [nuove[f"'{e}',"] for e in ENTITA_ELENCO_NUOVE] == [1] * 26
-    assert len(dopo) == len(prima) - 124 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 26 + 47 + 55
+    assert len(dopo) == len(prima) - 125 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 26 + 47 + 56
 
 
 def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
@@ -975,8 +995,11 @@ def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
     # correzioni della voce 17 sono sulla riga del Black-Out, già contata); 10.3.12 (audit
     # 10.3.12, T1): +1 riga, la quinta riga della Nota VMC di nuovo ON-Line della voce 1
     # («leggibile a velocità 1 senza un comando)» diventa «leggibile senza un comando)»), nel
-    # gruppo delle altre 4
-    assert (len(coperte), len(gruppi)) == (215, 120)
+    # gruppo delle altre 4; 10.3.13 (B1-X4): +5 righe, +2 gruppi, le righe della voce 17 con la
+    # velocità dell'allerta scelta nell'attesa della fine allerta (Δ Temp. tra le Priorità; Δ
+    # Temp., Inquinanti, Lim. Δ PdR e Umidità avviata da Velocità 0 nella tabella del cambio di
+    # velocità durante un'allerta)
+    assert (len(coperte), len(gruppi)) == (220, 122)
     # (10.3: il N.b. della voce 16 va a capo su 1 riga in più: -28 invece di -29; 10.3.1: il
     # Panic Button che spegne anche la lampadina del Segnale Luminoso, 1 riga in più, e la
     # frase della finestra «Timer Lettura Dati VMC», 6 righe in più: -21; 10.3.2: le 3
@@ -1155,8 +1178,8 @@ async def test_modelli_uguali(
 
 
 async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
-    """L'elenco di «Pulisci cronologia» tradotto: 379 voci, tutte le entità della VMC (477 di
-    oggi meno le 124 interne, del motore o tolte, più le 10 entità del Segnale Luminoso, 10.3,
+    """L'elenco di «Pulisci cronologia» tradotto: 379 voci, tutte le entità della VMC (478 di
+    oggi meno le 125 interne, del motore o tolte, più le 10 entità del Segnale Luminoso, 10.3,
     dopo le Notifiche Audio; 10.3.12: più le 2 scelte della voce delle Notifiche Audio ed
     «Entità escluse dal Recorder» dopo il Media Player e 13 pulsanti dopo «Pulisci cronologia
     Audio»).
@@ -1171,7 +1194,7 @@ async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
     elenco_oggi = next(m for m in nativi.modelli(oggi) if "{%- set elenco = [" in m)
     voci = re.findall(r"^\s*'([a-z_]+\.[a-z0-9_]+)',?$", elenco, re.MULTILINE)
     voci_oggi = re.findall(r"^\s*'([a-z_]+\.[a-z0-9_]+)',?$", elenco_oggi, re.MULTILINE)
-    assert (len(voci_oggi), len(voci)) == (477, 379)
+    assert (len(voci_oggi), len(voci)) == (478, 379)
     mappa = mappa_fase_1()
     attese = []
     for v in voci_oggi:
@@ -1214,7 +1237,7 @@ async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
         nome_visibile(o, "master")
         for o in IMPOSTAZIONI["input_select.entita_escluse_recorder"]["options"]
     ]
-    assert len(opzioni) == 425  # 10.3.12: + la data dei totali dell'aria scambiata
+    assert len(opzioni) == 426  # 10.3.12: + la data dei totali dell'aria scambiata; 10.3.13: + i comandi in viaggio
     stato = hass.states.get(SENSORE_ESCLUSE)
     hass.states.async_set(
         SENSORE_ESCLUSE, stato.state, {**stato.attributes, "options": opzioni}

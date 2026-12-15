@@ -161,8 +161,12 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
         assert mappa.indietro(testo) == oggi, nome
     # le chiamate del package: 576 turn_on e 585 turn_off (come nell'inventario)
     # 10.3.12 (audit 10.3.12, A1-N4): +1 turn_on e +1 turn_off, la memoria della velocità
-    # scelta accesa a fine Congelamento prima di spegnere le altre
-    for servizio, quante in (("turn_on", 576), ("turn_off", 585), ("toggle", 0)):
+    # scelta accesa a fine Congelamento prima di spegnere le altre; 10.3.13 (audit B1-X2 e B1-X4): +2 turn_on (la
+    # memoria del Δ Temp. della velocità tenuta alla sua fine, la memoria del Black-Out del ciclo della velocità tenuta
+    # alla fine delle allerte con un'attesa) e +4 turn_off (le memorie Inquinanti di prima alla ripartenza degli
+    # Inquinanti, le altre memorie del Δ Temp., la ripresa in Free annullata dalla Velocità 0 tenuta, le altre memorie
+    # del Black-Out)
+    for servizio, quante in (("turn_on", 578), ("turn_off", 589), ("toggle", 0)):
         assert motore_oggi.count(f"'input_boolean.{servizio}'") == quante
         assert motore.count(f"'nativa_prova.{servizio}'") == quante
 

@@ -38,6 +38,11 @@ template, tcp, ping e rest):
 - «Entità escluse dal Recorder» (10.3.12, ``SensoreEscluseRecorder``): le entità della VMC
   che il Recorder di Home Assistant non registra, riscritto quando ci sono tutte e quando
   l'utente cambia l'entity_id di un'entità (audit della 10.3.12, A4-X5);
+- il riquadro di conferma di «Pulisci cronologia Entità» (10.3.13, audit della 10.3.12,
+  B4-N1, ``InterruttoreConfermaPulizia``): l'interruttore della conferma dice quali entità
+  della VMC hanno l'entity_id cambiato dall'utente (di fabbrica → di adesso), riscritto
+  quando ci sono tutte e a ogni cambio, così l'elenco del riquadro mostra nome e ID di
+  adesso;
 - le statistiche orarie dei due totali dell'aria scambiata (10.3.8, statistiche.py):
   «Pulisci cronologia Entità» cancella anche quelle (``ScriptInterno.aggancia``); dalla
   10.3.11 all'avvio la cancellazione dello storico dei due totali rimasta da fare
@@ -68,6 +73,7 @@ from homeassistant.setup import async_setup_component
 from .client import ClientVMC
 from .comandi import (
     ComandoVMC,
+    InterruttoreConfermaPulizia,
     ScritturaComandi,
     SensoreEscluseRecorder,
     crea_comandi,
@@ -194,6 +200,13 @@ class VMCAssemblata:
             for voce in self.comandi["sensor"]
             if isinstance(voce, SensoreEscluseRecorder)
         )
+        # 10.3.13 (B4-N1): l'interruttore del riquadro di conferma di «Pulisci cronologia
+        # Entità»; le entità rinominate gliele dà ``avvia``
+        self.conferma_pulizia = next(
+            voce
+            for voce in self.comandi["switch"]
+            if isinstance(voce, InterruttoreConfermaPulizia)
+        )
         self.scrittura = ScritturaComandi(
             hass,
             [voce for gruppo in self.comandi.values() for voce in gruppo],
@@ -310,6 +323,10 @@ class VMCAssemblata:
         # 10.3.12: le entità escluse dal Recorder, ora che ci sono tutte le entità
         self.escluse_recorder.entita_della_vmc = self.entita_registrate
         self.escluse_recorder.aggiorna()
+        # 10.3.13 (audit della 10.3.12, B4-N1): le entità con l'entity_id cambiato per il
+        # riquadro di conferma di «Pulisci cronologia Entità»
+        self.conferma_pulizia.rinominate = self.entita_rinominate
+        self.conferma_pulizia.aggiorna()
         # 10.3.12 (audit della 10.3.12, A4-X5): e di nuovo quando l'utente cambia l'entity_id
         # di un'entità (prima giuste solo dopo il ricaricamento della VMC)
         self._annulla.append(
@@ -333,11 +350,32 @@ class VMCAssemblata:
             for voce in gruppo
         ]
 
+    def entita_rinominate(self) -> dict[str, str]:
+        """Le entità della VMC a cui l'utente ha cambiato l'entity_id: entity_id di fabbrica
+        (dominio e unique_id, che è l'oggetto di fabbrica) → entity_id di adesso, dal
+        registro delle entità come ``entita_registrate`` (10.3.13, audit della 10.3.12,
+        B4-N1)."""
+        registro = er.async_get(self.hass)
+        rinominate = {}
+        for gruppo in self.entita().values():
+            for voce in gruppo:
+                dominio = voce.entity_id.partition(".")[0]
+                fabbrica = f"{dominio}.{voce.unique_id}"
+                adesso = (
+                    registro.async_get_entity_id(dominio, DOMINIO, voce.unique_id)
+                    or voce.entity_id
+                )
+                if adesso != fabbrica:
+                    rinominate[fabbrica] = adesso
+        return rinominate
+
     @callback
     def _rinominata(self, _evento: Event[er.EventEntityRegistryUpdatedData]) -> None:
         """Un entity_id cambiato nel registro delle entità: «Entità escluse dal Recorder»
-        si riscrive con gli entity_id di adesso (10.3.12, audit A4-X5)."""
+        si riscrive con gli entity_id di adesso (10.3.12, audit A4-X5) e l'interruttore della
+        conferma di «Pulisci cronologia Entità» con le entità rinominate (10.3.13, B4-N1)."""
         self.escluse_recorder.aggiorna()
+        self.conferma_pulizia.aggiorna()
 
     def _fuori_dalla_pulizia_del_package(self) -> list[Entity]:
         """Le entità della VMC che il passo ``recorder.purge_entities`` dello script «Pulisci

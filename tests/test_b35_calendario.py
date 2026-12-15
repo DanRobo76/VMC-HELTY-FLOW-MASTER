@@ -491,8 +491,8 @@ FRASE = ("se invece la VMC risponde al ping ma la sua velocità non si legge (po
          "appena la velocità è leggibile, la Fascia riparte con la sua Velocità (o si ripete la Velocità 0, o 1, in "
          "sospeso) al posto della Velocità memorizzata dall'allerta, salvo se si sceglie un'altra Velocità dopo la "
          "fine dell'allerta; se invece la corrente manca proprio mentre la Fascia finisce o mentre si spegne "
-         "l'interruttore del Calendario, al ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità "
-         "1, se l'interruttore è stato spento con Inquinanti presenti);")
+         "l'interruttore del Calendario, al ritorno della corrente la VMC si arresta dopo 32 Secondi (se "
+         "l'interruttore è stato spento con Inquinanti presenti, si arresta quando rientrano);")
 
 
 def test_c5_1_descrizione_e_voce_17() -> None:

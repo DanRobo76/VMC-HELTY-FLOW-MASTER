@@ -74,7 +74,9 @@ def _voce_17() -> str:
 
 
 def _voce_17_come_descrizione() -> str:
-    """La voce 17 riscritta come la descrizione: tabella in righe «- X: si sceglie un'altra Velocità → …», niente HTML."""
+    """La voce 17 riscritta come la descrizione: tabella in righe «- X: si sceglie un'altra Velocità → …», niente HTML.
+    La nota del comando del Calendario in sospeso, nella tabella sotto il nome dell'allerta (Congelamento, Δ Temp.),
+    nella descrizione chiude la riga (10.3.13, audit B2-N2: il rimando al Black-Out non nella frase della Velocità 1)."""
     voce = _scheda().replace("\r\n", "\n")
     voce = voce[voce.index("<summary><b>17 Logiche di Funzionamento</b></summary>"):]
     voce = voce[voce.index("- Congelamento ≤ -18"): voce.index('<a href="https://raw.githubusercontent.com/DanRobo76/'
@@ -85,8 +87,10 @@ def _voce_17_come_descrizione() -> str:
         celle = re.findall(r"<td[^>]*>(.*?)</td>", trovata.group(0))
         assert len(celle) == 3, trovata.group(0)
         nome, altra, zero = celle
+        nome, sospeso, nota = nome.partition(" (con un comando del Calendario in sospeso ")
+        nota = f"; con un comando del Calendario in sospeso {nota.removesuffix(')')}" if sospeso else ""
         return (f" - {nome}: si sceglie un'altra Velocità → {altra[0].lower() + altra[1:]}; si sceglie Velocità 0 → "
-                f"{zero[0].lower() + zero[1:]}; ")
+                f"{zero[0].lower() + zero[1:]}{nota}; ")
 
     voce = re.sub(r"<tr><td.*?</tr>", riga, voce)
     ultima = voce.rindex("; ", 0, voce.index("</table>", voce.index("CAMBIO DI VELOCIT")))
@@ -140,11 +144,11 @@ FRASI_17 = [
     ("(per fermarla si spegne l'interruttore dell'Umidità; con la Free Cool./Heat. sospesa nessun cambio: la VMC resta "
      "a Velocità 0);", 1),
     ("Con la Free Cool./Heat. sospesa nessun cambio: la VMC resta a Velocità 0", 1),
-    # C5-4 n. 4 (D6): Velocità 1 durante il Δ (voce e tabella)
-    ("(se l'allerta finisce prima che sia memorizzata, la Velocità scelta resta); scegliere Velocità 1 non cambia la "
-     "memoria;", 1),
-    ("(se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta); scegliere Velocità 1 non cambia la "
-     "memoria;", 1),
+    # C5-4 n. 4 (D6): Velocità 1 durante il Δ (voce e tabella); 10.3.13 (B1-X4): anche nell'attesa della fine allerta
+    ("(se l'allerta finisce prima che sia memorizzata, la Velocità scelta resta, anche se poi nell'attesa della fine "
+     "allerta si sceglie Velocità 1); scegliere Velocità 1 non cambia la memoria;", 1),
+    ("(se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta, anche se poi nell'attesa della fine "
+     "allerta si sceglie Velocità 1); scegliere Velocità 1 non cambia la memoria;", 1),
     # C5-4 n. 5 (E6): 8 s di memorizzazione degli Inquinanti (voce e tabella)
     ("(anche durante il Congelamento o il Δ Temp.) questa viene memorizzata dopo 8 Secondi e mantenuta, anche dopo il "
      "rientro;", 1),
@@ -201,8 +205,8 @@ FRASI_17 = [
      "velocità è leggibile, la Fascia riparte con la sua Velocità (o si ripete la Velocità 0, o 1, in sospeso) al posto "
      "della Velocità memorizzata dall'allerta, salvo se si sceglie un'altra Velocità dopo la fine dell'allerta; se "
      "invece la corrente manca proprio mentre la Fascia finisce o mentre si spegne l'interruttore del Calendario, al "
-     "ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità 1, se l'interruttore è stato spento "
-     "con Inquinanti presenti);", 1),
+     "ritorno della corrente la VMC si arresta dopo 32 Secondi (se l'interruttore è stato spento con Inquinanti "
+     "presenti, si arresta quando rientrano);", 1),
     # b39: Black-Out durante una Fascia con Congelamento o Δ Temp. in corso: la Fascia riparte alla fine dell'allerta
     ("come fuori dalle Fasce aspettano il ripristino dopo il Black-Out (con un'allerta Congelamento o Δ Temp. in corso "
      "invece la Fascia riparte alla fine dell'allerta, al posto della Velocità memorizzata dall'allerta);", 1),
