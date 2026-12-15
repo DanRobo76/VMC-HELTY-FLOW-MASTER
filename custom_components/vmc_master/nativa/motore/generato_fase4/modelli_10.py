@@ -989,7 +989,7 @@ def m1236(c, V):
             v_co2 = J.f_float(J.leggi(v_co2_raw, 'co2_raw'), default=None)
             _o.append('\n    ')
             if J.t_none(J.leggi(v_co2, 'co2')):
-                _o.append('\n      [Non Disponibile]\n    ')
+                _o.append('\n      Non disponibile\n    ')
             elif (J.leggi(v_co2, 'co2') <= 0):
                 _o.append('\n      -\n    ')
             elif ((J.leggi(v_co2, 'co2') > 0) and (J.leggi(v_co2, 'co2') <= 800)):
@@ -1025,7 +1025,7 @@ def m1237(c, V):
             v_voc = J.f_float(J.leggi(v_voc_raw, 'voc_raw'), default=None)
             _o.append('\n    ')
             if J.t_none(J.leggi(v_voc, 'voc')):
-                _o.append('\n      [Non Disponibile]\n    ')
+                _o.append('\n      Non disponibile\n    ')
             elif (J.leggi(v_voc, 'voc') <= 0):
                 _o.append('\n      -\n    ')
             elif ((J.leggi(v_voc, 'voc') > 0) and (J.leggi(v_voc, 'voc') <= 300)):
@@ -1055,7 +1055,7 @@ def m1238(c, V):
         _o.append('\n  ')
         v_congelamento_vmc = J.f_float(c.states(c.N('sensor.vmc_master_temp_esterna_status_senza_offset')), default=None)
         if (J.t_none(J.leggi(v_congelamento, 'congelamento')) and J.t_none(J.leggi(v_congelamento_vmc, 'congelamento_vmc'))):
-            _o.append('\n    [Non Disponibile]\n  ')
+            _o.append('\n    Non disponibile\n  ')
         elif (((not J.t_none(J.leggi(v_congelamento, 'congelamento'))) and (J.leggi(v_congelamento, 'congelamento') <= (-18))) or ((not J.t_none(J.leggi(v_congelamento_vmc, 'congelamento_vmc'))) and (J.leggi(v_congelamento_vmc, 'congelamento_vmc') <= (-18)))):
             _o.append('\n    Si\n  ')
         elif ((((not J.t_none(J.leggi(v_congelamento, 'congelamento'))) and (J.leggi(v_congelamento, 'congelamento') > (-18))) and (J.leggi(v_congelamento, 'congelamento') <= (-15))) or (((not J.t_none(J.leggi(v_congelamento_vmc, 'congelamento_vmc'))) and (J.leggi(v_congelamento_vmc, 'congelamento_vmc') > (-18))) and (J.leggi(v_congelamento_vmc, 'congelamento_vmc') <= (-15)))):
@@ -1100,7 +1100,7 @@ def m1239(c, V):
         v_delta_vmc = (J.f_round((J.leggi(v_temperatura_interna_vmc, 'temperatura_interna_vmc') - J.leggi(v_temperatura_esterna_vmc, 'temperatura_esterna_vmc')), 1) if ((not J.t_none(J.leggi(v_temperatura_interna_vmc, 'temperatura_interna_vmc'))) and (not J.t_none(J.leggi(v_temperatura_esterna_vmc, 'temperatura_esterna_vmc')))) else None)
         _o.append('\n  ')
         if (J.t_none(J.leggi(v_delta, 'delta')) and J.t_none(J.leggi(v_delta_vmc, 'delta_vmc'))):
-            _o.append('\n    [Non Disponibile]\n  ')
+            _o.append('\n    Non disponibile\n  ')
         elif (((not J.t_none(J.leggi(v_congelamento, 'congelamento'))) and (J.leggi(v_congelamento, 'congelamento') <= (-18))) or ((not J.t_none(J.leggi(v_congelamento_vmc, 'congelamento_vmc'))) and (J.leggi(v_congelamento_vmc, 'congelamento_vmc') <= (-18)))):
             _o.append('\n    -                                                               \n  ')
         else:

@@ -6,6 +6,9 @@ dell'IP, testi del Black-Out e del Calendario.
   disponibile» (Nota «Entità Scelte non Disponibili»), altrimenti «[Non Calcolabile]» (UR + Offset ≤ 0 %, voci 6 e
   18). Package (vmc_master.yaml), motore tradotto e copia scritta a mano (nativa/modelli/clima.py); l'Indice di
   Benessere ricopia il Punto di Rugiada Int.; la Verifica Lim. Δ PdR (logica) resta come con UR = 0 dalla sonda.
+  Stessa classe: Livello CO₂, Livello VOC, Congelamento e Δ Temp. con il dato mancante mostrano «Non disponibile»
+  (nessuna logica legge quel valore); la Verifica Lim. Δ PdR resta «[Non Disponibile]» perché il Superamento
+  Lim. Δ PdR lo legge.
 - N-C4-2 (nota, gemella di B4-N1): il riquadro di conferma di «Pulisci cronologia Entità» usava gli ID di fabbrica
   (interruttore della conferma, pulsante, Nome): ora la scheda servita usa gli entity_id di adesso.
 - C5-N1 (nota): nelle finestre «VMC già sul Wi-Fi», «IP fisso» (senza MAC) e «Cambia IP» una VMC che risponde «VMNM»
@@ -176,6 +179,90 @@ async def test_rugiada_del_package_e_mai_non_disponibile_tra_parentesi(hass: Hom
             assert Template(modello, hass).async_render(parse_result=False).strip() == atteso, (lato, umidita)
             uguale = sensori[f"vmc_master_umidita_assoluta_{lato}"]
             assert Template(uguale, hass).async_render(parse_result=False).strip() == atteso, (lato, umidita)
+
+
+# Classe di N-C4-1 (turno 2): Livello CO₂, Livello VOC, Congelamento e Δ Temp. con i dati mancanti
+VERIFICHE = ("co2_status_verifica_soglia", "voc_status_verifica_soglia", "congelamento_verifica_soglia",
+             "delta_temp_verifica_soglia")
+ALLERTE = ("alert_monitoraggio_co2", "alert_monitoraggio_voc", "alert_monitoraggio_congelamento",
+           "alert_monitoraggio_delta")
+
+
+async def _dati_mancanti(hass: HomeAssistant) -> dict[str, str]:
+    """VMC nativa vera «zeta»: Temperatura Ext. e CO₂ Int. scelte non disponibili, sonde della VMC senza dato (VOC
+    compreso); rende gli stati dei sensori di ingresso, delle quattro verifiche e delle loro allerte."""
+    z = voce("zeta", 0)
+    await aggiungi_e_avvia(hass, [z])
+    try:
+        hass.states.async_set(f"{P}sensori_memorizzata", "F4,presente")
+        await hass.async_block_till_done()
+        for k, v in (("temp_esterna_status_senza_offset", "Non disponibile"), ("temp_interna_status_senza_offset",
+                     "20.5"), ("co2_status_senza_offset", "Non disponibile"),
+                     ("temperatura_esterna_selezionata", "unavailable"), ("temperatura_interna_selezionata", "21.5"),
+                     ("co2_interna_selezionata", "unavailable")):
+            hass.states.async_set(P + k, v)
+        await hass.async_block_till_done()
+        return {k: hass.states.get(P + k).state.strip() for k in (
+            "temp_esterna_status", "co2_status", "voc_status", *VERIFICHE, *ALLERTE)}
+    finally:
+        await hass.config_entries.async_unload(z.entry_id)
+
+
+@pytest.mark.usefixtures("rete_finta")
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_livelli_e_verifiche_con_i_dati_mancanti(hass: HomeAssistant) -> None:
+    """I quattro sensori mostrano «Non disponibile» (Nota «Entità Scelte non Disponibili»), mai «[Non Disponibile]»."""
+    st = await _dati_mancanti(hass)
+    assert st["temp_esterna_status"] == st["co2_status"] == st["voc_status"] == "Non disponibile"
+    for k in VERIFICHE:
+        assert st[k] == "Non disponibile", k
+
+
+@pytest.mark.usefixtures("rete_finta")
+@pytest.mark.parametrize("expected_lingering_timers", [True])
+async def test_allerte_con_i_dati_mancanti(hass: HomeAssistant) -> None:
+    """Controllo (passa anche su 1db8d7d): con gli stessi dati le quattro allerte restano «Nessuna Allerta» (le logiche
+    leggono solo «Si», «[No ma Prossimo]», «No», le fasce di concentrazione e «-»)."""
+    st = await _dati_mancanti(hass)
+    for k in ALLERTE:
+        assert st[k] == "Nessuna Allerta", k
+
+
+async def test_livelli_e_verifiche_del_package(hass: HomeAssistant) -> None:
+    """Il modello del package (sorgente del motore tradotto), reso da Home Assistant: con il dato mancante
+    «Non disponibile»; gli altri valori non cambiano. La Verifica Lim. Δ PdR resta «[Non Disponibile]»: la legge il
+    Superamento Lim. Δ PdR (escluso, controllo)."""
+    sensori = {s["unique_id"]: s["state"] for b in _yaml(PKG / "vmc_master.yaml")["template"]
+               for s in (b.get("sensor") or []) if isinstance(s, dict) and "unique_id" in s}
+    for k in VERIFICHE:
+        assert "[Non Disponibile]" not in sensori[f"vmc_master_{k}"], k
+    assert "[Non Disponibile]" in sensori["vmc_master_punto_di_rugiada_verifica_confronto"]
+    hass.states.async_set("sensor.vmc_master_sensori_memorizzata", "F4,presente")
+
+    def rendi(k: str, stati: dict[str, str]) -> str:
+        for e, v in stati.items():
+            hass.states.async_set(f"sensor.vmc_master_{e}", v)
+        return Template(sensori[f"vmc_master_{k}"], hass).async_render(parse_result=False).strip()
+
+    for grezzo, atteso in (("Non disponibile", "Non disponibile"), ("unknown", "Non disponibile"), ("-", "-"),
+                           ("0", "-"), ("900", "Moderata Concentrazione"), ("1500", "Pessima Concentrazione")):
+        assert rendi("co2_status_verifica_soglia", {"co2_status": grezzo}) == atteso, grezzo
+    for grezzo, atteso in (("Non disponibile", "Non disponibile"), ("-", "-"), ("450", "Moderata Concentrazione")):
+        assert rendi("voc_status_verifica_soglia", {"voc_status": grezzo}) == atteso, grezzo
+    temperature = (({"temp_esterna_status": "Non disponibile", "temp_esterna_status_senza_offset": "Non disponibile",
+                     "temp_interna_status": "21.0", "temp_interna_status_senza_offset": "20.0"},
+                    "Non disponibile", "Non disponibile"),
+                   ({"temp_esterna_status": "[Non Calcolabile]", "temp_esterna_status_senza_offset": "Non disponibile",
+                     "temp_interna_status": "Non disponibile", "temp_interna_status_senza_offset": "Non disponibile"},
+                    "Non disponibile", "Non disponibile"),
+                   ({"temp_esterna_status": "Non disponibile", "temp_esterna_status_senza_offset": "-19.0",
+                     "temp_interna_status": "21.0", "temp_interna_status_senza_offset": "20.0"}, "Si", "-"),
+                   ({"temp_esterna_status": "-2.0", "temp_esterna_status_senza_offset": "Non disponibile",
+                     "temp_interna_status": "22.5", "temp_interna_status_senza_offset": "Non disponibile"},
+                    "No", "Si"))
+    for stati, congelamento, delta in temperature:
+        assert rendi("congelamento_verifica_soglia", stati) == congelamento, stati
+        assert rendi("delta_temp_verifica_soglia", stati) == delta, stati
 
 
 def test_copia_scritta_a_mano_senza_non_disponibile_tra_parentesi() -> None:

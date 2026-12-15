@@ -1934,7 +1934,7 @@ template:
             {% else %}
               {% set co2 = co2_raw | float(default=none) %}
               {% if co2 is none %}
-                [Non Disponibile]
+                Non disponibile
               {% elif co2 <= 0 %}
                 -
               {% elif co2 > 0 and co2 <= 800 %}
@@ -1965,7 +1965,7 @@ template:
             {% else %}
               {% set voc = voc_raw | float(default=none) %}
               {% if voc is none %}
-                [Non Disponibile]
+                Non disponibile
               {% elif voc <= 0 %}
                 -
               {% elif voc > 0 and voc <= 300 %}
@@ -1992,7 +1992,7 @@ template:
             {% set congelamento_vmc = states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(default=none) %}
             {#- Se manca uno dei due sensori si usa quello disponibile -#}
             {% if congelamento is none and congelamento_vmc is none %}
-              [Non Disponibile]
+              Non disponibile
             {% elif (congelamento is not none and congelamento <= -18) or (congelamento_vmc is not none and congelamento_vmc <= -18) %}
               Si
             {% elif (congelamento is not none and congelamento > -18 and congelamento <= -15) or (congelamento_vmc is not none and congelamento_vmc > -18 and congelamento_vmc <= -15) %}
@@ -2022,7 +2022,7 @@ template:
             {% set delta = ((temperatura_interna - temperatura_esterna) | round(1)) if (temperatura_interna is not none and temperatura_esterna is not none) else none %}
             {% set delta_vmc = ((temperatura_interna_vmc - temperatura_esterna_vmc) | round(1)) if (temperatura_interna_vmc is not none and temperatura_esterna_vmc is not none) else none %}
             {% if delta is none and delta_vmc is none %}
-              [Non Disponibile]
+              Non disponibile
             {% elif (congelamento is not none and congelamento <= -18) or (congelamento_vmc is not none and congelamento_vmc <= -18) %}
               -                                                               
             {% else %}
