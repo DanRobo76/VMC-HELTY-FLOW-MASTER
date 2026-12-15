@@ -55,9 +55,9 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 3536 in tutto, 1143 testi distinti
+  modelli: 3537 in tutto, 1144 testi distinti
     2048  condizione
-     543  variabili
+     544  variabili
      433  trigger
      273  dati del servizio
      133  trigger (for)
@@ -66,13 +66,13 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22539  states
+   22541  states
     5048  is_state
     2348  now
-    1137  as_timestamp
+    1138  as_timestamp
      763  state_attr
      270  strptime
-      28  namespace
+      29  namespace
       22  expand
       11  device_name
       11  entity_name
@@ -80,11 +80,11 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 29893
+  totale: 29897
   per tipo di lettura:
-     22217  states()
+     22219  states()
       5019  is_state()
-      1694  states.dominio.oggetto
+      1696  states.dominio.oggetto
        761  state_attr()
        182  expand()
         10  device_name()
@@ -92,7 +92,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      19056  condizione
       9909  trigger
-       364  variabili
+       368  variabili
        206  bersaglio del servizio
        192  dati del servizio
        133  trigger (for)
@@ -100,10 +100,10 @@ Letture nei modelli (entity_id costante)
          9  nome del servizio
   per entità letta:
      14839  aiutanti: input_boolean
-      7940  altre entità del package: template sensor
+      7943  altre entità del package: template sensor
       2618  altre entità del package: sensor tcp
       2191  aiutanti: input_number
-       951  aiutanti: input_text
+       952  aiutanti: input_text
        812  altre entità del package: template binary_sensor
        270  aiutanti: input_datetime
        259  aiutanti: input_select
@@ -413,10 +413,10 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 942  (states()=942)
-      per posizione: azioni=50; condizione=843; trigger=49
+    letture: 943  (states()=943)
+      per posizione: azioni=51; condizione=843; trigger=49
       usi del valore letto:
-           895  states() .split('|')
+           896  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()
@@ -805,12 +805,12 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 1753  (context=11; last_changed=1034; last_reported=708)
+  usi: 1754  (context=11; last_changed=1035; last_reported=708)
        930  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
        707  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
         21  last_changed in bersaglio del servizio: trigger.to_state.last_changed
         20  last_changed in condizione: vel.last_changed
-        12  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
+        13  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
         10  last_changed in condizione: fase.last_changed
          9  last_changed in condizione: rete.last_changed
          7  context in dati del servizio: trigger.to_state.context.id
@@ -839,7 +839,7 @@ Contesto e istanti
        552  last_changed: sensor.vmc_master_status_ventola
        370  last_changed: sensor.vmc_master_status_ip_interfaccia
         49  last_changed: (da trigger o da una variabile)
-        29  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
+        30  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
         11  context: (da trigger o da una variabile)
         10  last_changed: input_number.vmc_master_fase_riallineamento_al_riavvio
         10  last_changed: sensor.vmc_master_delta_temp_verifica_soglia

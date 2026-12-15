@@ -16,7 +16,16 @@ un comando o un tasto in viaggio con quella velocità, dopo una lettura valida, 
 in viaggio in dubbio, solo fino alla latenza più 10 secondi (come le copie dei cicli di conferma dalla 10.3.13); dopo
 letture fallite restano 20 s come prima.
 
-Le prove fanno girare il Registro del package passo per passo nei due modi, Home Assistant e nativo (stessi aiutanti dopo
+C1-N9 (medio): durante il Δ Temp. con la VMC già alla Velocità 1 il ciclo dell'allerta ripete il comando 1 ogni 4-8 s.
+Una scelta dall'App (o dalla finestra Telecomando) fatta mentre una ripetizione è in viaggio veniva cancellata dalla
+ripetizione; il Rimando della Scelta aspettava 8 s dall'ultimo invio del comando in viaggio, ma le conferme dell'allerta
+mandate dopo (con la VMC già tornata a 1) allungavano l'attesa fino alla fine del Δ: la scelta non veniva segnata per
+l'allerta in tempo e a fine Δ tornava la velocità di prima (con gli Inquinanti la scelta si perdeva). Dalla 10.3.14
+l'attesa parte dall'ultimo invio dei comandi in viaggio al momento della scelta e le conferme mandate con la VMC già
+alla loro velocità non la allungano: 8 s dopo il comando in viaggio la scelta si segna per il Δ, che la memorizza e la
+imposta a fine allerta (Foglio D6, A27 N.B.).
+
+Le prove del Registro fanno girare il Registro del package passo per passo nei due modi, Home Assistant e nativo (stessi aiutanti dopo
 ogni evento: ``tests/test_v10313_registro.py``). Sulla 10.3.13 (1db8d7d, con questo file copiato nella sua cartella
 tests) falliscono le prove con «rilievo» nel nome e passano quelle con «controllo».
 """
@@ -26,6 +35,18 @@ from __future__ import annotations
 import pytest
 from homeassistant.core import HomeAssistant
 
+from .test_v10312_rimando import (
+    COMANDI,
+    GREZZA,
+    LETTA,
+    MEMORIE,
+    MEMORIZZATA,
+    _avanza,
+    _comandi,
+    _ora,
+    _prepara_rimando,
+    _ventola,
+)
 from .test_v10313_registro import IN_VIAGGIO, INIZIO, SCELTA, _scelta, _scelte_lette, _sequenza
 
 # ------------------------------------------------------------------------------------------------ C2-N3
@@ -125,3 +146,49 @@ async def test_controllo_c1_n5(hass: HomeAssistant, freezer, nome: str, eventi: 
     dopo = _sequenza(hass, freezer, eventi)
     assert _scelta(dopo[-1][SCELTA]) == attesa, nome
     assert _scelte_lette(dopo) == lette, nome
+
+
+# ------------------------------------------------------------------------------------------------ C1-N9
+async def _scelta_coperta_nel_delta(hass: HomeAssistant, freezer, conferme: list[int]) -> tuple[list[str], str]:
+    """Δ Temp. in corso con la VMC a 1 (VMC lenta): ripetizione del comando 1 mandata 3 s prima della scelta della
+    Velocità 3 dall'App; la ripetizione arriva 1 s dopo la scelta e riporta la VMC a 1; il ciclo del Δ conferma la
+    Velocità 1 ai secondi ``conferme`` dopo la scelta (VMC già a 1)."""
+    chiamati = await _prepara_rimando(hass, "delta")
+    await hass.services.async_call("input_text", "set_value",
+                                   {"entity_id": COMANDI, "value": _comandi(v1=_ora() - 3)}, blocking=True)
+    for entita, stato in ((GREZZA, _ventola(3)), (MEMORIZZATA, _ventola(3)), (LETTA, "Velocità 3")):
+        hass.states.async_set(entita, stato)
+    scelta = f"00003|{_ora()}|lettura"
+    await hass.services.async_call("input_text", "set_value", {"entity_id": SCELTA, "value": scelta}, blocking=True)
+    await _avanza(hass, freezer, 1)
+    for entita, stato in ((GREZZA, _ventola(1)), (MEMORIZZATA, _ventola(1)), (LETTA, "Velocità 1")):
+        hass.states.async_set(entita, stato)
+    for secondo in range(2, 7):
+        await _avanza(hass, freezer, 1)
+        if secondo in conferme:
+            await hass.services.async_call("input_text", "set_value",
+                                           {"entity_id": COMANDI, "value": _comandi(v1=_ora())}, blocking=True)
+    return chiamati, scelta
+
+
+@pytest.mark.parametrize("conferme", [[4], [2, 6], [3]])
+async def test_rilievo_c1_n9_scelta_segnata_per_il_delta(hass: HomeAssistant, freezer, conferme: list[int]) -> None:
+    """C1-N9: 8 s dopo la ripetizione in viaggio la scelta cancellata si segna per il Δ Temp. anche se il ciclo del Δ
+    ha confermato la Velocità 1 dopo (sulla 10.3.13 l'attesa ripartiva da ogni conferma); il Δ la memorizza e niente
+    va alla VMC durante l'allerta (Foglio D6)."""
+    chiamati, scelta = await _scelta_coperta_nel_delta(hass, freezer, conferme)
+    assert hass.states.get(SCELTA).state == f"{scelta}|delta"
+    assert chiamati == []
+    hass.states.async_set(MEMORIE["delta"].format("3"), "on")       # il trigger di memoria del Δ l'ha memorizzata
+    await _avanza(hass, freezer, 2)
+    assert hass.states.get(SCELTA).state == f"{scelta}|memorizzata"
+    await _avanza(hass, freezer, 30)
+    assert chiamati == []
+
+
+async def test_controllo_c1_n9_senza_conferme(hass: HomeAssistant, freezer) -> None:
+    """Controllo (anche sulla 10.3.13): senza conferme dopo la scelta la scelta si segna per il Δ 8 s dopo il comando in
+    viaggio."""
+    chiamati, scelta = await _scelta_coperta_nel_delta(hass, freezer, [])
+    assert hass.states.get(SCELTA).state == f"{scelta}|delta"
+    assert chiamati == []

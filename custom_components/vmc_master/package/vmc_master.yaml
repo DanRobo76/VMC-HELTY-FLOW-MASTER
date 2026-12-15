@@ -35307,7 +35307,7 @@ automation:
       secondi prima della scelta, o fino a 13 secondi prima della lettura per una scelta dall'App) può essere
       cancellata da quel comando, che arriva dopo: una VMC lenta può metterci circa 6 secondi a eseguirlo e il ciclo di
       conferma lo ripete ogni 4 secondi. Questa automazione aspetta che il comando sia arrivato (8 secondi dall'ultimo
-      invio), rilegge la velocità e, se la VMC è tornata alla velocità di quel comando, rimanda la scelta con il ciclo di
+      invio; non contano le conferme mandate con la VMC già tornata alla sua velocità), rilegge la velocità e, se la VMC è tornata alla velocità di quel comando, rimanda la scelta con il ciclo di
       conferma (al massimo 5 invii, uno ogni 4 secondi). Non rimanda se dopo la scelta l'automazione manda una velocità
       nuova (è una sua decisione, anche con la stessa velocità del comando in viaggio mandato prima della scelta, per
       esempio il riavvio degli Inquinanti o il ritorno dell'Umidità alla velocità di avvio; non lo è la conferma della
@@ -35360,6 +35360,13 @@ automation:
           {%- if loop.index0 in in_viaggio and (t | float(0)) >= ts_scelta -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
         {%- endfor -%}
         {{ ns.l }}
+      invio_in_viaggio: >-                                                      # 10.3.14 (AUDIT C1-N9): ULTIMO INVIO DEI COMANDI IN VIAGGIO ALLA SCELTA (L'ATTESA DEL LORO ARRIVO PARTE DA QUI; LE CONFERME MANDATE DOPO CON LA VMC GIA' ALLA LORO VELOCITA' NON LA ALLUNGANO)
+        {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+        {%- set ns = namespace(ultimo=0) -%}
+        {%- for t in (c if c | length == 8 else []) -%}
+          {%- if loop.index0 in in_viaggio -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
+        {%- endfor -%}
+        {{ ns.ultimo }}
       allerta_scelta: >-
         {%- set ns = namespace(allerta='') -%}
         {%- for k in ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
@@ -35384,7 +35391,9 @@ automation:
           and not is_state('sensor.vmc_master_punto_di_rugiada_verifica_confronto', "Se ne sconsiglia l'impiego")) }}
       - alias: >-
           Attesa dell'arrivo del comando in viaggio: 8 secondi dall'ultimo invio delle sue velocità (il ciclo di
-          conferma può ripeterlo), al massimo 30 secondi; si ferma se l'automazione manda una velocità nuova, anche
+          conferma può ripeterlo; non conta una conferma mandata con la VMC già tornata alla sua velocità: il comando è
+          arrivato, e il ciclo di un'allerta che conferma ogni pochi secondi non allunga l'attesa fino alla fine
+          dell'allerta) [Foglio Logiche D6], al massimo 30 secondi; si ferma se l'automazione manda una velocità nuova, anche
           la stessa del comando in viaggio mandata di nuovo più di 1 secondo dopo la scelta (il ciclo di conferma si
           ferma con la scelta: è una decisione nuova dell'automazione, per esempio il riavvio degli Inquinanti o il
           ritorno dell'Umidità alla velocità di avvio, o l'allerta che impone la sua velocità) [Foglio Logiche A27];
@@ -35404,12 +35413,12 @@ automation:
             - condition: template
               value_template: >-
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-                {%- set ns = namespace(ultimo=0, nuovo=false) -%}
+                {%- set ns = namespace(ultimo=invio_in_viaggio, nuovo=false) -%}
                 {%- set lettura = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
                 {%- set letta_dalle = as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) if states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none else 0 -%}
                 {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
                 {%- for t in (c if c | length == 8 else []) -%}
-                  {%- if loop.index0 in in_viaggio -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
+                  {%- if loop.index0 in in_viaggio and not (lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05) -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
                   {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and ((t | float(0)) - ts_scelta) | round(1) > (1 if loop.index0 in in_viaggio else 0) and not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05) -%}{%- set ns.nuovo = true -%}{%- endif -%}
                 {%- endfor -%}
                 {{ ns.nuovo or as_timestamp(now()) - ns.ultimo >= 8 or repeat.index >= 30 }}
@@ -35468,9 +35477,12 @@ automation:
           attesi: "{{ in_viaggio + nuovi }}"
           ultimo: >-
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-            {%- set ns = namespace(ultimo=0) -%}
+            {%- set ns = namespace(ultimo=invio_in_viaggio) -%}
+            {%- set lettura = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
+            {%- set letta_dalle = as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) if states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none else 0 -%}
+            {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
             {%- for t in (c if c | length == 8 else []) -%}
-              {%- if loop.index0 in attesi -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
+              {%- if loop.index0 in nuovi or (loop.index0 in in_viaggio and not (lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05)) -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.ultimo }}
           chiave: "{{ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][indice] }}"
