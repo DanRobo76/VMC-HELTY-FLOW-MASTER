@@ -764,7 +764,8 @@ def test_n4_la_memoria_nuova_si_accende_prima_di_spegnere_le_altre() -> None:
     sequenza = _ramo("Congelamento OFF")["sequence"]
     (k,) = [k for k, passo in enumerate(sequenza) if "scelta_fine_congelamento" in passo.get("variables", {})]
     cambio, ripristino = sequenza[k + 1], sequenza[k + 2]
-    assert ripristino["alias"] == "Ripristino Velocità" and k == 1
+    assert ripristino["alias"] == "Ripristino Velocità"
+    assert sequenza[k - 1]["alias"].lstrip().startswith("Calendario in transizione")
     assert [p["action"] for p in cambio["then"]] == ["input_boolean.turn_on", "input_boolean.turn_off"]
     assert "scelta_fine_congelamento ~ '_congelamento'" in cambio["then"][0]["target"]["entity_id"]
     assert "reject('eq'" in cambio["then"][1]["target"]["entity_id"]

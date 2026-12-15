@@ -41,6 +41,7 @@ from tests.test_b35_allerte import (
     SPIA_U0,
     _copia_guardia,
     _copie_countdown,
+    _dalla_transizione,
     _imposta,
     _norm,
     _ramo,
@@ -215,7 +216,7 @@ async def test_free_v0_rami_validi_e_alias_chiari(hass: HomeAssistant) -> None:
         cv.SCRIPT_SCHEMA(_ramo(tid)["sequence"])
     cv.SCRIPT_SCHEMA(_free_v0_opzione_delta_velocita_0()["sequence"])
     alias = [_free_v0_opzione_delta_velocita_0()["sequence"][0]["alias"]]
-    alias += [p["alias"] for p in _ramo("delta_temp_OFF")["sequence"][2]["then"] if "alias" in p]
+    alias += [p["alias"] for p in _dalla_transizione("delta_temp_OFF")[2]["then"] if "alias" in p]
     nuovi = [a for a in alias if "23-11-2026" in a]
     assert len(nuovi) == 2, alias
     for a in nuovi:
@@ -289,7 +290,7 @@ def test_free_v0_delta_velocita_0_esclusa_con_l_umidita() -> None:
     Umidità non è più chiesta spenta da nessun passo."""
     umidita = f"is_state('{SPIA_UMIDITA}', 'off')"
     passo_on = _free_v0_opzione_delta_velocita_0()["sequence"][0]
-    (passo_fine,) = [p for p in _ramo("delta_temp_OFF")["sequence"][2]["then"] if "vel_fine_delta == 'Velocità 0'" in str(p)]
+    (passo_fine,) = [p for p in _dalla_transizione("delta_temp_OFF")[2]["then"] if "vel_fine_delta == 'Velocità 0'" in str(p)]
     assert passo_on["if"][0]["value_template"] == "{{ trigger.id == 'spia_velocita_0_delta_temp' and " + FREE_V0_SOSPESA + " }}"
     assert passo_fine["if"][0]["value_template"] == "{{ vel_fine_delta == 'Velocità 0' and " + FREE_V0_SOSPESA + " }}"
     assert umidita not in FREE_V0_FINE_INQUINANTI

@@ -95,6 +95,14 @@ def _ramo(tid: str) -> dict[str, Any]:
     return trovati[0]
 
 
+def _dalla_transizione(tid: str) -> list[dict[str, Any]]:
+    """I passi del ramo di fine allerta dal blocco «Calendario in transizione» in poi (10.3.14, C1-N8: prima ci sono le
+    Fasce del Calendario iniziate e finite durante l'allerta)."""
+    passi = _ramo(tid)["sequence"]
+    (k,) = [k for k, p in enumerate(passi) if str(p.get("alias", "")).lstrip().startswith("Calendario in transizione")]
+    return passi[k:]
+
+
 def _trigger(tid: str) -> dict[str, Any]:
     (trigger,) = [t for t in _automazione()["triggers"] if t.get("id") == tid]
     return trigger
@@ -244,8 +252,7 @@ async def test_c3_3_ramo_spegne_spia_e_memorie_e_ferma_la_vmc(hass: HomeAssistan
 def test_c3_1_protezione_nel_ramo_di_fine_delta() -> None:
     """Dopo il blocco «Calendario in transizione» e prima del ripristino: con una velocita' valida diversa dalla
     Velocità 1 (scelta non ancora memorizzata) spegne le memorie Δ Temp. come il ripristino e si ferma."""
-    ramo = _ramo("delta_temp_OFF")
-    passi = ramo["sequence"]
+    passi = _dalla_transizione("delta_temp_OFF")
     assert passi[0]["alias"].startswith("Calendario in transizione")
     assert set(passi[1]["variables"]) == {"vel_fine_delta", "memoria_inquinanti_fine_delta"}
     protezione = passi[2]
@@ -278,7 +285,7 @@ def test_c3_1_protezione_nel_ramo_di_fine_delta() -> None:
 )
 async def test_c3_1_memoria_inquinanti_della_velocita_scelta(hass: HomeAssistant, velocita: str,
                                                              memoria: str | None) -> None:
-    passi = _ramo("delta_temp_OFF")["sequence"]
+    passi = _dalla_transizione("delta_temp_OFF")
     modello = passi[1]["variables"]["memoria_inquinanti_fine_delta"]
     risultato = _render(hass, modello, {"vel_fine_delta": velocita})
     assert risultato == (f"input_boolean.vmc_master_spia_velocita_{memoria}_co2_o_voc" if memoria else "")

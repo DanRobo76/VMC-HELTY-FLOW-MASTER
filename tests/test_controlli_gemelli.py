@@ -628,7 +628,10 @@ CLASSE_A = {
     # b40 (free_v0, decisioni 2-3 del 23-11-2026) 2 -> 3 e 22 -> 28; b41 (decisioni 2-3 del proprietario del
     # 25-11-2026: con la Free sospesa la Velocità 0 scelta durante l'Umidità resta, come nella b39) di nuovo 2 e 22
     "[trigger] Umidità ON Vel. X": 2,
-    "[ramo d'azione] Umidità ON Vel. X": 22,
+    # 10.3.14 (audit C1-N1): 22 -> 25, la condizione «velocità di avvio letta nell'attesa della fine dell'Umidità partita
+    # da Velocità 0: nessuna memoria» in testa ai rami Velocità 1-4, Notturna e Iperventilazione; non nella Velocità 0
+    # (regole sue in A21) e nella Free Cooling (memoria della Free con un ramo suo)
+    "[ramo d'azione] Umidità ON Vel. X": 25,
     "[opzioni annidate] automazione «inquinanti_co2_voc_on»: «Caso Velocità 0 con PdR su Velocità 1 o Spia Inquinanti "
     "su Velocità 1»": 5,
     "[opzioni annidate] automazione «Congelamento ON» (+8 trigger): «Velocità 0»": 41,
