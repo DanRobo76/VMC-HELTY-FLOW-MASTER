@@ -219,6 +219,26 @@ async def test_gruppo_di_un_integrazione_stati_dopo_la_chiamata(
     assert _hs(hass, "light.m_b") == pytest.approx(resa_hue(FISSI[altri[-1]][3], "B"), abs=0.1)
 
 
+async def test_gruppo_di_un_integrazione_colore_di_partenza_vicino(
+    hass: HomeAssistant, banco, freezer
+) -> None:
+    """La Hue «gamut B» della stanza, prima del segnale, mostra un rosso un po' meno saturo
+    (vicino al rosso del segnale); il rosso fisso arriva al gruppo e la lampadina scrive la sua
+    resa dopo la chiamata: un solo comando, al gruppo (il colore di prima del segnale non conta
+    come «già mostrato»). Prima la «gamut B» riceveva un comando in più."""
+    membri = [LampadinaAColori("m_b", ColorMode.XY, "B"), LampadinaAColori("m_x", ColorMode.XY)]
+    membri[0]._applica({ATTR_XY_COLOR: color_util.color_hs_to_xy(354.0, 68.3)})  # noqa: SLF001
+    gruppo = GruppoHue(membri)
+    segnale_ = await _fisso(hass, banco, freezer, [*membri, gruppo], gruppo.entity_id, "rosso")
+    gruppo.bridge()
+    await hass.async_block_till_done()
+    await _avanza(hass, freezer, 3)
+    assert len(gruppo.chiamate) == 1
+    assert [_turn_on(m) for m in membri] == [0, 0]
+    assert segnale_._correzioni == {}  # noqa: SLF001
+    assert segnale_._gamut == {"light.m_b": B}  # noqa: SLF001
+
+
 async def test_gruppo_di_un_integrazione_colore_d_altri_dopo_si_rimette(
     hass: HomeAssistant, banco, freezer
 ) -> None:

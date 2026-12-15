@@ -2267,8 +2267,10 @@ class SegnaleLuminoso:
         bridge, senza il Context della chiamata), se lo stato ``nuovo`` è la resa esatta di un
         gamut Hue del colore mandato (``gamut_riconosciuto``, con ``Chiamata.coerente``): l'ultima
         chiamata che raggiunge la lampadina, finita da al massimo ``RICORDO_CHIAMATE_SECONDI``.
-        Non se la lampadina mostrava già quel colore (``vecchio``, come ``_gia_mostrato``: il
-        cambio viene da altri). Prima quello stato valeva come un colore cambiato da altri: a
+        Non se la lampadina mostrava già quel colore dopo il comando (``vecchio``: il colore
+        chiesto, ``_chiesto``, o la resa esatta di un gamut Hue, ``rese_hue``): il cambio viene
+        da altri (la sua app). Il colore che mostrava prima del segnale non conta, anche se è
+        vicino a quello mandato. Prima quello stato valeva come un colore cambiato da altri: a
         ogni colore la Hue «gamut B» del gruppo riceveva un comando in più, che non cambiava il
         suo stato (così il gamut non si imparava mai)."""
         adesso = self.hass.loop.time()
@@ -2289,7 +2291,14 @@ class SegnaleLuminoso:
             or gamut_riconosciuto(tinta, colore) is None
             or (
                 (mostrata := prima.get(ATTR_HS_COLOR)) is not None
-                and colore_vicino(mostrata, colore, gamut, prima.get(ATTR_XY_COLOR))
+                and (
+                    _chiesto(prima.get(ATTR_XY_COLOR), colore)
+                    or any(
+                        math.dist(nel_cerchio(mostrata), nel_cerchio(resa))
+                        <= TOLLERANZA_RICONOSCIMENTO
+                        for resa in rese_hue(tuple(colore))
+                    )
+                )
             )
             or not chiamata.coerente(vecchio, nuovo, gamut)
         ):
