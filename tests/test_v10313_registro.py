@@ -311,9 +311,11 @@ async def test_coda_copie_in_dubbio_scadono_a_latenza_piu_10_secondi(hass: HomeA
     """A una velocità letta senza un comando in viaggio, i comandi in testa con la velocità letta prima e mandati da meno
     della latenza più 1 secondo restano in viaggio in dubbio («@» in fondo), solo fino alla latenza più 10 secondi; dalla
     10.3.14 (C1-N5) anche gli altri comandi in viaggio a quella lettura, se la lettura di prima era valida; i comandi
-    mandati dopo restano 20 secondi."""
+    mandati dopo restano 20 secondi. 10.3.14 (correzione R1, classe R3): la Velocità 5 si legge 4,9 s dopo la copia
+    (meno della latenza di 5 s: la copia può essere ancora in viaggio); letta 5 s dopo (la latenza), la copia era già
+    eseguita e non spiega più la lettura della sua velocità (``tests/test_v10314_registro_tasti.py``)."""
     base = [("lettura", 0.0, 1), ("comando", 1.0, 0), ("comando", 5.0, 0), ("comando", 7.0, 3), ("lettura", 6.0, 0),
-            ("lettura", 10.0, 5)]
+            ("lettura", 9.9, 5)]
     dopo = _sequenza(hass, freezer, base)
     assert dopo[-1][IN_VIAGGIO] == f"5.0|0@{INIZIO + 5}@|3@{INIZIO + 7}@"
     dopo = _sequenza(hass, freezer, [*base, ("tasto", 12.0, 2)])

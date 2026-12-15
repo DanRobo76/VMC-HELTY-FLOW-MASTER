@@ -534,7 +534,11 @@ def _variabili_registro(hass: HomeAssistant, trigger: dict, letture: list[float]
     # latenza più 10 s) e il primo con la velocità letta (``spiegata``); qui resi da Home Assistant e dal motore nativo,
     # uguali
     hass.states.async_set(IN_VIAGGIO, in_viaggio)
-    for nome in ("latenza", "in_viaggio", "spiegata"):
+    # 10.3.14 (correzione R1 del Registro, classe R2): anche ``tasto_non_eseguito`` (tasto della finestra Telecomando
+    # ancora in viaggio e mandato da meno della latenza), se c'è
+    for nome in ("latenza", "in_viaggio", "spiegata", "tasto_non_eseguito"):
+        if nome not in _registro()["variables"]:
+            continue
         testo = _registro()["variables"][nome]
         _rendi(hass, testo, variabili)
         variabili[nome] = Template(testo, hass).async_render(variabili)

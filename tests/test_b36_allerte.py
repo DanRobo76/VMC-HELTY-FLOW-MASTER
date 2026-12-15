@@ -148,7 +148,11 @@ def test_c3_2_protezione_prima_del_ripristino() -> None:
     memorie Inquinanti e ferma il ramo, poi il «choose» del ripristino di prima."""
     sequenza = _ramo("inquinanti_co2_voc_off")["sequence"]
     variabili, protezione, ripristino = _passi_fine_inquinanti()
-    assert sequenza[0]["target"]["entity_id"] == SPIA_CO2 and sequenza.index(variabili) == 1
+    # 10.3.14 (correzione R1, Inquinanti): fra lo spegnimento della spia e le variabili, la variabile
+    # ``tasto_mai_letto_inquinanti`` e il passo che ne fa la memoria degli Inquinanti (prima del calcolo del ripristino)
+    assert sequenza[0]["target"]["entity_id"] == SPIA_CO2 and sequenza.index(variabili) == 3
+    assert "tasto_mai_letto_inquinanti" in sequenza[1]["variables"]
+    assert sequenza[2]["if"][0]["value_template"] == "{{ tasto_mai_letto_inquinanti != '' }}"
     assert variabili["variables"]["vel_fine_inquinanti"] == "{{ states('" + LETTURA + "') }}"
     assert "choose" in ripristino and len(ripristino["choose"]) == 8
     condizione = protezione["if"][0]["value_template"]
@@ -228,7 +232,9 @@ async def test_c3_2_quando_vale_la_protezione(hass: HomeAssistant, ripristino: s
     _, protezione, _ = _passi_fine_inquinanti()
     _imposta(hass, {SPIA_GELO: "off", SPIA_DELTA: "off", V1_PDR: "off", **altri})
     # 10.3.14 (audit C1-N6): nessuna velocità scelta nell'attesa (la variabile ``scelta_nell_attesa`` vuota)
-    variabili = {"vel_ripristino_inquinanti": ripristino, "vel_fine_inquinanti": letta, "scelta_nell_attesa": ""}
+    # 10.3.14 (correzione R1, Inquinanti): nessun tasto della finestra Telecomando mai letto diventato la memoria
+    variabili = {"vel_ripristino_inquinanti": ripristino, "vel_fine_inquinanti": letta, "scelta_nell_attesa": "",
+                 "tasto_mai_letto_inquinanti": ""}
     assert _render(hass, protezione["if"][0]["value_template"], variabili) is protetta
 
 

@@ -176,7 +176,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # C2-N5 (la condizione della rilettura solo con il comando arrivato alla VMC)
     # 10.3.14 (R2, Velocità 0 nello stesso decimo del comando): +1, la variabile ``zero_vista`` del Rimando della Scelta
     # (``pari_alla_scelta`` e la sua somma con ``nello_stesso_istante`` cambiano testo)
-    assert sum(inv.modelli.values()) == 5300
+    # 10.3.14 (correzione R1 del Registro Comandi e Scelte, classe R2): +1, la variabile ``tasto_non_eseguito``
+    # 10.3.14 (correzione R1, Inquinanti: tasto della finestra Telecomando mai letto): +4, la variabile
+    # ``tasto_mai_letto_inquinanti``, la condizione e i due bersagli della memoria nuova a fine Inquinanti
+    # Unione 10.3.14 di R1 con R2: 5300 + 5 di R1
+    assert sum(inv.modelli.values()) == 5305
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -235,7 +239,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # Scelta): +1, la variabile ``zero_vista`` del Rimando; le 21 pause «Velocità 0 scelta di nuovo dopo l'invio del
     # comando» (20 del riavvio degli Inquinanti, 1 del ritorno dell'Umidità) cambiano testo (8 testi distinti prima e
     # dopo), ``pari_alla_scelta`` e la sua somma con ``nello_stesso_istante`` anche
-    assert len(inv.posti) == 1194
+    # 10.3.14 (correzione R1 del Registro Comandi e Scelte, classe R2): +1, la variabile ``tasto_non_eseguito``
+    # 10.3.14 (correzione R1, Inquinanti: tasto della finestra Telecomando mai letto): +4, la variabile
+    # ``tasto_mai_letto_inquinanti``, la condizione e i due bersagli della memoria nuova
+    # Unione 10.3.14 di R1 con R2: 1194 + 5 di R1
+    assert len(inv.posti) == 1199
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -290,8 +298,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.14 (R2-U): +5 ``last_changed`` nella condizione del Rimando della Scelta «velocità dell'allerta scelta
     # nell'attesa della fine» (la velocità di avvio dell'Umidità partita da Velocità 0: la fine dell'umidità e le Spie
     # Umidità, Velocità 0 e Velocità 0 mantenuta, come nella velocità tenuta a fine Umidità)
+    # 10.3.14 (correzione R1, Inquinanti): +2 ``last_changed`` (la variabile ``tasto_mai_letto_inquinanti`` guarda quando
+    # si sono accese la Spia Partenza e Ritorno a Velocità 0 e la memoria Velocità 0 degli Inquinanti)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1072,
+        "last_changed": 1074,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1
         "context": 11,
         "last_reported": 728,
     }

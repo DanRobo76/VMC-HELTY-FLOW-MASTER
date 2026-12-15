@@ -87,8 +87,14 @@ from .traduci_jinja import NonTraducibile
 # test_zz_dump_f2.py di F2, poi tolto).
 # 10.3.14 (R2, Velocità 0 nello stesso decimo del comando): +1 dal quinto all'undicesimo e +23 gli ultimi due (stessi
 # testi, controllato modello per modello contro il codice di prima: stesso sorgente)
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0400", "m0407", "m0411", "m0412", "m0415", "m0416", "m0449",
-              "m0957", "m1126"]
+# 10.3.14 (correzione R1 del Registro Comandi e Scelte, classe R2): il modello nuovo del Registro (la variabile
+# ``tasto_non_eseguito``) sposta di 1 dal quinto all'ultimo (spostamento uguale per tutti; testi non ricontrollati
+# modello per modello). 10.3.14 (correzione R1, Inquinanti: tasto della finestra Telecomando mai letto): i 4 modelli
+# nuovi della fine degli Inquinanti spostano di 4 gli ultimi due.
+# Unione 10.3.14 di R1 con R2: +2 dal quinto all'undicesimo e +28 gli ultimi due (13 testi identici, nello stesso
+# ordine, a quelli dell'unione con F2: controllato modello per modello con il test temporaneo di F2).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0401", "m0408", "m0412", "m0413", "m0416", "m0417", "m0450",
+              "m0962", "m1131"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
