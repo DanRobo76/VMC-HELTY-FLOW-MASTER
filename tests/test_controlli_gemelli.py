@@ -935,21 +935,24 @@ def test_fine_congelamento_e_fine_delta_gemelli() -> None:
     10.3.12 (audit 10.3.12, A1-N4): A6 (C=1, D=0 e C=2, D=0; 23 e 1 pezzi): solo il Congelamento ha il passo della
     velocità scelta durante l'allerta e non memorizzata, o dopo la fine e prima del ripristino, che diventa la memoria
     (il ripristino è immediato, C6 TIMING 0); il Δ ha già il passo C3-1 dopo la sua attesa. 2 pezzi del passo C3-1
-    («if:», «condition: template») hanno ora un gemello nel passo nuovo: A3 23 -> 21."""
+    («if:», «condition: template») hanno ora un gemello nel passo nuovo: A3 23 -> 21.
+    10.3.15 (giro 1 del controllo completo, D1): lo stesso passo A6 tiene anche il tasto della finestra Telecomando premuto
+    poco prima dell'inizio del Congelamento e mai letto prima dell'inizio (registro delle letture): A6 C=1 23 -> 30,
+    C=2 1 -> 2 e C=3 1 pezzo nuovo, tutti nel passo."""
     gelo, delta = _membri_fine_allerta()
     gruppi = raggruppa(confronta([gelo, delta], ALLERTA))
     misurati = {tuple(sorted(g["conti"].items())): len(g["voci"]) for g in gruppi if g["tipo"] == "riga"}
     assert all(g["tipo"] == "riga" for g in gruppi)
     assert misurati == {(("C", 1), ("D", 2)): 9, (("C", 8), ("D", 0)): 20, (("C", 0), ("D", 1)): 21,
-                        (("C", 0), ("D", 8)): 10, (("C", 0), ("D", 2)): 2, (("C", 1), ("D", 0)): 23,
-                        (("C", 2), ("D", 0)): 1}, misurati
+                        (("C", 0), ("D", 8)): 10, (("C", 0), ("D", 2)): 2, (("C", 1), ("D", 0)): 30,
+                        (("C", 2), ("D", 0)): 2, (("C", 3), ("D", 0)): 1}, misurati
     passo = _righe_del_passo_c3_1(delta)
     (a3,) = [g for g in gruppi if g["conti"] == {"C": 0, "D": 1}]
     (a5,) = [g for g in gruppi if g["conti"] == {"C": 0, "D": 2}]
     fuori = [(v["righe"]["D"], v["testo"]) for v in a3["voci"] + a5["voci"] if not set(v["righe"]["D"]) <= passo]
     assert not fuori, fuori
     passo_n4 = _righe_del_passo_n4(gelo)
-    a6 = [v for g in gruppi if g["conti"] in ({"C": 1, "D": 0}, {"C": 2, "D": 0}) for v in g["voci"]]
+    a6 = [v for g in gruppi if g["conti"] in ({"C": 1, "D": 0}, {"C": 2, "D": 0}, {"C": 3, "D": 0}) for v in g["voci"]]
     fuori = [(v["righe"]["C"], v["testo"]) for v in a6 if not set(v["righe"]["C"]) <= passo_n4]
     assert not fuori, fuori
 
