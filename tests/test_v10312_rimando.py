@@ -210,7 +210,10 @@ def _allerta_in_corso(hass: HomeAssistant, allerta: str | None, letta: int) -> N
     elif allerta == "delta":
         stati.update({TE: "-13.0", TE_SENZA_OFFSET: "-13.0", DELTA: "Si", SPIA_DELTA: "on"})
     elif allerta == "pdr":
-        stati.update({CONFRONTO_PDR: "Se ne sconsiglia l'impiego", TE: "19.5", TE_SENZA_OFFSET: "19.5"})
+        # 10.3.15 (punto 1): allerta già avviata = memoria del Lim. Δ PdR accesa (qui partita con la VMC ferma); i
+        # trigger della velocità valgono solo così, l'avvio è del trigger «PdR Avvio -> Imposta Velocità 0»
+        stati.update({CONFRONTO_PDR: "Se ne sconsiglia l'impiego", TE: "19.5", TE_SENZA_OFFSET: "19.5",
+                      MEMORIE["pdr"].format("0"): "on"})
     for entity_id, stato in stati.items():
         _imposta(hass, entity_id, stato)
     hass.states.async_set(GREZZA, _ventola(letta))

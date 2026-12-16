@@ -473,6 +473,9 @@ async def test_guardia_ferma_il_trigger_durante_il_ritorno_della_fascia(hass: Ho
         hass.states.async_set(nome, valore)
     for s in SPIE_BLACK_OUT:
         hass.states.async_set(f"input_boolean.vmc_master_spia_velocita_{s}", "off")
+    # 10.3.15 (punto 1): il trigger della velocità vale con l'allerta già avviata (memoria del Lim. Δ PdR accesa);
+    # l'avvio è del trigger «PdR Avvio -> Imposta Velocità 0»
+    hass.states.async_set("input_boolean.vmc_master_spia_velocita_2_un_solo_avvio", "on")
     hass.states.async_set(CAL_BLACK_OUT, "off")
     assert result_as_boolean(t.async_render()) is True
     hass.states.async_set(CAL_BLACK_OUT, "on")
