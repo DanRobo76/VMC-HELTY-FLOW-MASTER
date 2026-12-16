@@ -12,7 +12,15 @@ permette piu' risposte da' piu' ALTERNATIVE e quelle non principali portano un'e
 «da_decidere», elenco in DOMANDE). Tutti i comandi dopo il primo sono «dovuti a un nuovo evento» (l'altra allerta,
 la fine di un'allerta: A27 N.B. «UN COMANDO DOVUTO A UN NUOVO EVENTO ... ASPETTA LA FINE DEL GIRO DI CONFERMA DEL
 COMANDO GIA' PARTITO: PUO' PARTIRE FINO A CIRCA 4 SECONDI DOPO IL SUO TIMING»): modello.rilassa li ammette fino a
-RIT_CICLO secondi dopo la finestra.
+RIT_CICLO secondi dopo la finestra, giro_intero (QB12) fino a RIT_GIRO secondi.
+
+Scelte (giro 5, 16-12-2026): le domande QB5, QB7, QB9, QB10, QB11, QB12 hanno una scelta in modello_scelte.SCELTE
+(proposte consigliate QB12 B, QB7 B, QB5 B, QB11 A, QB9 A, Vuby non ha ancora risposto; QB10 = punto 3 deciso).
+Un'alternativa con l'etichetta della lettura scelta vale come principale; un'alternativa della lettura non scelta (o
+la vecchia principale, Seq.pq, quando la scelta e' l'altra lettura) non e' piu' accettata: se il codice segue solo
+lei l'esito e' «sbagliato» e il primo motivo nomina la scelta. Conferma C1 (stesso istante = stesso decimo): CO₂/VOC
+che supera la soglia nello stesso decimo del comando di fine degli Inquinanti e Inquinanti che partono nello stesso
+decimo dell'avvio del Lim. Δ PdR (QB7) o dell'Umidita' (QB5) ammettono tutte e due le letture.
 
 Regole (REGOLE_B, cella accanto):
 - priorita': Congelamento (1) > Δ Temp. (2) > Inquinanti (3) > Lim. Δ PdR (4) > Free (5) > Umidita' (6) (tabella delle
@@ -36,6 +44,7 @@ Regole (REGOLE_B, cella accanto):
 from __future__ import annotations
 
 import modello as M
+import modello_scelte as S
 
 T_ON, T_OFF, TOL = M.T_ON, M.T_OFF, M.TOL
 INQ = ('CO2', 'VOC')
@@ -45,8 +54,8 @@ T_PDR_INQ = 12.0      # F6 «(12 SECONDI CON INQUINANTI)»
 T_UMID_INQ = 28.0     # A21 «LA VMC SCENDE A VELOCITA' 1 - TIMING 28 SECONDI»
 E = 1e-6
 GIRO_MAX = 5.1        # A27 «OGNI COMANDO DELL'AUTOMAZIONE VIENE RIPETUTO OGNI 4-5 SECONDI»: un nuovo evento entro 5 s
-                      # (+0,1) da un comando gia' partito cade nel suo giro di conferma; il ritardo ammesso resta quello
-                      # di A27 N.B. «FINO A CIRCA 4 SECONDI DOPO IL SUO TIMING» (modello.RIT_CICLO)
+                      # (+0,1) da un comando gia' partito cade nel suo giro di conferma; il ritardo ammesso e' quello
+                      # di A27 N.B. (modello.RIT_CICLO, «CIRCA 4 SECONDI»; con la scelta B di QB12 RIT_GIRO, «CIRCA 5»)
 
 REGOLE_B = {
     'RB_pri': ('tabella delle priorita\', A3, A4, C6, D6', 'Congelamento e Δ Temp. impongono la loro velocita\' con '
@@ -75,7 +84,9 @@ REGOLE_B = {
                     'dell\'Umidita\' e, se l\'Umidita\' e\' finita, l\'arresto dell\'Umidita\' dopo la sua attesa'),
 }
 
-# Punti dove il Foglio permette piu' risposte (etichette dell'esito «da_decidere»; opzioni e proposta nel rapporto)
+# Punti dove il Foglio permette piu' risposte (etichette delle alternative non principali; opzioni e proposta nel
+# rapporto). Le domande con una scelta (QB5, QB7, QB9, QB10, QB11, QB12) la prendono da modello_scelte.SCELTE e non
+# danno piu' «da_decidere»; le altre (QB1, QB2, QB3, QB4, QB6, QB8) restano da decidere.
 DOMANDE = {
     'QB1': 'Inquinanti in corso prima di Congelamento/Δ Temp. (VMC partita da 0): a fine allerta il ripristino e\' la '
            'velocita\' degli Inquinanti (principale, C6/D6 «velocita\' in uso») o la Velocita\' 0 con il riavvio degli '
@@ -139,6 +150,8 @@ class Seq:
         self.regole = []
         self.cicli = set()   # comandi che possono aspettare il giro di conferma anche senza un comando prima
         self.pot = []        # istanti di altri comandi dell'automazione possibili (anche con la stessa velocita')
+        self.pq = []         # domande di cui questa e' la vecchia lettura principale nella situazione della domanda
+                             # (modello_scelte.giudica: non piu' accettata se la scelta e' l'altra lettura)
 
     def c(self, t, v, ref, ciclo=False):
         self.cmd.append((round(t, 3), int(v), ref))
@@ -151,6 +164,11 @@ class Seq:
             self.amb.append(label)
         return self
 
+    def p(self, dom):
+        if dom not in self.pq:
+            self.pq.append(dom)
+        return self
+
     def r(self, x):
         if x not in self.regole:
             self.regole.append(x)
@@ -159,6 +177,7 @@ class Seq:
     def alt(self, L):
         a = M.Alt(self.nome)
         a.amb = list(self.amb)
+        a.pq = list(self.pq)
         a.regole = list(self.regole)
         v = self.s0
         tutti = sorted(self.cmd, key=lambda z: z[0])
@@ -181,6 +200,19 @@ def _copia(s, nome):
     b = copy.deepcopy(s)
     b.nome = nome
     return b
+
+
+def _chiave(x):
+    return tuple(sorted(x.cmd))
+
+
+def _pq(principali, alternative, dom):
+    """Segna con la domanda dom le alternative principali che nella situazione della domanda non coincidono con
+    nessuna alternativa dell'altra lettura (vecchia principale: modello_scelte.giudica)."""
+    chiavi = {_chiave(x) for x in alternative}
+    for x in principali:
+        if _chiave(x) not in chiavi:
+            x.p(dom)
 
 
 # --------------------------------------------------------------------------------------------- categorie
@@ -209,7 +241,14 @@ def _cat_inq_inq(caso):
     on1, off1, on2, off2 = caso['t_on'], caso['t_off'], caso['t2_on'], caso['t2_off']
     ep = _inq_union(on1, off1, on2, off2)
     out = []
-    if len(ep) == 2 and ep[1][0] < ep[0][1] + 8.0 - E:
+    if len(ep) == 2 and abs(ep[1][0] - (ep[0][1] + 8.0)) < 0.05:
+        # conferma C1 («stesso istante» = stesso decimo dell'orologio di Home Assistant): il secondo sensore supera la
+        # soglia nello stesso decimo del comando di fine del primo episodio: valgono tutte e due le letture, prima
+        # (una sola allerta, E6 «E/O»: la fine si annulla) o dopo il comando di fine (due episodi)
+        a = Seq('inq_unica_stesso_decimo', s0).r('RB_inq_eo')
+        _solo_inq(a, [(ep[0][0], ep[1][1])], s0)
+        out += [a, _solo_inq(Seq('inq_due_stesso_decimo', s0).r('RB_inq_eo'), ep, s0)]
+    elif len(ep) == 2 and ep[1][0] < ep[0][1] + 8.0 - E:
         # QB2: il secondo sensore risale nell'attesa della fine del primo episodio
         a = Seq('inq_unica', s0).r('RB_inq_eo')
         _solo_inq(a, [(ep[0][0], ep[1][1])], s0)
@@ -326,6 +365,7 @@ def _cat_dom_umid(caso, D, on_d, off_d, on_u, off_u, sosp=None):
             b.c(d_a, vD, f'avvio {D}').c(d_e, s0, f'fine {D}')
             out.append(_umid_dopo(b, s0, av, on_u, off_u, d_e + GIRO, 'QB10'))
         a.c(u_a, vU, 'avvio Umidita\'').c(u_e, fU, 'fine Umidita\'')
+        _pq([a], out[1:], 'QB10')
         return out
     if u_e <= sosp + E:
         a = Seq('umid_poi_dom', s0).r('RB_pri')
@@ -359,6 +399,7 @@ def _cat_dom_umid(caso, D, on_d, off_d, on_u, off_u, sosp=None):
         b = Seq('umid_no_conferma+QB10', s0).r('RB_pri').r('RB_umid_no')
         b.c(d_a, vD, f'avvio {D}').c(d_e, s0, f'fine {D}')
         out.append(_umid_dopo(b, s0, av, on_u, off_u, d_e + GIRO, 'QB10'))
+        _pq([a], [b], 'QB10')
         for t_free, nm in ((off_d, 'rientro'),):
             if abs(t_free - d_e) > E:
                 b = Seq(f'umid_no_{nm}+QB3', s0).r('RB_pri').r('RB_umid_no')
@@ -380,7 +421,12 @@ def _cat_inq_umid(caso, on_y, off_y, on_u, off_u):
         # GLI INQUINANTI»): l'Umidita' finisce come da sola e poi partono gli Inquinanti
         a = Seq('umid_poi_inq_avvio+QB5', s0).q('QB5')
         a.c(on_u + 28.0, vel_umid(s0, av), 'avvio Umidita\'').c(u_e, M._fine('UMID', s0, av), 'fine Umidita\'')
-        out.append(_solo_inq(a, [(on_y, off_y)], s0))
+        _solo_inq(a, [(on_y, off_y)], s0)
+        if abs(u_e - (on_y + 8.0)) >= 0.05:
+            # lettura A (gli Inquinanti oltre soglia sono gia' presenti alla fine dell'Umidita'): tutte le alternative
+            # di _cat_inq_umid0; nello stesso decimo dell'avvio degli Inquinanti (conferma C1) valgono tutte e due
+            _pq(out, [a], 'QB5')
+        out.append(a)
     return out
 
 
@@ -401,6 +447,7 @@ def _cat_inq_umid0(caso, on_y, off_y, on_u, off_u):
             b = _solo_inq(Seq('inq_poi_umid_conferma+QB10', s0), [(on_y, off_y)], s0)
             out.append(_umid_dopo(b, s0, av, on_u, off_u, y_e + GIRO, 'QB10'))
         a.c(u_a, vU, 'avvio Umidita\'').c(u_e, fU, 'fine Umidita\'')
+        _pq([a], out[1:], 'QB10')
         return out
 
     def umid_prima(nome):
@@ -433,6 +480,7 @@ def _cat_inq_umid0(caso, on_y, off_y, on_u, off_u):
             b.c(y_e, vU, 'fine Inquinanti: velocita\' dell\'Umidita\'')
             b.c(max(off_u, y_e) + 28.0, fU, 'arresto Umidita\' (28 s senza allerte)')
             res.append(b)
+            _pq(res[:1], [b], 'QB11')
         if lab:
             for x in res:
                 x.nome += '+' + lab
@@ -443,19 +491,34 @@ def _cat_inq_umid0(caso, on_y, off_y, on_u, off_u):
     if u_a <= on_y + E:
         out += umid_prima_tutte('umid_prima')
         if abs(u_a - on_y) < 0.05:
-            out.append(_inq_prima(caso, s0, av, on_y, off_y, on_u, off_u, 'stesso_istante'))
+            # lettura A di QB5 (conta il sensore): Inquinanti oltre soglia nello stesso decimo dell'avvio dell'Umidita';
+            # con la lettura B gli Inquinanti contano solo dal loro avvio (8 s dopo): l'Umidita' parte prima
+            st = _inq_prima(caso, s0, av, on_y, off_y, on_u, off_u, 'stesso_istante')
+            _pq([st], out, 'QB5')
+            out.append(st)
         return out
-    out.append(_inq_prima(caso, s0, av, on_y, off_y, on_u, off_u, 'inq_prima'))
+    a = _inq_prima(caso, s0, av, on_y, off_y, on_u, off_u, 'inq_prima')
+    out.append(a)
+    prin = [a]          # lettura A di QB5: gli Inquinanti oltre soglia sono gia' un'allerta presente all'avvio dell'Umidita'
+    alt_b = []
     if u_a <= y_a + E:
         # QB5: gli Inquinanti oltre soglia ma ancora nella loro attesa d'avvio (8 s) non sono ancora un'allerta presente
         # per l'Umidita' (A21 «NON SONO PRESENTI ALLERTE»): l'Umidita' parte e gli Inquinanti partono dalla sua velocita'
-        out += umid_prima_tutte('umid_prima_avvio_inq', 'QB5')
+        alt_b = umid_prima_tutte('umid_prima_avvio_inq', 'QB5')
+        out += alt_b
     if vU != s0:
         b = _solo_inq(Seq('inq_prima_conferma+QB10', s0).r('RB_umid_no'), [(on_y, off_y)], s0)
         out.append(_umid_dopo(b, s0, av, on_u, off_u, y_e + GIRO, 'QB10'))
+        _pq([a], [b], 'QB10')
+        prin.append(b)
         b = _solo_inq(Seq('inq_prima_rientro+QB3', s0).r('RB_umid_no'), [(on_y, off_y)], s0)
         out.append(_umid_dopo(b, s0, av, on_u, off_u, off_y, 'QB3'))
-        out.append(_solo_inq(Seq('inq_prima_umid_mai+QB3', s0).q('QB3'), [(on_y, off_y)], s0))
+        prin.append(b)
+        prin.append(_solo_inq(Seq('inq_prima_umid_mai+QB3', s0).q('QB3'), [(on_y, off_y)], s0))
+        out.append(prin[-1])
+    if alt_b and abs(u_a - y_a) >= 0.05:
+        # Inquinanti che partono nello stesso decimo dell'avvio dell'Umidita' (conferma C1): tutte e due le letture
+        _pq(prin, alt_b, 'QB5')
     return out
 
 
@@ -506,22 +569,30 @@ def _cat_pdr_inq(caso, on_p, off_p, on_y, off_y):
         return a
 
     if on_y < p_a - E:
-        # Inquinanti oltre soglia prima che il PdR porti la VMC a 0: il PdR mantiene la velocita' in uso (F6)
+        # Inquinanti oltre soglia prima che il PdR porti la VMC a 0: lettura A di QB7 (conta il sensore): il PdR
+        # mantiene la velocita' in uso (F6 «SE SUPERATO: MANTIENE LA VELOCITA' IN USO»)
         a = Seq('inq_prima', s0).r('RB_pdr_inq')
         a.c(y_a, vY, 'avvio Inquinanti')
         out.append(coda(a, s0))
-        if y_a > p_a + E:
-            # QB7: il PdR porta comunque la VMC a 0 finche' gli Inquinanti non sono partiti
-            b = Seq('inq_prima_pdr0+QB7', s0).r('RB_pdr_inq').q('QB7')
-            b.c(p_a, 0, 'avvio PdR')
-            b.c(y_a, vY, 'arrivo Inquinanti (A28 N.B.)')
-            out.append(coda(b, s0))
-        if s0 == 0 and on_p - E < on_y:
-            # QB7, A28 N.B. «SE UN'ALLERTA Lim. Δ PdR E' INIZIATA CON LA VMC A VELOCITA' 0, ALL'ARRIVO DEGLI INQUINANTI
-            # ... LA VMC PARTE A VELOCITA' 1 - TIMING 8 SECONDI»: con gli Inquinanti arrivati nell'attesa d'avvio del PdR
-            # gli 8 s si contano dall'avvio del PdR
-            b = Seq('inq_prima_pdr_8+QB7', s0).r('RB_pdr_inq').q('QB7')
-            b.c(max(y_a, p_a + 8.0), vY, 'Velocita\' 1 8 s dopo l\'avvio del PdR (A28 N.B.)')
+        if y_a > p_a - 0.05:
+            # QB7: Inquinanti oltre soglia ma non ancora partiti (8 s) all'avvio del PdR; lettura B (conta l'allerta
+            # partita, scelta in modello_scelte.SCELTE['QB7']): il PdR porta la VMC a 0 finche' gli Inquinanti non
+            # partono, poi la velocita' in uso; da VMC ferma (A28 N.B. «SE UN'ALLERTA Lim. Δ PdR E' INIZIATA CON LA VMC A
+            # VELOCITA' 0, ALL'ARRIVO DEGLI INQUINANTI ... LA VMC PARTE A VELOCITA' 1 - TIMING 8 SECONDI») Velocita' 1 8 s
+            # dopo l'avvio del PdR. Inquinanti che partono nello stesso decimo dell'avvio del PdR (conferma C1): valgono
+            # tutte e due le letture, nessuna etichetta
+            stesso = abs(y_a - p_a) < 0.05
+            if s0 != 0:
+                b = Seq('inq_prima_pdr0', s0).r('RB_pdr_inq')
+                b.c(p_a, 0, 'avvio PdR')
+                b.c(y_a, vY, 'avvio Inquinanti: velocita\' in uso (F6)')
+            else:
+                b = Seq('inq_prima_pdr_8', s0).r('RB_pdr_inq')
+                b.c(p_a + 8.0, vY, 'Velocita\' 1 8 s dopo l\'avvio del PdR (A28 N.B.)')
+            if not stesso:
+                b.nome += '+QB7'
+                b.q('QB7')
+                a.p('QB7')
             out.append(coda(b, s0))
         return out
     # PdR gia' a Velocita' 0 quando arrivano gli Inquinanti
@@ -561,6 +632,7 @@ def _cat_pdr_umid(caso, on_p, off_p, on_u, off_u, sosp=None):
             b.c(p_a, 0, 'avvio PdR').c(p_e, s0, 'fine PdR')
             out.append(_umid_dopo(b, s0, av, on_u, off_u, p_e + GIRO, 'QB10'))
         a.c(u_a, vU, 'avvio Umidita\'').c(u_e, fU, 'fine Umidita\'')
+        _pq([a], out[1:], 'QB10')
         return out
     if sosp >= u_e - E:
         a = Seq('umid_poi_pdr', s0)
@@ -579,6 +651,7 @@ def _cat_pdr_umid(caso, on_p, off_p, on_u, off_u, sosp=None):
             a.c(p_e, vU, 'fine PdR: velocita\' dell\'Umidita\'').c(max(u_e, p_e + 28.0), fU,
                                                                    'arresto Umidita\' (28 s)')
             b.c(p_e, fU, 'fine PdR: velocita\' di fine Umidita\'')
+            _pq([a], [b], 'QB9')
             out += [a, b]
         return out
     a = Seq('umid_no', s0).r('RB_umid_no')
@@ -588,6 +661,7 @@ def _cat_pdr_umid(caso, on_p, off_p, on_u, off_u, sosp=None):
         b = Seq('umid_no_conferma+QB10', s0).r('RB_umid_no')
         b.c(p_a, 0, 'avvio PdR').c(p_e, s0, 'fine PdR')
         out.append(_umid_dopo(b, s0, av, on_u, off_u, p_e + GIRO, 'QB10'))
+        _pq([a], [b], 'QB10')
         b = Seq('umid_no_rientro+QB3', s0).r('RB_umid_no')
         b.c(p_a, 0, 'avvio PdR').c(p_e, s0, 'fine PdR')
         out.append(_umid_dopo(b, s0, av, on_u, off_u, off_p, 'QB3'))
@@ -595,6 +669,20 @@ def _cat_pdr_umid(caso, on_p, off_p, on_u, off_u, sosp=None):
         b.c(p_a, 0, 'avvio PdR').c(p_e, s0, 'fine PdR')
         out.append(b)
     return out
+
+
+def _qb5(out_a, out_b):
+    """QB5: alternative della lettura A (l'allerta conta dal sensore oltre soglia) e della lettura B (dal suo avvio):
+    le alternative B diverse da tutte le A portano l'etichetta QB5, le A diverse da tutte le B sono la vecchia principale
+    (Seq.pq, modello_scelte.giudica)."""
+    vist = {_chiave(x) for x in out_a}
+    nuove = []
+    for x in out_b:
+        if _chiave(x) not in vist:
+            x.nome += '+QB5'
+            nuove.append(x.q('QB5'))
+    _pq(out_a, out_b, 'QB5')
+    return out_a + nuove
 
 
 def sequenze(caso):
@@ -610,25 +698,16 @@ def sequenze(caso):
         f = _cat_dom_inq if Y in INQ else _cat_dom_umid
         out = f(caso, D, *iv[D], *iv[Y])
         if D == 'DELTA':
-            # QB5: il Δ Temp. nella sua attesa d'avvio (4 s) sospende gia' la logica sotto (principale) o solo dal
-            # suo comando?
-            vist = {tuple(sorted(x.cmd)) for x in out}
-            for x in f(caso, D, *iv[D], *iv[Y], sosp=iv[D][0] + T_ON[D]):
-                if tuple(sorted(x.cmd)) not in vist:
-                    x.nome += '+QB5'
-                    out.append(x.q('QB5'))
+            # QB5: il Δ Temp. nella sua attesa d'avvio (4 s) sospende gia' la logica sotto (lettura A, il sensore) o solo
+            # dal suo comando (lettura B)?
+            out = _qb5(out, f(caso, D, *iv[D], *iv[Y], sosp=iv[D][0] + T_ON[D]))
         return out
     if 'PDR' in s:
         Y = a2 if a1 == 'PDR' else a1
         if Y in INQ:
             return _cat_pdr_inq(caso, *iv['PDR'], *iv[Y])
-        out = _cat_pdr_umid(caso, *iv['PDR'], *iv[Y])
-        vist = {tuple(sorted(x.cmd)) for x in out}
-        for x in _cat_pdr_umid(caso, *iv['PDR'], *iv[Y], sosp=iv['PDR'][0] + T_ON['PDR']):
-            if tuple(sorted(x.cmd)) not in vist:
-                x.nome += '+QB5'
-                out.append(x.q('QB5'))
-        return out
+        return _qb5(_cat_pdr_umid(caso, *iv['PDR'], *iv[Y]),
+                    _cat_pdr_umid(caso, *iv['PDR'], *iv[Y], sosp=iv['PDR'][0] + T_ON['PDR']))
     Y = a1 if a1 in INQ else a2
     return _cat_inq_umid(caso, *iv[Y], *iv['UMID'])
 
@@ -701,7 +780,9 @@ RIT_GIRO = 5.2   # QB12: un giro intero di A27 «RIPETUTO OGNI 4-5 SECONDI» (ri
 
 def giro_intero(alt):
     """QB12: come modello.rilassa, ma i comandi dovuti a un nuovo evento possono aspettare fino a RIT_GIRO secondi
-    dopo la loro finestra (un giro di conferma intero invece dei «CIRCA 4 SECONDI» di A27 N.B.)."""
+    dopo la loro finestra (un giro di conferma intero invece dei «CIRCA 4 SECONDI» di A27 N.B.). Etichetta QB12: con
+    la scelta B (modello_scelte.SCELTE['QB12'], A27 N.B. «PUO' PARTIRE FINO A CIRCA 5 SECONDI DOPO IL SUO TIMING»)
+    vale come principale, con la scelta A non e' accettata."""
     r = M.rilassa(alt)
     if r is None:
         return None
@@ -717,8 +798,10 @@ def giro_intero(alt):
 
 
 def valuta(caso, grezzo):
-    """Come dominio.valuta per la Classe A: alternative strette, poi il giro di conferma (modello.rilassa); esito
-    giusto / da_decidere (solo alternative con etichetta QB) / sbagliato; in piu' il controllo dei sensori."""
+    """Come dominio.valuta per la Classe A: alternative strette, poi il giro di conferma (modello.rilassa), poi il giro
+    intero (QB12); le etichette passano dalle scelte (modello_scelte.giudica): esito giusto (un'alternativa accettata
+    senza domande aperte) / da_decidere (solo alternative con domande senza scelta) / sbagliato (nessuna alternativa,
+    o solo letture non scelte: il primo motivo nomina la scelta); in piu' il controllo dei sensori."""
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)
@@ -729,33 +812,42 @@ def valuta(caso, grezzo):
     motivi += sensori(caso, grezzo)
     alts = prevedi(caso, F)
     prove = []
+    ok = []
 
     def prova(alt):
         diff = M.confronta(alt, F, caso['end'])
         fin_ok = F.finale == alt.finale
         punti = len(diff) + (0 if fin_ok else 1000)
-        prove.append((punti, len(alt.amb), alt, diff, fin_ok))
-        return punti == 0
-    ok = [a for a in alts if prova(a)]
-    if not any(not a.amb for a in ok):
+        rim, resp = S.giudica(alt.amb, getattr(alt, 'pq', ()))
+        prove.append((punti, len(rim) + 10 * len(resp), alt, diff, fin_ok))
+        if punti == 0:
+            ok.append((len(resp), len(rim), alt, rim, resp))
+
+    def buona():
+        return any(not x[0] and not x[1] for x in ok)
+    for a in alts:
+        prova(a)
+    if not buona():
         for a in alts:
             r = M.rilassa(a)
-            if r is not None and prova(r):
-                ok.append(r)
-    if not ok:
+            if r is not None:
+                prova(r)
+    if not buona():
         for a in alts:
             r = giro_intero(a)
-            if r is not None and prova(r):
-                ok.append(r)
+            if r is not None:
+                prova(r)
     if ok and not motivi:
-        ok.sort(key=lambda a: len(a.amb))
-        alt = ok[0]
-        if not alt.amb:
+        ok.sort(key=lambda x: (x[0], x[1]))
+        n_resp, n_rim, alt, rim, resp = ok[0]
+        if not n_resp and not n_rim:
             return dict(esito='giusto', motivi=[], istanti_diversi=0)
-        return dict(esito='da_decidere', motivi=[f'{q}: alternativa {alt.nome}' for q in alt.amb] +
-                    ['transizioni: ' + '; '.join(f'{x.lo:.2f}-{x.hi:.2f}->{x.v}'
-                                                 for x in sorted(alt.tr, key=lambda x: x.lo))],
-                    istanti_diversi=0)
+        tr = ('transizioni: ' + '; '.join(f'{x.lo:.2f}-{x.hi:.2f}->{x.v}' for x in sorted(alt.tr, key=lambda x: x.lo)))
+        if not n_resp:
+            return dict(esito='da_decidere', motivi=[f'{q}: alternativa {alt.nome}' for q in rim] + [tr],
+                        istanti_diversi=0)
+        # il codice segue solo letture non scelte (modello_scelte.SCELTE)
+        return dict(esito='sbagliato', motivi=[S.motivo(d, x, alt.nome) for d, x in resp] + [tr], istanti_diversi=0)
     if ok:
         return dict(esito='sbagliato', motivi=motivi, istanti_diversi=0)
     prove.sort(key=lambda x: (x[0], x[1]))

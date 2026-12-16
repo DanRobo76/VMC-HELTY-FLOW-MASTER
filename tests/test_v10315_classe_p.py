@@ -28,6 +28,7 @@ def _carica(nome):
 D = _carica("dominio")
 P = D.P
 MP = _carica("modello_p")
+S = sys.modules['modello_scelte']
 
 
 def grezzo(s0, L, azioni, fine=130.0):
@@ -104,10 +105,10 @@ RIGHE = [
     ('P_STESSO_DECIMO', 'decisione 10: App 0 a K (letta, 3,7 s) persa: sbagliato (a K vale solo «subito dopo»)',
      ('IP', 3, 3.7, 'press', 56.0), [('ha', 36.0, 3), ('ha', 56.0, 3), ('press', 56.0, 0), ('ha', 88.0, 3)],
      'sbagliato'),
-    ('QP2', 'conferma C1: App 0 a K-0,1 s puo\' essere «prima»: nell\'attesa della fine del PdR (decisione 11 contro '
-     'E6/decisione 1) -> da decidere',
+    ('QP2', 'conferma C1: App 0 a K-0,1 s puo\' essere «prima»: nell\'attesa della fine del PdR la lettura B '
+     '(decisione 11: finale 3) non e\' accettata con la scelta A di QP (modello_scelte) -> sbagliato',
      ('IP', 3, 3.7, 'press', 55.9), [('ha', 36.0, 3), ('press', 55.9, 0), ('ha', 56.0, 3), ('ha', 88.0, 3)],
-     'da_decidere'),
+     'sbagliato'),
     ('P_PERSA', 'A27 N.B. «VA PERSA SOLO SE DURA MENO DI UN SECONDO»: App 0 a K, comando arrivato dopo 0,5 s',
      ('IP', 3, 0.5, 'press', 56.0), [('ha', 36.0, 3), ('ha', 56.0, 3), ('press', 56.0, 0), ('ha', 88.0, 3)],
      'giusto'),
@@ -115,26 +116,33 @@ RIGHE = [
      ('PI', 3, 0.5, 'card_u', 41.3), [('ha', 26.0, 0), ('card', 41.3, 0), ('ha', 42.0, 3), ('ha', 66.0, 3),
                                       ('ha', 98.0, 3)], 'giusto'),
     ('QP3', 'durante il PdR con gli Inquinanti, lettura B (F6 «NON CAMBIA NULLA ... TORNA LA VELOCITA\' DI PRIMA»): '
-     'rimando, VMC ferma fino alla fine del PdR, poi 3 e finale 3 -> da decidere',
+     'rimando, VMC ferma fino alla fine del PdR, poi 3 e finale 3 -> sbagliato (scelta A di QP)',
      ('IP', 3, 3.7, 'press', 36.0), [('ha', 36.0, 3), ('press', 36.0, 0), ('ha', 44.0, 0), ('ha', 56.0, 3),
-                                     ('ha', 88.0, 3)], 'da_decidere'),
+                                     ('ha', 88.0, 3)], 'sbagliato'),
     ('QP3', 'durante il PdR con gli Inquinanti, lettura A (E6, A27, decisione 1): rimando, riavvio a 1, finale 0',
      ('IP', 3, 3.7, 'press', 36.0), [('ha', 36.0, 3), ('press', 36.0, 0), ('ha', 44.0, 0), ('ha', 53.0, 1),
                                      ('ha', 88.0, 0)], 'giusto'),
     ('QP5', 'PI s0 = 1 (codice 7e10e32): riavvio a 1 (A27) e finale 1 = lettura B1 (F6 «TORNA LA VELOCITA\' DI '
-     'PRIMA» con il riavvio degli Inquinanti) -> da decidere',
+     'PRIMA» con il riavvio degli Inquinanti) -> sbagliato (scelta A di QP)',
      ('PI', 1, 3.7, 'card_u', 42.8), [('ha', 26.0, 0), ('ha', 42.0, 1), ('card', 42.8, 0), ('ha', 55.0, 1),
-                                      ('ha', 98.0, 1)], 'da_decidere'),
+                                      ('ha', 98.0, 1)], 'sbagliato'),
     ('QP5', 'lettura B1 con s0 = 4: riavvio a 1, alla fine del PdR (66 s, 12 s con gli Inquinanti) la velocita\' di '
-     'prima 4, finale 4 -> da decidere',
+     'prima 4, finale 4 -> sbagliato (scelta A di QP)',
      ('PI', 4, 0.5, 'card_u', 43.0), [('ha', 26.0, 0), ('ha', 42.0, 4), ('card', 43.0, 0), ('ha', 51.0, 1),
-                                      ('ha', 66.0, 4), ('ha', 98.0, 4)], 'da_decidere'),
+                                      ('ha', 66.0, 4), ('ha', 98.0, 4)], 'sbagliato'),
+    ('P_ZERO_INQ', 'scelta A di QP (F6 «... VALE PER GLI INQUINANTI»): stesso caso, riavvio a 1 e finale 0 -> giusto',
+     ('PI', 4, 0.5, 'card_u', 43.0), [('ha', 26.0, 0), ('ha', 42.0, 4), ('card', 43.0, 0), ('ha', 51.0, 1),
+                                      ('ha', 98.0, 0)], 'giusto'),
     ('P_PDR_INQ', 'F6 «SE SUPERATO: MANTIENE LA VELOCITA\' IN USO», A27: tasto 0 con il comando degli Inquinanti in '
      'viaggio, riavvio a 1 e poi di nuovo 0 a meta\' allerta (codice 7e10e32): sbagliato in tutte le letture',
      ('PI', 4, 0.5, 'card_u', 42.3), [('ha', 26.0, 0), ('ha', 42.0, 4), ('card', 42.3, 0), ('ha', 50.0, 1),
                                       ('ha', 58.3, 0), ('ha', 66.95, 1), ('ha', 98.0, 0)], 'sbagliato'),
     ('P_ZERO_INQ', 'stesso caso con il codice come la lettura A (un solo riavvio, finale 0): giusto',
      ('PI', 4, 0.5, 'card_u', 42.3), [('ha', 26.0, 0), ('ha', 42.0, 4), ('card', 42.3, 0), ('ha', 50.0, 1),
+                                      ('ha', 98.0, 0)], 'giusto'),
+    ('QP4', 'decisione 2 (deciso, punto 2): VMC da 4,5 s, tasto 0 nello stesso decimo del comando 1 degli Inquinanti '
+     'nel PdR partito da fermo: lo 0 rimandato a 54,9 s, 8 s dalla conferma del comando arrivato (47,05 s) -> giusto',
+     ('PI', 0, 4.5, 'card_u', 41.9), [('card', 41.9, 0), ('ha', 42.0, 1), ('ha', 54.9, 0), ('ha', 67.95, 1),
                                       ('ha', 98.0, 0)], 'giusto'),
 ]
 
@@ -145,6 +153,34 @@ def test_regola(regola, cella, c, azioni, atteso):
     v = D.valuta(k, grezzo(k['s0'], k['L'], azioni, k['end']))
     assert v['esito'] == atteso, (regola, cella, v['motivi'])
     assert regola in MP.REGOLE
+
+
+def _esito(c, azioni):
+    k = caso(*c)
+    return D.valuta(k, grezzo(k['s0'], k['L'], azioni, k['end']))
+
+
+def test_scelta_qp_nel_motivo():
+    """Lettura B1 (QP5) con la scelta A di QP: «sbagliato», il primo motivo nomina la domanda e la scelta."""
+    v = _esito(('PI', 4, 0.5, 'card_u', 43.0), [('ha', 26.0, 0), ('ha', 42.0, 4), ('card', 43.0, 0), ('ha', 51.0, 1),
+                                                ('ha', 66.0, 4), ('ha', 98.0, 4)])
+    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QP scelta A ('), v
+
+
+def test_cambiare_una_scelta_e_una_riga(monkeypatch):
+    """Con l'altra lettera in SCELTE (una riga): QP = B (la lettura A non e' piu' accettata, la B si', la B1 no) e
+    QP4 = A (gli 8 s dal comando: il rimando a 54,9 s e' oltre)."""
+    a = [('ha', 36.0, 3), ('press', 36.0, 0), ('ha', 44.0, 0), ('ha', 53.0, 1), ('ha', 88.0, 0)]
+    b = [('ha', 36.0, 3), ('press', 36.0, 0), ('ha', 44.0, 0), ('ha', 56.0, 3), ('ha', 88.0, 3)]
+    c = ('IP', 3, 3.7, 'press', 36.0)
+    assert (_esito(c, a)['esito'], _esito(c, b)['esito']) == ('giusto', 'sbagliato')
+    monkeypatch.setitem(S.SCELTE['QP'], 'scelta', 'B')
+    assert (_esito(c, a)['esito'], _esito(c, b)['esito']) == ('sbagliato', 'giusto')
+    q4 = (('PI', 0, 4.5, 'card_u', 41.9), [('card', 41.9, 0), ('ha', 42.0, 1), ('ha', 54.9, 0), ('ha', 67.95, 1),
+                                           ('ha', 98.0, 0)])
+    assert _esito(*q4)['esito'] == 'giusto'
+    monkeypatch.setitem(S.SCELTE['QP4'], 'scelta', 'A')
+    assert _esito(*q4)['esito'] == 'sbagliato'
 
 
 def test_conto_esatto_e_sottoclassi():

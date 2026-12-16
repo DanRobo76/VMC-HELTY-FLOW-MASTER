@@ -210,3 +210,29 @@ Regola del modello dopo le proposte:
   Frase per A27 N.B., dove dice che la scelta va persa: «O LA STESSA VELOCITA' DI UN COMANDO DELL'AUTOMAZIONE ANCORA IN
   VIAGGIO».
 - **C4 frasi del Foglio del 16-12** (agente txt): solo testi, nessun cambio del modello.
+
+## Giro 5 (16-12-2026): scelte della Classe B e della Classe P (`modello_scelte.py`)
+
+Domande della Classe B (`modello_b.DOMANDE`) e della Classe P (`modello_p.REGOLE`) dal controllo B+P del run
+49872793905 (codice 5101b2e); esempi, celle e opzioni in `domande-per-vuby-2.md` / `proposte-2.md` (agente g4-dom).
+**Vuby non ha ancora risposto** alla scheda: il modello usa le proposte consigliate, tutte in UN posto
+(`modello_scelte.SCELTE`: lettera scelta, stato, frase del Foglio, opzioni). Se Vuby sceglie un'altra opzione si
+cambia la lettera in `SCELTE` (una riga) e si rilancia il controllo.
+
+| domanda | casi nel run | scelta | stato | frase del Foglio | nel modello |
+|---|---:|---|---|---|---|
+| QB12 comando che aspetta un giro di conferma intero | 3.036 (+568 di G1) | B: fino a circa 5 s dopo il TIMING | proposta consigliata | A27 N.B. «PUO' PARTIRE FINO A CIRCA 5 SECONDI DOPO IL SUO TIMING» | l'alternativa `giro_intero` (RIT_GIRO 5,2 s) vale come principale |
+| QB7 Lim. Δ PdR con gli Inquinanti oltre soglia ma non partiti | 2.148 (+24 sbagliati nello stesso decimo) | B: conta l'allerta partita | proposta consigliata | F6 «SE ALL'AVVIO GLI INQUINANTI SONO OLTRE SOGLIA MA NON ANCORA PARTITI (8 SECONDI), LA VMC VA A VELOCITA' 0 E, QUANDO PARTONO, TORNA ALLA VELOCITA' IN USO (DA VELOCITA' 0: VELOCITA' 1 8 SECONDI DOPO L'AVVIO DEL Lim. Δ PdR)» | B e' la regola, la vecchia principale A («mantiene la velocita' in uso») non e' piu' accettata; Inquinanti che partono nello stesso decimo dell'avvio del PdR: tutte e due (conferma C1) |
+| QB5 allerta oltre soglia non ancora partita | 4.830 | B: conta dal suo avvio | proposta consigliata | A21 N.B. «UN'ALLERTA CONTA PER LE ALTRE LOGICHE DAL SUO AVVIO (ALLO SCADERE DEL SUO TIMING), NON DA QUANDO IL SENSORE SUPERA LA SOGLIA» | B e' la regola, la vecchia principale A (dal sensore) non e' piu' accettata; Inquinanti che partono nello stesso decimo dell'avvio o della fine dell'Umidita': tutte e due |
+| QB10 28 s dell'Umidita' dopo il giro di conferma | 474 | B | deciso: punto 3 | A27 N.B. «... ASPETTA LA FINE DEL GIRO DI CONFERMA DEL COMANDO GIA' PARTITO» | l'alternativa e' giusta; resta ammesso il conto dal comando di fine (il punto 3 dice «PUO' PARTIRE FINO A»: `vecchia_accettata`) |
+| QB11 Umidita' che finisce con gli Inquinanti | 5.760 | A: la NOTE di A21 | proposta consigliata | A21 NOTE «A FINE UMIDITA' (28 SECONDI DOPO IL RIENTRO, ANCHE SE GLI INQUINANTI SONO ARRIVATI NEL FRATTEMPO) ...» | la lettura B non e' piu' accettata: «sbagliato» (motivo `QB11 scelta A ...`) finche' il codice non e' corretto (g5-qb11) |
+| QB9 Umidita' finita durante il Lim. Δ PdR | 2.886 | A: come il punto 14 | proposta consigliata | F6 «SE L'UMIDITA' E' FINITA DURANTE L'ALLERTA, A FINE ALLERTA PRIMA TORNA LA SUA VELOCITA' E POI FINISCE CON LA SUA ATTESA (28 SECONDI)» | la lettura B non e' piu' accettata: «sbagliato» (motivo `QB9 scelta A ...`) finche' il codice non e' corretto (g5-qb9) |
+| QP Velocita' 0 col Lim. Δ PdR e gli Inquinanti | 779 | A: vale per gli Inquinanti | proposta consigliata | F6 «CON GLI INQUINANTI IN CORSO LA VELOCITA' 0 SCELTA DURANTE L'ALLERTA O NELL'ATTESA DELLA FINE VALE PER GLI INQUINANTI ...» | le letture B (QP2, QP3) e B1 (QP5) non sono piu' accettate: «sbagliato» (motivo `QP scelta A ...`) finche' il codice non e' corretto (g5-qp) |
+| QP4 rimando dello 0 con la VMC piu' lenta della ripetizione | 2 | B: 8 s dalla conferma del comando arrivato | deciso: punto 2 | decisione 2, A27 N.B. | l'alternativa e' giusta |
+| CO₂/VOC nello stesso decimo della fine degli Inquinanti | 4 sbagliati | — | conferma C1 | E6 «E/O» | errore del modello corretto: una sola allerta o due episodi, tutte e due |
+
+Regola del modello con le scelte (`modello_scelte.giudica`): un'alternativa con l'etichetta della lettura scelta vale
+come la principale; un'alternativa con l'etichetta di una lettura non scelta, o la vecchia principale (segnata
+`Seq.pq` in `modello_b.py`, o `pq` in `modello_p.prevedi_finali`) quando la scelta e' l'altra lettura e la domanda
+non ha `vecchia_accettata`, non e' piu' accettata. Restano da decidere QB1, QB2, QB3, QB4, QB6, QB8 (nessun caso nel
+run 49872793905).

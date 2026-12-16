@@ -27,6 +27,7 @@ def _carica():
 D = _carica()
 import dominio_b as B  # noqa: E402
 import modello_b as MB  # noqa: E402
+import modello_scelte as S  # noqa: E402
 
 M = D.M
 
@@ -118,18 +119,55 @@ RIGHE = [
      [(74.0, 1), (111.6, 0)], 'sbagliato'),
     # A21 NOTE: Umidita' partita da 0, a fine Umidita' gli Inquinanti presenti: Velocita' 1 (28 s), 0 al loro rientro
     ('RB_umid_inq', 'A21 NOTE', 'B|UMID|CO2|s0|a3|L0.5|77.5', [(38.0, 3), (86.0, 1), (117.5, 0)], 'giusto'),
-    # QB11: come la decisione 14, a fine Inquinanti la velocita' dell'Umidita' e poi l'arresto dopo 28 s
-    ('QB11', 'A21 «ARRESTO ... NON SONO PRESENTI ALLERTE»', 'B|UMID|CO2|s0|a3|L0.5|77.5',
-     [(38.0, 3), (117.5, 3), (145.5, 0)], 'da_decidere'),
-    # QB12: comando del Congelamento che aspetta un giro di conferma intero (4,8 s) di A27 «OGNI 4-5 SECONDI»
+    # QB11 (scelta A, modello_scelte): la lettura B (come la decisione 14, a fine Inquinanti la velocita' dell'Umidita'
+    # e poi l'arresto dopo 28 s) non e' piu' accettata
+    ('QB11', 'A21 NOTE (lettura B: no)', 'B|UMID|CO2|s0|a3|L0.5|77.5',
+     [(38.0, 3), (117.5, 3), (145.5, 0)], 'sbagliato'),
+    # QB12 (scelta B): comando del Congelamento che aspetta un giro di conferma intero (4,8 s) di A27 «OGNI 4-5
+    # SECONDI», A27 N.B. «FINO A CIRCA 5 SECONDI DOPO IL SUO TIMING»
     ('QB12', 'A27, A27 N.B.', 'B|UMID|CONG|s2|a3|L0.5|43.3', [(38.0, 2), (43.05, 2), (48.1, 0), (59.3, 2)],
-     'da_decidere'),
+     'giusto'),
     ('RB_pri', 'A27 N.B. (6,2 s dopo il TIMING: no)', 'B|UMID|CONG|s2|a3|L0.5|43.3',
      [(38.0, 2), (43.05, 2), (49.5, 0), (59.3, 2)], 'sbagliato'),
-    # QB5: Inquinanti saliti nell'attesa della fine dell'Umidita', non ancora partiti (8 s) alla sua fine
-    ('QB5', 'A21 NOTE, E7', 'B|UMID|CO2|s0|a3|L0.5|81.9', [(38.0, 3), (86.0, 0), (91.05, 1), (121.9, 0)],
-     'da_decidere'),
-    ('QB5', 'A21, E7 (QB5 + QB11)', 'B|UMID|CO2|s0|a3|L0.5|32.3', [(38.0, 3), (72.3, 3), (100.3, 0)], 'da_decidere'),
+    # QB5 (scelta B): Inquinanti saliti nell'attesa della fine dell'Umidita', non ancora partiti (8 s) alla sua fine:
+    # l'Umidita' finisce come da sola, poi gli Inquinanti
+    ('QB5', 'A21 N.B. «UN\'ALLERTA CONTA ... DAL SUO AVVIO», E7', 'B|UMID|CO2|s0|a3|L0.5|81.9',
+     [(38.0, 3), (86.0, 0), (91.05, 1), (121.9, 0)], 'giusto'),
+    ('QB5', 'A21, E7 (QB5 + QB11: la lettura B di QB11 non e\' accettata)', 'B|UMID|CO2|s0|a3|L0.5|32.3',
+     [(38.0, 3), (72.3, 3), (100.3, 0)], 'sbagliato'),
+    # QB5 (scelta B): Lim. Δ PdR oltre soglia nell'attesa della fine dell'Umidita' ma non ancora partito (16 s): la
+    # fine dell'Umidita' non aspetta (lettura B, giusto); la lettura A (l'Umidita' resta a 1 fino al PdR) non e' piu'
+    # accettata
+    ('QB5', 'A21 N.B. (lettura B)', 'B|UMID|PDR|s0|a1|L3.7|85.5', [(38.0, 1), (86.0, 0)], 'giusto'),
+    ('QB5', 'A21 N.B. (lettura A: no)', 'B|UMID|PDR|s0|a1|L3.7|85.5', [(38.0, 1), (101.5, 0), (149.5, 1), (177.5, 0)],
+     'sbagliato'),
+    # QB7 (scelta B): il Lim. Δ PdR parte con la CO₂ oltre soglia ma gli Inquinanti non ancora partiti: Velocita' 0
+    # finche' gli Inquinanti non partono (comando nel giro di conferma, 30,05 s), poi la velocita' in uso
+    ('QB7', 'F6 (lettura B)', 'B|PDR|CO2|s1|a2|L0.5|21.1', [(26.0, 0), (30.05, 1)], 'giusto'),
+    ('QB7', 'F6 (lettura B, Inquinanti 7 s dopo il PdR)', 'B|PDR|CO2|s1|a2|L0.5|25.0', [(26.0, 0), (33.0, 1)], 'giusto'),
+    ('QB7', 'F6 «SE SUPERATO: MANTIENE LA VELOCITA\' IN USO» (lettura A: no)', 'B|PDR|CO2|s1|a2|L0.5|25.0', [],
+     'sbagliato'),
+    # QB7 (scelta B) da VMC ferma: Velocita' 1 8 s dopo l'avvio del Lim. Δ PdR (A28 N.B.), non 8 s dopo la CO₂
+    ('QB7', 'F6, A28 N.B. (lettura B)', 'B|PDR|CO2|s0|a2|L3.7|18.1', [(34.0, 1), (58.1, 0)], 'giusto'),
+    ('QB7', 'F6, A28 N.B. (lettura A: no)', 'B|PDR|CO2|s0|a2|L3.7|18.1', [(26.1, 1), (58.1, 0)], 'sbagliato'),
+    # conferma C1: Inquinanti e Lim. Δ PdR che partono nello stesso decimo (26,0 s): tutte e due le letture
+    ('RB_pdr_inq', 'F6, conferma C1 (stesso decimo, lettura B)', 'B|PDR|CO2|s1|a2|L0.5|18.0', [(26.0, 0), (30.05, 1)],
+     'giusto'),
+    ('RB_pdr_inq', 'F6, conferma C1 (stesso decimo, lettura A)', 'B|PDR|CO2|s1|a2|L0.5|18.0', [], 'giusto'),
+    # conferma C1: VOC oltre soglia nello stesso decimo del comando di fine degli Inquinanti (50,0 s): una sola allerta
+    # (la fine si annulla) o due episodi
+    ('RB_inq_eo', 'E6 «E/O», conferma C1 (una allerta)', 'B|CO2|VOC|s0|a2|L0.5|50.0', [(18.0, 1), (90.0, 0)], 'giusto'),
+    ('RB_inq_eo', 'E6, conferma C1 (due episodi)', 'B|CO2|VOC|s0|a2|L0.5|50.0',
+     [(18.0, 1), (50.0, 0), (58.0, 1), (90.0, 0)], 'giusto'),
+    # QB10 (deciso, punto 3): i 28 s dell'Umidita' contati dalla fine del giro di conferma del comando di fine del Lim.
+    # Δ PdR (106,05 s); resta ammesso il conto dal comando (102,9 s: A27 N.B. «PUO' PARTIRE FINO A»)
+    ('QB10', 'A27 N.B., punto 3', 'B|PDR|UMID|s0|a3|L3.7|74.9', [(106.05, 3), (150.9, 0)], 'giusto'),
+    ('QB10', 'A21 (dal comando di fine)', 'B|PDR|UMID|s0|a3|L3.7|74.9', [(102.9, 3), (150.9, 0)], 'giusto'),
+    # QB9 (scelta A): Umidita' finita durante il Lim. Δ PdR: a fine PdR torna la sua velocita', poi l'arresto dopo 28 s;
+    # la lettura B (la VMC resta ferma) non e' piu' accettata
+    ('QB9', 'F6, decisione 14 (lettura A)', 'B|UMID|PDR|s0|a1|L0.5|55.4', [(38.0, 1), (71.4, 0), (119.4, 1), (147.4, 0)],
+     'giusto'),
+    ('QB9', 'F6 (lettura B: no)', 'B|UMID|PDR|s0|a1|L0.5|55.4', [(38.0, 1), (71.4, 0)], 'sbagliato'),
 ]
 
 
@@ -138,6 +176,41 @@ def test_regola(regola, cella, id_caso, comandi, atteso):
     c = D.caso_da_id(id_caso)
     v = D.valuta(c, grezzo(c, comandi))
     assert v['esito'] == atteso, (regola, cella, v['motivi'])
+
+
+def test_scelte_nel_motivo():
+    """Un caso che segue solo una lettura non scelta e' «sbagliato» e il primo motivo nomina la domanda e la scelta."""
+    for q, id_caso, comandi in (('QB7', 'B|PDR|CO2|s1|a2|L0.5|25.0', []),
+                                ('QB9', 'B|UMID|PDR|s0|a1|L0.5|55.4', [(38.0, 1), (71.4, 0)]),
+                                ('QB11', 'B|UMID|CO2|s0|a3|L0.5|77.5', [(38.0, 3), (117.5, 3), (145.5, 0)])):
+        c = D.caso_da_id(id_caso)
+        v = D.valuta(c, grezzo(c, comandi))
+        assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith(f'{q} scelta {S.SCELTE[q]["scelta"]} ('), v
+
+
+def test_cambiare_una_scelta_e_una_riga(monkeypatch):
+    """Con l'altra lettera in SCELTE (una riga) le letture si scambiano: QB7 A, QB12 A, QB11 B."""
+    c7 = D.caso_da_id('B|PDR|CO2|s1|a2|L0.5|25.0')
+    c12 = D.caso_da_id('B|UMID|CONG|s2|a3|L0.5|43.3')
+    c11 = D.caso_da_id('B|UMID|CO2|s0|a3|L0.5|77.5')
+    monkeypatch.setitem(S.SCELTE['QB7'], 'scelta', 'A')
+    monkeypatch.setitem(S.SCELTE['QB12'], 'scelta', 'A')
+    monkeypatch.setitem(S.SCELTE['QB11'], 'scelta', 'B')
+    assert D.valuta(c7, grezzo(c7, []))['esito'] == 'giusto'
+    assert D.valuta(c7, grezzo(c7, [(26.0, 0), (30.05, 1)]))['esito'] == 'sbagliato'
+    assert D.valuta(c12, grezzo(c12, [(38.0, 2), (43.05, 2), (48.1, 0), (59.3, 2)]))['esito'] == 'sbagliato'
+    assert D.valuta(c11, grezzo(c11, [(38.0, 3), (117.5, 3), (145.5, 0)]))['esito'] == 'giusto'
+    assert D.valuta(c11, grezzo(c11, [(38.0, 3), (86.0, 1), (117.5, 0)]))['esito'] == 'sbagliato'
+
+
+def test_ogni_scelta_ha_stato_frase_e_opzioni():
+    for q, x in S.SCELTE.items():
+        assert x['scelta'] in x['opzioni'] and x['principale'] in x['opzioni'], q
+        assert x['stato'] and x['frase'], q
+        assert set(x['etichette'].values()) <= set(x['opzioni']), q
+    assert {q for q in S.SCELTE if q.startswith('QB')} <= set(MB.DOMANDE)
+    assert {S.SCELTE[q]['scelta'] for q in ('QB12', 'QB7', 'QB5', 'QB10')} == {'B'}
+    assert {S.SCELTE[q]['scelta'] for q in ('QB11', 'QB9', 'QP')} == {'A'}
 
 
 def test_regole_e_domande_hanno_cella():

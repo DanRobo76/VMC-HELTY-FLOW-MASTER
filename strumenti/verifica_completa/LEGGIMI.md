@@ -27,6 +27,7 @@ riepilogo» è rosso).
 | `modello.py` | il modello eseguibile del Foglio Logiche, usato da `valuta` |
 | `dominio_b.py`, `modello_b.py` | Classe B (due allerte sovrapposte, nessuna scelta, 529.956 casi): dominio e modello del Foglio (punti da decidere QB1-QB12 in `modello_b.DOMANDE`); `dominio.py` passa a loro i casi con id `B|...` |
 | `dominio_p.py`, `modello_p.py` | Classe P (punto 10, decisione 10: Velocità 0 nello stesso decimo di un comando del Lim. Δ PdR con gli Inquinanti in corso, 5.306 casi); agganci in `dominio.py` |
+| `modello_scelte.py` | le scelte sui punti da decidere della Classe B e della Classe P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giro 5) |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
 | `esegui.py` | esegue un lotto di una classe e scrive i risultati del lotto |
@@ -60,6 +61,17 @@ con le 4 velocità di avvio, A2 oltre soglia a ogni istante della griglia di 0,1
 mezzo a ogni allerta e 2 s dopo la sua fine): `modello_b.sensori` controlla che il sensore di una allerta non faccia
 partire o finire l'altra (motivo `SENS:`). Su GitHub: input `classi` = `B:16` (16 lotti di circa 33.100 casi, circa 26 minuti
 ciascuno con 4 processi, misurato sul campione del giro 3) oppure `B:auto` (4 lotti di 132.489 casi).
+
+### Scelte sui punti da decidere (giro 5)
+
+Le domande della Classe B e della Classe P con una scelta (`modello_scelte.SCELTE`) non danno più «da decidere»:
+un'alternativa della lettura scelta vale come la lettura principale (giusto); un'alternativa della lettura non scelta,
+o la vecchia lettura principale quando la scelta è l'altra (QB7, QB5), non è più accettata: se il codice segue solo
+lei il caso è «sbagliato» e il primo motivo nomina la scelta (`QB11 scelta A (proposta consigliata, Vuby non ha ancora
+risposto): il codice segue la lettura B (...)`), così il riepilogo li raggruppa per domanda. QB10 e QP4 (decisi,
+punti 3 e 2) allargano quello che il modello accetta: la vecchia lettura resta ammessa. Le domande senza scelta (QB1,
+QB2, QB3, QB4, QB6, QB8) restano «da decidere». Se Vuby sceglie un'altra opzione si cambia la lettera in `SCELTE` e si
+rilancia il controllo.
 
 ## Come si lancia in locale
 

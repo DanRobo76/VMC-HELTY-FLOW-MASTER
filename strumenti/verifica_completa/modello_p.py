@@ -55,6 +55,12 @@ Punti da decidere (esito «da_decidere», rapporto g3-p10):
   comando invece che dal comando.
 Con la lettura A le regole P_VIAGGIO e il riavvio valgono anche qui; per le tre letture il modello controlla la
 velocita' prima della scelta e la velocita' finale.
+
+Scelte (giro 5, 16-12-2026, modello_scelte.SCELTE): QP = A (proposta consigliata, Vuby non ha ancora risposto: la
+lettura principale qui sopra, F6 «CON GLI INQUINANTI IN CORSO LA VELOCITA' 0 SCELTA DURANTE L'ALLERTA O NELL'ATTESA
+DELLA FINE VALE PER GLI INQUINANTI ...»): le letture B (QP2, QP3) e B1 (QP5) non sono piu' accettate, un caso che segue
+solo loro e' «sbagliato» con il motivo che nomina la scelta; QP4 = B (deciso, punto 2): gli 8 s contati dalla
+conferma del comando arrivato valgono come la lettura principale.
 """
 from __future__ import annotations
 
@@ -63,6 +69,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modello as M  # noqa: E402
+import modello_scelte as S  # noqa: E402  (scelte di QP e QP4: SCELTE['QP'], SCELTE['QP4'])
 
 REGOLE = {
     'P_BASE_IP': 'E7-E13, F6, A28', 'P_BASE_PI': 'F7-F13, A28 N.B., F6', 'P_ZERO_INQ': 'E6, A27, A28, decisione 1',
@@ -354,7 +361,8 @@ def _prima_della_scelta(c, F):
 
 
 def prevedi_finali(c, F):
-    """Velocita' finali ammesse con le loro etichette: lista di (finale, etichetta o None, nome, controlla_zero, te)."""
+    """Velocita' finali ammesse con le loro etichette: lista di (finale, etichetta o None, nome, controlla_zero, te, pq)
+    (pq: domande di cui la lettura e' la vecchia principale nella situazione della domanda, modello_scelte.giudica)."""
     s0 = c['s0']
     b = base_alt(c)
     d = round(c['t_c'] - c['K'][c['k']], 1)
@@ -365,21 +373,23 @@ def prevedi_finali(c, F):
         u_now = velocita_base(c, c['t_c'])
         if c['src'] == 'press' and F.prima_della_scelta(c['t_c'], 0) == 0:
             # A27 N.B. «SE SI SCEGLIE LA VELOCITA' CHE LA VMC HA ANCORA»: nessun effetto
-            out.append((b.finale, None, f'{nome}:velocita_che_ha_ancora', 'BASE', te))
+            out.append((b.finale, None, f'{nome}:velocita_che_ha_ancora', 'BASE', te, ()))
             continue
         if ph == 'pdr_ferma' and u_now == 0:
-            out.append((b.finale, None, f'{nome}:pdr_ferma', 'BASE', te))     # P_PDR_FERMA (F6)
+            out.append((b.finale, None, f'{nome}:pdr_ferma', 'BASE', te, ()))     # P_PDR_FERMA (F6)
             continue
         if ph == 'solo_inq':
-            out.append((0, None, f'{nome}:solo_inq', True, te))                 # P_ZERO_INQ
+            out.append((0, None, f'{nome}:solo_inq', True, te, ()))                 # P_ZERO_INQ
         elif ph in ('attesa_fine_pdr', 'pdr_inq', 'pdr_ferma'):
             q = 'QP2' if ph == 'attesa_fine_pdr' else 'QP3'
             n = 'attesa_fine_pdr' if ph == 'attesa_fine_pdr' else 'pdr_inq'
-            out.append((0, None, f'{nome}:{n}+A', True, te))
             if not (c['ordine'] == 'PI' and s0 == 0):
                 # PI con s0 = 0: A28 N.B. «LA SUA MEMORIA DI VELOCITA' 0 SI AZZERA»: il PdR non ha piu' una velocita' sua
-                out.append((s0, q, f'{nome}:{n}+B', 'B', te))
-                out.append((s0, 'QP5', f'{nome}:{n}+B1', 'B1', te))
+                out.append((0, None, f'{nome}:{n}+A', True, te, ('QP',)))
+                out.append((s0, q, f'{nome}:{n}+B', 'B', te, ()))
+                out.append((s0, 'QP5', f'{nome}:{n}+B1', 'B1', te, ()))
+            else:
+                out.append((0, None, f'{nome}:{n}+A', True, te, ()))
     return out
 
 
@@ -410,11 +420,11 @@ def valuta(c, grezzo):
     if c['src'] == 'press':
         ok, letta, info = _persa_ok(c, F)
         if ok:
-            alts.append((b.finale, None, 'persa (A27 N.B.)', 'PERSA', c['t_c']))
+            alts.append((b.finale, None, 'persa (A27 N.B.)', 'PERSA', c['t_c'], ()))
         elif not letta:
             persa = f'LET: Velocita\' 0 dall\'App a {c["t_c"]:.1f} s mai letta ({info})'
     prove = []
-    for fin, eti, nome, zero, te in alts:
+    for fin, eti, nome, zero, te, pq in alts:
         m, e4 = [], None
         if F.finale != fin:
             m.append(f'FIN: velocita\' finale {F.finale}, attesa {fin} ({nome})')
@@ -430,20 +440,26 @@ def valuta(c, grezzo):
         elif zero:
             m, e4 = _controlla_zero(c, F, te)
         if e4 is not None:
-            eti = eti if eti is not None else e4
             nome += '+' + e4
-        prove.append((len(m), eti is not None, nome, eti, m))
+        # etichette della lettura -> scelte (modello_scelte.SCELTE['QP'] e ['QP4']): rimaste (da decidere), respinte
+        rim, resp = S.giudica([x for x in (eti, e4) if x is not None], pq)
+        prove.append((len(m), len(rim) + 10 * len(resp), nome, rim, resp, m))
     buone = [p for p in prove if p[0] == 0]
     if buone and not motivi and persa is None:
-        senza = [p for p in buone if not p[1]]
-        if senza:
+        if any(not p[3] and not p[4] for p in buone):
             return dict(esito='giusto', motivi=[], istanti_diversi=0)
-        etis = sorted({p[3] for p in buone})
-        return dict(esito='da_decidere', motivi=[f'{e}: ({", ".join(p[2] for p in buone if p[3] == e)})'
-                                                  for e in etis], istanti_diversi=0)
+        acc = [p for p in buone if not p[4]]
+        if acc:
+            etis = sorted({e for p in acc for e in p[3]})
+            return dict(esito='da_decidere', motivi=[f'{e}: ({", ".join(p[2] for p in acc if e in p[3])})'
+                                                      for e in etis], istanti_diversi=0)
+        # il codice segue solo letture non scelte (modello_scelte.SCELTE)
+        resp = sorted({r for p in buone for r in p[4]})
+        return dict(esito='sbagliato', motivi=[S.motivo(d, x, ', '.join(p[2] for p in buone if (d, x) in p[4]))
+                                               for d, x in resp], istanti_diversi=0)
     prove.sort(key=lambda p: (p[0], p[1]))
     if persa is not None:
         motivi.append(persa)
-    motivi += prove[0][4] if prove else []
+    motivi += prove[0][5] if prove else []
     motivi.append('letture: ' + '; '.join(f'{p[2]}->{"ok" if p[0] == 0 else "no"}' for p in prove))
     return dict(esito='sbagliato', motivi=motivi, istanti_diversi=len(pre))
