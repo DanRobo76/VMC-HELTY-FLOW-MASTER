@@ -164,6 +164,17 @@ jobs:
           mkdir -p risultati riepilogo
           python strumenti/verifica_completa/raccogli.py --cartella risultati --matrice-json "$MATRICE" \
             --totali-json "$TOTALI" --uscita riepilogo --riepilogo "$GITHUB_STEP_SUMMARY"
+      - name: Stampa l'archivio dei risultati nel registro (per chi non può scaricare gli artifact)
+        if: always()
+        run: |
+          mkdir -p riepilogo
+          shopt -s nullglob
+          tar czf archivio.tgz risultati/*/esiti.jsonl risultati/*/conti.json riepilogo
+          sha256sum archivio.tgz
+          echo "=== INIZIO ARCHIVIO RISULTATI ==="
+          base64 -w 0 archivio.tgz | fold -w 8000
+          echo
+          echo "=== FINE ARCHIVIO RISULTATI ==="
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

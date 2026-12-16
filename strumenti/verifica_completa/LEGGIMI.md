@@ -124,6 +124,10 @@ Gli artifact restano 30 giorni (il riepilogo 90). Permessi del workflow: solo `c
   non giusti;
 - artifact `riepilogo`: `riepilogo.md` (completo, anche i conti di tutte le sottoclassi e i tempi di ogni lotto),
   `riepilogo.json`, `non_giusti.jsonl` (tutti i casi non giusti con classe, lotto, indice, id, motivi);
+- se la rete non raggiunge lo storage degli artifact (download rifiutato): il job «Somma dei lotti e riepilogo»
+  stampa anche un archivio dei risultati (esiti dei non giusti, conti dei lotti, riepilogo) nel suo registro, e per
+  un run già finito c'è il workflow «Stampa i risultati di un controllo completo» (`stampa_risultati.yml`, input
+  `run_id`); si rilegge con `python strumenti/verifica_completa/leggi_registro.py --run <id del run> --uscita <cartella>`;
 - da qui, dopo un run: `python strumenti/verifica_completa/raccogli.py --run <id del run>` scarica con `gh api` gli
   artifact (`lotto-*` e `matrice`; quelli già scaricati si saltano) in `run-<id>/` e scrive lo stesso riepilogo;
 - un lotto (`lotto-<classe>-<i>/`): `conti.json` (conti del lotto, per sottoclasse, tempi, commit), `esiti.jsonl`
