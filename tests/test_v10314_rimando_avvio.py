@@ -352,7 +352,7 @@ async def test_rimando_velocita_0_nello_stesso_decimo_con_inquinanti_o_umidita(
     for nome, testo in _variabili_in_viaggio().items():
         reso = _rendi(hass, str(testo), valori).strip()
         valori[nome] = ast.literal_eval(reso) if nome in ("in_viaggio", "pari_alla_scelta") else (
-            reso.lower() == "true" if nome == "zero_vista" else reso)
+            reso.lower() == "true" if nome in ("zero_vista", "zero_in_uso_all_avvio") else reso)
     assert valori["in_viaggio"] == [1]
     assert valori["pari_alla_scelta"] == pari
     # primo giro dell'attesa: il comando dello stesso decimo annotato dopo l'avvio non diventa «pari alla scelta»
@@ -404,7 +404,7 @@ async def test_rimando_zero_vista_non_con_congelamento_o_delta_nello_stesso_deci
     for nome, testo in _variabili_in_viaggio().items():
         reso = _rendi(hass, str(testo), valori).strip()
         valori[nome] = ast.literal_eval(reso) if nome in ("in_viaggio", "pari_alla_scelta") else (
-            reso.lower() == "true" if nome == "zero_vista" else reso)
+            reso.lower() == "true" if nome in ("zero_vista", "zero_in_uso_all_avvio") else reso)
     assert valori["zero_vista"] is zero
     assert valori["pari_alla_scelta"] == ([] if zero else [1])
 
@@ -431,7 +431,8 @@ async def test_rimando_primo_giro_stesso_decimo_con_zero_vista(
     _imposta_spia_allerta(hass, CONGELAMENTO, "off", ora + congelamento)
     _imposta_spia_allerta(hass, DELTA_SPIA, "off", ora - 100)
     valori: dict = {"codice": "00000", "indice": 0, "ts_scelta": ora, "in_viaggio": [6], "pari_alla_scelta": [],
-                    "zero_vista": zero, "invio_in_viaggio": invio_prima, "repeat": {"index": 1, "first": True}}
+                    "zero_vista": zero, "zero_in_uso_all_avvio": False, "invio_in_viaggio": invio_prima,
+                    "repeat": {"index": 1, "first": True}}
     for nome, testo in _primo_giro().items():
         reso = _rendi(hass, str(testo), valori).strip()
         valori[nome] = ast.literal_eval(reso) if nome in ("in_viaggio", "pari_alla_scelta", "nello_stesso_istante") else (
