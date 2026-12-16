@@ -152,7 +152,9 @@ description: >-
   I Secondi indicati sono fissi e non vanno modificati: ogni tempo di attesa è
   una costante che non compare nella scheda e
   che Home Assistant a ogni avvio e il Profilo Inizializzazione riportano ai
-  valori originali. Il countdown della scheda legge le stesse costanti.
+  valori originali. Il countdown della scheda legge le stesse costanti. Un'allerta
+  conta per le altre logiche dal suo avvio (allo scadere dei suoi Secondi), non da
+  quando il sensore supera la soglia.
 
   - Congelamento ≤ -18 [°C] Temp. Ext.: 0 Secondi. Durante il Congelamento la VMC
   resta ferma: se si prova a cambiarle Velocità viene riportata subito a Velocità
@@ -189,10 +191,9 @@ description: >-
 
   - Sup. Lim. Δ PdR con Inquinanti: 12 Secondi; se gli Inquinanti rientrano
   durante l'allerta: ripresa dopo 8 Secondi, poi Velocità 0 dopo altri 16 Secondi;
-  con gli Inquinanti in corso la Velocità 0 scelta durante l'allerta o
-  nell'attesa della fine vale per gli Inquinanti: la VMC si ferma, gli
-  Inquinanti la riavviano a Velocità 1 dopo 8 Secondi e a fine Inquinanti torna
-  la Velocità 0;
+  con gli Inquinanti in corso la Velocità 0 scelta durante l'allerta o nell'attesa
+  della fine vale per gli Inquinanti: la VMC si ferma, gli Inquinanti la riavviano
+  a Velocità 1 dopo 8 Secondi e a fine Inquinanti torna la Velocità 0;
 
   - Sup. Lim. Δ PdR: 16 Secondi. Se l'allerta inizia con la VMC a Velocità 0,
   l'Umidità non la avvia fino al termine dell'allerta e un'eventuale ripresa in
@@ -204,9 +205,11 @@ description: >-
   scelta poco prima dell'allerta, con la ripresa in attesa); una Velocità scelta
   nell'attesa dell'avvio (16 Secondi) non fa ripartire l'attesa: allo scadere la
   VMC va a Velocità 0 e la Velocità scelta viene ripristinata a fine allerta; se
-  l'Umidità è finita durante l'allerta, al termine dell'allerta prima torna la
-  sua Velocità e poi finisce con la sua attesa (28 Secondi); se il Punto di
-  Rugiada non è
+  all'avvio gli Inquinanti sono oltre soglia ma non ancora partiti (8 Secondi), la
+  VMC va a Velocità 0 e, quando partono, torna alla Velocità in uso (da Velocità
+  0: Velocità 1 dopo 8 Secondi dall'avvio del Lim. Δ PdR); se l'Umidità è finita
+  durante l'allerta, a fine allerta prima torna la sua Velocità e poi l'Umidità
+  finisce con la sua attesa (28 Secondi); se il Punto di Rugiada non è
   calcolabile (per esempio con l'Umidità Esterna non disponibile) l'allerta non
   parte e, se è in corso, termina: la VMC riprende la Velocità memorizzata dopo
   16 Secondi (12 con Inquinanti);
@@ -241,8 +244,9 @@ description: >-
   avvio e la si tiene almeno 4 Secondi, la Velocità 0 scelta dopo viene
   memorizzata e la VMC resta ferma anche a fine Umidità; se l'Umidità ha avviato
   la VMC da Velocità 0, la VMC è ancora alla [Set Velocità Umidità di Avvio] e a
-  fine Umidità sono ancora presenti gli Inquinanti, la VMC scende a Velocità 1
-  dopo 28 Secondi e torna a Velocità 0 al rientro degli Inquinanti (se l'utente
+  fine Umidità (28 Secondi dopo il rientro dell'umidità, anche se gli Inquinanti
+  sono arrivati nel frattempo) sono ancora presenti gli Inquinanti, la VMC scende
+  a Velocità 1 e torna a Velocità 0 al rientro degli Inquinanti (se l'utente
   ha scelto un'altra Velocità, quella resta);
 
   - Black-Out: 32 Secondi per il Rilevamento e per il Ripristino; una Velocità
@@ -317,7 +321,7 @@ description: >-
   velocità di avvio. Un comando dovuto a un nuovo evento (una scelta durante il
   Congelamento, la fine di un'allerta, il riavvio degli Inquinanti, il rimando di
   una scelta sovrascritta) aspetta la fine del giro di conferma del comando già
-  partito: può partire fino a circa 4 Secondi dopo il suo tempo. Durante una
+  partito: può partire fino a circa 5 Secondi dopo il suo tempo. Durante una
   Fascia la ripetizione di ogni comando (del
   Calendario o di un'allerta) si ferma anche se la VMC resta OFF-Line o la sua
   velocità non si legge per 32 Secondi, anche spegnendo l'interruttore del
@@ -363,10 +367,13 @@ description: >-
   che la imposta a fine allerta; se l'allerta finisce prima di memorizzarla,
   viene rimandata dopo il ripristino di fine allerta). Anche la Velocità 0 scelta
   nello stesso istante in cui partono gli Inquinanti o l'Umidità (anche con la VMC
-  già in moto, senza comando di avvio) vale come scelta subito dopo l'avvio: la
-  VMC si ferma e poi riparte
-  con le regole delle due allerte (dopo la ripartenza la Velocità 0 non viene più
-  rimandata). Una Velocità 0 scelta nell'attesa dell'avvio e letta proprio
+  già in moto, senza comando di avvio) vale come scelta subito dopo l'avvio: con
+  l'Umidità e la VMC già in moto la Velocità 0 viene memorizzata e la VMC resta
+  ferma; se invece l'Umidità avvia la VMC da Velocità 0, la VMC si ferma e riparte
+  alla velocità di avvio (vedere Umidità); con gli Inquinanti la VMC si ferma e
+  riparte a Velocità 1 dopo circa 8 Secondi. Dopo la ripartenza la Velocità 0 non
+  viene più rimandata. Una Velocità 0 scelta nell'attesa dell'avvio e letta
+  proprio
   all'avvio degli Inquinanti o dell'Umidità è invece la velocità in uso: l'allerta
   parte come con la VMC ferma e la Velocità 0 non viene rimandata. I tempi delle
   attese non
@@ -422,10 +429,10 @@ description: >-
   anche se poi nell'attesa della fine allerta si sceglie Velocità 0, pure
   prima che la Velocità scelta sia letta);
   si sceglie Velocità 0 → la VMC è già ferma: nessun effetto; a fine allerta torna
-  alla Velocità di prima; con gli Inquinanti in corso (la VMC non è ferma) la
-  Velocità 0 scelta durante l'allerta o nell'attesa della fine vale per gli
-  Inquinanti: la VMC si ferma, dopo circa 8 Secondi riparte a Velocità 1 e al
-  rientro degli Inquinanti torna a Velocità 0;
+  alla Velocità di prima (con gli Inquinanti in corso la VMC non è ferma: la
+  Velocità 0, anche scelta nell'attesa della fine, vale per gli Inquinanti, che la
+  riavviano a Velocità 1 dopo circa 8 Secondi, e a fine Inquinanti torna la
+  Velocità 0);
 
   - Free Cool./Heat. sfavorevole (VMC ferma in attesa): si sceglie un'altra
   Velocità → la VMC va alla Velocità scelta e la ripresa automatica in Free
