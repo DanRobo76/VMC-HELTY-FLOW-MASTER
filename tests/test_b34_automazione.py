@@ -321,8 +321,10 @@ def test_umidita_velocita_0_lettura_appena_tornata_struttura() -> None:
     )
     assert "(B4-4)" in scelta["alias"]
     assert scelta["then"][0]["action"] == "input_boolean.turn_off"
-    porta, accende = scelta["else"][:2]
+    porta, memoria, accende = scelta["else"][:3]
     assert porta["condition"] == "template" and "(B4-4)" in porta["alias"]
+    # 10.3.15 giro 4 (g4-rip): la memoria già uguale (Velocità 0 già mantenuta) si legge prima di accendere le spie
+    assert list(memoria["variables"]) == ["memoria_umidita_gia_uguale"]
     assert all(f"'{s}'" in porta["value_template"] for s in STATI_NON_VALIDI)
     assert accende["action"] == "input_boolean.turn_on"
     assert accende["target"]["entity_id"] == [SPIA_U0, SPIA_U0_MANTENUTA]

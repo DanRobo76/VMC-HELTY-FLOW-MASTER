@@ -209,7 +209,9 @@ def test_memoria_velocita_0_mantenuta_dell_umidita():
     # memoria dell'Umidità e la velocità tenuta alla fine)
     # 10.3.15 (punti 7 e 13): +2, l'Umidità partita da Velocità 0 nel tasto della velocità dell'allerta premuto nello
     # stesso decimo della rilettura e la Velocità 0 non mantenuta nel tasto mai letto di fine Umidità
-    assert testo.count(SPIA_U0_MANTENUTA) == 65
+    # 10.3.15 giro 4 (g4-rip): +1, la memoria già uguale (Velocità 0 già mantenuta) nel ramo «else» di umidita_velocita_0:
+    # nessun comando ripetuto
+    assert testo.count(SPIA_U0_MANTENUTA) == 66
 
 
 def test_memoria_velocita_0_mantenuta_nel_package_e_nella_scheda():

@@ -42095,6 +42095,9 @@ actions:
               - alias: Solo con uno stato precedente valido, cioè Velocità 0 scelta dall'utente - con la lettura appena tornata disponibile (stato precedente OFF-Line o Non disponibile) nessuna memoria cambiata (B4-4); vale anche a Umidità finita con la Spia Umidità ancora accesa, per esempio la Velocità 0 scelta dall'utente durante gli Inquinanti o il Δ Temp. e ripristinata alla loro fine (la Velocità 0 resta)
                 condition: template
                 value_template: "{{ not (trigger.from_state is defined and trigger.from_state is not none and trigger.from_state.state in ['Non disponibile', 'sconosciuto', 'unknown', 'unavailable', '', 'OFF-Line']) }}"
+              - variables:
+                  memoria_umidita_gia_uguale: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and is_state('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'on') }}"
+                alias: Memoria dell'Umidità prima dell'evento (già Velocità 0, nessuna memoria cambiata)
               - action: input_boolean.turn_on
                 metadata: {}
                 data: {}
@@ -42115,42 +42118,51 @@ actions:
                     - >-
                       input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
                     - input_boolean.vmc_master_spia_umidita_velocita_freecooling
-              - variables:
-                  vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
-                  ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
-                alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
-              - repeat:
-                  sequence:
-                    - variables:
-                        ora_invio_comando: "{{ as_timestamp(now()) }}"
-                        esito_invio_comando: {}
-                      alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
-                    - action: shell_command.vmc_master_velocita_0
-                      response_variable: esito_invio_comando
-                      metadata: {}
-                      data: {}
-                    - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
-                      if:
-                        - condition: template
-                          value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
-                      then:
+              - alias: >-
+                  Memoria dell'Umidità già a questa velocità (VMC già a questa velocità e comando già mandato all'avvio
+                  dell'Umidità o al ripristino di fine allerta, nessuna memoria cambiata) -> nessun comando ripetuto: un'allerta
+                  più importante partita nel frattempo (Congelamento, Δ Temp., Lim. Δ Punto di Rugiada) non aspetta un altro
+                  giro di conferma e parte alla fine del giro del comando già partito [Foglio Logiche A21, A27 N.B.]
+                if:
+                  - condition: template
+                    value_template: "{{ not memoria_umidita_gia_uguale }}"   # 10.3.15 GIRO 4 (G4-RIP): MEMORIA DELL'UMIDITA' GIA' UGUALE: NESSUNA RIPETIZIONE DEL COMANDO (PRIMA RITARDAVA DI UN GIRO IL COMANDO DI UN'ALLERTA PIU' IMPORTANTE)
+                then:
+                  - variables:
+                      vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
+                      ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
+                    alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
+                  - repeat:
+                      sequence:
+                        - variables:
+                            ora_invio_comando: "{{ as_timestamp(now()) }}"
+                            esito_invio_comando: {}
+                          alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
+                        - action: shell_command.vmc_master_velocita_0
+                          response_variable: esito_invio_comando
+                          metadata: {}
+                          data: {}
+                        - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
+                          if:
+                            - condition: template
+                              value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
+                          then:
+                            - delay:
+                                hours: 0
+                                minutes: 0
+                                seconds: 1
+                                milliseconds: 0
+                            - action: homeassistant.update_entity
+                              target:
+                                entity_id: sensor.vmc_master_status_ventola
+                              alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
                         - delay:
                             hours: 0
                             minutes: 0
-                            seconds: 1
+                            seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
                             milliseconds: 0
-                        - action: homeassistant.update_entity
-                          target:
-                            entity_id: sensor.vmc_master_status_ventola
-                          alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
-                    - delay:
-                        hours: 0
-                        minutes: 0
-                        seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
-                        milliseconds: 0
-                  until:
-                    - condition: template
-                      value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 0' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
+                      until:
+                        - condition: template
+                          value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 0' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
         alias: Umidità ON Vel. 0 [Spia Umidità ON]
       - conditions:
           - condition: trigger
@@ -42300,6 +42312,9 @@ actions:
                     value_template: >-
                       {{states('input_select.vmc_master_speed_umidita')!=states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') or not is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}
                 sequence:
+                  - variables:
+                      memoria_umidita_gia_uguale: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_1', 'on') }}"
+                    alias: Memoria dell'Umidità prima dell'evento (già Velocità 1, nessuna memoria cambiata)
                   - action: input_boolean.turn_on
                     metadata: {}
                     data: {}
@@ -42321,42 +42336,51 @@ actions:
                           input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
                         - >-
                           input_boolean.vmc_master_spia_umidita_velocita_freecooling
-                  - variables:
-                      vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
-                      ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
-                    alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
-                  - repeat:
-                      sequence:
-                        - variables:
-                            ora_invio_comando: "{{ as_timestamp(now()) }}"
-                            esito_invio_comando: {}
-                          alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
-                        - action: shell_command.vmc_master_velocita_1
-                          response_variable: esito_invio_comando
-                          metadata: {}
-                          data: {}
-                        - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
-                          if:
-                            - condition: template
-                              value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
-                          then:
+                  - alias: >-
+                      Memoria dell'Umidità già a questa velocità (VMC già a questa velocità e comando già mandato all'avvio
+                      dell'Umidità o al ripristino di fine allerta, nessuna memoria cambiata) -> nessun comando ripetuto: un'allerta
+                      più importante partita nel frattempo (Congelamento, Δ Temp., Lim. Δ Punto di Rugiada) non aspetta un altro
+                      giro di conferma e parte alla fine del giro del comando già partito [Foglio Logiche A21, A27 N.B.]
+                    if:
+                      - condition: template
+                        value_template: "{{ not memoria_umidita_gia_uguale }}"   # 10.3.15 GIRO 4 (G4-RIP): MEMORIA DELL'UMIDITA' GIA' UGUALE: NESSUNA RIPETIZIONE DEL COMANDO (PRIMA RITARDAVA DI UN GIRO IL COMANDO DI UN'ALLERTA PIU' IMPORTANTE)
+                    then:
+                      - variables:
+                          vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
+                          ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
+                        alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
+                      - repeat:
+                          sequence:
+                            - variables:
+                                ora_invio_comando: "{{ as_timestamp(now()) }}"
+                                esito_invio_comando: {}
+                              alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
+                            - action: shell_command.vmc_master_velocita_1
+                              response_variable: esito_invio_comando
+                              metadata: {}
+                              data: {}
+                            - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
+                              if:
+                                - condition: template
+                                  value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
+                              then:
+                                - delay:
+                                    hours: 0
+                                    minutes: 0
+                                    seconds: 1
+                                    milliseconds: 0
+                                - action: homeassistant.update_entity
+                                  target:
+                                    entity_id: sensor.vmc_master_status_ventola
+                                  alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
                             - delay:
                                 hours: 0
                                 minutes: 0
-                                seconds: 1
+                                seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
                                 milliseconds: 0
-                            - action: homeassistant.update_entity
-                              target:
-                                entity_id: sensor.vmc_master_status_ventola
-                              alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
-                        - delay:
-                            hours: 0
-                            minutes: 0
-                            seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
-                            milliseconds: 0
-                      until:
-                        - condition: template
-                          value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
+                          until:
+                            - condition: template
+                              value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
                 alias: >-
                   Selettore Velocità Umidità != Free Cool./Heat. E Seletore
                   Velocità Umidità != Velocità 1
@@ -42444,6 +42468,9 @@ actions:
                   {{states('input_select.vmc_master_speed_umidita')!=states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') or not is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}
                 enabled: true
             then:
+              - variables:
+                  memoria_umidita_gia_uguale: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_2', 'on') }}"
+                alias: Memoria dell'Umidità prima dell'evento (già Velocità 2, nessuna memoria cambiata)
               - action: input_boolean.turn_on
                 metadata: {}
                 data: {}
@@ -42463,42 +42490,51 @@ actions:
                     - >-
                       input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
                     - input_boolean.vmc_master_spia_umidita_velocita_freecooling
-              - variables:
-                  vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
-                  ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
-                alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
-              - repeat:
-                  sequence:
-                    - variables:
-                        ora_invio_comando: "{{ as_timestamp(now()) }}"
-                        esito_invio_comando: {}
-                      alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
-                    - action: shell_command.vmc_master_velocita_2
-                      response_variable: esito_invio_comando
-                      metadata: {}
-                      data: {}
-                    - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
-                      if:
-                        - condition: template
-                          value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
-                      then:
+              - alias: >-
+                  Memoria dell'Umidità già a questa velocità (VMC già a questa velocità e comando già mandato all'avvio
+                  dell'Umidità o al ripristino di fine allerta, nessuna memoria cambiata) -> nessun comando ripetuto: un'allerta
+                  più importante partita nel frattempo (Congelamento, Δ Temp., Lim. Δ Punto di Rugiada) non aspetta un altro
+                  giro di conferma e parte alla fine del giro del comando già partito [Foglio Logiche A21, A27 N.B.]
+                if:
+                  - condition: template
+                    value_template: "{{ not memoria_umidita_gia_uguale }}"   # 10.3.15 GIRO 4 (G4-RIP): MEMORIA DELL'UMIDITA' GIA' UGUALE: NESSUNA RIPETIZIONE DEL COMANDO (PRIMA RITARDAVA DI UN GIRO IL COMANDO DI UN'ALLERTA PIU' IMPORTANTE)
+                then:
+                  - variables:
+                      vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
+                      ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
+                    alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
+                  - repeat:
+                      sequence:
+                        - variables:
+                            ora_invio_comando: "{{ as_timestamp(now()) }}"
+                            esito_invio_comando: {}
+                          alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
+                        - action: shell_command.vmc_master_velocita_2
+                          response_variable: esito_invio_comando
+                          metadata: {}
+                          data: {}
+                        - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
+                          if:
+                            - condition: template
+                              value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
+                          then:
+                            - delay:
+                                hours: 0
+                                minutes: 0
+                                seconds: 1
+                                milliseconds: 0
+                            - action: homeassistant.update_entity
+                              target:
+                                entity_id: sensor.vmc_master_status_ventola
+                              alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
                         - delay:
                             hours: 0
                             minutes: 0
-                            seconds: 1
+                            seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
                             milliseconds: 0
-                        - action: homeassistant.update_entity
-                          target:
-                            entity_id: sensor.vmc_master_status_ventola
-                          alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
-                    - delay:
-                        hours: 0
-                        minutes: 0
-                        seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
-                        milliseconds: 0
-                  until:
-                    - condition: template
-                      value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 2' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
+                      until:
+                        - condition: template
+                          value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 2' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
             else:
               - action: input_boolean.turn_on
                 metadata: {}
@@ -42571,6 +42607,9 @@ actions:
                   {{states('input_select.vmc_master_speed_umidita')!=states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') or not is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}
                 enabled: true
             then:
+              - variables:
+                  memoria_umidita_gia_uguale: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_3', 'on') }}"
+                alias: Memoria dell'Umidità prima dell'evento (già Velocità 3, nessuna memoria cambiata)
               - action: input_boolean.turn_on
                 metadata: {}
                 data: {}
@@ -42590,42 +42629,51 @@ actions:
                     - >-
                       input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
                     - input_boolean.vmc_master_spia_umidita_velocita_freecooling
-              - variables:
-                  vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
-                  ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
-                alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
-              - repeat:
-                  sequence:
-                    - variables:
-                        ora_invio_comando: "{{ as_timestamp(now()) }}"
-                        esito_invio_comando: {}
-                      alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
-                    - action: shell_command.vmc_master_velocita_3
-                      response_variable: esito_invio_comando
-                      metadata: {}
-                      data: {}
-                    - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
-                      if:
-                        - condition: template
-                          value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
-                      then:
+              - alias: >-
+                  Memoria dell'Umidità già a questa velocità (VMC già a questa velocità e comando già mandato all'avvio
+                  dell'Umidità o al ripristino di fine allerta, nessuna memoria cambiata) -> nessun comando ripetuto: un'allerta
+                  più importante partita nel frattempo (Congelamento, Δ Temp., Lim. Δ Punto di Rugiada) non aspetta un altro
+                  giro di conferma e parte alla fine del giro del comando già partito [Foglio Logiche A21, A27 N.B.]
+                if:
+                  - condition: template
+                    value_template: "{{ not memoria_umidita_gia_uguale }}"   # 10.3.15 GIRO 4 (G4-RIP): MEMORIA DELL'UMIDITA' GIA' UGUALE: NESSUNA RIPETIZIONE DEL COMANDO (PRIMA RITARDAVA DI UN GIRO IL COMANDO DI UN'ALLERTA PIU' IMPORTANTE)
+                then:
+                  - variables:
+                      vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
+                      ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
+                    alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
+                  - repeat:
+                      sequence:
+                        - variables:
+                            ora_invio_comando: "{{ as_timestamp(now()) }}"
+                            esito_invio_comando: {}
+                          alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
+                        - action: shell_command.vmc_master_velocita_3
+                          response_variable: esito_invio_comando
+                          metadata: {}
+                          data: {}
+                        - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
+                          if:
+                            - condition: template
+                              value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
+                          then:
+                            - delay:
+                                hours: 0
+                                minutes: 0
+                                seconds: 1
+                                milliseconds: 0
+                            - action: homeassistant.update_entity
+                              target:
+                                entity_id: sensor.vmc_master_status_ventola
+                              alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
                         - delay:
                             hours: 0
                             minutes: 0
-                            seconds: 1
+                            seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
                             milliseconds: 0
-                        - action: homeassistant.update_entity
-                          target:
-                            entity_id: sensor.vmc_master_status_ventola
-                          alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
-                    - delay:
-                        hours: 0
-                        minutes: 0
-                        seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
-                        milliseconds: 0
-                  until:
-                    - condition: template
-                      value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 3' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
+                      until:
+                        - condition: template
+                          value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 3' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
             else:
               - action: input_boolean.turn_on
                 metadata: {}
@@ -42698,6 +42746,9 @@ actions:
                   {{states('input_select.vmc_master_speed_umidita')!=states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') or not is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}
                 enabled: true
             then:
+              - variables:
+                  memoria_umidita_gia_uguale: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_4', 'on') }}"
+                alias: Memoria dell'Umidità prima dell'evento (già Velocità 4, nessuna memoria cambiata)
               - action: input_boolean.turn_on
                 metadata: {}
                 data: {}
@@ -42717,42 +42768,51 @@ actions:
                     - >-
                       input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
                     - input_boolean.vmc_master_spia_umidita_velocita_freecooling
-              - variables:
-                  vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
-                  ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
-                alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
-              - repeat:
-                  sequence:
-                    - variables:
-                        ora_invio_comando: "{{ as_timestamp(now()) }}"
-                        esito_invio_comando: {}
-                      alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
-                    - action: shell_command.vmc_master_velocita_4
-                      response_variable: esito_invio_comando
-                      metadata: {}
-                      data: {}
-                    - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
-                      if:
-                        - condition: template
-                          value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
-                      then:
+              - alias: >-
+                  Memoria dell'Umidità già a questa velocità (VMC già a questa velocità e comando già mandato all'avvio
+                  dell'Umidità o al ripristino di fine allerta, nessuna memoria cambiata) -> nessun comando ripetuto: un'allerta
+                  più importante partita nel frattempo (Congelamento, Δ Temp., Lim. Δ Punto di Rugiada) non aspetta un altro
+                  giro di conferma e parte alla fine del giro del comando già partito [Foglio Logiche A21, A27 N.B.]
+                if:
+                  - condition: template
+                    value_template: "{{ not memoria_umidita_gia_uguale }}"   # 10.3.15 GIRO 4 (G4-RIP): MEMORIA DELL'UMIDITA' GIA' UGUALE: NESSUNA RIPETIZIONE DEL COMANDO (PRIMA RITARDAVA DI UN GIRO IL COMANDO DI UN'ALLERTA PIU' IMPORTANTE)
+                then:
+                  - variables:
+                      vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
+                      ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
+                    alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
+                  - repeat:
+                      sequence:
+                        - variables:
+                            ora_invio_comando: "{{ as_timestamp(now()) }}"
+                            esito_invio_comando: {}
+                          alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
+                        - action: shell_command.vmc_master_velocita_4
+                          response_variable: esito_invio_comando
+                          metadata: {}
+                          data: {}
+                        - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
+                          if:
+                            - condition: template
+                              value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
+                          then:
+                            - delay:
+                                hours: 0
+                                minutes: 0
+                                seconds: 1
+                                milliseconds: 0
+                            - action: homeassistant.update_entity
+                              target:
+                                entity_id: sensor.vmc_master_status_ventola
+                              alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
                         - delay:
                             hours: 0
                             minutes: 0
-                            seconds: 1
+                            seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
                             milliseconds: 0
-                        - action: homeassistant.update_entity
-                          target:
-                            entity_id: sensor.vmc_master_status_ventola
-                          alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
-                    - delay:
-                        hours: 0
-                        minutes: 0
-                        seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
-                        milliseconds: 0
-                  until:
-                    - condition: template
-                      value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 4' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
+                      until:
+                        - condition: template
+                          value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 4' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
             else:
               - action: input_boolean.turn_on
                 metadata: {}
@@ -42825,6 +42885,9 @@ actions:
                   {{states('input_select.vmc_master_speed_umidita')!=states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') or not is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}
                 enabled: true
             then:
+              - variables:
+                  memoria_umidita_gia_uguale: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_notturna', 'on') }}"
+                alias: Memoria dell'Umidità prima dell'evento (già Notturna, nessuna memoria cambiata)
               - action: input_boolean.turn_on
                 metadata: {}
                 data: {}
@@ -42844,42 +42907,51 @@ actions:
                     - >-
                       input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
                     - input_boolean.vmc_master_spia_umidita_velocita_freecooling
-              - variables:
-                  vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
-                  ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
-                alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
-              - repeat:
-                  sequence:
-                    - variables:
-                        ora_invio_comando: "{{ as_timestamp(now()) }}"
-                        esito_invio_comando: {}
-                      alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
-                    - action: shell_command.vmc_master_notturna
-                      response_variable: esito_invio_comando
-                      metadata: {}
-                      data: {}
-                    - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
-                      if:
-                        - condition: template
-                          value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
-                      then:
+              - alias: >-
+                  Memoria dell'Umidità già a questa velocità (VMC già a questa velocità e comando già mandato all'avvio
+                  dell'Umidità o al ripristino di fine allerta, nessuna memoria cambiata) -> nessun comando ripetuto: un'allerta
+                  più importante partita nel frattempo (Congelamento, Δ Temp., Lim. Δ Punto di Rugiada) non aspetta un altro
+                  giro di conferma e parte alla fine del giro del comando già partito [Foglio Logiche A21, A27 N.B.]
+                if:
+                  - condition: template
+                    value_template: "{{ not memoria_umidita_gia_uguale }}"   # 10.3.15 GIRO 4 (G4-RIP): MEMORIA DELL'UMIDITA' GIA' UGUALE: NESSUNA RIPETIZIONE DEL COMANDO (PRIMA RITARDAVA DI UN GIRO IL COMANDO DI UN'ALLERTA PIU' IMPORTANTE)
+                then:
+                  - variables:
+                      vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
+                      ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
+                    alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
+                  - repeat:
+                      sequence:
+                        - variables:
+                            ora_invio_comando: "{{ as_timestamp(now()) }}"
+                            esito_invio_comando: {}
+                          alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
+                        - action: shell_command.vmc_master_notturna
+                          response_variable: esito_invio_comando
+                          metadata: {}
+                          data: {}
+                        - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
+                          if:
+                            - condition: template
+                              value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
+                          then:
+                            - delay:
+                                hours: 0
+                                minutes: 0
+                                seconds: 1
+                                milliseconds: 0
+                            - action: homeassistant.update_entity
+                              target:
+                                entity_id: sensor.vmc_master_status_ventola
+                              alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
                         - delay:
                             hours: 0
                             minutes: 0
-                            seconds: 1
+                            seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
                             milliseconds: 0
-                        - action: homeassistant.update_entity
-                          target:
-                            entity_id: sensor.vmc_master_status_ventola
-                          alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
-                    - delay:
-                        hours: 0
-                        minutes: 0
-                        seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
-                        milliseconds: 0
-                  until:
-                    - condition: template
-                      value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Notturna' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
+                      until:
+                        - condition: template
+                          value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Notturna' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
             else:
               - action: input_boolean.turn_on
                 metadata: {}
@@ -42952,6 +43024,9 @@ actions:
                   {{states('input_select.vmc_master_speed_umidita')!=states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') or not is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}
                 enabled: true
             then:
+              - variables:
+                  memoria_umidita_gia_uguale: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_iperventilazione', 'on') }}"
+                alias: Memoria dell'Umidità prima dell'evento (già Iperventilazione, nessuna memoria cambiata)
               - action: input_boolean.turn_on
                 metadata: {}
                 data: {}
@@ -42971,42 +43046,51 @@ actions:
                     - input_boolean.vmc_master_spia_umidita_velocita_4
                     - input_boolean.vmc_master_spia_umidita_velocita_notturna
                     - input_boolean.vmc_master_spia_umidita_velocita_freecooling
-              - variables:
-                  vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
-                  ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
-                alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
-              - repeat:
-                  sequence:
-                    - variables:
-                        ora_invio_comando: "{{ as_timestamp(now()) }}"
-                        esito_invio_comando: {}
-                      alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
-                    - action: shell_command.vmc_master_iperventilazione
-                      response_variable: esito_invio_comando
-                      metadata: {}
-                      data: {}
-                    - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
-                      if:
-                        - condition: template
-                          value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
-                      then:
+              - alias: >-
+                  Memoria dell'Umidità già a questa velocità (VMC già a questa velocità e comando già mandato all'avvio
+                  dell'Umidità o al ripristino di fine allerta, nessuna memoria cambiata) -> nessun comando ripetuto: un'allerta
+                  più importante partita nel frattempo (Congelamento, Δ Temp., Lim. Δ Punto di Rugiada) non aspetta un altro
+                  giro di conferma e parte alla fine del giro del comando già partito [Foglio Logiche A21, A27 N.B.]
+                if:
+                  - condition: template
+                    value_template: "{{ not memoria_umidita_gia_uguale }}"   # 10.3.15 GIRO 4 (G4-RIP): MEMORIA DELL'UMIDITA' GIA' UGUALE: NESSUNA RIPETIZIONE DEL COMANDO (PRIMA RITARDAVA DI UN GIRO IL COMANDO DI UN'ALLERTA PIU' IMPORTANTE)
+                then:
+                  - variables:
+                      vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
+                      ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
+                    alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
+                  - repeat:
+                      sequence:
+                        - variables:
+                            ora_invio_comando: "{{ as_timestamp(now()) }}"
+                            esito_invio_comando: {}
+                          alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
+                        - action: shell_command.vmc_master_iperventilazione
+                          response_variable: esito_invio_comando
+                          metadata: {}
+                          data: {}
+                        - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
+                          if:
+                            - condition: template
+                              value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
+                          then:
+                            - delay:
+                                hours: 0
+                                minutes: 0
+                                seconds: 1
+                                milliseconds: 0
+                            - action: homeassistant.update_entity
+                              target:
+                                entity_id: sensor.vmc_master_status_ventola
+                              alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
                         - delay:
                             hours: 0
                             minutes: 0
-                            seconds: 1
+                            seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
                             milliseconds: 0
-                        - action: homeassistant.update_entity
-                          target:
-                            entity_id: sensor.vmc_master_status_ventola
-                          alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
-                    - delay:
-                        hours: 0
-                        minutes: 0
-                        seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
-                        milliseconds: 0
-                  until:
-                    - condition: template
-                      value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Iperventilazione' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
+                      until:
+                        - condition: template
+                          value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Iperventilazione' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
             else:
               - action: input_boolean.turn_on
                 metadata: {}
@@ -43098,6 +43182,9 @@ actions:
                       input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
                     - input_boolean.vmc_master_spia_umidita_velocita_freecooling
             else:
+              - variables:
+                  memoria_umidita_gia_uguale: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_freecooling', 'on') }}"
+                alias: Memoria dell'Umidità prima dell'evento (già Free Cooling, nessuna memoria cambiata)
               - action: input_boolean.turn_on
                 metadata: {}
                 data: {}
@@ -43117,42 +43204,51 @@ actions:
                     - input_boolean.vmc_master_spia_umidita_velocita_notturna
                     - >-
                       input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
-              - variables:
-                  vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
-                  ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
-                alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
-              - repeat:
-                  sequence:
-                    - variables:
-                        ora_invio_comando: "{{ as_timestamp(now()) }}"
-                        esito_invio_comando: {}
-                      alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
-                    - action: shell_command.vmc_master_freecooling
-                      response_variable: esito_invio_comando
-                      metadata: {}
-                      data: {}
-                    - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
-                      if:
-                        - condition: template
-                          value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
-                      then:
+              - alias: >-
+                  Memoria dell'Umidità già a questa velocità (VMC già a questa velocità e comando già mandato all'avvio
+                  dell'Umidità o al ripristino di fine allerta, nessuna memoria cambiata) -> nessun comando ripetuto: un'allerta
+                  più importante partita nel frattempo (Congelamento, Δ Temp., Lim. Δ Punto di Rugiada) non aspetta un altro
+                  giro di conferma e parte alla fine del giro del comando già partito [Foglio Logiche A21, A27 N.B.]
+                if:
+                  - condition: template
+                    value_template: "{{ not memoria_umidita_gia_uguale }}"   # 10.3.15 GIRO 4 (G4-RIP): MEMORIA DELL'UMIDITA' GIA' UGUALE: NESSUNA RIPETIZIONE DEL COMANDO (PRIMA RITARDAVA DI UN GIRO IL COMANDO DI UN'ALLERTA PIU' IMPORTANTE)
+                then:
+                  - variables:
+                      vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
+                      ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
+                    alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
+                  - repeat:
+                      sequence:
+                        - variables:
+                            ora_invio_comando: "{{ as_timestamp(now()) }}"
+                            esito_invio_comando: {}
+                          alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
+                        - action: shell_command.vmc_master_freecooling
+                          response_variable: esito_invio_comando
+                          metadata: {}
+                          data: {}
+                        - alias: Rilettura della velocità solo se il comando è arrivato alla VMC (con il comando non arrivato la VMC non risponde, la rilettura si salta e si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi) [Foglio Logiche A27]
+                          if:
+                            - condition: template
+                              value_template: "{{ esito_invio_comando.returncode | default(0) == 0 }}"
+                          then:
+                            - delay:
+                                hours: 0
+                                minutes: 0
+                                seconds: 1
+                                milliseconds: 0
+                            - action: homeassistant.update_entity
+                              target:
+                                entity_id: sensor.vmc_master_status_ventola
+                              alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
                         - delay:
                             hours: 0
                             minutes: 0
-                            seconds: 1
+                            seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
                             milliseconds: 0
-                        - action: homeassistant.update_entity
-                          target:
-                            entity_id: sensor.vmc_master_status_ventola
-                          alias: Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)
-                    - delay:
-                        hours: 0
-                        minutes: 0
-                        seconds: "{{ [0, 5.05 - (as_timestamp(now()) - ora_invio_comando)] | max | round(2) }}"
-                        milliseconds: 0
-                  until:
-                    - condition: template
-                      value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Free Cooling' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
+                      until:
+                        - condition: template
+                          value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Free Cooling' and (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') != vel_prima_del_comando or (as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1) if not is_state('sensor.vmc_master_status_ventola', 'unavailable') else state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0)) > ora_prima_del_comando | float(0)) or (vel_prima_del_comando not in ['Non disponibile', 'unknown', 'unavailable', ''] and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']) or (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1] | float(0) > ora_prima_del_comando | float(0) or is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor.vmc_master_status_ventola', 'unavailable') and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', 'on') and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()])[0:5]) or (states('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2') == (['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] | capitalize) and now().strftime('%H:%M') >= states('input_datetime.vmc_master_accensione_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5] and now().strftime('%H:%M') < states('input_datetime.vmc_master_spegnimento_' ~ ['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'][now().weekday()] ~ '_2')[0:5]))) }}"
         alias: Umidità ON Vel. Free Cooling [Spia Umidità ON]
       - conditions:
           - condition: or

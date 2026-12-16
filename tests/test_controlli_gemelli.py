@@ -632,8 +632,10 @@ CLASSE_A = {
     "[trigger] Umidità ON Vel. X": 2,
     # 10.3.14 (audit C1-N1): 22 -> 25, la condizione «velocità di avvio letta nell'attesa della fine dell'Umidità partita
     # da Velocità 0: nessuna memoria» in testa ai rami Velocità 1-4, Notturna e Iperventilazione; non nella Velocità 0
-    # (regole sue in A21) e nella Free Cooling (memoria della Free con un ramo suo)
-    "[ramo d'azione] Umidità ON Vel. X": 25,
+    # (regole sue in A21) e nella Free Cooling (memoria della Free con un ramo suo); 10.3.15 giro 4 (g4-rip): 25 -> 23,
+    # la memoria già uguale (nessun comando ripetuto) avvolge il ciclo del comando in tutti gli 8 rami con lo stesso
+    # passo: i pezzi del ciclo delle copie speciali (V0, Free) cadono nei gruppi delle copie normali
+    "[ramo d'azione] Umidità ON Vel. X": 23,
     "[opzioni annidate] automazione «inquinanti_co2_voc_on»: «Caso Velocità 0 con PdR su Velocità 1 o Spia Inquinanti "
     "su Velocità 1»": 5,
     # 10.3.15 (punto 1): l'opzione Velocità 0 ha una condizione in più (l'arrivo di un comando degli Inquinanti in
