@@ -92,7 +92,10 @@ def test_rilettura_prima_della_guardia_per_tutte_le_attese() -> None:
     assert guardia["alias"].startswith("Evento ancora valido")
     condizione = rilettura["if"][0]["value_template"]
     assert "trigger.platform == 'template' and trigger.for is not none" in condizione
-    assert "trigger.id" not in condizione
+    # 10.3.15 giro 5 (QB11): l'unica eccezione è il trigger «Umidità finita con Inquinanti in corso» senza Inquinanti in
+    # corso, che scade con «Spia Umidità OFF» e non fa nulla (niente rilettura in più a fine Umidità)
+    assert condizione.count("trigger.id") == 1
+    assert "and not (trigger.id == 'umidita_off_con_inquinanti_partenza_velocita_0' and not (" in condizione
     assert "ON-Line" in condizione
     passi = rilettura["then"]
     assert passi[0]["action"] == "homeassistant.update_entity" and passi[0]["target"]["entity_id"] == GREZZA
