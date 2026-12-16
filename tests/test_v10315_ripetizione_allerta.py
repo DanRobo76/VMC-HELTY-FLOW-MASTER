@@ -122,13 +122,27 @@ async def test_come_prima_velocita_0_scelta_durante_l_umidita(hass: HomeAssistan
     assert hass.states.get(MANTENUTA).state == "on"
 
 
-async def test_come_prima_velocita_0_non_ancora_mantenuta(hass: HomeAssistant) -> None:
-    """Spia Velocità 0 accesa ma non mantenuta (Umidità partita da Velocità 0, VMC ancora a 0, avvio 0): il ramo della
-    Velocità 0 mantenuta scelta dall'utente si comporta come prima (la memoria cambia: Velocità 0 mantenuta)."""
-    stati = _stati(hass, 0, 0, "0|-4.0|lettura", invio=-40.0, lettura=-4.0, avvio=0, mantenuta=False)
-    comandi = await _esegui_trigger(hass, TRIGGER[0], stati)
-    assert comandi[:1] == [COMANDO[0]]
+@pytest.mark.parametrize("scelta", [None, "0|-4.0|lettura"])
+async def test_rilievo_gemella_avvio_a_velocita_0_con_la_vmc_ferma(hass: HomeAssistant, scelta: str | None) -> None:
+    """10.3.15 giro 5 (resto di G1, 36 casi ``B|UMID|CO2/DELTA/VOC|s0|a0|...``): Umidità partita con la [Set Velocità
+    Umidità di Avvio] su Velocità 0 e la VMC ferma (Spia Velocità 0 accesa, non mantenuta): la Velocità 0 letta 4 s dopo
+    l'avvio (o scelta di nuovo) è la stessa velocità di avvio e non cambia nulla (A21): le spie come prima (Velocità 0
+    mantenuta), ma nessun comando 0 ripetuto. Su aa4c344 il ramo rimandava lo 0 con un altro giro di conferma e il comando
+    del Δ Temp. (o degli Inquinanti) in coda dietro partiva 6 s dopo il suo TIMING."""
+    stati = _stati(hass, 0, 0, scelta, invio=-5.0, lettura=-30.0, avvio=0, mantenuta=False)
+    assert await _esegui_trigger(hass, TRIGGER[0], stati) == []
+    assert hass.states.get(SPIA_U0).state == "on"
     assert hass.states.get(MANTENUTA).state == "on"
+
+
+async def test_come_prima_velocita_0_non_ancora_mantenuta_con_un_altro_avvio(hass: HomeAssistant) -> None:
+    """Spia Velocità 0 accesa ma non mantenuta con la [Set Velocità Umidità di Avvio] su un'altra velocità (Umidità
+    partita da Velocità 0, VMC alla velocità di avvio, poi letta a 0): ramo B4-4 come prima, rimanda la velocità di
+    avvio (nessuna Velocità 0 mantenuta)."""
+    stati = _stati(hass, 0, 0, "0|-4.0|lettura", invio=-40.0, lettura=-4.0, avvio=3, mantenuta=False)
+    comandi = await _esegui_trigger(hass, TRIGGER[0], stati)
+    assert comandi[:1] == [COMANDO[3]]
+    assert hass.states.get(MANTENUTA).state == "off"
 
 
 # ------------------------------------------------------------------------------------------------ struttura

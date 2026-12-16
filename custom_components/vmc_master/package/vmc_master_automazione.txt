@@ -42219,8 +42219,8 @@ actions:
                 condition: template
                 value_template: "{{ not (trigger.from_state is defined and trigger.from_state is not none and trigger.from_state.state in ['Non disponibile', 'sconosciuto', 'unknown', 'unavailable', '', 'OFF-Line']) }}"
               - variables:
-                  memoria_umidita_gia_uguale: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and is_state('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'on') }}"
-                alias: Memoria dell'Umidità prima dell'evento (già Velocità 0, nessuna memoria cambiata)
+                  memoria_umidita_gia_uguale: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and (is_state('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'on') or is_state('input_select.vmc_master_speed_umidita', 'Velocità 0')) }}"
+                alias: Memoria dell'Umidità prima dell'evento (già Velocità 0, nessuna memoria cambiata; anche con l'Umidità partita con la [Set Velocità Umidità di Avvio] su Velocità 0, dove la VMC resta ferma e la Velocità 0 è la stessa velocità di avvio, che non cambia nulla [Foglio Logiche A21])
               - action: input_boolean.turn_on
                 metadata: {}
                 data: {}
