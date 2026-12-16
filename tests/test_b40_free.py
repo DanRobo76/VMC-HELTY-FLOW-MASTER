@@ -144,7 +144,10 @@ def test_free_v0_umidita_v0_ramo_come_b39() -> None:
     """b41: il ramo «Umidità ON Vel. 0» ha di nuovo un solo passo (correzione U3 e Velocità 0 mantenuta, come la b39),
     senza il ciclo della Velocità 1 con la Free sospesa e senza i suoi testi."""
     ramo = _ramo("umidita_velocita_0")
-    (u3,) = ramo["sequence"]
+    # 10.3.15 (giro 1, Umidità): prima della scelta due condizioni (velocità di un comando dell'automazione ancora in
+    # viaggio; evento in coda dopo un cambio della lettura), poi il solo passo della scelta
+    *condizioni, u3 = ramo["sequence"]
+    assert len(condizioni) == 2 and all(p.get("condition") == "template" for p in condizioni)
     assert "(correzione U3)" in u3["alias"]
     assert ramo["alias"] == "Umidità ON Vel. 0 [Spia Umidità ON]"
     assert "Free Cool./Heat. sospesa" not in str(ramo) and "[Nota 3]" not in str(ramo)
@@ -153,10 +156,11 @@ def test_free_v0_umidita_v0_ramo_come_b39() -> None:
 async def test_free_v0_umidita_v0_senza_free_sospesa_come_prima(hass: HomeAssistant) -> None:
     """Senza Free sospesa il passo non vale: l'Umidità partita da Velocità 0 rimanda la velocità di avvio (correzione U3);
     con il Set Velocità 0 il passo non vale nemmeno con la Free sospesa (nessuna Velocità 1)."""
-    comandi = await _esegui(hass, _ramo("umidita_velocita_0")["sequence"], _free_v0_stati_umidita(**{SPIA_U0: "on"}),
+    scelta = _ramo("umidita_velocita_0")["sequence"][-1:]  # il passo della scelta, dopo le due condizioni della 10.3.15
+    comandi = await _esegui(hass, scelta, _free_v0_stati_umidita(**{SPIA_U0: "on"}),
                             variabili={"trigger": {"id": "umidita_velocita_0"}})
     assert comandi == ["vmc_master_velocita_2"]
-    comandi = await _esegui(hass, _ramo("umidita_velocita_0")["sequence"],
+    comandi = await _esegui(hass, scelta,
                             _free_v0_stati_umidita(**{FREE_C: "on", SPIA_U_FREE: "on", SET_UMIDITA: "Velocità 0"}),
                             variabili={"trigger": {"id": "umidita_velocita_0", "from_state": None}})
     assert "vmc_master_velocita_1" not in comandi

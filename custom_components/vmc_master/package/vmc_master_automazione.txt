@@ -11601,9 +11601,10 @@ actions:
                 {%- if x | length == 2 and x[0] in ['0', '2', '3', '4', '5', '6', '7'] and ts > x[1] | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = x[0] | int -%}{%- set ns.t = x[1] | float(0) -%}{%- endif -%}
               {%- endfor -%}
             {%- endif -%}
+            {%- set ru = namespace(t=0) -%}{%- for x in (r if r | length == 8 else []) -%}{%- if ts >= x | float(0) > ru.t -%}{%- set ru.t = x | float(0) -%}{%- endif -%}{%- endfor -%}
             {%- if ns.i < 0 and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' and s[2] == 'scheda'
                   and s[0] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007'] and (ts >= fine or 0 < ns.da < ts)
-                  and (r | length != 8 or r[s[0] | int] | float(0) < ts) -%}
+                  and (r | length != 8 or (r[s[0] | int] | float(0) < ts and not (0 < r[s[0] | int] | float(0) == ru.t))) -%}
               {%- set ns.i = s[0] | int -%}
             {%- endif -%}
             {{ ns.i if ns.i not in [-1, 1] else -1 }}
@@ -11612,7 +11613,7 @@ actions:
           velocità diversa dalla Velocità 1 letta dopo la memoria del Δ Temp. (prima della scelta, o dopo ma prima che la
           VMC esegua la Velocità 1), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC al momento della
           scelta; se non ce n'è, il tasto della finestra Telecomando premuto dopo la memoria (durante l'allerta o
-          nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant), con la VMC letta
+          nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta
           alla Velocità 1 (-1 = nessuna velocità scelta durante l'allerta da tenere)
       - alias: >-
           Velocità scelta prima da tenere -> diventa l'unica memoria del Δ Temp., che il ripristino di fine allerta
@@ -11718,10 +11719,11 @@ actions:
             {%- endif -%}
             {%- set da_zero = evento == 'spia_umidita_off' and ns.mem == 0 and is_state('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'off') -%}
             {%- set tenuta = [nomi[ns.mem]] if evento == 'spia_umidita_off' and ns.mem >= 0 and not da_zero else allerta -%}
+            {%- set ru = namespace(t=0) -%}{%- for x in (r if r | length == 8 else []) -%}{%- if ts >= x | float(0) > ru.t -%}{%- set ru.t = x | float(0) -%}{%- endif -%}{%- endfor -%}
             {%- if ns.nome == '' and lettura in tenuta and s[2] == 'scheda'
                   and s[0] in (['00001', '00002', '00003', '00004', '00005', '00006', '00007'] if da_zero else ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])
                   and (ts >= fine or 0 < ns.da < ts)
-                  and (r | length != 8 or r[s[0] | int] | float(0) < ts) and nomi[s[0] | int] not in tenuta
+                  and (r | length != 8 or (r[s[0] | int] | float(0) < ts and not (0 < r[s[0] | int] | float(0) == ru.t))) and nomi[s[0] | int] not in tenuta
                   and not (nomi[s[0] | int] in allerta and (ts >= fine or tenuta == ['Velocità 0']))
                   and not (evento != 'spia_umidita_off'
                   and is_state('input_boolean.vmc_master_spia_velocita_' ~ chiavi[s[0] | int] ~ '_un_solo_avvio', 'on')) -%}
@@ -11735,7 +11737,7 @@ actions:
           ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso
           la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata; se non c'è nemmeno quella, il tasto della
           finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto (anche senza
-          letture registrate dopo un avvio di Home Assistant), con la VMC letta alla velocità dell'allerta (per l'Umidità alla velocità che tiene: quella di avvio se è partita da
+          letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità dell'allerta (per l'Umidità alla velocità che tiene: quella di avvio se è partita da
           Velocità 0, altrimenti la velocità memorizzata, anche la Velocità 0 memorizzata; il tasto della Velocità 0 solo
           con l'Umidità che non è partita da Velocità 0) (vuota:
           nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino)
@@ -27926,17 +27928,18 @@ actions:
                     {%- endif -%}
                   {%- endfor -%}
                 {%- endif -%}
+                {%- set ru = namespace(t=0) -%}{%- for x in (r if r | length == 8 else []) -%}{%- if ts >= x | float(0) > ru.t -%}{%- set ru.t = x | float(0) -%}{%- endif -%}{%- endfor -%}
                 {{ chiavi[s[0] | int] if ns.da > 0 and s[2] == 'scheda'
                    and s[0] in (['00002', '00003', '00004', '00005', '00006', '00007'] if ns.da_zero else ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])
                    and nomi[s[0] | int] != ns.tenuta and ts > ns.da
-                   and (r | length != 8 or r[s[0] | int] | float(0) < ts)
+                   and (r | length != 8 or (r[s[0] | int] | float(0) < ts and not (0 < r[s[0] | int] | float(0) == ru.t)))
                    and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == ns.tenuta
                    and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off')
                    and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') else '' }}
             alias: >-
               Tasto della finestra Telecomando premuto durante l'allerta Inquinanti, dopo la memoria dell'allerta, o
               nell'attesa della fine, e mai letto dopo l'invio (anche senza letture registrate dopo un avvio di Home
-              Assistant), con la VMC letta alla velocità che l'allerta tiene
+              Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità che l'allerta tiene
               (riportata lì dal telecomando della VMC prima della lettura: Home Assistant non lo vede): con l'allerta
               partita da VMC ferma (memoria della ripresa a Velocità 0) la Velocità 1, e il tasto di una velocità diversa
               da 0 e 1; altrimenti la velocità memorizzata (quella in uso all'avvio o una velocità scelta e memorizzata;
