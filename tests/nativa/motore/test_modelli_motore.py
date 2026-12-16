@@ -958,7 +958,26 @@ async def test_modelli_come_home_assistant(
     # ``pari_alla_scelta`` del Rimando della Scelta; 10.3.13 (audit B1-X1): +5 nel Rimando della Scelta (le
     # variabili ``comandi_alla_decisione`` e ``contemporanei``, valore iniziale e comandi mandati nello stesso
     # istante del primo rimando, la condizione e la fine dell'attesa del loro arrivo)
-    assert len(sorgenti) == 1143  # unione 10.3.13: +1 del Rimando della Scelta (``nuovi_in_viaggio``)
+    # 10.3.14 (C2-N5): +4, i nomi dei due passi nuovi dei cicli di ripetizione (con 4,05 e 5,05 Secondi)
+    # 10.3.14 (C1-N1 e C1-N4): +2, la condizione della velocità di avvio scelta nell'attesa della fine dell'Umidità
+    # partita da Velocità 0 e la variabile ``velocita_1_scelta_nell_attesa`` della fine degli Inquinanti; (C1-N8): +4,
+    # nella fine del Congelamento e del Δ Temp. la variabile ``fasce_dentro_l_allerta``, la sua condizione e le Spie
+    # delle Fasce da accendere (gli stessi 6 testi nuovi dell'inventario degli aiutanti)
+    # 10.3.14 (audit della 10.3.13 pubblicata): +20, i testi nuovi contati anche in ``test_aiutanti_inventario.py``
+    # (C1-N9 +1 ``invio_in_viaggio``; C1-N6 +1 ``scelta_nell_attesa`` e +1 ``scelta_negli_ultimi_secondi`` nell'Umidità;
+    # C1-N2 +8 le pause dopo una seconda Velocità 0, che guardano la velocità del comando del loro ciclo; C1-N7 +2 e
+    # RZD|2108 + giro di 4,05 s del Rimando della Scelta +7)
+    # Unione 10.3.14 (F1, F3, F4, F5 con F2): 1153 + 20 di F2 - 2 (gli stessi testi dell'inventario degli aiutanti)
+    # 10.3.14 (R2, Velocità 0 nello stesso decimo del comando): +23, gli stessi testi nuovi dell'inventario degli
+    # aiutanti (+15 until e +7 condizioni negate dei cicli di avvio, +1 ``zero_vista`` del Rimando della Scelta)
+    # 10.3.14 (correzione R1 del Registro Comandi e Scelte, classe R2): +1, la variabile ``tasto_non_eseguito``
+    # (lo stesso testo nuovo dell'inventario degli aiutanti)
+    # 10.3.14 (correzione R1, Inquinanti: tasto della finestra Telecomando mai letto): +4, la variabile
+    # ``tasto_mai_letto_inquinanti``, la condizione e i due bersagli (gli stessi testi nuovi dell'inventario degli aiutanti)
+    # Unione 10.3.14 di R1 con R2: 1194 + 5 di R1
+    # 10.3.14 (verifica finale, W-2 e W-3): +1, ``zero_vista`` del primo giro dell'attesa del Rimando della Scelta (lo
+    # stesso testo nuovo dell'inventario degli aiutanti)
+    assert len(sorgenti) == 1200  # unione 10.3.13: +1 del Rimando della Scelta (``nuovi_in_viaggio``)
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

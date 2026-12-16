@@ -463,17 +463,21 @@ def test_numeri_del_limite_nei_testi() -> None:
 LIMITE_IT = (
     "Se altri (un'app, una scena) cambiano il colore della lampadina o la rendono bianca, la VMC"
     " rimette il colore del segnale (al massimo 3 volte per colore); un colore vicino resta. Una"
-    " Hue «gamut B» (le prime Hue, fino al 2015) mostra i bianchi mandati come colore sotto i"
-    " 1300 K come il rosso e da 11300 K in su come l'azzurro: quei bianchi restano; un azzurro"
-    " vicino che tende al verde lì appare biancastro e non resta."
-)
+    " Hue «gamut B» (le prime Hue, fino al 2015) mostra i bianchi mandati come colore fino a"
+    " 1293 K come il rosso e da 11296 K in su come l'azzurro: quei bianchi restano. Lì un azzurro"
+    " vicino che tende al verde appare biancastro: resta fino a 5 gradi di tinta con saturazione"
+    " da 80 in su (con saturazione 60 fino a 2 gradi); da 6 gradi la VMC rimette il colore del"
+    " segnale."
+)  # 10.3.14 (C3-N2): i numeri esatti (tests/test_v10314_segnale_gamut.py)
 LIMITE_EN = (
     "If something else (an app, a scene) changes the bulb colour or turns it white, the unit"
     " puts the signal colour back (at most 3 times per colour); a close colour stays. A Hue"
-    " «gamut B» bulb (the first Hue bulbs, up to 2015) shows whites sent as a colour below"
-    " 1300 K like the red and from 11300 K up like the light blue: those whites stay; a close"
-    " light blue leaning towards green looks whitish there and does not stay."
-)
+    " «gamut B» bulb (the first Hue bulbs, up to 2015) shows whites sent as a colour up to"
+    " 1293 K like the red and from 11296 K up like the light blue: those whites stay. There a"
+    " close light blue leaning towards green looks whitish: it stays up to 5 degrees of hue with"
+    " saturation 80 or more (with saturation 60 up to 2 degrees); from 6 degrees the unit puts"
+    " the signal colour back."
+)  # 10.3.14 (C3-N2)
 
 
 def _it_en(percorso: Path) -> tuple[str, str]:

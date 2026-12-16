@@ -226,22 +226,28 @@ def test_black_out_frase_nuova_ovunque() -> None:
                         "Home Assistant was off;") == 1
         # 10.3.12 (audit della 10.3.12, T1): l'eccezione del ripristino dopo un Black-Out vale per ogni Velocità
         # uguale a quella che la VMC ha già, non solo per la Velocità 1
-        assert it.count("(tranne una Velocità scelta dall'App uguale a quella che la VMC ha già)") == 1
-        assert en.count("(except a speed picked from the App equal to the one the unit already has)") == 1
+        # 10.3.14: anche dal telecomando della VMC (Home Assistant non vede né l'App né il telecomando della VMC)
+        assert it.count("(tranne una Velocità scelta dall'App o dal telecomando della VMC uguale a quella che la VMC "
+                        "ha già)") == 1
+        assert en.count("(except a speed picked from the App or the unit's own remote equal to the one the unit "
+                        "already has)") == 1
         assert "già a Velocità 1" not in it and "already at Speed 1" not in en
     testi = dict(_testi_it())
     scheda, descrizione = testi["scheda nativa"], testi["descrizione dell'Automazione VMC Master"]
-    # 10.3.12 (audit della 10.3.12, T1): «la velocità della VMC torna leggibile senza un comando», uguale ovunque
+    # 10.3.12 (audit della 10.3.12, T1): «la velocità della VMC torna leggibile senza un comando», uguale ovunque;
+    # 10.3.14 (audit C2-N2 della 10.3.13): dei tasti della finestra Telecomando conta solo l'ultimo premuto
     assert scheda.count("Lo stesso compare anche dopo un taglio della corrente troppo breve per la rilevazione del "
                         "Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile senza un "
-                        "comando)") == 1
+                        "comando; dei tasti della finestra Telecomando conta solo l'ultimo premuto)") == 1
     voce_17 = ("un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la "
                "velocità della VMC torna leggibile senza un comando di un'altra Velocità mandato dopo "
-               "l'ultima lettura) vale come un Black-Out: 32 Secondi dopo")
+               "l'ultima lettura; dei tasti della finestra Telecomando conta solo l'ultimo premuto) vale come un "
+               "Black-Out: 32 Secondi dopo")
     for testo in (scheda, descrizione):
         assert testo.count(voce_17) == 1
-        assert testo.count("il ripristino non avviene (tranne una Velocità scelta dall'App uguale a quella che la VMC "
-                           "ha già: la lettura non cambia e Home Assistant non la vede); le allerte") == 1
+        assert testo.count("il ripristino non avviene (tranne una Velocità scelta dal telecomando della VMC o dall'App "
+                           "uguale a quella che la VMC ha già: la lettura non cambia e Home Assistant non la vede); le "
+                           "allerte") == 1
         assert testo.count("mentre la velocità non si leggeva non viene riconosciuta come una scelta); durante una "
                            "Fascia") == 1
     # descrizioni del Registro Comandi e Scelte e della Ripartenza della VMC (package e motore tradotto)
@@ -303,7 +309,7 @@ def test_telecomando_solo_finestra_o_della_vmc() -> None:
 
 def test_finestra_telecomando_nella_scheda_nativa() -> None:
     scheda = dict(_testi_it())["scheda nativa"]
-    assert scheda.count("(finestra Telecomando, scheda o App)") == 2
+    assert scheda.count("(finestra Telecomando, telecomando della VMC o App)") == 2   # 10.3.14: mai «scheda»
     assert scheda.count("(per esempio con la finestra Telecomando)") == 1
     assert scheda.count("Finestra Telecomando. Si illumina il tasto") == 2
 

@@ -619,7 +619,9 @@ CLASSE_A = {
     "[ramo d'azione] Black-Out Velocità X [ON]": 2,
     "[ramo d'azione] Black-Out Velocità X [OFF, Ripristino]": 18,
     "[trigger] Spia Velocità X CO2/VOC": 1,
-    "[ramo d'azione] Spia Velocità X CO2/VOC": 68,
+    # 10.3.14 (audit C1-N2, GRN|2155): 68 -> 72, la pausa dopo una seconda Velocità 0 nei cicli del riavvio ripete la
+    # condizione «comando confermato» del suo ciclo (con la velocità del comando del ciclo), come il suo ``until``
+    "[ramo d'azione] Spia Velocità X CO2/VOC": 72,
     # 10.3.12 (A1-R1): +1 nel Congelamento e 1 nel Δ Temp., la scelta segnata per l'allerta dal Rimando della Scelta
     # («['0000<codice>', '<allerta>']») nei trigger di memoria: manca solo nella copia della velocità dell'allerta
     # (Velocità 0 nel Congelamento, Velocità 1 nel Δ, Foglio C6/D6), che l'allerta non memorizza come scelta
@@ -628,13 +630,18 @@ CLASSE_A = {
     # b40 (free_v0, decisioni 2-3 del 23-11-2026) 2 -> 3 e 22 -> 28; b41 (decisioni 2-3 del proprietario del
     # 25-11-2026: con la Free sospesa la Velocità 0 scelta durante l'Umidità resta, come nella b39) di nuovo 2 e 22
     "[trigger] Umidità ON Vel. X": 2,
-    "[ramo d'azione] Umidità ON Vel. X": 22,
+    # 10.3.14 (audit C1-N1): 22 -> 25, la condizione «velocità di avvio letta nell'attesa della fine dell'Umidità partita
+    # da Velocità 0: nessuna memoria» in testa ai rami Velocità 1-4, Notturna e Iperventilazione; non nella Velocità 0
+    # (regole sue in A21) e nella Free Cooling (memoria della Free con un ramo suo)
+    "[ramo d'azione] Umidità ON Vel. X": 25,
     "[opzioni annidate] automazione «inquinanti_co2_voc_on»: «Caso Velocità 0 con PdR su Velocità 1 o Spia Inquinanti "
     "su Velocità 1»": 5,
     "[opzioni annidate] automazione «Congelamento ON» (+8 trigger): «Velocità 0»": 41,
     "[opzioni annidate] automazione «Congelamento OFF»: «Spia Velocità 0 per Congelamento»": 3,
     # b36 (b36-umi): 7 -> 11, protezione della scelta con esclusioni proprie nei casi Velocità 0, 1 e Free Cooling
-    "[opzioni annidate] automazione «spia_umidita_off»: «Velocità 0»": 11,
+    # 10.3.14 (audit C1-N6, gemella nell'Umidità): 11 -> 13, solo il caso Velocità 0 (Umidità partita da ferma) ha la
+    # variabile ``scelta_negli_ultimi_secondi`` e la condizione con la scelta coperta dal comando di avvio in viaggio
+    "[opzioni annidate] automazione «spia_umidita_off»: «Velocità 0»": 13,
     # b40 (free_v0, decisione 1 del 23-11-2026): 6 -> 8, solo l'opzione Velocità 0 annulla la ripresa Free (le altre
     # velocità scelte la annullano già a fine allerta con il trigger «Cambio Velocità quanto Spia ... - Inquinanti OFF»)
     "[opzioni annidate] automazione «delta_temp_ON» (+8 trigger): «Velocità 0»": 8,
@@ -656,8 +663,11 @@ CLASSE_B = {
     # 10.3.12 (A1-R2, A2-R2): 61 -> 67 pezzi, stessi 7 gruppi: i cicli che esistono solo nella copia Free Heating
     # (riscrittura compatta B1-3) hanno nell'«until» 3 pezzi in più (lettura dopo il comando, velocità leggibile, scelta
     # dell'utente registrata dopo il comando), uguali in tutti i cicli: nessuna differenza nuova tra le copie
-    "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «Programmato Mese Free Heating»": (7, 67),
-    "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «Programmato Mese Free Heating»": (7, 67),
+    # 10.3.14 (C2-N5): 67 -> 75 pezzi, stessi 7 gruppi: in quei cicli 8 pezzi in più, tutti della forma nuova del giro
+    # (l'ora dell'invio e l'esito del comando, la risposta del comando, 1 s e rilettura solo con il comando arrivato,
+    # l'attesa fino a 4,05 s dall'invio), uguali in tutti i cicli: nessuna differenza nuova tra le copie
+    "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «Programmato Mese Free Heating»": (7, 75),
+    "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «Programmato Mese Free Heating»": (7, 75),
 }
 
 

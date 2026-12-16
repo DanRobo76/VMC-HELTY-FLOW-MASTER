@@ -1,5 +1,5 @@
 riga;colonna;tipo;posto;prima;dopo
-3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.3.13]
+3;107;intestazione;commento;RELEASE [VER. 9.0.0b44];RELEASE [VER. 10.3.14]
 11;45;intestazione;commento;(https://github.com/DanRobo76/VMC-HELTY-FLOW-MARKETPLACE);(https://github.com/DanRobo76/VMC-HELTY-FLOW-MASTER)
 47;21;nome;condizione;timer.vmc_master_countdown_riattivazione_allerte;sensor.vmc_master_countdown_riattivazione_allerte
 48;13;condizione timer;condizione;state: active;state_not: [unknown, unavailable]
@@ -350,14 +350,18 @@ riga;colonna;tipo;posto;prima;dopo
 3541;37;nome;modello markdown;input_boolean.vmc_master_spia_co2_o_voc;binary_sensor.vmc_master_spia_co2_o_voc
 3543;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
 3582;291;nome;modello markdown;input_number.vmc_master_offset_verifica_impiego_vmc;number.vmc_master_offset_verifica_impiego_vmc
+3588;58;testo;modello markdown;[NON CALCOLABILE] O [NON DISPONIBILE], L'ALLERTA TERMINA;[NON CALCOLABILE] O NON DISPONIBILE, L'ALLERTA TERMINA
 3602;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
 3606;37;nome;modello markdown;input_boolean.vmc_master_spia_co2_o_voc;binary_sensor.vmc_master_spia_co2_o_voc
 3608;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
 3647;291;nome;modello markdown;input_number.vmc_master_offset_verifica_impiego_vmc;number.vmc_master_offset_verifica_impiego_vmc
+3653;58;testo;modello markdown;[NON CALCOLABILE] O [NON DISPONIBILE], L'ALLERTA TERMINA;[NON CALCOLABILE] O NON DISPONIBILE, L'ALLERTA TERMINA
 3667;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
 3708;291;nome;modello markdown;input_number.vmc_master_offset_verifica_impiego_vmc;number.vmc_master_offset_verifica_impiego_vmc
+3714;58;testo;modello markdown;[NON CALCOLABILE] O [NON DISPONIBILE], L'ALLERTA TERMINA;[NON CALCOLABILE] O NON DISPONIBILE, L'ALLERTA TERMINA
 3730;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
 3770;291;nome;modello markdown;input_number.vmc_master_offset_verifica_impiego_vmc;number.vmc_master_offset_verifica_impiego_vmc
+3776;58;testo;modello markdown;[NON CALCOLABILE] O [NON DISPONIBILE], L'ALLERTA TERMINA;[NON CALCOLABILE] O NON DISPONIBILE, L'ALLERTA TERMINA
 3781;265;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
 3792;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
 3797;18;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio
@@ -368,6 +372,7 @@ riga;colonna;tipo;posto;prima;dopo
 3805;17;nome;modello markdown;input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio
 3807;17;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio
 3849;291;nome;modello markdown;input_number.vmc_master_offset_verifica_impiego_vmc;number.vmc_master_offset_verifica_impiego_vmc
+3855;58;testo;modello markdown;[NON CALCOLABILE] O [NON DISPONIBILE], L'ALLERTA TERMINA;[NON CALCOLABILE] O NON DISPONIBILE, L'ALLERTA TERMINA
 3869;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
 3874;18;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio
 3876;17;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio
@@ -420,6 +425,7 @@ riga;colonna;tipo;posto;prima;dopo
 4286;17;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio
 4290;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
 4326;291;nome;modello markdown;input_number.vmc_master_offset_verifica_impiego_vmc;number.vmc_master_offset_verifica_impiego_vmc
+4332;58;testo;modello markdown;[NON CALCOLABILE] O [NON DISPONIBILE], L'ALLERTA TERMINA;[NON CALCOLABILE] O NON DISPONIBILE, L'ALLERTA TERMINA
 4352;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
 4357;18;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio
 4358;20;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio
@@ -430,6 +436,7 @@ riga;colonna;tipo;posto;prima;dopo
 4367;17;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio
 4371;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
 4407;291;nome;modello markdown;input_number.vmc_master_offset_verifica_impiego_vmc;number.vmc_master_offset_verifica_impiego_vmc
+4413;58;testo;modello markdown;[NON CALCOLABILE] O [NON DISPONIBILE], L'ALLERTA TERMINA;[NON CALCOLABILE] O NON DISPONIBILE, L'ALLERTA TERMINA
 4428;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
 4433;18;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio
 4434;20;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio
@@ -440,6 +447,7 @@ riga;colonna;tipo;posto;prima;dopo
 4443;17;nome;modello markdown;input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio
 4447;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
 4484;291;nome;modello markdown;input_number.vmc_master_offset_verifica_impiego_vmc;number.vmc_master_offset_verifica_impiego_vmc
+4490;58;testo;modello markdown;[NON CALCOLABILE] O [NON DISPONIBILE], L'ALLERTA TERMINA;[NON CALCOLABILE] O NON DISPONIBILE, L'ALLERTA TERMINA
 4509;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
 4514;18;nome;modello markdown;input_boolean.vmc_master_spia_velocita_1_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio
 4516;17;nome;modello markdown;input_boolean.vmc_master_spia_velocita_2_un_solo_avvio;binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio
@@ -514,6 +522,7 @@ riga;colonna;tipo;posto;prima;dopo
 4977;17;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
 5029;29;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
 5062;66;nome;modello markdown;input_boolean.vmc_master_spia_co2_o_voc;binary_sensor.vmc_master_spia_co2_o_voc
+5074;9;testo;modello markdown;"states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == ""[Non Disponibile]"" )";"(states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == ""Non disponibile"" and states('sensor.vmc_master_sensori_memorizzata') not in [""sconosciuto"", ""unknown"", """", ""unavailable"", ""Non disponibile""]) )"
 5088;23;nome;modello markdown;input_boolean.vmc_master_spia_co2_o_voc;binary_sensor.vmc_master_spia_co2_o_voc
 5091;19;nome;modello markdown;input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr;switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr
 5113;17;nome;condizione;input_boolean.vmc_master_opzioni_accendi_spegni_avvisi;switch.vmc_master_opzioni_accendi_spegni_avvisi
@@ -2393,7 +2402,7 @@ con la VMC ON-Line una notifica chiede di sceglierla.
 12729;19;sottomenu;voce 15;<strong>Nota VMC OFF-Line</strong>;"</pre></details><details><summary>Nota VMC OFF-Line</summary><pre style=""font-size: smaller;"">"
 12742;25;testo;modello markdown;(vedere la Nota Avvio di Home Assistant).;(vedere la Nota Avvio di Home Assistant, qui sotto).
 12746;19;sottomenu;voce 15;<strong>Nota VMC di nuovo ON-Line</strong>;"</pre></details><details><summary>Nota VMC di nuovo ON-Line</summary><pre style=""font-size: smaller;"">"
-12753;60;testo;modello markdown;Lo stesso compare se la VMC riparte da sola a velocità 1 dopo un taglio della corrente troppo breve per la rilevazione del Black-Out o avvenuto a Home Assistant spento (la sua velocità torna leggibile a velocità 1 senza un comando);Lo stesso compare anche dopo un taglio della corrente troppo breve per la rilevazione del Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile senza un comando)
+12753;60;testo;modello markdown;Lo stesso compare se la VMC riparte da sola a velocità 1 dopo un taglio della corrente troppo breve per la rilevazione del Black-Out o avvenuto a Home Assistant spento (la sua velocità torna leggibile a velocità 1 senza un comando);"Lo stesso compare anche dopo un taglio della corrente troppo breve per la rilevazione del Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile senza un comando; dei tasti della finestra Telecomando conta solo l'ultimo premuto)"
 12763;19;testo;modello markdown;si è appena avviato (per esempio dopo Cambia IP VMC), prima;si è appena avviato, prima
 12766;19;testo;modello markdown;(vedere la Nota Avvio di Home Assistant).;(vedere la Nota Avvio di Home Assistant, qui sotto).
 12786;19;sottomenu;voce 15;<strong>Nota Avvio di Home Assistant</strong>;"</pre></details><details><summary>Nota Avvio di Home Assistant</summary><pre style=""font-size: smaller;"">"
@@ -2659,7 +2668,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13626;21;testo;modello markdown;originali. Mentre l'automazione;Mentre l'integrazione
 13633;21;sottomenu;voce 17;- Congelamento ≤ -18 [°C];"</td></tr></table></details><details><summary>- Congelamento</summary><table><tr><td align=""justify"">"
 13634;21;sottomenu;voce 17;- VMC Sensori Int. Δ Temp. > 23 [°C]:;"</td></tr></table></details><details><summary>- VMC Sensori Int. Δ Temp. > 23 [°C]</summary><table><tr><td align=""justify"">"
-13634;277;testo;modello markdown;"la Velocità scelta resta); scegliere";"la Velocità scelta resta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1); scegliere"
+13634;277;testo;modello markdown;"la Velocità scelta resta); scegliere";"la Velocità scelta resta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1, pure prima che la Velocità scelta sia letta); scegliere"
 13635;21;sottomenu;voce 17;- Inquinanti (CO₂ e VOC):;"</td></tr></table></details><details><summary>- Inquinanti (CO₂ e VOC)</summary><table><tr><td align=""justify"">"
 13636;21;sottomenu;voce 17;- Sup. Lim. Δ PdR con Inquinanti:;"</td></tr></table></details><details><summary>- Sup. Lim. Δ PdR con Inquinanti</summary><table><tr><td align=""justify"">"
 13637;21;sottomenu;voce 17;- Sup. Lim. Δ PdR:;"</td></tr></table></details><details><summary>- Sup. Lim. Δ PdR</summary><table><tr><td align=""justify"">"
@@ -2668,9 +2677,9 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13640;21;sottomenu;voce 17;- Umidità: 28 Secondi;"</td></tr></table></details><details><summary>- Umidità</summary><table><tr><td align=""justify"">"
 13640;337;testo;modello markdown;un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3];un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3, voce 7]
 13641;21;sottomenu;voce 17;- Black-Out:;"</td></tr></table></details><details><summary>- Black-Out</summary><table><tr><td align=""justify"">"
-13641;159;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, scheda o App)
-13641;221;testo;modello markdown;(la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'automazione non la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi da sola a Velocità 1);(tranne una Velocità scelta dall'App uguale a quella che la VMC ha già: la lettura non cambia e Home Assistant non la vede)
-13641;539;testo;modello markdown;se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima lettura), la ripartenza vale come un Black-Out:;un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile senza un comando di un'altra Velocità mandato dopo l'ultima lettura) vale come un Black-Out:
+13641;159;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, telecomando della VMC o App)
+13641;221;testo;modello markdown;(la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'automazione non la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi da sola a Velocità 1);(tranne una Velocità scelta dal telecomando della VMC o dall'App uguale a quella che la VMC ha già: la lettura non cambia e Home Assistant non la vede)
+13641;539;testo;modello markdown;se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima lettura), la ripartenza vale come un Black-Out:;"un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile senza un comando di un'altra Velocità mandato dopo l'ultima lettura; dei tasti della finestra Telecomando conta solo l'ultimo premuto) vale come un Black-Out:"
 13641;1089;testo;modello markdown;"(automazione «VMC Master - Ripartenza della VMC»;";"(logica «Ripartenza della VMC» dell'integrazione;"
 13641;1139;testo;modello markdown;una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non si distingue dalla ripartenza);una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non viene riconosciuta come una scelta)
 13641;1534;testo;modello markdown;dello script della Fascia;della procedura della Fascia
@@ -2680,16 +2689,16 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13642;55;testo;modello markdown;avviso di aggiornamento del Package;avviso di aggiornamento dell'integrazione
 13644;21;sottomenu;voce 17;<b>CAMBIO MANUALE DELLA VELOCITÀ:</b>;"</td></tr></table></details><details><summary>Cambio manuale della velocità</summary><table><tr><td align=""justify"">"
 13644;64;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13645;78;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, scheda o App)
+13645;78;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, telecomando della VMC o App)
 13653;111;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13654;359;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13654;748;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13656;378;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13658;21;sottomenu;voce 17;"<table width=""100%"">";</details><details><summary>Cambio di velocità durante un'allerta (comportamento misurato)</summary>
-13662;417;testo;modello markdown;"resta la Velocità scelta); scegliere Velocità 1";"resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1); scegliere Velocità 1"
-13663;517;testo;modello markdown;che ha la sua ripresa)</td>;"che ha la sua ripresa); con la VMC partita da Velocità 0 la Velocità 1 scelta nell'attesa non annulla una Velocità scelta prima e non ancora memorizzata, che resta</td>"
-13664;236;testo;modello markdown;ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta);ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 0)
+13662;417;testo;modello markdown;"resta la Velocità scelta); scegliere Velocità 1";"resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1, pure prima che la Velocità scelta sia letta); scegliere Velocità 1"
+13663;517;testo;modello markdown;che ha la sua ripresa)</td>;"che ha la sua ripresa); con la VMC partita da Velocità 0 resta anche la Velocità 1 scelta nell'attesa (la ripresa a Velocità 0 non avviene)</td>"
+13664;236;testo;modello markdown;ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta);ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 0, pure prima che la Velocità scelta sia letta)
 13665;735;testo;modello markdown;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3], si ferma;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3, voce 7], si ferma
-13667;334;testo;modello markdown;"resta la Velocità scelta); la stessa Velocità di avvio";"resta la Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie la Velocità di avvio); la stessa Velocità di avvio"
+13667;334;testo;modello markdown;"resta la Velocità scelta); la stessa Velocità di avvio non cambia nulla";"resta la Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie la Velocità di avvio, pure prima che la Velocità scelta sia letta); la stessa Velocità di avvio non cambia nulla (scelta nell'attesa della fine Umidità non cambia nemmeno la Velocità già memorizzata, che resta)"
 13669;21;sottomenu;voce 17;"Esempio: la VMC è a Velocità 2 e la CO₂ sale;";</details><details><summary>Esempi</summary>
 13674;21;sottomenu;voce 17;<b>CALENDARIO:</b>;"</td></tr></table></details><details><summary>Calendario</summary><table><tr><td align=""justify"">"
 13674;173;testo;modello markdown;dello script della Fascia;della procedura della Fascia
@@ -2801,7 +2810,7 @@ Con un gruppo di Home Assistant il colore e il ritmo vanno a ogni sua lampadina:
 <br>• A fine fascia, dopo la Prova o eliminando la VMC la lampadina torna com'era; scegliendo un'altra lampadina, quella di prima torna com'era. Se in quel momento la lampadina non è disponibile o non risponde, torna com'era appena torna (eliminando la VMC, se prima Home Assistant si riavvia resta com'è).
 <br>• Con [Invio Segnale Luminoso] su OFF (anche dal Panic Button) la lampadina si spegne se in quel momento mostra il segnale o la Prova (se non risponde, appena torna; con un gruppo ogni sua lampadina); altrimenti resta com'è.
 <br>• Se la lampadina resta senza corrente (per esempio un Black-Out) o non risponde, il segnale riprende appena torna: riprova ogni 10 s (anche una chiamata senza risposta dopo 10 s) e rimette il colore se la lampadina si riaccende con il suo; con un gruppo, lampadina per lampadina.
-<br>• Se altri (un'app, una scena) cambiano il colore della lampadina o la rendono bianca, la VMC rimette il colore del segnale (al massimo 3 volte per colore); un colore vicino resta. Una Hue «gamut B» (le prime Hue, fino al 2015) mostra i bianchi mandati come colore sotto i 1300 K come il rosso e da 11300 K in su come l'azzurro: quei bianchi restano; un azzurro vicino che tende al verde lì appare biancastro e non resta.
+<br>• Se altri (un'app, una scena) cambiano il colore della lampadina o la rendono bianca, la VMC rimette il colore del segnale (al massimo 3 volte per colore); un colore vicino resta. Una Hue «gamut B» (le prime Hue, fino al 2015) mostra i bianchi mandati come colore fino a 1293 K come il rosso e da 11296 K in su come l'azzurro: quei bianchi restano. Lì un azzurro vicino che tende al verde appare biancastro: resta fino a 5 gradi di tinta con saturazione da 80 in su (con saturazione 60 fino a 2 gradi); da 6 gradi la VMC rimette il colore del segnale. Se entro 5 secondi da un comando del segnale l'app di una lampadina che mostra i colori pieni mette proprio il colore che mostra una «gamut B» (verde-lime al posto del verde, lavanda al posto dell'azzurro, rosso-arancio al posto del rosso, fino a 2 punti di distanza nel cerchio dei colori con la saturazione da 0 a 100), quel colore resta e la lampadina vale come una «gamut B» fino al prossimo colore del segnale: così risponde una «gamut B» con ZHA o MQTT.
 <br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo cambio di stato della VMC, anche dopo un riavvio. Con un gruppo, una sua lampadina spenta a mano resta spenta fino alla fine del segnale e poi resta come l'ha lasciata l'utente; le altre continuano e alla fine tornano com'erano. Spegnendo tutte le lampadine del gruppo, o il gruppo, il segnale va in pausa.
 <br>• [Segnale Luminoso in Corso] dice che cosa sta facendo la lampadina.
 <br>• Con [Invio Segnale Luminoso] su ON, la VMC ON-Line e nessuna lampadina scelta compare una sola notifica, che sparisce scegliendo la lampadina o spegnendo [Invio Segnale Luminoso]. Se tutte le lampadine a colori sono già scelte in altre VMC, la notifica lo dice e spiega come liberarne una.

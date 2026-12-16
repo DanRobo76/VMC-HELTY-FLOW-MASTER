@@ -75,8 +75,28 @@ from .traduci_jinja import NonTraducibile
 # serie sopra sommate, stessi testi).
 # Unione 10.3.13 (Rimando della Scelta, RCN|696): il modello nuovo del Rimando (la variabile ``nuovi_in_viaggio``)
 # sposta di 1 dal quinto all'ultimo (stessi testi, controllato modello per modello).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0391", "m0398", "m0402", "m0403", "m0406", "m0407", "m0437",
-              "m0906", "m1075"]
+# 10.3.14 (C2-N5): m0906 -> m0910 e m1075 -> m1079 (4 testi nuovi prima: i nomi dei due passi nuovi dei cicli di
+# ripetizione, con 4,05 e 5,05 Secondi)
+# Unione 10.3.14 (C1-N1, C1-N4, C1-N8 con C2-N5): m0910 -> m0916 e m1079 -> m1085 (6 testi nuovi prima, della fine
+# delle allerte; stessi testi, controllato modello per modello)
+# 10.3.14 (audit della 10.3.13 pubblicata, C1-N9, C1-N7, RZD|2108 e giro di 4,05 s del Rimando della Scelta, C1-N6,
+# C1-N2): i 20 testi nuovi spostano di 8 dal quinto al decimo, di 10 l'undicesimo e di 20 gli ultimi due (stessi testi,
+# controllato modello per modello contro la 10.3.13).
+# Unione 10.3.14 (F1, F3, F4, F5 con F2): dalla 10.3.13 +8 dal quinto al decimo, +11 l'undicesimo e +28 gli ultimi
+# due (stessi testi, controllato modello per modello contro la 10.3.13 e il ramo di F2 con il test temporaneo
+# test_zz_dump_f2.py di F2, poi tolto).
+# 10.3.14 (R2, Velocità 0 nello stesso decimo del comando): +1 dal quinto all'undicesimo e +23 gli ultimi due (stessi
+# testi, controllato modello per modello contro il codice di prima: stesso sorgente)
+# 10.3.14 (correzione R1 del Registro Comandi e Scelte, classe R2): il modello nuovo del Registro (la variabile
+# ``tasto_non_eseguito``) sposta di 1 dal quinto all'ultimo (spostamento uguale per tutti; testi non ricontrollati
+# modello per modello). 10.3.14 (correzione R1, Inquinanti: tasto della finestra Telecomando mai letto): i 4 modelli
+# nuovi della fine degli Inquinanti spostano di 4 gli ultimi due.
+# Unione 10.3.14 di R1 con R2: +2 dal quinto all'undicesimo e +28 gli ultimi due (13 testi identici, nello stesso
+# ordine, a quelli dell'unione con F2: controllato modello per modello con il test temporaneo di F2).
+# 10.3.14 (verifica finale, W-2 e W-3): il modello nuovo del Rimando della Scelta (``zero_vista`` del primo giro) sposta
+# di 1 dal quinto all'ultimo (stessi testi).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0402", "m0409", "m0413", "m0414", "m0417", "m0418", "m0451",
+              "m0963", "m1132"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

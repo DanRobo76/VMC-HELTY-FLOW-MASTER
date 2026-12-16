@@ -1257,7 +1257,7 @@ async def _corsa_ciclo(
                 hass.loop.call_later(0.5, applica)
             return True
 
-        async def comando_fedele(chiamata: ServiceCall) -> None:
+        async def comando_fedele(chiamata: ServiceCall) -> bool:
             """Fase 4: lo shell_command come quello vero. I comandi per la VMC come
             ``comando``; il cambio del nome arriva alla VMC solo con un nome valido
             (come il file .sh, vedi test_comandi_vmc.py); il cambio dell'IP, un nome
@@ -1265,25 +1265,30 @@ async def _corsa_ciclo(
             dura)."""
             tipo = _COMANDI_FEDELI[chiamata.service]
             if tipo == COMANDO_VMC:
-                await nc(VELOCITA.get(chiamata.service))
-            elif tipo == COMANDO_NOME:
+                return await nc(VELOCITA.get(chiamata.service))
+            if tipo == COMANDO_NOME:
                 stato = hass.states.get("input_text.vmc_master_nome_da_inserire")
                 valore = stato.state if stato is not None else "unknown"
                 pulito = valore.replace('"', "").replace("\\", "")
                 if nome_valido(shlex.split(f'"{pulito}"')) is not None:
-                    await nc(None)
+                    return await nc(None)
+            return True
 
-        async def comando(chiamata: ServiceCall) -> None:
+        def risposta(arrivato: bool) -> ServiceResponse:
+            """10.3.14 (C2-N5): la risposta dello shell_command (returncode 0 = comando
+            arrivato alla VMC, 1 = nc non riesce: VMC spenta); i cicli di ripetizione la leggono."""
+            return {"stdout": "", "stderr": "", "returncode": 0 if arrivato else 1}
+
+        async def comando(chiamata: ServiceCall) -> ServiceResponse:
             """shell_command: il comando dura un attimo (o il timeout di nc con la VMC
             spenta) e la VMC cambia velocità mezzo secondo dopo."""
             annota_chiamata(chiamata)
             if fedeli:
-                await comando_fedele(chiamata)
-                return
+                return risposta(await comando_fedele(chiamata))
             codice = VELOCITA.get(chiamata.service)
             if not vmc.accesa:
                 await asyncio.sleep(3)
-                return
+                return risposta(False)
             await asyncio.sleep(0.05)
             if codice is not None:
 
@@ -1292,6 +1297,7 @@ async def _corsa_ciclo(
                         vmc.velocita = codice
 
                 hass.loop.call_later(0.5, applica)
+            return risposta(True)
 
         async def aggiorna(chiamata: ServiceCall) -> None:
             """homeassistant.update_entity: i sensori della VMC si rileggono dalla VMC
@@ -1308,7 +1314,9 @@ async def _corsa_ciclo(
             return {"statistics": {}}
 
         for nome in pkg["shell_command"]:
-            hass.services.async_register("shell_command", nome, comando)
+            hass.services.async_register(
+                "shell_command", nome, comando, supports_response=SupportsResponse.OPTIONAL
+            )
         for dominio, servizio in FINTI:
             hass.services.async_register(dominio, servizio, finto)
         hass.services.async_register(

@@ -403,36 +403,41 @@ IMMAGINI = "https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/ma
 CORREZIONI_10312 = (
     # 10.3.13 (B1-X4 dell'audit della 10.3.12): la velocità dell'allerta scelta nell'attesa della
     # fine allerta non annulla la Velocità scelta durante l'allerta e non ancora memorizzata, che
-    # resta [Foglio Logiche D6, E6, F6]
+    # resta [Foglio Logiche D6, E6, F6]; 10.3.14 (C1-N3, C1-N1, C1-N4 dell'audit della 10.3.13): anche
+    # prima che la Velocità scelta sia letta; l'avvio dell'Umidità scelto nell'attesa non cambia la
+    # memoria; con gli Inquinanti partiti da Velocità 0 la Velocità 1 scelta nell'attesa resta (A28)
     Testo(
         "la Velocità scelta resta); scegliere",
         "la Velocità scelta resta, anche se poi nell'attesa della fine allerta si sceglie"
-        " Velocità 1); scegliere",
+        " Velocità 1, pure prima che la Velocità scelta sia letta); scegliere",
     ),
     Testo(
         "resta la Velocità scelta); scegliere Velocità 1",
         "resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie"
-        " Velocità 1); scegliere Velocità 1",
+        " Velocità 1, pure prima che la Velocità scelta sia letta); scegliere Velocità 1",
     ),
     Testo(
         "che ha la sua ripresa)</td>",
-        "che ha la sua ripresa); con la VMC partita da Velocità 0 la Velocità 1 scelta"
-        " nell'attesa non annulla una Velocità scelta prima e non ancora memorizzata, che"
-        " resta</td>",
+        "che ha la sua ripresa); con la VMC partita da Velocità 0 resta anche la Velocità 1"
+        " scelta nell'attesa (la ripresa a Velocità 0 non avviene)</td>",
     ),
     Testo(
         "ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta"
         " la Velocità scelta)",
         "ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta"
         " la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie"
-        " Velocità 0)",
+        " Velocità 0, pure prima che la Velocità scelta sia letta)",
     ),
     Testo(
-        "resta la Velocità scelta); la stessa Velocità di avvio",
+        "resta la Velocità scelta); la stessa Velocità di avvio non cambia nulla",
         "resta la Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie"
-        " la Velocità di avvio); la stessa Velocità di avvio",
+        " la Velocità di avvio, pure prima che la Velocità scelta sia letta); la stessa"
+        " Velocità di avvio non cambia nulla (scelta nell'attesa della fine Umidità non"
+        " cambia nemmeno la Velocità già memorizzata, che resta)",
     ),
-    Testo("(Telecomando, scheda o App)", "(finestra Telecomando, scheda o App)", 2),
+    # 10.3.14 (regola del proprietario): i tasti delle velocità in Home Assistant sono solo la finestra
+    # Telecomando; la scelta arriva da lì, dal telecomando della VMC o dall'App (Registro Comandi e Scelte)
+    Testo("(Telecomando, scheda o App)", "(finestra Telecomando, telecomando della VMC o App)", 2),
     Testo(
         "(per esempio con il Telecomando)", "(per esempio con la finestra Telecomando)"
     ),
@@ -440,9 +445,12 @@ CORREZIONI_10312 = (
         "(la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'automazione non"
         " la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi"
         " da sola a Velocità 1)",
-        "(tranne una Velocità scelta dall'App uguale a quella che la VMC ha già: la lettura"
-        " non cambia e Home Assistant non la vede)",
+        "(tranne una Velocità scelta dal telecomando della VMC o dall'App uguale a quella che"
+        " la VMC ha già: la lettura non cambia e Home Assistant non la vede)",
     ),
+    # 10.3.14 (audit C2-N2 della 10.3.13): dei tasti della finestra Telecomando la Ripartenza della
+    # VMC guarda solo l'ultimo premuto (un tasto di un'altra velocità e poi quello della velocità
+    # di prima non la fermano)
     Testo(
         "se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve"
         " per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna"
@@ -450,7 +458,8 @@ CORREZIONI_10312 = (
         " lettura), la ripartenza vale come un Black-Out:",
         "un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant"
         " spento (la velocità della VMC torna leggibile senza un comando di un'altra"
-        " Velocità mandato dopo l'ultima lettura) vale come un Black-Out:",
+        " Velocità mandato dopo l'ultima lettura; dei tasti della finestra Telecomando conta"
+        " solo l'ultimo premuto) vale come un Black-Out:",
     ),
     Testo(
         "una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si"
@@ -983,14 +992,16 @@ TESTI = (
     *CORREZIONI_10312,
     *CORREZIONI_10313,
     # 10.3.12 (A5-R2, A2-N3): la Nota VMC di nuovo ON-Line della voce 1, senza «la VMC riparte
-    # da sola a velocità 1» (regola 4 del proprietario)
+    # da sola a velocità 1» (regola 4 del proprietario); 10.3.14 (audit C2-N2 della 10.3.13): dei
+    # tasti della finestra Telecomando conta solo l'ultimo premuto
     Testo(
         "Lo stesso compare se la VMC riparte da sola a velocità 1 dopo un taglio della corrente"
         " troppo breve per la rilevazione del Black-Out o avvenuto a Home Assistant spento (la"
         " sua velocità torna leggibile a velocità 1 senza un comando)",
         "Lo stesso compare anche dopo un taglio della corrente troppo breve per la rilevazione"
         " del Black-Out o avvenuto a Home Assistant spento (la velocità della VMC torna"
-        " leggibile senza un comando)",
+        " leggibile senza un comando; dei tasti della finestra Telecomando conta solo l'ultimo"
+        " premuto)",
     ),
     # 10.3.12 (A5 §4): i tasti della scheda sono la «finestra Telecomando» (il telecomando
     # fisico è il «telecomando della VMC»): voci 2 e 3; niente «camera» negli esempi (voce 8)
@@ -998,6 +1009,23 @@ TESTI = (
     Testo("- Locale Camera: -5°C", "- Zona Notte: -5°C"),
     # 10.3.12 (O1): le immagini da VMC-HELTY-FLOW-MASTER (vedi IMMAGINI)
     Testo(IMMAGINI_DI_PRIMA, IMMAGINI, 75),
+    # 10.3.14 (classe di N-C4-1, audit della 10.3.13): con il dato mancante i Punti di Rugiada e la
+    # Verifica Lim. Δ P. di Rugiada dicono «Non disponibile» (non più «[Non Disponibile]», valore
+    # che il Pannello non conosce). Il Msg 24 compare come prima: con il Lim. Δ PdR «Non
+    # disponibile» per il dato mancante, non quando manca la lettura delle sonde della VMC
+    # (sensori memorizzata), che dà anch'essa «Non disponibile»
+    Testo(
+        "[NON CALCOLABILE] O [NON DISPONIBILE], L'ALLERTA TERMINA",
+        "[NON CALCOLABILE] O NON DISPONIBILE, L'ALLERTA TERMINA",
+        8,
+    ),
+    Testo(
+        "states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') =="
+        ' "[Non Disponibile]" )',
+        "(states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') =="
+        ' "Non disponibile" and states(\'sensor.vmc_master_sensori_memorizzata\') not in'
+        ' ["sconosciuto", "unknown", "", "unavailable", "Non disponibile"]) )',
+    ),
 )
 # Fra due parole del testo: uno spazio, oppure un a capo con il rientro (mai una riga vuota)
 _SPAZIO = r"(?:[ \t]+|[ \t]*\r?\n[ \t]*)"
@@ -1225,13 +1253,27 @@ def _voce_segnale() -> tuple[str, ...]:
         # pubblicata, B3-N3): il limite delle Hue «gamut B» (segnale.TINTE_DEI_BIANCHI,
         # TOLLERANZA_RESA), che mostrano quei bianchi come il rosso e l'azzurro del segnale; B3-N2:
         # un azzurro vicino verso il verde (da 6 gradi) una «gamut B» lo mostra come un bianco
-        # freddo (segnale.vicino_tagliato) e si rimette
+        # freddo (segnale.vicino_tagliato) e si rimette; 10.3.14 (audit della 10.3.13
+        # pubblicata, C3-N2): i numeri esatti del motore (prima «sotto i 1300 K», «da 11300 K» e
+        # «non resta»: restavano i bianchi fino a 1293 K e da 11296 K, e l'azzurro vicino verso
+        # il verde fino a 5 gradi), controllati da tests/test_v10314_segnale_gamut.py; C3-N1: il
+        # limite della resa «gamut B» scritta dalla sua app entro 5 s da un comando
+        # (segnale.RICORDO_CHIAMATE_SECONDI) su una lampadina che mostra i colori pieni, entro 2
+        # (segnale.TOLLERANZA_RICONOSCIMENTO): è quello che scrive una «gamut B» di
+        # un'integrazione ottimista (segnale._chiesto), non si distingue
         "<br>• Se altri (un'app, una scena) cambiano il colore della lampadina o la rendono"
         f" bianca, la VMC rimette il colore del segnale (al massimo {s.CORREZIONI_MAX} volte per"
         " colore); un colore vicino resta. Una Hue «gamut B» (le prime Hue, fino al 2015)"
-        " mostra i bianchi mandati come colore sotto i 1300 K come il rosso e da 11300 K in su"
-        " come l'azzurro: quei bianchi restano; un azzurro vicino che tende al verde lì appare"
-        " biancastro e non resta.",
+        " mostra i bianchi mandati come colore fino a 1293 K come il rosso e da 11296 K in su"
+        " come l'azzurro: quei bianchi restano. Lì un azzurro vicino che tende al verde appare"
+        " biancastro: resta fino a 5 gradi di tinta con saturazione da 80 in su (con"
+        " saturazione 60 fino a 2 gradi); da 6 gradi la VMC rimette il colore del segnale."
+        " Se entro 5 secondi da un comando del segnale l'app di una lampadina che mostra i"
+        " colori pieni mette proprio il colore che mostra una «gamut B» (verde-lime al posto"
+        " del verde, lavanda al posto dell'azzurro, rosso-arancio al posto del rosso, fino a 2"
+        " punti di distanza nel cerchio dei colori con la saturazione da 0 a 100), quel colore"
+        " resta e la lampadina vale come una «gamut B» fino al prossimo colore del segnale:"
+        " così risponde una «gamut B» con ZHA o MQTT.",
         # 10.3.7 (decisione del proprietario «Resta spenta, le altre vanno»)
         "<br>• Se la lampadina viene spenta a mano il segnale va in pausa fino al prossimo"
         " cambio di stato della VMC, anche dopo un riavvio. Con un gruppo, una sua lampadina"
@@ -1318,8 +1360,10 @@ COMMENTI = (
     # 10.3.11 (correzioni dell'audit della 10.3.9: voci 1, 19, 20, 22, 23, immagine 23) e con la
     # 10.3.12 (correzioni dell'audit della 10.3.11: immagini, voci 1, 2, 3, 8, 17, pulizia della
     # cronologia) e con la 10.3.13 (correzioni dell'audit della 10.3.12 pubblicata: voci 17 e 23, riquadro di
-    # conferma della pulizia): la sua versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.13]"),
+    # conferma della pulizia) e con la 10.3.14 (correzioni dell'audit 1:1 della 10.3.13 pubblicata: Punti di
+    # Rugiada «Non disponibile», finestra Telecomando, fine delle allerte, Segnale Luminoso): la sua versione (la
+    # scheda del package resta quella della 9.0.0b44)
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.14]"),
 )
 _CORNICE = re.compile(r"( +)#")
 

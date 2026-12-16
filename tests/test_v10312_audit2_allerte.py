@@ -47,6 +47,7 @@ from homeassistant.helpers.template import Template, result_as_boolean
 from homeassistant.util import dt as dt_util
 from homeassistant.util import yaml as hay
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from tests.test_v10314_ripetizione_cadenza import registra_comando
 
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vmc_master" / "package"
 LETTA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
@@ -211,13 +212,19 @@ def test_n1_controllo_gli_altri_cicli_come_a1r2() -> None:
     come la correzione A1-R2: la scelta registrata dopo il comando li ferma, qualunque velocità. 10.3.13 (audit B1-N1):
     tranne i 21 cicli del riavvio degli Inquinanti e del ritorno dell'Umidità alla velocità di avvio (Foglio Logiche
     A27, eccezioni): la scelta li ferma salvo la Velocità 0 (prova in tests/test_v10313_allerte.py). 10.3.13 (audit
-    B1-X4): +1, il ciclo della velocità tenuta alla fine delle allerte con un'attesa (la scelta lo ferma)."""
+    B1-X4): +1, il ciclo della velocità tenuta alla fine delle allerte con un'attesa (la scelta lo ferma). 10.3.14 (R2):
+    nei 27 cicli di avvio da Velocità 0 degli Inquinanti (10) e dell'Umidità (17) la scelta li ferma anche con la
+    Velocità 0 registrata nello stesso decimo di secondo del comando (prova in tests/test_v10312_conferma.py)."""
+    from tests.test_v10312_conferma import SCELTA_ZERO
+
     altri = [c for c in _cicli() if c not in _delle_allerte()]
     assert len(altri) + len(_delle_allerte()) == 212
     salvo_0 = [c for c in altri if _scelta_salvo("00000") in c["fine"]]
     assert len(salvo_0) == 21
+    zero = [c for c in altri if f" or {SCELTA_ZERO}" in c["fine"]]
+    assert len(zero) == 27 and not [c for c in zero if c in salvo_0]
     assert all(f" or {SCELTA_DOPO}" in c["fine"] and f"(states('{SCELTA}').split('|')[0]" not in c["fine"]
-               for c in altri if c not in salvo_0)
+               for c in altri if c not in salvo_0 and c not in zero)
 
 
 def _stati_del_ciclo(hass: HomeAssistant, vel_prima: str) -> None:
@@ -341,7 +348,7 @@ async def _ciclo_vero(hass: HomeAssistant, freezer, c: dict[str, Any], prima: st
             hass.states.async_set(e, "off")
 
     for nome in COMANDI:
-        hass.services.async_register("shell_command", f"vmc_master_{nome}", comando)
+        registra_comando(hass, f"vmc_master_{nome}", comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     hass.services.async_register("homeassistant", "update_entity", niente)
     hass.services.async_register("input_boolean", "turn_on", accendi)
     hass.services.async_register("input_boolean", "turn_off", spegni)
@@ -419,7 +426,7 @@ async def _prepara(hass: HomeAssistant, allerta: str | None, esegue: bool = True
             chiamati.append(chiamata.service)
 
         for servizio in R.SERVIZI:
-            hass.services.async_register("shell_command", servizio, comando)
+            registra_comando(hass, servizio, comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     return chiamati
 
 
@@ -764,7 +771,8 @@ def test_n4_la_memoria_nuova_si_accende_prima_di_spegnere_le_altre() -> None:
     sequenza = _ramo("Congelamento OFF")["sequence"]
     (k,) = [k for k, passo in enumerate(sequenza) if "scelta_fine_congelamento" in passo.get("variables", {})]
     cambio, ripristino = sequenza[k + 1], sequenza[k + 2]
-    assert ripristino["alias"] == "Ripristino Velocità" and k == 1
+    assert ripristino["alias"] == "Ripristino Velocità"
+    assert sequenza[k - 1]["alias"].lstrip().startswith("Calendario in transizione")
     assert [p["action"] for p in cambio["then"]] == ["input_boolean.turn_on", "input_boolean.turn_off"]
     assert "scelta_fine_congelamento ~ '_congelamento'" in cambio["then"][0]["target"]["entity_id"]
     assert "reject('eq'" in cambio["then"][1]["target"]["entity_id"]

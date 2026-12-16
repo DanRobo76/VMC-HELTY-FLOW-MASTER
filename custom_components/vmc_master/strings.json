@@ -101,6 +101,7 @@
       "ip_non_valido": "Invalid IP: four numbers from 0 to 255 separated by dots, without leading zeros.\n0.x.x.x, 127.x.x.x, 169.254.x.x and the addresses from 224.0.0.0 up are not allowed.",
       "ip_in_uso": "IP already used by another unit.",
       "non_e_una_vmc": "A device that is not a unit answers at this IP (for example the router): it does not answer like a unit on port 5001. Check the unit's IP.",
+      "vmc_senza_nome": "The unit answers at this IP but not with its name yet (it has just been switched on): wait a few seconds and try again.",
       "motore": "{errore}",
       "password_server_mancante": "Enter the password of the {rete_del_server} network.",
       "ip_non_risponde_riavvia": "The unit does not answer at this IP. Switch it off and on from its switch so it takes the reserved IP, then press Submit again.",
@@ -158,6 +159,7 @@
       "ip_in_uso": "IP already used by another unit.",
       "ip_non_risponde": "The unit does not answer at this IP on port 5001. Check the IP; to save it anyway press Submit again.",
       "ip_altro_dispositivo": "A device that is not a unit answers at this IP (it does not answer like a unit on port 5001). Check the IP.",
+      "vmc_senza_nome": "The unit answers at this IP but not with its name yet (it has just been switched on): wait a few seconds and try again.",
       "ip_nome_diverso": "Unit «{nome_letto}» answers at this IP, not {titolo}. Check the IP. If the name was changed in the Air Guard app, press Submit again to save it."
     },
     "abort": {

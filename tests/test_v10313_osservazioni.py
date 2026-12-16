@@ -260,18 +260,21 @@ def _stati_inquinanti(adesso: float, **letture: float) -> dict[str, str]:
             LETTURE: _letture(v0=adesso - 60, v1=adesso - 30, **letture)}
 
 
-async def test_b1x4_inquinanti_velocita_1_nell_attesa_resta_la_velocita_scelta(hass: HomeAssistant) -> None:
-    """Velocità 3 scelta nell'attesa della fine e non memorizzata, poi Velocità 1: la VMC torna alla Velocità 3, che resta
-    (prima: Velocità 0, il ritorno degli Inquinanti partiti da Velocità 0)."""
+async def test_b1x4_inquinanti_velocita_1_nell_attesa_resta_la_velocita_1(hass: HomeAssistant) -> None:
+    """Velocità 3 scelta nell'attesa della fine e non memorizzata, poi Velocità 1: 10.3.14 (audit della 10.3.13
+    pubblicata, C1-N4, decisione del proprietario: Foglio A28 N.B. alla lettera) la Velocità 1 scelta nell'attesa della
+    ripresa resta e la ripresa non avviene (10.3.13: la VMC tornava alla Velocità 3; 10.3.12: Velocità 0)."""
     adesso = time.time()
     comandi = await _esegui_trigger(hass, "inquinanti_co2_voc_off", _stati_inquinanti(adesso, v3=adesso + 1))
-    assert comandi[:1] == ["vmc_master_velocita_3"]
+    assert comandi == []
 
 
-async def test_b1x4_inquinanti_niente_in_sospeso_torna_a_velocita_0(hass: HomeAssistant) -> None:
+async def test_b1x4_inquinanti_solo_velocita_1_nell_attesa_resta(hass: HomeAssistant) -> None:
+    """10.3.14 (C1-N4, Foglio A28 N.B.): anche senza altre scelte, la Velocità 1 scelta nell'attesa della ripresa resta
+    (prima la ripresa portava la VMC a Velocità 0)."""
     adesso = time.time()
     comandi = await _esegui_trigger(hass, "inquinanti_co2_voc_off", _stati_inquinanti(adesso))
-    assert comandi[:1] == ["vmc_master_velocita_0"]
+    assert comandi == []
 
 
 # ------------------------------------------------------------------------------------------------ B1-X4 Umidità
@@ -355,10 +358,11 @@ def _passo(alias: str) -> dict[str, Any]:
 @pytest.mark.parametrize(
     ("tid", "stati", "atteso"),
     [("Rip. Vel. 3 No PdR", "pdr", "Velocità 2"), ("Rip. Vel. 3 No PdR", "pdr_niente", ""),
-     ("inquinanti_co2_voc_off", "inquinanti", "Velocità 3"), ("spia_umidita_off", "umidita", "Velocità 3"),
+     ("inquinanti_co2_voc_off", "inquinanti", ""), ("spia_umidita_off", "umidita", "Velocità 3"),
      ("spia_umidita_off", "umidita_niente", "")])
 async def test_b1x4_modelli_uguali_nel_motore_nativo(hass: HomeAssistant, tid: str, stati: str, atteso: str) -> None:
-    """I modelli nuovi resi da Home Assistant e dal codice tradotto della modalità nativa danno lo stesso risultato."""
+    """I modelli nuovi resi da Home Assistant e dal codice tradotto della modalità nativa danno lo stesso risultato.
+    10.3.14 (C1-N4): la fine degli Inquinanti non usa più questo passo (la Velocità 1 scelta nell'attesa resta, A28)."""
     adesso = time.time()
     tabella = {"pdr": _stati_pdr(adesso, v2=adesso + 1), "pdr_niente": _stati_pdr(adesso),
                "inquinanti": _stati_inquinanti(adesso, v3=adesso + 1), "umidita": _stati_umidita(adesso, v3=adesso + 1),

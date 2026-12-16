@@ -22,8 +22,9 @@ from typing import Any
 from homeassistant.util import yaml as hay
 
 from tests.test_b40 import FASCIA58
-from tests.test_v10312_conferma import DOPO_RAGGIUNTA
+from tests.test_v10312_conferma import DOPO_RAGGIUNTA, DOPO_RAGGIUNTA_ZERO
 from tests.test_v10312_conferma import MEMORIA as MEMORIA_10312
+from tests.test_v10314_ripetizione_cadenza import ATTESA_3, ATTESA_4, ESITO, ORA_INVIO_COMANDO, rilettura_se_arrivato
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 LETTURA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
@@ -36,8 +37,9 @@ ETICHETTA = {
 # 10.3.12 (A1-R2): con la velocita' anche l'ora del comando (tests/test_v10312_conferma.py)
 MEMORIA = MEMORIA_10312
 UNO = {"delay": {"hours": 0, "minutes": 0, "seconds": 1, "milliseconds": 0}}
-TRE = {"delay": {"hours": 0, "minutes": 0, "seconds": 3, "milliseconds": 0}}
-QUATTRO = {"delay": {"hours": 0, "minutes": 0, "seconds": 4, "milliseconds": 0}}
+# 10.3.14 (C2-N5): dopo la rilettura si aspetta fino a 4,05 s (5,05 s) dall'invio del comando, al massimo 3 s (4 s)
+TRE = ATTESA_3
+QUATTRO = ATTESA_4
 RILETTURA = {
     "action": "homeassistant.update_entity",
     "target": {"entity_id": "sensor.vmc_master_status_ventola"},
@@ -58,12 +60,15 @@ LETTURA_PERSA_IN_FASCIA = (
     "states('input_number.vmc_master_attesa_blackout_rilevazione') | int(32) and (" + FASCIA + "))")
 
 
-def _fine(etichetta: str, fascia: bool = True) -> str:
+def _fine(etichetta: str, fascia: bool = True, zero: bool = False) -> str:
     # b40 (fascia58): i cicli fuori Fascia si fermano quando inizia una Fascia con la velocita' non leggibile
     persa = f" or {LETTURA_PERSA_IN_FASCIA}" if fascia else f" or {FASCIA58}"
-    # 10.3.12: velocita' raggiunta letta dopo il comando, scelta dell'utente registrata dopo il comando (A2-R2, A1-R2)
-    assert DOPO_RAGGIUNTA.startswith(" and ") and f" or {UTENTE} or " in DOPO_RAGGIUNTA
-    return f"{{{{ states('{LETTURA}') == '{etichetta}'{DOPO_RAGGIUNTA} or {BLACK_OUT}{persa} }}}}"
+    # 10.3.12: velocita' raggiunta letta dopo il comando, scelta dell'utente registrata dopo il comando (A2-R2, A1-R2);
+    # 10.3.14 (R2, ``zero``): nei cicli di avvio degli Inquinanti da Velocità 0 la scelta della Velocità 0 conta anche
+    # nello stesso decimo di secondo del comando
+    dopo = DOPO_RAGGIUNTA_ZERO if zero else DOPO_RAGGIUNTA
+    assert dopo.startswith(" and ") and f" or {UTENTE} or " in dopo
+    return f"{{{{ states('{LETTURA}') == '{etichetta}'{dopo} or {BLACK_OUT}{persa} }}}}"
 
 
 def _automazione() -> dict[str, Any]:
@@ -107,17 +112,23 @@ def _coppie(nodo: Any) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
             yield from _coppie(valore)
 
 
-def _ciclo_standard(precedente: dict[str, Any], passo: dict[str, Any], fascia: bool = True) -> str:
+def _ciclo_standard(precedente: dict[str, Any], passo: dict[str, Any], fascia: bool = True,
+                    zero: bool = False) -> str:
     """La forma esatta del ciclo standard (fascia: ramo che puo' girare anche in Fascia, b39); restituisce il nome del
     comando."""
     assert precedente.get("variables") == MEMORIA
     ciclo = passo["repeat"]
     assert set(ciclo) == {"sequence", "until"}
-    comando, uno, rilettura, tre = ciclo["sequence"]
-    assert set(comando) == {"data", "action"} and comando["data"] == {}
+    ora, comando, se, tre = ciclo["sequence"]
+    # 10.3.14 (C2-N5): l'ora dell'invio del comando e l'esito azzerato, il comando con la risposta nell'esito, 1 s e
+    # rilettura solo con il comando arrivato
+    assert ora["variables"] == ORA_INVIO_COMANDO
+    uno, rilettura = rilettura_se_arrivato(se)
+    assert set(comando) == {"data", "action", "response_variable"} and comando["data"] == {}
+    assert comando["response_variable"] == ESITO
     nome = comando["action"].removeprefix("shell_command.vmc_master_")
     assert (uno, rilettura, tre) == (UNO, RILETTURA, TRE)
-    assert ciclo["until"] == [{"condition": "template", "value_template": _fine(ETICHETTA[nome], fascia)}]
+    assert ciclo["until"] == [{"condition": "template", "value_template": _fine(ETICHETTA[nome], fascia, zero)}]
     return nome
 
 
@@ -199,13 +210,15 @@ def test_ogni_ciclo_dell_automazione_ha_la_rilettura_immediata() -> None:
         ((precedente, passo),) = list(_coppie(rami[ident]["sequence"]))
         assert precedente.get("variables") == MEMORIA or ident == "Rip. Free Cool./Heat. No PdR", ident
         sequenza = passo["repeat"]["sequence"]
-        assert "if" in sequenza[-4], ident
-        assert sequenza[-3:] == [UNO, RILETTURA, TRE], ident
+        # 10.3.14 (C2-N5): 1 s e rilettura solo con il comando arrivato (un passo «if» prima dell'attesa)
+        assert "if" in sequenza[-3], ident
+        assert [*rilettura_se_arrivato(sequenza[-2]), sequenza[-1]] == [UNO, RILETTURA, TRE], ident
         assert all(dentro for _, dentro in _comandi(rami[ident])), ident
     senza = [c for _, c in _coppie(dati["actions"])
-             if not any(p.get("action") == "homeassistant.update_entity" for p in c["repeat"]["sequence"])]
+             if "'action': 'homeassistant.update_entity'" not in str(c["repeat"]["sequence"])]
     assert senza == []
-    finali = [c["repeat"]["sequence"][-3:] for _, c in _coppie(dati["actions"])
+    finali = [[*rilettura_se_arrivato(c["repeat"]["sequence"][-2]), c["repeat"]["sequence"][-1]]
+              for _, c in _coppie(dati["actions"])
               if "else 'Free Cooling')" in c["repeat"]["until"][0]["value_template"]]
     assert finali.count([UNO, RILETTURA, TRE]) == 2  # Rip. Free Cool./Heat. No PdR, fine Inquinanti in Free
     assert finali.count([UNO, RILETTURA, QUATTRO]) == 1  # fine Umidita' in Free
@@ -240,4 +253,5 @@ def test_inquinanti_on_iperventilazione_ciclo_delle_spie_prima() -> None:
         assert spie["alias"] == "Ripeti FInchè Le Spie rispettano Le Regole", nome
         assert not list(_comandi(spie)), nome
         attesi = "velocita_" + nome if nome.isdigit() else nome.lower()
-        assert _ciclo_standard(memoria, comando) == attesi, nome
+        # 10.3.14 (R2): ciclo di avvio degli Inquinanti da Velocità 0, Velocità 0 anche nello stesso decimo del comando
+        assert _ciclo_standard(memoria, comando, zero=True) == attesi, nome

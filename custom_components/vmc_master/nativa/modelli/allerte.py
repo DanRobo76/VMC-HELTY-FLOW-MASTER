@@ -220,7 +220,7 @@ def alert_monitoraggio_pdr(L: Lettore) -> str:
         return "Non disponibile"
     if pdr == "Se ne sconsiglia l'impiego":
         return "Allerta"
-    if pdr in ("[Non Calcolabile]", "[Non Disponibile]"):
+    if pdr in ("[Non Calcolabile]", "Non disponibile"):
         return pdr
     return "Nessuna Allerta"
 

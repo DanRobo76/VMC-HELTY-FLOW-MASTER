@@ -190,10 +190,14 @@ DOPO_N2 = ("{{ (ora - comandi[a[1] | int] >= 20 or comandi[a[1] | int] < eseguit
 def test_n2_le_due_condizioni_della_scelta() -> None:
     """Le due condizioni della scelta del Registro (lettura valida -> valida, prima lettura dopo letture fallite) hanno
     la stessa forma; 10.3.13: nessuna velocità in viaggio con la velocità letta, né la forma di 544baef né quella della
-    10.3.12."""
+    10.3.12; 10.3.14 (correzione R1 del Registro, classe R2: lettura arrivata dopo un tasto della finestra Telecomando
+    non ancora eseguito): anche niente tasto della finestra Telecomando ancora non eseguito (``tasto_non_eseguito``),
+    nelle due condizioni."""
     condizione = _registro()["actions"][1]["choose"][2]["conditions"][0]["value_template"]
-    assert condizione.count("{{ spiegata < 0 }}") == 2 and PRIMA_N2 not in condizione and DOPO_N2 not in condizione
+    assert condizione.count("{{ spiegata < 0 and not tasto_non_eseguito }}") == 2
+    assert PRIMA_N2 not in condizione and DOPO_N2 not in condizione
     assert "spiegata" in _registro()["variables"] and "eseguito" not in _registro()["variables"]
+    assert "tasto_non_eseguito" in _registro()["variables"]
 
 
 @pytest.mark.parametrize(("caso", "eventi", "atteso"), [
@@ -203,10 +207,15 @@ def test_n2_le_due_condizioni_della_scelta() -> None:
     # K: ripristino 3 eseguito dopo il comando 1 dell'allerta
     ("K", [("lettura", 16.0, 1), ("comando", 21.0, 1), ("comando", 28.0, 3), ("lettura", 28.5, 3),
            ("lettura", 30.0, 1)], True),
-    # controllo: il comando 1 e la sua copia (il ciclo lo ripete), la lettura 1 è della prima; poi la VMC passa a 2:
-    # la lettura 1 è la copia, ancora in viaggio verso una VMC lenta
+    # controllo: il comando 1 e la sua copia (il ciclo lo ripete), la lettura 1 è della prima; poi la VMC passa a 2
+    # prima che sia passata la latenza (4,5 s) dalla copia: la lettura 1 è la copia, ancora in viaggio verso una VMC lenta
     ("controllo eseguito lui", [("lettura", 0.0, 3), ("comando", 18.0, 1), ("comando", 22.0, 1), ("lettura", 22.5, 1),
-                                ("lettura", 27.0, 2), ("lettura", 30.0, 1)], False),
+                                ("lettura", 26.0, 2), ("lettura", 30.0, 1)], False),
+    # 10.3.14 (correzione R1 del Registro, classe R3 forma b): la VMC passa a 2 quando la latenza dalla copia è già
+    # passata (22 + 4,5 <= 27): la copia era già arrivata (senza effetto, la VMC era già a 1), quindi la Velocità 1 a
+    # 30 s è una scelta
+    ("copia arrivata prima della lettura 2", [("lettura", 0.0, 3), ("comando", 18.0, 1), ("comando", 22.0, 1),
+                                              ("lettura", 22.5, 1), ("lettura", 27.0, 2), ("lettura", 30.0, 1)], True),
     # tasto Velocità 1 della finestra Telecomando 8 s prima, poi un comando 3 dell'automazione eseguito
     ("tasto superato", [("lettura", 0.0, 2), ("tasto", 22.0, 1), ("comando", 25.0, 3), ("lettura", 25.5, 3),
                         ("lettura", 30.0, 1)], True),

@@ -100,10 +100,15 @@ def test_condizione_dei_6_casi_con_la_vmc_gia_in_moto(chiave: str) -> None:
 
 def test_condizioni_velocita_0_e_free_cooling() -> None:
     (c0,) = _blocco("0")[1]["if"]
+    # 10.3.14 (audit C1-N6, gemella nell'Umidità, unione con F2): anche la velocità di avvio letta con una velocità
+    # scelta dall'utente negli ultimi secondi (``scelta_negli_ultimi_secondi``, cancellata dal comando della velocità di
+    # avvio ancora in viaggio) è un cambio: niente ritorno a Velocità 0, il Rimando della Scelta la rimanda
     assert c0["value_template"] == (
         "{{ vel_prima_del_comando in ['Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', "
         "'Iperventilazione', 'Free Cooling'] and vel_prima_del_comando not in (['Free Cooling', 'Velocità 1'] if "
-        f"states('{SET_UMIDITA}') == 'Free Cool./Heat.' else [states('{SET_UMIDITA}')]) }}}}")
+        f"states('{SET_UMIDITA}') == 'Free Cool./Heat.' else [states('{SET_UMIDITA}')]) or (vel_prima_del_comando in "
+        f"(['Free Cooling', 'Velocità 1'] if states('{SET_UMIDITA}') == 'Free Cool./Heat.' else "
+        f"[states('{SET_UMIDITA}')]) and scelta_negli_ultimi_secondi != '') }}}}")
     (cf,) = _blocco("freecooling")[1]["if"]
     assert cf["value_template"] == (
         "{{ vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', "
@@ -243,5 +248,7 @@ def test_descrizione_e_scheda_aggiornate() -> None:
                            "Velocità scelta)") == 1
         assert testo.count("mantenuta a fine Umidità (se l'Umidità finisce prima che sia memorizzata, resta la "
                            "Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie la Velocità di "
-                           "avvio)") == 1
+                           "avvio, pure prima che la Velocità scelta sia letta); la stessa Velocità di avvio non "
+                           "cambia nulla (scelta nell'attesa della fine Umidità non cambia nemmeno la Velocità già "
+                           "memorizzata, che resta)") == 1
         assert "mantenuta a fine Umidità;" not in testo

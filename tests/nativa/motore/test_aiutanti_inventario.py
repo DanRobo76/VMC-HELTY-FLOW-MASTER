@@ -152,7 +152,37 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # (valore iniziale e comandi mandati nello stesso istante del primo rimando), la condizione e la fine dell'attesa
     # del loro arrivo (la fine del ciclo dei rimandi cambia testo, resta una)
     # Unione 10.3.13 (Rimando della Scelta, RCN|696): +1 modello e +1 posto (la variabile ``nuovi_in_viaggio``)
-    assert sum(inv.modelli.values()) == 3536
+    # 10.3.14 (audit della 10.3.13 pubblicata, C1-N1 e C1-N4): +7, la condizione «velocità di avvio scelta
+    # nell'attesa della fine dell'Umidità partita da Velocità 0» nei 6 rami della memoria dell'Umidità e la variabile
+    # ``velocita_1_scelta_nell_attesa`` della fine degli Inquinanti
+    # 10.3.14 (audit C1-N8): +6, nella fine del Congelamento e del Δ Temp. la variabile ``fasce_dentro_l_allerta``
+    # (Fasce del Calendario iniziate e finite durante l'allerta), la sua condizione e le Spie delle Fasce da accendere
+    # 10.3.14 (audit della 10.3.13 pubblicata, C2-N5): +1716 nei 572 cicli di ripetizione di un comando (212
+    # dell'automazione, 360 degli script), le variabili ``ora_invio_comando`` ed ``esito_invio_comando``, la
+    # condizione della rilettura solo con il comando arrivato alla VMC e l'attesa dopo la rilettura che tiene il
+    # giro di 4,05 s (5,05 s) dall'invio del comando
+    # 10.3.14 (audit C1-N9): +1, la variabile ``invio_in_viaggio`` del Rimando della Scelta (la fine dell'attesa del
+    # comando in viaggio e la variabile ``ultimo`` cambiano testo); 10.3.14 (audit C1-N6): +1, la variabile
+    # ``scelta_nell_attesa`` della fine degli Inquinanti (la condizione della velocità cambiata nell'attesa cambia testo)
+    # 10.3.14 (audit C1-N2): +21, le pause dopo una seconda Velocità 0 nei 20 cicli del riavvio degli Inquinanti e nel
+    # ciclo del ritorno dell'Umidità alla velocità di avvio; (audit C1-N7): +2 nel Rimando della Scelta, la condizione
+    # «nessun comando in viaggio all'avvio» dell'attesa di 1 secondo e ``in_viaggio`` calcolata di nuovo dopo l'attesa;
+    # (audit C1-N7, RZD|2108): +4 nel Rimando della Scelta, le variabili del primo giro dell'attesa
+    # (``nello_stesso_istante``, ``in_viaggio``, ``pari_alla_scelta``, ``invio_in_viaggio``); (Foglio A27, giro di 4,05
+    # s): +3 nel ciclo dei rimandi, ``ora_invio_comando`` (inizio del giro e dopo l'attesa del ripristino contemporaneo)
+    # e l'attesa dopo la rilettura; (audit C1-N6, gemella nell'Umidità): +1, la variabile ``scelta_negli_ultimi_secondi``
+    # della fine Umidità partita da Velocità 0 (la condizione della velocità cambiata negli ultimi secondi cambia testo)
+    # Unione 10.3.14 (F1, F3, F4, F5 con F2): 5265 + 33 di F2 + 1 del giro del Rimando della Scelta nella forma 2 di
+    # C2-N5 (la condizione della rilettura solo con il comando arrivato alla VMC)
+    # 10.3.14 (R2, Velocità 0 nello stesso decimo del comando): +1, la variabile ``zero_vista`` del Rimando della Scelta
+    # (``pari_alla_scelta`` e la sua somma con ``nello_stesso_istante`` cambiano testo)
+    # 10.3.14 (correzione R1 del Registro Comandi e Scelte, classe R2): +1, la variabile ``tasto_non_eseguito``
+    # 10.3.14 (correzione R1, Inquinanti: tasto della finestra Telecomando mai letto): +4, la variabile
+    # ``tasto_mai_letto_inquinanti``, la condizione e i due bersagli della memoria nuova a fine Inquinanti
+    # Unione 10.3.14 di R1 con R2: 5300 + 5 di R1
+    # 10.3.14 (verifica finale, W-2 e W-3): +1, ``zero_vista`` calcolata di nuovo al primo giro dell'attesa del Rimando
+    # della Scelta (Congelamento o Δ Temp. iniziato o finito nello stesso decimo della scelta e annotato dopo l'avvio)
+    assert sum(inv.modelli.values()) == 5306
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -184,7 +214,40 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.13 (audit B1-X2 e B1-X4): +18, i testi nuovi dei modelli contati sopra (20 modelli, 2 testi uguali)
     # 10.3.13 (audit B1-X1): +5, gli stessi testi nuovi del Rimando della Scelta contati sopra (la fine del ciclo dei
     # rimandi cambia testo)
-    assert len(inv.posti) == 1143
+    # 10.3.14 (audit C1-N1 e C1-N4): +2, i testi nuovi dei modelli contati sopra (la condizione è la stessa nei 6 rami)
+    # 10.3.14 (audit C1-N8): +4, i testi nuovi dei modelli contati sopra (la condizione e il bersaglio sono gli stessi
+    # nel Congelamento e nel Δ Temp.)
+    # 10.3.14 (audit della 10.3.13 pubblicata, C2-N5): +4, i testi nuovi dei modelli contati sopra (l'ora
+    # dell'invio del comando, la condizione della rilettura con il comando arrivato e le due attese dopo la
+    # rilettura, dei cicli con 3 s e con 4 s)
+    # 10.3.14 (audit C1-N9): +1, la variabile ``invio_in_viaggio`` del Rimando della Scelta; (audit C1-N6): +1, la
+    # variabile ``scelta_nell_attesa`` della fine degli Inquinanti
+    # 10.3.14 (audit C1-N2): +2, i testi delle pause dopo una seconda Velocità 0 (Inquinanti, Umidità: 21 pause, 2
+    # testi); (audit C1-N7): +2, i due testi nuovi del Rimando della Scelta contati sopra
+    # 10.3.14 (audit C1-N7, RZD|2108, e giro di 4,05 s del Rimando della Scelta): +7, i testi nuovi contati sopra (due,
+    # ``ora_invio_comando`` all'inizio del giro e l'attesa dopo la rilettura, sono gli stessi dei cicli di conferma con
+    # il giro di 4,05 s: dopo l'unione con quella correzione contano una volta sola); (audit C1-N6, gemella
+    # nell'Umidità): +1, la variabile ``scelta_negli_ultimi_secondi``
+    # 10.3.14 (audit C1-N2, GRN|2155): +6, le pause dopo una seconda Velocità 0 guardano la velocità del comando del loro
+    # ciclo (8 testi invece di 2: 7 velocità del riavvio degli Inquinanti e l'Umidità)
+    # Unione 10.3.14 (F1, F3, F4, F5 con F2): 1153 + 20 di F2 - 2 (nel giro dei rimandi nella forma 2 di C2-N5
+    # ``ora_invio_comando`` all'inizio del giro e l'attesa dopo la rilettura hanno lo stesso testo dei cicli di
+    # conferma; la condizione della rilettura del Rimando anche)
+    # 10.3.14 (R2, gemella di C1-N2 nel ciclo di avvio, RZD|4202, RZD|2953, XIQ|4430): +15, la condizione di fine dei 27
+    # cicli di avvio degli Inquinanti (10) e dell'Umidità (17) con la Velocità 0 scelta nello stesso decimo di secondo
+    # del comando ha un testo nuovo (15 testi distinti, nuovi; i 15 testi di prima restano usati da altri cicli); +7, la
+    # stessa condizione negata nel passo «Comando non eseguito» dopo i 10 cicli degli Inquinanti (7 testi distinti, nuovi)
+    # 10.3.14 (R2, la stessa Velocità 0 nel riavvio degli Inquinanti, nel ritorno dell'Umidità e nel Rimando della
+    # Scelta): +1, la variabile ``zero_vista`` del Rimando; le 21 pause «Velocità 0 scelta di nuovo dopo l'invio del
+    # comando» (20 del riavvio degli Inquinanti, 1 del ritorno dell'Umidità) cambiano testo (8 testi distinti prima e
+    # dopo), ``pari_alla_scelta`` e la sua somma con ``nello_stesso_istante`` anche
+    # 10.3.14 (correzione R1 del Registro Comandi e Scelte, classe R2): +1, la variabile ``tasto_non_eseguito``
+    # 10.3.14 (correzione R1, Inquinanti: tasto della finestra Telecomando mai letto): +4, la variabile
+    # ``tasto_mai_letto_inquinanti``, la condizione e i due bersagli della memoria nuova
+    # Unione 10.3.14 di R1 con R2: 1194 + 5 di R1
+    # 10.3.14 (verifica finale, W-2 e W-3): +1, ``zero_vista`` del primo giro dell'attesa del Rimando della Scelta (la
+    # ``zero_vista`` del passo «Comandi in viaggio», ``in_viaggio`` e ``invio_in_viaggio`` del primo giro cambiano testo)
+    assert len(inv.posti) == 1200
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -224,10 +287,29 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.13 (unione delle correzioni, Rimando della Scelta): +4 ``last_changed`` (da quando la VMC ha la velocità di un
     # comando in viaggio confermato dopo la scelta: la conferma della velocità che la VMC ha già non è una decisione nuova;
     # 3 controlli e la variabile ``nuovi_in_viaggio``)
+    # 10.3.14 (audit della 10.3.13 pubblicata, C1-N1, C1-N3 e C1-N4): +30 ``last_changed`` (le memorie del Δ Temp., del
+    # Lim. Δ PdR e dell'Umidità lette per la velocità tenuta alla fine, 2; l'Umidità partita da Velocità 0 riconosciuta
+    # dalle Spie Umidità, Velocità 0 e Velocità 0 mantenuta, 4 nella velocità tenuta e 24 nei 6 rami della memoria
+    # dell'Umidità; la fine della CO₂ e dei VOC per la Velocità 1 scelta nell'attesa della ripresa, 2, al posto delle 2
+    # tolte dalla velocità tenuta)
+    # 10.3.14 (audit C1-N8): +2 ``last_changed`` (l'inizio del Congelamento e del Δ Temp. per le Fasce del Calendario
+    # iniziate e finite durante l'allerta)
+    # 10.3.14 (audit C1-N9): +1 ``last_changed`` (la variabile ``ultimo`` del Rimando della Scelta: una conferma mandata
+    # con la VMC già alla velocità del comando in viaggio non allunga l'attesa del suo arrivo)
+    # 10.3.14 (audit C1-N2, GRN|2155): +20 ``last_reported`` (le pause dopo una seconda Velocità 0 nei 20 cicli del
+    # riavvio degli Inquinanti guardano se la VMC è già letta alla velocità del comando, con la condizione del loro ``until``)
+    # Unione 10.3.14 (F1, F3, F4, F5 con F2): 1066 + 1 di F2
+    # 10.3.14 (R2-U): +5 ``last_changed`` nella condizione del Rimando della Scelta «velocità dell'allerta scelta
+    # nell'attesa della fine» (la velocità di avvio dell'Umidità partita da Velocità 0: la fine dell'umidità e le Spie
+    # Umidità, Velocità 0 e Velocità 0 mantenuta, come nella velocità tenuta a fine Umidità)
+    # 10.3.14 (correzione R1, Inquinanti): +2 ``last_changed`` (la variabile ``tasto_mai_letto_inquinanti`` guarda quando
+    # si sono accese la Spia Partenza e Ritorno a Velocità 0 e la memoria Velocità 0 degli Inquinanti)
+    # 10.3.14 (verifica finale, W-2): +4 ``last_changed`` (``zero_vista`` del Rimando della Scelta, nel passo «Comandi in
+    # viaggio» e al primo giro, guarda se il Congelamento o il Δ Temp. è iniziato o finito nello stesso decimo della scelta)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1034,
+        "last_changed": 1078,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4
         "context": 11,
-        "last_reported": 708,
+        "last_reported": 728,
     }
     assert not any(catena.split(".")[0] == "this" for catena, _ in inv.radici)
     assert {

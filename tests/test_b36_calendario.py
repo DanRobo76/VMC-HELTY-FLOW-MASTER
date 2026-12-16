@@ -149,9 +149,16 @@ def test_c1_3_trigger_e_copia_nella_guardia() -> None:
 
 
 # ------------------------------------------------------------------------------------------------ C1-3 (fine allerta)
+def _fino_alla_transizione(ramo: str) -> list[dict[str, Any]]:
+    """I passi del ramo di fine allerta fino al blocco «Calendario in transizione» compreso (10.3.14, C1-N8: prima ci sono
+    le Fasce iniziate e finite durante l'allerta)."""
+    passi = _rami(_automazione())[ramo]["sequence"]
+    (indice,) = [i for i, p in enumerate(passi) if str(p.get("alias", "")).lstrip().startswith("Calendario in transizione")]
+    return passi[: indice + 1]
+
+
 def _blocchi() -> list[dict[str, Any]]:
-    rami = _rami(_automazione())
-    return [rami[ramo]["sequence"][0] for ramo in ALLERTE]
+    return [_fino_alla_transizione(ramo)[-1] for ramo in ALLERTE]
 
 
 def test_c1_3_struttura_dei_due_blocchi_di_fine_allerta() -> None:
@@ -251,7 +258,7 @@ async def test_c1_3_fine_allerta_senza_spia_e_senza_transizione_ripresa_normale(
     hass.states.async_set("input_boolean.vmc_master_spia_calendario_domenica_1", "on")
     for ramo in ALLERTE:
         esito = _nuovo_esito()
-        assert _esegui(hass, _rami(_automazione())[ramo]["sequence"][:1], {}, esito)  # il blocco non ferma la ripresa
+        assert _esegui(hass, _fino_alla_transizione(ramo), {}, esito)  # il blocco non ferma la ripresa
         assert esito["comandi"] == [] and esito["altro"] == []
         assert hass.states.get(SPIA_CNE).state == "off"
 

@@ -294,14 +294,14 @@ async def test_coda_comandi_e_tasti_in_ordine_poi_eseguiti(hass: HomeAssistant, 
 
 async def test_coda_copie_eseguite_a_una_scelta(hass: HomeAssistant, freezer) -> None:
     """A una velocità letta senza un comando in viaggio, i comandi in testa con la velocità letta prima sono eseguiti se
-    mandati da almeno la latenza più 1 secondo (quelli più recenti restano in dubbio; quelli dopo un comando di un'altra
-    velocità restano com'erano); senza latenza nota nessuno."""
+    mandati da almeno la latenza più 1 secondo (quelli più recenti restano in dubbio; dalla 10.3.14, C1-N5, dopo una
+    lettura valida anche quelli dopo un comando di un'altra velocità restano in dubbio); senza latenza nota nessuno."""
     eventi = [("lettura", 0.0, 3), ("comando", 1.0, 1), ("lettura", 2.0, 1), ("comando", 3.0, 1), ("comando", 4.0, 1),
               ("comando", 4.5, 5), ("comando", 4.6, 1), ("lettura", 5.5, 2)]
     dopo = _sequenza(hass, freezer, eventi)
-    # latenza 1,0: tolta la copia di 3,0 s (2,5 s prima), resta in dubbio quella di 4,0 s (1,5 s prima), e tutto quello
-    # dopo il comando di un'altra velocità resta com'è
-    assert dopo[-1][IN_VIAGGIO] == f"1.0|1@{INIZIO + 4}@|5@{INIZIO + 4.5}|1@{INIZIO + 4.6}"
+    # latenza 1,0: tolta la copia di 3,0 s (2,5 s prima), resta in dubbio quella di 4,0 s (1,5 s prima), e (10.3.14,
+    # C1-N5) anche il comando di un'altra velocità e quello dopo restano in viaggio in dubbio
+    assert dopo[-1][IN_VIAGGIO] == f"1.0|1@{INIZIO + 4}@|5@{INIZIO + 4.5}@|1@{INIZIO + 4.6}@"
     assert _scelta(dopo[-1][SCELTA]) == ("00002", "lettura")
     dopo = _sequenza(hass, freezer, [("lettura", 0.0, 3), ("comando", 1.0, 3), ("lettura", 9.0, 2)])
     assert dopo[-1][IN_VIAGGIO] == f"|3@{INIZIO + 1}"
@@ -309,22 +309,31 @@ async def test_coda_copie_eseguite_a_una_scelta(hass: HomeAssistant, freezer) ->
 
 async def test_coda_copie_in_dubbio_scadono_a_latenza_piu_10_secondi(hass: HomeAssistant, freezer) -> None:
     """A una velocità letta senza un comando in viaggio, i comandi in testa con la velocità letta prima e mandati da meno
-    della latenza più 1 secondo restano in viaggio in dubbio («@» in fondo), solo fino alla latenza più 10 secondi; gli
-    altri restano 20 secondi."""
+    della latenza più 1 secondo restano in viaggio in dubbio («@» in fondo), solo fino alla latenza più 10 secondi; dalla
+    10.3.14 (C1-N5) anche gli altri comandi in viaggio a quella lettura, se la lettura di prima era valida; i comandi
+    mandati dopo restano 20 secondi. 10.3.14 (correzione R1, classe R3): la Velocità 5 si legge 4,9 s dopo la copia
+    (meno della latenza di 5 s: la copia può essere ancora in viaggio); letta 5 s dopo (la latenza), la copia era già
+    eseguita e non spiega più la lettura della sua velocità (``tests/test_v10314_registro_tasti.py``)."""
     base = [("lettura", 0.0, 1), ("comando", 1.0, 0), ("comando", 5.0, 0), ("comando", 7.0, 3), ("lettura", 6.0, 0),
-            ("lettura", 10.0, 5)]
+            ("lettura", 9.9, 5)]
     dopo = _sequenza(hass, freezer, base)
-    assert dopo[-1][IN_VIAGGIO] == f"5.0|0@{INIZIO + 5}@|3@{INIZIO + 7}"
+    assert dopo[-1][IN_VIAGGIO] == f"5.0|0@{INIZIO + 5}@|3@{INIZIO + 7}@"
     dopo = _sequenza(hass, freezer, [*base, ("tasto", 12.0, 2)])
-    assert dopo[-1][IN_VIAGGIO] == f"5.0|0@{INIZIO + 5}@|3@{INIZIO + 7}|2@{INIZIO + 12}"
+    assert dopo[-1][IN_VIAGGIO] == f"5.0|0@{INIZIO + 5}@|3@{INIZIO + 7}@|2@{INIZIO + 12}"
     # 14,9 s dopo la copia: ancora in viaggio, la sua lettura non è una scelta (e la toglie)
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 19.9, 0)])
-    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == f"14.9|3@{INIZIO + 7}"
-    # 15,0 s dopo: scaduta, la Velocità 0 è una scelta; il comando 3 (non in dubbio) resta
+    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == f"14.9|3@{INIZIO + 7}@"
+    # 15,0 s dopo: scaduta, la Velocità 0 è una scelta; il comando 3 (in dubbio, mandato 2 s dopo) resta
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 20.0, 0)])
-    assert _scelte_lette(dopo) == ["00005", "00000"] and dopo[-1][IN_VIAGGIO] == f"5.0|3@{INIZIO + 7}"
-    # il comando 3, non in dubbio, spiega la sua velocità fino a 20 s dall'invio
-    dopo = _sequenza(hass, freezer, [*base, ("lettura", 26.9, 3)])
+    assert _scelte_lette(dopo) == ["00005", "00000"] and dopo[-1][IN_VIAGGIO] == f"5.0|3@{INIZIO + 7}@"
+    # il comando 3 era in viaggio alla scelta della Velocità 5 (10.3.14, C1-N5): in dubbio, spiega la sua velocità fino
+    # alla latenza più 10 secondi dall'invio, poi è una scelta
+    dopo = _sequenza(hass, freezer, [*base, ("lettura", 21.9, 3)])
+    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == "14.9"
+    dopo = _sequenza(hass, freezer, [*base, ("lettura", 22.0, 3)])
+    assert _scelte_lette(dopo) == ["00005", "00003"]
+    # un comando mandato dopo la scelta, non in dubbio, spiega la sua velocità fino a 20 s dall'invio
+    dopo = _sequenza(hass, freezer, [*base, ("comando", 11.0, 4), ("lettura", 30.9, 4)])
     assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == "19.9"
     # anche con 15 voci in dubbio il testo sta nei 255 caratteri dell'aiutante
     assert len("19.9" + f"|0@{INIZIO + 19.9}@" * 15) <= 255
@@ -442,7 +451,11 @@ def test_descrizione_e_passi_dicono_la_regola() -> None:
                              "Telecomando in viaggio con quella velocità")
     assert "negli ultimi 20 secondi" not in scelta
     assert "mandato da meno di 20 secondi e non ancora eseguito" in scelta
-    assert "quelli più recenti restano in viaggio solo fino a quel tempo più 10 secondi" in passi
+    # 10.3.14 (C1-N5): dopo una lettura valida anche gli altri comandi e tasti in viaggio restano solo fino a latenza + 10 s
+    assert ("quelli più recenti, e dopo una lettura valida anche gli altri, restano in viaggio solo fino a quel tempo "
+            "più 10 secondi") in passi
+    assert ("se la velocità letta prima era una lettura valida, anche gli altri comandi e tasti in viaggio restano in "
+            "viaggio solo fino a quel tempo più 10 secondi (la VMC può averli già eseguiti prima della scelta)") in descrizione
     assert "in viaggio verso la VMC, dopo quelli mandati prima" in passi
     assert "il primo comando o tasto in viaggio con quella velocità e quelli mandati prima sono eseguiti" in passi
     assert "eseguito" not in registro["variables"] and "scelta" not in registro["variables"]

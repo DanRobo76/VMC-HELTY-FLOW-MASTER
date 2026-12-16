@@ -14,6 +14,7 @@ import ipaddress
 import logging
 import re
 import unicodedata
+from functools import partial
 from typing import Any
 
 import voluptuous as vol
@@ -69,6 +70,12 @@ _SENZA_WIFI = {"no_wifi", "supervisor_unavailable"}
 ATTESA_PORTA = 1  # risposta della porta 5001: in casa arriva in pochi millisecondi
 ATTESA_PING = 5  # il comando ping finisce da solo in circa 2 s
 
+# 10.3.14 (audit C5-N1 della 10.3.13): risposta «VMNM» senza il nome, come una VMC appena
+# accesa. Le finestre che leggono il nome a un IP la chiedono con
+# ``async_nome_vmc_due_prove(..., senza_nome=SENZA_NOME)``: e' una VMC, non un altro
+# apparecchio. Non e' mai un nome letto (il nome non ha caratteri di controllo).
+SENZA_NOME = "\x00"
+
 
 def ip_valido(ip: str) -> bool:
     """IPv4 con quattro numeri da 0 a 255 (999.999.999.999 non e' valido), senza zeri
@@ -96,10 +103,11 @@ def ip_valido(ip: str) -> bool:
     )
 
 
-async def async_nome_vmc(ip: str) -> str | None:
+async def async_nome_vmc(ip: str, *, senza_nome: str = "") -> str | None:
     """Chiede il nome alla VMC (comando VMNM?) sulla porta 5001.
 
-    None se la VMC non risponde; "" se risponde senza un nome leggibile.
+    None se la VMC non risponde; "" se risponde senza un nome leggibile; senza_nome se
+    risponde «VMNM» ma ancora senza il nome (VMC appena accesa; di solito "" anche questa).
     """
     try:
         lettore, scrittore = await asyncio.wait_for(
@@ -139,8 +147,10 @@ async def async_nome_vmc(ip: str) -> str | None:
     if not risposta:
         return None
     testo = risposta.decode("utf-8", errors="ignore").strip()
+    if testo != "VMNM" and not testo.startswith("VMNM "):
+        return ""  # non risponde come una VMC
     # come il motore della Prima Installazione: «VMNM <nome>» con eventuali «*» in coda
-    return testo[5:].rstrip("* ").strip() if testo.startswith("VMNM ") else ""
+    return testo[5:].rstrip("* ").strip() or senza_nome
 
 
 async def _async_porta_apre_o_rifiuta(ip: str) -> bool:
@@ -197,7 +207,7 @@ async def async_apparecchio_presente(ip: str) -> bool:
 
 
 async def async_nome_vmc_due_prove(
-    ip: str, *, controlla_apparecchio: bool = True
+    ip: str, *, controlla_apparecchio: bool = True, senza_nome: str = ""
 ) -> str | None:
     """Nome della VMC con una seconda prova se la prima non riceve risposta (la prima
     risposta puo' andare persa): stesse attese di async_nome_vmc, nessuna attesa in piu'.
@@ -211,11 +221,13 @@ async def async_nome_vmc_due_prove(
     Lo usano tutte le finestre che leggono il nome a un IP (in_rete, ip_fisso senza MAC,
     cambia_ip). 10.3.12 (audit 10.3.12, A5-N5): le due prove anche per il titolo della
     voce, senza guardare se c'e' un altro apparecchio (``controlla_apparecchio`` False:
-    None se nessuna delle due prove riceve risposta)."""
-    nome = await async_nome_vmc(ip)
+    None se nessuna delle due prove riceve risposta). 10.3.14 (audit C5-N1 della 10.3.13):
+    la VMC che risponde ancora senza il nome rende senza_nome (vedi SENZA_NOME)."""
+    leggi = partial(async_nome_vmc, senza_nome=senza_nome) if senza_nome else async_nome_vmc
+    nome = await leggi(ip)
     if nome is None:
         # anche la seconda prova legge il nome, che va confrontato come alla prima
-        nome = await async_nome_vmc(ip)
+        nome = await leggi(ip)
     if nome is None and controlla_apparecchio and await async_apparecchio_presente(ip):
         # a quell'IP c'e' un apparecchio acceso che non risponde come una VMC
         return ""
@@ -269,7 +281,8 @@ def esito_verifica_ip(nome_letto: str | None, nome_atteso: str, nome: str = "") 
 
     - «non_risponde»: a quell'IP non risponde niente (VMC spenta o IP sbagliato);
     - «altro_dispositivo»: risponde un apparecchio che non e' una VMC (sulla porta 5001
-      senza il nome della VMC, oppure solo al ping o rifiutando la porta 5001);
+      senza rispondere come una VMC, oppure solo al ping o rifiutando la porta 5001);
+    - «senza_nome»: risponde una VMC ancora senza il nome (appena accesa, SENZA_NOME);
     - «nome_diverso»: risponde una VMC con un nome diverso da nome_atteso (un'altra VMC,
       oppure nome cambiato nell'App Air Guard); senza nome_atteso non si confronta;
     - «ok»: risponde la VMC attesa.
@@ -278,6 +291,8 @@ def esito_verifica_ip(nome_letto: str | None, nome_atteso: str, nome: str = "") 
     il nome interno della VMC, usato da titolo_voce solo per un nome senza parole."""
     if nome_letto is None:
         return "non_risponde"
+    if nome_letto == SENZA_NOME:
+        return "senza_nome"
     if not nome_letto:
         return "altro_dispositivo"
     atteso = nome_atteso.rstrip("* ").strip()
@@ -426,8 +441,11 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
                 errori[CONF_HOST] = "ip_in_uso"
             else:
                 # il nome letto serve anche alla prima VMC («master») per il titolo della voce
-                nome_vmc = await async_nome_vmc_due_prove(ip)
-                if nome_vmc == "":
+                nome_vmc = await async_nome_vmc_due_prove(ip, senza_nome=SENZA_NOME)
+                if nome_vmc == SENZA_NOME:
+                    # risponde una VMC ancora senza il nome (appena accesa): si riprova
+                    errori[CONF_HOST] = "vmc_senza_nome"
+                elif nome_vmc == "":
                     # risponde un apparecchio che non e' una VMC (es. il router): si
                     # corregge l'IP, senza «Aggiungi comunque»
                     errori[CONF_HOST] = "non_e_una_vmc"
@@ -859,9 +877,11 @@ class VmcMasterConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 # MAC non rilevato: basta che a quell'IP risponda la VMC con lo stesso nome
                 atteso = self._collegata.get("name", "")
-                nome_letto = await async_nome_vmc_due_prove(ip)
+                nome_letto = await async_nome_vmc_due_prove(ip, senza_nome=SENZA_NOME)
                 if nome_letto is None:
                     errori[CONF_HOST] = "ip_non_risponde_riavvia"
+                elif nome_letto == SENZA_NOME:
+                    errori[CONF_HOST] = "vmc_senza_nome"
                 elif not nome_letto or (atteso and nome_letto != atteso):
                     errori[CONF_HOST] = "ip_altro_dispositivo"
                 else:
@@ -1004,7 +1024,7 @@ class VmcMasterOptionsFlow(OptionsFlow):
                 errori[CONF_HOST] = "ip_in_uso"
             elif ip != voce.data[CONF_HOST] and ip != self._ip_avvisato:
                 # seconda prova se la prima non riceve risposta (puo' andare persa)
-                nome_letto = await async_nome_vmc_due_prove(ip)
+                nome_letto = await async_nome_vmc_due_prove(ip, senza_nome=SENZA_NOME)
                 # titolo della voce preso dal nome della VMC (assente, o «VMC ‹nome›», se il
                 # nome non si e' mai letto: allora non c'e' nulla con cui confrontare)
                 titolo = voce.data.get(CONF_TITOLO) or ""
@@ -1014,6 +1034,9 @@ class VmcMasterOptionsFlow(OptionsFlow):
                 if esito == "altro_dispositivo":
                     # risponde un apparecchio che non e' una VMC: non si salva
                     errori[CONF_HOST] = "ip_altro_dispositivo"
+                elif esito == "senza_nome":
+                    # risponde la VMC ancora senza il nome (appena accesa): si riprova
+                    errori[CONF_HOST] = "vmc_senza_nome"
                 elif esito == "non_risponde":
                     # VMC spenta o IP sbagliato
                     self._ip_avvisato = ip

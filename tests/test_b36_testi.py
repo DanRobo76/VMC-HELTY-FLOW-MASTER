@@ -144,11 +144,14 @@ FRASI_17 = [
     ("(per fermarla si spegne l'interruttore dell'Umidità; con la Free Cool./Heat. sospesa nessun cambio: la VMC resta "
      "a Velocità 0);", 1),
     ("Con la Free Cool./Heat. sospesa nessun cambio: la VMC resta a Velocità 0", 1),
-    # C5-4 n. 4 (D6): Velocità 1 durante il Δ (voce e tabella); 10.3.13 (B1-X4): anche nell'attesa della fine allerta
+    # C5-4 n. 4 (D6): Velocità 1 durante il Δ (voce e tabella); 10.3.13 (B1-X4): anche nell'attesa della fine allerta;
+    # 10.3.14 (C1-N3): pure prima che la Velocità scelta sia letta
     ("(se l'allerta finisce prima che sia memorizzata, la Velocità scelta resta, anche se poi nell'attesa della fine "
-     "allerta si sceglie Velocità 1); scegliere Velocità 1 non cambia la memoria;", 1),
+     "allerta si sceglie Velocità 1, pure prima che la Velocità scelta sia letta); scegliere Velocità 1 non cambia la "
+     "memoria;", 1),
     ("(se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta, anche se poi nell'attesa della fine "
-     "allerta si sceglie Velocità 1); scegliere Velocità 1 non cambia la memoria;", 1),
+     "allerta si sceglie Velocità 1, pure prima che la Velocità scelta sia letta); scegliere Velocità 1 non cambia la "
+     "memoria;", 1),
     # C5-4 n. 5 (E6): 8 s di memorizzazione degli Inquinanti (voce e tabella)
     ("(anche durante il Congelamento o il Δ Temp.) questa viene memorizzata dopo 8 Secondi e mantenuta, anche dopo il "
      "rientro;", 1),
