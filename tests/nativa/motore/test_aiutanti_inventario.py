@@ -310,8 +310,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # si sono accese la Spia Partenza e Ritorno a Velocità 0 e la memoria Velocità 0 degli Inquinanti)
     # 10.3.14 (verifica finale, W-2): +4 ``last_changed`` (``zero_vista`` del Rimando della Scelta, nel passo «Comandi in
     # viaggio» e al primo giro, guarda se il Congelamento o il Δ Temp. è iniziato o finito nello stesso decimo della scelta)
+    # 10.3.15 (punto 13, tasto mai letto con gli Inquinanti partiti da una velocità diversa da 0): +1 ``last_changed``
+    # (``m.last_changed`` nella variabile ``tasto_mai_letto_inquinanti``: quando si è accesa la memoria Inquinanti della
+    # velocità tenuta, Velocità 1 … Free Cool./Heat.)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1078,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4
+        "last_changed": 1079,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1
         "context": 11,
         "last_reported": 728,
     }

@@ -11349,7 +11349,7 @@ actions:
             {%- endif -%}
             {%- if ns.i < 0 and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' and s[2] == 'scheda'
                   and s[0] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007'] and (ts >= fine or 0 < ns.da < ts)
-                  and r | length == 8 and r[s[0] | int] | float(0) < ts -%}
+                  and (r | length != 8 or r[s[0] | int] | float(0) < ts) -%}
               {%- set ns.i = s[0] | int -%}
             {%- endif -%}
             {{ ns.i if ns.i not in [-1, 1] else -1 }}
@@ -11358,7 +11358,8 @@ actions:
           velocità diversa dalla Velocità 1 letta dopo la memoria del Δ Temp. (prima della scelta, o dopo ma prima che la
           VMC esegua la Velocità 1), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC al momento della
           scelta; se non ce n'è, il tasto della finestra Telecomando premuto dopo la memoria (durante l'allerta o
-          nell'attesa) e mai letto, con la VMC letta alla Velocità 1 (-1 = nessuna velocità scelta durante l'allerta da tenere)
+          nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant), con la VMC letta
+          alla Velocità 1 (-1 = nessuna velocità scelta durante l'allerta da tenere)
       - alias: >-
           Velocità scelta prima da tenere -> diventa l'unica memoria del Δ Temp., che il ripristino di fine allerta
           rimanda alla VMC
@@ -11406,7 +11407,12 @@ actions:
       stesso con un tasto della finestra Telecomando premuto dopo l'ultima memoria dell'allerta (durante l'allerta, non
       ancora memorizzato, o nell'attesa della fine) e mai letto, con la VMC letta alla velocità dell'allerta (riportata lì dal telecomando della VMC prima della lettura: Home Assistant non lo vede) -> la
       velocità dell'allerta non cambia nulla: prima del ripristino la VMC torna alla velocità scelta prima, con il ciclo
-      di conferma, e il ripristino qui sotto la trova in uso e la tiene (resta la velocità scelta). Gli Inquinanti
+      di conferma, e il ripristino qui sotto la trova in uso e la tiene (resta la velocità scelta). Il tasto mai letto
+      vale anche con l'Umidità partita da qualsiasi velocità: con la VMC letta alla velocità memorizzata dall'Umidità
+      (la velocità in uso all'avvio, una velocità scelta e memorizzata, o la Velocità 0 memorizzata) il tasto di
+      un'altra velocità, anche la Velocità 0, va alla VMC prima del ripristino; la velocità di avvio dell'Umidità
+      partita da Velocità 0 non cambia nulla nell'attesa della fine, né con la Velocità 0 memorizzata (decisione del
+      proprietario del 16-12-2026, punto 13: la stessa regola per tutte le allerte). Gli Inquinanti
       partiti da Velocità 0 non passano di qui: la Velocità 1 scelta nell'attesa della ripresa resta e la ripresa non
       avviene [Foglio Logiche F6, E6, D6, A21, A27, A28]
     if:
@@ -11456,22 +11462,28 @@ actions:
                 {%- set ns.nome = nomi[ns.i] -%}
               {%- endif -%}
             {%- endif -%}
-            {%- if ns.nome == '' and lettura in allerta and s[2] == 'scheda'
-                  and s[0] in ['00001', '00002', '00003', '00004', '00005', '00006', '00007'] and (ts >= fine or 0 < ns.da < ts)
-                  and r | length == 8 and r[s[0] | int] | float(0) < ts and nomi[s[0] | int] not in allerta
+            {%- set da_zero = evento == 'spia_umidita_off' and ns.mem == 0 and is_state('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'off') -%}
+            {%- set tenuta = [nomi[ns.mem]] if evento == 'spia_umidita_off' and ns.mem >= 0 and not da_zero else allerta -%}
+            {%- if ns.nome == '' and lettura in tenuta and s[2] == 'scheda'
+                  and s[0] in (['00001', '00002', '00003', '00004', '00005', '00006', '00007'] if da_zero else ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])
+                  and (ts >= fine or 0 < ns.da < ts)
+                  and (r | length != 8 or r[s[0] | int] | float(0) < ts) and nomi[s[0] | int] not in tenuta
+                  and not (nomi[s[0] | int] in allerta and (ts >= fine or tenuta == ['Velocità 0']))
                   and not (evento != 'spia_umidita_off'
                   and is_state('input_boolean.vmc_master_spia_velocita_' ~ chiavi[s[0] | int] ~ '_un_solo_avvio', 'on')) -%}
               {%- set ns.nome = nomi[s[0] | int] -%}
             {%- endif -%}
             {{ ns.nome }}
-          comando_tenuto: "{{ {'Velocità 1': 'velocita_1', 'Velocità 2': 'velocita_2', 'Velocità 3': 'velocita_3', 'Velocità 4': 'velocita_4', 'Iperventilazione': 'iperventilazione', 'Notturna': 'notturna', 'Free Cooling': 'freecooling'}.get(velocita_tenuta, '') }}"
+          comando_tenuto: "{{ {'Velocità 0': 'velocita_0', 'Velocità 1': 'velocita_1', 'Velocità 2': 'velocita_2', 'Velocità 3': 'velocita_3', 'Velocità 4': 'velocita_4', 'Iperventilazione': 'iperventilazione', 'Notturna': 'notturna', 'Free Cooling': 'freecooling'}.get(velocita_tenuta, '') }}"
         alias: >-
           Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine:
           l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo
           ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso
           la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata; se non c'è nemmeno quella, il tasto della
-          finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto, con la VMC
-          letta alla velocità dell'allerta (vuota:
+          finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto (anche senza
+          letture registrate dopo un avvio di Home Assistant), con la VMC letta alla velocità dell'allerta (per l'Umidità alla velocità che tiene: quella di avvio se è partita da
+          Velocità 0, altrimenti la velocità memorizzata, anche la Velocità 0 memorizzata; il tasto della Velocità 0 solo
+          con l'Umidità che non è partita da Velocità 0) (vuota:
           nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino)
       - if:
           - condition: template
@@ -27595,29 +27607,48 @@ actions:
               entity_id: input_boolean.vmc_master_spia_co2_o_voc
             action: input_boolean.turn_off
           - variables:
-              tasto_mai_letto_inquinanti: >-                                     # 10.3.14 (R1): TASTO DELLA FINESTRA TELECOMANDO PREMUTO DURANTE GLI INQUINANTI PARTITI DA VMC FERMA (O NELL'ATTESA DELLA FINE) E MAI LETTO, CON LA VMC LETTA ALLA VELOCITA' 1 DELL'ALLERTA
+              tasto_mai_letto_inquinanti: >-                                     # 10.3.14 (R1), 10.3.15 (PUNTO 13): TASTO DELLA FINESTRA TELECOMANDO PREMUTO DURANTE GLI INQUINANTI (O NELL'ATTESA DELLA FINE) E MAI LETTO, CON LA VMC LETTA ALLA VELOCITA' CHE L'ALLERTA TIENE (VELOCITA' 1 DA VMC FERMA, ALTRIMENTI LA VELOCITA' MEMORIZZATA)
                 {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
                 {%- set ts = s[1] | float(0) -%}
                 {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
                 {%- set chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
-                {%- set ns = namespace(da=0) -%}
+                {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+                {%- set free = is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'on') -%}
+                {%- set ns = namespace(da=0, tenuta='Velocità 1', da_zero=true) -%}
                 {%- if is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on') -%}
                   {%- set ns.da = as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0.last_changed, 0) -%}
                 {%- endif -%}
                 {%- if is_state('input_boolean.vmc_master_spia_velocita_0_co2_o_voc', 'on') -%}
                   {%- set ns.da = [ns.da, as_timestamp(states.input_boolean.vmc_master_spia_velocita_0_co2_o_voc.last_changed, 0)] | max -%}
                 {%- endif -%}
+                {%- if ns.da == 0 -%}
+                  {%- for m in [states.input_boolean.vmc_master_spia_velocita_1_co2_o_voc, states.input_boolean.vmc_master_spia_velocita_2_co2_o_voc, states.input_boolean.vmc_master_spia_velocita_3_co2_o_voc, states.input_boolean.vmc_master_spia_velocita_4_co2_o_voc, states.input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc, states.input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc, states.input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc] -%}
+                    {%- if m is not none and m.state == 'on'
+                          and not (loop.index0 == 0 and (free or is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'on')))
+                          and not (loop.index0 == 6 and free) -%}
+                      {%- set ns.da = as_timestamp(m.last_changed, 0) -%}
+                      {%- set ns.tenuta = nomi[loop.index0 + 1] -%}
+                      {%- set ns.da_zero = false -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
                 {{ chiavi[s[0] | int] if ns.da > 0 and s[2] == 'scheda'
-                   and s[0] in ['00002', '00003', '00004', '00005', '00006', '00007'] and ts > ns.da
-                   and r | length == 8 and r[s[0] | int] | float(0) < ts
-                   and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1'
+                   and s[0] in (['00002', '00003', '00004', '00005', '00006', '00007'] if ns.da_zero else ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])
+                   and nomi[s[0] | int] != ns.tenuta and ts > ns.da
+                   and (r | length != 8 or r[s[0] | int] | float(0) < ts)
+                   and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == ns.tenuta
                    and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off')
                    and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') else '' }}
             alias: >-
-              Tasto della finestra Telecomando (velocità diversa da 0 e 1) premuto durante l'allerta Inquinanti partita da
-              VMC ferma, dopo la memoria della ripresa a Velocità 0, o nell'attesa della fine, e mai letto dopo l'invio,
-              con la VMC letta alla Velocità 1 dell'allerta (riportata lì dal telecomando della VMC prima della lettura:
-              Home Assistant non lo vede) (vuota: nessun tasto da tenere)
+              Tasto della finestra Telecomando premuto durante l'allerta Inquinanti, dopo la memoria dell'allerta, o
+              nell'attesa della fine, e mai letto dopo l'invio (anche senza letture registrate dopo un avvio di Home
+              Assistant), con la VMC letta alla velocità che l'allerta tiene
+              (riportata lì dal telecomando della VMC prima della lettura: Home Assistant non lo vede): con l'allerta
+              partita da VMC ferma (memoria della ripresa a Velocità 0) la Velocità 1, e il tasto di una velocità diversa
+              da 0 e 1; altrimenti la velocità memorizzata (quella in uso all'avvio o una velocità scelta e memorizzata;
+              non la Velocità 1 o la Free Cool./Heat. con la Free Cool./Heat. sospesa o la Velocità 1 imposta da un
+              altro ramo), e il tasto di ogni altra velocità, anche la Velocità 0 (decisione del proprietario del
+              16-12-2026, punto 13: la stessa regola per tutte le allerte) (vuota: nessun tasto da tenere)
           - alias: >-
               Tasto della finestra Telecomando mai letto da tenere -> diventa la memoria degli Inquinanti, come una velocità
               scelta e letta (la memoria nuova si accende prima di spegnere le altre, la ripresa a Velocità 0, la Velocità 1
@@ -27658,7 +27689,7 @@ actions:
               dall'utente nell'attesa (resta e la ripresa non avviene, Foglio Logiche A28 N.B.); esclusa la Free Cool./Heat. sospesa da un'allerta (ha la
               sua ripresa), salvo la Velocità 0 scelta, che resta e annulla la ripresa (regola del 24-11-2026), mentre la
               Free Cool./Heat. memorizzata senza sospensione vale come le altre velocità; non con il tasto della finestra
-              Telecomando mai letto diventato la memoria qui sopra (la Velocità 1 letta è quella dell'allerta)
+              Telecomando mai letto diventato la memoria qui sopra (la velocità letta è quella che l'allerta tiene)
             if:
               - condition: template
                 value_template: "{{ tasto_mai_letto_inquinanti == '' and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((vel_ripristino_inquinanti != '' and vel_fine_inquinanti in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] and vel_fine_inquinanti != vel_ripristino_inquinanti and (velocita_1_scelta_nell_attesa or not (vel_ripristino_inquinanti == 'Velocità 0' and vel_fine_inquinanti == 'Velocità 1') and not (vel_fine_inquinanti == 'Velocità 1' and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'on')))) or (vel_ripristino_inquinanti == 'Velocità 0' and vel_fine_inquinanti == 'Velocità 1' and scelta_nell_attesa != '') or (vel_fine_inquinanti == 'Velocità 0' and (is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'on')) and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'off') and is_state('input_boolean.vmc_master_spia_velocita_0_co2_o_voc', 'off'))) }}"
