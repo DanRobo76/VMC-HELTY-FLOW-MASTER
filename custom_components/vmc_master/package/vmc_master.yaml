@@ -5391,7 +5391,7 @@ input_boolean:
     name: "Spia Umidità Velocità 0"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 7 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 64 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
+  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 7 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 65 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
     name: "Spia Umidità Velocità 0 Mantenuta"
     icon: mdi:memory
 
@@ -5474,7 +5474,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare CONGELAMENTO ############################
 
-  vmc_master_congelamento_verifica_soglia_valore_spia:                          # [CONFIGURAZIONE, 201 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 321 RICHIAMI] SENSORE TRACCIAMENTO CONGELAMENTO
+  vmc_master_congelamento_verifica_soglia_valore_spia:                          # [CONFIGURAZIONE, 201 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 322 RICHIAMI] SENSORE TRACCIAMENTO CONGELAMENTO
     name: "Spia VMC Congelamento ≤ -18 [°C] Temp. Esterna ?"
     icon: mdi:memory
 
