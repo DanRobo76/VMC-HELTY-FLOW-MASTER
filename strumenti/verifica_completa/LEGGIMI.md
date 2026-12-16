@@ -15,7 +15,7 @@ riepilogo» è rosso).
 |---|---|---|
 | giusto | il codice fa quello che il modello prevede, a ogni istante (tolleranze dichiarate nel modello) | niente |
 | sbagliato | il codice è diverso dal modello | si corregge il codice (o il modello, se il modello sbaglia, con la cella del Foglio che lo dice) e si rilancia |
-| da decidere | il Foglio e le decisioni non danno una sola risposta (il caso è in `domande.md`) | decide il proprietario; il modello si aggiorna e si rilancia |
+| da decidere | il Foglio e le decisioni non danno una sola risposta (il punto è in `decisioni.md`) | decide il proprietario; il modello si aggiorna e si rilancia |
 | errore | lo scenario, la valutazione o il processo del caso è andato in errore o oltre il tempo massimo | si guarda il motivo (è un guasto della prova, non un esito) e si rilancia |
 | mancante | il caso non è stato eseguito (lotto interrotto, scaduto o senza risultati) | si rilancia il lotto |
 
@@ -25,6 +25,7 @@ riepilogo» è rosso).
 |---|---|
 | `dominio.py` | il dominio (lo scrive l'agente «mod»): `CLASSI`, `conta(classe)`, `elenca(classe, da, a)`, `scenario(caso)`, `valuta(caso, grezzo)`; facoltativa `sottoclasse(caso)` |
 | `modello.py` | il modello eseguibile del Foglio Logiche, usato da `valuta` |
+| `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
 | `esegui.py` | esegue un lotto di una classe e scrive i risultati del lotto |
 | `lancia_locale.py` | in locale, come il workflow: tutti i lotti uno dopo l'altro, poi la somma |

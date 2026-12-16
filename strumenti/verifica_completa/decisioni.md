@@ -1,0 +1,212 @@
+# Decisioni: i punti dove il Foglio Logiche e le 14 decisioni non davano UNA sola risposta (Classe A)
+
+**Stato al 16-12-2026: proposte raccomandate, da confermare da Vuby.** Il modello (`modello.py`) usa da oggi la
+proposta raccomandata di ogni punto (scheda «Approvi le proposte?», risposta raccomandata «Sì, tutte»). Se Vuby sceglie
+diversamente su un punto, si cambia solo la parte del modello di quel punto (indicata sotto) e si rilancia.
+
+Storia: il modello della 10.3.15 (agente «mod») segnava «da_decidere» con un'etichetta Qn i casi in cui il Foglio
+permetteva più risposte (domande Q1-Q13; Q3, Q7, Q8 mai usate: punti chiusi durante la scrittura del modello). Il
+primo controllo completo (run 49803082765, codice 3b925dd, 1.303.540 casi) ha dato 61.014 casi da decidere in 9
+etichette; l'agente «dom» li ha divisi in 10 punti e 4 conferme con una proposta ciascuno (16-12-2026). Qui sotto, per
+ogni domanda: il caso, le celle, le risposte possibili (testo della domanda come scritto dall'agente «mod»), poi la
+**decisione** (proposta raccomandata del 16-12-2026, da confermare) e cosa fa il modello.
+
+Regola del modello dopo le proposte:
+- punto che lascia il codice com'è (**solo modello**): la lettura della proposta è ammessa, il caso è «giusto»;
+- punto che cambia il codice (**codice**): l'alternativa che il codice faceva non è più ammessa, il caso è
+  «sbagliato» finché il codice non è corretto;
+- restano da decidere solo **Q2** e **Q11 per le velocità che non sono né la Velocità 0 con Inquinanti/Umidità né la
+  velocità dell'allerta**: punti non decisi, senza casi nel controllo completo del 16-12-2026.
+
+## Riepilogo
+
+| domanda | punto | casi nel run 49803082765 | decisione (16-12-2026, da confermare) | tipo | nel modello |
+|---|---|---:|---|---|---|
+| Q1 Umidità con velocità in uso = velocità di avvio | — (3 casi = punto 8) | 3 | (a) «già in moto» | — | tolta l'alternativa (b) |
+| Q2 «finisce prima che sia memorizzata» | — | 0 | **non decisa** | — | resta l'etichetta Q2 |
+| Q4 Velocità 1 con la VMC già a 1 (Inquinanti da 0) | 6 | 964 | B: non cambia nulla, fine a 0 | solo modello | R_P6_vel1 |
+| Q5 Congelamento, tasto 0 prima, eseguito durante | 7 | 252 | A: velocità in uso, fine a 0 | codice | R_P7_cong (tolta la lettura «durante») |
+| Q6 ritorno alla velocità dell'allerta (Δ Temp., Lim. Δ PdR) | 4 | 5.484 | A: subito o al più tardi alla memorizzazione | codice (Δ Temp. dopo/senza ritorno) + solo modello (prima) | R_P4_ritorno |
+| Q9 comando che aspetta il giro di conferma | 3 | 9.696 | B: fino a circa 4 s dopo il TIMING | solo modello | R_P23_ciclo |
+| Q10 scelta nell'attesa d'avvio, Lim. Δ PdR | 1 | 25.992 | A: l'allerta parte al suo TIMING | codice | R_P1_attesa (tolta) |
+| Q10 Velocità 0 nell'attesa letta all'avvio (Inquinanti, Umidità) | 5 | 2.410 | A: lo 0 è la velocità in uso | codice | R_P5_attesa (tolta) |
+| Q11 Velocità 0 all'avvio di Inquinanti/Umidità, VMC in moto | 8 | 57 (+3 Q1) | A: scelta subito dopo l'avvio | codice | R_P8_zero (tolta la lettura «prima») |
+| Q11 velocità dell'allerta all'avvio | 9 | 30 (+4 Q4) | B: velocità in uso | solo modello | R_P9_avvio |
+| Q11 altre velocità all'avvio | — | 0 | **non decisa** | — | resta l'etichetta Q11 |
+| Q12 rimando della scelta sovrascritta | 2 | 16.100 | B: alla fine del giro di conferma | solo modello | R_P23_ciclo |
+| Q13 riavvio con il comando d'avvio in viaggio | 10 | 26 | B: dal comando d'avvio, qualche decimo prima va bene | solo modello | R_P10_riavvio |
+| conferma C1 «stesso istante» = stesso decimo | C1 | (12 sbagliati CONG a 25,9 s) | le due letture a meno di 0,1 s da un comando | solo modello | R_C1_decimo |
+| conferma C2 tasto prima del Congelamento: max 12 s, mai letto | C2 | — | già nel codice | — | nessun cambio (Classe A: tasto al più 6 s prima) |
+| conferma C3 0 dall'App col comando 0 in viaggio | C3 | (60 sbagliati CONG) | la scelta può andare persa | solo modello | R_C3_persa |
+| conferma C4 frasi del Foglio | C4 | — | testi | — | nessun cambio |
+
+---
+
+## Q1 - Umidita' con la velocita' in uso uguale alla velocita' di avvio
+- Caso: VMC a 3, [Set Velocita' Umidita' di Avvio] = 3; sale l'umidita' (es. A|UMID|s3|a3|L0.5|-).
+- Celle: A21 «LA LOGICA UMIDITA' MEMORIZZA SUBITO LA VELOCITA' IN USO»; G7-G13 (gia' in moto: la velocita' in uso;
+  da 0: la velocita' di avvio e a fine Umidita' Velocita' 0); riga 406 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»
+  (scritta per l'Umidita' partita da 0).
+- Risposte: (a) gia' in moto: a fine Umidita' resta 3; (b) conta come avviata dall'Umidita': a fine Umidita'
+  Velocita' 0 (e la scelta della velocita' di avvio «non cambia nulla»).
+- Oggi: il codice fa sempre (a).
+- **Decisione (16-12-2026, da confermare): (a) «già in moto»** (il codice la fa già). I 3 casi del run con
+  l'etichetta Q1 (`A|UMID|s1|a1|L3.7|card_u|0|38.0`, `s3|a3`, `s6|a6`) sono il punto 8 (Velocità 0 nello stesso
+  istante dell'avvio). Modello: tolte le alternative (b) in `_base`, `_durante`, `_attesa_fine`.
+
+## Q2 - «SE L'ALLERTA FINISCE PRIMA CHE SIA MEMORIZZATA»: quando finisce?
+- Caso: Δ Temp. o Lim. Δ PdR, scelta negli ultimi secondi dell'allerta, memorizzazione (4 s / 16 s) che scade fra il
+  rientro del sensore e il comando di fine (es. RZD|1569, RZD|3059).
+- Celle: D6 riga 60, F6 riga 77 («SE L'ALLERTA FINISCE PRIMA CHE SIA MEMORIZZATA, RESTA LA VELOCITA' SCELTA»),
+  D6 riga 59 / F6 riga 78 (fine con TIMING 4 / 16).
+- Risposte: (a) finisce al comando di fine (rientro + TIMING); (b) finisce al rientro del sensore.
+- **Non decisa**: nessun caso nel controllo completo del 16-12-2026 (il codice fa la lettura principale). L'etichetta
+  Q2 resta nel modello (`_ritorno`): è raggiungibile solo se il codice riportasse la VMC alla velocità dell'allerta
+  nell'attesa della fine.
+
+## Q4 - Tasto della Velocita' 1 con gli Inquinanti partiti da 0 (VMC gia' a 1) — punto 6
+- Caso: VMC a 0, CO₂ alto: l'allerta porta la VMC a 1; durante l'allerta si preme Velocita' 1 nella finestra
+  Telecomando (A|CO2|s0|a2|L0.5|card_u|1|39.1, A|VOC|s0|a2|L0.5|card_u|1|38.0).
+- Celle: E6 riga 69 «SE DURANTE L'ALLERTA SI CAMBIA VELOCITA'» (la velocita' non cambia); A28 N.B. (Velocita' 1
+  scelta nell'attesa della fine resta).
+- Risposte: (a) e' una scelta: a fine allerta resta 1; (b) non e' un cambio: a fine allerta Velocita' 0.
+- Oggi: il codice fa (b) (960 casi del run; gli altri 4, tasto a 18,0 s nello stesso istante dell'avvio, sono il
+  punto 9).
+- **Decisione (16-12-2026, da confermare): (b)**, solo modello. Frase per E6: «SCEGLIERE VELOCITA' 1 CON LA VMC GIA' A
+  VELOCITA' 1 (ALLERTA PARTITA DA VELOCITA' 0) NON CAMBIA NULLA: A FINE ALLERTA LA VMC TORNA A VELOCITA' 0». Modello:
+  `_durante` (Inquinanti, scelta = velocità dell'allerta, partiti da 0) ha solo la lettura (b); (a) non è più ammessa.
+  Nell'attesa della fine resta A28 N.B. (la Velocità 1 scelta resta); il tasto 0,1 s prima del rientro (41,9 s) può
+  essere nel suo stesso decimo e vale anche come scelto nell'attesa (conferma C1).
+
+## Q5 - Congelamento: tasto premuto prima, eseguito dalla VMC durante — punto 7
+- Caso: tasto della finestra Telecomando prima del Congelamento, VMC lenta che lo esegue dopo il comando del
+  Congelamento (A|CONG|s2|a2|L0.5|card_u|0|9.9, A|CONG|s2|a2|L3.7|card_u|0|8.7, A|CONG|s3|a2|L3.7|card_u|0|6.3).
+- Celle: C6 riga 49 «A FINE ALLERTA: RIPRISTINO DELLA VELOCITA' IN USO» (scelta prima = velocita' in uso) contro
+  C6 riga 50 «SE SI SCEGLIE VELOCITA' 0 NON CAMBIA NULLA ... E A FINE ALLERTA TORNA LA VELOCITA' DI PRIMA».
+- Risposte (contano solo per la Velocita' 0): (a) scelta prima: a fine Congelamento Velocita' 0; (b) scelta durante:
+  a fine Congelamento la velocita' di prima.
+- Oggi: il codice fa (b) per la Velocita' 0.
+- **Decisione (16-12-2026, da confermare): (a)**, codice (variante `variante_q5a` dell'agente g1-cong, applicata
+  dall'agente g2-cong). Frase per C6: «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO PRIMA DEL CONGELAMENTO E' LA
+  VELOCITA' IN USO ANCHE SE LA VMC LO ESEGUE DOPO L'INIZIO DELL'ALLERTA (ANCHE LA VELOCITA' 0: A FINE ALLERTA LA VMC
+  RESTA FERMA)». Modello: tolta la lettura «durante» (ex Q5); il tasto 0,1 s prima del comando del Congelamento
+  (9,9 s) vale anche come premuto nello stesso istante (conferma C1: «non cambia nulla», a fine allerta la velocità di
+  prima).
+
+## Q6 - Δ Temp. / Lim. Δ PdR: quando la VMC torna alla velocita' dell'allerta dopo una scelta — punto 4
+- Caso: scelta durante il Δ Temp. (es. A|DELTA|s1|a2|L0.5|press|2|24.0) o il Lim. Δ PdR.
+- Celle: D6 riga 60 «MEMORIZZATA - TIMING 4 SECONDI ... INTANTO LA VMC TORNA A VELOCITA' 1»; F6 riga 77 «LA VMC VIENE
+  RIPORTATA A VELOCITA' 0»; nessun TIMING per il ritorno.
+- Risposte: (a) alla memorizzazione (4 s / 16 s dalla scelta: lettura principale del modello); (b) in un istante
+  qualunque dell'allerta; (c) nessun ritorno (la VMC resta alla scelta fino alla fine).
+- Oggi: Δ Temp. torna 6-10 s dopo la scelta, a volte non torna (Q6senza: RZD|3549, RZD|4159).
+- **Decisione (16-12-2026, da confermare): subito o al più tardi quando la scelta è memorizzata** (proposta A del
+  punto 4). Codice per il Δ Temp. con il ritorno dopo la memorizzazione (3.504 casi del run) o senza ritorno (1.224);
+  solo modello per il ritorno prima della memorizzazione (756: Δ Temp. 384, Lim. Δ PdR 372). Frasi per D6 e F6:
+  «INTANTO LA VMC TORNA A VELOCITA' 1 (SUBITO O AL PIU' TARDI QUANDO LA NUOVA VELOCITA' E' MEMORIZZATA)», «LA VMC VIENE
+  RIPORTATA A VELOCITA' 0 (SUBITO O AL PIU' TARDI QUANDO LA NUOVA VELOCITA' E' MEMORIZZATA, 16 SECONDI)». Modello
+  (`_ritorno`): finestra del ritorno da quando Home Assistant conosce la scelta alla memorizzazione; se la
+  memorizzazione cade dopo il rientro, la VMC può restare alla scelta o tornare subito (prima del rientro); tolte le
+  alternative Q6 (ritorno in un istante qualunque) e Q6senza. Il ritorno del Δ Temp. / Lim. Δ PdR NON è uno dei
+  comandi che possono aspettare il giro di conferma (punto 3).
+
+## Q9 - Un comando dovuto a un evento aspetta il ciclo di conferma del comando gia' avviato? — punto 3
+- Caso: Congelamento, scelta durante l'allerta (A|CONG|s0|a2|L0.5|press|2|10.9): C6/A31 «SUBITO» (TIMING 0), il
+  codice manda lo 0 al giro successivo della conferma (0,93-2,93 s dopo); fine del Δ Temp. 0,14-4,03 s dopo il TIMING.
+- Celle: C6 riga 50 «SUBITO», A3 riga 13 «RIPETE IL COMANDO ... (CIRCA OGNI 4 SECONDI)», A27 riga 456 «OGNI 4-5
+  SECONDI»; README «NESSUN EVENTO INTERROMPE UN COMANDO GIA' AVVIATO».
+- Risposte: (a) al TIMING della cella; (b) fino alla fine del ciclo in corso (il modello accettava fino a 5,2 s: ciclo
+  di 4,05 s + lettura 1,15 s).
+- **Decisione (16-12-2026, da confermare): (b)**, solo modello. Frase per A27 (dopo «OGNI COMANDO DELL'AUTOMAZIONE
+  VIENE RIPETUTO ...»): «N.B. UN COMANDO DOVUTO A UN NUOVO EVENTO (UNA SCELTA DURANTE IL CONGELAMENTO, LA FINE DI
+  UN'ALLERTA, IL RIAVVIO DEGLI INQUINANTI, IL RIMANDO DI UNA SCELTA SOVRASCRITTA) ASPETTA LA FINE DEL GIRO DI CONFERMA
+  DEL COMANDO GIA' PARTITO: PUO' PARTIRE FINO A CIRCA 4 SECONDI DOPO IL SUO TIMING». Modello: la finestra larga vale
+  solo per i comandi della frase (`Tr.ciclo`: ritorno a 0 del Congelamento dopo una scelta, comandi di fine allerta,
+  riavvio a Velocità 1 degli Inquinanti, rimandi di una scelta sovrascritta compreso il rimando dello 0 della
+  decisione 2), non più per tutti i comandi; «circa 4 secondi» = `RIT_CICLO` 4,2 s (era 5,2 s) oltre la finestra
+  stretta. Ritardi misurati: al massimo 3,93 s (rimando), 3,88 s (riavvio degli Inquinanti).
+
+## Q10 - Scelta nell'attesa d'avvio (fra sensore oltre soglia e comando d'avvio) — punti 1 e 5
+- Caso: Lim. Δ PdR, tasto 2 a 17,4 s con il sensore oltre soglia da 10 s (avvio a 26 s): A|PDR|s0|a2|L0.5|card_u|2|17.4;
+  Inquinanti/Umidita' con la Velocita' 0 nell'attesa (A|CO2|s3|a2|L3.7|press|0|14.7).
+- Celle: A27 N.B. riga 458 «UNA VELOCITA' SCELTA NEGLI ULTIMI SECONDI DI UN'ATTESA VALE ANCHE SE NON E' ANCORA
+  STATA LETTA» (la scelta e' la velocita' in uso all'avvio); E6/F6/A21 (TIMING contati dalla scelta).
+- Risposte: (a) e' la velocita' in uso: l'allerta parte al suo TIMING e a fine allerta torna la scelta; (b) conta
+  come scelta durante l'allerta (TIMING del ritorno/riavvio contato dalla scelta o dalla lettura).
+- Oggi: Lim. Δ PdR manda lo 0 alla lettura + 16 s; Inquinanti/Umidita' rimandano lo 0 a t_avvio + 8 s e poi
+  riavviano.
+- **Decisione (16-12-2026, da confermare): (a)** per tutte e due le situazioni, codice:
+  - punto 1, Lim. Δ PdR (25.992 casi): l'allerta parte comunque al suo TIMING (16 s dal superamento della soglia);
+    frase per F6: «UNA VELOCITA' SCELTA NELL'ATTESA DELL'AVVIO (16 SECONDI) NON FA RIPARTIRE L'ATTESA: ALLO SCADERE LA
+    VMC VA A VELOCITA' 0 E LA VELOCITA' SCELTA VIENE RIPRISTINATA A FINE ALLERTA»;
+  - punto 5, Inquinanti e Umidità (2.410 casi): lo 0 scelto nell'attesa e letto all'avvio è la velocità in uso, niente
+    rimando dello 0 né riavvio (nessuna frase nuova). I 10 casi con il tasto 0 della finestra Telecomando 0,1 s prima
+    dell'avvio e la VMC ferma (`A|CO2|s0|a2|L*|card_u|0|17.9`, VOC, Umidità a 37,9 s) sono anche nello stesso decimo
+    del comando d'avvio: con la conferma C1 vale anche la decisione 2 (lo 0 nello stesso istante dell'avvio vale come
+    scelta subito dopo), quindi il modello accetta sia la velocità in uso sia rimando e riavvio.
+  Modello: tolte le letture (b) (`_q10`), anche per il Δ Temp. (stessa regola, nessun caso).
+
+## Q11 - Tasto nello stesso istante del comando d'avvio — punti 8 e 9
+- Caso: VMC a Iperventilazione, avvio Notturna, Velocita' 0 nella finestra Telecomando all'istante del comando
+  d'avvio (A|UMID|s5|a6|L0.5|card_u|0|38.0).
+- Celle: decisioni 2 e 7 («vale il tasto», lo stesso istante conta come dopo); A21 (gia' in moto: la Velocita' 0 e'
+  memorizzata; da 0: avvio).
+- Risposte: (a) dopo l'avvio: Umidita' gia' in moto, la VMC resta a 0; (b) prima: l'Umidita' parte da 0 e porta la VMC
+  alla velocita' di avvio (Notturna), a fine Umidita' 0.
+- Oggi: (b) per tutte le velocità.
+- **Decisione (16-12-2026, da confermare)**:
+  - punto 8, Velocità 0 con Inquinanti o Umidità (anche con la VMC già in moto): **(a) scelta subito dopo l'avvio**,
+    codice (57 casi Q11 + 3 Q1). Frase di A27 N.B. completata: «ANCHE LA VELOCITA' 0 SCELTA NELLO STESSO ISTANTE IN CUI
+    PARTONO GLI INQUINANTI O L'UMIDITA' (ANCHE CON LA VMC GIA' IN MOTO, SENZA COMANDO DI AVVIO) VALE COME SCELTA SUBITO
+    DOPO L'AVVIO ...». Modello: solo la lettura principale (dopo l'avvio);
+  - punto 9, la velocità dell'allerta (Δ Temp. 1, Lim. Δ PdR 0, Umidità da 0 la velocità di avvio, Inquinanti da 0
+    la Velocità 1): **(b) vale come velocità in uso**, a fine allerta resta la velocità del tasto, solo modello (30
+    casi Q11 + 4 Q4). Frase per A27 N.B.: «UN TASTO DELLA FINESTRA TELECOMANDO CON LA VELOCITA' DELL'ALLERTA, PREMUTO
+    NELLO STESSO ISTANTE IN CUI L'ALLERTA PARTE, VALE COME VELOCITA' IN USO: A FINE ALLERTA LA VMC RESTA ALLA VELOCITA'
+    DEL TASTO». Modello: solo la lettura (b) (la lettura «dopo l'avvio» non è più ammessa), per le allerte con attesa
+    d'avvio; nel Congelamento (nessuna attesa, nessun caso Q11) resta la lettura «dopo» («Velocità 0 non cambia
+    nulla»), che è quello che fa il codice: la frase va scritta senza il Congelamento (vedi il rapporto del giro 2);
+  - **altre velocità: non decisa** (nessun caso nel run: il codice le tratta come velocità in uso e la lettura
+    principale «dopo l'avvio» dà lo stesso risultato). L'etichetta Q11 resta nel modello solo per loro.
+
+## Q12 - Tempo del rimando della scelta sovrascritta da un comando in viaggio — punto 2
+- Caso: scelta dall'App mentre un comando dell'automazione e' in viaggio (es. RZD|1424, RZD|1305): il comando arriva e
+  la sovrascrive, la scelta e' gia' stata letta.
+- Celle: A27 N.B. riga 458 «QUANDO IL COMANDO E' ARRIVATO LA SCELTA VIENE RIMANDATA» (nessun TIMING); stessa riga
+  «SI ASPETTA CHE LA VMC LO ESEGUA (MAX 12 SECONDI)».
+- Risposte: (a) alla prima lettura dopo l'arrivo (lettura principale del modello: entro 1,15 s + tempo della VMC);
+  (b) entro 12 s dalla lettura della scelta (unico limite scritto per l'attesa di un comando in viaggio).
+- Oggi: il codice rimanda circa 4 s dopo che Home Assistant sa che il comando è arrivato (2,98-3,93 s oltre la
+  lettura (a)).
+- **Decisione (16-12-2026, da confermare): alla fine del giro di conferma del comando arrivato** (proposta B del
+  punto 2, circa 4 s dopo), solo modello; stessa frase di A27 del punto 3 (Q9). Modello: il rimando è uno dei comandi
+  che possono aspettare il giro di conferma (`RIT_CICLO`); tolta la finestra larga di 12 s.
+
+## Q13 - TIMING del riavvio dopo la Velocita' 0 scelta con il comando d'avvio non ancora confermato — punto 10
+- Caso: Velocita' 0 dalla finestra Telecomando mentre il comando d'avvio degli Inquinanti (o dell'Umidita' da 0) e'
+  ancora in viaggio o non ancora letto (RZD|312, RZD|1892, RZD|333, RZD|1233).
+- Celle: A27 riga 456 (eccezione alla ripetizione: «GLI INQUINANTI ANCORA PRESENTI, CHE RIAVVIANO A VELOCITA' 1
+  (TIMING 8 SECONDI) LA VMC FERMATA A VELOCITA' 0; L'UMIDITA' CHE HA AVVIATO LA VMC DA VELOCITA' 0, CHE LA RIPORTA
+  ALLA VELOCITA' DI AVVIO»), A21 riga 406 (TIMING 4).
+- Risposte: (a) TIMING dalla scelta (VMC fermata); (b) TIMING dal comando d'avvio che si stava ripetendo.
+- Oggi: (b) (riavvio fino a 0,4 s prima di (a)).
+- **Decisione (16-12-2026, da confermare): (b), qualche decimo prima va bene**, solo modello, nessuna frase nuova.
+  Modello: (a) e (b) ammesse tutte e due, senza etichetta.
+
+## Conferme
+- **C1 «stesso istante» = stesso decimo dell'orologio di Home Assistant** (solo modello): un tasto della finestra
+  Telecomando a meno di 0,1 s prima di un comando può essere nel suo stesso decimo; il modello accetta le due letture
+  (premuto prima, o nello stesso istante con la regola dello stesso istante: decisioni 2 e 7, punti 8 e 9). Fatto dal
+  giro 1 (g1-pic) per il comando di fine delle allerte con attesa; dal giro 2 anche per la fine del Congelamento
+  (12 casi `A|CONG|s1..s6|a2|L*|card_u|0|25.9`), per l'inizio del Congelamento (tasto a 9,9 s), per il comando
+  d'avvio delle altre allerte (tasto 0,1 s prima) e per il rientro del sensore (nel codice, dal giro 1, il tasto nello
+  stesso decimo del rientro è scelto nell'attesa della fine: 4 casi `A|CO2|s0|a2|L*|card_u|1|41.9` e VOC). Regola
+  R_C1_decimo.
+- **C2 Congelamento, tasto premuto prima: conta se al massimo 12 s prima dell'inizio e mai letto**: già nel codice
+  (g1-cong). Nella Classe A il tasto è al più 6 s prima: nessun cambio del modello.
+- **C3 Velocità 0 dall'App mentre è in viaggio un comando 0 dell'automazione** (es. il Congelamento, VMC lenta): la
+  scelta può andare persa (solo modello, 60 casi `A|CONG|s1..s6|a2|L3.7|press|0|9.0-9.9`). Modello: oltre ai comandi
+  in viaggio all'istante della scelta, anche quelli ancora in viaggio quando Home Assistant legge la velocità (R_C3_persa).
+  Frase per A27 N.B., dove dice che la scelta va persa: «O LA STESSA VELOCITA' DI UN COMANDO DELL'AUTOMAZIONE ANCORA IN
+  VIAGGIO».
+- **C4 frasi del Foglio del 16-12** (agente txt): solo testi, nessun cambio del modello.

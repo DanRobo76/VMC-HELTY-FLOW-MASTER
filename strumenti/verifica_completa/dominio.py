@@ -8,7 +8,8 @@
     sottoclasse(caso) -> str    per i conti per sottoclasse (es. 'A/DELTA/durante')
 
 Classe A (una allerta e una scelta) - vedi CLASSI['A'] e il rapporto (mod-scratch/rapporto.md). Il modello delle
-regole e' in modello.py (scritto solo dal Foglio Logiche, dalle 14 decisioni e dai testi per l'utente).
+regole e' in modello.py (scritto solo dal Foglio Logiche, dalle 14 decisioni e dai testi per l'utente; dal giro 2 anche
+le proposte raccomandate del 16-12-2026 sui punti da decidere, da confermare: decisioni.md).
 Le classi B-G sono proposte e contate (conta) ma non ancora elencabili: elenca/scenario/valuta danno
 NotImplementedError.
 """
@@ -259,8 +260,10 @@ def scenario(caso):
 def valuta(caso, grezzo):
     """Confronto del grezzo con il modello del Foglio: velocita' finale, velocita' a ogni istante della griglia di
     0,1 s (transizioni del modello con le loro finestre), segnalazioni (scelta mai letta che il Foglio non ammette
-    di perdere). esito: giusto / sbagliato / da_decidere (vale solo un'alternativa con un punto da decidere,
-    domande.md: Q1-Q13)."""
+    di perdere). esito: giusto / sbagliato / da_decidere (vale solo un'alternativa con un punto da decidere ancora
+    aperto, decisioni.md: oggi Q2 e Q11 per le altre velocita', senza casi nel controllo completo del 16-12-2026).
+    Le alternative si provano prima con le finestre strette e poi, se nessuna va, con il giro di conferma dei punti
+    2 e 3 (modello.rilassa, lettura ammessa)."""
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)
@@ -278,28 +281,17 @@ def valuta(caso, grezzo):
         prove.append((punti, len(alt.amb), alt, diff, fin_ok))
         return punti == 0
     ok = [a for a in alts if prova(a)]
-    rit = []
-    if not ok:
+    if not any(not a.amb for a in ok):
         for a in alts:
             r = M.rilassa(a)
-            if prova(r):
+            if r is not None and prova(r):
                 ok.append(r)
-                rit.append(M.ritardi(a, F))
     if ok and not motivi:
         ok.sort(key=lambda a: len(a.amb))
         alt = ok[0]
         if not alt.amb:
             return dict(esito='giusto', motivi=[], istanti_diversi=0)
-        extra = []
-        amb = [q for q in alt.amb if q != 'Q9']
-        for ref, d in (rit[0] if rit else []):
-            q = 'Q12' if 'rimando della scelta' in ref else 'Q9'
-            extra.append(f'{q} in ritardo: {ref} +{d:.2f} s')
-            if q not in amb:
-                amb.append(q)
-        if not amb:
-            amb = list(alt.amb)
-        return dict(esito='da_decidere', motivi=[f'{q}: alternativa {alt.nome}' for q in amb] + extra +
+        return dict(esito='da_decidere', motivi=[f'{q}: alternativa {alt.nome}' for q in alt.amb] +
                     [f'transizioni: ' + '; '.join(f'{x.lo:.2f}-{x.hi:.2f}->{x.v}' for x in sorted(alt.tr, key=lambda x: x.lo))],
                     istanti_diversi=0)
     prove.sort(key=lambda x: (x[0], x[1]))
