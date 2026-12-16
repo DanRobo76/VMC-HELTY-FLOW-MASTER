@@ -25,6 +25,7 @@ riepilogo» è rosso).
 |---|---|
 | `dominio.py` | il dominio (lo scrive l'agente «mod»): `CLASSI`, `conta(classe)`, `elenca(classe, da, a)`, `scenario(caso)`, `valuta(caso, grezzo)`; facoltativa `sottoclasse(caso)` |
 | `modello.py` | il modello eseguibile del Foglio Logiche, usato da `valuta` |
+| `dominio_b.py`, `modello_b.py` | Classe B (due allerte sovrapposte, nessuna scelta, 529.956 casi): dominio e modello del Foglio (punti da decidere QB1-QB12 in `modello_b.DOMANDE`); `dominio.py` passa a loro i casi con id `B|...` |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
 | `esegui.py` | esegue un lotto di una classe e scrive i risultati del lotto |
@@ -48,6 +49,16 @@ riepilogo» è rosso).
   da JSON (liste, non tuple): identico a quello di `/home/user/w/lib/banco.py` per lo stesso scenario;
 - sottoclasse di un caso (per i conti): `caso['sottoclasse']`, altrimenti `sottoclasse(caso)` del dominio,
   altrimenti il secondo campo dell'id (`classe|sottoclasse|...`).
+
+### Classe B (due allerte)
+
+Coppie ordinate (A1, A2) di allerte con sensori indipendenti nel simulatore (24), s0 in 0..6, VMC 0,5/3,7 s, Umidità
+con le 4 velocità di avvio, A2 oltre soglia a ogni istante della griglia di 0,1 s di A1; id
+`B|A1|A2|s<s0>|a<avvio>|L<L>|<istante di A2>` (es. `B|UMID|DELTA|s0|a3|L0.5|45.0`), sottoclasse
+`B/<A1>+<A2>/<fase di A2 rispetto ad A1>`. Ogni scenario chiede anche quattro «snap» dei sensori delle allerte (in
+mezzo a ogni allerta e 2 s dopo la sua fine): `modello_b.sensori` controlla che il sensore di una allerta non faccia
+partire o finire l'altra (motivo `SENS:`). Su GitHub: input `classi` = `B:16` (16 lotti di circa 33.100 casi, circa 26 minuti
+ciascuno con 4 processi, misurato sul campione del giro 3) oppure `B:auto` (4 lotti di 132.489 casi).
 
 ## Come si lancia in locale
 

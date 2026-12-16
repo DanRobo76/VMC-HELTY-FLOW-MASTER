@@ -10,7 +10,8 @@
 Classe A (una allerta e una scelta) - vedi CLASSI['A'] e il rapporto (mod-scratch/rapporto.md). Il modello delle
 regole e' in modello.py (scritto solo dal Foglio Logiche, dalle 14 decisioni e dai testi per l'utente; dal giro 2 anche
 le proposte raccomandate del 16-12-2026 sui punti da decidere, da confermare: decisioni.md).
-Le classi B-G sono proposte e contate (conta) ma non ancora elencabili: elenca/scenario/valuta danno
+Classe B (due allerte, nessuna scelta): dominio in dominio_b.py, modello in modello_b.py (giro 3); qui solo gli
+agganci. Le classi C-G sono proposte e contate (conta) ma non ancora elencabili: elenca/scenario/valuta danno
 NotImplementedError.
 """
 from __future__ import annotations
@@ -98,7 +99,7 @@ CLASSI = {
         "ultimi audit); scelta: nessuna, oppure velocità in 0..6 dalla finestra Telecomando (card_u) o dall'App/"
         "telecomando della VMC (press) a ogni istante della griglia di 0,1 s da 6 s prima dell'allerta a 12 s dopo il "
         "comando di fine (rientro + TIMING)."),
-    'B': ("Due allerte (proposta, contata, non ancora elencabile): coppie ordinate (A1, A2) di allerte con sensori "
+    'B': ("Due allerte (dominio_b.py, modello_b.py): coppie ordinate (A1, A2) di allerte con sensori "
           "indipendenti nel simulatore (gruppo della temperatura esterna {Congelamento, Δ Temp., Lim. Δ PdR}, CO₂, "
           "VOC, Umidità): 24 coppie; A1 come nella Classe A (oltre soglia a 10,0 s, stessa durata); A2 oltre soglia a "
           "ogni istante della griglia di 0,1 s di A1 (da 6 s prima di A1 a 12 s dopo il suo comando di fine), con la "
@@ -147,6 +148,8 @@ def conta(classe):
     """Conto esatto dei casi della classe."""
     if classe in _INIZI:
         return _INIZI[classe][1]
+    if classe == 'B':
+        return _B().conta()
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -180,8 +183,15 @@ def _caso_A(i):
     return caso
 
 
+def _B():
+    import dominio_b
+    return dominio_b
+
+
 def indice(id_caso):
-    """Indice (caso['n']) di un caso della Classe A dal suo id, senza elencare i precedenti."""
+    """Indice (caso['n']) di un caso della Classe A (o B) dal suo id, senza elencare i precedenti."""
+    if id_caso.startswith('B|'):
+        return _B().indice(id_caso)
     p = id_caso.split('|')
     if p[0] != 'A' or len(p) not in (6, 8):
         raise KeyError(id_caso)
@@ -203,7 +213,9 @@ def indice(id_caso):
 
 
 def caso_da_id(id_caso):
-    """Il caso della Classe A con questo id."""
+    """Il caso della Classe A (o B) con questo id."""
+    if id_caso.startswith('B|'):
+        return _B().caso_da_id(id_caso)
     c = _caso_A(indice(id_caso))
     if c['id'] != id_caso:
         raise KeyError(id_caso)
@@ -212,6 +224,9 @@ def caso_da_id(id_caso):
 
 def elenca(classe, da=0, a=None):
     """Casi della classe con indice in [da, a), in ordine deterministico."""
+    if classe == 'B':
+        yield from _B().elenca(da, a)
+        return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')
     tot = conta(classe)
@@ -225,11 +240,15 @@ def sottoclasse(caso):
         if caso.get('src') is None:
             return f"A/{caso['A']}/senza_scelta"
         return f"A/{caso['A']}/{M.fase(caso, caso['t_c'])}"
+    if caso['classe'] == 'B':
+        return _B().sottoclasse(caso)
     return caso['classe']
 
 
 def scenario(caso):
     """Scenario per il simulatore (banco lean: /home/user/w/lib/banco.py; azioni del runner, do_action)."""
+    if caso['classe'] == 'B':
+        return _B().scenario(caso)
     if caso['classe'] != 'A':
         raise NotImplementedError(caso['classe'])
     A, s0, av, L = caso['A'], caso['s0'], caso['avvio'], caso['L']
@@ -263,7 +282,9 @@ def valuta(caso, grezzo):
     di perdere). esito: giusto / sbagliato / da_decidere (vale solo un'alternativa con un punto da decidere ancora
     aperto, decisioni.md: oggi Q2 e Q11 per le altre velocita', senza casi nel controllo completo del 16-12-2026).
     Le alternative si provano prima con le finestre strette e poi, se nessuna va, con il giro di conferma dei punti
-    2 e 3 (modello.rilassa, lettura ammessa)."""
+    2 e 3 (modello.rilassa, lettura ammessa). Classe B: modello_b.valuta."""
+    if caso.get('classe') == 'B':
+        return _B().valuta(caso, grezzo)
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)
