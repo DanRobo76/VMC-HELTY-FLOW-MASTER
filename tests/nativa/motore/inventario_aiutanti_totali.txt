@@ -37,17 +37,17 @@ Automazioni e script validati
        6  homeassistant
        2  time
        2  time_pattern
-  condizioni: 3155
-    2658  template
+  condizioni: 3163
+    2666  template
      236  trigger
      144  and
       98  state
       19  or
-  azioni: 7036
+  azioni: 7052
     2957  action
     1242  delay
-    1020  if
-     837  variables
+    1028  if
+     845  variables
      623  repeat until
      240  choose
       54  stop
@@ -55,9 +55,9 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 5339 in tutto, 1225 testi distinti
-    2658  condizione
-    1136  variabili
+  modelli: 5355 in tutto, 1234 testi distinti
+    2666  condizione
+    1144  variabili
      594  pausa
      433  trigger
      273  dati del servizio
@@ -68,7 +68,7 @@ Automazioni e script validati
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
    23224  states
-    5114  is_state
+    5123  is_state
     3543  now
     2411  as_timestamp
      783  state_attr
@@ -82,10 +82,10 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 30794
+  totale: 30803
   per tipo di lettura:
      22886  states()
-      5077  is_state()
+      5086  is_state()
       1848  states.dominio.oggetto
        781  state_attr()
        182  expand()
@@ -94,7 +94,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      19376  condizione
      10161  trigger
-       464  variabili
+       473  variabili
        229  pausa
        206  bersaglio del servizio
        192  dati del servizio
@@ -102,7 +102,7 @@ Letture nei modelli (entity_id costante)
         24  attesa
          9  nome del servizio
   per entità letta:
-     15308  aiutanti: input_boolean
+     15317  aiutanti: input_boolean
       8077  altre entità del package: template sensor
       2659  altre entità del package: sensor tcp
       2222  aiutanti: input_number
@@ -128,10 +128,10 @@ Per tipo di oggi e dominio di domani
           36  id costante altrove
           59  indicabili da un nome composto
            0  mai toccate
-    letture: 14485  (expand()=9; is_state()=2359; states()=12021; states.dominio.oggetto=96)
-      per posizione: attesa=4; azioni=136; condizione=7103; trigger=7242
+    letture: 14493  (expand()=9; is_state()=2367; states()=12021; states.dominio.oggetto=96)
+      per posizione: attesa=4; azioni=144; condizione=7103; trigger=7242
       states.dominio.oggetto: (oggetto)=52; last_changed=44
-      valori di is_state: 'off'=283; 'on'=2076
+      valori di is_state: 'off'=283; 'on'=2084
       usi del valore letto:
           9650  states() == 'off'
           2357  states() == 'on'
@@ -171,10 +171,10 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
            0  indicabili da un nome composto
            0  mai toccate
-    letture: 17  (is_state()=3; states()=4; states.dominio.oggetto=10)
-      per posizione: azioni=3; condizione=11; trigger=3
+    letture: 18  (is_state()=4; states()=4; states.dominio.oggetto=10)
+      per posizione: azioni=4; condizione=11; trigger=3
       states.dominio.oggetto: last_changed=10
-      valori di is_state: 'off'=3
+      valori di is_state: 'off'=3; 'on'=1
       usi del valore letto:
             10  states.dominio.oggetto argomento di as_timestamp()
              4  states() == 'on'

@@ -53,7 +53,7 @@ from .motore_01 import (
     k0650, k0651, k0652, k0653, k0654, k0655, k0656, k0657, k0658, k0659,
     k0660, k0661, k0662, k0663, k0664, k0665, k0666, k0667, k0668, k0671,
     k0672, k0673, k0674, k0675, k0676, k0677, k0678, k0679, k0706, k0708,
-    k0734, k0740, k0745, k0746, k0747, k0748, k0749, k0750, k0752, k0795,
+    k0734, k0741, k0746, k0747, k0748, k0749, k0750, k0751, k0753, k0796,
 )
 from .motore_03 import (
     s0352, s0353, s0361, s0369, s0377, s0406, s0414, s0422, s0430, s0431,
@@ -77,8 +77,8 @@ from .motore_06 import (
     s1267, s1278, s1279, s1280, s1281, s1282, s1283, s1284, s1285, s1286,
     s1287, s1289, s1290, s1291, s1292, s1293, s1294, s1295, s1296, s1297,
     s1298, s1299, s1300, s1301, s1302, s1303, s1304, s1305, s1306, s1307,
-    s1308, s1309, s1310, s1311, s1312, s1366, s1370, s1414, s1421, s1429,
-    s1434, s1439, s1444, s1449, s1454, s1459, s1503,
+    s1308, s1309, s1310, s1311, s1312, s1366, s1370, s1414, s1422, s1431,
+    s1437, s1443, s1449, s1455, s1461, s1467, s1511,
 )
 
 
@@ -1260,26 +1260,26 @@ async def s0092(r):
         await r.sotto(s1366)
     elif r.prova((k0734, )):
         await r.sotto(s1370)
-    elif r.prova((k0740, )):
+    elif r.prova((k0741, )):
         await r.sotto(s1414)
-    elif r.prova((k0745, )):
-        await r.sotto(s1421)
     elif r.prova((k0746, )):
-        await r.sotto(s1429)
+        await r.sotto(s1422)
     elif r.prova((k0747, )):
-        await r.sotto(s1434)
+        await r.sotto(s1431)
     elif r.prova((k0748, )):
-        await r.sotto(s1439)
+        await r.sotto(s1437)
     elif r.prova((k0749, )):
-        await r.sotto(s1444)
+        await r.sotto(s1443)
     elif r.prova((k0750, )):
         await r.sotto(s1449)
-    elif r.prova((k0752, )):
-        await r.sotto(s1454)
-    elif r.prova((k0795, )):
-        await r.sotto(s1459)
+    elif r.prova((k0751, )):
+        await r.sotto(s1455)
+    elif r.prova((k0753, )):
+        await r.sotto(s1461)
+    elif r.prova((k0796, )):
+        await r.sotto(s1467)
     elif r.prova((k0100, )):
-        await r.sotto(s1503)
+        await r.sotto(s1511)
 
 
 async def s0093(r):
