@@ -109,6 +109,8 @@ jobs:
           # Il frontend deve essere la versione richiesta da Home Assistant installato
           FRONTEND=$(grep '^home-assistant-frontend==' "$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')")
           pip install "$FRONTEND"
+          # Il simulatore carica anche l'integrazione «rest» di Home Assistant, che importa xmltodict e jsonpath
+          pip install "xmltodict==1.1.1" "jsonpath-python==1.1.6"
       - name: Controlla la versione di Home Assistant
         run: |
           python -c "from homeassistant.const import __version__ as v; import sys; print('Home Assistant', v); sys.exit(v != '${HA_VERSION}')"
