@@ -37,43 +37,43 @@ Automazioni e script validati
        6  homeassistant
        2  time
        2  time_pattern
-  condizioni: 3129
-    2632  template
+  condizioni: 3147
+    2650  template
      236  trigger
      144  and
       98  state
       19  or
-  azioni: 7015
-    2954  action
+  azioni: 7036
+    2957  action
     1242  delay
-    1018  if
+    1020  if
      837  variables
      623  repeat until
      240  choose
       54  stop
-      35  condition
+      51  condition
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 5309 in tutto, 1203 testi distinti
-    2632  condizione
-    1134  variabili
+  modelli: 5330 in tutto, 1210 testi distinti
+    2650  condizione
+    1135  variabili
      594  pausa
      433  trigger
      273  dati del servizio
      133  trigger (for)
-      87  bersaglio del servizio
+      89  bersaglio del servizio
       15  nome del servizio
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22842  states
-    5101  is_state
-    3534  now
-    2382  as_timestamp
+   22879  states
+    5110  is_state
+    3542  now
+    2406  as_timestamp
      783  state_attr
      270  strptime
-      37  namespace
+      45  namespace
       22  expand
       11  device_name
       11  entity_name
@@ -82,19 +82,19 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 30367
+  totale: 30442
   per tipo di lettura:
-     22504  states()
-      5067  is_state()
-      1813  states.dominio.oggetto
+     22541  states()
+      5073  is_state()
+      1845  states.dominio.oggetto
        781  state_attr()
        182  expand()
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     19211  condizione
+     19282  condizione
       9909  trigger
-       454  variabili
+       458  variabili
        229  pausa
        206  bersaglio del servizio
        192  dati del servizio
@@ -102,11 +102,11 @@ Letture nei modelli (entity_id costante)
         24  attesa
          9  nome del servizio
   per entità letta:
-     14960  aiutanti: input_boolean
-      8024  altre entità del package: template sensor
+     14966  aiutanti: input_boolean
+      8069  altre entità del package: template sensor
       2658  altre entità del package: sensor tcp
-      2214  aiutanti: input_number
-      1145  aiutanti: input_text
+      2222  aiutanti: input_number
+      1161  aiutanti: input_text
        812  altre entità del package: template binary_sensor
        271  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -128,10 +128,10 @@ Per tipo di oggi e dominio di domani
           36  id costante altrove
           59  indicabili da un nome composto
            0  mai toccate
-    letture: 14137  (expand()=9; is_state()=2349; states()=11685; states.dominio.oggetto=94)
-      per posizione: attesa=4; azioni=128; condizione=7015; trigger=6990
+    letture: 14143  (expand()=9; is_state()=2355; states()=11685; states.dominio.oggetto=94)
+      per posizione: attesa=4; azioni=130; condizione=7019; trigger=6990
       states.dominio.oggetto: (oggetto)=52; last_changed=42
-      valori di is_state: 'off'=281; 'on'=2068
+      valori di is_state: 'off'=283; 'on'=2072
       usi del valore letto:
           9650  states() == 'off'
           2021  states() == 'on'
@@ -147,16 +147,16 @@ Per tipo di oggi e dominio di domani
     trigger a modello che le leggono: 433
     attese che le leggono: 2
     condizioni di stato: 8  (state=off=2; state=on=6)
-    condizioni a modello che le leggono: 618
-    servizi chiamati: 5069
-        4299  input_boolean.turn_off [(senza dati)]
+    condizioni a modello che le leggono: 620
+    servizi chiamati: 5071
+        4301  input_boolean.turn_off [(senza dati)]
          693  input_boolean.turn_on [(senza dati)]
           77  recorder.purge_entities [keep_days=<costante>]
-    id costante altrove: 100
-          86  bersaglio del servizio: in una lista
+    id costante altrove: 108
+          94  bersaglio del servizio: in una lista
            7  bersaglio del servizio: in un dizionario
            7  variabili: in un dizionario
-    nomi composti che possono indicarle: 580
+    nomi composti che possono indicarle: 596
     istanti letti: last_changed=45
   input_boolean -> interna: 1 voci
     voci:
@@ -258,21 +258,21 @@ Per tipo di oggi e dominio di domani
            0  in un trigger (di stato o a modello)
            0  lette da un'attesa (wait_template)
            0  in una condizione di stato
-           3  lette da una condizione a modello
+           4  lette da una condizione a modello
           32  scritte da un servizio
            8  id costante altrove
           24  indicabili da un nome composto
            0  mai toccate
-    letture: 1081  (states()=1081)
-      per posizione: azioni=27; condizione=921; trigger (for)=133
+    letture: 1089  (states()=1089)
+      per posizione: azioni=27; condizione=929; trigger (for)=133
       usi del valore letto:
-          1080  states() | int
+          1088  states() | int
              1  states() | float
     trigger di stato: 0
     trigger a modello che le leggono: 0
     attese che le leggono: 0
     condizioni di stato: 0
-    condizioni a modello che le leggono: 559
+    condizioni a modello che le leggono: 567
     servizi chiamati: 73
           40  recorder.purge_entities [keep_days=<costante>]
           33  input_number.set_value [value=<costante>]
@@ -420,10 +420,10 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1136  (states()=1136)
-      per posizione: azioni=170; condizione=917; trigger=49
+    letture: 1152  (states()=1152)
+      per posizione: azioni=170; condizione=933; trigger=49
       usi del valore letto:
-          1089  states() .split('|')
+          1105  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()
@@ -433,7 +433,7 @@ Per tipo di oggi e dominio di domani
     trigger a modello che le leggono: 49
     attese che le leggono: 0
     condizioni di stato: 1  (state=reset=1)
-    condizioni a modello che le leggono: 732
+    condizioni a modello che le leggono: 740
     servizi chiamati: 82
           37  recorder.purge_entities [keep_days=<costante>]
           28  input_text.set_value [value=<modello>]
@@ -671,11 +671,11 @@ Per tipo di oggi e dominio di domani
 
 Servizi chiamati (tutte le chiamate, anche fuori dagli aiutanti)
 ----------------------------------------------------------------
-  chiamate: 2954
+  chiamate: 2957
      596  homeassistant.update_entity
-     590  input_boolean.turn_off
+     592  input_boolean.turn_off
      587  shell_command.<nome> (chiamata diretta)
-     581  input_boolean.turn_on
+     582  input_boolean.turn_on
      309  input_text.set_value
       89  script.<nome> (chiamata diretta)
       41  input_number.set_value
@@ -695,7 +695,7 @@ Servizi chiamati (tutte le chiamate, anche fuori dagli aiutanti)
        1  tts.clear_cache
        1  vmc_master.verifica_ip
   entità colpite (entity_id costante), per servizio e dominio dell'entità:
-      4410  input_boolean.turn_off su input_boolean (target.entity_id)
+      4412  input_boolean.turn_off su input_boolean (target.entity_id)
        745  input_boolean.turn_on su input_boolean (target.entity_id)
        599  homeassistant.update_entity su sensor (target.entity_id)
        301  input_text.set_value su input_text (target.entity_id)
@@ -727,9 +727,9 @@ Entity_id e nomi di servizio dinamici
   «uso»: un nome non costante dove si legge o si scrive; «costruzione»: il testo
   composto che lo forma (gli stessi casi visti da dentro: non si sommano agli
   usi); «elenco»: entità trovate scorrendo gli stati.
-  uso: 480 occorrenze, 93 casi distinti
+  uso: 485 occorrenze, 97 casi distinti
        338  states() con entity_id non costante
-        34  is_state() con entity_id non costante
+        37  is_state() con entity_id non costante
         21  bersaglio di input_boolean.turn_off [(senza dati)]: nome letto dallo stato di un'altra entità
         16  bersaglio di media_player.volume_set [volume_level=<modello>]: nome letto dallo stato di un'altra entità
         16  bersaglio di tts.google_translate_say [language=<costante>, message=<modello>]: nome letto dallo stato di un'altra entità
@@ -737,12 +737,12 @@ Entity_id e nomi di servizio dinamici
          9  bersaglio di input_boolean.turn_on [(senza dati)]: nome composto (inizio costante + pezzo calcolato)
          9  nome del servizio: nome letto dallo stato di un'altra entità
          5  nome del servizio: nome composto (inizio costante + pezzo calcolato)
+         4  bersaglio di input_boolean.turn_on [(senza dati)]: nome in una variabile
          4  bersaglio di input_number.set_value [value=<modello>]: nome in una variabile
-         3  bersaglio di input_boolean.turn_on [(senza dati)]: nome in una variabile
+         2  bersaglio di input_boolean.turn_off [(senza dati)]: scelta fra entity_id costanti
          2  bersaglio di input_number.set_value [value=<costante>]: nome in una variabile
          2  state_attr() con entity_id non costante
          2  states[...] con entity_id non costante
-         1  bersaglio di input_boolean.turn_off [(senza dati)]: scelta fra entity_id costanti
          1  bersaglio di input_boolean.turn_on [(senza dati)]: scelta fra entity_id costanti
          1  bersaglio di input_text.set_value [value=<costante>]: nome composto (inizio costante + pezzo calcolato)
          1  bersaglio di input_text.set_value [value=<modello>]: nome composto (inizio costante + pezzo calcolato)
@@ -752,14 +752,14 @@ Entity_id e nomi di servizio dinamici
          1  device_name() con entity_id non costante
          1  entity_name() con entity_id non costante
          1  nome del servizio: nome in una variabile
-  costruzione: 408 occorrenze, 62 casi distinti
-       374  testo composto con ~ (frammento)
+  costruzione: 411 occorrenze, 63 casi distinti
+       376  testo composto con ~ (frammento)
         16  testo del modello con espressioni (frammento)
          9  testo composto con | join (frammento, id)
          4  testo composto con ~ (id)
          2  testo composto con + (frammento)
+         2  testo composto con | join (id)
          1  testo composto con + (id)
-         1  testo composto con | join (id)
          1  testo composto con | replace (frammento)
   elenco: 16 occorrenze, 9 casi distinti
         11  tutte le entità di un dominio
@@ -773,8 +773,8 @@ Entity_id e nomi di servizio dinamici
        4  input_boolean.vmc_master_spia_velocita_…: 43 entità possibili (stesso inizio e fine); domani: binary_sensor=43
        2  input_boolean.vmc_master_spia_velocita_…_co2_o_voc: 8 entità possibili (stesso inizio e fine); domani: binary_sensor=8
        9  input_boolean.vmc_master_spia_velocita_…_congelamento: 8 entità possibili (stesso inizio e fine); domani: binary_sensor=8
-       6  input_boolean.vmc_master_spia_velocita_…_delta_temp_verifica_soglia_valore: 8 entità possibili (stesso inizio e fine); domani: binary_sensor=8
-       5  input_boolean.vmc_master_spia_velocita_…_un_solo_avvio: 8 entità possibili (stesso inizio e fine); domani: binary_sensor=8
+       7  input_boolean.vmc_master_spia_velocita_…_delta_temp_verifica_soglia_valore: 8 entità possibili (stesso inizio e fine); domani: binary_sensor=8
+       6  input_boolean.vmc_master_spia_velocita_…_un_solo_avvio: 8 entità possibili (stesso inizio e fine); domani: binary_sensor=8
       83  input_datetime.vmc_master_accensione_…: 14 entità possibili (stesso inizio e fine); domani: time=14
       81  input_datetime.vmc_master_accensione_…_2: 7 entità possibili (stesso inizio e fine); domani: time=7
       83  input_datetime.vmc_master_spegnimento_…: 14 entità possibili (stesso inizio e fine); domani: time=14
@@ -785,7 +785,7 @@ Entity_id e nomi di servizio dinamici
        2  timer.vmc_master_countdown_…: 29 entità possibili (stesso inizio e fine); domani: sensor=29
        2  timer.vmc_master_lettura_…: 5 entità possibili (stesso inizio e fine); domani: sensor=5
   testi con «master» che non sono un entity_id intero, per classe:
-       392  frammento
+       394  frammento
         43  nome non di entità
         25  nome
   catene da trigger/this/repeat/wait/context:
@@ -816,8 +816,8 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 1828  (context=11; last_changed=1089; last_reported=728)
-       963  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
+  usi: 1844  (context=11; last_changed=1105; last_reported=728)
+       979  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
        707  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
         28  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
         21  last_changed in bersaglio del servizio: trigger.to_state.last_changed
@@ -853,7 +853,7 @@ Contesto e istanti
        552  last_changed: sensor.vmc_master_status_ventola
        370  last_changed: sensor.vmc_master_status_ip_interfaccia
         53  last_changed: (da trigger o da una variabile)
-        30  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
+        46  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
         20  last_changed: input_boolean.vmc_master_umidita_verifica_soglia_valore_spia
         11  context: (da trigger o da una variabile)
         10  last_changed: input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0

@@ -218,8 +218,12 @@ def test_workflow():
     assert lotto['timeout-minutes'] < 360
     assert lotto['env']['HA_VERSION'] == val['jobs']['pytest']['env']['HA_VERSION']
     passi = {s.get('name', s.get('uses')): s for s in lotto['steps']}
-    assert passi['Installa Home Assistant e le dipendenze (come i test)']['run'] == \
-        [s for s in val['jobs']['pytest']['steps'] if s.get('name') == 'Installa le dipendenze dei test'][0]['run']
+    installa = passi['Installa Home Assistant e le dipendenze (come i test)']['run']
+    come_i_test = [s for s in val['jobs']['pytest']['steps'] if s.get('name') == 'Installa le dipendenze dei test'][0]['run']
+    # come i test, più le due librerie dell'integrazione «rest» che il simulatore carica (xmltodict e jsonpath)
+    assert installa.startswith(come_i_test)
+    assert [r.strip() for r in installa[len(come_i_test):].splitlines() if r.strip() and not r.strip().startswith('#')] == \
+        ['pip install "xmltodict==1.1.1" "jsonpath-python==1.1.6"']
     for job in wf['jobs'].values():
         for s in job['steps']:
             if 'setup-python' in s.get('uses', ''):
@@ -227,3 +231,28 @@ def test_workflow():
             assert '${{ inputs.' not in s.get('run', ''), 'input nel codice: passarli con env'
     assert max(json.loads(json.dumps(matrice.PREDEFINITI))['scadenza_s'], 0) < (lotto['timeout-minutes'] - 15) * 60
     assert wf['jobs']['somma']['if'].startswith('always()')
+
+
+def test_stampa_dei_risultati():
+    """Il workflow che stampa i risultati di un run nel registro: parte solo a mano o col push di stampa_run.txt,
+    legge solo (artifact e codice), azioni con SHA, input passati con env; la somma stampa lo stesso archivio."""
+    testo = (WF / 'stampa_risultati.yml').read_text(encoding='utf-8')
+    wf = yaml.safe_load(testo)
+    on = wf[True]
+    assert set(on) == {'workflow_dispatch', 'push'}
+    assert on['push'] == {'branches': ['**'], 'paths': ['strumenti/verifica_completa/stampa_run.txt']}
+    assert wf['permissions'] == {'actions': 'read', 'contents': 'read'}
+    assert all('permissions' not in j for j in wf['jobs'].values())
+    usi = re.findall(r'uses: ([\w/-]+)@(\S+)', testo)
+    assert usi and all(re.fullmatch(r'[0-9a-f]{40}', sha) for _, sha in usi)
+    for job in wf['jobs'].values():
+        for s in job['steps']:
+            assert '${{ inputs.' not in s.get('run', ''), 'input nel codice: passarli con env'
+    assert re.fullmatch(r'\d+\s*', (VC / 'stampa_run.txt').read_text(encoding='utf-8'))
+    somma = yaml.safe_load((WF / 'verifica_completa.yml').read_text(encoding='utf-8'))['jobs']['somma']['steps']
+    for passi in (somma, wf['jobs']['stampa']['steps']):
+        run = '\n'.join(s.get('run', '') for s in passi)
+        assert '=== INIZIO ARCHIVIO RISULTATI ===' in run and '=== FINE ARCHIVIO RISULTATI ===' in run
+        assert 'base64 -w 0 archivio.tgz' in run
+    import leggi_registro  # noqa: PLC0415
+    assert leggi_registro.INIZIO == '=== INIZIO ARCHIVIO RISULTATI ===' and leggi_registro.FINE == '=== FINE ARCHIVIO RISULTATI ==='

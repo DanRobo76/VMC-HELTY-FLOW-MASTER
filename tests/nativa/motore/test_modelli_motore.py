@@ -977,7 +977,9 @@ async def test_modelli_come_home_assistant(
     # Unione 10.3.14 di R1 con R2: 1194 + 5 di R1
     # 10.3.14 (verifica finale, W-2 e W-3): +1, ``zero_vista`` del primo giro dell'attesa del Rimando della Scelta (lo
     # stesso testo nuovo dell'inventario degli aiutanti)
-    assert len(sorgenti) == 1200  # unione 10.3.13: +1 del Rimando della Scelta (``nuovi_in_viaggio``)
+    # 10.3.15: +3 (punto 1 +2, punto 7 +1) e giro 1 del controllo completo +7 (Δ Temp. +5, Umidità +2): gli stessi testi
+    # nuovi dell'inventario degli aiutanti
+    assert len(sorgenti) == 1210  # 10.3.14: 1200; 10.3.15: + 3 (punti 1 e 7) + 7 (giro 1)
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(
