@@ -41741,6 +41741,40 @@ actions:
             id:
               - umidita_velocita_0
         sequence:
+          - alias: >-
+              Velocità letta portata da un comando dell'automazione ancora in viaggio quando l'utente ha scelto
+              un'altra velocità (l'ultima scelta del Registro Comandi e Scelte, letta prima che la VMC tornasse alla
+              velocità del comando) -> non è una velocità cambiata: la memoria dell'Umidità resta e non parte nessun
+              comando; la scelta la rimanda il Rimando della Scelta quando il comando è arrivato. Con una VMC lenta
+              questa memoria scatta nello stesso istante del Rimando e il suo comando, eseguito dopo quello del
+              Rimando, riportava la VMC alla velocità del comando per circa 4 secondi [Foglio Logiche A21, A27 N.B.]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): VELOCITA' DI UN COMANDO IN VIAGGIO CHE HA CANCELLATO UNA SCELTA DA RIMANDARE: NON SI MEMORIZZA E NON SI RIMANDA (PRIMA IL COMANDO DELLA MEMORIA PARTIVA NELLO STESSO ISTANTE DEL RIMANDO DELLA SCELTA E LA CANCELLAVA DI NUOVO)
+              {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '', ''] -%}
+              {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+              {%- set letta = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
+              {%- set ns = namespace(i=-1) -%}
+              {%- for n in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+                {%- if n == letta -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
+              {%- endfor -%}
+              {%- set ts = s[1] | float(0) -%}
+              {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
+              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
+              and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
+              and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
+          - alias: >-
+              Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella
+              letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed
+              è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di
+              avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima
+              l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla
+              scelta) [Foglio Logiche A21]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): EVENTO DELLA MEMORIA IN CODA ESEGUITO DOPO UN CAMBIO DELLA LETTURA: NON VALE (DECIDE L'EVENTO DELLA LETTURA NUOVA, DOPO IL SUO TIMING)
+              {{ states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is none
+              or as_timestamp(now()) - as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0)
+              >= states('input_number.vmc_master_attesa_umidita_memoria') | int(4) - 0.5 }}
           - alias: Umidità che ha avviato la VMC da Velocità 0 e VMC ancora (o di nuovo) a 0 -> rimanda la velocità di avvio dell'opzione 175, la memoria resta (correzione U3); non se la Velocità 0 l'ha scelta l'utente durante l'Umidità (Velocità 0 mantenuta); anche con la lettura appena tornata disponibile dopo un OFF-Line breve (B4-4)
             if:
               - condition: template
@@ -41853,6 +41887,40 @@ actions:
             id:
               - umidita_velocita_1
         sequence:
+          - alias: >-
+              Velocità letta portata da un comando dell'automazione ancora in viaggio quando l'utente ha scelto
+              un'altra velocità (l'ultima scelta del Registro Comandi e Scelte, letta prima che la VMC tornasse alla
+              velocità del comando) -> non è una velocità cambiata: la memoria dell'Umidità resta e non parte nessun
+              comando; la scelta la rimanda il Rimando della Scelta quando il comando è arrivato. Con una VMC lenta
+              questa memoria scatta nello stesso istante del Rimando e il suo comando, eseguito dopo quello del
+              Rimando, riportava la VMC alla velocità del comando per circa 4 secondi [Foglio Logiche A21, A27 N.B.]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): VELOCITA' DI UN COMANDO IN VIAGGIO CHE HA CANCELLATO UNA SCELTA DA RIMANDARE: NON SI MEMORIZZA E NON SI RIMANDA (PRIMA IL COMANDO DELLA MEMORIA PARTIVA NELLO STESSO ISTANTE DEL RIMANDO DELLA SCELTA E LA CANCELLAVA DI NUOVO)
+              {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '', ''] -%}
+              {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+              {%- set letta = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
+              {%- set ns = namespace(i=-1) -%}
+              {%- for n in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+                {%- if n == letta -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
+              {%- endfor -%}
+              {%- set ts = s[1] | float(0) -%}
+              {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
+              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
+              and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
+              and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
+          - alias: >-
+              Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella
+              letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed
+              è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di
+              avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima
+              l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla
+              scelta) [Foglio Logiche A21]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): EVENTO DELLA MEMORIA IN CODA ESEGUITO DOPO UN CAMBIO DELLA LETTURA: NON VALE (DECIDE L'EVENTO DELLA LETTURA NUOVA, DOPO IL SUO TIMING)
+              {{ states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is none
+              or as_timestamp(now()) - as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0)
+              >= states('input_number.vmc_master_attesa_umidita_memoria') | int(4) - 0.5 }}
           - alias: >-
               Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta
               durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il
@@ -42061,6 +42129,40 @@ actions:
               - umidita_velocita_2
         sequence:
           - alias: >-
+              Velocità letta portata da un comando dell'automazione ancora in viaggio quando l'utente ha scelto
+              un'altra velocità (l'ultima scelta del Registro Comandi e Scelte, letta prima che la VMC tornasse alla
+              velocità del comando) -> non è una velocità cambiata: la memoria dell'Umidità resta e non parte nessun
+              comando; la scelta la rimanda il Rimando della Scelta quando il comando è arrivato. Con una VMC lenta
+              questa memoria scatta nello stesso istante del Rimando e il suo comando, eseguito dopo quello del
+              Rimando, riportava la VMC alla velocità del comando per circa 4 secondi [Foglio Logiche A21, A27 N.B.]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): VELOCITA' DI UN COMANDO IN VIAGGIO CHE HA CANCELLATO UNA SCELTA DA RIMANDARE: NON SI MEMORIZZA E NON SI RIMANDA (PRIMA IL COMANDO DELLA MEMORIA PARTIVA NELLO STESSO ISTANTE DEL RIMANDO DELLA SCELTA E LA CANCELLAVA DI NUOVO)
+              {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '', ''] -%}
+              {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+              {%- set letta = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
+              {%- set ns = namespace(i=-1) -%}
+              {%- for n in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+                {%- if n == letta -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
+              {%- endfor -%}
+              {%- set ts = s[1] | float(0) -%}
+              {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
+              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
+              and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
+              and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
+          - alias: >-
+              Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella
+              letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed
+              è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di
+              avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima
+              l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla
+              scelta) [Foglio Logiche A21]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): EVENTO DELLA MEMORIA IN CODA ESEGUITO DOPO UN CAMBIO DELLA LETTURA: NON VALE (DECIDE L'EVENTO DELLA LETTURA NUOVA, DOPO IL SUO TIMING)
+              {{ states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is none
+              or as_timestamp(now()) - as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0)
+              >= states('input_number.vmc_master_attesa_umidita_memoria') | int(4) - 0.5 }}
+          - alias: >-
               Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta
               durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il
               ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
@@ -42153,6 +42255,40 @@ actions:
             id:
               - umidita_velocita_3
         sequence:
+          - alias: >-
+              Velocità letta portata da un comando dell'automazione ancora in viaggio quando l'utente ha scelto
+              un'altra velocità (l'ultima scelta del Registro Comandi e Scelte, letta prima che la VMC tornasse alla
+              velocità del comando) -> non è una velocità cambiata: la memoria dell'Umidità resta e non parte nessun
+              comando; la scelta la rimanda il Rimando della Scelta quando il comando è arrivato. Con una VMC lenta
+              questa memoria scatta nello stesso istante del Rimando e il suo comando, eseguito dopo quello del
+              Rimando, riportava la VMC alla velocità del comando per circa 4 secondi [Foglio Logiche A21, A27 N.B.]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): VELOCITA' DI UN COMANDO IN VIAGGIO CHE HA CANCELLATO UNA SCELTA DA RIMANDARE: NON SI MEMORIZZA E NON SI RIMANDA (PRIMA IL COMANDO DELLA MEMORIA PARTIVA NELLO STESSO ISTANTE DEL RIMANDO DELLA SCELTA E LA CANCELLAVA DI NUOVO)
+              {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '', ''] -%}
+              {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+              {%- set letta = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
+              {%- set ns = namespace(i=-1) -%}
+              {%- for n in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+                {%- if n == letta -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
+              {%- endfor -%}
+              {%- set ts = s[1] | float(0) -%}
+              {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
+              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
+              and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
+              and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
+          - alias: >-
+              Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella
+              letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed
+              è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di
+              avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima
+              l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla
+              scelta) [Foglio Logiche A21]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): EVENTO DELLA MEMORIA IN CODA ESEGUITO DOPO UN CAMBIO DELLA LETTURA: NON VALE (DECIDE L'EVENTO DELLA LETTURA NUOVA, DOPO IL SUO TIMING)
+              {{ states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is none
+              or as_timestamp(now()) - as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0)
+              >= states('input_number.vmc_master_attesa_umidita_memoria') | int(4) - 0.5 }}
           - alias: >-
               Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta
               durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il
@@ -42247,6 +42383,40 @@ actions:
               - umidita_velocita_4
         sequence:
           - alias: >-
+              Velocità letta portata da un comando dell'automazione ancora in viaggio quando l'utente ha scelto
+              un'altra velocità (l'ultima scelta del Registro Comandi e Scelte, letta prima che la VMC tornasse alla
+              velocità del comando) -> non è una velocità cambiata: la memoria dell'Umidità resta e non parte nessun
+              comando; la scelta la rimanda il Rimando della Scelta quando il comando è arrivato. Con una VMC lenta
+              questa memoria scatta nello stesso istante del Rimando e il suo comando, eseguito dopo quello del
+              Rimando, riportava la VMC alla velocità del comando per circa 4 secondi [Foglio Logiche A21, A27 N.B.]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): VELOCITA' DI UN COMANDO IN VIAGGIO CHE HA CANCELLATO UNA SCELTA DA RIMANDARE: NON SI MEMORIZZA E NON SI RIMANDA (PRIMA IL COMANDO DELLA MEMORIA PARTIVA NELLO STESSO ISTANTE DEL RIMANDO DELLA SCELTA E LA CANCELLAVA DI NUOVO)
+              {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '', ''] -%}
+              {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+              {%- set letta = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
+              {%- set ns = namespace(i=-1) -%}
+              {%- for n in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+                {%- if n == letta -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
+              {%- endfor -%}
+              {%- set ts = s[1] | float(0) -%}
+              {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
+              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
+              and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
+              and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
+          - alias: >-
+              Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella
+              letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed
+              è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di
+              avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima
+              l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla
+              scelta) [Foglio Logiche A21]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): EVENTO DELLA MEMORIA IN CODA ESEGUITO DOPO UN CAMBIO DELLA LETTURA: NON VALE (DECIDE L'EVENTO DELLA LETTURA NUOVA, DOPO IL SUO TIMING)
+              {{ states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is none
+              or as_timestamp(now()) - as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0)
+              >= states('input_number.vmc_master_attesa_umidita_memoria') | int(4) - 0.5 }}
+          - alias: >-
               Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta
               durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il
               ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
@@ -42339,6 +42509,40 @@ actions:
             id:
               - umidita_velocita_notturna
         sequence:
+          - alias: >-
+              Velocità letta portata da un comando dell'automazione ancora in viaggio quando l'utente ha scelto
+              un'altra velocità (l'ultima scelta del Registro Comandi e Scelte, letta prima che la VMC tornasse alla
+              velocità del comando) -> non è una velocità cambiata: la memoria dell'Umidità resta e non parte nessun
+              comando; la scelta la rimanda il Rimando della Scelta quando il comando è arrivato. Con una VMC lenta
+              questa memoria scatta nello stesso istante del Rimando e il suo comando, eseguito dopo quello del
+              Rimando, riportava la VMC alla velocità del comando per circa 4 secondi [Foglio Logiche A21, A27 N.B.]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): VELOCITA' DI UN COMANDO IN VIAGGIO CHE HA CANCELLATO UNA SCELTA DA RIMANDARE: NON SI MEMORIZZA E NON SI RIMANDA (PRIMA IL COMANDO DELLA MEMORIA PARTIVA NELLO STESSO ISTANTE DEL RIMANDO DELLA SCELTA E LA CANCELLAVA DI NUOVO)
+              {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '', ''] -%}
+              {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+              {%- set letta = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
+              {%- set ns = namespace(i=-1) -%}
+              {%- for n in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+                {%- if n == letta -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
+              {%- endfor -%}
+              {%- set ts = s[1] | float(0) -%}
+              {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
+              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
+              and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
+              and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
+          - alias: >-
+              Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella
+              letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed
+              è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di
+              avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima
+              l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla
+              scelta) [Foglio Logiche A21]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): EVENTO DELLA MEMORIA IN CODA ESEGUITO DOPO UN CAMBIO DELLA LETTURA: NON VALE (DECIDE L'EVENTO DELLA LETTURA NUOVA, DOPO IL SUO TIMING)
+              {{ states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is none
+              or as_timestamp(now()) - as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0)
+              >= states('input_number.vmc_master_attesa_umidita_memoria') | int(4) - 0.5 }}
           - alias: >-
               Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta
               durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il
@@ -42433,6 +42637,40 @@ actions:
               - umidita_velocita_iperventilazione
         sequence:
           - alias: >-
+              Velocità letta portata da un comando dell'automazione ancora in viaggio quando l'utente ha scelto
+              un'altra velocità (l'ultima scelta del Registro Comandi e Scelte, letta prima che la VMC tornasse alla
+              velocità del comando) -> non è una velocità cambiata: la memoria dell'Umidità resta e non parte nessun
+              comando; la scelta la rimanda il Rimando della Scelta quando il comando è arrivato. Con una VMC lenta
+              questa memoria scatta nello stesso istante del Rimando e il suo comando, eseguito dopo quello del
+              Rimando, riportava la VMC alla velocità del comando per circa 4 secondi [Foglio Logiche A21, A27 N.B.]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): VELOCITA' DI UN COMANDO IN VIAGGIO CHE HA CANCELLATO UNA SCELTA DA RIMANDARE: NON SI MEMORIZZA E NON SI RIMANDA (PRIMA IL COMANDO DELLA MEMORIA PARTIVA NELLO STESSO ISTANTE DEL RIMANDO DELLA SCELTA E LA CANCELLAVA DI NUOVO)
+              {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '', ''] -%}
+              {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+              {%- set letta = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
+              {%- set ns = namespace(i=-1) -%}
+              {%- for n in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+                {%- if n == letta -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
+              {%- endfor -%}
+              {%- set ts = s[1] | float(0) -%}
+              {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
+              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
+              and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
+              and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
+          - alias: >-
+              Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella
+              letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed
+              è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di
+              avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima
+              l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla
+              scelta) [Foglio Logiche A21]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): EVENTO DELLA MEMORIA IN CODA ESEGUITO DOPO UN CAMBIO DELLA LETTURA: NON VALE (DECIDE L'EVENTO DELLA LETTURA NUOVA, DOPO IL SUO TIMING)
+              {{ states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is none
+              or as_timestamp(now()) - as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0)
+              >= states('input_number.vmc_master_attesa_umidita_memoria') | int(4) - 0.5 }}
+          - alias: >-
               Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta
               durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il
               ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
@@ -42525,6 +42763,40 @@ actions:
             id:
               - umidita_velocita_free_cooling
         sequence:
+          - alias: >-
+              Velocità letta portata da un comando dell'automazione ancora in viaggio quando l'utente ha scelto
+              un'altra velocità (l'ultima scelta del Registro Comandi e Scelte, letta prima che la VMC tornasse alla
+              velocità del comando) -> non è una velocità cambiata: la memoria dell'Umidità resta e non parte nessun
+              comando; la scelta la rimanda il Rimando della Scelta quando il comando è arrivato. Con una VMC lenta
+              questa memoria scatta nello stesso istante del Rimando e il suo comando, eseguito dopo quello del
+              Rimando, riportava la VMC alla velocità del comando per circa 4 secondi [Foglio Logiche A21, A27 N.B.]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): VELOCITA' DI UN COMANDO IN VIAGGIO CHE HA CANCELLATO UNA SCELTA DA RIMANDARE: NON SI MEMORIZZA E NON SI RIMANDA (PRIMA IL COMANDO DELLA MEMORIA PARTIVA NELLO STESSO ISTANTE DEL RIMANDO DELLA SCELTA E LA CANCELLAVA DI NUOVO)
+              {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '', ''] -%}
+              {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+              {%- set letta = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
+              {%- set ns = namespace(i=-1) -%}
+              {%- for n in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+                {%- if n == letta -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
+              {%- endfor -%}
+              {%- set ts = s[1] | float(0) -%}
+              {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
+              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
+              and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
+              and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
+          - alias: >-
+              Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella
+              letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed
+              è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di
+              avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima
+              l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla
+              scelta) [Foglio Logiche A21]
+            condition: template
+            value_template: >-                                                  # 10.3.15 (GIRO 1, UMIDITA'): EVENTO DELLA MEMORIA IN CODA ESEGUITO DOPO UN CAMBIO DELLA LETTURA: NON VALE (DECIDE L'EVENTO DELLA LETTURA NUOVA, DOPO IL SUO TIMING)
+              {{ states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is none
+              or as_timestamp(now()) - as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0)
+              >= states('input_number.vmc_master_attesa_umidita_memoria') | int(4) - 0.5 }}
           - if:
               - condition: template
                 enabled: true
