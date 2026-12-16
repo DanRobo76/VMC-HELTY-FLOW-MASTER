@@ -31,6 +31,10 @@ RL = 1.15       # A27 N.B.: dopo ogni comando dell'automazione la velocita' si l
 RS = 5.15       # A27 N.B.: Home Assistant legge la velocita' ogni 5 secondi (+0,15 s di scarto)
 MAX_ATT = 12.0  # A27 N.B.: allo scadere di un'attesa si aspetta il comando ancora in viaggio, al massimo 12 secondi
 EPS = 0.02      # arrotondamento degli istanti del registro (0,01 s)
+DEC = 0.1       # decisioni 7 e 10: «stesso istante» = stesso decimo di secondo dell'orologio di Home Assistant (le ore
+                # delle scelte e dei comandi sono al decimo); gli istanti della griglia cadono sul bordo fra due decimi
+                # (lo scenario parte a ...,05 s dell'orologio), quindi una scelta 0,1 s prima di un comando puo' avere
+                # il suo stesso decimo
 
 REGOLE = {
     'R_C7': ('C6, C7-C13, A3', 'Congelamento: Velocita\' 0 - TIMING 0; a fine allerta ripristino della velocita\' in uso'),
@@ -122,6 +126,10 @@ class Fatti:
         log = grezzo.get('log', [])
         self.cmd = [(e[0], int(str(e[2])[-1]), e[3]) for e in log if e[1] == 'cmd']
         self.vel = [(e[0], int(e[2]), e[3]) for e in log if e[1] == 'speed']
+        # scelte dall'App/telecomando della VMC: (istante, velocita' scelta, velocita' che la VMC aveva al tasto, nell'ordine
+        # del registro della VMC finta, anche dopo un comando eseguito nello stesso istante)
+        self.tasti = [(e[0], int(e[2]), int(e[4])) for e in log
+                      if e[1] == 'speed' and e[3] == 'user' and len(e) > 4 and e[4] is not None]
         self.raw = []
         for t, x in grezzo.get('raw', []):
             try:
@@ -143,6 +151,15 @@ class Fatti:
             elif tt > t:
                 break
         return v
+
+    def prima_della_scelta(self, t_c, c):
+        """Velocita' della VMC al momento della scelta c dall'App/telecomando della VMC a t_c, nell'ordine del registro
+        della VMC finta: un comando dell'automazione eseguito nello stesso istante, prima del tasto, conta (la VMC aveva
+        gia' la velocita' del comando). Senza la voce del tasto nel registro: la velocita' subito prima di t_c."""
+        for tt, v, old in self.tasti:
+            if abs(tt - t_c) <= 1e-6 and v == c:
+                return old
+        return self.vel_a(t_c, prima=True)
 
     def prossimo_cambio(self, t):
         """Primo cambio di velocita' della VMC dopo t (istante, velocita') o None."""
@@ -288,6 +305,20 @@ def prevedi(caso, F):
             b.amb.append('Q11')
             b.nome += '+Q11'
             alts.append(b)
+    if T_OFF[A] > 0 and t_e - DEC - EPS <= t_c < t_e - EPS:
+        # decisione 7, A27 N.B. «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO NELLO STESSO ISTANTE IN CUI PARTE IL
+        # RIPRISTINO DI FINE ALLERTA INVECE VALE, PER TUTTE LE ALLERTE E ANCHE CON LA VELOCITA' DELL'ALLERTA»: lo stesso
+        # istante e' lo stesso decimo dell'orologio di Home Assistant (DEC); il tasto 0,1 s prima del comando di fine
+        # puo' essere nel suo stesso decimo: oltre alla scelta nell'attesa della fine (decisione 11) vale anche la
+        # lettura «nello stesso istante» (giro 1, g1-pic)
+        ov2 = None
+        for tt, v, s in F.cmd:
+            if s == 'ha' and abs(tt - t_e) < 0.06 and v != c:
+                ov2 = (tt + L, v)
+                break
+        for b in _dopo(caso, F, 'card_u', c, t_c, x_c, t_c, k_hi, ov2):
+            b.nome += '+stesso_decimo'
+            alts.append(b)
     if A == 'CONG' and t_c < caso['t_on'] - 1e-9 and x_c >= caso['t_on'] - EPS:
         # Q5: tasto premuto prima del Congelamento ed eseguito durante: scelta prima (velocita' in uso) o durante
         # (C6: Velocita' 0 «NON CAMBIA NULLA»)?
@@ -304,7 +335,11 @@ def _press(caso, F, c, t_c):
     puo' andare persa solo nei casi di A27 N.B. (meno di 1 s; la velocita' che la VMC ha ancora; decisione 3: la
     velocita' di un comando in viaggio)."""
     A, L = caso['A'], caso['L']
-    prima = F.vel_a(t_c, prima=True)
+    # velocita' che la VMC ha al tasto nell'ordine del registro (giro 1, g1-pic): un comando dell'automazione eseguito
+    # nello stesso istante e prima del tasto ha gia' cambiato la VMC, e il tasto la riporta alla velocita' di prima;
+    # non e' «la velocita' che la VMC ha ancora» senza effetto, ma una scelta che la VMC esegue (e che puo' andare
+    # persa se Home Assistant non la legge: A27 N.B., ramo 'persa' qui sotto)
+    prima = F.prima_della_scelta(t_c, c)
     if prima == c:
         alts = _base(caso, F)          # A27 N.B.: «SE SI SCEGLIE LA VELOCITA' CHE LA VMC HA ANCORA» -> nessun effetto
         for a in alts:
@@ -370,7 +405,7 @@ def _nessuna(caso, F):
         return [a]
     t_c = caso['t_c']
     if caso['src'] == 'press':
-        if F.vel_a(t_c, prima=True) != c:
+        if F.prima_della_scelta(t_c, c) != c:
             a.add(t_c, t_c, c, 'scelta App')
         a.finale = c
     else:
