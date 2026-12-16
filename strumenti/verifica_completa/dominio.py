@@ -22,6 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modello as M  # noqa: E402
+import dominio_p as P  # noqa: E402  (Classe P, punto 10: dominio_p.py, modello_p.py)
 
 # --------------------------------------------------------------------------------------------- Classe A
 ALLERTE = ['NESSUNA', 'CONG', 'DELTA', 'CO2', 'VOC', 'PDR', 'UMID']
@@ -117,6 +118,7 @@ CLASSI = {
     'G': ("Interruttori (proposta): spegnimento di ogni interruttore a ogni istante di una allerta; punto 10: Velocità 0 "
           "nello stesso decimo di un comando del Lim. Δ PdR o della Free con gli Inquinanti, VMC lenta con "
           "ripetizione. Non ancora elencabile."),
+    'P': P.DESCRIZIONE,
 }
 
 GRUPPI_B = [['CONG', 'DELTA', 'PDR'], ['CO2'], ['VOC'], ['UMID']]   # sensori indipendenti nel simulatore
@@ -150,6 +152,8 @@ def conta(classe):
         return _INIZI[classe][1]
     if classe == 'B':
         return _B().conta()
+    if classe == 'P':
+        return P.conta()
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -193,6 +197,8 @@ def indice(id_caso):
     if id_caso.startswith('B|'):
         return _B().indice(id_caso)
     p = id_caso.split('|')
+    if p[0] == 'P':
+        return P.indice(id_caso)
     if p[0] != 'A' or len(p) not in (6, 8):
         raise KeyError(id_caso)
     A, s0, av, L = p[1], int(p[2][1:]), int(p[3][1:]), float(p[4][1:])
@@ -213,9 +219,11 @@ def indice(id_caso):
 
 
 def caso_da_id(id_caso):
-    """Il caso della Classe A (o B) con questo id."""
+    """Il caso della Classe A (o B, P) con questo id."""
     if id_caso.startswith('B|'):
         return _B().caso_da_id(id_caso)
+    if id_caso.startswith('P|'):
+        return P.caso_da_id(id_caso)
     c = _caso_A(indice(id_caso))
     if c['id'] != id_caso:
         raise KeyError(id_caso)
@@ -226,6 +234,9 @@ def elenca(classe, da=0, a=None):
     """Casi della classe con indice in [da, a), in ordine deterministico."""
     if classe == 'B':
         yield from _B().elenca(da, a)
+        return
+    if classe == 'P':
+        yield from P.elenca(da, a)
         return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')
@@ -242,6 +253,8 @@ def sottoclasse(caso):
         return f"A/{caso['A']}/{M.fase(caso, caso['t_c'])}"
     if caso['classe'] == 'B':
         return _B().sottoclasse(caso)
+    if caso['classe'] == 'P':
+        return P.sottoclasse(caso)
     return caso['classe']
 
 
@@ -249,6 +262,8 @@ def scenario(caso):
     """Scenario per il simulatore (banco lean: /home/user/w/lib/banco.py; azioni del runner, do_action)."""
     if caso['classe'] == 'B':
         return _B().scenario(caso)
+    if caso['classe'] == 'P':
+        return P.scenario(caso)
     if caso['classe'] != 'A':
         raise NotImplementedError(caso['classe'])
     A, s0, av, L = caso['A'], caso['s0'], caso['avvio'], caso['L']
@@ -282,9 +297,11 @@ def valuta(caso, grezzo):
     di perdere). esito: giusto / sbagliato / da_decidere (vale solo un'alternativa con un punto da decidere ancora
     aperto, decisioni.md: oggi Q2 e Q11 per le altre velocita', senza casi nel controllo completo del 16-12-2026).
     Le alternative si provano prima con le finestre strette e poi, se nessuna va, con il giro di conferma dei punti
-    2 e 3 (modello.rilassa, lettura ammessa). Classe B: modello_b.valuta."""
+    2 e 3 (modello.rilassa, lettura ammessa). Classe B: modello_b.valuta; Classe P: modello_p."""
     if caso.get('classe') == 'B':
         return _B().valuta(caso, grezzo)
+    if caso.get('classe') == 'P':
+        return P.valuta(caso, grezzo)
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)

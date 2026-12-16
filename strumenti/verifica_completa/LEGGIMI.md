@@ -26,6 +26,7 @@ riepilogo» è rosso).
 | `dominio.py` | il dominio (lo scrive l'agente «mod»): `CLASSI`, `conta(classe)`, `elenca(classe, da, a)`, `scenario(caso)`, `valuta(caso, grezzo)`; facoltativa `sottoclasse(caso)` |
 | `modello.py` | il modello eseguibile del Foglio Logiche, usato da `valuta` |
 | `dominio_b.py`, `modello_b.py` | Classe B (due allerte sovrapposte, nessuna scelta, 529.956 casi): dominio e modello del Foglio (punti da decidere QB1-QB12 in `modello_b.DOMANDE`); `dominio.py` passa a loro i casi con id `B|...` |
+| `dominio_p.py`, `modello_p.py` | Classe P (punto 10, decisione 10: Velocità 0 nello stesso decimo di un comando del Lim. Δ PdR con gli Inquinanti in corso, 5.306 casi); agganci in `dominio.py` |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
 | `esegui.py` | esegue un lotto di una classe e scrive i risultati del lotto |
