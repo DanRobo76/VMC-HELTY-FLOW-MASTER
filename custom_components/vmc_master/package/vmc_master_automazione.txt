@@ -189,6 +189,10 @@ description: >-
 
   - Sup. Lim. Δ PdR con Inquinanti: 12 Secondi; se gli Inquinanti rientrano
   durante l'allerta: ripresa dopo 8 Secondi, poi Velocità 0 dopo altri 16 Secondi;
+  con gli Inquinanti in corso la Velocità 0 scelta durante l'allerta o
+  nell'attesa della fine vale per gli Inquinanti: la VMC si ferma, gli
+  Inquinanti la riavviano a Velocità 1 dopo 8 Secondi e a fine Inquinanti torna
+  la Velocità 0;
 
   - Sup. Lim. Δ PdR: 16 Secondi. Se l'allerta inizia con la VMC a Velocità 0,
   l'Umidità non la avvia fino al termine dell'allerta e un'eventuale ripresa in
@@ -418,7 +422,10 @@ description: >-
   anche se poi nell'attesa della fine allerta si sceglie Velocità 0, pure
   prima che la Velocità scelta sia letta);
   si sceglie Velocità 0 → la VMC è già ferma: nessun effetto; a fine allerta torna
-  alla Velocità di prima;
+  alla Velocità di prima; con gli Inquinanti in corso (la VMC non è ferma) la
+  Velocità 0 scelta durante l'allerta o nell'attesa della fine vale per gli
+  Inquinanti: la VMC si ferma, dopo circa 8 Secondi riparte a Velocità 1 e al
+  rientro degli Inquinanti torna a Velocità 0;
 
   - Free Cool./Heat. sfavorevole (VMC ferma in attesa): si sceglie un'altra
   Velocità → la VMC va alla Velocità scelta e la ripresa automatica in Free
@@ -16693,6 +16700,20 @@ actions:
             id:
               - Rip. Vel. 2 No PdR se Spia Inquinanti ON
         sequence:
+          - variables:
+              qp_zero_per_gli_inquinanti: >-                                  # 10.3.15 GIRO 5 (QP, PROPOSTA A): VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE, ANCORA L'ULTIMO COMANDO (NESSUN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' DOPO LA SCELTA): VALE PER GLI INQUINANTI, IL RIPRISTINO DI FINE LIM. Δ PDR NON RIPORTA LA VELOCITA' DI PRIMA; CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEL RIMANDO DELLA SCELTA)
+                {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
+                {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set ts = scelta[1] | float(0) -%}
+                {%- set ultimo = c[1:] | max -%}
+                {{ scelta[0] == '00000' and ts > 0 and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
+                and ts >= as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc.last_changed, 0)
+                and ts >= as_timestamp(states.input_boolean.vmc_master_spia_velocita_2_un_solo_avvio.last_changed, 0)
+                and (ts > ultimo or (ts - ultimo) | round(1) == 0) }}
+            alias: >-
+              Velocità 0 scelta con gli Inquinanti in corso durante il Lim. Δ PdR o nella sua attesa della fine, vista prima di
+              spegnere le memorie del Lim. Δ PdR: vale per gli Inquinanti [Foglio Logiche F6, A27, E6]
           - alias: >-
               Ripeti Finchè Le Spie PdR Diventano OFF e le Spie Primo Avvio Free
               Heating / Free Cooling Diventano OFF [Esclusa Spie Inquinanti]
@@ -16760,10 +16781,12 @@ actions:
             alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
           - alias: >-
               Velocità cambiata dall'utente durante l'allerta PdR (diversa dalla Velocità 1 degli Inquinanti) e non ancora memorizzata (allerta finita prima del tempo
-              di memorizzazione) -> resta la velocità scelta, che diventa quella di fine allerta [Foglio Logiche F6]
+              di memorizzazione) -> resta la velocità scelta, che diventa quella di fine allerta [Foglio Logiche F6]; Velocità 0 scelta durante
+              l'allerta o nell'attesa della fine, ancora l'ultimo comando -> vale per gli Inquinanti: nessun ripristino, gli Inquinanti
+              riavviano la VMC a Velocità 1 dopo 8 Secondi e a fine Inquinanti torna la Velocità 0 [Foglio Logiche F6, A27, E6]
             if:
               - condition: template
-                value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Non disponibile', 'unknown', 'unavailable', ''] }}"
+                value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Non disponibile', 'unknown', 'unavailable', ''] or qp_zero_per_gli_inquinanti }}"
             then:
               - data: {}
                 target:
@@ -16861,6 +16884,20 @@ actions:
             id:
               - Rip. Vel. 3 No PdR  se Spia Inquinanti ON
         sequence:
+          - variables:
+              qp_zero_per_gli_inquinanti: >-                                  # 10.3.15 GIRO 5 (QP, PROPOSTA A): VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE, ANCORA L'ULTIMO COMANDO (NESSUN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' DOPO LA SCELTA): VALE PER GLI INQUINANTI, IL RIPRISTINO DI FINE LIM. Δ PDR NON RIPORTA LA VELOCITA' DI PRIMA; CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEL RIMANDO DELLA SCELTA)
+                {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
+                {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set ts = scelta[1] | float(0) -%}
+                {%- set ultimo = c[1:] | max -%}
+                {{ scelta[0] == '00000' and ts > 0 and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
+                and ts >= as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc.last_changed, 0)
+                and ts >= as_timestamp(states.input_boolean.vmc_master_spia_velocita_3_un_solo_avvio.last_changed, 0)
+                and (ts > ultimo or (ts - ultimo) | round(1) == 0) }}
+            alias: >-
+              Velocità 0 scelta con gli Inquinanti in corso durante il Lim. Δ PdR o nella sua attesa della fine, vista prima di
+              spegnere le memorie del Lim. Δ PdR: vale per gli Inquinanti [Foglio Logiche F6, A27, E6]
           - alias: >-
               Ripeti Finchè Le Spie PdR Diventano OFF e le Spie Primo Avvio Free
               Heating / Free Cooling Diventano OFF [Esclusa Spie Inquinanti]
@@ -16928,10 +16965,12 @@ actions:
             alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
           - alias: >-
               Velocità cambiata dall'utente durante l'allerta PdR (diversa dalla Velocità 1 degli Inquinanti) e non ancora memorizzata (allerta finita prima del tempo
-              di memorizzazione) -> resta la velocità scelta, che diventa quella di fine allerta [Foglio Logiche F6]
+              di memorizzazione) -> resta la velocità scelta, che diventa quella di fine allerta [Foglio Logiche F6]; Velocità 0 scelta durante
+              l'allerta o nell'attesa della fine, ancora l'ultimo comando -> vale per gli Inquinanti: nessun ripristino, gli Inquinanti
+              riavviano la VMC a Velocità 1 dopo 8 Secondi e a fine Inquinanti torna la Velocità 0 [Foglio Logiche F6, A27, E6]
             if:
               - condition: template
-                value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Velocità 3', 'Non disponibile', 'unknown', 'unavailable', ''] }}"
+                value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Velocità 3', 'Non disponibile', 'unknown', 'unavailable', ''] or qp_zero_per_gli_inquinanti }}"
             then:
               - data: {}
                 target:
@@ -17029,6 +17068,20 @@ actions:
             id:
               - Rip. Vel. 4 No PdR se Spia Inquinanti ON
         sequence:
+          - variables:
+              qp_zero_per_gli_inquinanti: >-                                  # 10.3.15 GIRO 5 (QP, PROPOSTA A): VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE, ANCORA L'ULTIMO COMANDO (NESSUN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' DOPO LA SCELTA): VALE PER GLI INQUINANTI, IL RIPRISTINO DI FINE LIM. Δ PDR NON RIPORTA LA VELOCITA' DI PRIMA; CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEL RIMANDO DELLA SCELTA)
+                {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
+                {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set ts = scelta[1] | float(0) -%}
+                {%- set ultimo = c[1:] | max -%}
+                {{ scelta[0] == '00000' and ts > 0 and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
+                and ts >= as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc.last_changed, 0)
+                and ts >= as_timestamp(states.input_boolean.vmc_master_spia_velocita_4_un_solo_avvio.last_changed, 0)
+                and (ts > ultimo or (ts - ultimo) | round(1) == 0) }}
+            alias: >-
+              Velocità 0 scelta con gli Inquinanti in corso durante il Lim. Δ PdR o nella sua attesa della fine, vista prima di
+              spegnere le memorie del Lim. Δ PdR: vale per gli Inquinanti [Foglio Logiche F6, A27, E6]
           - alias: >-
               Ripeti Finchè Le Spie PdR Diventano OFF e le Spie Primo Avvio Free
               Heating / Free Cooling Diventano OFF [Esclusa Spie Inquinanti]
@@ -17096,10 +17149,12 @@ actions:
             alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
           - alias: >-
               Velocità cambiata dall'utente durante l'allerta PdR (diversa dalla Velocità 1 degli Inquinanti) e non ancora memorizzata (allerta finita prima del tempo
-              di memorizzazione) -> resta la velocità scelta, che diventa quella di fine allerta [Foglio Logiche F6]
+              di memorizzazione) -> resta la velocità scelta, che diventa quella di fine allerta [Foglio Logiche F6]; Velocità 0 scelta durante
+              l'allerta o nell'attesa della fine, ancora l'ultimo comando -> vale per gli Inquinanti: nessun ripristino, gli Inquinanti
+              riavviano la VMC a Velocità 1 dopo 8 Secondi e a fine Inquinanti torna la Velocità 0 [Foglio Logiche F6, A27, E6]
             if:
               - condition: template
-                value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Velocità 4', 'Non disponibile', 'unknown', 'unavailable', ''] }}"
+                value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Velocità 4', 'Non disponibile', 'unknown', 'unavailable', ''] or qp_zero_per_gli_inquinanti }}"
             then:
               - data: {}
                 target:
@@ -17197,6 +17252,20 @@ actions:
             id:
               - Rip. Notturno No PdR se Spia Inquinanti ON
         sequence:
+          - variables:
+              qp_zero_per_gli_inquinanti: >-                                  # 10.3.15 GIRO 5 (QP, PROPOSTA A): VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE, ANCORA L'ULTIMO COMANDO (NESSUN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' DOPO LA SCELTA): VALE PER GLI INQUINANTI, IL RIPRISTINO DI FINE LIM. Δ PDR NON RIPORTA LA VELOCITA' DI PRIMA; CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEL RIMANDO DELLA SCELTA)
+                {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
+                {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set ts = scelta[1] | float(0) -%}
+                {%- set ultimo = c[1:] | max -%}
+                {{ scelta[0] == '00000' and ts > 0 and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
+                and ts >= as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc.last_changed, 0)
+                and ts >= as_timestamp(states.input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio.last_changed, 0)
+                and (ts > ultimo or (ts - ultimo) | round(1) == 0) }}
+            alias: >-
+              Velocità 0 scelta con gli Inquinanti in corso durante il Lim. Δ PdR o nella sua attesa della fine, vista prima di
+              spegnere le memorie del Lim. Δ PdR: vale per gli Inquinanti [Foglio Logiche F6, A27, E6]
           - alias: >-
               Ripeti Finchè Le Spie PdR Diventano OFF e le Spie Primo Avvio Free
               Heating / Free Cooling Diventano OFF [Esclusa Spie Inquinanti]
@@ -17264,10 +17333,12 @@ actions:
             alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
           - alias: >-
               Velocità cambiata dall'utente durante l'allerta PdR (diversa dalla Velocità 1 degli Inquinanti) e non ancora memorizzata (allerta finita prima del tempo
-              di memorizzazione) -> resta la velocità scelta, che diventa quella di fine allerta [Foglio Logiche F6]
+              di memorizzazione) -> resta la velocità scelta, che diventa quella di fine allerta [Foglio Logiche F6]; Velocità 0 scelta durante
+              l'allerta o nell'attesa della fine, ancora l'ultimo comando -> vale per gli Inquinanti: nessun ripristino, gli Inquinanti
+              riavviano la VMC a Velocità 1 dopo 8 Secondi e a fine Inquinanti torna la Velocità 0 [Foglio Logiche F6, A27, E6]
             if:
               - condition: template
-                value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Notturna', 'Non disponibile', 'unknown', 'unavailable', ''] }}"
+                value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Notturna', 'Non disponibile', 'unknown', 'unavailable', ''] or qp_zero_per_gli_inquinanti }}"
             then:
               - data: {}
                 target:
@@ -17365,6 +17436,20 @@ actions:
             id:
               - Rip. Free Cool./Heat. No PdR se Spia Inquinanti ON
         sequence:
+          - variables:
+              qp_zero_per_gli_inquinanti: >-                                  # 10.3.15 GIRO 5 (QP, PROPOSTA A): VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE, ANCORA L'ULTIMO COMANDO (NESSUN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' DOPO LA SCELTA): VALE PER GLI INQUINANTI, IL RIPRISTINO DI FINE LIM. Δ PDR NON RIPORTA LA VELOCITA' DI PRIMA; CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEL RIMANDO DELLA SCELTA)
+                {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
+                {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set ts = scelta[1] | float(0) -%}
+                {%- set ultimo = c[1:] | max -%}
+                {{ scelta[0] == '00000' and ts > 0 and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
+                and ts >= as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc.last_changed, 0)
+                and ts >= as_timestamp(states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio.last_changed, 0)
+                and (ts > ultimo or (ts - ultimo) | round(1) == 0) }}
+            alias: >-
+              Velocità 0 scelta con gli Inquinanti in corso durante il Lim. Δ PdR o nella sua attesa della fine, vista prima di
+              spegnere le memorie del Lim. Δ PdR: vale per gli Inquinanti [Foglio Logiche F6, A27, E6]
           - alias: 'Verifica Tipo di Allerte:'
             choose:
               - conditions:
@@ -17443,10 +17528,12 @@ actions:
                   - alias: >-
                       Velocità cambiata dall'utente durante l'allerta PdR (diversa dalla Velocità 1 degli Inquinanti) e non ancora
                       memorizzata (allerta finita prima del tempo di memorizzazione) -> resta la velocità scelta, che diventa quella
-                      di fine allerta [Foglio Logiche F6]; la Free Heating si legge Free Cooling
+                      di fine allerta [Foglio Logiche F6]; la Free Heating si legge Free Cooling; Velocità 0 scelta durante l'allerta o
+                      nell'attesa della fine, ancora l'ultimo comando -> vale per gli Inquinanti: nessun ripristino, gli Inquinanti
+                      riavviano la VMC a Velocità 1 dopo 8 Secondi e a fine Inquinanti torna la Velocità 0 [Foglio Logiche F6, A27, E6]
                     if:
                       - condition: template
-                        value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Free Cooling', 'Non disponibile', 'unknown', 'unavailable', ''] }}"
+                        value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Free Cooling', 'Non disponibile', 'unknown', 'unavailable', ''] or qp_zero_per_gli_inquinanti }}"
                     then:
                       - data: {}
                         target:
@@ -17612,10 +17699,12 @@ actions:
                   - alias: >-
                       Velocità cambiata dall'utente durante l'allerta PdR (diversa dalla Velocità 1 degli Inquinanti) e non ancora
                       memorizzata (allerta finita prima del tempo di memorizzazione) -> resta la velocità scelta, che diventa quella
-                      di fine allerta [Foglio Logiche F6]; la Free Heating si legge Free Cooling
+                      di fine allerta [Foglio Logiche F6]; la Free Heating si legge Free Cooling; Velocità 0 scelta durante l'allerta o
+                      nell'attesa della fine, ancora l'ultimo comando -> vale per gli Inquinanti: nessun ripristino, gli Inquinanti
+                      riavviano la VMC a Velocità 1 dopo 8 Secondi e a fine Inquinanti torna la Velocità 0 [Foglio Logiche F6, A27, E6]
                     if:
                       - condition: template
-                        value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Free Cooling', 'Non disponibile', 'unknown', 'unavailable', ''] }}"
+                        value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Free Cooling', 'Non disponibile', 'unknown', 'unavailable', ''] or qp_zero_per_gli_inquinanti }}"
                     then:
                       - data: {}
                         target:
@@ -17779,10 +17868,12 @@ actions:
                   - alias: >-
                       Velocità cambiata dall'utente durante l'allerta PdR (diversa dalla Velocità 1 degli Inquinanti) e non ancora
                       memorizzata (allerta finita prima del tempo di memorizzazione) -> resta la velocità scelta, che diventa quella
-                      di fine allerta [Foglio Logiche F6]; la Free Heating si legge Free Cooling
+                      di fine allerta [Foglio Logiche F6]; la Free Heating si legge Free Cooling; Velocità 0 scelta durante l'allerta o
+                      nell'attesa della fine, ancora l'ultimo comando -> vale per gli Inquinanti: nessun ripristino, gli Inquinanti
+                      riavviano la VMC a Velocità 1 dopo 8 Secondi e a fine Inquinanti torna la Velocità 0 [Foglio Logiche F6, A27, E6]
                     if:
                       - condition: template
-                        value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Free Cooling', 'Non disponibile', 'unknown', 'unavailable', ''] }}"
+                        value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Free Cooling', 'Non disponibile', 'unknown', 'unavailable', ''] or qp_zero_per_gli_inquinanti }}"
                     then:
                       - data: {}
                         target:
@@ -18029,6 +18120,20 @@ actions:
             id:
               - Rip. Iperventilazione No PdR se Spia Inquinanti ON
         sequence:
+          - variables:
+              qp_zero_per_gli_inquinanti: >-                                  # 10.3.15 GIRO 5 (QP, PROPOSTA A): VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE, ANCORA L'ULTIMO COMANDO (NESSUN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' DOPO LA SCELTA): VALE PER GLI INQUINANTI, IL RIPRISTINO DI FINE LIM. Δ PDR NON RIPORTA LA VELOCITA' DI PRIMA; CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEL RIMANDO DELLA SCELTA)
+                {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
+                {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set ts = scelta[1] | float(0) -%}
+                {%- set ultimo = c[1:] | max -%}
+                {{ scelta[0] == '00000' and ts > 0 and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
+                and ts >= as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc.last_changed, 0)
+                and ts >= as_timestamp(states.input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio.last_changed, 0)
+                and (ts > ultimo or (ts - ultimo) | round(1) == 0) }}
+            alias: >-
+              Velocità 0 scelta con gli Inquinanti in corso durante il Lim. Δ PdR o nella sua attesa della fine, vista prima di
+              spegnere le memorie del Lim. Δ PdR: vale per gli Inquinanti [Foglio Logiche F6, A27, E6]
           - alias: Ripeti FInchè Le Spie non Diventano OFF
             repeat:
               sequence:
@@ -18091,10 +18196,12 @@ actions:
             alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)
           - alias: >-
               Velocità cambiata dall'utente durante l'allerta PdR (diversa dalla Velocità 1 degli Inquinanti) e non ancora memorizzata (allerta finita prima del tempo
-              di memorizzazione) -> resta la velocità scelta, che diventa quella di fine allerta [Foglio Logiche F6]
+              di memorizzazione) -> resta la velocità scelta, che diventa quella di fine allerta [Foglio Logiche F6]; Velocità 0 scelta durante
+              l'allerta o nell'attesa della fine, ancora l'ultimo comando -> vale per gli Inquinanti: nessun ripristino, gli Inquinanti
+              riavviano la VMC a Velocità 1 dopo 8 Secondi e a fine Inquinanti torna la Velocità 0 [Foglio Logiche F6, A27, E6]
             if:
               - condition: template
-                value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Iperventilazione', 'Non disponibile', 'unknown', 'unavailable', ''] }}"
+                value_template: "{{ vel_prima_del_comando not in ['Velocità 0', 'Velocità 1', 'Iperventilazione', 'Non disponibile', 'unknown', 'unavailable', ''] or qp_zero_per_gli_inquinanti }}"
             then:
               - data: {}
                 target:
@@ -29779,15 +29886,24 @@ actions:
               - conditions:
                   - alias: >-
                       Caso Velocità 0 con PdR su Velocità 1 ON e Spia Inquinanti
-                      su Velocità 1 ON
+                      su Velocità 1 ON, o senza memorie Inquinanti di un'altra velocità (Inquinanti arrivati
+                      durante il Lim. Δ PdR partito da Velocità 1: la VMC torna a Velocità 1, che è anche la
+                      velocità degli Inquinanti, e la memoria Inquinanti resta spenta) [Foglio Logiche A28 N.B., F6, A27]
                     condition: template
-                    value_template: >-
+                    value_template: >-                                          # 10.3.15 GIRO 5 (QP A, G1): ANCHE SENZA MEMORIE INQUINANTI, COME CON IL LIM. Δ PDR PARTITO DA UN'ALTRA VELOCITA' IN MOTO (LA VELOCITA' 0 SCELTA VALE PER GLI INQUINANTI: A FINE INQUINANTI VELOCITA' 0)
                       {{
                       states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')=='Velocità
                       0' and (
                       states('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio')=='on'
                       and
-                      states('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')=='on')}}
+                      (states('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')=='on'
+                      or (states('input_boolean.vmc_master_spia_velocita_0_co2_o_voc')=='off'
+                      and states('input_boolean.vmc_master_spia_velocita_2_co2_o_voc')=='off'
+                      and states('input_boolean.vmc_master_spia_velocita_3_co2_o_voc')=='off'
+                      and states('input_boolean.vmc_master_spia_velocita_4_co2_o_voc')=='off'
+                      and states('input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc')=='off'
+                      and states('input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc')=='off'
+                      and states('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc')=='off')))}}
                 sequence:
                   - variables:
                       vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"

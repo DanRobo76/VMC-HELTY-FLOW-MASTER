@@ -614,7 +614,9 @@ CLASSE_A = {
     "[ramo d'azione] Rip. Vel. X No PdR": 22,
     "[trigger] Rip. Vel. X No PdR se Spia Inquinanti ON": 2,
     # b36 (b36-pdr2): 18 -> 21, la protezione della scelta dell'utente nei 3 casi con comando del ramo Free (dentro il choose)
-    "[ramo d'azione] Rip. Vel. X No PdR se Spia Inquinanti ON": 23,
+    # 10.3.15 giro 5 (g5-qp, QP A): 23 -> 24, la memoria del Lim. Δ PdR del ramo nella variabile
+    # ``qp_zero_per_gli_inquinanti`` (stesso testo a meno della velocità)
+    "[ramo d'azione] Rip. Vel. X No PdR se Spia Inquinanti ON": 24,
     "[trigger] Black-Out Velocità X [ON]": 1,
     "[ramo d'azione] Black-Out Velocità X [ON]": 2,
     "[ramo d'azione] Black-Out Velocità X [OFF, Ripristino]": 18,

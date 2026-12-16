@@ -196,7 +196,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # all'avvio di Inquinanti e Umidità (variabile ``zero_in_uso_all_avvio`` del Rimando della Scelta)
     # 10.3.15 giro 4 (g4-rip, memoria dell'Umidità già uguale): +16, la variabile ``memoria_umidita_gia_uguale`` e la
     # condizione dell'«if» che salta il comando ripetuto negli 8 rami «Umidità ON Vel. X»
-    assert sum(inv.modelli.values()) == 5355  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4)
+    # 10.3.15 giro 5 (g5-qp, QP proposta A e G2): +7, la variabile ``qp_zero_per_gli_inquinanti`` nei 6 ripristini di
+    # fine Lim. Δ PdR con gli Inquinanti (Velocità 2, 3, 4, Notturna, Iperventilazione, Free Cool./Heat.) e nel Rimando
+    # della Scelta (le condizioni dei ripristini, ``allerta_scelta`` e la condizione del riavvio con il Lim. Δ PdR della
+    # Velocità 1 cambiano testo, restano tante)
+    assert sum(inv.modelli.values()) == 5362  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4) + 7 (giro 5)
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -267,7 +271,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.15 giro 2: +14 i testi nuovi del Lim. Δ PdR contati sopra, +1 ``zero_in_uso_all_avvio``
     # 10.3.15 giro 4 (g4-rip): +9, le 8 variabili ``memoria_umidita_gia_uguale`` (una spia per ramo) e la condizione
     # dell'«if» (uguale negli 8 rami)
-    assert len(inv.posti) == 1234  # 10.3.15: 1200 + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2: PdR 14, Velocità 0 all'avvio 1) + 9 (giro 4)
+    # 10.3.15 giro 5 (g5-qp): +7, le 6 variabili ``qp_zero_per_gli_inquinanti`` dei ripristini di fine Lim. Δ PdR con
+    # gli Inquinanti (una memoria per ramo) e quella del Rimando della Scelta
+    assert len(inv.posti) == 1241  # 10.3.15: 1200 + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2: PdR 14, Velocità 0 all'avvio 1) + 9 (giro 4) + 7 (giro 5)
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -338,8 +344,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # della memoria rimasto in coda dopo un cambio della lettura)
     # 10.3.15 (giro 2, Velocità 0 all'avvio di Inquinanti e Umidità): +4 ``last_changed`` (``zero_in_uso_all_avvio`` del
     # Rimando della Scelta guarda quando sono partiti gli Inquinanti o l'Umidità)
+    # 10.3.15 (giro 5, g5-qp): +12 ``last_changed`` (``qp_zero_per_gli_inquinanti`` dei 6 ripristini di fine Lim. Δ PdR
+    # con gli Inquinanti guarda quando sono partiti gli Inquinanti e quando si è accesa la memoria del Lim. Δ PdR)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1109,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1 (punto 13) + 10 (punto 7) + 16 (giro 1 Umidità) + 4 (giro 2)
+        "last_changed": 1121,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1 (punto 13) + 10 (punto 7) + 16 (giro 1 Umidità) + 4 (giro 2) + 12 (giro 5)
         "context": 11,
         "last_reported": 728,
     }
