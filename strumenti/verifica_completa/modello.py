@@ -1,0 +1,887 @@
+"""Modello eseguibile del Foglio Logiche (25-11-2026) con le 14 decisioni del proprietario (16-12-2026) - Classe A.
+
+Scritto SOLO dai riferimenti (incarico-mod, regola di indipendenza): Foglio Logiche (celle A3, A4, A21, A27, A28,
+C6-G13), le 14 decisioni (REGOLE.md), voce 17 del Pannello Informazioni, README, descrizioni delle release 10.3.12-14.
+Nessuna riga del codice dell'automazione (package o motore nativo) e' stata letta.
+
+Cosa fa: dato un caso della Classe A (una allerta, una velocita' di partenza s0, al massimo una scelta) e i FATTI
+osservati che non dipendono dalle logiche (istanti in cui la VMC finta riceve ed esegue i comandi, letture della
+velocita' di Home Assistant nel campo raw), prevede la velocita' della VMC a ogni istante come una sequenza di
+TRANSIZIONI con una finestra [lo, hi] (istanti in cui il cambio puo' avvenire) e la velocita' finale. Dove il Foglio
+ammette piu' risposte (per esempio una scelta dall'App che dura meno di 1 s, A27 N.B.) il modello restituisce piu'
+ALTERNATIVE; dove il Foglio non basta a dare una sola risposta l'alternativa porta un'etichetta di ambiguita' (amb):
+il caso diventa «da_decidere» (vedi domande.md).
+
+Ogni regola porta accanto la cella o la decisione (R_* in REGOLE).
+"""
+from __future__ import annotations
+
+import copy
+
+# --------------------------------------------------------------------------------------------- costanti del Foglio
+# TIMING delle celle (C6-G6, C7-G13, A21): avvio, fine, memorizzazione/ritorno dopo una scelta durante l'allerta
+T_ON = {'CONG': 0.0, 'DELTA': 4.0, 'CO2': 8.0, 'VOC': 8.0, 'PDR': 16.0, 'UMID': 28.0, 'NESSUNA': 0.0}
+T_OFF = {'CONG': 0.0, 'DELTA': 4.0, 'CO2': 8.0, 'VOC': 8.0, 'PDR': 16.0, 'UMID': 28.0, 'NESSUNA': 0.0}
+T_RIT = {'CONG': 0.0, 'DELTA': 4.0, 'PDR': 16.0}       # C6/A31 subito; D7-D13 4 s; F7-F13 16 s (ritorno alla vel. allerta)
+T_RIAVVIO = {'CO2': 8.0, 'VOC': 8.0, 'UMID': 4.0}        # A27 (Inquinanti 8 s), A21 (Umidita' partita da 0: 4 s)
+
+# Tolleranze dichiarate (fatti dell'ambiente, non del codice)
+TOL = 0.12      # comando dopo un TIMING: il registro della VMC finta e' al centesimo, gli istanti dello scenario al decimo
+RL = 1.15       # A27 N.B.: dopo ogni comando dell'automazione la velocita' si legge ogni secondo (+0,15 s di scarto)
+RS = 5.15       # A27 N.B.: Home Assistant legge la velocita' ogni 5 secondi (+0,15 s di scarto)
+MAX_ATT = 12.0  # A27 N.B.: allo scadere di un'attesa si aspetta il comando ancora in viaggio, al massimo 12 secondi
+EPS = 0.02      # arrotondamento degli istanti del registro (0,01 s)
+
+REGOLE = {
+    'R_C7': ('C6, C7-C13, A3', 'Congelamento: Velocita\' 0 - TIMING 0; a fine allerta ripristino della velocita\' in uso'),
+    'R_C6_scelta': ('C6, A31', 'Congelamento: scelta durante l\'allerta -> subito Velocita\' 0, a fine allerta la velocita\' '
+                    'scelta; Velocita\' 0 non cambia nulla'),
+    'R_D7': ('D6, D7-D13, A4', 'Δ Temp.: Velocita\' 1 - TIMING 4; a fine allerta (TIMING 4) ripristino'),
+    'R_D6_scelta': ('D6, D7-D13', 'Δ Temp.: velocita\' cambiata memorizzata dopo 4 s e impostata a fine allerta, intanto '
+                    'la VMC torna a Velocita\' 1; la Velocita\' 1 non cambia la memoria; se l\'allerta finisce prima '
+                    'della memorizzazione resta la velocita\' scelta'),
+    'R_E7': ('E6, E7-E13, A28', 'Inquinanti: TIMING 8; da Velocita\' 0 Velocita\' 1 [NOTA 1], altrimenti la velocita\' in '
+             'uso; a fine allerta (TIMING 8) ritorno della Velocita\' 0 se partita da 0'),
+    'R_E6_scelta': ('E6, A27, A28', 'Inquinanti: velocita\' cambiata memorizzata (8 s) e mantenuta a fine allerta; '
+                    'Velocita\' 0 -> riavvio a Velocita\' 1 dopo 8 s e a fine allerta Velocita\' 0 (decisione 1)'),
+    'R_F7': ('F6, F7-F13', 'Lim. Δ PdR: Velocita\' 0 - TIMING 16; a fine allerta ripristino - TIMING 16'),
+    'R_F6_scelta': ('F6, F7-F13', 'Lim. Δ PdR: scelta durante l\'allerta -> la VMC torna a Velocita\' 0 (TIMING 16) e la '
+                    'velocita\' scelta e\' ripristinata a fine allerta; Velocita\' 0 non cambia nulla'),
+    'R_G7': ('G6, G7-G13, A21', 'Umidita\': TIMING 28; da Velocita\' 0 alla [Set Velocita\' Umidita\' di Avvio] (0: resta '
+             'ferma); gia\' in moto: la velocita\' in uso; fine (TIMING 28): Velocita\' 0 se avviata da 0'),
+    'R_A21_scelta': ('A21, G7-G13, voce 17', 'Umidita\': velocita\' cambiata memorizzata dopo 4 s e mantenuta; partita da '
+                     '0: la velocita\' di avvio non cambia nulla, Velocita\' 0 -> di nuovo alla velocita\' di avvio dopo '
+                     '4 s e a fine Umidita\' Velocita\' 0; gia\' in moto: Velocita\' 0 memorizzata'),
+    'R_A27_attesa': ('A27 N.B.', 'velocita\' scelta negli ultimi secondi di un\'attesa: vale anche se non ancora letta; '
+                     'allo scadere si aspetta il comando ancora in viaggio (max 12 s)'),
+    'R_A27_viaggio': ('A27 N.B., decisione 2', 'velocita\' scelta con un comando dell\'automazione in viaggio: arrivato il '
+                      'comando la scelta viene rimandata (salvo Congelamento, Δ Temp., Lim. Δ PdR: memorizzata)'),
+    'R_A27_persa': ('A27 N.B., decisioni 3 e 6', 'scelta dall\'App/telecomando della VMC: persa solo se dura meno di 1 s, '
+                    'se e\' la velocita\' che la VMC ha ancora o quella di un comando in viaggio'),
+    'R_A28_attesa': ('A28 N.B.', 'Inquinanti: velocita\' scelta nell\'attesa della ripresa (8 s) resta, la ripresa non avviene'),
+    'R_D11': ('decisione 11, A27 N.B.', 'nell\'attesa della fine: la velocita\' dell\'allerta (Δ 1, PdR 0, Umidita\' da 0 la '
+              'velocita\' di avvio) non cambia nulla; un\'altra velocita\' resta'),
+    'R_D7dec': ('decisione 7', 'tasto nello stesso istante del ripristino: vale il tasto (tutte le allerte)'),
+    'R_nessuna': ('B6-B13', 'nessuna allerta: la VMC resta alla velocita\' scelta'),
+    'R_A27_ripetizione': ('A27 (riga «OGNI COMANDO DELL\'AUTOMAZIONE VIENE RIPETUTO»)', 'la ripetizione di un comando '
+                          'si interrompe quando si sceglie un\'altra velocita\': dopo la scelta nessun comando '
+                          'ripetuto la sovrascrive (salvo le eccezioni scritte: Congelamento, Δ Temp., riavvio di '
+                          'Inquinanti e Umidita\' da 0)'),
+    'R_arrivo': ('A27, README «NESSUN EVENTO INTERROMPE UN COMANDO GIA\' AVVIATO»', 'un comando arrivato alla VMC '
+                 'resta: dentro la sua finestra, dal cambio della VMC alla sua velocita\' in poi la VMC non torna '
+                 'indietro senza un\'altra transizione del modello (confronta/arrivi)'),
+}
+
+
+class Tr:
+    """Transizione della VMC: tra lo e hi la VMC passa a v (lo == hi: istante esatto)."""
+    __slots__ = ('lo', 'hi', 'v', 'ref', 'ha', 'rim')
+
+    def __init__(self, lo, hi, v, ref):
+        self.lo, self.hi, self.v, self.ref = float(lo), float(max(lo, hi)), int(v), ref
+        self.ha = False
+        self.rim = None     # Q12: fine della finestra larga del rimando di una scelta sovrascritta
+
+    def __repr__(self):
+        return f'Tr({self.lo:.2f}..{self.hi:.2f} -> {self.v} {self.ref})'
+
+
+class Alt:
+    """Un'alternativa ammessa dal Foglio: transizioni, velocita' finale, regole usate, ambiguita', segnalazioni."""
+
+    def __init__(self, nome='base'):
+        self.nome = nome
+        self.tr = []
+        self.finale = None
+        self.regole = []
+        self.amb = []       # etichette di punti da decidere (domande.md)
+        self.flag = []      # segnalazioni (es. scelta non letta che il Foglio non permette di perdere)
+
+    def add(self, lo, hi, v, ref):
+        self.tr.append(Tr(lo, hi, v, ref))
+        return self
+
+    def copia(self, nome):
+        if hasattr(self, '_ord'):
+            del self._ord
+        a = copy.deepcopy(self)
+        a.nome = nome
+        return a
+
+    def regola(self, r):
+        if r not in self.regole:
+            self.regole.append(r)
+
+
+# --------------------------------------------------------------------------------------------- fatti dal grezzo
+class Fatti:
+    """Fatti osservati che non dipendono dalle logiche: comandi ricevuti dalla VMC finta (istante, velocita',
+    origine), cambi di velocita' della VMC finta, letture della velocita' di Home Assistant (raw, solo i cambi)."""
+
+    def __init__(self, grezzo, s0):
+        log = grezzo.get('log', [])
+        self.cmd = [(e[0], int(str(e[2])[-1]), e[3]) for e in log if e[1] == 'cmd']
+        self.vel = [(e[0], int(e[2]), e[3]) for e in log if e[1] == 'speed']
+        self.raw = []
+        for t, x in grezzo.get('raw', []):
+            try:
+                self.raw.append((t, int(x)))
+            except (TypeError, ValueError):
+                pass
+        seen = grezzo.get('seen') or []
+        self.v0 = int(seen[0][1]) if seen else s0
+        fin = (grezzo.get('snaps') or {}).get('final')
+        self.finale = int(fin[0]) if fin else None
+        self.t_vel = [x[0] for x in self.vel]
+
+    def vel_a(self, t, prima=False):
+        """Velocita' della VMC all'istante t (prima=True: subito prima dei cambi a t)."""
+        v = self.v0
+        for tt, x, _ in self.vel:
+            if tt < t - 1e-9 or (not prima and abs(tt - t) <= 1e-9):
+                v = x
+            elif tt > t:
+                break
+        return v
+
+    def prossimo_cambio(self, t):
+        """Primo cambio di velocita' della VMC dopo t (istante, velocita') o None."""
+        for tt, x, _ in self.vel:
+            if tt > t + 1e-9:
+                return tt, x
+        return None
+
+    def cambio_dopo_scelta(self, t_c, c):
+        """Primo cambio di velocita' dopo la scelta c dall'App/telecomando a t_c, nell'ordine del registro della VMC
+        finta (anche nello stesso istante: comando dell'automazione eseguito subito dopo il tasto)."""
+        for i, (tt, x, src) in enumerate(self.vel):
+            if abs(tt - t_c) <= 1e-6 and src == 'user' and x == c:
+                return (self.vel[i + 1][0], self.vel[i + 1][1]) if i + 1 < len(self.vel) else None
+        return self.prossimo_cambio(t_c)
+
+    def esecuzione_tasto(self, t_c, c):
+        """Istante in cui la VMC finta esegue il tasto della finestra Telecomando premuto a t_c (comando 'user')."""
+        for tt, x, src in self.vel:
+            if src == 'cmd_user' and tt >= t_c - EPS and x == c:
+                return tt
+        return None
+
+    def ricevuto_prima(self, t_c, t_k):
+        """True se il comando del tasto (user) premuto a t_c e' arrivato alla VMC prima del comando
+        dell'automazione inviato a t_k (stesso istante: ordine del registro della VMC finta)."""
+        iu = ih = None
+        for i, (tt, v, src) in enumerate(self.cmd):
+            if iu is None and src == 'user' and abs(tt - t_c) <= 0.06:
+                iu = i
+            if ih is None and src == 'ha' and abs(tt - t_k) <= 0.06:
+                ih = i
+        return iu is not None and ih is not None and iu < ih
+
+    def lettura(self, da, v, fino=None):
+        """Prima lettura raw >= da con valore v (e <= fino), o None."""
+        for t, x in self.raw:
+            if t >= da - EPS and (fino is None or t <= fino + EPS):
+                if x == v:
+                    return t
+        return None
+
+    def comando_in_viaggio(self, t, L):
+        """Velocita' dei comandi dell'automazione inviati prima di t e non ancora eseguiti a t."""
+        return {v for tt, v, src in self.cmd if src == 'ha' and tt <= t + 1e-9 and tt + L > t + 1e-9}
+
+    def letture_veloci(self):
+        """Istanti delle letture ogni secondo per 7 secondi dopo ogni comando dell'automazione (A27 N.B.)."""
+        out = []
+        for tt, v, src in self.cmd:
+            if src == 'ha':
+                out.extend(tt + j for j in range(1, 8))
+        return sorted(out)
+
+
+# --------------------------------------------------------------------------------------------- tempi del caso
+def tempi(caso):
+    """Istanti dell'allerta: t_on (sensore oltre soglia), t_a (comando d'avvio = t_on + TIMING), t_off (sensore
+    rientrato), t_e (comando di fine = t_off + TIMING)."""
+    A = caso['A']
+    t_on = caso['t_on']
+    t_off = caso['t_off']
+    return t_on, t_on + T_ON[A], t_off, t_off + T_OFF[A]
+
+
+def fase(caso, t):
+    """Fase della scelta all'istante t (stesso istante di un comando dell'automazione = dopo, decisioni 2 e 7)."""
+    if caso['A'] == 'NESSUNA':
+        return 'nessuna'
+    t_on, t_a, t_off, t_e = tempi(caso)
+    if t < t_on - 1e-9:
+        return 'prima'
+    if t < t_a - 1e-9:
+        return 'attesa_avvio'
+    if t < t_off - 1e-9:
+        return 'durante'
+    if t < t_e - 1e-9:
+        return 'attesa_fine'
+    return 'dopo'
+
+
+def imposta(A, u, avvio):
+    """Velocita' che l'allerta porta, con la velocita' in uso u all'avvio (C7-G13)."""
+    if A in ('CONG', 'PDR'):
+        return 0
+    if A == 'DELTA':
+        return 1
+    if A in ('CO2', 'VOC'):
+        return 1 if u == 0 else u        # E7 [NOTA 1], E8-E13
+    if A == 'UMID':
+        return avvio if u == 0 else u    # G7 (avvio, anche 0: resta ferma), G8-G13 / A21 «MEMORIZZA SUBITO»
+    return u
+
+
+def propria(A, u, avvio):
+    """Velocita' dell'allerta che, scelta durante l'allerta o nell'attesa della fine, non cambia nulla (C6/F6 0,
+    D6 1, A21 velocita' di avvio con l'Umidita' partita da 0; decisione 11)."""
+    if A in ('CONG', 'PDR'):
+        return 0
+    if A == 'DELTA':
+        return 1
+    if A == 'UMID' and u == 0:
+        return avvio
+    return None
+
+
+REF_AVVIO = {'CONG': 'R_C7', 'DELTA': 'R_D7', 'CO2': 'R_E7', 'VOC': 'R_E7', 'PDR': 'R_F7', 'UMID': 'R_G7'}
+REF_SCELTA = {'CONG': 'R_C6_scelta', 'DELTA': 'R_D6_scelta', 'CO2': 'R_E6_scelta', 'VOC': 'R_E6_scelta',
+              'PDR': 'R_F6_scelta', 'UMID': 'R_A21_scelta'}
+
+
+# --------------------------------------------------------------------------------------------- previsione
+def prevedi(caso, F):
+    """Alternative ammesse (lista di Alt) per il caso, con i fatti F (Fatti)."""
+    A = caso['A']
+    L = caso['L']
+    src, c, t_c = caso.get('src'), caso.get('c'), caso.get('t_c')
+    if A == 'NESSUNA':
+        return _nessuna(caso, F)
+    if src is None:
+        return _base(caso, F)
+    if src == 'press':
+        return _press(caso, F, c, t_c)
+    # tasto della finestra Telecomando: Home Assistant lo conosce subito (voce 17 «CHE HOME ASSISTANT VEDE SUBITO»)
+    x_c = F.esecuzione_tasto(t_c, c)
+    if x_c is None:
+        x_c = t_c + L
+    t_seen = F.lettura(x_c, c)
+    k_hi = t_seen if t_seen is not None else x_c + RS
+    ov = None
+    # stesso istante di un comando dell'automazione, tasto arrivato prima: il comando lo sovrascrive (decisioni 2, 7)
+    for tt, v, s in F.cmd:
+        if s == 'ha' and abs(tt - t_c) < 0.06 and F.ricevuto_prima(t_c, tt) and v != c:
+            ov = (tt + L, v)
+            break
+    alts = _scelta(caso, F, 'card_u', c, t_c, x_c, t_c, k_hi, ov)
+    alts += _q10(caso, F, 'card_u', c, t_c, x_c, t_c, k_hi)
+    t_on, t_a, t_off, t_e = tempi(caso)
+    if T_ON[A] > 0 and abs(t_c - t_a) < 1e-6:
+        # Q11: tasto nello stesso istante del comando d'avvio: le decisioni 2 e 7 dicono «vale il tasto» (dopo
+        # l'avvio); lettura alternativa: scelta prima dell'avvio (velocita' in uso, partenza calcolata da c)
+        for b in _con_uso(caso, F, c, x_c, 'card_u'):
+            b.amb.append('Q11')
+            b.nome += '+Q11'
+            alts.append(b)
+    if A == 'CONG' and t_c < caso['t_on'] - 1e-9 and x_c >= caso['t_on'] - EPS:
+        # Q5: tasto premuto prima del Congelamento ed eseguito durante: scelta prima (velocita' in uso) o durante
+        # (C6: Velocita' 0 «NON CAMBIA NULLA»)?
+        for b in _durante(caso, F, 'card_u', c, t_c, x_c, t_c, k_hi, ov):
+            b.amb.append('Q5')
+            b.nome += '+Q5'
+            alts.append(b)
+    return alts
+
+
+def _press(caso, F, c, t_c):
+    """Scelta dall'App Air Guard o dal telecomando della VMC: la VMC cambia subito; Home Assistant la vede alla prima
+    lettura che la mostra (campo raw); se un comando dell'automazione in viaggio la sovrascrive prima della lettura
+    puo' andare persa solo nei casi di A27 N.B. (meno di 1 s; la velocita' che la VMC ha ancora; decisione 3: la
+    velocita' di un comando in viaggio)."""
+    A, L = caso['A'], caso['L']
+    prima = F.vel_a(t_c, prima=True)
+    if prima == c:
+        alts = _base(caso, F)          # A27 N.B.: «SE SI SCEGLIE LA VELOCITA' CHE LA VMC HA ANCORA» -> nessun effetto
+        for a in alts:
+            a.regola('R_A27_persa')
+            a.nome = 'scelta_uguale'
+        return alts
+    pc = F.cambio_dopo_scelta(t_c, c)
+    t_fine = pc[0] if pc else caso['end']
+    nv = pc[1] if pc else None
+    dur = t_fine - t_c
+    t_vis = F.lettura(t_c, c, fino=t_fine)
+    # sovrascritta da un comando dell'automazione gia' partito (in viaggio a t_c)?
+    ov = None
+    if pc is not None:
+        for tt, v, s in F.cmd:
+            if s == 'ha' and tt <= t_c + 1e-9 and abs(tt + L - t_fine) <= EPS and v == nv:
+                ov = (t_fine, nv)
+    vista_ha = F.v0
+    for t, x in F.raw:
+        if t < t_c - 1e-9:
+            vista_ha = x
+    in_viaggio = F.comando_in_viaggio(t_c, L)
+    _, t_a, _, t_e = tempi(caso)
+    certe = [x for x in F.letture_veloci() if t_c + 0.1 < x < t_fine - 0.1]
+    for x, T in ((t_a, T_ON[A]), (t_e, T_OFF[A])):
+        if T > 0 and t_c + 0.05 < x < t_fine - 0.05:
+            certe.append(x)
+    persa_ok = (dur < RL or c in in_viaggio or c == vista_ha or (dur < RS and not certe))
+    alts = []
+    if t_vis is not None:
+        alts += _scelta(caso, F, 'press', c, t_c, t_c, t_vis, t_vis, ov)
+        alts += _q10(caso, F, 'press', c, t_c, t_c, t_vis, t_vis)
+    if t_vis is None or persa_ok:
+        for a in _base(caso, F):
+            a.nome = 'persa'
+            a.regola('R_A27_persa')
+            a.add(t_c, t_c, c, 'scelta App persa')
+            if ov is not None:
+                a.add(ov[0], ov[0], ov[1], 'comando in viaggio (sovrascrive)')
+            elif pc is not None and _da_comando(F, pc[0]) and nv in permessi(a, F.v0, t_c - 0.01):
+                # la ripetizione del comando non ancora confermato (A27 «RIPETUTO OGNI 4-5 SECONDI FINCHE' LA VMC
+                # NON LO ESEGUE») riporta la VMC alla velocita' attesa: la scelta non vista e' persa
+                a.add(pc[0], pc[0], nv, 'ripetizione del comando (sovrascrive)')
+            if hasattr(a, '_ord'):
+                del a._ord
+            if not persa_ok:
+                a.flag.append(f'LET: scelta {c} dall\'App a {t_c:.2f} (VMC a {c} per {dur:.2f} s) mai letta')
+            alts.append(a)
+    return alts
+
+
+def _da_comando(F, t):
+    """True se il cambio di velocita' della VMC all'istante t e' l'esecuzione di un comando dell'automazione."""
+    return any(abs(tt - t) <= EPS and src == 'cmd_ha' for tt, _, src in F.vel)
+
+
+def _nessuna(caso, F):
+    a = Alt('nessuna')
+    a.regola('R_nessuna')
+    s0, c = caso['s0'], caso.get('c')
+    if caso.get('src') is None:
+        a.finale = s0
+        return [a]
+    t_c = caso['t_c']
+    if caso['src'] == 'press':
+        if F.vel_a(t_c, prima=True) != c:
+            a.add(t_c, t_c, c, 'scelta App')
+        a.finale = c
+    else:
+        x_c = F.esecuzione_tasto(t_c, c) or t_c + caso['L']
+        a.add(x_c, x_c, c, 'tasto')
+        a.finale = c
+    return [a]
+
+
+def _fine(A, u, avvio):
+    """Velocita' di fine allerta senza scelte: Inquinanti/Umidita' partiti da 0 tornano a 0 (A28, A21); le altre
+    ripristinano la velocita' in uso (C6, D6, F6; Inquinanti e Umidita' gia' in moto: la velocita' in uso)."""
+    if A in ('CO2', 'VOC', 'UMID') and u == 0:
+        return 0
+    return u
+
+
+def _ha(a, lo, hi, v, ref):
+    """Transizione dovuta a un comando dell'automazione (finestra del comando + tempo della VMC)."""
+    a.add(lo, hi, v, ref)
+    a.tr[-1].ha = True
+    return a
+
+
+def _base(caso, F, u=None, nome='base', hi_avvio=None):
+    """Allerta senza scelte, con la velocita' in uso u (s0 se None)."""
+    A, s0, L, av = caso['A'], caso['s0'], caso['L'], caso.get('avvio', 2)
+    t_on, t_a, t_off, t_e = tempi(caso)
+    u = s0 if u is None else u
+    a = Alt(nome)
+    a.regola(REF_AVVIO[A])
+    imp = imposta(A, u, av)
+    if imp != u:
+        _ha(a, t_a + L, (hi_avvio or t_a + TOL) + L, imp, f'avvio {A}')
+    r = _fine(A, u, av)
+    if r != imp:
+        _ha(a, t_e + L, t_e + TOL + L, r, f'fine {A}')
+    a.finale = r
+    alts = [a]
+    if A == 'UMID' and u != 0 and u == av:
+        # Q1: A21 «SI AVVIA ALLA VELOCITA' PROGRAMMATA ... OPPURE SE LA VELOCITA' PROGRAMMATA COINCIDE CON QUELLA
+        # ATTUALE»: con la velocita' in uso = velocita' di avvio l'Umidita' puo' contare come avviata da lei (fine a 0)
+        b = a.copia(nome + '+Q1')
+        b.amb.append('Q1')
+        _ha(b, t_e + L, t_e + TOL + L, 0, 'fine UMID (avviata?)')
+        b.finale = 0
+        alts.append(b)
+    return alts
+
+
+def _scelta(caso, F, src, c, t_c, x_c, k_lo, k_hi, ov):
+    """Scelta efficace: src, velocita' c, istante del tasto t_c, istante in cui la VMC passa a c (x_c), finestra in
+    cui Home Assistant la conosce [k_lo, k_hi], ov = (istante, velocita') del comando in viaggio che la sovrascrive."""
+    ph = fase(caso, t_c)
+    if ph in ('prima', 'attesa_avvio'):
+        return _con_uso(caso, F, c, x_c, src)
+    if ph == 'durante':
+        return _durante(caso, F, src, c, t_c, x_c, k_lo, k_hi, ov)
+    if ph == 'attesa_fine':
+        return _attesa_fine(caso, F, src, c, t_c, x_c, k_lo, k_hi, ov)
+    return _dopo(caso, F, src, c, t_c, x_c, k_lo, k_hi, ov)
+
+
+def _q10(caso, F, src, c, t_c, x_c, k_lo, k_hi):
+    """Q10: scelta nell'attesa d'avvio [t_on, t_a). Lettura principale (A27 N.B.: «ALLO SCADERE DELL'ATTESA LA
+    VELOCITA' VIENE RILETTA»): e' la velocita' in uso all'avvio. Letture alternative:
+      - allerte che impongono (Δ Temp., Lim. Δ PdR): righe D7-D13 / F7-F13 «VELOCITA' 1/0 - TIMING 4/16» con la
+        velocita' scelta: il TIMING si conta dalla scelta (comando d'avvio fino a k + TIMING);
+      - Inquinanti e Umidita': la scelta conta anche come fatta all'avvio (letta insieme al comando d'avvio), con la
+        partenza calcolata dalla velocita' letta (s0 := c) o da quella di prima (s0)."""
+    A = caso['A']
+    t_on, t_a, t_off, t_e = tempi(caso)
+    if not (fase(caso, t_c) == 'attesa_avvio' or (t_c < t_on and T_ON[A] > 0 and max(x_c, k_hi) >= t_on - EPS)):
+        return []
+    out = []
+    if A in ('DELTA', 'PDR'):
+        for b in _con_uso(caso, F, c, x_c, src, hi_avvio=max(t_a, k_hi + T_ON[A]) + TOL):
+            b.amb.append('Q10')
+            b.nome += '+Q10'
+            out.append(b)
+        return out
+    pc = F.prossimo_cambio(x_c)
+    ov = (pc[0], pc[1]) if pc is not None and _da_comando(F, pc[0]) and pc[1] != c else None
+    for s_ in sorted({caso['s0'], c}):
+        cc = dict(caso, s0=s_)
+        for b in _durante(cc, F, src, c, t_c, x_c, max(k_lo, t_on), max(k_hi, t_on), ov):
+            b.amb.append('Q10')
+            b.nome += f'+Q10s{s_}'
+            out.append(b)
+    return out
+
+
+def _hi_attesa(t, x_c, src):
+    """Fine della finestra di un comando allo scadere di un'attesa: se il tasto della finestra Telecomando e' ancora
+    in viaggio si aspetta che la VMC lo esegua e lo si rilegge (A27 N.B., max 12 s)."""
+    if src == 'card_u' and x_c > t:
+        return min(t + MAX_ATT, x_c + RS) + TOL
+    return t + TOL
+
+
+def _rimando(a, ov, k_hi, c, L, ref='rimando della scelta (A27 N.B.)'):
+    """La scelta sovrascritta da un comando in viaggio viene rimandata quando il comando e' arrivato (A27 N.B.):
+    Home Assistant lo sa alla lettura veloce dopo l'esecuzione (RL)."""
+    a.add(ov[0], ov[0], ov[1], 'comando in viaggio (sovrascrive)')
+    t0 = max(ov[0], k_hi)
+    _ha(a, ov[0], t0 + RL + TOL + L, c, ref)
+    # Q12: il Foglio non da' un TIMING al rimando («QUANDO IL COMANDO E' ARRIVATO»); l'unico limite scritto per
+    # l'attesa di un comando in viaggio e' «MAX 12 SECONDI» (A27 N.B.): finestra larga fino a 12 s dopo la lettura
+    a.tr[-1].rim = t0 + MAX_ATT + TOL + L
+    a.regola('R_A27_viaggio')
+
+
+def _rimando_d2(a, ov, k_hi, L, t_a):
+    """Decisione 2 (Velocita' 0 nello stesso istante dell'avvio di Inquinanti/Umidita'): lo 0 vale e viene rimandato.
+    Tempi approvati con la decisione (esempio del punto 2: comando d'avvio a 11,95 s, rimando a 19,95 s): il rimando
+    puo' partire da quando il comando e' arrivato (A27 N.B.) fino a 8 s dopo il comando d'avvio. Restituisce la
+    finestra in cui Home Assistant vede la VMC di nuovo a 0."""
+    a.add(ov[0], ov[0], ov[1], 'comando d\'avvio in viaggio (sovrascrive)')
+    hi = max(t_a + 8.0, max(ov[0], k_hi) + RL) + TOL
+    _ha(a, ov[0], hi + L, 0, 'rimando dello 0 (decisione 2)')
+    a.regola('R_A27_viaggio')
+    return ov[0], hi + L + RL
+
+
+def _con_uso(caso, F, u, x_c, src, hi_avvio=None):
+    """Scelta u prima dell'avvio (anche negli ultimi secondi dell'attesa d'avvio, A27 N.B.): e' la velocita' in uso."""
+    A, L = caso['A'], caso['L']
+    t_on, t_a, t_off, t_e = tempi(caso)
+    out = []
+    hi = _hi_attesa(t_a, x_c, src)
+    if hi_avvio is not None:
+        hi = max(hi, hi_avvio)
+    for a in _base(caso, F, u=u, nome='prima', hi_avvio=hi):
+        a.regola('R_A27_attesa')
+        a.tr.insert(0, Tr(x_c, x_c, u, 'scelta prima dell\'avvio'))   # ordine causale: la scelta viene prima
+        out.append(a)
+    return out
+
+
+def _ritorno(alts_in, caso, lo_r, hi_r, own, c, x_c, src, A):
+    """Δ Temp. / Lim. Δ PdR / Congelamento: ritorno alla velocita' dell'allerta dopo la scelta (C6/A31 subito, D7-D13
+    4 s, F7-F13 16 s) e a fine allerta la velocita' scelta; se l'allerta finisce prima della memorizzazione resta la
+    velocita' scelta (D6, F6). Q2: «FINISCE» = rientro del sensore (t_off) o fine dell'attesa (t_e)?
+    Q6: il Foglio non fissa quando la VMC torna alla velocita' dell'allerta («INTANTO», voce 17 «VIENE RIPORTATA»):
+    alternativa con il ritorno in qualunque istante dell'allerta o nessun ritorno."""
+    L = caso['L']
+    t_on, t_a, t_off, t_e = tempi(caso)
+    out = []
+    for a in alts_in:
+        con = a.copia(a.nome + '+ritorno')
+        _ha(con, lo_r + L, hi_r + L, own, f'ritorno {A}')
+        _ha(con, t_e + L, _hi_attesa(t_e, x_c, src) + L, c, f'fine {A} (velocita\' scelta)')
+        con.finale = c
+        senza = a.copia(a.nome)
+        senza.finale = c
+        if A == 'CONG':
+            lim = t_off + 1e-9
+        else:
+            lim = t_off - 1e-9
+        if hi_r < lim:
+            out.append(con)
+        elif lo_r >= t_off - 1e-9:
+            out.append(senza)
+            if lo_r < t_e - 1e-9:
+                q2 = a.copia(a.nome + '+Q2')
+                q2.amb.append('Q2')
+                _ha(q2, lo_r + L, min(hi_r, t_e) + L, own, f'ritorno {A} nell\'attesa della fine')
+                _ha(q2, t_e + L, _hi_attesa(t_e, x_c, src) + L, c, f'fine {A}')
+                q2.finale = c
+                out.append(q2)
+        else:
+            out += [con, senza]
+        if A in ('DELTA', 'PDR'):
+            q6 = a.copia(a.nome + '+Q6')
+            q6.amb.append('Q6')
+            _ha(q6, lo_r - T_RIT[A] + L, t_off + L, own, f'ritorno {A} (istante non fissato)')
+            _ha(q6, t_e + L, _hi_attesa(t_e, x_c, src) + L, c, f'fine {A} (velocita\' scelta)')
+            q6.finale = c
+            out.append(q6)
+            q6b = a.copia(a.nome + '+Q6senza')
+            q6b.amb.append('Q6')
+            q6b.finale = c
+            out.append(q6b)
+    return out
+
+
+def _durante(caso, F, src, c, t_c, x_c, k_lo, k_hi, ov):
+    A, s0, L, av = caso['A'], caso['s0'], caso['L'], caso.get('avvio', 2)
+    t_on, t_a, t_off, t_e = tempi(caso)
+    imp = imposta(A, s0, av)
+    own = propria(A, s0, av)
+    a = Alt('durante')
+    a.regola(REF_AVVIO[A])
+    a.regola(REF_SCELTA[A])
+    if imp != s0:
+        _ha(a, t_a + L, t_a + TOL + L, imp, f'avvio {A}')
+    a.add(x_c, x_c, c, 'scelta')
+    if A in ('CONG', 'DELTA', 'PDR'):
+        if c == own:
+            # C6/F6 «SE SI SCEGLIE VELOCITA' 0 NON CAMBIA NULLA», D6 «SCEGLIERE VELOCITA' 1 NON CAMBIA LA MEMORIA»
+            if ov is not None:
+                a.add(ov[0], ov[0], ov[1], 'comando in viaggio')
+            r = _fine(A, s0, av)
+            if r != own:
+                _ha(a, t_e + L, _hi_attesa(t_e, x_c, src) + L, r, f'fine {A}')
+            a.finale = r
+            return [a]
+        if ov is not None:
+            # scelta sovrascritta dal comando dell'allerta in viaggio: memorizzata, non rimandata (README, voce 17)
+            a.add(ov[0], ov[0], ov[1], 'comando dell\'allerta in viaggio')
+            a.regola('R_A27_viaggio')
+            if ov[1] != c:
+                _ha(a, t_e + L, _hi_attesa(t_e, x_c, src) + L, c, f'fine {A} (scelta memorizzata)')
+            a.finale = c
+            return [a]
+        T = T_RIT[A]
+        alts = _ritorno([a], caso, k_lo + T, k_hi + T + TOL, own, c, x_c, src, A)
+        if A == 'CONG':
+            # Congelamento senza attesa: scelta dall'App non ancora letta alla fine del Congelamento (README «ANCHE
+            # NEGLI ULTIMI SECONDI DI UN CONGELAMENTO ... LA VMC VA ALLA VELOCITA' SCELTA»): o la rilettura la vede,
+            # o il ripristino della velocita' in uso arriva e la scelta viene rimandata (A27 N.B.)
+            r = _fine(A, s0, av)
+            if src == 'press' and k_lo >= t_off - 1e-9 and r != c:
+                b = a.copia('durante+ripristino_e_rimando')
+                _ha(b, t_e + L, t_e + TOL + L, r, 'fine CONG (velocita\' in uso)')
+                _ha(b, t_e + L, max(t_e + L, k_hi) + RL + TOL + L, c, 'rimando della scelta (A27 N.B.)')
+                b.finale = c
+                alts.append(b)
+        return alts
+    if A in ('CO2', 'VOC'):
+        T = T_RIAVVIO[A]
+        if c == 0:
+            k_lo2, k_hi2 = k_lo, k_hi
+            if ov is not None:
+                # decisione 2: lo 0 premuto nello stesso istante dell'avvio vale: rimandato, poi riavvio a 1
+                k_lo2, k_hi2 = _rimando_d2(a, ov, k_hi, L, t_a)
+            q13 = _q13(a, caso, F, t_c, k_hi, T, imp, 1, x_c, src, 'riavvio a Velocita\' 1 (Q13)') if ov is None else []
+            return _riavvio(a, caso, k_lo2 + T, k_hi2 + T + TOL, 1, x_c, src, 'riavvio a Velocita\' 1 (A27)') + q13
+        if c == imp:
+            if ov is not None:
+                a.add(ov[0], ov[0], ov[1], 'comando in viaggio')
+            if s0 == 0:
+                # Q4: tasto della Velocita' 1 con la VMC gia' a 1 (Inquinanti partiti da 0): E6 «SE SI CAMBIA
+                # VELOCITA'» non dice se conta come scelta (fine a 1) o no (fine a 0)
+                a.finale = 1
+                a.amb.append('Q4')
+                b = a.copia('durante+Q4_non_scelta')
+                _ha(b, t_e + L, _hi_attesa(t_e, x_c, src) + L, 0, f'fine {A}: Velocita\' 0')
+                b.finale = 0
+                return [a, b]
+            a.finale = c
+            return [a]
+        if ov is not None:
+            _rimando(a, ov, k_hi, c, L)
+        a.finale = c                                   # E6 «MANTENUTA ANCHE A FINE ALLERTA»
+        return [a]
+    if A == 'UMID':
+        T = T_RIAVVIO['UMID']
+        if s0 == 0 and av != 0:
+            if c == av:
+                if ov is not None:
+                    a.add(ov[0], ov[0], ov[1], 'comando in viaggio')
+                _ha(a, t_e + L, _hi_attesa(t_e, x_c, src) + L, 0, 'fine UMID: Velocita\' 0')
+                a.finale = 0
+                return [a]
+            if c == 0:
+                k_lo2, k_hi2 = k_lo, k_hi
+                if ov is not None:
+                    k_lo2, k_hi2 = _rimando_d2(a, ov, k_hi, L, t_a)
+                q13 = _q13(a, caso, F, t_c, k_hi, T, imp, av, x_c, src,
+                           'di nuovo alla velocita\' di avvio (Q13)') if ov is None else []
+                return _riavvio(a, caso, k_lo2 + T, k_hi2 + T + TOL, av, x_c, src,
+                                'di nuovo alla velocita\' di avvio (A21)') + q13
+            if ov is not None:
+                _rimando(a, ov, k_hi, c, L)
+            a.finale = c
+            return [a]
+        if ov is not None:
+            _rimando(a, ov, k_hi, c, L)
+        a.finale = c        # A21/voce 17: memorizzata dopo 4 s e mantenuta (gia' in moto: anche 0); avvio 0: resta
+        alts = [a]
+        if s0 != 0 and s0 == av:
+            b = a.copia('durante+Q1')
+            b.amb.append('Q1')
+            if c == av:
+                _ha(b, t_e + L, _hi_attesa(t_e, x_c, src) + L, 0, 'fine UMID (avviata?)')
+                b.finale = 0
+                alts.append(b)
+            elif c == 0:
+                for x in _riavvio(b, caso, k_lo + T, k_hi + T + TOL, av, x_c, src, 'di nuovo all\'avvio (Q1)'):
+                    alts.append(x)
+            else:
+                alts.append(b)
+        return alts
+    raise ValueError(A)
+
+
+def _q13(a, caso, F, t_c, k_hi, T, imp, v, x_c, src, ref):
+    """Q13: Velocita' 0 scelta mentre il comando d'avvio (Inquinanti/Umidita' da 0) e' ancora in viaggio. A27: «GLI
+    INQUINANTI ANCORA PRESENTI, CHE RIAVVIANO A VELOCITA' 1 (TIMING 8 SECONDI) LA VMC FERMATA A VELOCITA' 0» e
+    l'Umidita' avviata da 0 «CHE LA RIPORTA ALLA VELOCITA' DI AVVIO» (A21: 4 s) sono le eccezioni alla ripetizione
+    del comando: il TIMING si conta dalla scelta (VMC fermata) o dal comando d'avvio che viene ripetuto?
+    Vale per la scelta fatta «NEL FRATTEMPO», cioe' prima che Home Assistant legga il comando d'avvio eseguito
+    (comando ancora in ripetizione). Alternativa: dal comando d'avvio, non prima che Home Assistant sappia dello 0."""
+    t_on, t_a, t_off, t_e = tempi(caso)
+    conf = F.lettura(t_a, imp)
+    if not (t_c >= t_a - EPS and (conf is None or t_c < conf - EPS)):
+        return []
+    out = []
+    b = a.copia(a.nome + '+Q13')
+    for x in _riavvio(b, caso, t_a + T, max(t_a + T, k_hi) + TOL, v, x_c, src, ref):
+        x.amb.append('Q13')
+        out.append(x)
+    return out
+
+
+def _riavvio(a, caso, lo_r, hi_r, v, x_c, src, ref):
+    """Inquinanti (A27: riavvio a Velocita' 1 dopo 8 s) / Umidita' partita da 0 (A21: di nuovo alla velocita' di
+    avvio dopo 4 s) con la Velocita' 0 scelta; a fine allerta Velocita' 0 (A28, decisione 1; A21). Se l'allerta
+    finisce prima del riavvio la VMC resta a 0."""
+    L = caso['L']
+    A = caso['A']
+    t_on, t_a, t_off, t_e = tempi(caso)
+    con = a.copia(a.nome + '+riavvio')
+    _ha(con, lo_r + L, hi_r + L, v, ref)
+    _ha(con, t_e + L, _hi_attesa(t_e, x_c, src) + L, 0, f'fine {A}: Velocita\' 0')
+    con.finale = 0
+    a.finale = 0
+    if hi_r < t_off - 1e-9:
+        return [con]
+    if lo_r >= t_off - 1e-9:
+        return [a]
+    return [con, a]
+
+
+def _attesa_fine(caso, F, src, c, t_c, x_c, k_lo, k_hi, ov):
+    """Scelta nell'attesa della fine [t_off, t_e): la velocita' dell'allerta non cambia nulla (decisione 11), un'altra
+    resta (A27 N.B.); Inquinanti: qualunque velocita' resta e la ripresa non avviene (A28 N.B.)."""
+    A, s0, L, av = caso['A'], caso['s0'], caso['L'], caso.get('avvio', 2)
+    t_on, t_a, t_off, t_e = tempi(caso)
+    imp = imposta(A, s0, av)
+    own = propria(A, s0, av)
+    a = Alt('attesa_fine')
+    a.regola(REF_AVVIO[A])
+    a.regola('R_D11')
+    if imp != s0:
+        _ha(a, t_a + L, t_a + TOL + L, imp, f'avvio {A}')
+    a.add(x_c, x_c, c, 'scelta')
+    if ov is not None and ov[1] != c:
+        _rimando(a, ov, k_hi, c, L)
+    if A in ('CO2', 'VOC'):
+        a.regola('R_A28_attesa')
+        a.finale = c
+        return [a]
+    if own is not None and c == own:
+        r = _fine(A, s0, av)
+        if r != c:
+            _ha(a, t_e + L, _hi_attesa(t_e, x_c, src) + L, r, f'fine {A} (decisione 11)')
+        a.finale = r
+        return [a]
+    a.finale = c
+    alts = [a]
+    if A == 'UMID' and s0 != 0 and s0 == av and c == av:
+        b = a.copia('attesa_fine+Q1')
+        b.amb.append('Q1')
+        _ha(b, t_e + L, _hi_attesa(t_e, x_c, src) + L, 0, 'fine UMID (avviata?)')
+        b.finale = 0
+        alts.append(b)
+    return alts
+
+
+def _dopo(caso, F, src, c, t_c, x_c, k_lo, k_hi, ov):
+    """Scelta dallo stesso istante del comando di fine in poi: vale la scelta (decisione 7, A27 N.B.); se il comando
+    di fine in viaggio la sovrascrive, viene rimandata quando e' arrivato (README: anche per Congelamento, Δ Temp. e
+    Lim. Δ PdR «SE L'ALLERTA FINISCE PRIMA DI MEMORIZZARLA, VIENE RIMANDATA DOPO IL RIPRISTINO DI FINE ALLERTA»)."""
+    L = caso['L']
+    out = []
+    for b in _base(caso, F, nome='dopo'):
+        b.regola('R_D7dec')
+        b.add(x_c, x_c, c, 'scelta')
+        if ov is not None and ov[1] != c:
+            _rimando(b, ov, k_hi, c, L, 'rimando della scelta (A27 N.B., decisione 7)')
+        b.finale = c
+        out.append(b)
+    _, _, _, t_e = tempi(caso)
+    if abs(t_c - t_e) <= EPS:
+        # decisione 7 «VALE IL TASTO»: nello stesso istante del comando di fine l'automazione puo' anche non mandarlo
+        # (la scelta arriva prima): la VMC resta alla velocita' scelta
+        for b in _base(caso, F, nome='dopo_senza_fine'):
+            b.tr = [x for x in b.tr if not x.ref.startswith('fine ')]
+            if hasattr(b, '_ord'):
+                del b._ord
+            b.regola('R_D7dec')
+            b.add(x_c, x_c, c, 'scelta')
+            b.finale = c
+            out.append(b)
+    return out
+
+
+# --------------------------------------------------------------------------------------------- confronto
+RIT_CICLO = 5.2    # Q9: un evento puo' aspettare la fine del ciclo di conferma del comando gia' avviato (README «NESSUN
+                   # EVENTO INTERROMPE UN COMANDO GIA' AVVIATO»; A27 ripetizione ogni 4-5 s): ciclo di 4,05 s + lettura 1,15 s
+
+
+def rilassa(alt):
+    """Alternativa Q9: ogni comando dell'automazione puo' arrivare fino a RIT_CICLO secondi dopo la sua finestra."""
+    b = alt.copia(alt.nome + '+Q9')
+    for x in b.tr:
+        if getattr(x, 'ha', False):
+            x.hi = max(x.hi + RIT_CICLO, x.rim or 0.0)
+    if hasattr(b, '_ord'):
+        del b._ord
+    b.amb.append('Q9')
+    return b
+
+
+def ritardi(alt, F):
+    """Comandi dell'automazione dell'alternativa arrivati dopo la loro finestra (per l'etichetta di Q9): per ogni
+    transizione 'ha' il primo cambio della VMC alla sua velocita' dopo lo, se oltre hi."""
+    out = []
+    for x in alt.tr:
+        if not getattr(x, 'ha', False):
+            continue
+        for tt, v, src in F.vel:
+            if tt >= x.lo - EPS and v == x.v:
+                if tt > x.hi + EPS:
+                    out.append((x.ref, round(tt - x.hi, 2)))
+                break
+    return out
+
+
+def _ordina(alt):
+    trs = getattr(alt, '_ord', None)
+    if trs is None:
+        # ordine della sequenza: istante d'inizio al millesimo, a parita' l'ordine causale in cui il modello le crea
+        trs = [x for _, x in sorted(enumerate(alt.tr), key=lambda p: (round(p[1].lo, 3), p[0]))]
+        alt._ord = trs
+    return trs
+
+
+def arrivi(alt, F):
+    """Per ogni transizione (nell'ordine della sequenza) l'istante in cui e' avvenuta: per una finestra, il cambio
+    della VMC alla sua velocita' dentro la finestra (o la VMC gia' li' all'inizio); da li' la VMC non puo' piu'
+    tornare indietro (un comando arrivato non si annulla da solo). Ogni cambio della VMC (registro della VMC finta,
+    anche piu' cambi nello stesso istante) realizza una sola transizione: quelle esatte (scelta, comando in viaggio)
+    prendono il loro, le finestre il primo cambio libero."""
+    usati = set()
+    out = []
+    prec = -1.0          # le transizioni avvengono in sequenza: nessuna prima della precedente
+    ultimo = -1          # ultimo cambio della VMC gia' assegnato (ordine del registro, anche nello stesso istante)
+    for x in _ordina(alt):
+        if x.lo == x.hi:
+            for i, (tt, v, _) in enumerate(F.vel):
+                if i not in usati and abs(tt - x.lo) <= EPS and v == x.v:
+                    usati.add(i)
+                    ultimo = max(ultimo, i)
+                    break
+            out.append(x.hi)
+            prec = max(prec, x.hi)
+            continue
+        got = None
+        da = max(x.lo, prec)
+        if da < x.hi:
+            if F.vel_a(da) == x.v:
+                got = da
+            else:
+                for i, (tt, v, _) in enumerate(F.vel):
+                    if i > ultimo and i not in usati and tt >= da - EPS and v == x.v:
+                        if tt < x.hi:
+                            usati.add(i)
+                            ultimo = i
+                            got = tt
+                        break
+        fatto = got if got is not None else x.hi
+        out.append(fatto)
+        prec = max(prec, fatto)
+    return out
+
+
+def permessi(alt, v0, t, arr=None):
+    """Velocita' ammesse all'istante t dall'alternativa (sequenza di transizioni con finestre); arr: istanti di
+    arrivo delle transizioni (arrivi), se noti."""
+    trs = _ordina(alt)
+    i_done = -1
+    i_start = -1
+    for i, x in enumerate(trs):
+        if x.lo <= t + EPS:
+            i_start = i
+        fatto = x.hi if arr is None else arr[i]
+        if fatto <= t - EPS or (arr is not None and x.lo < x.hi and fatto <= t + 1e-9 and fatto < x.hi):
+            i_done = max(i_done, i)
+    vals = set()
+    for j in range(i_done, i_start + 1):
+        vals.add(v0 if j < 0 else trs[j].v)
+    return vals
+
+
+def confronta(alt, F, end, passo=0.1):
+    """Istanti della griglia (passo 0,1 s) in cui la velocita' della VMC finta non e' tra quelle ammesse."""
+    diversi = []
+    n = int(round(end / passo))
+    vel = F.vel
+    arr = arrivi(alt, F)
+    alt._arr = arr
+    j = 0
+    v = F.v0
+    for k in range(n + 1):
+        t = k * passo
+        while j < len(vel) and vel[j][0] <= t + 1e-9:
+            v = vel[j][1]
+            j += 1
+        if v not in permessi(alt, F.v0, t, arr):
+            diversi.append((round(t, 1), v))
+    return diversi
