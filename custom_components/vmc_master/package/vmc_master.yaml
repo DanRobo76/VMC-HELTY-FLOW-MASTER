@@ -39167,7 +39167,9 @@ automation:
       loro comando non vede la scelta, e la Velocità 0 si rimanda come le altre scelte. Si rimanda come le altre anche
       la Velocità 0 scelta nello stesso istante in cui parte il comando di avvio degli Inquinanti o dell'Umidità: vale
       come una scelta fatta subito dopo l'avvio, la VMC si ferma e poi riparte con le regole delle due allerte (dopo la
-      ripartenza la Velocità 0 non si rimanda più).
+      ripartenza la Velocità 0 non si rimanda più). Una Velocità 0 scelta nell'attesa dell'avvio e letta proprio
+      all'avvio degli Inquinanti o dell'Umidità invece è la velocità in uso: l'allerta parte come con la VMC ferma e la
+      Velocità 0 non si rimanda.
       Non rimanda la velocità dell'allerta (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada, velocità
       di avvio dell'Umidità partita da Velocità 0) scelta nell'attesa della fine allerta: non cambia nulla e il
       ripristino di fine allerta tiene la velocità scelta durante l'allerta (per l'Umidità anche già memorizzata). Un
@@ -39855,7 +39857,8 @@ automation:
       metterci circa 6 secondi a eseguire un comando: una velocità scelta in quei secondi dall'App Air Guard o dal
       telecomando della VMC, che Home Assistant non vede, viene così letta prima che il comando in viaggio la cancelli e
       il Rimando della Scelta la può rimandare. Va persa solo se dura meno di un secondo o se è la velocità che la VMC
-      ha ancora o quella di un comando dell'automazione ancora in viaggio: la lettura non la distingue. Un nuovo comando
+      ha ancora o quella di un comando dell'automazione ancora in viaggio, anche partito dopo la scelta ma prima della
+      lettura: la lettura non la distingue. Un nuovo comando
       fa ripartire i 7 secondi. Le letture partono e
       continuano con la VMC ON-Line o con la sua velocità leggibile (dopo il ritorno della VMC la velocità si legge prima
       che il controllo Ping la veda di nuovo ON-Line); si fermano solo con la VMC OFF-Line e la velocità non leggibile.

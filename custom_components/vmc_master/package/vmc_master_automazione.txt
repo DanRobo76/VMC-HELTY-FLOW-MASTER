@@ -160,7 +160,8 @@ description: >-
   (circa ogni 4 Secondi);
 
   - VMC Sensori Int. Δ Temp. > 23 [°C]: 4 Secondi; se durante l'allerta si
-  cambia Velocità, la VMC viene riportata a Velocità 1 e la Velocità scelta
+  cambia Velocità, la VMC viene riportata a Velocità 1 (subito o al più tardi
+  quando la Velocità scelta è memorizzata) e la Velocità scelta
   viene memorizzata dopo 4 Secondi e impostata a fine allerta (se l'allerta
   finisce prima che sia memorizzata, la Velocità scelta resta, anche se poi
   nell'attesa della fine allerta si sceglie Velocità 1, pure prima che la
@@ -192,10 +193,14 @@ description: >-
   - Sup. Lim. Δ PdR: 16 Secondi. Se l'allerta inizia con la VMC a Velocità 0,
   l'Umidità non la avvia fino al termine dell'allerta e un'eventuale ripresa in
   Free Cool./Heat. in attesa riparte solo al termine dell'allerta; se durante
-  l'allerta si cambia Velocità, la VMC viene riportata a Velocità 0 e la nuova
+  l'allerta si cambia Velocità, la VMC viene riportata a Velocità 0 (subito o al
+  più tardi quando la Velocità scelta è memorizzata, 16 Secondi) e la nuova
   Velocità viene memorizzata e ripristinata al termine dell'allerta, anche al
   posto della ripresa in Free Cool./Heat. (lo stesso vale per una Velocità
-  scelta poco prima dell'allerta, con la ripresa in attesa); se l'Umidità aveva
+  scelta poco prima dell'allerta, con la ripresa in attesa); una Velocità scelta
+  nell'attesa dell'avvio (16 Secondi) non fa ripartire l'attesa: allo scadere la
+  VMC va a Velocità 0 e la Velocità scelta viene ripristinata a fine allerta; se
+  l'Umidità aveva
   avviato la VMC da Velocità 0 ed è finita durante l'allerta, al termine
   dell'allerta la VMC resta a Velocità 0; se il Punto di Rugiada non è
   calcolabile (per esempio con l'Umidità Esterna non disponibile) l'allerta non
@@ -305,7 +310,11 @@ description: >-
   dall'Umidità). Fanno eccezione Congelamento e Δ Temp., che impongono comunque la
   loro Velocità, gli Inquinanti ancora presenti, che riavviano la VMC fermata a
   Velocità 0, e l'Umidità che ha avviato la VMC da Velocità 0, che la riporta alla
-  velocità di avvio. Durante una Fascia la ripetizione di ogni comando (del
+  velocità di avvio. Un comando dovuto a un nuovo evento (una scelta durante il
+  Congelamento, la fine di un'allerta, il riavvio degli Inquinanti, il rimando di
+  una scelta sovrascritta) aspetta la fine del giro di conferma del comando già
+  partito: può partire fino a circa 4 Secondi dopo il suo tempo. Durante una
+  Fascia la ripetizione di ogni comando (del
   Calendario o di un'allerta) si ferma anche se la VMC resta OFF-Line o la sua
   velocità non si legge per 32 Secondi, anche spegnendo l'interruttore del
   Calendario: se la VMC era OFF-Line la Fascia riparte al ritorno della corrente e
@@ -328,18 +337,20 @@ description: >-
   Telecomando premuto nello stesso istante in cui parte il ripristino di fine
   allerta invece vale, per tutte le allerte e anche con la Velocità dell'allerta
   (conta l'ultimo tasto premuto). Un tasto della finestra
-  Telecomando premuto durante un'allerta Δ Temp., Lim. Δ PdR, Umidità (partita da
-  qualsiasi Velocità) o Inquinanti partita da Velocità 0 (e non ancora
-  memorizzato) o nell'attesa della sua fine vale
+  Telecomando premuto durante un'allerta Δ Temp., Lim. Δ PdR, Umidità o
+  Inquinanti, partita da qualsiasi Velocità (e non ancora memorizzato), o
+  nell'attesa della sua fine vale
   come Velocità scelta anche se nessuna lettura
   lo mostra (il telecomando della VMC ha riportato la VMC alla velocità
-  dell'allerta prima della lettura): a fine allerta la VMC va alla velocità del
+  dell'allerta prima della lettura, anche se dall'avvio di Home Assistant la VMC
+  non ha mai cambiato velocità): a fine allerta la VMC va alla velocità del
   tasto. A fine Congelamento, che
   non ha attesa, il ripristino rimette la Velocità scelta durante l'allerta e non
   ancora memorizzata (es. il comando della finestra Telecomando ancora in viaggio)
   o scelta dopo la fine dell'allerta, e anche un tasto della finestra Telecomando
-  (non la Velocità 0) premuto negli ultimi Secondi prima dell'allerta e non ancora
-  letto. Una Velocità scelta mentre
+  premuto negli ultimi Secondi prima dell'allerta e non ancora letto, anche se la
+  VMC lo esegue dopo l'inizio dell'allerta (anche la Velocità 0: a fine allerta la
+  VMC resta ferma). Una Velocità scelta mentre
   un comando dell'automazione con un'altra velocità è ancora in viaggio verso la
   VMC (una VMC lenta può metterci circa 6 Secondi a eseguirlo) non viene
   cancellata da quel comando: quando è arrivato, la scelta viene rimandata alla
@@ -347,16 +358,21 @@ description: >-
   mentre il comando è in viaggio, non viene rimandata: la memorizza l'allerta,
   che la imposta a fine allerta; se l'allerta finisce prima di memorizzarla,
   viene rimandata dopo il ripristino di fine allerta). Anche la Velocità 0 scelta
-  nello stesso istante in cui parte il comando di avvio degli Inquinanti o
-  dell'Umidità vale come scelta subito dopo l'avvio: la VMC si ferma e poi riparte
+  nello stesso istante in cui partono gli Inquinanti o l'Umidità (anche con la VMC
+  già in moto, senza comando di avvio) vale come scelta subito dopo l'avvio: la
+  VMC si ferma e poi riparte
   con le regole delle due allerte (dopo la ripartenza la Velocità 0 non viene più
-  rimandata). I tempi delle attese non
+  rimandata). Una Velocità 0 scelta nell'attesa dell'avvio e letta proprio
+  all'avvio degli Inquinanti o dell'Umidità è invece la velocità in uso: l'allerta
+  parte come con la VMC ferma e la Velocità 0 non viene rimandata. I tempi delle
+  attese non
   cambiano. Dopo ogni comando dell'automazione la
   velocità si legge ogni Secondo per 7 Secondi: così anche una Velocità scelta
   dall'App Air Guard o dal telecomando della VMC, che Home Assistant non vede,
   viene letta e rimandata. Va persa solo se dura meno di un Secondo o se si
   sceglie la velocità che la VMC ha ancora (es. 0 con la VMC ancora a 0 in attesa
-  del comando) o la velocità di un comando dell'automazione ancora in viaggio: in
+  del comando) o la stessa velocità di un comando dell'automazione ancora in
+  viaggio (anche partito dopo la scelta, ma prima che Home Assistant la legga): in
   quei momenti usare la finestra Telecomando, che Home Assistant
   vede subito.
 
@@ -369,7 +385,8 @@ description: >-
   con un comando del Calendario in sospeso a fine allerta riparte quel comando,
   vedere Black-Out;
 
-  - Δ Temp. > 23 °C: si sceglie un'altra Velocità → viene riportata a Velocità 1;
+  - Δ Temp. > 23 °C: si sceglie un'altra Velocità → viene riportata a Velocità 1
+  (subito o al più tardi quando la Velocità scelta è memorizzata);
   la Velocità scelta viene memorizzata dopo 4 Secondi e impostata a fine
   allerta (se l'allerta finisce prima che sia memorizzata, resta la Velocità
   scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1,
@@ -395,7 +412,8 @@ description: >-
   anche con un'allerta Umidità in corso);
 
   - Lim. Δ Punto di Rugiada: si sceglie un'altra Velocità → viene riportata a
-  Velocità 0; la Velocità scelta viene memorizzata e ripristinata a fine allerta
+  Velocità 0 (subito o al più tardi quando la Velocità scelta è memorizzata, 16
+  Secondi); la Velocità scelta viene memorizzata e ripristinata a fine allerta
   (se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta,
   anche se poi nell'attesa della fine allerta si sceglie Velocità 0, pure
   prima che la Velocità scelta sia letta);

@@ -221,7 +221,10 @@ def test_tabella_delle_allerte_rimando_al_black_out_in_fondo_alla_riga() -> None
     righe del Congelamento e del Δ Temp.: non è più nella frase «viene riportata a Velocità 1». Nella tabella della
     scheda nativa resta sotto il nome dell'allerta (cella a parte)."""
     for testo in _descrizioni_automazione():
-        assert "- Δ Temp. > 23 °C: si sceglie un'altra Velocità → viene riportata a Velocità 1;" in testo
+        # 10.3.15 (giro 2, punto 4 delle proposte del 16-12-2026): «(subito o al più tardi quando la Velocità scelta è
+        # memorizzata)» dopo «viene riportata a Velocità 1»; la nota del Calendario resta fuori dalla frase
+        assert ("- Δ Temp. > 23 °C: si sceglie un'altra Velocità → viene riportata a Velocità 1 (subito o al più tardi"
+                " quando la Velocità scelta è memorizzata);") in testo
         assert "- Congelamento: si sceglie un'altra Velocità → viene riportata subito a Velocità 0;" in testo
         assert testo.count(NOTA_CALENDARIO) == 2
         assert "(con un comando del Calendario in sospeso" not in testo
