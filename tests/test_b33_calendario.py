@@ -117,8 +117,10 @@ def test_entrata_in_fascia_ogni_comando_nel_ciclo_di_conferma() -> None:
         assert len(cicli) == len(comandi) == 180, nome
         assert {_controlla_ciclo(c, fascia=True) for c in cicli} == set(ETICHETTA), nome
         assert script[nome]["mode"] == "restart", nome
-        assert "il comando viene ripetuto (circa ogni 4 s) finché la VMC non lo esegue" in " ".join(
-            script[nome]["description"].split()), nome
+        # 10.3.15 (punto 8 del Foglio Logiche del 16-12-2026, A27): con la VMC che accetta il collegamento e non
+        # risponde il ciclo dura 7 secondi
+        assert ("il comando viene ripetuto (circa ogni 4 s; ogni 7 s con una VMC che accetta il collegamento ma non"
+                " risponde) finché la VMC non lo esegue") in " ".join(script[nome]["description"].split()), nome
         totale += len(cicli)
     assert totale == 360
 

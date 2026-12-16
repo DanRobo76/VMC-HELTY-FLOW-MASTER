@@ -18829,7 +18829,8 @@ script:
       un'allerta CO₂ o VOC) e memorizza la ripresa in Free Cool./Heat.; senza allerta Free H./C., nei mesi
       non programmati o con il mese non disponibile va in Free Cooling. Le regole del PdR e degli Inquinanti
       qui sopra valgono anche con Free Cool./Heat.
-      Come nelle altre allerte, il comando viene ripetuto (circa ogni 4 s) finché la VMC non lo esegue; la
+      Come nelle altre allerte, il comando viene ripetuto (circa ogni 4 s; ogni 7 s con una VMC che accetta il
+      collegamento ma non risponde) finché la VMC non lo esegue; la
       ripetizione si ferma se nel frattempo si sceglie un'altra Velocità oppure se, per il tempo di
       rilevazione del Black-Out, la VMC resta OFF-Line (al ritorno della corrente la Fascia riparte con la
       Spia Black-Out del Calendario) o la sua velocità non si riesce a leggere (la VMC risponde al ping ma
@@ -28911,7 +28912,8 @@ script:
       un'allerta CO₂ o VOC) e memorizza la ripresa in Free Cool./Heat.; senza allerta Free H./C., nei mesi
       non programmati o con il mese non disponibile va in Free Cooling. Le regole del PdR e degli Inquinanti
       qui sopra valgono anche con Free Cool./Heat.
-      Come nelle altre allerte, il comando viene ripetuto (circa ogni 4 s) finché la VMC non lo esegue; la
+      Come nelle altre allerte, il comando viene ripetuto (circa ogni 4 s; ogni 7 s con una VMC che accetta il
+      collegamento ma non risponde) finché la VMC non lo esegue; la
       ripetizione si ferma se nel frattempo si sceglie un'altra Velocità oppure se, per il tempo di
       rilevazione del Black-Out, la VMC resta OFF-Line (al ritorno della corrente la Fascia riparte con la
       Spia Black-Out del Calendario) o la sua velocità non si riesce a leggere (la VMC risponde al ping ma
@@ -38938,7 +38940,8 @@ automation:
       cancellata da quel comando, che arriva dopo: una VMC lenta può metterci circa 6 secondi a eseguirlo e il ciclo di
       conferma lo ripete ogni 4 secondi. Questa automazione aspetta che il comando sia arrivato (8 secondi dall'ultimo
       invio; non contano le conferme mandate con la VMC già tornata alla sua velocità), rilegge la velocità e, se la VMC è tornata alla velocità di quel comando, rimanda la scelta con il ciclo di
-      conferma (al massimo 5 invii, uno ogni 4 secondi; 4-5 secondi anche se la VMC non risponde). Non rimanda se dopo la scelta l'automazione manda una velocità
+      conferma (al massimo 5 invii, uno ogni 4 secondi; 4-5 secondi anche se la VMC non risponde, 7 secondi con una VMC
+      che accetta il collegamento ma non risponde). Non rimanda se dopo la scelta l'automazione manda una velocità
       nuova (è una sua decisione, anche con la stessa velocità del comando in viaggio mandato prima della scelta, per
       esempio il riavvio degli Inquinanti o il ritorno dell'Umidità alla velocità di avvio; non lo è la conferma della
       velocità che la VMC ha già quando parte il comando, per esempio un'allerta che conferma o memorizza la velocità
@@ -38960,10 +38963,15 @@ automation:
       di un loro comando, ferma il loro ciclo: il riavvio degli Inquinanti o il ritorno alla velocità di avvio
       dell'Umidità che arriva dopo è una loro decisione e la Velocità 0 non si rimanda. Non vale se nello stesso
       istante inizia o finisce il Congelamento o il Δ Temp., o se è in corso un'allerta che impone la velocità: il
-      loro comando non vede la scelta, e la Velocità 0 si rimanda come le altre scelte.
+      loro comando non vede la scelta, e la Velocità 0 si rimanda come le altre scelte. Si rimanda come le altre anche
+      la Velocità 0 scelta nello stesso istante in cui parte il comando di avvio degli Inquinanti o dell'Umidità: vale
+      come una scelta fatta subito dopo l'avvio, la VMC si ferma e poi riparte con le regole delle due allerte (dopo la
+      ripartenza la Velocità 0 non si rimanda più).
       Non rimanda la velocità dell'allerta (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada, velocità
       di avvio dell'Umidità partita da Velocità 0) scelta nell'attesa della fine allerta: non cambia nulla e il
-      ripristino di fine allerta tiene la velocità scelta durante l'allerta (per l'Umidità anche già memorizzata).
+      ripristino di fine allerta tiene la velocità scelta durante l'allerta (per l'Umidità anche già memorizzata). Un
+      tasto della finestra Telecomando premuto nello stesso istante in cui parte il ripristino di fine allerta invece
+      vale, per tutte le allerte e anche con la velocità dell'allerta (conta l'ultimo tasto premuto).
       I tempi dell'automazione non cambiano.
     mode: restart
     triggers:
@@ -39535,7 +39543,9 @@ automation:
       velocità della VMC ogni secondo per 7 secondi, oltre alla lettura normale ogni 5 secondi. Una VMC lenta può
       metterci circa 6 secondi a eseguire un comando: una velocità scelta in quei secondi dall'App Air Guard o dal
       telecomando della VMC, che Home Assistant non vede, viene così letta prima che il comando in viaggio la cancelli e
-      il Rimando della Scelta la può rimandare. Un nuovo comando fa ripartire i 7 secondi. Le letture partono e
+      il Rimando della Scelta la può rimandare. Va persa solo se dura meno di un secondo o se è la velocità che la VMC
+      ha ancora o quella di un comando dell'automazione ancora in viaggio: la lettura non la distingue. Un nuovo comando
+      fa ripartire i 7 secondi. Le letture partono e
       continuano con la VMC ON-Line o con la sua velocità leggibile (dopo il ritorno della VMC la velocità si legge prima
       che il controllo Ping la veda di nuovo ON-Line); si fermano solo con la VMC OFF-Line e la velocità non leggibile.
       I tasti della finestra Telecomando non servono: Home Assistant li vede subito. I tempi dell'automazione non

@@ -271,8 +271,10 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # scelta nell'attesa della fine allerta (Δ Temp., 2; Inquinanti, Lim. Δ PdR, Umidità)
         # della voce 8; 10.3.13: + il Black-Out a fine Fascia con Inquinanti della voce 17
         # senza la Velocità 1 (CORREZIONI_10313); 10.3.14 (classe di N-C4-1): + le 8 righe
-        # «[NON CALCOLABILE] O NON DISPONIBILE» delle allerte Lim. Δ PdR e la condizione del Msg 24
-        "testo": 198,
+        # «[NON CALCOLABILE] O NON DISPONIBILE» delle allerte Lim. Δ PdR e la condizione del Msg 24;
+        # 10.3.15: + il «comando dell'automazione ancora in viaggio» della voce 17 (punto 3 del
+        # Foglio Logiche del 16-12-2026, A27 N.B.), tradotto in «comando dell'integrazione»
+        "testo": 199,
         "riga tolta": 27,
         "esclusioni": 20,
         "frammento": 12,
@@ -298,8 +300,10 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     # e + 5 testi della voce 17 (B1-X4)
     # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna); + 1 (id di adesso, B4-N1);
     # + 1 testo della voce 17 (Black-Out a fine Fascia con Inquinanti senza la Velocità 1, B2-N2);
-    # 10.3.14: + 9 testi (Verifica Lim. Δ PdR «Non disponibile»: 8 testi delle allerte e il Msg 24)
-    assert sum(per_tipo.values()) == 2577
+    # 10.3.14: + 9 testi (Verifica Lim. Δ PdR «Non disponibile»: 8 testi delle allerte e il Msg 24);
+    # 10.3.15: + 1 testo della voce 17 (il «comando dell'automazione ancora in viaggio», punto 3 del
+    # Foglio Logiche del 16-12-2026)
+    assert sum(per_tipo.values()) == 2578
 
 
 # ------------------------------------------------------------------------ i testi
@@ -359,7 +363,9 @@ def test_nessun_testo_non_piu_vero(schede) -> None:
     oggi, domani = schede
     assert _testi_non_piu_veri(oggi) == {
         "package": 19,
-        "automazione": 17,
+        # 10.3.15: + il «comando dell'automazione ancora in viaggio» della voce 17 (punto 3 del
+        # Foglio Logiche del 16-12-2026), che la scheda tradotta dice «dell'integrazione»
+        "automazione": 18,
         "script": 10,
         "da non modificare": 7,
         "dominio di un aiutante": 6,
