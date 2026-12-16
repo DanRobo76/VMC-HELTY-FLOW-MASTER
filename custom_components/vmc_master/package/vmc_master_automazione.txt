@@ -7421,7 +7421,7 @@ actions:
                 {%- endif -%}
                 {%- set letta = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -%}
                 {%- set memoria_della_scelta = (ns.i == 1 and evento in ['spia_velocita_0_delta_temp', 'spia_velocita_1_delta_temp', 'spia_velocita_2_delta_temp', 'spia_velocita_3_delta_temp', 'spia_velocita_4_delta_temp', 'spia_velocita_notturna_delta_temp', 'spia_velocita_iperventilazione_delta_temp', 'spia_velocita_Free Cooling_delta_temp'])
-                      or (ns.i == 0 and evento in ['PdR Vel. 0 -> Spia PdR Velocità 0', 'PdR Vel. 1-> Imposta Velocità 0', 'PdR Vel. 2-> Imposta Velocità 0', 'PdR Vel. 3-> Imposta Velocità 0', 'PdR Vel. 4-> Imposta Velocità 0', 'PdR Notturna -> Imposta Velocità 0', 'PdR Free-Cooling -> Imposta Velocità 0', 'PdR Iperventilazione -> Imposta Velocità 0']) -%}
+                      or (ns.i == 0 and evento in ['PdR Vel. 1-> Imposta Velocità 0', 'PdR Vel. 2-> Imposta Velocità 0', 'PdR Vel. 3-> Imposta Velocità 0', 'PdR Vel. 4-> Imposta Velocità 0', 'PdR Notturna -> Imposta Velocità 0', 'PdR Free-Cooling -> Imposta Velocità 0', 'PdR Iperventilazione -> Imposta Velocità 0']) -%}
                 {%- set scelta_letta_dopo_il_comando = memoria_della_scelta and scelta[2] == 'lettura' and scelta[0] == letta
                       and (scelta[1] | float(0)) > ns.ts -%}
                 {{ repeat.index <= 6 and ns.i >= 0 and ('0000' ~ ns.i) != letta and r[ns.i] < ns.ts

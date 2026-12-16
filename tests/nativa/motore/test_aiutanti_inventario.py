@@ -191,7 +191,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # cambiano testo)
     # 10.3.15 giro 1 del controllo completo: +5 Δ Temp. (Rimando della Scelta, fine allerta con la scelta: 2
     # condizioni, 1 variabile, 2 bersagli), +16 Umidità (le 2 condizioni nuove negli 8 rami «Umidità ON Vel. X»)
-    assert sum(inv.modelli.values()) == 5330  # 10.3.15: 5306 + 2 (punto 1) + 1 (punto 7) + 5 (giro 1 Δ) + 16 (giro 1 Umidità)
+    # 10.3.15 giro 2 (proposte sui punti da decidere): +8 Lim. Δ PdR (avvio unico «PdR Avvio -> Imposta Velocità 0» con la
+    # velocità riletta allo scadere, condizioni dei 7 trigger «PdR Vel. X» con l'allerta già avviata), +1 Velocità 0
+    # all'avvio di Inquinanti e Umidità (variabile ``zero_in_uso_all_avvio`` del Rimando della Scelta)
+    assert sum(inv.modelli.values()) == 5339  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1)
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -259,7 +262,8 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.15 (punto 1): +2, i testi nuovi dei modelli contati sopra
     # 10.3.15 (punto 7): +1, la variabile ``nell_attesa_alla_scelta`` del Rimando della Scelta
     # 10.3.15 giro 1: +5 i testi nuovi del Δ Temp. contati sopra, +2 i testi nuovi dell'Umidità (uguali negli 8 rami)
-    assert len(inv.posti) == 1210  # 10.3.15: 1200 + 2 (punto 1) + 1 (punto 7) + 5 (giro 1 Δ) + 2 (giro 1 Umidità)
+    # 10.3.15 giro 2: +14 i testi nuovi del Lim. Δ PdR contati sopra, +1 ``zero_in_uso_all_avvio``
+    assert len(inv.posti) == 1225  # 10.3.15: 1200 + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2: PdR 14, Velocità 0 all'avvio 1)
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -328,8 +332,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.15 (giro 1 del controllo completo, Umidità): +16 ``last_changed`` (le 2 condizioni nuove degli 8 rami
     # «Umidità ON Vel. X»: la memoria della velocità di un comando in viaggio che ha cancellato una scelta e l'evento
     # della memoria rimasto in coda dopo un cambio della lettura)
+    # 10.3.15 (giro 2, Velocità 0 all'avvio di Inquinanti e Umidità): +4 ``last_changed`` (``zero_in_uso_all_avvio`` del
+    # Rimando della Scelta guarda quando sono partiti gli Inquinanti o l'Umidità)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1105,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1 (punto 13) + 10 (punto 7) + 16 (giro 1 Umidità)
+        "last_changed": 1109,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1 (punto 13) + 10 (punto 7) + 16 (giro 1 Umidità) + 4 (giro 2)
         "context": 11,
         "last_reported": 728,
     }

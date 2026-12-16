@@ -27,12 +27,15 @@ scelta, in coda dietro (modalità queued), partiva solo dopo (84 casi).
 
 Correzione: allo scadere dell'attesa di una memoria del Δ Temp. (trigger ``spia_velocita_X_delta_temp``, anche la
 Velocità 1, che ripete il comando 1: con la scelta letta la guardia la scarta subito) o del Lim. Δ PdR senza Inquinanti
-(trigger «PdR Vel. X-> Imposta Velocità 0» e «PdR Vel. 0 -> Spia PdR Velocità 0», attesa di 16 s: con l'attesa di base
+(trigger «PdR Vel. X-> Imposta Velocità 0», attesa di 16 s: con l'attesa di base
 non arriva mai entro i 12 s della rilettura, ma l'attesa si può accorciare dalla scheda) la rilettura non aspetta il comando dell'allerta con la sua velocità (1 del Δ Temp., 0 del Lim. Δ PdR) se la velocità letta
 è la scelta dell'utente (Ultima Scelta dalla lettura, stessa velocità) letta dopo l'invio del comando: la VMC l'aveva già
 eseguito o lo eseguirà comunque, e l'evento manda lo stesso comando. Con la velocità letta prima dell'invio (la VMC non ha
 ancora eseguito il comando d'avvio), con un altro comando, con un tasto della finestra Telecomando, con gli altri eventi
-(avvio del Δ Temp., fine allerta, Inquinanti, Umidità, Lim. Δ PdR con gli Inquinanti in corso) si aspetta come prima.
+(avvio del Δ Temp., avvio del Lim. Δ PdR, fine allerta, Inquinanti, Umidità, Lim. Δ PdR con gli Inquinanti in corso)
+si aspetta come prima. Unione con il punto 1 (giro 2, g2-pdr): l'avvio del Lim. Δ PdR è un solo trigger («PdR Avvio ->
+Imposta Velocità 0», memoria della velocità in uso, prima «PdR Vel. 0 -> Spia PdR Velocità 0» e i «PdR Vel. X» anche
+all'avvio) e i «PdR Vel. X» scattano solo con l'allerta in corso: l'avvio aspetta come l'avvio del Δ Temp.
 
 Le prove «rilievo» falliscono sul codice unito 1481996 e passano dopo; le prove «regola» passano su tutti e due. La
 condizione è resa da Home Assistant e dal motore nativo (``_rendi``: stesso risultato).
@@ -64,8 +67,7 @@ LETTA = {"spia_velocita_0_delta_temp": 0, "spia_velocita_2_delta_temp": 2, "spia
          "spia_velocita_iperventilazione_delta_temp": 5, "spia_velocita_Free Cooling_delta_temp": 7,
          "PdR Vel. 1-> Imposta Velocità 0": 1, "PdR Vel. 2-> Imposta Velocità 0": 2, "PdR Vel. 3-> Imposta Velocità 0": 3,
          "PdR Vel. 4-> Imposta Velocità 0": 4, "PdR Notturna -> Imposta Velocità 0": 6,
-         "PdR Free-Cooling -> Imposta Velocità 0": 7, "PdR Iperventilazione -> Imposta Velocità 0": 5,
-         "PdR Vel. 0 -> Spia PdR Velocità 0": 2}
+         "PdR Free-Cooling -> Imposta Velocità 0": 7, "PdR Iperventilazione -> Imposta Velocità 0": 5}
 
 
 def _rilettura() -> str:
@@ -139,7 +141,7 @@ async def test_rilievo_memoria_della_velocita_1_non_blocca_la_coda(hass: HomeAss
 
 
 # ------------------------------------------------------------------------------------- 2. Lim. Δ PdR: gemella
-@pytest.mark.parametrize("evento", PDR + ["PdR Vel. 0 -> Spia PdR Velocità 0"])
+@pytest.mark.parametrize("evento", PDR)
 async def test_rilievo_gemella_pdr_memoria_della_scelta_non_aspetta_il_comando_0(hass: HomeAssistant, freezer,
                                                                                   evento: str) -> None:
     """Lim. Δ PdR con l'attesa del cambio accorciata dalla scheda (8 s; di base 16 s, oltre i 12 s della rilettura):
@@ -169,7 +171,7 @@ async def test_regola_velocita_letta_prima_del_comando_si_aspetta(hass: HomeAssi
     ("spia_velocita_1_delta_temp", 0, 2, None, "lettura"),
     ("PdR Vel. 2 se Spia Inquinanti ON", 1, 2, None, "lettura"),  # Lim. Δ PdR con gli Inquinanti: tiene la velocità
     ("PdR Vel. 2 se Spia Inquinanti ON", 0, 2, None, "lettura"),
-    ("PdR Vel. 0 -> Spia PdR Velocità 0", 1, 0, None, "lettura"),
+    ("PdR Avvio -> Imposta Velocità 0", 0, 2, None, "lettura"),  # avvio del Lim. Δ PdR: memoria della velocità in uso
     ("Rip. Vel. 2 No PdR", 0, 2, None, "lettura"),
     ("spia_umidita_off", 1, 2, None, "lettura"),
     ("1° Giovedì On", 1, 2, None, "lettura"),

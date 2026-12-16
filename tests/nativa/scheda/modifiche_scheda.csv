@@ -2692,7 +2692,7 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13648;21;testo;modello markdown;originali. Mentre l'automazione;Mentre l'integrazione
 13655;21;sottomenu;voce 17;- Congelamento ≤ -18 [°C];"</td></tr></table></details><details><summary>- Congelamento</summary><table><tr><td align=""justify"">"
 13656;21;sottomenu;voce 17;- VMC Sensori Int. Δ Temp. > 23 [°C]:;"</td></tr></table></details><details><summary>- VMC Sensori Int. Δ Temp. > 23 [°C]</summary><table><tr><td align=""justify"">"
-13656;277;testo;modello markdown;"la Velocità scelta resta); scegliere";"la Velocità scelta resta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1, pure prima che la Velocità scelta sia letta); scegliere"
+13656;341;testo;modello markdown;"la Velocità scelta resta); scegliere";"la Velocità scelta resta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1, pure prima che la Velocità scelta sia letta); scegliere"
 13657;21;sottomenu;voce 17;- Inquinanti (CO₂ e VOC):;"</td></tr></table></details><details><summary>- Inquinanti (CO₂ e VOC)</summary><table><tr><td align=""justify"">"
 13658;21;sottomenu;voce 17;- Sup. Lim. Δ PdR con Inquinanti:;"</td></tr></table></details><details><summary>- Sup. Lim. Δ PdR con Inquinanti</summary><table><tr><td align=""justify"">"
 13659;21;sottomenu;voce 17;- Sup. Lim. Δ PdR:;"</td></tr></table></details><details><summary>- Sup. Lim. Δ PdR</summary><table><tr><td align=""justify"">"
@@ -2715,13 +2715,13 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13666;64;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13667;152;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, telecomando della VMC o App)
 13675;111;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13676;1123;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13678;651;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13678;1020;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13676;1267;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13678;890;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13678;1266;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13680;21;sottomenu;voce 17;"<table width=""100%"">";</details><details><summary>Cambio di velocità durante un'allerta (comportamento misurato)</summary>
-13684;417;testo;modello markdown;"resta la Velocità scelta); scegliere Velocità 1";"resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1, pure prima che la Velocità scelta sia letta); scegliere Velocità 1"
+13684;481;testo;modello markdown;"resta la Velocità scelta); scegliere Velocità 1";"resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1, pure prima che la Velocità scelta sia letta); scegliere Velocità 1"
 13685;517;testo;modello markdown;che ha la sua ripresa)</td>;"che ha la sua ripresa); con la VMC partita da Velocità 0 resta anche la Velocità 1 scelta nell'attesa (la ripresa a Velocità 0 non avviene)</td>"
-13686;236;testo;modello markdown;ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta);ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 0, pure prima che la Velocità scelta sia letta)
+13686;312;testo;modello markdown;ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta);ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 0, pure prima che la Velocità scelta sia letta)
 13687;735;testo;modello markdown;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3], si ferma;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3, voce 7], si ferma
 13689;334;testo;modello markdown;"resta la Velocità scelta); la stessa Velocità di avvio non cambia nulla";"resta la Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie la Velocità di avvio, pure prima che la Velocità scelta sia letta); la stessa Velocità di avvio non cambia nulla (scelta nell'attesa della fine Umidità non cambia nemmeno la Velocità già memorizzata, che resta)"
 13691;21;sottomenu;voce 17;"Esempio: la VMC è a Velocità 2 e la CO₂ sale;";</details><details><summary>Esempi</summary>

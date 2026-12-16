@@ -207,7 +207,9 @@ def test_memoria_velocita_0_mantenuta_dell_umidita():
     # b32: +1 nella condizione di umidita_velocita_0 (A3-3); b33: +4 (A3-7); b36: +1 C4-5, +4 C4-4 (fine Umidità, TeVsTi x2, R8)
     # 10.3.14 (audit C1-N1, C1-N3): +7, la Velocità 0 mai mantenuta durante l'Umidità partita da Velocità 0 (6 rami della
     # memoria dell'Umidità e la velocità tenuta alla fine)
-    assert testo.count(SPIA_U0_MANTENUTA) == 63
+    # 10.3.15 (punti 7 e 13): +2, l'Umidità partita da Velocità 0 nel tasto della velocità dell'allerta premuto nello
+    # stesso decimo della rilettura e la Velocità 0 non mantenuta nel tasto mai letto di fine Umidità
+    assert testo.count(SPIA_U0_MANTENUTA) == 65
 
 
 def test_memoria_velocita_0_mantenuta_nel_package_e_nella_scheda():
