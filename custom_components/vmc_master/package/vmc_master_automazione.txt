@@ -31968,10 +31968,25 @@ actions:
                 id:
                   - spia_velocita_Free Cooling_congelamento
         sequence:
-          - alias: Velocità scelta dall'utente durante l'allerta Congelamento con Inquinanti in corso -> azzera la memoria Inquinanti (a fine allerta Congelamento la logica Inquinanti riparte dalla velocità scelta)
+          - variables:
+              arrivo_comando_inquinanti: >-                                     # 10.3.15 (PUNTO 1): VELOCITA' 1 LETTA DURANTE IL CONGELAMENTO CON GLI INQUINANTI IN CORSO E NON SCELTA DALL'UTENTE (L'ULTIMA SCELTA DEL REGISTRO E' UN'ALTRA VELOCITA') = ARRIVO DI UN COMANDO DEGLI INQUINANTI ANCORA IN VIAGGIO (AVVIO O RIAVVIO A VELOCITA' 1, O LA SUA RIPETIZIONE): PRIMA ERA PRESA PER UNA SCELTA, LA MEMORIA INQUINANTI SI AZZERAVA E A FINE INQUINANTI LA VMC RESTAVA A VELOCITA' 1 INVECE DI TORNARE ALLA VELOCITA' 0 SCELTA
+                {{ trigger.id == 'spia_velocita_1_congelamento'
+                   and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'on')
+                   and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + [''])[0] != '00001'
+                   and (is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
+                        or is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) }}
+            alias: >-
+              Velocità 1 letta durante il Congelamento (Spia Congelamento già accesa: all'inizio dell'allerta la
+              velocità letta è la velocità in uso) con gli Inquinanti in corso che l'utente non ha scelto (l'ultima
+              scelta del Registro Comandi e Scelte è un'altra velocità): è l'arrivo di un comando degli Inquinanti ancora
+              in viaggio (avvio o riavvio a Velocità 1, o la sua ripetizione), mandato prima di una scelta fatta nel
+              frattempo o prima dell'inizio dell'allerta, non una velocità scelta: la memoria Inquinanti e la memoria del
+              Congelamento restano e la VMC torna a Velocità 0 come per la Velocità 0 letta; a fine Inquinanti torna la
+              Velocità 0 scelta [Foglio Logiche C6, E7, A27 N.B., A28]
+          - alias: Velocità scelta dall'utente durante l'allerta Congelamento con Inquinanti in corso -> azzera la memoria Inquinanti (a fine allerta Congelamento la logica Inquinanti riparte dalla velocità scelta); non con l'arrivo di un comando degli Inquinanti in viaggio (10.3.15)
             if:
               - condition: template
-                value_template: "{{ trigger.id not in ['Congelamento ON', 'spia_velocita_0_congelamento'] and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'on') and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on') }}"
+                value_template: "{{ trigger.id not in ['Congelamento ON', 'spia_velocita_0_congelamento'] and not arrivo_comando_inquinanti and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'on') and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on') }}"
             then:
               - action: input_boolean.turn_off
                 target:
@@ -32008,6 +32023,9 @@ actions:
                       - condition: template
                         value_template: "{{ trigger.id == 'Congelamento ON' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 0' }}"
                         enabled: true
+                      - condition: template
+                        value_template: "{{ arrivo_comando_inquinanti }}"
+                        alias: Arrivo di un comando degli Inquinanti in viaggio (10.3.15, non una scelta)
                 sequence:
                   - alias: >-
                       Verifica se mettere la Spia Congelamento Velocità 0 su ON

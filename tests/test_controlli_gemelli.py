@@ -636,7 +636,12 @@ CLASSE_A = {
     "[ramo d'azione] Umidità ON Vel. X": 25,
     "[opzioni annidate] automazione «inquinanti_co2_voc_on»: «Caso Velocità 0 con PdR su Velocità 1 o Spia Inquinanti "
     "su Velocità 1»": 5,
-    "[opzioni annidate] automazione «Congelamento ON» (+8 trigger): «Velocità 0»": 41,
+    # 10.3.15 (punto 1): l'opzione Velocità 0 ha una condizione in più (l'arrivo di un comando degli Inquinanti in
+    # viaggio letto come Velocità 1, variabile ``arrivo_comando_inquinanti``): con condizioni diverse esce dalla
+    # famiglia, che ora comincia dalla Velocità 1 e si chiama come lei; misurato sulla 35a8213 togliendo la copia V0:
+    # 35 gruppi e 60 pezzi, gli stessi di ora (le differenze delle copie V1 e Free non cambiano). Le condizioni
+    # dell'opzione Velocità 0 sono controllate da test_v10315_inquinanti_zero
+    "[opzioni annidate] automazione «Congelamento ON» (+8 trigger): «Velocità 1»": 35,
     "[opzioni annidate] automazione «Congelamento OFF»: «Spia Velocità 0 per Congelamento»": 3,
     # b36 (b36-umi): 7 -> 11, protezione della scelta con esclusioni proprie nei casi Velocità 0, 1 e Free Cooling
     # 10.3.14 (audit C1-N6, gemella nell'Umidità): 11 -> 13, solo il caso Velocità 0 (Umidità partita da ferma) ha la
