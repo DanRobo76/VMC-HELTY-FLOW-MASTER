@@ -1323,7 +1323,7 @@ template:
         icon: mdi:home-thermometer
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_temp_esterna_status                # [CONFIGURAZIONE, 43 RICHIAMI] [INTERFACCIA, 76 RICHIAMI] [AUTOMAZIONE, 38 RICHIAMI] SENSORE DI LETTURA TEMPERATUIRA ESTERNA MEMORIZZATA NEL SENSORE vmc_master_temperatura_esterna_selezionata + OFFSET MANUALE, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC; SE L'ENTITA' SCELTA NON E' DISPONIBILE SI USA LA SONDA DELLA VMC SENZA OFFSET
+      - default_entity_id: sensor.vmc_master_temp_esterna_status                # [CONFIGURAZIONE, 44 RICHIAMI] [INTERFACCIA, 76 RICHIAMI] [AUTOMAZIONE, 38 RICHIAMI] SENSORE DI LETTURA TEMPERATUIRA ESTERNA MEMORIZZATA NEL SENSORE vmc_master_temperatura_esterna_selezionata + OFFSET MANUALE, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC; SE L'ENTITA' SCELTA NON E' DISPONIBILE SI USA LA SONDA DELLA VMC SENZA OFFSET
         name: "Temperatura Ext. [°C]"
         unique_id: vmc_master_temp_esterna_status
         state: >
@@ -1344,7 +1344,7 @@ template:
         icon: mdi:home-thermometer-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_temp_esterna_status_senza_offset   # [CONFIGURAZIONE, 36 RICHIAMI] [INTERFACCIA, 4 RICHIAMI] [AUTOMAZIONE, 34 RICHIAMI] SENSORE DI LETTURA TEMPERATUIRA ESTERNA MEMORIZZATA NEL SENSORE DELLA VMC, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC; ATTENZIONE NELLA PRESUNZIONE NEL CALCOLO DI VERIFICA SE LA TEMPERATURA E' POSITIVA O NEGATIVA; SE IL PRIMO VALORE DEL SECONDO CAMPO [2] DELL'ARRAY E' 1 IL CALCOLO VERRA' ESEGUITO ESCLUDENDO IL PRIMO VALORE [2][1:] ES. 10200 -> 0200 -> -20,0 °C
+      - default_entity_id: sensor.vmc_master_temp_esterna_status_senza_offset   # [CONFIGURAZIONE, 37 RICHIAMI] [INTERFACCIA, 4 RICHIAMI] [AUTOMAZIONE, 34 RICHIAMI] SENSORE DI LETTURA TEMPERATUIRA ESTERNA MEMORIZZATA NEL SENSORE DELLA VMC, PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "SENSORI" MEMORIZZATI NELLA VMC; ATTENZIONE NELLA PRESUNZIONE NEL CALCOLO DI VERIFICA SE LA TEMPERATURA E' POSITIVA O NEGATIVA; SE IL PRIMO VALORE DEL SECONDO CAMPO [2] DELL'ARRAY E' 1 IL CALCOLO VERRA' ESEGUITO ESCLUDENDO IL PRIMO VALORE [2][1:] ES. 10200 -> 0200 -> -20,0 °C
         name: "Temperatura Ext. [°C]"
         unique_id: vmc_master_temp_esterna_status_senza_offset
         state: >
@@ -2004,7 +2004,7 @@ template:
         icon: mdi:alarm-light-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_delta_temp_verifica_soglia         # [CONFIGURAZIONE, 56 RICHIAMI] [INTERFACCIA, 19 RICHIAMI] [AUTOMAZIONE, 21 RICHIAMI] SENSORE MONITORAGGIO DIFFERENZA DI TEMPERATURA (> 23 GRADI [°C]) NELLA VMC -> VELOCITA' 1 DELL'UNITA' PER DEFAULT, IMPARTITO DAL COSTRUTTORE - ATTENZIONE I SENSORI IMPIEGATI SONO CORRELATI ALLA VMC
+      - default_entity_id: sensor.vmc_master_delta_temp_verifica_soglia         # [CONFIGURAZIONE, 58 RICHIAMI] [INTERFACCIA, 19 RICHIAMI] [AUTOMAZIONE, 21 RICHIAMI] SENSORE MONITORAGGIO DIFFERENZA DI TEMPERATURA (> 23 GRADI [°C]) NELLA VMC -> VELOCITA' 1 DELL'UNITA' PER DEFAULT, IMPARTITO DAL COSTRUTTORE - ATTENZIONE I SENSORI IMPIEGATI SONO CORRELATI ALLA VMC
         name: "VMC Sensori Int. Δ Temp. > 23 [°C] ?"
         unique_id: vmc_master_delta_temp_verifica_soglia
         state: >
@@ -2122,7 +2122,7 @@ template:
         icon: mdi:hvac
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_punto_di_rugiada_verifica_confronto # [CONFIGURAZIONE, 445 RICHIAMI] [INTERFACCIA, 36 RICHIAMI] [AUTOMAZIONE, 93 RICHIAMI] SENSORE DI MONITORAGGIO DEL PUNTO DI RUGIADA ESTERNO - PUNTO DI RUGIADA INTERNO < DELTA (OVVERO IL VALORE DEL SENSORE vmc_master_offset_verifica_impiego_vmc [°C]); DIVERSAMENTE NON DEVE ESSERE IMPIEGATA LA VMC
+      - default_entity_id: sensor.vmc_master_punto_di_rugiada_verifica_confronto # [CONFIGURAZIONE, 446 RICHIAMI] [INTERFACCIA, 36 RICHIAMI] [AUTOMAZIONE, 93 RICHIAMI] SENSORE DI MONITORAGGIO DEL PUNTO DI RUGIADA ESTERNO - PUNTO DI RUGIADA INTERNO < DELTA (OVVERO IL VALORE DEL SENSORE vmc_master_offset_verifica_impiego_vmc [°C]); DIVERSAMENTE NON DEVE ESSERE IMPIEGATA LA VMC
         name: "Verifica Lim. Δ P. di Rugiada"
         unique_id: vmc_master_punto_di_rugiada_verifica_confronto
         state: >
@@ -5379,11 +5379,11 @@ input_boolean:
     name: "Spia Velocità freecooling 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling: # [CONFIGURAZIONE, 72 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 245 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE COOLING
+  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling: # [CONFIGURAZIONE, 74 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 245 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE COOLING
     name: "Spia su Programmazione Velocità Free Cooling 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating: # [CONFIGURAZIONE, 96 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 243 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE HEATING
+  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating: # [CONFIGURAZIONE, 98 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 243 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE HEATING
     name: "Spia su Programmazione Velocità Free Heating 1° Avvio"
     icon: mdi:memory
 
@@ -5425,7 +5425,7 @@ input_boolean:
 ################### Fine Creazione Switch Booleani impiegati nell'Automazione, per valutare la Velocità in caso di Black-Out e/o SUPERAMENTO DEL Set Lim. Δ Punto di Rugiada ##############################################
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare gli inquinanti CO2 e VOC ##############################################
 
-  vmc_master_spia_co2_o_voc:                                                    # [CONFIGURAZIONE, 151 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 306 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC
+  vmc_master_spia_co2_o_voc:                                                    # [CONFIGURAZIONE, 153 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 306 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC
     name: "Spia Inquinanti CO₂ e/o VOC"
     icon: mdi:memory
 
@@ -5522,39 +5522,39 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare DIFFERENZA DI TEMPERATURA ############################
 
-  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 228 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 329 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 230 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 329 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia VMC Sensori Int. Δ Temp. > 23 [°C] ?"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 29 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 50 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 30 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 50 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 0 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 51 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 29 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 51 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 1 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 29 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 2 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 29 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 3 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
     
-  vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 29 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 4 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore:  # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore:  # [CONFIGURAZIONE, 29 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità Iperventilazione Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore:          # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore:          # [CONFIGURAZIONE, 29 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità Notturna Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore:       # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore:       # [CONFIGURAZIONE, 29 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità Free Cool./Heat. Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory        
 
@@ -38957,7 +38957,12 @@ automation:
       cancellata prima che l'allerta la vedesse) il Rimando la segna per l'allerta, che la memorizza come una velocità
       scelta, dopo la sua attesa, senza mandarla alla VMC; se intanto inizia il Congelamento (o il Δ Temp. dopo il Lim.
       Δ PdR) la segna per la nuova allerta. Smette di rimandare la scelta anche se inizia il Congelamento o il Δ Temp.
-      Il Δ Temp. vale iniziato già dopo l'attesa del suo avvio. Un ripristino di fine allerta mandato nello stesso
+      Il Δ Temp. vale iniziato già dopo l'attesa del suo avvio. Nell'attesa della fine del Δ Temp. o del Lim. Δ Punto di
+      Rugiada (condizione rientrata, ripristino non ancora partito) una velocità scelta già memorizzata dall'allerta non
+      si rimanda: la manda il ripristino di fine allerta, dopo la sua attesa; una scelta segnata per il Δ Temp. e non
+      ancora memorizzata quando la condizione rientra si memorizza in quel momento, senza mandarla alla VMC, e a fine
+      allerta la VMC va alla velocità scelta (con gli Inquinanti in corso resta come prima). Un ripristino di fine
+      allerta mandato nello stesso
       istante del rimando, senza vederlo, non cancella la scelta: arrivato il ripristino, la scelta si rimanda di nuovo.
       La Velocità 0 scelta con gli Inquinanti o con l'Umidità partita da Velocità 0 in corso, anche nello stesso istante
       di un loro comando, ferma il loro ciclo: il riavvio degli Inquinanti o il ritorno alla velocità di avvio
@@ -39264,16 +39269,27 @@ automation:
             'delta': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_delta_temp_verifica_soglia_valore',
             'pdr': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_un_solo_avvio'}.get(allerta_ora, '') }}
           segna_subito: "{{ nuovi | length > 0 and allerta_ora != '' and not is_state(memoria_ora, 'on') }}"
+          fine_con_la_scelta: >-                                                # 10.3.15 (G1-DELTA): Δ TEMP. O LIM. Δ PDR NELL'ATTESA DELLA FINE (SENSORE RIENTRATO, ALLERTA NON ANCORA FINITA) CON LA SCELTA GIA' MEMORIZZATA: LA MANDA IL RIPRISTINO DI FINE ALLERTA, NON IL RIMANDO
+            {{ is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off') and (allerta_ora == ''
+            and states('sensor.vmc_master_delta_temp_verifica_soglia') != 'Si'
+            and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on')
+            and is_state('input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_delta_temp_verifica_soglia_valore', 'on')
+            or allerta_scelta == 'pdr' and allerta_ora == ''
+            and states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') != "Se ne sconsiglia l'impiego"
+            and is_state('input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_un_solo_avvio', 'on')) }}
       - alias: >-
           Comando in viaggio arrivato e nessuna velocità nuova mandata dall'automazione dopo la scelta; o velocità nuova
           di un'allerta che impone la velocità, in corso, che non ha memorizzato la scelta (la scelta si segna per
           l'allerta, senza rileggere la VMC); o velocità nuova arrivata, senza allerte in corso, dopo un'allerta con una
           velocità memorizzata da ripristinare al momento della scelta (il ripristino di fine allerta: la scelta, non
-          memorizzata, si rimanda) [Foglio Logiche A27 N.B., C6, D6, F6]
+          memorizzata, si rimanda) [Foglio Logiche A27 N.B., C6, D6, F6], ma non se il Δ Temp. o il Lim. Δ Punto di
+          Rugiada sono nell'attesa della fine (sensore rientrato, allerta non ancora finita) con la velocità scelta già
+          memorizzata: la velocità nuova era il ritorno alla velocità dell'allerta, e la scelta la manda il ripristino di
+          fine allerta, dopo la sua attesa, se non ci sono Inquinanti in corso [Foglio Logiche D6, F6]
         condition: template
-        value_template: >-
+        value_template: >-                                                      # 10.3.15 (G1-DELTA): NON NELL'ATTESA DELLA FINE DEL Δ TEMP. O DEL LIM. Δ PDR CON LA SCELTA MEMORIZZATA
           {{ segna_subito or (as_timestamp(now()) - ultimo >= 8 and (nuovi | length == 0
-          or (allerta_ora == '' and allerta_scelta != ''))) }}
+          or (allerta_ora == '' and allerta_scelta != '' and not fine_con_la_scelta))) }}
       - alias: Rilettura della velocità
         action: homeassistant.update_entity
         target:
@@ -39442,6 +39458,54 @@ automation:
                   entity_id: input_text.vmc_master_ultima_scelta_utente
                 data:
                   value: "{{ trigger.to_state.state ~ '|memorizzata' }}"
+              - alias: >-
+                  Δ Temp. nell'attesa della fine (sensore rientrato, allerta non ancora finita) prima che la sua memoria
+                  vedesse la scelta segnata -> la scelta si memorizza ora come velocità scelta durante l'allerta, senza
+                  mandarla alla VMC (che resta alla Velocità 1 del Δ Temp.): il ripristino di fine allerta la manda alla VMC
+                  dopo la sua attesa (TIMING 4 secondi dal rientro). La scelta era già stata vista durante l'allerta e
+                  cancellata dal comando del Δ Temp. in viaggio: per il Foglio è memorizzata 4 secondi dopo la scelta,
+                  prima del rientro; il ritardo della memoria è solo l'attesa del comando in viaggio [Foglio Logiche D6].
+                  Con gli Inquinanti in corso resta come prima (la scelta si rimanda)
+                if:
+                  - condition: template
+                    value_template: >-                                          # 10.3.15 (G1-DELTA): PRIMA LA SCELTA SI RIMANDAVA AL RIENTRO DEL SENSORE, PRIMA DELLA FINE DELL'ALLERTA
+                      {{ allerta == 'delta' and not is_state(memoria, 'on')
+                      and states('sensor.vmc_master_delta_temp_verifica_soglia') != 'Si'
+                      and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'on')
+                      and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off')
+                      and not (states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
+                      or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18) }}
+                then:
+                  - alias: >-
+                      Velocità 0 con la Free Cool./Heat. sospesa -> la ripresa in Free Cool./Heat. si annulla, come per la
+                      Velocità 0 memorizzata durante l'allerta [Foglio Logiche D6, A29]
+                    if:
+                      - condition: template
+                        value_template: >-
+                          {{ indice == 0
+                          and (is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'on')
+                          or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'on')) }}
+                    then:
+                      - action: input_boolean.turn_off
+                        target:
+                          entity_id:
+                            - input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling
+                            - input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating
+                  - action: input_boolean.turn_on
+                    target:
+                      entity_id: "{{ memoria }}"
+                  - action: input_boolean.turn_off
+                    target:
+                      entity_id: >-
+                        {{ ['input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore',
+                        'input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore',
+                        'input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore',
+                        'input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore',
+                        'input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore',
+                        'input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore',
+                        'input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore',
+                        'input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore']
+                        | reject('eq', memoria) | join(',') }}
       - alias: >-
           Nessuna di queste allerte in corso con la VMC alla sua velocità, o allerta finita prima di memorizzare la scelta
           -> la scelta si rimanda; scelta memorizzata dall'allerta, allerta ancora in corso o Congelamento in corso (Δ Temp.
