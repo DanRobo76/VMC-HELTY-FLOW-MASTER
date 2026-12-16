@@ -7251,11 +7251,18 @@ actions:
           Ultimo comando mandato alla VMC (tasto della finestra Telecomando o comando dell'automazione; la Velocità 0 della
           finestra Telecomando conta come ultimo comando anche se scelta nello stesso decimo di secondo di un comando
           dell'automazione) diverso dalla velocità letta e non ancora letto dopo l'invio (in viaggio verso una VMC lenta):
-          rilettura ogni 2 s finché la VMC lo esegue, al massimo 12 s dall'invio
+          rilettura ogni 2 s finché la VMC lo esegue, al massimo 12 s dall'invio; allo scadere dell'attesa della fine di
+          un'allerta (Δ Temp., Lim. Δ Punto di Rugiada, Umidità partita da Velocità 0) non conta il tasto della finestra
+          Telecomando con la velocità dell'allerta (Velocità 1 del Δ Temp.; Velocità 0 del Lim. Δ Punto di Rugiada e, con
+          gli Inquinanti in corso, anche la loro Velocità 1; velocità di avvio dell'Umidità) premuto nello stesso decimo di
+          secondo della rilettura, con cui parte il ripristino di fine allerta: vale come premuto subito dopo l'avvio del
+          ripristino, che parte con la velocità letta prima del tasto (vale l'ultimo tasto premuto); premuto prima (anche
+          alla scadenza, se l'automazione è ancora occupata e la rilettura arriva dopo) è scelto nell'attesa e si aspetta
+          come gli altri [Foglio Logiche A27 N.B.]
         repeat:
           while:
             - condition: template
-              value_template: >-
+              value_template: >-                                                # 10.3.15 (PUNTO 7): TASTO DELLA VELOCITA' DELL'ALLERTA NELLO STESSO DECIMO DELLA RILETTURA ALLO SCADERE DELL'ATTESA DELLA FINE ALLERTA: NON SI ASPETTA
                 {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
                 {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
@@ -7263,7 +7270,20 @@ actions:
                 {%- set r = (r if r | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
                 {%- set ns = namespace(i=-1, ts=0) -%}
                 {%- for t in c -%}{%- if t > ns.ts -%}{%- set ns.i = loop.index0 -%}{%- set ns.ts = t -%}{%- endif -%}{%- endfor -%}
-                {%- if scelta[2] == 'scheda' and scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                {%- set trigger = trigger if trigger is defined else {} -%}
+                {%- set evento = (trigger.id | string) if trigger.id is defined else '' -%}
+                {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
+                {%- set umidita_da_0 = is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')
+                      or (as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1
+                      and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) -%}
+                {%- set codici_allerta = ['00001'] if evento == 'delta_temp_OFF'
+                      else (['00000'] if evento in ['Rip. Vel. 0 No PdR -> Spia PdR Velocità 0 OFF', 'Rip. Vel. 1 No PdR', 'Rip. Vel. 2 No PdR', 'Rip. Vel. 3 No PdR', 'Rip. Vel. 4 No PdR', 'Rip. Notturno No PdR', 'Rip. Iperventilazione No PdR', 'Rip. Free Cool./Heat. No PdR']
+                      else (['00000', '00001'] if evento in ['Rip. Vel. 1 No PdR se Spia Inquinanti ON', 'Rip. Vel. 2 No PdR se Spia Inquinanti ON', 'Rip. Vel. 3 No PdR  se Spia Inquinanti ON', 'Rip. Vel. 4 No PdR se Spia Inquinanti ON', 'Rip. Notturno No PdR se Spia Inquinanti ON', 'Rip. Iperventilazione No PdR se Spia Inquinanti ON', 'Rip. Free Cool./Heat. No PdR se Spia Inquinanti ON']
+                      else ((['00007', '00001'] if avvio == 'Free Cool./Heat.' else [{'Velocità 1': '00001', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006'}.get(avvio, '')])
+                      if evento == 'spia_umidita_off' and umidita_da_0 else []))) -%}
+                {%- set tasto_nello_stesso_decimo = codici_allerta | length > 0 and scelta[2] == 'scheda' and scelta[0] in codici_allerta
+                      and ((scelta[1] | float(0)) - (as_timestamp(now()) | round(1))) | round(1) == 0 -%}
+                {%- if scelta[2] == 'scheda' and not tasto_nello_stesso_decimo and scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
                       and ((scelta[1] | float(0)) > ns.ts or (scelta[0] == '00000' and ((scelta[1] | float(0)) - ns.ts) | round(1) == 0)) -%}
                   {%- set ns.i = scelta[0] | int -%}{%- set ns.ts = scelta[1] | float(0) -%}
                 {%- endif -%}
@@ -25873,20 +25893,24 @@ actions:
               Logica Inquinanti in corso che riparte 8 Secondi dopo l'evento che l'aveva fermata (fine del Congelamento o
               del Δ Temp., ritorno della VMC ON-Line, anche dopo il Black-Out, o della Fascia; entro 120 Secondi
               dall'evento) con una velocità scelta dall'utente dopo quell'evento, anche con il ripristino ancora in viaggio
-              verso la VMC (la scelta non viene cancellata) -> la memoria Inquinanti di prima non vale più e si spegne.
+              verso la VMC (la scelta non viene cancellata) o con un tasto della finestra Telecomando premuto nello stesso
+              decimo di secondo del ripristino (vale come premuto subito dopo: vale l'ultimo tasto premuto; la velocità
+              scelta con l'App o con il telecomando della VMC si confronta come prima, con l'ora della lettura) -> la
+              memoria Inquinanti di prima non vale più e si spegne.
               La logica Inquinanti riparte dalla velocità in uso, come per ogni velocità scelta con gli Inquinanti
               presenti; una scelta fatta prima dell'evento, o la velocità dell'allerta con gli Inquinanti partiti da
               Velocità 0, non cambia nulla [Foglio Logiche A27, E6, E7]
             if:
               - condition: template
-                value_template: >-
+                value_template: >-                                                    # 10.3.15 (PUNTO 7): TASTO DELLA FINESTRA TELECOMANDO NELLO STESSO DECIMO DELL'EVENTO (ORA DEL TASTO AL DECIMO, ORA DELL'EVENTO ESATTA: CONFRONTO AL DECIMO)
                   {%- set evento = [as_timestamp(states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia.last_changed, 0),
                   as_timestamp(states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia.last_changed, 0),
                   as_timestamp(states.input_boolean.vmc_master_spia_calendario_black_out.last_changed, 0),
                   as_timestamp(states.sensor.vmc_master_status_ip_interfaccia.last_changed, 0)] | max -%}
                   {%- set scelta = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
                   {{ is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
-                  and scelta[1] | float(0) > evento and as_timestamp(now()) - evento <= 120
+                  and (scelta[1] | float(0) > evento or scelta[2] == 'scheda' and scelta[1] | float(0) >= evento | round(1))
+                  and as_timestamp(now()) - evento <= 120
                   and not (scelta[0] == '00001' and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) }}
             then:
               - action: input_boolean.turn_off

@@ -2004,7 +2004,7 @@ template:
         icon: mdi:alarm-light-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_delta_temp_verifica_soglia         # [CONFIGURAZIONE, 55 RICHIAMI] [INTERFACCIA, 19 RICHIAMI] [AUTOMAZIONE, 21 RICHIAMI] SENSORE MONITORAGGIO DIFFERENZA DI TEMPERATURA (> 23 GRADI [°C]) NELLA VMC -> VELOCITA' 1 DELL'UNITA' PER DEFAULT, IMPARTITO DAL COSTRUTTORE - ATTENZIONE I SENSORI IMPIEGATI SONO CORRELATI ALLA VMC
+      - default_entity_id: sensor.vmc_master_delta_temp_verifica_soglia         # [CONFIGURAZIONE, 56 RICHIAMI] [INTERFACCIA, 19 RICHIAMI] [AUTOMAZIONE, 21 RICHIAMI] SENSORE MONITORAGGIO DIFFERENZA DI TEMPERATURA (> 23 GRADI [°C]) NELLA VMC -> VELOCITA' 1 DELL'UNITA' PER DEFAULT, IMPARTITO DAL COSTRUTTORE - ATTENZIONE I SENSORI IMPIEGATI SONO CORRELATI ALLA VMC
         name: "VMC Sensori Int. Δ Temp. > 23 [°C] ?"
         unique_id: vmc_master_delta_temp_verifica_soglia
         state: >
@@ -2122,7 +2122,7 @@ template:
         icon: mdi:hvac
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_punto_di_rugiada_verifica_confronto # [CONFIGURAZIONE, 444 RICHIAMI] [INTERFACCIA, 36 RICHIAMI] [AUTOMAZIONE, 93 RICHIAMI] SENSORE DI MONITORAGGIO DEL PUNTO DI RUGIADA ESTERNO - PUNTO DI RUGIADA INTERNO < DELTA (OVVERO IL VALORE DEL SENSORE vmc_master_offset_verifica_impiego_vmc [°C]); DIVERSAMENTE NON DEVE ESSERE IMPIEGATA LA VMC
+      - default_entity_id: sensor.vmc_master_punto_di_rugiada_verifica_confronto # [CONFIGURAZIONE, 445 RICHIAMI] [INTERFACCIA, 36 RICHIAMI] [AUTOMAZIONE, 93 RICHIAMI] SENSORE DI MONITORAGGIO DEL PUNTO DI RUGIADA ESTERNO - PUNTO DI RUGIADA INTERNO < DELTA (OVVERO IL VALORE DEL SENSORE vmc_master_offset_verifica_impiego_vmc [°C]); DIVERSAMENTE NON DEVE ESSERE IMPIEGATA LA VMC
         name: "Verifica Lim. Δ P. di Rugiada"
         unique_id: vmc_master_punto_di_rugiada_verifica_confronto
         state: >
@@ -2756,7 +2756,7 @@ template:
 
 ########################################################################################### INIZIO SENSORI PER POP-UP MONITORAGGIO ##################################################################
   - sensor:
-      - default_entity_id: sensor.vmc_master_alert_monitoraggio_umidita         # [CONFIGURAZIONE, 19 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 22 RICHIAMI] SENSORE POP-UP MONITORAGGIO UMIDITA'; SENSORE MONITORAGGIO SCHEDA AVVISI
+      - default_entity_id: sensor.vmc_master_alert_monitoraggio_umidita         # [CONFIGURAZIONE, 21 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 22 RICHIAMI] SENSORE POP-UP MONITORAGGIO UMIDITA'; SENSORE MONITORAGGIO SCHEDA AVVISI
         name: "Monitoraggio Umidità"
         unique_id: vmc_master_alert_monitoraggio_umidita
         state: >
@@ -4698,7 +4698,7 @@ input_select:
       - Dicembre
     icon: mdi:calendar-month-outline  
 
-  vmc_master_speed_umidita:                                                     # [CONFIGURAZIONE, 22 RICHIAMI] [INTERFACCIA, 29 RICHIAMI] [AUTOMAZIONE, 76 RICHIAMI] SENSORE DI MEMORIZZAZIONE DELLA VELOCITA' CHE SI DESIDERA IMPOSTARE NELLA VMC
+  vmc_master_speed_umidita:                                                     # [CONFIGURAZIONE, 23 RICHIAMI] [INTERFACCIA, 29 RICHIAMI] [AUTOMAZIONE, 77 RICHIAMI] SENSORE DI MEMORIZZAZIONE DELLA VELOCITA' CHE SI DESIDERA IMPOSTARE NELLA VMC
     name: "Set Velocità Umidità di Avvio"
     options:
       - Velocità 0
@@ -5347,35 +5347,35 @@ input_boolean:
     name: "Spia Comando non eseguito all'interno del Calendario"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_0_un_solo_avvio:                                     # [CONFIGURAZIONE, 51 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 262 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_0_un_solo_avvio:                                     # [CONFIGURAZIONE, 52 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 262 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 0 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_1_un_solo_avvio:                                     # [CONFIGURAZIONE, 61 RICHIAMI] [INTERFACCIA, 28 RICHIAMI] [AUTOMAZIONE, 273 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 1, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_1_un_solo_avvio:                                     # [CONFIGURAZIONE, 62 RICHIAMI] [INTERFACCIA, 28 RICHIAMI] [AUTOMAZIONE, 273 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 1, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 1 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_2_un_solo_avvio:                                     # [CONFIGURAZIONE, 61 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 269 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 2, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_2_un_solo_avvio:                                     # [CONFIGURAZIONE, 62 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 269 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 2, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 2 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_3_un_solo_avvio:                                     # [CONFIGURAZIONE, 61 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 269 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 3, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_3_un_solo_avvio:                                     # [CONFIGURAZIONE, 62 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 269 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 3, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 3 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_4_un_solo_avvio:                                     # [CONFIGURAZIONE, 61 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 269 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 4, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_4_un_solo_avvio:                                     # [CONFIGURAZIONE, 62 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 269 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 4, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 4 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_iperventilazione_un_solo_avvio:                      # [CONFIGURAZIONE, 61 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 269 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' IPERVENTILAZIONE, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_iperventilazione_un_solo_avvio:                      # [CONFIGURAZIONE, 62 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 269 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' IPERVENTILAZIONE, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità Iperventilazione 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_notturna_un_solo_avvio:                              # [CONFIGURAZIONE, 61 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 269 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' NOTTURNA, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_notturna_un_solo_avvio:                              # [CONFIGURAZIONE, 62 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 269 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' NOTTURNA, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità notturna 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_un_solo_avvio:                           # [CONFIGURAZIONE, 95 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 276 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_freecooling_un_solo_avvio:                           # [CONFIGURAZIONE, 96 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 276 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità freecooling 1° Avvio"
     icon: mdi:memory
 
@@ -5387,11 +5387,11 @@ input_boolean:
     name: "Spia su Programmazione Velocità Free Heating 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 12 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 89 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 14 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 91 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 0"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 64 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
+  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 7 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 64 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
     name: "Spia Umidità Velocità 0 Mantenuta"
     icon: mdi:memory
 
@@ -5514,7 +5514,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare UMIDITA' ############################
 
-  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 42 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 84 RICHIAMI] SENSORE TRACCIAMENTO umidità
+  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 45 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO umidità
     name: "Spia VMC Umidità"
     icon: mdi:memory
 
@@ -5526,35 +5526,35 @@ input_boolean:
     name: "Spia VMC Sensori Int. Δ Temp. > 23 [°C] ?"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 50 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 29 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 50 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 0 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 27 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 51 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 51 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 1 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 27 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 2 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 27 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 3 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
     
-  vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 27 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 4 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore:  # [CONFIGURAZIONE, 27 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore:  # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità Iperventilazione Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore:          # [CONFIGURAZIONE, 27 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore:          # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità Notturna Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore:       # [CONFIGURAZIONE, 27 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore:       # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 49 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità Free Cool./Heat. Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory        
 
@@ -39005,15 +39005,30 @@ automation:
           {%- endif -%}
         {%- endfor -%}
         {{ ns.allerta }}
+      nell_attesa_alla_scelta: >-                                               # 10.3.15 (PUNTO 7): VELOCITA' DELL'ALLERTA SCELTA NELL'ATTESA DELLA FINE, VISTA ALLA SCELTA: SI GUARDA DI NUOVO DOPO 1 SECONDO ANCHE CON UN ALTRO COMANDO GIA' IN VIAGGIO (IL RIPRISTINO DI FINE ALLERTA DELLO STESSO DECIMO PUO' PARTIRE SUBITO DOPO LA SCELTA); SOLO CON IL TASTO DELLA FINESTRA TELECOMANDO
+        {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
+        {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+        {%- set avvio_umidita = is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on')
+          and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta'
+          and ts_scelta >= as_timestamp(states.sensor.vmc_master_alert_monitoraggio_umidita.last_changed, 0)
+          and nomi[indice] in (['Free Cooling', 'Velocità 1'] if avvio == 'Free Cool./Heat.' else [avvio])
+          and (is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')
+          or (as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1
+          and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1)) -%}
+        {{ (codice == '00001' and allerta_scelta == 'delta' and not is_state('sensor.vmc_master_delta_temp_verifica_soglia', 'Si')
+        or codice == '00000' and allerta_scelta == 'pdr'
+        and not is_state('sensor.vmc_master_punto_di_rugiada_verifica_confronto', "Se ne sconsiglia l'impiego")
+        or avvio_umidita) and trigger.to_state.state.split('|')[2] == 'scheda' }}
     actions:
       - alias: >-
-          Nessun comando dell'automazione con un'altra velocità in viaggio all'avvio -> si guarda di nuovo dopo 1 secondo:
-          un comando mandato nello stesso decimo di secondo della scelta può essere annotato subito dopo (per esempio il
-          ripristino di fine Congelamento nello stesso istante di un tasto della finestra Telecomando) ed è in viaggio
-          come quelli mandati prima [Foglio Logiche A27, C6]
+          Nessun comando dell'automazione con un'altra velocità in viaggio all'avvio, o velocità dell'allerta scelta
+          nell'attesa della fine allerta (vedi sotto) -> si guarda di nuovo dopo 1 secondo: un comando mandato nello stesso
+          decimo di secondo della scelta può essere annotato subito dopo (per esempio il ripristino di fine Congelamento
+          nello stesso istante di un tasto della finestra Telecomando) ed è in viaggio come quelli mandati prima; il
+          ripristino di fine allerta mandato nello stesso decimo può partire subito dopo la scelta [Foglio Logiche A27, C6]
         if:
           - condition: template
-            value_template: "{{ in_viaggio | length == 0 }}"
+            value_template: "{{ in_viaggio | length == 0 or nell_attesa_alla_scelta }}"                                   # 10.3.15 (PUNTO 7): ANCHE CON LA VELOCITA' DELL'ALLERTA SCELTA NELL'ATTESA DELLA FINE
         then:
           - delay:
               hours: 0
@@ -39058,9 +39073,14 @@ automation:
           Velocità dell'allerta (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada, velocità di avvio
           dell'Umidità partita da Velocità 0) scelta nell'attesa della fine allerta -> niente da rimandare: la scelta non
           cambia nulla e decide il ripristino di fine allerta, che tiene la velocità scelta durante l'allerta (per
-          l'Umidità anche già memorizzata) [Foglio Logiche A21, D6, E6, F6]
+          l'Umidità anche già memorizzata) [Foglio Logiche A21, D6, E6, F6]; non se il ripristino di fine allerta parte
+          nello stesso decimo di secondo del tasto della finestra Telecomando (memoria del Δ Temp. o del Lim. Δ Punto di
+          Rugiada spenta nello stesso decimo): il tasto vale come premuto subito dopo il ripristino, che lo cancella, e si
+          rimanda (vale l'ultimo tasto premuto, come con il Congelamento, gli Inquinanti e l'Umidità) [Foglio Logiche A27
+          N.B.]; la velocità scelta con l'App o con il telecomando della VMC e letta nello stesso decimo è quella letta allo
+          scadere dell'attesa, prima del comando di ripristino: è scelta nell'attesa e non cambia nulla
         condition: template
-        value_template: >-                                                      # 10.3.14 (R2-U): ANCHE LA VELOCITA' DI AVVIO DELL'UMIDITA' PARTITA DA VELOCITA' 0, SCELTA NELL'ATTESA DELLA FINE (STESSA REGOLA DEL RIPRISTINO DI FINE UMIDITA')
+        value_template: >-                                                      # 10.3.14 (R2-U): ANCHE LA VELOCITA' DI AVVIO DELL'UMIDITA' PARTITA DA VELOCITA' 0, SCELTA NELL'ATTESA DELLA FINE (STESSA REGOLA DEL RIPRISTINO DI FINE UMIDITA'); 10.3.15 (PUNTO 7): NON CON IL RIPRISTINO DI FINE Δ TEMP. O LIM. Δ PDR NELLO STESSO DECIMO DEL TASTO DELLA FINESTRA TELECOMANDO
           {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
           {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
           {%- set avvio_umidita = is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on')
@@ -39070,9 +39090,23 @@ automation:
             and (is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')
             or (as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1
             and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1)) -%}
-          {{ not (allerta_scelta == 'delta' and codice == '00001' and not is_state('sensor.vmc_master_delta_temp_verifica_soglia', 'Si')
+          {%- if allerta_scelta == 'delta' -%}
+            {%- set memorie = [states.input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore] -%}
+          {%- elif allerta_scelta == 'pdr' -%}
+            {%- set memorie = [states.input_boolean.vmc_master_spia_velocita_0_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_1_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_2_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_3_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_4_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio] -%}
+          {%- else -%}
+            {%- set memorie = [] -%}
+          {%- endif -%}
+          {%- set ns = namespace(accesa=false, spenta=0) -%}
+          {%- for m in memorie -%}
+            {%- if m is not none and m.state == 'on' -%}{%- set ns.accesa = true -%}{%- endif -%}
+            {%- if m is not none -%}{%- set ns.spenta = [ns.spenta, as_timestamp(m.last_changed, 0)] | max -%}{%- endif -%}
+          {%- endfor -%}
+          {%- set ripristino_nello_stesso_decimo = memorie | length > 0 and not ns.accesa and ((ns.spenta | round(1)) - ts_scelta) | round(1) == 0 and trigger.to_state.state.split('|')[2] == 'scheda' -%}
+          {{ not ((allerta_scelta == 'delta' and codice == '00001' and not is_state('sensor.vmc_master_delta_temp_verifica_soglia', 'Si')
           or allerta_scelta == 'pdr' and codice == '00000'
-          and not is_state('sensor.vmc_master_punto_di_rugiada_verifica_confronto', "Se ne sconsiglia l'impiego")
+          and not is_state('sensor.vmc_master_punto_di_rugiada_verifica_confronto', "Se ne sconsiglia l'impiego"))
+          and not ripristino_nello_stesso_decimo
           or avvio_umidita) }}
       - alias: >-
           Attesa dell'arrivo del comando in viaggio: 8 secondi dall'ultimo invio delle sue velocità (il ciclo di

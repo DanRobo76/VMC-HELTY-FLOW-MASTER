@@ -185,7 +185,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.15 (punto 1, Velocità 0 scelta con gli Inquinanti e Congelamento prima del riavvio): +2, la variabile
     # ``arrivo_comando_inquinanti`` del Congelamento e la sua condizione nell'opzione Velocità 0 (la condizione della
     # regola che azzera la memoria Inquinanti cambia testo, resta una)
-    assert sum(inv.modelli.values()) == 5308
+    # 10.3.15 (punto 7, tasto nello stesso decimo del ripristino di fine allerta): +1, la variabile
+    # ``nell_attesa_alla_scelta`` del Rimando della Scelta (la condizione della velocità dell'allerta scelta nell'attesa,
+    # quella dell'attesa di 1 secondo, la ripartenza degli Inquinanti e la rilettura allo scadere di un'attesa
+    # cambiano testo)
+    assert sum(inv.modelli.values()) == 5309  # 10.3.15 unione: 5306 + 2 (punto 1) + 1 (punto 7)
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -251,7 +255,8 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.14 (verifica finale, W-2 e W-3): +1, ``zero_vista`` del primo giro dell'attesa del Rimando della Scelta (la
     # ``zero_vista`` del passo «Comandi in viaggio», ``in_viaggio`` e ``invio_in_viaggio`` del primo giro cambiano testo)
     # 10.3.15 (punto 1): +2, i testi nuovi dei modelli contati sopra
-    assert len(inv.posti) == 1202
+    # 10.3.15 (punto 7): +1, la variabile ``nell_attesa_alla_scelta`` del Rimando della Scelta
+    assert len(inv.posti) == 1203  # 10.3.15 unione: 1200 + 2 (punto 1) + 1 (punto 7)
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -313,8 +318,12 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.15 (punto 13, tasto mai letto con gli Inquinanti partiti da una velocità diversa da 0): +1 ``last_changed``
     # (``m.last_changed`` nella variabile ``tasto_mai_letto_inquinanti``: quando si è accesa la memoria Inquinanti della
     # velocità tenuta, Velocità 1 … Free Cool./Heat.)
+    # 10.3.15 (punto 7, tasto nello stesso decimo del ripristino di fine allerta): +10 ``last_changed`` (nel Rimando
+    # della Scelta le memorie del Δ Temp. o del Lim. Δ PdR spente nello stesso decimo della scelta, 1, e la variabile
+    # ``nell_attesa_alla_scelta`` con l'Umidità partita da Velocità 0, 5; nella rilettura allo scadere di un'attesa
+    # l'Umidità partita da Velocità 0, 4)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1079,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1
+        "last_changed": 1089,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1 (punto 13) + 10 (punto 7)
         "context": 11,
         "last_reported": 728,
     }
