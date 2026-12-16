@@ -20,8 +20,9 @@ altre allerte, punto 13): l'ultima scelta dell'utente è un tasto della finestra
 12 secondi prima dell'inizio del Congelamento (A27 N.B. «MAX 12 SECONDI» per un comando in viaggio), diverso dalla
 velocità memorizzata all'inizio, e fra il tasto e l'inizio non c'è nessuna lettura della velocità nel registro delle
 letture (con il registro vuoto, dopo un avvio di Home Assistant, vale come «mai letto») -> diventa la memoria del
-Congelamento e il ripristino la manda. La Velocità 0 premuta prima resta come nella 10.3.15 unita (domanda Q5 aperta: il
-codice non può sapere se la VMC l'ha eseguita prima o durante l'allerta).
+Congelamento e il ripristino la manda. La Velocità 0 premuta prima restava come nella 10.3.15 unita (domanda Q5 aperta:
+il codice non può sapere se la VMC l'ha eseguita prima o durante l'allerta); dal giro 2 (punto 7, proposta A) vale anche
+la Velocità 0: prove in ``test_v10315_congelamento_zero_prima.py``.
 
 Prove con i passi veri dell'automazione eseguiti da Home Assistant (comandi di velocità finti, aiuti di
 ``tests/test_v10313_osservazioni.py``) e con il modello reso da Home Assistant e dal codice tradotto della modalità
@@ -97,8 +98,6 @@ async def test_rilievo_registro_delle_letture_vuoto(hass: HomeAssistant) -> None
 
 
 @pytest.mark.parametrize(("nome", "memoria", "codice", "anticipo", "fonte", "letture", "atteso"), [
-    # Velocità 0 premuta prima dell'inizio e mai letta: come oggi (domanda Q5 aperta), torna la velocità di prima
-    ("velocita_0", 1, 0, 1.5, "scheda", {}, 1),
     # tasto letto prima dell'inizio e poi cambiato col telecomando della VMC (lettura 3 prima dell'inizio): la memoria
     ("letto_poi_cambiato", 3, 4, 3.0, "scheda", {"v4": -2.0, "v3": -1.0}, 3),
     # tasto letto prima dell'inizio: la memoria del Congelamento è già la sua velocità
@@ -119,12 +118,12 @@ async def test_controllo_fine_congelamento(hass: HomeAssistant, nome: str, memor
 
 
 @pytest.mark.parametrize(("caso", "atteso"), [
-    ("mai_letto", "1"), ("letto_durante", "4"), ("registro_vuoto", "4"), ("velocita_0", ""), ("tasto_vecchio", ""),
+    ("mai_letto", "1"), ("letto_durante", "4"), ("registro_vuoto", "4"), ("tasto_vecchio", ""),
     ("altra_lettura_prima", ""), ("app_prima", "")])
 async def test_modello_uguale_nel_motore_nativo(hass: HomeAssistant, caso: str, atteso: str) -> None:
     """La variabile ``scelta_fine_congelamento`` resa da Home Assistant e dal codice tradotto della modalità nativa."""
     tabella = {"mai_letto": (0, 1, 1.5, "scheda", {}), "letto_durante": (0, 4, 3.0, "scheda", {"v4": 1.0}),
-               "registro_vuoto": (2, 4, 1.0, "scheda", {}), "velocita_0": (1, 0, 1.5, "scheda", {}),
+               "registro_vuoto": (2, 4, 1.0, "scheda", {}),
                "tasto_vecchio": (2, 4, 12.5, "scheda", {}), "altra_lettura_prima": (2, 4, 3.0, "scheda", {"v3": -1.0}),
                "app_prima": (2, 4, 1.0, "lettura", {})}
     memoria, codice, anticipo, fonte, letture = tabella[caso]
