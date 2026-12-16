@@ -671,7 +671,7 @@ def m0741(c, V):
 
 def m0742(c, V):
     # {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0']...
-    v_s = v_ts = v_r = v_chiavi = v_nomi = v_free = v_ns = J.MANCANTE
+    v_s = v_ts = v_r = v_chiavi = v_nomi = v_free = v_ns = v_ru = J.MANCANTE
     _o = []
     v_s = (J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0'])
     v_ts = J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)
@@ -690,7 +690,11 @@ def m0742(c, V):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'da', J.as_timestamp(J.attributo(v_m_1, 'last_changed'), 0))
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'tenuta', J.elemento(J.leggi(v_nomi, 'nomi'), (J.attributo(v_loop_1, 'index0') + 1)))
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'da_zero', False)
-    _o.append(J.testo((J.elemento(J.leggi(v_chiavi, 'chiavi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) if (((((((((J.attributo(J.leggi(v_ns, 'ns'), 'da') > 0) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.elemento(J.leggi(v_s, 's'), 0) in (['00002', '00003', '00004', '00005', '00006', '00007'] if J.attributo(J.leggi(v_ns, 'ns'), 'da_zero') else ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']))) and (J.elemento(J.leggi(v_nomi, 'nomi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) != J.attributo(J.leggi(v_ns, 'ns'), 'tenuta'))) and (J.leggi(v_ts, 'ts') > J.attributo(J.leggi(v_ns, 'ns'), 'da'))) and ((J.f_length(J.leggi(v_r, 'r')) != 8) or (J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) < J.leggi(v_ts, 'ts')))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == J.attributo(J.leggi(v_ns, 'ns'), 'tenuta'))) and c.is_state(c.N('binary_sensor.vmc_master_congelamento_verifica_soglia_valore_spia'), 'off')) and c.is_state(c.N('binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia'), 'off')) else '')))
+    v_ru = J.namespace(t=0)
+    for v_x_1 in (J.leggi(v_r, 'r') if (J.f_length(J.leggi(v_r, 'r')) == 8) else []):
+        if (J.leggi(v_ts, 'ts') >= J.f_float(v_x_1, 0) > J.attributo(J.leggi(v_ru, 'ru'), 't')):
+            J.imposta_ns(J.leggi(v_ru, 'ru'), 't', J.f_float(v_x_1, 0))
+    _o.append(J.testo((J.elemento(J.leggi(v_chiavi, 'chiavi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) if (((((((((J.attributo(J.leggi(v_ns, 'ns'), 'da') > 0) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.elemento(J.leggi(v_s, 's'), 0) in (['00002', '00003', '00004', '00005', '00006', '00007'] if J.attributo(J.leggi(v_ns, 'ns'), 'da_zero') else ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']))) and (J.elemento(J.leggi(v_nomi, 'nomi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) != J.attributo(J.leggi(v_ns, 'ns'), 'tenuta'))) and (J.leggi(v_ts, 'ts') > J.attributo(J.leggi(v_ns, 'ns'), 'da'))) and ((J.f_length(J.leggi(v_r, 'r')) != 8) or ((J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) < J.leggi(v_ts, 'ts')) and (not (0 < J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) == J.attributo(J.leggi(v_ru, 'ru'), 't')))))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == J.attributo(J.leggi(v_ns, 'ns'), 'tenuta'))) and c.is_state(c.N('binary_sensor.vmc_master_congelamento_verifica_soglia_valore_spia'), 'off')) and c.is_state(c.N('binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia'), 'off')) else '')))
     return ''.join(_o)
 
 

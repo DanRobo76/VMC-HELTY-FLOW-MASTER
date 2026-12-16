@@ -11,7 +11,7 @@ from .. import jinja as J
 
 def m0466(c, V):
     # {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0']...
-    v_s = v_ts = v_fine = v_r = v_c = v_ns = J.MANCANTE
+    v_s = v_ts = v_fine = v_r = v_c = v_ns = v_ru = J.MANCANTE
     _o = []
     v_s = (J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0'])
     v_ts = J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)
@@ -37,7 +37,11 @@ def m0466(c, V):
             if (((J.f_length(J.leggi(v_x_1, 'x')) == 2) and (J.elemento(J.leggi(v_x_1, 'x'), 0) in ['0', '2', '3', '4', '5', '6', '7'])) and (J.leggi(v_ts, 'ts') > J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0) > J.f_max([J.attributo(J.leggi(v_ns, 'ns'), 't'), J.attributo(J.leggi(v_ns, 'ns'), 'da')]))):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'i', J.f_int(J.elemento(J.leggi(v_x_1, 'x'), 0)))
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 't', J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0))
-    if ((((((J.attributo(J.leggi(v_ns, 'ns'), 'i') < 0) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 1')) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.elemento(J.leggi(v_s, 's'), 0) in ['00000', '00002', '00003', '00004', '00005', '00006', '00007'])) and ((J.leggi(v_ts, 'ts') >= J.leggi(v_fine, 'fine')) or (0 < J.attributo(J.leggi(v_ns, 'ns'), 'da') < J.leggi(v_ts, 'ts')))) and ((J.f_length(J.leggi(v_r, 'r')) != 8) or (J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) < J.leggi(v_ts, 'ts')))):
+    v_ru = J.namespace(t=0)
+    for v_x_1 in (J.leggi(v_r, 'r') if (J.f_length(J.leggi(v_r, 'r')) == 8) else []):
+        if (J.leggi(v_ts, 'ts') >= J.f_float(v_x_1, 0) > J.attributo(J.leggi(v_ru, 'ru'), 't')):
+            J.imposta_ns(J.leggi(v_ru, 'ru'), 't', J.f_float(v_x_1, 0))
+    if ((((((J.attributo(J.leggi(v_ns, 'ns'), 'i') < 0) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 1')) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.elemento(J.leggi(v_s, 's'), 0) in ['00000', '00002', '00003', '00004', '00005', '00006', '00007'])) and ((J.leggi(v_ts, 'ts') >= J.leggi(v_fine, 'fine')) or (0 < J.attributo(J.leggi(v_ns, 'ns'), 'da') < J.leggi(v_ts, 'ts')))) and ((J.f_length(J.leggi(v_r, 'r')) != 8) or ((J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) < J.leggi(v_ts, 'ts')) and (not (0 < J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) == J.attributo(J.leggi(v_ru, 'ru'), 't')))))):
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'i', J.f_int(J.elemento(J.leggi(v_s, 's'), 0)))
     _o.append(J.testo((J.attributo(J.leggi(v_ns, 'ns'), 'i') if (J.attributo(J.leggi(v_ns, 'ns'), 'i') not in [(-1), 1]) else (-1))))
     return ''.join(_o)
@@ -76,7 +80,7 @@ def m0471(c, V):
     v_allerta = V.get('allerta', J.MANCANTE)
     v_fine = V.get('fine', J.MANCANTE)
     v_memorie = V.get('memorie', J.MANCANTE)
-    v_chiavi = v_nomi = v_codici = v_avvio = v_evento = v_lettura = v_s = v_ts = v_r = v_c = v_ns = v_da_zero = v_tenuta = J.MANCANTE
+    v_chiavi = v_nomi = v_codici = v_avvio = v_evento = v_lettura = v_s = v_ts = v_r = v_c = v_ns = v_da_zero = v_tenuta = v_ru = J.MANCANTE
     _o = []
     v_chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling']
     v_nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling']
@@ -122,7 +126,11 @@ def m0471(c, V):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'nome', J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(J.leggi(v_ns, 'ns'), 'i')))
     v_da_zero = (((J.leggi(v_evento, 'evento') == 'spia_umidita_off') and (J.attributo(J.leggi(v_ns, 'ns'), 'mem') == 0)) and c.is_state(c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), 'off'))
     v_tenuta = ([J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(J.leggi(v_ns, 'ns'), 'mem'))] if (((J.leggi(v_evento, 'evento') == 'spia_umidita_off') and (J.attributo(J.leggi(v_ns, 'ns'), 'mem') >= 0)) and (not J.leggi(v_da_zero, 'da_zero'))) else J.leggi(v_allerta, 'allerta'))
-    if (((((((((J.attributo(J.leggi(v_ns, 'ns'), 'nome') == '') and (J.leggi(v_lettura, 'lettura') in J.leggi(v_tenuta, 'tenuta'))) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.elemento(J.leggi(v_s, 's'), 0) in (['00001', '00002', '00003', '00004', '00005', '00006', '00007'] if J.leggi(v_da_zero, 'da_zero') else ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']))) and ((J.leggi(v_ts, 'ts') >= J.leggi(v_fine, 'fine')) or (0 < J.attributo(J.leggi(v_ns, 'ns'), 'da') < J.leggi(v_ts, 'ts')))) and ((J.f_length(J.leggi(v_r, 'r')) != 8) or (J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) < J.leggi(v_ts, 'ts')))) and (J.elemento(J.leggi(v_nomi, 'nomi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) not in J.leggi(v_tenuta, 'tenuta'))) and (not ((J.elemento(J.leggi(v_nomi, 'nomi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) in J.leggi(v_allerta, 'allerta')) and ((J.leggi(v_ts, 'ts') >= J.leggi(v_fine, 'fine')) or (J.leggi(v_tenuta, 'tenuta') == ['Velocità 0']))))) and (not ((J.leggi(v_evento, 'evento') != 'spia_umidita_off') and c.is_state(J.concat(c.N('binary_sensor.vmc_master_spia_velocita_'), J.elemento(J.leggi(v_chiavi, 'chiavi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), '_un_solo_avvio'), 'on')))):
+    v_ru = J.namespace(t=0)
+    for v_x_1 in (J.leggi(v_r, 'r') if (J.f_length(J.leggi(v_r, 'r')) == 8) else []):
+        if (J.leggi(v_ts, 'ts') >= J.f_float(v_x_1, 0) > J.attributo(J.leggi(v_ru, 'ru'), 't')):
+            J.imposta_ns(J.leggi(v_ru, 'ru'), 't', J.f_float(v_x_1, 0))
+    if (((((((((J.attributo(J.leggi(v_ns, 'ns'), 'nome') == '') and (J.leggi(v_lettura, 'lettura') in J.leggi(v_tenuta, 'tenuta'))) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.elemento(J.leggi(v_s, 's'), 0) in (['00001', '00002', '00003', '00004', '00005', '00006', '00007'] if J.leggi(v_da_zero, 'da_zero') else ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']))) and ((J.leggi(v_ts, 'ts') >= J.leggi(v_fine, 'fine')) or (0 < J.attributo(J.leggi(v_ns, 'ns'), 'da') < J.leggi(v_ts, 'ts')))) and ((J.f_length(J.leggi(v_r, 'r')) != 8) or ((J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) < J.leggi(v_ts, 'ts')) and (not (0 < J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) == J.attributo(J.leggi(v_ru, 'ru'), 't')))))) and (J.elemento(J.leggi(v_nomi, 'nomi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) not in J.leggi(v_tenuta, 'tenuta'))) and (not ((J.elemento(J.leggi(v_nomi, 'nomi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) in J.leggi(v_allerta, 'allerta')) and ((J.leggi(v_ts, 'ts') >= J.leggi(v_fine, 'fine')) or (J.leggi(v_tenuta, 'tenuta') == ['Velocità 0']))))) and (not ((J.leggi(v_evento, 'evento') != 'spia_umidita_off') and c.is_state(J.concat(c.N('binary_sensor.vmc_master_spia_velocita_'), J.elemento(J.leggi(v_chiavi, 'chiavi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), '_un_solo_avvio'), 'on')))):
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'nome', J.elemento(J.leggi(v_nomi, 'nomi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))))
     _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'nome')))
     return ''.join(_o)

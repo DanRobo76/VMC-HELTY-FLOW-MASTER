@@ -9,6 +9,35 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
+def m1126(c, V):
+    # {% set last_umidita_interna_entity = states('input_text.vmc_master_last_humidity_intern...
+    v_last_umidita_interna_entity = v_valid_options = J.MANCANTE
+    _o = []
+    v_last_umidita_interna_entity = c.states(c.N('input_text.vmc_master_last_humidity_internal_entity'))
+    _o.append(' ')
+    v_valid_options = J.f_list(J.f_reject(c.state_attr(c.N('input_select.vmc_master_selected_humidity_internal_entity'), 'options'), c.test('equalto'), 'Aggiorna Elenco Entità Umidità Interna'))
+    _o.extend((' ', J.testo(((((J.leggi(v_last_umidita_interna_entity, 'last_umidita_interna_entity') not in J.leggi(v_valid_options, 'valid_options')) or (J.leggi(v_last_umidita_interna_entity, 'last_umidita_interna_entity') in ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile'])) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_notifica_status_vmc')) == 'on')))))
+    return ''.join(_o)
+
+
+def m1127(c, V):
+    # {{ states('input_select.vmc_master_selected_humidity_internal_entity') }}
+    _o = []
+    _o.append(J.testo(c.states(c.N('input_select.vmc_master_selected_humidity_internal_entity'))))
+    return ''.join(_o)
+
+
+def m1128(c, V):
+    # {% set selected_umidita_interna_entity = states('input_select.vmc_master_selected_humid...
+    v_selected_umidita_interna_entity = v_valid_options = J.MANCANTE
+    _o = []
+    v_selected_umidita_interna_entity = c.states(c.N('input_select.vmc_master_selected_humidity_internal_entity'))
+    _o.append(' ')
+    v_valid_options = c.state_attr(c.N('input_select.vmc_master_selected_humidity_internal_entity'), 'options')
+    _o.extend((' ', J.testo(((J.leggi(v_selected_umidita_interna_entity, 'selected_umidita_interna_entity') in J.leggi(v_valid_options, 'valid_options')) and (J.leggi(v_selected_umidita_interna_entity, 'selected_umidita_interna_entity') not in ['Aggiorna Elenco Entità Umidità Interna', '', 'sconosciuto', 'unknown', None, 'unavailable', 'Non disponibile'])))))
+    return ''.join(_o)
+
+
 def m1129(c, V):
     # {% set selected_umidita_interna_entity = states('input_select.vmc_master_selected_humid...
     v_selected_umidita_interna_entity = v_valid_options = J.MANCANTE
