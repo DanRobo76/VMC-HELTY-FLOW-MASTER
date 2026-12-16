@@ -1,0 +1,172 @@
+# Controllo completo: ogni caso di una classe del dominio (strumenti/verifica_completa/dominio.py) col simulatore
+# del repository e il modello del Foglio Logiche; zero casi non giusti, zero mancanti (strumenti/verifica_completa/LEGGIMI.md).
+# Parte solo a mano (Actions > Controllo completo > Run workflow) o con un push che cambia
+# strumenti/verifica_completa/richiesta.json (anche su un ramo diverso da main); mai sugli altri push.
+name: Controllo completo
+
+on:
+  workflow_dispatch:
+    inputs:
+      classi:
+        description: "Classi e lotti, es. «A:40» o «A:auto,B:10» (vuoto = quelle di richiesta.json)"
+        required: false
+        default: ""
+      dominio:
+        description: "Modulo del dominio (vuoto = quello di richiesta.json, di base «dominio»)"
+        required: false
+        default: ""
+      processi:
+        description: "Processi per lotto (vuoto = richiesta.json; 0 = numero di CPU del runner)"
+        required: false
+        default: ""
+      limite:
+        description: "Solo i primi K casi di ogni lotto, per provare il workflow (vuoto = richiesta.json; 0 = tutti)"
+        required: false
+        default: ""
+  push:
+    branches:
+      - "**"
+    paths:
+      - strumenti/verifica_completa/richiesta.json
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verifica-completa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepara:
+    name: Matrice dei lotti
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrice: ${{ steps.matrice.outputs.matrice }}
+      n_lotti: ${{ steps.matrice.outputs.n_lotti }}
+      parametri: ${{ steps.matrice.outputs.parametri }}
+      totali: ${{ steps.matrice.outputs.totali }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - name: Matrice dei lotti da richiesta.json e dagli input
+        id: matrice
+        env:
+          IN_CLASSI: ${{ inputs.classi }}
+          IN_DOMINIO: ${{ inputs.dominio }}
+          IN_PROCESSI: ${{ inputs.processi }}
+          IN_LIMITE: ${{ inputs.limite }}
+        run: |
+          set -o pipefail
+          mkdir -p matrice
+          python strumenti/verifica_completa/matrice.py --classi "$IN_CLASSI" --dominio "$IN_DOMINIO" \
+            --processi "$IN_PROCESSI" --limite "$IN_LIMITE" \
+            --github-output "$GITHUB_OUTPUT" --scrivi matrice/matrice.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: matrice
+          path: matrice/
+          retention-days: 30
+          if-no-files-found: error
+
+  lotto:
+    name: Lotto ${{ matrix.classe }} ${{ matrix.lotto }} di ${{ matrix.lotti }}
+    needs: prepara
+    if: needs.prepara.outputs.n_lotti != '0'
+    runs-on: ubuntu-latest
+    # sotto le 6 ore di GitHub; esegui.py smette di prendere casi nuovi dopo scadenza_s (richiesta.json) e
+    # scrive i conti, così l'artifact del lotto arriva sempre (i casi non fatti contano come mancanti)
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        include: ${{ fromJSON(needs.prepara.outputs.matrice) }}
+    env:
+      # Home Assistant del simulatore: lo stesso dei test (validate.yml)
+      HA_VERSION: "2026.11.2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: |
+            requirements_test.txt
+            .github/workflows/verifica_completa.yml
+      - name: Installa Home Assistant e le dipendenze (come i test)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements_test.txt
+          # Il plugin fissa homeassistant==2026.10.4: si installa sopra la versione dei test
+          pip install "homeassistant==${HA_VERSION}"
+          # Il frontend deve essere la versione richiesta da Home Assistant installato
+          FRONTEND=$(grep '^home-assistant-frontend==' "$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')")
+          pip install "$FRONTEND"
+      - name: Controlla la versione di Home Assistant
+        run: |
+          python -c "from homeassistant.const import __version__ as v; import sys; print('Home Assistant', v); sys.exit(v != '${HA_VERSION}')"
+      - name: Esegui il lotto
+        env:
+          CLASSE: ${{ matrix.classe }}
+          LOTTO: ${{ matrix.lotto }}
+          LOTTI: ${{ matrix.lotti }}
+          DOMINIO: ${{ fromJSON(needs.prepara.outputs.parametri).dominio }}
+          PROCESSI: ${{ fromJSON(needs.prepara.outputs.parametri).processi }}
+          TIMEOUT_CASO: ${{ fromJSON(needs.prepara.outputs.parametri).timeout_caso_s }}
+          SCADENZA: ${{ fromJSON(needs.prepara.outputs.parametri).scadenza_s }}
+          LIMITE: ${{ fromJSON(needs.prepara.outputs.parametri).limite }}
+        run: |
+          python strumenti/verifica_completa/esegui.py --classe "$CLASSE" --lotto "$LOTTO" --lotti "$LOTTI" \
+            --dominio "$DOMINIO" --processi "$PROCESSI" --timeout-caso "$TIMEOUT_CASO" --scadenza "$SCADENZA" \
+            --limite "$LIMITE" --uscita "risultati/$CLASSE-$LOTTO"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lotto-${{ matrix.classe }}-${{ matrix.lotto }}
+          path: risultati/${{ matrix.classe }}-${{ matrix.lotto }}/
+          retention-days: 30
+          if-no-files-found: warn
+          overwrite: true
+
+  somma:
+    name: Somma dei lotti e riepilogo
+    needs: [prepara, lotto]
+    if: always() && needs.prepara.result == 'success' && needs.prepara.outputs.n_lotti != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        # nessun artifact (tutti i lotti falliti prima di scrivere): la somma conta tutto come mancante
+        continue-on-error: true
+        with:
+          pattern: lotto-*
+          path: risultati
+      - name: Somma, riepilogo e verdetto (zero casi non giusti)
+        env:
+          MATRICE: ${{ needs.prepara.outputs.matrice }}
+          TOTALI: ${{ needs.prepara.outputs.totali }}
+        run: |
+          mkdir -p risultati riepilogo
+          python strumenti/verifica_completa/raccogli.py --cartella risultati --matrice-json "$MATRICE" \
+            --totali-json "$TOTALI" --uscita riepilogo --riepilogo "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: riepilogo
+          path: riepilogo/
+          retention-days: 90
+          if-no-files-found: warn
+          overwrite: true

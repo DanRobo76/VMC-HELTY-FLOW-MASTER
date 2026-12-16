@@ -1,0 +1,156 @@
+# Controllo completo
+
+Il controllo completo prova **ogni caso** di un dominio esaustivo (ogni allerta, ogni velocità, ogni istante della
+scelta a passi di 0,1 s, VMC veloce e lenta...) con il simulatore del repository (Home Assistant vero, integrazione
+nativa) e confronta ogni caso con il **modello eseguibile del Foglio Logiche** (`modello.py`, con le decisioni del
+proprietario sui punti ambigui). Il risultato non è «non ho trovato errori» ma un conto esatto: quanti casi del
+dominio sono giusti, quanti no e perché.
+
+**Regola: zero casi non giusti.** Il controllo è superato solo se tutti i casi di tutte le classi richieste sono
+«giusti»: nessuno sbagliato, nessuno da decidere, nessun errore, nessuno mancante, nessuna anomalia nei conti. Un
+solo caso diverso fa fallire il controllo (in locale `raccogli.py` esce con 1, su GitHub il job «Somma dei lotti e
+riepilogo» è rosso).
+
+| esito | cosa vuol dire | cosa si fa |
+|---|---|---|
+| giusto | il codice fa quello che il modello prevede, a ogni istante (tolleranze dichiarate nel modello) | niente |
+| sbagliato | il codice è diverso dal modello | si corregge il codice (o il modello, se il modello sbaglia, con la cella del Foglio che lo dice) e si rilancia |
+| da decidere | il Foglio e le decisioni non danno una sola risposta (il caso è in `domande.md`) | decide il proprietario; il modello si aggiorna e si rilancia |
+| errore | lo scenario, la valutazione o il processo del caso è andato in errore o oltre il tempo massimo | si guarda il motivo (è un guasto della prova, non un esito) e si rilancia |
+| mancante | il caso non è stato eseguito (lotto interrotto, scaduto o senza risultati) | si rilancia il lotto |
+
+## File
+
+| file | cosa fa |
+|---|---|
+| `dominio.py` | il dominio (lo scrive l'agente «mod»): `CLASSI`, `conta(classe)`, `elenca(classe, da, a)`, `scenario(caso)`, `valuta(caso, grezzo)`; facoltativa `sottoclasse(caso)` |
+| `modello.py` | il modello eseguibile del Foglio Logiche, usato da `valuta` |
+| `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
+| `esegui.py` | esegue un lotto di una classe e scrive i risultati del lotto |
+| `lancia_locale.py` | in locale, come il workflow: tutti i lotti uno dopo l'altro, poi la somma |
+| `raccogli.py` | somma i lotti (cartella locale o artifact di un run di GitHub) e scrive il riepilogo |
+| `matrice.py` | divide le classi in lotti (job «prepara» del workflow) |
+| `comune.py` | formato dei file e conti, comune agli altri |
+| `richiesta.json` | cosa lancia il workflow quando cambia (vedi sotto) |
+| `../../.github/workflows/verifica_completa.yml` | il workflow di GitHub Actions |
+
+### Interfaccia del dominio
+
+- `CLASSI`: dizionario nome della classe → descrizione;
+- `conta(classe)`: numero esatto dei casi della classe, senza generarli tutti;
+- `elenca(classe, da=0, a=None)`: iteratore **deterministico** dei casi con indice in `[da, a)`; un caso è un
+  dizionario JSON con un `id` unico;
+- `scenario(caso)`: lo scenario del simulatore (id, setup, settle, timeline, end; azioni del runner più
+  `('ferma', id)` e `('mem', chiave)` del banco degli scenari);
+- `valuta(caso, grezzo)`: `dict(esito='giusto'|'sbagliato'|'da_decidere', motivi=[...], istanti_diversi=n)`. Il grezzo
+  è quello del banco in modalità lean (campi `snaps`, `log`, `seen`, `events`, `trig`, `raw`, `ip`, `t0`), riletto
+  da JSON (liste, non tuple): identico a quello di `/home/user/w/lib/banco.py` per lo stesso scenario;
+- sottoclasse di un caso (per i conti): `caso['sottoclasse']`, altrimenti `sottoclasse(caso)` del dominio,
+  altrimenti il secondo campo dell'id (`classe|sottoclasse|...`).
+
+## Come si lancia in locale
+
+Serve il Python di Home Assistant dei test (Python 3.14, `homeassistant==2026.11.2` e il suo frontend, come in
+`requirements_test.txt`; qui `/home/user/venv/bin/python`) e Linux (un processo figlio per caso, `os.fork`).
+
+Un lotto (lotto `i` di `N`, da 0 a N-1: gli indici `[n*i//N, n*(i+1)//N)` della classe):
+
+    python strumenti/verifica_completa/esegui.py --classe A --lotto 0 --lotti 40 --uscita risultati/lotto-A-0 \
+        [--processi 1] [--dominio dominio] [--cfg <configurazione nativa4 già pronta>] [--limite K]
+
+- la configurazione di Home Assistant si costruisce dal repository in una cartella temporanea (circa 3 s;
+  `build_config.py` e `varianti.nativa4.prepara_configurazione`), poi Home Assistant si avvia e si scalda una volta
+  (circa 5 s) e ogni caso gira in un processo figlio; con `--cfg` si usa una copia di una configurazione già pronta
+  (attenzione: contiene una copia dell'integrazione, va rifatta dopo ogni modifica del codice);
+- **ripresa**: rilanciato con gli stessi argomenti salta i casi già fatti (`fatti.tsv`); se nella cartella c'è un
+  altro lotto o il dominio è cambiato (impronta dei casi diversa) si ferma: altra cartella o `--ricomincia`;
+- **interruzione**: Ctrl-C o SIGTERM fermano i casi in corso e scrivono i conti (i casi non fatti restano
+  mancanti); un `kill -9` perde al massimo i casi in corso (una riga scritta a metà si toglie alla ripresa);
+- **guasti**: uno scenario o una valutazione che va in errore, un processo figlio che muore o che supera
+  `--timeout-caso` (180 s reali) è un «errore» e il lotto continua;
+- `--scadenza S`: dopo S secondi reali nessun caso nuovo (su GitHub tiene il lotto sotto le 6 ore);
+- codice di uscita: 0 lotto completo (ogni caso ha un esito, giusto o no), 3 incompleto, 2 argomenti o dominio
+  sbagliati, 1 simulatore non avviato.
+
+Tutti i lotti, come il workflow (ognuno riprendibile), e la somma:
+
+    python strumenti/verifica_completa/lancia_locale.py --uscita risultati --classi A:40 --processi 1
+
+Solo la somma di lotti già fatti (anche parziali: i casi non fatti contano come mancanti):
+
+    python strumenti/verifica_completa/raccogli.py --cartella risultati [--matrice risultati/matrice/matrice.json]
+
+Sulla macchina condivisa degli agenti: `nice -n 5` e `--processi 1` (al massimo 2 per pochi minuti).
+
+## Come si lancia su GitHub
+
+Il workflow «Controllo completo» (`.github/workflows/verifica_completa.yml`) parte in due modi, mai sugli altri push:
+
+1. **a mano**: Actions → Controllo completo → Run workflow, con gli input `classi` (es. `A:40` o `A:auto,B:10`),
+   `dominio`, `processi`, `limite`; gli input vuoti prendono i valori di `richiesta.json`. Il pulsante c'è solo
+   quando il workflow è nel ramo principale;
+2. **con un push che cambia `strumenti/verifica_completa/richiesta.json`**, su qualsiasi ramo (così si lancia anche
+   da un ramo non ancora unito): si cambia il file, si fa il commit e il push. Con `"classi": {}` il workflow non
+   lancia niente.
+
+`richiesta.json`: `dominio` (modulo), `classi` (`{"A": 40}` o `{"A": "auto"}`: con `auto` i lotti sono
+`ceil(conta / casi_per_lotto)`), `casi_per_lotto` (150.000: circa 2-3 ore per lotto, vedi le velocità sotto),
+`processi` (0 = tutte le CPU del runner), `timeout_caso_s` (180), `scadenza_s` (18.900 = 5 ore e 15 minuti, sotto il
+limite del job di 345 minuti), `limite` (solo i primi K casi di ogni lotto, per provare il workflow: gli altri
+restano mancanti, quindi i lotti sono rossi e il verdetto è «NON SUPERATO»). Per provare il
+workflow senza il dominio vero: `"dominio": "dominio_prova", "classi": {"PROVA": 2, "ERRORI": 1}, "timeout_caso_s": 20`
+(il lotto ERRORI ha apposta 8 casi non giusti: il verdetto finale deve essere rosso con 1 giusto, 1 sbagliato,
+1 da decidere e 6 errori).
+
+Cosa fa:
+
+1. **Matrice dei lotti** (`matrice.py`): legge `richiesta.json` e gli input, controlla i nomi, chiede `conta` al
+   dominio (se si importa senza Home Assistant), scrive la matrice (al massimo 256 lotti) e l'artifact `matrice`;
+2. **Lotto X i di N**: un job per lotto, al massimo 20 insieme (`max-parallel`), ognuno con Python 3.14,
+   `homeassistant==2026.11.2` e il frontend come i test (cache di pip), `esegui.py` con tutte le CPU del runner;
+   l'artifact `lotto-<classe>-<i>` arriva anche se il lotto si ferma (scadenza o errore). Il job è rosso solo se il
+   lotto non è completo (codice 3) o il simulatore non parte;
+3. **Somma dei lotti e riepilogo** (`raccogli.py`): scarica gli artifact dei lotti, somma i conti per classe e
+   sottoclasse con i controlli di esattezza (intervalli dei lotti che coprono la classe, stesso totale, conti
+   ricontati da `fatti.tsv`), scrive il riepilogo nella pagina del run (Summary) e l'artifact `riepilogo`, e
+   **fallisce se c'è anche un solo caso non giusto o mancante** o un'anomalia nei conti.
+
+Gli artifact restano 30 giorni (il riepilogo 90). Permessi del workflow: solo `contents: read`.
+
+## Come si leggono i risultati
+
+- Pagina del run (Summary): esito («TUTTI I CASI GIUSTI» o «NON SUPERATO»), conti per classe, anomalie, casi non
+  giusti raggruppati per motivo (numeri del motivo sostituiti da `#`) con un esempio per gruppo, sottoclassi con casi
+  non giusti;
+- artifact `riepilogo`: `riepilogo.md` (completo, anche i conti di tutte le sottoclassi e i tempi di ogni lotto),
+  `riepilogo.json`, `non_giusti.jsonl` (tutti i casi non giusti con classe, lotto, indice, id, motivi);
+- da qui, dopo un run: `python strumenti/verifica_completa/raccogli.py --run <id del run>` scarica con `gh api` gli
+  artifact (`lotto-*` e `matrice`; quelli già scaricati si saltano) in `run-<id>/` e scrive lo stesso riepilogo;
+- un lotto (`lotto-<classe>-<i>/`): `conti.json` (conti del lotto, per sottoclasse, tempi, commit), `esiti.jsonl`
+  (solo i non giusti), `grezzi_non_giusti.jsonl.gz` (il grezzo del simulatore dei non giusti: al massimo 2.000 per
+  lotto e 50 per gruppo di motivo; `grezzi_omessi` in `conti.json`), `fatti.tsv` (un esito per caso),
+  `stato.json`. Per rivedere un caso: `scenario(caso)` del dominio col banco degli scenari, o il suo grezzo.
+
+## Velocità e dimensionamento
+
+Misure del 16-12-2026 sulla macchina degli agenti (4 CPU Xeon 2,3 GHz condivise con altri giri, carico medio
+7-15): il tempo reale dipende dal carico, i secondi di CPU per caso molto meno.
+
+| casi | durata virtuale | CPU per caso | casi/s misurati |
+|---|---|---:|---|
+| `dominio_prova` PROVA (1.960, nessuna allerta) | 50 s | 0,056-0,059 s | 6,0-7,0 con 1 processo |
+| `dominio_prova` RZD (6.000, una allerta e una scelta) | 93 s in media | 0,155-0,165 s | 3,2-3,8 con 1 processo, 2,7 con 2 (carico 11-13) |
+| Classe A del dominio (400 casi in 8 punti della classe) | 49-133 s | 0,132 s in media (0,05-0,19) | 2,5 con 1 processo (carico 12-15) |
+
+Più l'avvio di ogni lotto: configurazione 2-4 s, avvio e riscaldamento di Home Assistant 5-9 s (su GitHub anche
+l'installazione dei pacchetti, 1-3 minuti con la cache di pip).
+
+Stima (da confermare con il primo run: `conti.json` di ogni lotto scrive casi/s e CPU per caso): con 4 CPU libere
+un lotto fa circa 4 / (CPU per caso) casi al secondo, cioè 25-30 casi/s con la Classe A; su GitHub (4 CPU per
+runner nei repository pubblici, 2 nei privati) 20 lotti insieme fanno 500-600 casi/s, cioè 1.000.000 di casi in
+30-40 minuti più l'installazione. In locale, sulla macchina condivisa con 1 processo (2,5-3,8 casi/s), 1.000.000
+di casi sono 3-4,5 giorni; con 4 CPU libere circa 10 ore.
+
+Lotti: la Classe A (1.303.540 casi) con `"A": 20` sono 20 lotti di 65.177 casi (circa 35-55 minuti ciascuno, tutti
+insieme); con `"auto"` e `casi_per_lotto` 150.000 sono 9 lotti di circa 145.000 casi (1,3-2 ore ciascuno). Oltre 20
+lotti i job aspettano il loro turno; ogni lotto deve stare sotto `scadenza_s` (5 ore e 15 minuti).

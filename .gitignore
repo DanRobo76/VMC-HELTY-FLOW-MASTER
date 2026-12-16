@@ -12,3 +12,7 @@ htmlcov/
 
 # prova su una copia della configurazione (strumenti/copia_configurazione/banco.py)
 /copia_configurazione/
+
+# controllo completo in locale (strumenti/verifica_completa/LEGGIMI.md)
+/risultati/
+/run-*/
