@@ -1417,7 +1417,7 @@ async def s1411(r):
     c, V = r.c, r.V
     if not r.passo_condizione(k0740, "Solo con uno stato precedente valido, cioè Velocità 0 scelta dall'utente - con la lettura appena tornata disponibile (stato precedente OFF-Line o Non disponibile) nessuna memoria cambiata (B4-4); vale anche a Umidità finita con la Spia Umidità ancora accesa, per esempio la Velocità 0 scelta dall'utente durante gli Inquinanti o il Δ Temp. e ripristinata alla loro fine (la Velocità 0 resta)"):
         return
-    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m0956)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 0, nessuna memoria cambiata)")
+    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m0956)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 0, nessuna memoria cambiata; anche con l'Umidità partita con la [Set Velocità Umidità di Avvio] su Velocità 0, dove la VMC resta ferma e la Velocità 0 è la stessa velocità di avvio, che non cambia nulla [Foglio Logiche A21])")
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_umidita_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_umidita_velocita_1'), c.N('input_boolean.vmc_master_spia_umidita_velocita_2'), c.N('input_boolean.vmc_master_spia_umidita_velocita_3'), c.N('input_boolean.vmc_master_spia_umidita_velocita_4'), c.N('input_boolean.vmc_master_spia_umidita_velocita_notturna'), c.N('input_boolean.vmc_master_spia_umidita_velocita_iperventilazione'), c.N('input_boolean.vmc_master_spia_umidita_velocita_freecooling')]})
     r.verifica()

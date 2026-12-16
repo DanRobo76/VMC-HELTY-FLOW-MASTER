@@ -68,7 +68,7 @@ Automazioni e script validati
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
    23402  states
-    5153  is_state
+    5154  is_state
     3545  now
     2429  as_timestamp
      783  state_attr
@@ -82,10 +82,10 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31027
+  totale: 31028
   per tipo di lettura:
      23064  states()
-      5116  is_state()
+      5117  is_state()
       1864  states.dominio.oggetto
        781  state_attr()
        182  expand()
@@ -94,7 +94,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      19455  condizione
      10275  trigger
-       504  variabili
+       505  variabili
        229  pausa
        206  bersaglio del servizio
        192  dati del servizio
@@ -108,7 +108,7 @@ Letture nei modelli (entity_id costante)
       2224  aiutanti: input_number
       1174  aiutanti: input_text
        812  altre entità del package: template binary_sensor
-       283  aiutanti: input_select
+       284  aiutanti: input_select
        270  aiutanti: input_datetime
         12  altre entità del package: sensor rest
          1  altre entità del package: automation
@@ -346,9 +346,10 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
            0  indicabili da un nome composto
            0  mai toccate
-    letture: 283  (state_attr()=42; states()=241)
-      per posizione: azioni=72; condizione=165; trigger=46
+    letture: 284  (is_state()=1; state_attr()=42; states()=241)
+      per posizione: azioni=73; condizione=165; trigger=46
       attributi (state_attr): options=42
+      valori di is_state: 'Velocità 0'=1
       usi del valore letto:
             56  states() scritto {{ }}
             50  states() assegnato a una variabile

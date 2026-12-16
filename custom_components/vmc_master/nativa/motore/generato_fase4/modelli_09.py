@@ -1131,9 +1131,9 @@ def m0955(c, V):
 
 
 def m0956(c, V):
-    # {{ is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and is_state('inp...
+    # {{ is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and (is_state('in...
     _o = []
-    _o.append(J.testo((c.is_state(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), 'on') and c.is_state(c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), 'on'))))
+    _o.append(J.testo((c.is_state(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), 'on') and (c.is_state(c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), 'on') or c.is_state(c.N('select.vmc_master_speed_umidita'), 'Velocità 0')))))
     return ''.join(_o)
 
 

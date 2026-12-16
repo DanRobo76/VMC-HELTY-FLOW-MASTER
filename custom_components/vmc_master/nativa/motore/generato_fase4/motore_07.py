@@ -27,6 +27,12 @@ from .motore_08 import (
 )
 
 
+async def s1543(r):
+    # automazione Automazione VMC Master > 4 choose 197 > 5 choose 4 > 4 then
+    c, V = r.c, r.V
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0540)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+
+
 async def s1544(r):
     # automazione Automazione VMC Master > 4 choose 197 > 5 choose 4 > 4 else
     c, V = r.c, r.V
