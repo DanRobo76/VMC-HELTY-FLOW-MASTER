@@ -9,7 +9,8 @@
 - C4-1: con la Free sospesa e il PdR superato la ripresa Free (24 s) faceva ripartire la VMC in Free per ~16 s (Foglio
   F6, F15, F19, G6): la ripresa senza Inquinanti attende la fine dell'allerta PdR e, con la ripresa in attesa e le
   condizioni gia' favorevoli, il PdR memorizza la Free (la VMC resta ferma e l'Umidita' non parte).
-- C4-2: il ripristino Free a fine PdR non aveva il controllo «Umidita' partita da Velocita' 0 e gia' finita».
+- C4-2: il ripristino Free a fine PdR non aveva il controllo «Umidita' partita da Velocita' 0 e gia' finita»
+  (10.3.15 giro 5, QB9 proposta A: controllo tolto da tutti i ripristini, torna la velocita' dell'Umidita').
 - C3-4: ramo «Spia Velocità Free Heating/Cooling CO₂ e/o VOC», opzione «spie Free OFF»: l'«until» del ciclo delle spie
   controllava 2 spie che il ciclo non spegne.
 - C5-2: descrizione dell'automazione e voce 17 senza l'eccezione del Foglio A21 (prima un'altra velocita' tenuta 4 s,
@@ -460,12 +461,13 @@ async def test_c4_1_pdr_free_sfavorevole_come_prima(hass: HomeAssistant, tid: st
 
 # ------------------------------------------------------------------------------------------------ C4-2
 def test_c4_2_ramo_free_con_il_controllo_dell_umidita() -> None:
-    """Il ripristino Free a fine PdR ha in testa lo stesso controllo dei rami 44-48 e 50."""
-    primo = _ramo("Rip. Free Cool./Heat. No PdR")["sequence"][0]
-    gemello = _ramo("Rip. Vel. 2 No PdR")["sequence"][0]
-    assert primo["if"] == gemello["if"]
-    assert primo["then"] == gemello["then"]
-    assert primo["alias"].startswith("Umidità partita da Velocità 0 e già finita mentre il PdR teneva ferma la VMC")
+    """Il ripristino Free a fine PdR fa come i rami 44-48 e 50. 10.3.15 giro 5 (QB9 proposta A): il controllo
+    «Umidità partita da Velocità 0 e già finita -> nessun ripristino» non c'è più in nessuno dei due (prima torna la
+    velocità dell'Umidità e poi l'Umidità finisce con la sua attesa, test_v10315_umidita_fine_pdr.py)."""
+    for tid in ("Rip. Free Cool./Heat. No PdR", "Rip. Vel. 2 No PdR"):
+        passi = _ramo(tid)["sequence"]
+        assert not any(str(p.get("alias", "")).startswith("Umidità partita da Velocità 0 e già finita") for p in passi)
+        assert "Fine Umidità affidata" not in repr(passi)
 
 
 def _stati_fine_pdr_free(**altri: str) -> dict[str, str]:
@@ -477,8 +479,11 @@ def _stati_fine_pdr_free(**altri: str) -> dict[str, str]:
 
 
 async def test_c4_2_umidita_finita_durante_il_pdr_nessuna_ripartenza_in_free(hass: HomeAssistant) -> None:
+    """10.3.15 giro 5 (QB9 proposta A, come il punto 14 per Congelamento e Δ Temp.): con l'Umidità partita da Velocità
+    0 e finita durante il PdR prima torna la sua velocità (qui la Free) e poi l'Umidità finisce con la sua attesa;
+    prima della 10.3.15 nessun comando (la VMC restava ferma)."""
     comandi = await _esegui(hass, _ramo("Rip. Free Cool./Heat. No PdR")["sequence"], _stati_fine_pdr_free())
-    assert comandi == []
+    assert comandi[:1] == ["vmc_master_freecooling"]
     assert all(hass.states.get(e).state == "off" for e in MEMORIE_PDR)
 
 

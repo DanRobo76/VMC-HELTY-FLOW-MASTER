@@ -611,7 +611,10 @@ CLASSE_A = {
     "[ramo d'azione] PdR Vel. X -> Imposta Velocità 0": 13,
     "[ramo d'azione] PdR Vel. X se Spia Inquinanti ON": 18,
     "[trigger] Rip. Vel. X No PdR": 2,
-    "[ramo d'azione] Rip. Vel. X No PdR": 22,
+    # 10.3.15 giro 5 (g5-qb9, QB9 proposta A): 22 -> 19, tolto dai 7 rami (non dalla Velocità 0, che non l'aveva) il
+    # passo «Umidità partita da Velocità 0 e già finita -> nessun ripristino» (alias, condizione e spegnimento delle
+    # memorie con lo «stop»): a fine Lim. Δ PdR torna la velocità dell'Umidità e poi l'Umidità finisce con la sua attesa
+    "[ramo d'azione] Rip. Vel. X No PdR": 19,
     "[trigger] Rip. Vel. X No PdR se Spia Inquinanti ON": 2,
     # b36 (b36-pdr2): 18 -> 21, la protezione della scelta dell'utente nei 3 casi con comando del ramo Free (dentro il choose)
     # 10.3.15 giro 5 (g5-qp, QP A): 23 -> 24, la memoria del Lim. Δ PdR del ramo nella variabile

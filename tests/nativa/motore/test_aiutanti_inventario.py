@@ -200,7 +200,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # fine Lim. Δ PdR con gli Inquinanti (Velocità 2, 3, 4, Notturna, Iperventilazione, Free Cool./Heat.) e nel Rimando
     # della Scelta (le condizioni dei ripristini, ``allerta_scelta`` e la condizione del riavvio con il Lim. Δ PdR della
     # Velocità 1 cambiano testo, restano tante)
-    assert sum(inv.modelli.values()) == 5362  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4) + 7 (giro 5)
+    # 10.3.15 giro 5 (g5-qb9, QB9 proposta A): -7, tolta la condizione «Umidità partita da Velocità 0 e già finita» in
+    # testa ai 7 ripristini di fine Lim. Δ PdR (Velocità 1-4, Notturna, Free, Iperventilazione): torna la velocità
+    # dell'Umidità e poi l'Umidità finisce con la sua attesa
+    assert sum(inv.modelli.values()) == 5355  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4) + 7 (giro 5, QP) - 7 (giro 5, QB9)
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -273,7 +276,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # dell'«if» (uguale negli 8 rami)
     # 10.3.15 giro 5 (g5-qp): +7, le 6 variabili ``qp_zero_per_gli_inquinanti`` dei ripristini di fine Lim. Δ PdR con
     # gli Inquinanti (una memoria per ramo) e quella del Rimando della Scelta
-    assert len(inv.posti) == 1241  # 10.3.15: 1200 + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2: PdR 14, Velocità 0 all'avvio 1) + 9 (giro 4) + 7 (giro 5)
+    # 10.3.15 giro 5 (g5-qb9, QB9 proposta A): -1, la condizione «Umidità partita da Velocità 0 e già finita» tolta dai
+    # 7 ripristini di fine Lim. Δ PdR (stesso testo nei 7 rami)
+    assert len(inv.posti) == 1240  # 10.3.15: 1200 + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2: PdR 14, Velocità 0 all'avvio 1) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9)
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {

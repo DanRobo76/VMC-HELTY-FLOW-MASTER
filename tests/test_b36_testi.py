@@ -228,9 +228,10 @@ FRASI_17 = [
      "casi qui sopra in cui il suo interruttore non si può spegnere) e si azzerano solo le memorie della sua allerta, "
      "senza comandi alla VMC: al ritorno la VMC resta alla velocità letta (o a quella ripristinata dopo il "
      "Black-Out);", 1),
-    # b35 C4-2: Umidità partita da 0 e finita durante il PdR
-    ("se l'Umidità aveva avviato la VMC da Velocità 0 ed è finita durante l'allerta, al termine dell'allerta la VMC "
-     "resta a Velocità 0;", 1),
+    # b35 C4-2: Umidità partita da 0 e finita durante il PdR; 10.3.15 giro 5 (QB9 proposta A, come il punto 14 per
+    # Congelamento e Δ Temp.): prima torna la velocità dell'Umidità e poi l'Umidità finisce con la sua attesa
+    ("se l'Umidità è finita durante l'allerta, al termine dell'allerta prima torna la sua Velocità e poi finisce con "
+     "la sua attesa (28 Secondi);", 1),
     # b35 C3-3: interruttore spento nei primi secondi dell'allerta
     ("- se in quel momento la sua funzione sta comandando la VMC (allerta in corso, anche appena iniziata, o Velocità "
      "impostata da quell'allerta), la VMC si ferma subito (Velocità 0, in 0 Secondi)", 1),
