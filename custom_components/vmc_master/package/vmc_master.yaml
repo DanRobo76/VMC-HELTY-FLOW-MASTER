@@ -3381,7 +3381,7 @@ template:
         icon: mdi:timer-stop-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_accensione_vmc_tramite_calendario # [CONFIGURAZIONE, 30 RICHIAMI] [INTERFACCIA, 3 RICHIAMI] [AUTOMAZIONE, 109 RICHIAMI] SENSORE DI VERIFICA 1° FASCIA ACCENSIONE SE GLI ORARI SONO STATI INSERITI CORRETTAMENTE, DIVERSAMENTE MOSTRERA' "DISABILITATA"
+      - default_entity_id: sensor.vmc_master_status_accensione_vmc_tramite_calendario # [CONFIGURAZIONE, 30 RICHIAMI] [INTERFACCIA, 7 RICHIAMI] [AUTOMAZIONE, 111 RICHIAMI] SENSORE DI VERIFICA 1° FASCIA ACCENSIONE SE GLI ORARI SONO STATI INSERITI CORRETTAMENTE, DIVERSAMENTE MOSTRERA' "DISABILITATA"
         name: "1° Accensione programmata"
         unique_id: vmc_master_status_accensione_vmc_tramite_calendario
         state: >
@@ -3411,7 +3411,7 @@ template:
         icon: mdi:timer-play-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_accensione_vmc_tramite_calendario_2 # [CONFIGURAZIONE, 30 RICHIAMI] [INTERFACCIA, 3 RICHIAMI] [AUTOMAZIONE, 114 RICHIAMI] SENSORE DI VERIFICA 2° FASCIA ACCENSIONE SE GLI ORARI SONO STATI INSERITI CORRETTAMENTE, DIVERSAMENTE MOSTRERA' "DISABILITATA"
+      - default_entity_id: sensor.vmc_master_status_accensione_vmc_tramite_calendario_2 # [CONFIGURAZIONE, 30 RICHIAMI] [INTERFACCIA, 5 RICHIAMI] [AUTOMAZIONE, 114 RICHIAMI] SENSORE DI VERIFICA 2° FASCIA ACCENSIONE SE GLI ORARI SONO STATI INSERITI CORRETTAMENTE, DIVERSAMENTE MOSTRERA' "DISABILITATA"
         name: "2° Accensione programmata"
         unique_id: vmc_master_status_accensione_vmc_tramite_calendario_2
         state: >
@@ -5474,7 +5474,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare CONGELAMENTO ############################
 
-  vmc_master_congelamento_verifica_soglia_valore_spia:                          # [CONFIGURAZIONE, 201 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 322 RICHIAMI] SENSORE TRACCIAMENTO CONGELAMENTO
+  vmc_master_congelamento_verifica_soglia_valore_spia:                          # [CONFIGURAZIONE, 201 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 321 RICHIAMI] SENSORE TRACCIAMENTO CONGELAMENTO
     name: "Spia VMC Congelamento ≤ -18 [°C] Temp. Esterna ?"
     icon: mdi:memory
 
@@ -5522,7 +5522,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare DIFFERENZA DI TEMPERATURA ############################
 
-  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 228 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 329 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 228 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 329 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia VMC Sensori Int. Δ Temp. > 23 [°C] ?"
     icon: mdi:memory
 

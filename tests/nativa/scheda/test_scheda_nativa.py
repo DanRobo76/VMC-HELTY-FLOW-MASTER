@@ -246,7 +246,7 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     parte (test_sottomenu_per_voce)."""
     per_tipo = Counter(m.tipo for m in traduzione.modifiche if m.tipo != "sottomenu")
     assert per_tipo == {
-        "nome": 1922,
+        "nome": 1924,  # 10.3.15 (punto 9): + la Spia del Congelamento e del Δ Temp. nella previsione di fine allerta delle 2 schede
         "elenco": 125,  # 10.3.7: + i contesti delle ultime corse della finestra Opzioni (interna); 10.3.12: + la data dei totali dell'aria scambiata (interna); 10.3.13: + i comandi in viaggio verso la VMC (interna)
         "servizio": 66,
         "condizione timer": 62,
@@ -277,7 +277,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         "testo": 199,
         "riga tolta": 27,
         "esclusioni": 20,
-        "frammento": 12,
+        # 10.3.15 (punto 9): + 22 nella previsione di fine allerta delle schede Congelamento e Δ Temp.
+        # (gli orari e le Spie delle Fasce di oggi e dei giorni prima: da 8 a 20 input_datetime, da 4 a 14 input_boolean)
+        "frammento": 34,
         # 10.3: le 10 entità del Segnale Luminoso; 10.3.12: + le 2 scelte della voce delle
         # Notifiche Audio, «Entità escluse dal Recorder» e 13 pulsanti (379 entità)
         "voce nuova": 26,
@@ -303,7 +305,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     # 10.3.14: + 9 testi (Verifica Lim. Δ PdR «Non disponibile»: 8 testi delle allerte e il Msg 24);
     # 10.3.15: + 1 testo della voce 17 (il «comando dell'automazione ancora in viaggio», punto 3 del
     # Foglio Logiche del 16-12-2026)
-    assert sum(per_tipo.values()) == 2578
+    # 10.3.14: + 9 testi (Verifica Lim. Δ PdR «Non disponibile»: 8 testi delle allerte e il Msg 24)
+    # 10.3.15 (punto 9): + 2 nomi e + 22 frammenti della previsione di fine allerta del Congelamento e del Δ Temp.
+    assert sum(per_tipo.values()) == 2602  # 10.3.15 unione: 2577 + 1 (punto 3) + 24 (punto 9)
 
 
 # ------------------------------------------------------------------------ i testi
