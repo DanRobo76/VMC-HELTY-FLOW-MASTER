@@ -93,8 +93,10 @@ from .traduci_jinja import NonTraducibile
 # nuovi della fine degli Inquinanti spostano di 4 gli ultimi due.
 # Unione 10.3.14 di R1 con R2: +2 dal quinto all'undicesimo e +28 gli ultimi due (13 testi identici, nello stesso
 # ordine, a quelli dell'unione con F2: controllato modello per modello con il test temporaneo di F2).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0401", "m0408", "m0412", "m0413", "m0416", "m0417", "m0450",
-              "m0962", "m1131"]
+# 10.3.14 (verifica finale, W-2 e W-3): il modello nuovo del Rimando della Scelta (``zero_vista`` del primo giro) sposta
+# di 1 dal quinto all'ultimo (stessi testi).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0402", "m0409", "m0413", "m0414", "m0417", "m0418", "m0451",
+              "m0963", "m1132"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

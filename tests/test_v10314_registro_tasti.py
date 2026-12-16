@@ -161,6 +161,30 @@ async def test_controllo_r3(hass: HomeAssistant, freezer, nome: str, eventi: lis
     assert _scelte_lette(dopo) == lette, nome
 
 
+# W-5 (verifica finale della 10.3.14, come RZD|1866: latenza 1,0 s, fine Inquinanti a 0 e tasto 6 del telecomando della
+# VMC nello stesso istante): Velocità 6 letta 1,0 s dopo il comando 0 (al decimo: «almeno la latenza dopo», ma prima che
+# il comando arrivi), il comando 0 diventa in dubbio; poi lo 0 arriva e si legge 1,1 s dopo l'invio: è il suo arrivo e
+# lo spiega (prima della latenza più 1 s la regola R3 forma b non vale): l'ultima scelta resta il 6 (Foglio A27 N.B.)
+W5_RZD_1866 = [("lettura", 0.0, 1), ("comando", 1.0, 2), ("lettura", 2.0, 2), ("comando", 10.0, 0), ("lettura", 11.0, 6),
+               ("lettura", 11.1, 0)]
+
+
+async def test_rilievo_w5_arrivo_del_comando_prima_della_latenza_piu_1(hass: HomeAssistant, freezer) -> None:
+    """W-5: la lettura della velocità del comando in dubbio entro la latenza più 1 s dall'invio è il suo arrivo e il
+    comando la spiega (su 578f8ae era una scelta: la Velocità 6 scelta si perdeva)."""
+    dopo = _sequenza(hass, freezer, W5_RZD_1866)
+    assert _scelte_lette(dopo) == ["00006"]
+    assert _scelta(dopo[-1][SCELTA]) == ("00006", "lettura")
+
+
+async def test_controllo_w5_lettura_dopo_la_latenza_piu_1(hass: HomeAssistant, freezer) -> None:
+    """Controllo W-5: la stessa velocità letta almeno la latenza più 1 s dopo l'invio, dopo la lettura di un'altra
+    velocità arrivata almeno la latenza dopo l'invio: regola R3 forma b, è una scelta."""
+    dopo = _sequenza(hass, freezer, [*W5_RZD_1866[:5], ("lettura", 12.5, 0)])
+    assert _scelte_lette(dopo) == ["00006", "00000"]
+    assert _scelta(dopo[-1][SCELTA]) == ("00000", "lettura")
+
+
 async def test_controllo_r3_copia_resta_in_viaggio_in_dubbio(hass: HomeAssistant, freezer) -> None:
     """Controllo (anche su 101feae): con la scelta letta fra la latenza e la latenza più 1 s dopo la copia la copia resta
     in viaggio in dubbio (bordo di C2-N3 invariato); è tolta solo dalla latenza più 1 s."""

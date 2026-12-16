@@ -38673,7 +38673,8 @@ automation:
       lettura valida, anche gli altri comandi e tasti in viaggio restano in viaggio solo fino a quel tempo più 10 secondi
       (la VMC può averli già eseguiti prima della scelta); un comando o un tasto in dubbio non spiega più la lettura della
       sua velocità se dopo il suo invio è arrivata, almeno quel tempo dopo l'invio, la lettura di un'altra velocità (la
-      VMC lo aveva già eseguito). Annota come scelta dell'utente (App
+      VMC lo aveva già eseguito), quando la sua velocità è letta almeno quel tempo più 1 secondo dopo l'invio (prima
+      è il suo arrivo). Annota come scelta dell'utente (App
       Air Guard o telecomando della VMC) una velocità letta che cambia senza un comando o un tasto in viaggio con quella
       velocità, salvo quando l'ultima scelta è un tasto della finestra Telecomando ancora in viaggio e mandato da meno
       del tempo impiegato dalla VMC per l'ultimo comando eseguito (la VMC non può ancora averlo eseguito: la velocità
@@ -38772,12 +38773,12 @@ automation:
           {%- endif -%}
         {%- endfor -%}
         {{ ns.l }}
-      spiegata: >-                                                              # 10.3.13: POSIZIONE DEL PRIMO COMANDO O TASTO IN VIAGGIO CON LA VELOCITA' LETTA (-1 = NESSUNO: LA VELOCITA' NON E' STATA MANDATA); 10.3.14 (CORREZIONE R1, CLASSE R3): UN COMANDO O TASTO IN DUBBIO NON SPIEGA LA LETTURA SE DOPO IL SUO INVIO E' ARRIVATA, ALMENO LA LATENZA DOPO L'INVIO, LA LETTURA DI UN'ALTRA VELOCITA' (ERA GIA' ESEGUITO: LA VELOCITA' 1 SCELTA DAL TELECOMANDO DELLA VMC NELL'ATTESA DELLA RIPRESA DEGLI INQUINANTI NON E' PIU' PRESA PER LA COPIA DEL COMANDO 1, XAT|1174)
+      spiegata: >-                                                              # 10.3.13: POSIZIONE DEL PRIMO COMANDO O TASTO IN VIAGGIO CON LA VELOCITA' LETTA (-1 = NESSUNO: LA VELOCITA' NON E' STATA MANDATA); 10.3.14 (CORREZIONE R1, CLASSE R3): UN COMANDO O TASTO IN DUBBIO NON SPIEGA LA LETTURA SE DOPO IL SUO INVIO E' ARRIVATA, ALMENO LA LATENZA DOPO L'INVIO, LA LETTURA DI UN'ALTRA VELOCITA' (ERA GIA' ESEGUITO: LA VELOCITA' 1 SCELTA DAL TELECOMANDO DELLA VMC NELL'ATTESA DELLA RIPRESA DEGLI INQUINANTI NON E' PIU' PRESA PER LA COPIA DEL COMANDO 1, XAT|1174); W-5 (RZD|1866): SOLO SE LA SUA VELOCITA' E' LETTA ALMENO LA LATENZA PIU' 1 SECONDO DOPO L'INVIO (PRIMA E' IL SUO ARRIVO)
         {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
         {%- set ns = namespace(i=-1, eseguito=false) -%}
         {%- for e in in_viaggio -%}{%- if ns.i < 0 and a | length > 1 and (a[1] | int(-1)) == e[0] -%}
           {%- set ns.eseguito = false -%}
-          {%- if e[2] and latenza >= 0 -%}{%- for t in letture -%}{%- if loop.index0 != e[0] and (t - e[1]) | round(1) >= latenza | round(1) -%}{%- set ns.eseguito = true -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+          {%- if e[2] and latenza >= 0 and (ora - e[1]) | round(1) >= (latenza + 1) | round(1) -%}{%- for t in letture -%}{%- if loop.index0 != e[0] and (t - e[1]) | round(1) >= latenza | round(1) -%}{%- set ns.eseguito = true -%}{%- endif -%}{%- endfor -%}{%- endif -%}
           {%- if not ns.eseguito -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
         {%- endif -%}{%- endfor -%}
         {{ ns.i }}
@@ -38793,7 +38794,8 @@ automation:
           Lettura passata a un'altra velocità (anche dopo letture fallite o all'avvio, se diversa dall'ultima velocità
           letta) -> ora annotata per quella velocità; il primo comando o tasto in viaggio con quella velocità e quelli
           mandati prima sono eseguiti (non uno in dubbio se dopo il suo invio è arrivata, almeno il tempo impiegato dalla
-          VMC per l'ultimo comando eseguito dopo l'invio, la lettura di un'altra velocità: era già eseguito; se nessuno
+          VMC per l'ultimo comando eseguito dopo l'invio, la lettura di un'altra velocità e la sua velocità è letta almeno
+          quel tempo più 1 secondo dopo l'invio: era già eseguito; se nessuno
           ha quella velocità, quelli in testa con la velocità letta prima e mandati da almeno il tempo impiegato dalla VMC
           per l'ultimo comando eseguito, se noto, più 1 secondo; quelli
           più recenti, e dopo una lettura valida anche gli altri, restano in viaggio solo fino a quel tempo più 10 secondi)
