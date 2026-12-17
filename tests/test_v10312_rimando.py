@@ -354,8 +354,10 @@ async def test_rimando_delta_non_con_una_memoria_del_congelamento(hass: HomeAssi
 def _modelli_del_segno() -> dict[str, str]:
     """I modelli del Rimando che segnano la scelta per l'allerta, aspettano la sua memoria e decidono se rimandare."""
     # 10.3.14 (audit C1-N7): non l'attesa di 1 secondo senza comandi in viaggio all'avvio
+    # 10.3.15 giro 7 (G2, QC1): non la Velocità 0 scelta durante il Congelamento dopo un'altra scelta
     (blocco,) = [p for p in _rimando()["actions"] if "if" in p and "then" in p
-                 and not str(p.get("alias", "")).startswith("Nessun comando dell'automazione")]
+                 and not str(p.get("alias", "")).startswith("Nessun comando dell'automazione")
+                 and not str(p.get("alias", "")).startswith("Velocità 0 scelta durante il Congelamento")]
     # 10.3.12 (audit 10.3.12, A1-N7): tra l'attesa e il segno tolto, la nuova allerta iniziata (variabili e segno)
     (segna, attesa, _superiore, _nuovo_segno, togli) = blocco["then"]
     (condizione,) = [p for p in _rimando()["actions"] if str(p.get("alias", "")).startswith("Nessuna di queste allerte")]
@@ -541,7 +543,9 @@ def _variabili_registro(hass: HomeAssistant, trigger: dict, letture: list[float]
     hass.states.async_set(IN_VIAGGIO, in_viaggio)
     # 10.3.14 (correzione R1 del Registro, classe R2): anche ``tasto_non_eseguito`` (tasto della finestra Telecomando
     # ancora in viaggio e mandato da meno della latenza), se c'è
-    for nome in ("latenza", "in_viaggio", "spiegata", "tasto_non_eseguito"):
+    # 10.3.15 giro 7 (G1b): ``troppo_presto`` (comandi e tasti in viaggio letti prima della latenza meno 1 secondo, che
+    # non spiegano la lettura) serve a ``spiegata``
+    for nome in ("latenza", "in_viaggio", "troppo_presto", "spiegata", "tasto_non_eseguito"):
         if nome not in _registro()["variables"]:
             continue
         testo = _registro()["variables"][nome]

@@ -185,7 +185,7 @@ def test_rilievo_si_guarda_dopo_1_secondo_anche_con_un_comando_in_viaggio() -> N
     comando già in viaggio (il ripristino dello stesso decimo può partire subito dopo la scelta)."""
     rimando = _rimando()
     assert "nell_attesa_alla_scelta" in rimando["variables"]
-    primo = rimando["actions"][0]
+    primo = next(p for p in rimando["actions"] if str(p.get("alias", "")).startswith("Nessun comando dell'automazione con un'altra velocità in viaggio all'avvio"))  # 10.3.15 giro 7: dopo il passo nuovo della Velocità 0 durante il Congelamento
     assert primo["if"][0]["value_template"].strip() == "{{ in_viaggio | length == 0 or nell_attesa_alla_scelta }}"
     assert primo["then"][0]["delay"]["seconds"] == 1
 

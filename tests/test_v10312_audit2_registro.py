@@ -194,7 +194,8 @@ def test_n2_le_due_condizioni_della_scelta() -> None:
     non ancora eseguito): anche niente tasto della finestra Telecomando ancora non eseguito (``tasto_non_eseguito``),
     nelle due condizioni."""
     condizione = _registro()["actions"][1]["choose"][2]["conditions"][0]["value_template"]
-    assert condizione.count("{{ spiegata < 0 and not tasto_non_eseguito }}") == 2
+    # 10.3.15 giro 7 (G1b): anche niente comando dell'automazione in viaggio letto troppo presto (``troppo_presto``)
+    assert condizione.count("{{ spiegata < 0 and not tasto_non_eseguito and troppo_presto | length == 0 }}") == 2
     assert PRIMA_N2 not in condizione and DOPO_N2 not in condizione
     assert "spiegata" in _registro()["variables"] and "eseguito" not in _registro()["variables"]
     assert "tasto_non_eseguito" in _registro()["variables"]

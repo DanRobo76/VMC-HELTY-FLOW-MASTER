@@ -4024,7 +4024,7 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:history
-  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 5 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
+  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 5 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
     name: "Ultime Letture di Velocità della VMC"
     initial: ""
     max: 255
@@ -5478,35 +5478,35 @@ input_boolean:
     name: "Spia VMC Congelamento ≤ -18 [°C] Temp. Esterna ?"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_0_congelamento:                                      # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_0_congelamento:                                      # [CONFIGURAZIONE, 47 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI CONGELAMENTO
     name: "Spia Velocità 0 Congelamento"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_1_congelamento:                                      # [CONFIGURAZIONE, 45 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 88 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_1_congelamento:                                      # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 88 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI CONGELAMENTO
     name: "Spia Velocità 1 Congelamento"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_2_congelamento:                                      # [CONFIGURAZIONE, 45 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_2_congelamento:                                      # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI CONGELAMENTO
     name: "Spia Velocità 2 Congelamento"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_3_congelamento:                                      # [CONFIGURAZIONE, 45 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_3_congelamento:                                      # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI CONGELAMENTO
     name: "Spia Velocità 3 Congelamento"
     icon: mdi:memory
     
-  vmc_master_spia_velocita_4_congelamento:                                      # [CONFIGURAZIONE, 45 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_4_congelamento:                                      # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI CONGELAMENTO
     name: "Spia Velocità 4 Congelamento"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_iperventilazione_congelamento:                       # [CONFIGURAZIONE, 45 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_iperventilazione_congelamento:                       # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI CONGELAMENTO
     name: "Spia Velocità Iperventilazione Congelamento"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_notturna_congelamento:                               # [CONFIGURAZIONE, 45 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_notturna_congelamento:                               # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI CONGELAMENTO
     name: "Spia Velocità Notturna Congelamento"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_congelamento:                            # [CONFIGURAZIONE, 45 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_freecooling_congelamento:                            # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI CONGELAMENTO
     name: "Spia Velocità Free Cool./Heat. Congelamento"
     icon: mdi:memory        
 
@@ -36681,11 +36681,16 @@ automation:
           {%- endif -%}
         {%- endfor -%}
         {{ ns.l }}
+      troppo_presto: >-                                                         # 10.3.15 GIRO 7 (G1b): COMANDI DELL'AUTOMAZIONE IN VIAGGIO CON LA VELOCITA' LETTA MANDATI DA MENO DELLA LATENZA MENO 1 SECONDO (LA VMC NON PUO' ANCORA AVERLI ESEGUITI: LA VELOCITA' LETTA E' UNA SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC UGUALE A QUELLA DEL COMANDO, PERSA, E IL COMANDO RESTA IN VIAGGIO; I TASTI DELLA FINESTRA TELECOMANDO RESTANO COME PRIMA); PRIMA LA LETTURA LO TOGLIEVA DAL VIAGGIO, LA LATENZA DIVENTAVA QUELLA FINTA E IL SUO ARRIVO DOPO UNA SCELTA NUOVA SEMBRAVA UNA SCELTA DELL'UTENTE, COSI' LA SCELTA NUOVA NON SI RIMANDAVA
+        {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
+        {%- set ns = namespace(l=[]) -%}
+        {%- for e in in_viaggio -%}{%- if a | length > 1 and (a[1] | int(-1)) == e[0] and (comandi[e[0]] - e[1]) | abs < 0.05 and latenza >= 0 and (ora - e[1]) | round(1) < (latenza - 1) | round(1) -%}{%- set ns.l = ns.l + [e] -%}{%- endif -%}{%- endfor -%}
+        {{ ns.l }}
       spiegata: >-                                                              # 10.3.13: POSIZIONE DEL PRIMO COMANDO O TASTO IN VIAGGIO CON LA VELOCITA' LETTA (-1 = NESSUNO: LA VELOCITA' NON E' STATA MANDATA); 10.3.14 (CORREZIONE R1, CLASSE R3): UN COMANDO O TASTO IN DUBBIO NON SPIEGA LA LETTURA SE DOPO IL SUO INVIO E' ARRIVATA, ALMENO LA LATENZA DOPO L'INVIO, LA LETTURA DI UN'ALTRA VELOCITA' (ERA GIA' ESEGUITO: LA VELOCITA' 1 SCELTA DAL TELECOMANDO DELLA VMC NELL'ATTESA DELLA RIPRESA DEGLI INQUINANTI NON E' PIU' PRESA PER LA COPIA DEL COMANDO 1, XAT|1174); W-5 (RZD|1866): SOLO SE LA SUA VELOCITA' E' LETTA ALMENO LA LATENZA PIU' 1 SECONDO DOPO L'INVIO (PRIMA E' IL SUO ARRIVO)
         {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
         {%- set ns = namespace(i=-1, eseguito=false) -%}
         {%- for e in in_viaggio -%}{%- if ns.i < 0 and a | length > 1 and (a[1] | int(-1)) == e[0] -%}
-          {%- set ns.eseguito = false -%}
+          {%- set ns.eseguito = e in troppo_presto -%}
           {%- if e[2] and latenza >= 0 and (ora - e[1]) | round(1) >= (latenza + 1) | round(1) -%}{%- for t in letture -%}{%- if loop.index0 != e[0] and (t - e[1]) | round(1) >= latenza | round(1) -%}{%- set ns.eseguito = true -%}{%- endif -%}{%- endfor -%}{%- endif -%}
           {%- if not ns.eseguito -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
         {%- endif -%}{%- endfor -%}
@@ -36703,7 +36708,8 @@ automation:
           letta) -> ora annotata per quella velocità; il primo comando o tasto in viaggio con quella velocità e quelli
           mandati prima sono eseguiti (non uno in dubbio se dopo il suo invio è arrivata, almeno il tempo impiegato dalla
           VMC per l'ultimo comando eseguito dopo l'invio, la lettura di un'altra velocità e la sua velocità è letta almeno
-          quel tempo più 1 secondo dopo l'invio: era già eseguito; se nessuno
+          quel tempo più 1 secondo dopo l'invio: era già eseguito; non un comando dell'automazione letto prima di quel
+          tempo meno 1 secondo dall'invio: la VMC non può ancora averlo eseguito e resta in viaggio; se nessuno
           ha quella velocità, quelli in testa con la velocità letta prima e mandati da almeno il tempo impiegato dalla VMC
           per l'ultimo comando eseguito, se noto, più 1 secondo; quelli
           più recenti, e dopo una lettura valida anche gli altri, restano in viaggio solo fino a quel tempo più 10 secondi)
@@ -36773,7 +36779,9 @@ automation:
               della VMC: non è una scelta), salvo la velocità letta con l'ultima scelta che è un tasto della finestra
               Telecomando ancora in viaggio e mandato da meno del tempo impiegato dalla VMC per l'ultimo comando eseguito (la
               VMC non può ancora averlo eseguito: la velocità letta è stata scelta prima del tasto, che resta l'ultima
-              scelta) e salvo le
+              scelta), salvo la velocità di un comando dell'automazione ancora in viaggio e mandato da meno del tempo
+              impiegato dalla VMC per l'ultimo comando eseguito meno 1 secondo (la VMC non può ancora averlo eseguito: è
+              una scelta uguale al comando in viaggio, che va persa, e il comando resta in viaggio) e salvo le
               letture fallite iniziate prima della fine del riallineamento delle allerte dopo un avvio di Home Assistant (la
               prima lettura dopo l'avvio non è una scelta) [Foglio Logiche A23 e A27]
             conditions:
@@ -36783,13 +36791,13 @@ automation:
                   {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
                   {%- if da | length > 1 and a | length > 1 and a[1] != da[1] and a[1] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] -%}
-                    {{ spiegata < 0 and not tasto_non_eseguito }}
+                    {{ spiegata < 0 and not tasto_non_eseguito and troppo_presto | length == 0 }}
                   {%- elif a | length > 1 and a[1] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007']
                         and trigger.from_state is not none and trigger.from_state.state == 'unavailable'
                         and ultima >= 0 and (a[1] | int) != ultima
                         and (fase is none or (fase.state | float(0) == 0
                              and as_timestamp(trigger.from_state.last_changed) > as_timestamp(fase.last_changed))) -%}
-                    {{ spiegata < 0 and not tasto_non_eseguito }}
+                    {{ spiegata < 0 and not tasto_non_eseguito and troppo_presto | length == 0 }}
                   {%- else -%}
                     false
                   {%- endif -%}
@@ -36956,6 +36964,49 @@ automation:
         {{ ns.l }}
       pdr_acceso_alla_scelta: "{{ is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', 'on') }}"  # 10.3.15 GIRO 7 (D-G2): PER LA SCELTA SEGNATA PER IL LIM. Δ PDR INIZIATO DOPO LA SCELTA
     actions:
+      - variables:
+          qc1_scelta_prima_dello_zero: >-                                   # 10.3.15 GIRO 7 (G2; QC1, PROPOSTA A): VELOCITA' 0 SCELTA DURANTE IL CONGELAMENTO DOPO UN'ALTRA SCELTA NON MEMORIZZATA (TASTO PREMUTO PRIMA = VELOCITA' IN USO, O SCELTA DURANTE L'ALLERTA): NON CAMBIA NULLA, LA SCELTA DI PRIMA DIVENTA LA MEMORIA (PRIMA LO 0 LA CANCELLAVA E A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DELL'ALLERTA); CON UN'ALTRA LETTURA DI QC1 SI CAMBIA SOLO QUI
+            {%- set p = (trigger.from_state.state if trigger.from_state is not none else '').split('|') + ['', '0', ''] -%}
+            {%- set chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
+            {%- set inizio = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
+            {%- set t_inizio = as_timestamp(inizio.last_changed, 0) if inizio is not none else 0 -%}
+            {%- set ora = p[1] | float(0) -%}
+            {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+            {%- set ns = namespace(memoria='', letta=false) -%}
+            {%- for k in chiavi -%}
+              {%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k ~ '_congelamento', 'on') -%}{%- set ns.memoria = k -%}{%- endif -%}
+            {%- endfor -%}
+            {%- for x in (r if r | length == 8 else []) -%}
+              {%- if ora <= x | float(0) < t_inizio -%}{%- set ns.letta = true -%}{%- endif -%}
+            {%- endfor -%}
+            {%- if codice == '00000' and allerta_scelta == 'congelamento' and inizio is not none and inizio.state == 'on'
+                and ns.memoria != '' and ts_scelta >= t_inizio | round(1)
+                and p[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] and chiavi[p[0] | int] != ns.memoria
+                and (ora > t_inizio and p[0] != '00000'
+                or p[2] == 'scheda' and (p[0] != '00000' or ora < t_inizio | round(1)) and 0 < ora <= t_inizio and t_inizio - ora <= 12 and not ns.letta) -%}
+              {{ chiavi[p[0] | int] }}
+            {%- endif -%}
+        alias: >-
+          Velocità 0 scelta durante il Congelamento dopo un'altra scelta che l'allerta non ha memorizzato: il tasto della
+          finestra Telecomando premuto nei 12 secondi prima dell'inizio e mai letto prima dell'inizio (è la velocità in
+          uso, anche la Velocità 0), o una velocità scelta durante l'allerta e non ancora letta (stesse regole del
+          ripristino di fine Congelamento); la Velocità 0 si confronta con la memoria del Congelamento
+      - alias: >-
+          Velocità 0 scelta durante il Congelamento dopo un'altra scelta non memorizzata -> la Velocità 0 non cambia nulla:
+          la scelta di prima diventa la velocità memorizzata, che il ripristino di fine allerta rimette (la memoria nuova si
+          accende prima di spegnere le altre: nessun nuovo «Congelamento OFF») [Foglio Logiche C6 «SE SI SCEGLIE VELOCITA'
+          0 NON CAMBIA NULLA ... E A FINE ALLERTA TORNA LA VELOCITA' DI PRIMA», «A FINE ALLERTA: RIPRISTINO DELLA VELOCITA'
+          IN USO»]
+        if:
+          - condition: template
+            value_template: "{{ qc1_scelta_prima_dello_zero != '' }}"
+        then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: "{{ 'input_boolean.vmc_master_spia_velocita_' ~ qc1_scelta_prima_dello_zero ~ '_congelamento' }}"
+          - action: input_boolean.turn_off
+            target:
+              entity_id: "{{ ['input_boolean.vmc_master_spia_velocita_0_congelamento', 'input_boolean.vmc_master_spia_velocita_1_congelamento', 'input_boolean.vmc_master_spia_velocita_2_congelamento', 'input_boolean.vmc_master_spia_velocita_3_congelamento', 'input_boolean.vmc_master_spia_velocita_4_congelamento', 'input_boolean.vmc_master_spia_velocita_iperventilazione_congelamento', 'input_boolean.vmc_master_spia_velocita_notturna_congelamento', 'input_boolean.vmc_master_spia_velocita_freecooling_congelamento'] | reject('eq', 'input_boolean.vmc_master_spia_velocita_' ~ qc1_scelta_prima_dello_zero ~ '_congelamento') | join(',') }}"
       - alias: >-
           Nessun comando dell'automazione con un'altra velocità in viaggio all'avvio, o velocità dell'allerta scelta
           nell'attesa della fine allerta (vedi sotto) -> si guarda di nuovo dopo 1 secondo: un comando mandato nello stesso
