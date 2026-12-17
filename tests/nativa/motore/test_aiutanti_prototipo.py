@@ -171,8 +171,9 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
     # Inquinanti prima di spegnere le altre
     # 10.3.15: +1 turn_on e +2 turn_off dei giri 1-4 (memorie della Velocità 0 e del Lim. Δ PdR, conto non aggiornato
     # allora); giro 5 (QB9 proposta A): -7 turn_off, tolto in testa ai 7 ripristini di fine Lim. Δ PdR il passo
-    # «Umidità partita da Velocità 0 e già finita» che spegneva le memorie
-    for servizio, quante in (("turn_on", 582), ("turn_off", 585), ("toggle", 0)):
+    # «Umidità partita da Velocità 0 e già finita» che spegneva le memorie; giro 7 (g7-g, D-G1): +1 turn_off, le memorie
+    # del Lim. Δ PdR azzerate all'avvio degli Inquinanti con l'interruttore del Lim. Δ PdR spento nello stesso istante
+    for servizio, quante in (("turn_on", 582), ("turn_off", 586), ("toggle", 0)):
         assert motore_oggi.count(f"'input_boolean.{servizio}'") == quante
         assert motore.count(f"'nativa_prova.{servizio}'") == quante
 

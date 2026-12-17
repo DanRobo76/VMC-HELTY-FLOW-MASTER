@@ -26295,6 +26295,53 @@ actions:
                     - input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc
                     - input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc
                     - input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc
+          - alias: >-
+              Interruttore del Lim. Δ P. di Rugiada spento nello stesso istante dell'avvio degli Inquinanti, mentre il
+              Lim. Δ PdR comanda la VMC (memorie del Lim. Δ PdR ancora accese): lo spegnimento, in coda dietro a questo
+              avvio, troverebbe la Spia Inquinanti già accesa e andrebbe perso -> le memorie del Lim. Δ PdR si azzerano
+              qui, come allo spegnimento dell'interruttore, e gli Inquinanti partono dalla VMC ferma: Velocità 1 e, alla
+              loro fine, Velocità 0 (con la Velocità 0 della disattivazione o la Velocità 1 del «SALVO INQUINANTI» la
+              velocità alla fine degli Inquinanti è la stessa); con il Congelamento o il Δ Temp. in corso, con la VMC
+              Non disponibile o OFF-Line o con il ripristino dopo il Black-Out in corso resta come prima [Foglio Logiche
+              A27 «SALVO INQUINANTI», E7]
+            if:
+              - condition: template
+                value_template: >-                                                    # 10.3.15 GIRO 7 (D-G1): PRIMA LE MEMORIE DEL LIM. Δ PDR RESTAVANO ALL'AVVIO DEGLI INQUINANTI E A FINE INQUINANTI TORNAVA LA VELOCITA' DI PRIMA DEL LIM. Δ PDR
+                  {{ is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', 'off')
+                  and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off')
+                  and (is_state('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'on')
+                  or is_state('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'on')
+                  or is_state('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'on')
+                  or is_state('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'on')
+                  or is_state('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'on')
+                  or is_state('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'on')
+                  or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio', 'on')
+                  or is_state('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'on'))
+                  and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off')
+                  and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off')
+                  and is_state('sensor.vmc_master_status_ip_interfaccia', 'ON-Line')
+                  and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') != 'Non disponibile'
+                  and is_state('input_boolean.vmc_master_spia_calendario_black_out', 'off')
+                  and is_state('input_boolean.vmc_master_spia_velocita_0', 'off')
+                  and is_state('input_boolean.vmc_master_spia_velocita_1', 'off')
+                  and is_state('input_boolean.vmc_master_spia_velocita_2', 'off')
+                  and is_state('input_boolean.vmc_master_spia_velocita_3', 'off')
+                  and is_state('input_boolean.vmc_master_spia_velocita_4', 'off')
+                  and is_state('input_boolean.vmc_master_spia_velocita_notturna', 'off')
+                  and is_state('input_boolean.vmc_master_spia_velocita_freecooling', 'off')
+                  and is_state('input_boolean.vmc_master_spia_velocita_iperventilazione', 'off') }}
+            then:
+              - action: input_boolean.turn_off
+                target:
+                  entity_id:
+                    - input_boolean.vmc_master_spia_velocita_0_un_solo_avvio
+                    - input_boolean.vmc_master_spia_velocita_1_un_solo_avvio
+                    - input_boolean.vmc_master_spia_velocita_2_un_solo_avvio
+                    - input_boolean.vmc_master_spia_velocita_3_un_solo_avvio
+                    - input_boolean.vmc_master_spia_velocita_4_un_solo_avvio
+                    - input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio
+                    - input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio
+                    - input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio
           - data: {}
             target:
               entity_id:

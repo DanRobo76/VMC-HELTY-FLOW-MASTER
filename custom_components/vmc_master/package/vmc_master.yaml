@@ -640,7 +640,7 @@ template:
         icon: mdi:ip
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_ip_interfaccia              # [CONFIGURAZIONE, 1053 RICHIAMI] [INTERFACCIA, 125 RICHIAMI] [AUTOMAZIONE, 379 RICHIAMI] SENSORE IMPIEGATO PER LA VISUALIZZAZIONE NELL'INTERFACCIA SE LA VMC E' IN RETE O MENO
+      - default_entity_id: sensor.vmc_master_status_ip_interfaccia              # [CONFIGURAZIONE, 1053 RICHIAMI] [INTERFACCIA, 125 RICHIAMI] [AUTOMAZIONE, 380 RICHIAMI] SENSORE IMPIEGATO PER LA VISUALIZZAZIONE NELL'INTERFACCIA SE LA VMC E' IN RETE O MENO
         name: "Status VMC"
         unique_id: vmc_master_status_ip_interfaccia
         state: >
@@ -1197,7 +1197,7 @@ template:
           {{ (ns.righe | join(' · '))[:255] if ns.righe | count > 0 and att != 'Non disponibile' else 'Nessuna' }}
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia # [CONFIGURAZIONE, 256 RICHIAMI] [INTERFACCIA, 100 RICHIAMI] [AUTOMAZIONE, 274 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA" CON LA POSSIBILITA' DI VISUALIZZARE FREE COOLING O FREE HEATING O FREE C./H. (IN FUNZIONE DEL VALORE LETTO DEL SENSORE vmc_master_status_mese_corrente_freeheating_o_freecooling), PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
+      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia # [CONFIGURAZIONE, 256 RICHIAMI] [INTERFACCIA, 100 RICHIAMI] [AUTOMAZIONE, 275 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA" CON LA POSSIBILITA' DI VISUALIZZARE FREE COOLING O FREE HEATING O FREE C./H. (IN FUNZIONE DEL VALORE LETTO DEL SENSORE vmc_master_status_mese_corrente_freeheating_o_freecooling), PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
         name: "Status Ventilazione"
         unique_id: vmc_master_status_ventola_lettura_codice_interpretato_interfaccia
         state: >
@@ -5214,19 +5214,19 @@ input_boolean:
     initial: false
     icon: mdi:test-tube
 
-  vmc_master_opzioni_accendi_spegni_vmc_vs_pdr:                                 # [CONFIGURAZIONE, 183 RICHIAMI] [INTERFACCIA, 35 RICHIAMI] [AUTOMAZIONE, 103 RICHIAMI] VERIFICA IL VALORE DEL SENZORE vmc_master_punto_di_rugiada_verifica_confronto OVVERO SE IL VALORE DIVENTE "SE NE SCONSIGLIA L'IMPIEGO"; SOLAMENTE SE VIENE ACCESO (ON), LA VMC VERRA' SPENTA IN AUTOMATICO SE IL VALORE DIVENTA "SE NE SCONSIGLIA L'IMPIEGO"
+  vmc_master_opzioni_accendi_spegni_vmc_vs_pdr:                                 # [CONFIGURAZIONE, 190 RICHIAMI] [INTERFACCIA, 35 RICHIAMI] [AUTOMAZIONE, 104 RICHIAMI] VERIFICA IL VALORE DEL SENZORE vmc_master_punto_di_rugiada_verifica_confronto OVVERO SE IL VALORE DIVENTE "SE NE SCONSIGLIA L'IMPIEGO"; SOLAMENTE SE VIENE ACCESO (ON), LA VMC VERRA' SPENTA IN AUTOMATICO SE IL VALORE DIVENTA "SE NE SCONSIGLIA L'IMPIEGO"
     name: "VMC ON/OFF, in Funzione del Lim. Δ P. di Rugiada"
     icon: mdi:light-switch-off
 
-  vmc_master_opzioni_accendi_spegni_vmc_vs_calendario:                          # [CONFIGURAZIONE, 63 RICHIAMI] [INTERFACCIA, 6 RICHIAMI] [AUTOMAZIONE, 121 RICHIAMI] VERIFICA SE RENDERE AUTONOMA LA VMC, SE "ON" VERRA' IMPIEGATO IL CALENDARIO AVVIANDO IN AUTONOMIA L'ACCENSIONE E LO SPEGNIMENTO; SE "OFF" NON VERRA' IMPIEGATO IL CALENDARIO PERTENDO L'AUTONOMIA DI ACCENSIONE E SPEGNIMENTO AUTOMATICO
+  vmc_master_opzioni_accendi_spegni_vmc_vs_calendario:                          # [CONFIGURAZIONE, 68 RICHIAMI] [INTERFACCIA, 6 RICHIAMI] [AUTOMAZIONE, 121 RICHIAMI] VERIFICA SE RENDERE AUTONOMA LA VMC, SE "ON" VERRA' IMPIEGATO IL CALENDARIO AVVIANDO IN AUTONOMIA L'ACCENSIONE E LO SPEGNIMENTO; SE "OFF" NON VERRA' IMPIEGATO IL CALENDARIO PERTENDO L'AUTONOMIA DI ACCENSIONE E SPEGNIMENTO AUTOMATICO
     name: "VMC ON/OFF, in Funzione del Calendario"
     icon: mdi:light-switch-off
 
-  vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating:                         # [CONFIGURAZIONE, 9 RICHIAMI] [INTERFACCIA, 5 RICHIAMI] [AUTOMAZIONE, 4 RICHIAMI]
+  vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating:                         # [CONFIGURAZIONE, 14 RICHIAMI] [INTERFACCIA, 5 RICHIAMI] [AUTOMAZIONE, 4 RICHIAMI]
     name: "VMC ON/OFF, in Funzione della Vel. Free Heating"
     icon: mdi:light-switch-off
 
-  vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling:                         # [CONFIGURAZIONE, 9 RICHIAMI] [INTERFACCIA, 5 RICHIAMI] [AUTOMAZIONE, 4 RICHIAMI]
+  vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling:                         # [CONFIGURAZIONE, 14 RICHIAMI] [INTERFACCIA, 5 RICHIAMI] [AUTOMAZIONE, 4 RICHIAMI]
     name: "VMC ON/OFF, in Funzione della Vel. Free Cooling"
     icon: mdi:light-switch-off
 
@@ -5234,7 +5234,7 @@ input_boolean:
     name: "Mostra o Nascondi gli Avvisi"
     icon: mdi:light-switch-off
 
-  vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc:                           # [CONFIGURAZIONE, 120 RICHIAMI] [INTERFACCIA, 43 RICHIAMI] [AUTOMAZIONE, 37 RICHIAMI] VERIFICA IL VALORE DI PERICOLOSITA' DEI SENZORE CO2 E VOC; SOLAMENTE; LA VMC VERRA' SI AVVIERA' IN AUTOMATICO SE VIENE ACCESO (ON), QUALORA I VALORI RISULTINO PERICOLOSI
+  vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc:                           # [CONFIGURAZIONE, 125 RICHIAMI] [INTERFACCIA, 43 RICHIAMI] [AUTOMAZIONE, 37 RICHIAMI] VERIFICA IL VALORE DI PERICOLOSITA' DEI SENZORE CO2 E VOC; SOLAMENTE; LA VMC VERRA' SI AVVIERA' IN AUTOMATICO SE VIENE ACCESO (ON), QUALORA I VALORI RISULTINO PERICOLOSI
     name: "VMC ON/OFF, in Funzione del Lim. CO₂ e/o VOC"
     icon: mdi:light-switch-off
 
@@ -5242,7 +5242,7 @@ input_boolean:
     name: "Spia Avvisi"
     icon: mdi:alert-rhombus-outline
 
-  vmc_master_opzioni_accendi_spegni_vmc_vs_umidita:                             # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 16 RICHIAMI] [AUTOMAZIONE, 27 RICHIAMI] VERIFICA IL VALORE DI PERICOLOSITA' DELL'UMIDITA' SETTATA; LA VMC VERRA' SI AVVIERA' IN AUTOMATICO SE VIENE ACCESO (ON), QUALORA IL VALORE RISULTI PERICOLOSO
+  vmc_master_opzioni_accendi_spegni_vmc_vs_umidita:                             # [CONFIGURAZIONE, 33 RICHIAMI] [INTERFACCIA, 16 RICHIAMI] [AUTOMAZIONE, 27 RICHIAMI] VERIFICA IL VALORE DI PERICOLOSITA' DELL'UMIDITA' SETTATA; LA VMC VERRA' SI AVVIERA' IN AUTOMATICO SE VIENE ACCESO (ON), QUALORA IL VALORE RISULTI PERICOLOSO
     name: "VMC ON/OFF, in Funzione dell'Umidità Interna"
     icon: mdi:light-switch-off
 ################### Fine Creazione Switch Booleani impiegati nell'Interfaccia Lovelace per mostrare o meno le Opzioni ####################################################################################
@@ -5251,95 +5251,95 @@ input_boolean:
     initial: false
     icon: mdi:human-handsup
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare la Velocità in caso di Black-Out e/o SUPERAMENTO DEL Set Lim. Δ Punto di Rugiada ##############################################################
-  vmc_master_spia_velocita_0:                                                   # [CONFIGURAZIONE, 221 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 385 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_0:                                                   # [CONFIGURAZIONE, 221 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 386 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI BLACK-OUT
     name: "Spia Velocità 0"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_1:                                                   # [CONFIGURAZIONE, 210 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 379 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_1:                                                   # [CONFIGURAZIONE, 210 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 380 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI BLACK-OUT
     name: "Spia Velocità 1"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_2:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 385 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_2:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 386 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI BLACK-OUT
     name: "Spia Velocità 2"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_3:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 385 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_3:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 386 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI BLACK-OUT
     name: "Spia Velocità 3"
     icon: mdi:memory
     
-  vmc_master_spia_velocita_4:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 385 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_4:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 386 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI BLACK-OUT
     name: "Spia Velocità 4"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_iperventilazione:                                    # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 385 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_iperventilazione:                                    # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 386 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI BLACK-OUT
     name: "Spia Velocità Iperventilazione"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_notturna:                                            # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 385 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_notturna:                                            # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 386 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI BLACK-OUT
     name: "Spia Velocità Notturna"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling:                                         # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 385 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_freecooling:                                         # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 386 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI BLACK-OUT
     name: "Spia Velocità Free Cool./Heat."
     icon: mdi:memory    
 
-  vmc_master_spia_calendario_lunedi_1:                                          # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL LUNEDì 1° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_lunedi_1:                                          # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL LUNEDì 1° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Lunedì 1°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_lunedi_2:                                          # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL LUNEDì 2° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_lunedi_2:                                          # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL LUNEDì 2° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Lunedì 2°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_martedi_1:                                         # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL MARTEDì 1° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_martedi_1:                                         # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL MARTEDì 1° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Martedì 1°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_martedi_2:                                         # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL MARTEDì 2° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_martedi_2:                                         # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL MARTEDì 2° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Martedì 2°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_mercoledi_1:                                       # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL MERCOLEDì 1° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_mercoledi_1:                                       # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL MERCOLEDì 1° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Mercoledì 1°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_mercoledi_2:                                       # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL MERCOLEDì 2° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_mercoledi_2:                                       # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL MERCOLEDì 2° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Mercoledì 2°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_giovedi_1:                                         # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL GIOVEDì 1° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_giovedi_1:                                         # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL GIOVEDì 1° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Giovedì 1°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_giovedi_2:                                         # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL GIOVEDì 2° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_giovedi_2:                                         # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL GIOVEDì 2° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Giovedì 2°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_venerdi_1:                                         # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL VENERDì 1° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_venerdi_1:                                         # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL VENERDì 1° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Venerdì 1°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_venerdi_2:                                         # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL VENERDì 2° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_venerdi_2:                                         # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL VENERDì 2° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Venerdì 2°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_sabato_1:                                          # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL SABATO 1° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_sabato_1:                                          # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL SABATO 1° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Sabato 1°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_sabato_2:                                          # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL SABATO 2° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_sabato_2:                                          # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL SABATO 2° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Sabato 2°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_domenica_1:                                        # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL DOMENICA 1° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_domenica_1:                                        # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL DOMENICA 1° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Domenica 1°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_domenica_2:                                        # [CONFIGURAZIONE, 82 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL DOMENICA 2° FASCIA DEL CALENDARIO
+  vmc_master_spia_calendario_domenica_2:                                        # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO SI E' ALL'INTERNO DEL DOMENICA 2° FASCIA DEL CALENDARIO
     name: "Spia all'interno del Calendario Domenica 2°"
     icon: mdi:memory
 
-  vmc_master_spia_calendario_black_out:                                         # [CONFIGURAZIONE, 173 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 227 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO UN BLACK-OUT INIZIA ALL'INTERNO DI UNA FASCIA DEL CALENDARIO (AL RITORNO DELLA CORRENTE LA VMC RIPARTE CON LA VELOCITA' DELLA FASCIA, ANCHE DOPO UN RIAVVIO DI HOME ASSISTANT)
+  vmc_master_spia_calendario_black_out:                                         # [CONFIGURAZIONE, 173 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 228 RICHIAMI] SENSORE TRACCIAMENTO, QUANDO UN BLACK-OUT INIZIA ALL'INTERNO DI UNA FASCIA DEL CALENDARIO (AL RITORNO DELLA CORRENTE LA VMC RIPARTE CON LA VELOCITA' DELLA FASCIA, ANCHE DOPO UN RIAVVIO DI HOME ASSISTANT)
     name: "Spia Black-Out all'interno del Calendario"
     icon: mdi:memory
 
@@ -5347,43 +5347,43 @@ input_boolean:
     name: "Spia Comando non eseguito all'interno del Calendario"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_0_un_solo_avvio:                                     # [CONFIGURAZIONE, 66 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 269 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_0_un_solo_avvio:                                     # [CONFIGURAZIONE, 67 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 271 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 0 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_1_un_solo_avvio:                                     # [CONFIGURAZIONE, 78 RICHIAMI] [INTERFACCIA, 28 RICHIAMI] [AUTOMAZIONE, 282 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 1, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_1_un_solo_avvio:                                     # [CONFIGURAZIONE, 79 RICHIAMI] [INTERFACCIA, 28 RICHIAMI] [AUTOMAZIONE, 284 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 1, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 1 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_2_un_solo_avvio:                                     # [CONFIGURAZIONE, 78 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 279 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 2, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_2_un_solo_avvio:                                     # [CONFIGURAZIONE, 79 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 281 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 2, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 2 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_3_un_solo_avvio:                                     # [CONFIGURAZIONE, 78 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 279 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 3, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_3_un_solo_avvio:                                     # [CONFIGURAZIONE, 79 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 281 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 3, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 3 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_4_un_solo_avvio:                                     # [CONFIGURAZIONE, 78 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 279 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 4, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_4_un_solo_avvio:                                     # [CONFIGURAZIONE, 79 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 281 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 4, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 4 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_iperventilazione_un_solo_avvio:                      # [CONFIGURAZIONE, 78 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 279 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' IPERVENTILAZIONE, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_iperventilazione_un_solo_avvio:                      # [CONFIGURAZIONE, 79 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 281 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' IPERVENTILAZIONE, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità Iperventilazione 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_notturna_un_solo_avvio:                              # [CONFIGURAZIONE, 78 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 279 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' NOTTURNA, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_notturna_un_solo_avvio:                              # [CONFIGURAZIONE, 79 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 281 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' NOTTURNA, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità notturna 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_un_solo_avvio:                           # [CONFIGURAZIONE, 112 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 286 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_freecooling_un_solo_avvio:                           # [CONFIGURAZIONE, 113 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 288 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità freecooling 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling: # [CONFIGURAZIONE, 90 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 263 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE COOLING
+  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling: # [CONFIGURAZIONE, 91 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 263 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE COOLING
     name: "Spia su Programmazione Velocità Free Cooling 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating: # [CONFIGURAZIONE, 114 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 261 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE HEATING
+  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating: # [CONFIGURAZIONE, 115 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 261 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE HEATING
     name: "Spia su Programmazione Velocità Free Heating 1° Avvio"
     icon: mdi:memory
 
@@ -5425,7 +5425,7 @@ input_boolean:
 ################### Fine Creazione Switch Booleani impiegati nell'Automazione, per valutare la Velocità in caso di Black-Out e/o SUPERAMENTO DEL Set Lim. Δ Punto di Rugiada ##############################################
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare gli inquinanti CO2 e VOC ##############################################
 
-  vmc_master_spia_co2_o_voc:                                                    # [CONFIGURAZIONE, 156 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 321 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC
+  vmc_master_spia_co2_o_voc:                                                    # [CONFIGURAZIONE, 157 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 322 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC
     name: "Spia Inquinanti CO₂ e/o VOC"
     icon: mdi:memory
 
@@ -5474,7 +5474,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare CONGELAMENTO ############################
 
-  vmc_master_congelamento_verifica_soglia_valore_spia:                          # [CONFIGURAZIONE, 199 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 320 RICHIAMI] SENSORE TRACCIAMENTO CONGELAMENTO
+  vmc_master_congelamento_verifica_soglia_valore_spia:                          # [CONFIGURAZIONE, 199 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 321 RICHIAMI] SENSORE TRACCIAMENTO CONGELAMENTO
     name: "Spia VMC Congelamento ≤ -18 [°C] Temp. Esterna ?"
     icon: mdi:memory
 
@@ -5514,7 +5514,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare UMIDITA' ############################
 
-  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 47 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 79 RICHIAMI] SENSORE TRACCIAMENTO umidità
+  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 48 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 79 RICHIAMI] SENSORE TRACCIAMENTO umidità
     name: "Spia VMC Umidità"
     icon: mdi:memory
 
@@ -5522,7 +5522,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare DIFFERENZA DI TEMPERATURA ############################
 
-  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 228 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 327 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 228 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 328 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia VMC Sensori Int. Δ Temp. > 23 [°C] ?"
     icon: mdi:memory
 
@@ -39294,6 +39294,12 @@ automation:
       ripristino di fine allerta tiene la velocità scelta durante l'allerta (per l'Umidità anche già memorizzata). Un
       tasto della finestra Telecomando premuto nello stesso istante in cui parte il ripristino di fine allerta invece
       vale, per tutte le allerte e anche con la velocità dell'allerta (conta l'ultimo tasto premuto).
+      Non rimanda nemmeno se, più di 0,1 secondi dopo la scelta, si spegne l'interruttore di una funzione che in quel
+      momento comandava la VMC (Lim. Δ Punto di Rugiada, Umidità, Inquinanti, Free Cool./Heat., Calendario), anche se
+      poi viene riacceso: la disattivazione porta la VMC a Velocità 0 e azzera le memorie della funzione, compresa la
+      scelta, anche segnata per il Lim. Δ Punto di Rugiada o con il tasto della finestra Telecomando ancora in viaggio
+      verso la VMC; un tasto premuto nello stesso decimo di secondo dello spegnimento vale come premuto dopo e si
+      rimanda.
       I tempi dell'automazione non cambiano.
     mode: restart
     triggers:
@@ -39343,6 +39349,18 @@ automation:
         or codice == '00000' and allerta_scelta == 'pdr'
         and not is_state('sensor.vmc_master_punto_di_rugiada_verifica_confronto', "Se ne sconsiglia l'impiego")
         or avvio_umidita) and trigger.to_state.state.split('|')[2] == 'scheda' }}
+      interruttori_alla_scelta: >-                                              # 10.3.15 GIRO 7 (D-G2; QG4, PROPOSTA A): INTERRUTTORI ACCESI DELLE FUNZIONI CHE COMANDANO LA VMC AL MOMENTO DELLA SCELTA; SPENTI PIU' DI 0,1 SECONDI DOPO LA SCELTA (ANCHE CON UN TASTO DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO, QG4 = A) LA SCELTA NON SI RIMANDA
+        {%- set ns = namespace(l=[]) -%}
+        {%- for e, comanda in [['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', is_state('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'on')],
+          ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita', is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on')],
+          ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc', is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')],
+          ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating', is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'on')],
+          ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling', is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'on')],
+          ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', is_state('input_boolean.vmc_master_spia_calendario_lunedi_1', 'on') or is_state('input_boolean.vmc_master_spia_calendario_lunedi_2', 'on') or is_state('input_boolean.vmc_master_spia_calendario_martedi_1', 'on') or is_state('input_boolean.vmc_master_spia_calendario_martedi_2', 'on') or is_state('input_boolean.vmc_master_spia_calendario_mercoledi_1', 'on') or is_state('input_boolean.vmc_master_spia_calendario_mercoledi_2', 'on') or is_state('input_boolean.vmc_master_spia_calendario_giovedi_1', 'on') or is_state('input_boolean.vmc_master_spia_calendario_giovedi_2', 'on') or is_state('input_boolean.vmc_master_spia_calendario_venerdi_1', 'on') or is_state('input_boolean.vmc_master_spia_calendario_venerdi_2', 'on') or is_state('input_boolean.vmc_master_spia_calendario_sabato_1', 'on') or is_state('input_boolean.vmc_master_spia_calendario_sabato_2', 'on') or is_state('input_boolean.vmc_master_spia_calendario_domenica_1', 'on') or is_state('input_boolean.vmc_master_spia_calendario_domenica_2', 'on')]] -%}
+          {%- if comanda and is_state(e, 'on') -%}{%- set ns.l = ns.l + [e] -%}{%- endif -%}
+        {%- endfor -%}
+        {{ ns.l }}
+      pdr_acceso_alla_scelta: "{{ is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', 'on') }}"  # 10.3.15 GIRO 7 (D-G2): PER LA SCELTA SEGNATA PER IL LIM. Δ PDR INIZIATO DOPO LA SCELTA
     actions:
       - alias: >-
           Nessun comando dell'automazione con un'altra velocità in viaggio all'avvio, o velocità dell'allerta scelta
@@ -39606,6 +39624,12 @@ automation:
             'delta': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_delta_temp_verifica_soglia_valore',
             'pdr': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_un_solo_avvio'}.get(allerta_ora, '') }}
           segna_subito: "{{ nuovi | length > 0 and allerta_ora != '' and not is_state(memoria_ora, 'on') }}"
+          interruttore_spento_dopo_la_scelta: >-                                # 10.3.15 GIRO 7 (D-G2; QG4, PROPOSTA A): INTERRUTTORE DI UNA FUNZIONE CHE COMANDAVA LA VMC ALLA SCELTA SPENTO PIU' DI 0,1 SECONDI DOPO LA SCELTA (ANCHE SE GIA' RIACCESO): LA DISATTIVAZIONE HA PORTATO LA VMC A VELOCITA' 0 E AZZERATO LE MEMORIE, LA SCELTA NON SI RIMANDA (NELLO STESSO DECIMO IL TASTO VALE COME PREMUTO DOPO E SI RIMANDA)
+            {%- set ns = namespace(spento=false) -%}
+            {%- for e, s in [['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', states.input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr], ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita', states.input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita], ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc', states.input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc], ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating', states.input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating], ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling', states.input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling], ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', states.input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario]] -%}
+              {%- if (e in interruttori_alla_scelta) and s is not none and ((as_timestamp(s.last_changed, 0) - ts_scelta) | round(1)) > 0.1 -%}{%- set ns.spento = true -%}{%- endif -%}
+            {%- endfor -%}
+            {{ ns.spento }}
           fine_con_la_scelta: >-                                                # 10.3.15 (G1-DELTA): Δ TEMP. O LIM. Δ PDR NELL'ATTESA DELLA FINE (SENSORE RIENTRATO, ALLERTA NON ANCORA FINITA) CON LA SCELTA GIA' MEMORIZZATA: LA MANDA IL RIPRISTINO DI FINE ALLERTA, NON IL RIMANDO
             {{ is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off') and (allerta_ora == ''
             and states('sensor.vmc_master_delta_temp_verifica_soglia') != 'Si'
@@ -39643,14 +39667,20 @@ automation:
         continue_on_timeout: true
       - alias: >-
           La VMC è tornata alla velocità del comando in viaggio o nuovo (la scelta è stata cancellata), o la scelta si
-          segna per l'allerta iniziata dopo la scelta; la VMC è ON-Line e senza Black-Out
+          segna per l'allerta iniziata dopo la scelta; la VMC è ON-Line e senza Black-Out; nessun interruttore di una
+          funzione che comandava la VMC al momento della scelta (Lim. Δ Punto di Rugiada, Umidità, Inquinanti, Free
+          Cool./Heat., Calendario) spento più di 0,1 secondi dopo la scelta, anche se poi riacceso: la disattivazione
+          porta la VMC a Velocità 0 e azzera le memorie della funzione, compresa la scelta, anche con il tasto della
+          finestra Telecomando ancora in viaggio verso la VMC (un tasto premuto nello stesso decimo di secondo dello
+          spegnimento vale come premuto dopo e si rimanda) [Foglio Logiche A27]
         condition: template
-        value_template: >-
+        value_template: >-                                                      # 10.3.15 GIRO 7 (D-G2; QG4, PROPOSTA A): NON CON L'INTERRUTTORE DELLA FUNZIONE SPENTO DOPO LA SCELTA
           {%- set letta = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -%}
           {{ (segna_subito or letta in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] and (letta | int) in attesi)
           and is_state('sensor.vmc_master_status_ip_interfaccia', 'ON-Line')
           and is_state('binary_sensor.vmc_master_black_out_rilevato', 'off')
-          and states('input_text.vmc_master_ultima_scelta_utente') == trigger.to_state.state }}
+          and states('input_text.vmc_master_ultima_scelta_utente') == trigger.to_state.state
+          and not interruttore_spento_dopo_la_scelta }}
       - variables:
           allerta: >-
             {%- set letta = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -%}
@@ -39844,11 +39874,24 @@ automation:
                         'input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore']
                         | reject('eq', memoria) | join(',') }}
       - alias: >-
+          Interruttore di una funzione che comandava la VMC al momento della scelta, o del Lim. Δ Punto di Rugiada per cui
+          la scelta era segnata, spento più di 0,1 secondi dopo la scelta (anche durante l'attesa della memoria
+          dell'allerta) [Foglio Logiche A27]
+        variables:
+          interruttore_spento_dopo_la_scelta: >-                                # 10.3.15 GIRO 7 (D-G2; QG4, PROPOSTA A): DI NUOVO DOPO L'ATTESA DELLA MEMORIA DELL'ALLERTA (PRIMA LA SCELTA SEGNATA PER IL LIM. Δ PDR SI RIMANDAVA ALLO SPEGNIMENTO DEL SUO INTERRUTTORE)
+            {%- set ns = namespace(spento=false) -%}
+            {%- for e, s in [['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', states.input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr], ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita', states.input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita], ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc', states.input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc], ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating', states.input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating], ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling', states.input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling], ['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario', states.input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario]] -%}
+              {%- if (e in interruttori_alla_scelta or e == 'input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr' and allerta == 'pdr' and pdr_acceso_alla_scelta) and s is not none and ((as_timestamp(s.last_changed, 0) - ts_scelta) | round(1)) > 0.1 -%}{%- set ns.spento = true -%}{%- endif -%}
+            {%- endfor -%}
+            {{ ns.spento }}
+      - alias: >-
           Nessuna di queste allerte in corso con la VMC alla sua velocità, o allerta finita prima di memorizzare la scelta
           -> la scelta si rimanda; scelta memorizzata dall'allerta, allerta ancora in corso o Congelamento in corso (Δ Temp.
-          in corso, con il Lim. Δ PdR segnato) -> niente da rimandare
+          in corso, con il Lim. Δ PdR segnato) -> niente da rimandare; allerta finita perché è stato spento il suo
+          interruttore (o quello della funzione che comandava la VMC alla scelta) -> niente da rimandare: la disattivazione
+          azzera le memorie, compresa la scelta [Foglio Logiche A27]
         condition: template
-        value_template: >-
+        value_template: >-                                                      # 10.3.15 GIRO 7 (D-G2): NON DOPO LO SPEGNIMENTO DELL'INTERRUTTORE
           {%- set congelamento = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
             or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
           {%- set delta = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
@@ -39868,8 +39911,8 @@ automation:
               and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', 'on')
               and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off') -%}
           {%- endif -%}
-          {{ allerta == '' or (not is_state(memoria, 'on') and not in_corso and (allerta == 'congelamento' or not congelamento)
-          and (allerta != 'pdr' or not delta)) }}
+          {{ (allerta == '' or (not is_state(memoria, 'on') and not in_corso and (allerta == 'congelamento' or not congelamento)
+          and (allerta != 'pdr' or not delta))) and not interruttore_spento_dopo_la_scelta }}
       - variables:
           inizio: "{{ as_timestamp(now()) | round(1) }}"
           contemporanei: "{{ [] }}"
