@@ -95,8 +95,10 @@ from .traduci_jinja import NonTraducibile
 # ordine, a quelli dell'unione con F2: controllato modello per modello con il test temporaneo di F2).
 # 10.3.14 (verifica finale, W-2 e W-3): il modello nuovo del Rimando della Scelta (``zero_vista`` del primo giro) sposta
 # di 1 dal quinto all'ultimo (stessi testi).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0402", "m0409", "m0413", "m0414", "m0417", "m0418", "m0451",
-              "m0963", "m1132"]
+# 10.3.15 (giri 1-5): i modelli nuovi spostano gli indici e 3 modelli nuovi leggono un timer (conteggio aggiornato
+# con il package di bff459f).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0403", "m0411", "m0415", "m0416", "m0421", "m0423", "m0424",
+              "m0459", "m0848", "m0995", "m0999", "m1175"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
@@ -133,7 +135,9 @@ async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
     # 10.3.12: + 3 is_state del Rimando della Scelta (la memoria dell'allerta, m0382, m0385, m0386);
     # 10.3.12 (audit 10.3.12, A1-N7): + 2, la memoria della nuova allerta (m0386, m0387); A1-N3: + 1, la
     # memoria dell'allerta in corso dopo un comando nuovo (m0382)
-    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 9}
+    # 10.3.15 (giri 1-5): + 3 is_state con l'entità composta nel modello (non si sa prima se è un timer), nei 3 modelli
+    # nuovi instradati
+    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 12}
     assert "c.timer." not in modelli
 
     # nient'altro: tolte le differenze contate, il testo è lo stesso

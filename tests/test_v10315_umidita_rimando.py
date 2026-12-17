@@ -200,11 +200,13 @@ async def test_rilievo_condizione_uguale_nel_motore_nativo(hass: HomeAssistant, 
 
 # ------------------------------------------------------------------------------------------------ evento in coda
 @pytest.mark.parametrize("avvio", [1, 3, 6])
-async def test_rilievo_evento_in_coda_della_lettura_vecchia(hass: HomeAssistant, avvio: int) -> None:
+async def test_rilievo_evento_in_coda_della_lettura_vecchia(hass: HomeAssistant, avvio: int, freezer) -> None:
     """A|UMID|s0|a3|L3.7|press|0|42.5: Umidità partita da Velocità 0, l'evento della Velocità 0 letta dall'avvio (4 s,
     trigger a 42,0 s) resta in coda dietro al ciclo del comando di avvio e arriva il suo turno a 43,05 s, quando la VMC
     è di nuovo letta a 0 da 0,05 s per la Velocità 0 scelta dall'utente (letta a 43,0 s): non vale, nessun comando (su
-    6483abf riavviava subito la VMC alla velocità di avvio, e il Rimando della Scelta poi rimandava lo 0)."""
+    6483abf riavviava subito la VMC alla velocità di avvio, e il Rimando della Scelta poi rimandava lo 0).
+    Orologio fermo (``freezer``): con la copertura su GitHub la preparazione dell'automazione può durare più dei 3,5 s
+    della condizione, e la lettura «da 0,05 s» diventava una lettura vecchia (prova che falliva solo lì)."""
     stati = _stati(hass, 0, 0, "0|-0.05|lettura", invio=-5.05, lettura=-0.05, avvio=avvio)
     assert await _esegui_trigger(hass, TRIGGER[0], stati) == []
 
