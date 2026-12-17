@@ -112,9 +112,7 @@ CLASSI = {
     'D': D.DESCRIZIONE,
     'E': E.DESCRIZIONE,
     'F': FB.DESCRIZIONE,
-    'G': ("Interruttori (proposta): spegnimento di ogni interruttore a ogni istante di una allerta; punto 10: Velocità 0 "
-          "nello stesso decimo di un comando del Lim. Δ PdR o della Free con gli Inquinanti, VMC lenta con "
-          "ripetizione. Non ancora elencabile."),
+    'G': G.DESCRIZIONE,
     'P': P.DESCRIZIONE,
 }
 
@@ -167,6 +165,8 @@ def conta(classe):
         return E.conta()
     if classe == 'F':
         return FB.conta()
+    if classe == 'G':
+        return G.conta()
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -220,6 +220,8 @@ def indice(id_caso):
         return E.indice(id_caso)
     if p[0] == 'F':
         return FB.indice(id_caso)
+    if p[0] == 'G':
+        return G.indice(id_caso)
     if p[0] != 'A' or len(p) not in (6, 8):
         raise KeyError(id_caso)
     A, s0, av, L = p[1], int(p[2][1:]), int(p[3][1:]), float(p[4][1:])
@@ -253,6 +255,8 @@ def caso_da_id(id_caso):
         return E.caso_da_id(id_caso)
     if id_caso.startswith('F|'):
         return FB.caso_da_id(id_caso)
+    if id_caso.startswith('G|'):
+        return G.caso_da_id(id_caso)
     c = _caso_A(indice(id_caso))
     if c['id'] != id_caso:
         raise KeyError(id_caso)
@@ -276,6 +280,8 @@ def elenca(classe, da=0, a=None):
         yield from E.elenca(da, a)
     if classe == 'F':
         yield from FB.elenca(da, a)
+    if classe == 'G':
+        yield from G.elenca(da, a)
         return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')
@@ -302,6 +308,8 @@ def sottoclasse(caso):
         return E.sottoclasse(caso)
     if caso['classe'] == 'F':
         return FB.sottoclasse(caso)
+    if caso['classe'] == 'G':
+        return G.sottoclasse(caso)
     return caso['classe']
 
 
@@ -326,6 +334,8 @@ def scenario(caso):
         return E.scenario(caso)
     if caso['classe'] == 'F':
         return FB.scenario(caso)
+    if caso['classe'] == 'G':
+        return G.scenario(caso)
     if caso['classe'] != 'A':
         raise NotImplementedError(caso['classe'])
     A, s0, av, L = caso['A'], caso['s0'], caso['avvio'], caso['L']
@@ -372,6 +382,8 @@ def valuta(caso, grezzo):
         return E.valuta(caso, grezzo)
     if caso.get('classe') == 'F':
         return FB.valuta(caso, grezzo)
+    if caso.get('classe') == 'G':
+        return G.valuta(caso, grezzo)
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)

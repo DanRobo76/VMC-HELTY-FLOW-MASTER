@@ -34,6 +34,8 @@ riepilogo» è rosso).
 | `dominio_e.py`, `modello_e.py` | Classe E (Calendario, giro 6: 2° Fascia di giovedì 23:55-23:57 o 23:58-23:59 a cavallo della mezzanotte, una allerta che la fascia attraversa all'inizio, alla fine, tutta o per niente, interruttore del Calendario ON/OFF, una scelta intorno ai comandi, spazzata dell'avvio dell'allerta a 0,1 s; 276.768 casi; punti da decidere QE2, QE3, QE4, QE6, QE7 in `modello_e`); agganci in `dominio.py`, orologio della classe con `dominio.orologio` |
 
 | `dominio_f.py`, `modello_f.py` | Classe F (Black-Out, Foglio A23 e A27: VMC OFF-Line per 10/30/60 s a ogni istante di 0,1 s di una allerta, oppure scelta prima del ripristino, 545.664 casi; punti da decidere QF1-QF4 in `modello_f.DOMANDE`); agganci in `dominio.py` |
+
+| `dominio_g.py`, `modello_g.py` | Classe G (interruttori delle funzioni, 433.846 casi: A27 «INTERRUTTORI», A21 N.B., voce 17, «SALVO INQUINANTI»; punti da decidere QG1-QG4 in `modello_g.DOMANDE`); agganci in `dominio.py` |
 | `modello_scelte.py` | le scelte sui punti da decidere della Classe B e della Classe P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giro 5) |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
@@ -107,6 +109,20 @@ Su GitHub: input `classi` = `E:10` (10 lotti di circa 27.700 casi) oppure `E:aut
 ### Classe F (Black-Out)
 
 Sottoclasse S (272.664 casi): allerta in {nessuna, Congelamento, Δ Temp., Inquinanti CO₂, Lim. Δ PdR, Umidità} con i tempi della Classe A, VMC OFF-Line da ogni istante di 0,1 s della griglia della Classe A per D in {10, 30, 60} s, s0 in 0..6, VMC 0,5/3,7 s, VMC finta che al ritorno si riaccende alla Velocità 1 o alla velocità di prima; id `F|S|<allerta>|s<s0>|L<L>|D<D>|<V1 o R>|<inizio del Black-Out>`. Sottoclasse C (273.000 casi): allerta in corso, Black-Out da 60,0 s per 10 o 60 s, nessuna scelta o velocità 0..6 dalla finestra Telecomando o dall'App a t_ret + {0,5; 2; 5; 10; 20} s e a ogni istante di 0,1 s da t_ret + 35 a t_ret + 46 s (il ripristino misurato è a t_ret + 41,05 s); id `F|C|<allerta>|s<s0>|L<L>|D<D>|V1|<card_u o press>|<velocità>|<istante>` (o `|-`). Sottoclasse per i conti: `F/S/<allerta>/D<D>/<fase del Black-Out>` e `F/C/<allerta>/D<D>/<presto o ripristino>`. Su GitHub: input `classi` = `F:20` (20 lotti di circa 27.300 casi; 0,25 s di CPU per caso misurati in locale, circa 30 minuti per lotto con 4 CPU) oppure `F:auto` (4 lotti).
+
+### Classe G (interruttori)
+
+Interruttore della funzione di una allerta spento a ogni istante di 0,1 s e riacceso 4 s dopo (dominio_g.py,
+modello_g.py; giro 6). Allerte con un interruttore che il simulatore fa partire da sole: Inquinanti CO₂, Inquinanti VOC,
+Lim. Δ PdR, Umidità (sensori, istanti e durate della Classe A); s0 in 0..6; Umidità con le 4 velocità di avvio; VMC
+0,5/3,7 s; nessuna scelta prima, oppure un tasto della finestra Telecomando con la velocità 0..6 6 s dopo il comando
+d'avvio (griglia da 0,1 s dopo il tasto). Sottoclasse «SALVO INQUINANTI» (A27): le due allerte della Classe P (SI_IP,
+SI_PI), interruttore del Lim. Δ PdR spento a ogni istante da 1 s prima del sensore del PdR a 6 s dopo il suo comando di
+fine e riacceso dopo il rientro del PdR. id `G|<A>|s<s0>|a<avvio>|L<L>|<-|c<c>>|<istante>` (es. `G|CO2|s3|a2|L0.5|-|24.3`,
+`G|UMID|s0|a3|L3.7|c4|50.1`, `G|SI_PI|s3|a2|L3.7|-|42.0`), sottoclasse `G/<A>/<senza|scelta>/<fase dell'istante>`.
+Free Cool./Heat. e Calendario (interruttori e resto del punto 10) restano fuori: servono le classi D ed E. Su GitHub:
+input `classi` = `G:15` (15 lotti di circa 28.900 casi; 0,18 s reali per caso con 1 processo misurati sul campione del
+giro 6, circa 25 minuti per lotto con 4 processi) oppure `G:auto` (3 lotti di circa 144.600 casi).
 
 ### Scelte sui punti da decidere (giro 5)
 
