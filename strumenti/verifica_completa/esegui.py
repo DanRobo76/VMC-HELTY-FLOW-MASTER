@@ -348,7 +348,7 @@ class Simulatore:
     """Home Assistant avviato una volta (come runner.run_all del simulatore, modalità lean del banco), poi un
     processo figlio per caso."""
 
-    def __init__(self, sim, cfg):
+    def __init__(self, sim, cfg, inizio=None):
         self.sim, self.cfg = sim, cfg
         if sim not in sys.path:
             sys.path.insert(0, sim)
@@ -362,6 +362,8 @@ class Simulatore:
         import vclock
         import fakevmc
         self.runner, self.simlib, self.vclock = runner, simlib, vclock
+        if inizio is not None:           # orologio della classe (dominio.orologio, es. Classe E: la sera)
+            vclock.START_EPOCH[0] = inizio
         # lean (come il banco): la traccia completa non si esporta
         tracce.Traccia.esporta = lambda self_, t0: ([], {})
         tracce.comprimi = lambda d: ''
@@ -624,7 +626,8 @@ def main(argv=None):
             cfg = prepara_configurazione(sim, repo, a.cfg and os.path.abspath(a.cfg), tmp, log)
             lotto.sessione['configurazione_s'] = round(ora() - t, 2)
             t = ora()
-            simulatore = Simulatore(sim, cfg)
+            orologio = getattr(dom, 'orologio', None)
+            simulatore = Simulatore(sim, cfg, orologio(a.classe) if orologio else None)
             simulatore.grezzi_tutti = a.grezzi_tutti
             lotto.sessione['avvio_s'] = round(ora() - t, 2)
         except BaseException as e:  # noqa: BLE001
