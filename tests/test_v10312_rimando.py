@@ -372,8 +372,10 @@ async def test_rimando_modelli_del_segno(hass: HomeAssistant, allerta: str) -> N
     allerta o con l'allerta finita prima della memoria."""
     m = _modelli_del_segno()
     memoria = MEMORIE[allerta].format("3")
+    # 10.3.15 giro 7 (g7-g, D-G2): la condizione del rimando guarda anche ``interruttore_spento_dopo_la_scelta``, la
+    # variabile del passo prima (qui nessun interruttore spento dopo la scelta)
     v = {"allerta": allerta, "memoria": memoria, "trigger": {"to_state": _Stato("00003|100.0|scheda")},
-         "repeat": {"index": 1}, "superiore": ""}
+         "repeat": {"index": 1}, "superiore": "", "interruttore_spento_dopo_la_scelta": False}
     _allerta_in_corso(hass, allerta, IMPOSTA[allerta])
     assert _vero(hass, m["se"], v) is True
     assert _vero(hass, m["se"], {**v, "allerta": ""}) is False

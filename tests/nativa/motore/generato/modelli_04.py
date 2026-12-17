@@ -945,30 +945,42 @@ def m0403(c, V):
 
 
 def m0404(c, V):
+    # {%- set ns = namespace(spento=false) -%} {%- for e, s in [['input_boolean.vmc_master_op...
+    v_ns = J.MANCANTE
+    _o = []
+    v_ns = J.namespace(spento=False)
+    for (v_e_1, v_s_1, ) in [[c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), c.oggetto(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'))], [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita'), c.oggetto(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita'))], [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc'), c.oggetto(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc'))], [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'), c.oggetto(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'))], [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'), c.oggetto(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'))], [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'), c.oggetto(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'))]]:
+        if (((v_e_1 in V['interruttori_alla_scelta']) and (not J.t_none(v_s_1))) and (J.f_round((J.as_timestamp(J.attributo(v_s_1, 'last_changed'), 0) - V['ts_scelta']), 1) > 0.1)):
+            J.imposta_ns(J.leggi(v_ns, 'ns'), 'spento', True)
+    _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'spento')))
+    return ''.join(_o)
+
+
+def m0405(c, V):
     # {{ is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off') and (allerta_ora == '' an...
     _o = []
     _o.append(J.testo((c.is_state(c.N('input_boolean.vmc_master_spia_co2_o_voc'), 'off') and (((((V['allerta_ora'] == '') and (c.states(c.N('sensor.vmc_master_delta_temp_verifica_soglia')) != 'Si')) and c.is_state(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia'), 'on')) and c.is_state(J.concat(c.N('input_boolean.vmc_master_spia_velocita_'), V['chiave'], '_delta_temp_verifica_soglia_valore'), 'on')) or ((((V['allerta_scelta'] == 'pdr') and (V['allerta_ora'] == '')) and (c.states(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto')) != "Se ne sconsiglia l'impiego")) and c.is_state(J.concat(c.N('input_boolean.vmc_master_spia_velocita_'), V['chiave'], '_un_solo_avvio'), 'on'))))))
     return ''.join(_o)
 
 
-def m0405(c, V):
+def m0406(c, V):
     # {{ segna_subito or (as_timestamp(now()) - ultimo >= 8 and (nuovi | length == 0 or (alle...
     _o = []
     _o.append(J.testo((V['segna_subito'] or (((J.as_timestamp(c.now()) - V['ultimo']) >= 8) and ((J.f_length(V['nuovi']) == 0) or (((V['allerta_ora'] == '') and (V['allerta_scelta'] != '')) and (not V['fine_con_la_scelta'])))))))
     return ''.join(_o)
 
 
-def m0406(c, V):
+def m0407(c, V):
     # {{ states('sensor.vmc_master_status_ventola') in ['unavailable', 'unknown', ''] or stat...
     _o = []
     _o.append(J.testo(((c.states(c.N('sensor.vmc_master_status_ventola')) in ['unavailable', 'unknown', '']) or (c.states(c.N('sensor.vmc_master_status_ventola_memorizzata')) == c.states(c.N('sensor.vmc_master_status_ventola'))))))
     return ''.join(_o)
 
 
-def m0407(c, V):
+def m0408(c, V):
     # {%- set letta = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -...
     v_letta = J.MANCANTE
     _o = []
     v_letta = J.elemento((J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_status_ventola')), 'split'), ',') + ['', '']), 1)
-    _o.append(J.testo(((((V['segna_subito'] or ((J.leggi(v_letta, 'letta') in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']) and (J.f_int(J.leggi(v_letta, 'letta')) in V['attesi']))) and c.is_state(c.N('sensor.vmc_master_status_ip_interfaccia'), 'ON-Line')) and c.is_state(c.N('binary_sensor.vmc_master_black_out_rilevato'), 'off')) and (c.states(c.N('input_text.vmc_master_ultima_scelta_utente')) == J.attributo(J.attributo(V['trigger'], 'to_state'), 'state')))))
+    _o.append(J.testo((((((V['segna_subito'] or ((J.leggi(v_letta, 'letta') in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']) and (J.f_int(J.leggi(v_letta, 'letta')) in V['attesi']))) and c.is_state(c.N('sensor.vmc_master_status_ip_interfaccia'), 'ON-Line')) and c.is_state(c.N('binary_sensor.vmc_master_black_out_rilevato'), 'off')) and (c.states(c.N('input_text.vmc_master_ultima_scelta_utente')) == J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'))) and (not V['interruttore_spento_dopo_la_scelta']))))
     return ''.join(_o)
