@@ -23,6 +23,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modello as M  # noqa: E402
 import dominio_p as P  # noqa: E402  (Classe P, punto 10: dominio_p.py, modello_p.py)
+import dominio_f as FB  # noqa: E402  (Classe F, Black-Out: dominio_f.py, modello_f.py)
 
 # --------------------------------------------------------------------------------------------- Classe A
 ALLERTE = ['NESSUNA', 'CONG', 'DELTA', 'CO2', 'VOC', 'PDR', 'UMID']
@@ -113,8 +114,7 @@ CLASSI = {
           "con una allerta e una scelta. Non ancora elencabile."),
     'E': ("Calendario (proposta): fascia che inizia/finisce prima, durante, dopo una allerta (anche a cavallo della "
           "mezzanotte, punto 9), con una scelta. Non ancora elencabile."),
-    'F': ("Black-Out (proposta): VMC OFF-Line per 10-60 s a istanti di 0,1 s rispetto a una allerta, con una scelta "
-          "prima del ripristino. Non ancora elencabile."),
+    'F': FB.DESCRIZIONE,
     'G': ("Interruttori (proposta): spegnimento di ogni interruttore a ogni istante di una allerta; punto 10: Velocità 0 "
           "nello stesso decimo di un comando del Lim. Δ PdR o della Free con gli Inquinanti, VMC lenta con "
           "ripetizione. Non ancora elencabile."),
@@ -143,7 +143,7 @@ def _conta_B():
 
 
 # conti delle classi proposte (formule dichiarate nel rapporto; None = non ancora fissata)
-_CONTI_PROPOSTI = {'B': _conta_B, 'C': None, 'D': None, 'E': None, 'F': None, 'G': None}
+_CONTI_PROPOSTI = {'B': _conta_B, 'C': None, 'D': None, 'E': None, 'G': None}
 
 
 def conta(classe):
@@ -154,6 +154,8 @@ def conta(classe):
         return _B().conta()
     if classe == 'P':
         return P.conta()
+    if classe == 'F':
+        return FB.conta()
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -199,6 +201,8 @@ def indice(id_caso):
     p = id_caso.split('|')
     if p[0] == 'P':
         return P.indice(id_caso)
+    if p[0] == 'F':
+        return FB.indice(id_caso)
     if p[0] != 'A' or len(p) not in (6, 8):
         raise KeyError(id_caso)
     A, s0, av, L = p[1], int(p[2][1:]), int(p[3][1:]), float(p[4][1:])
@@ -224,6 +228,8 @@ def caso_da_id(id_caso):
         return _B().caso_da_id(id_caso)
     if id_caso.startswith('P|'):
         return P.caso_da_id(id_caso)
+    if id_caso.startswith('F|'):
+        return FB.caso_da_id(id_caso)
     c = _caso_A(indice(id_caso))
     if c['id'] != id_caso:
         raise KeyError(id_caso)
@@ -237,6 +243,9 @@ def elenca(classe, da=0, a=None):
         return
     if classe == 'P':
         yield from P.elenca(da, a)
+        return
+    if classe == 'F':
+        yield from FB.elenca(da, a)
         return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')
@@ -255,6 +264,8 @@ def sottoclasse(caso):
         return _B().sottoclasse(caso)
     if caso['classe'] == 'P':
         return P.sottoclasse(caso)
+    if caso['classe'] == 'F':
+        return FB.sottoclasse(caso)
     return caso['classe']
 
 
@@ -264,6 +275,8 @@ def scenario(caso):
         return _B().scenario(caso)
     if caso['classe'] == 'P':
         return P.scenario(caso)
+    if caso['classe'] == 'F':
+        return FB.scenario(caso)
     if caso['classe'] != 'A':
         raise NotImplementedError(caso['classe'])
     A, s0, av, L = caso['A'], caso['s0'], caso['avvio'], caso['L']
@@ -302,6 +315,8 @@ def valuta(caso, grezzo):
         return _B().valuta(caso, grezzo)
     if caso.get('classe') == 'P':
         return P.valuta(caso, grezzo)
+    if caso.get('classe') == 'F':
+        return FB.valuta(caso, grezzo)
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)
