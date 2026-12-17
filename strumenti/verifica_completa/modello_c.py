@@ -398,6 +398,12 @@ def _noto(caso, F, t, src, c):
     for tt, v, s in F.cmd:
         if s == 'ha' and tt <= t + 1e-9 and tt + L > t + 1e-9:
             th = max(th, tt + L)
+    for tt, v, s in F.cmd:
+        # A27 N.B. «QUANDO IL COMANDO E' ARRIVATO LA SCELTA VIENE RIMANDATA» (dopo il giro di conferma, R_P23): la
+        # scelta rimandata vale dall'arrivo del rimando
+        if s == 'ha' and v == c and th - EPS <= tt <= th + GIRO + MARG and tt > t + EPS:
+            th = max(th, tt + L)
+            break
     return max(t, th)
 
 
