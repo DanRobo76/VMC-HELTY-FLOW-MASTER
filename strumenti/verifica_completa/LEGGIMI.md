@@ -28,6 +28,8 @@ riepilogo» è rosso).
 | `dominio_b.py`, `modello_b.py` | Classe B (due allerte sovrapposte, nessuna scelta, 529.956 casi): dominio e modello del Foglio (punti da decidere QB1-QB12 in `modello_b.DOMANDE`); `dominio.py` passa a loro i casi con id `B|...` |
 | `dominio_p.py`, `modello_p.py` | Classe P (punto 10, decisione 10: Velocità 0 nello stesso decimo di un comando del Lim. Δ PdR con gli Inquinanti in corso, 5.306 casi); agganci in `dominio.py` |
 | `dominio_c.py`, `modello_c.py` | Classe C (una allerta e due scelte, 624.640 casi): dominio e modello del Foglio (punti da decidere QC1-QC6 in `modello_c.DOMANDE`); agganci in `dominio.py` |
+
+| `dominio_d.py`, `modello_d.py` | Classe D (Free Cooling / Free Heating, righe 14-19 e Note 2-3, 400.040 casi): dominio e modello del Foglio (punti da decidere QD1-QD7 in `modello_d.DOMANDE`); agganci in `dominio.py` |
 | `modello_scelte.py` | le scelte sui punti da decidere della Classe B e della Classe P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giro 5) |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
@@ -74,6 +76,17 @@ punto «durante» fino alla memorizzazione + 4 s: Inquinanti 12 s, Lim. Δ PdR 8
 sottoclasse `C/<allerta>/<punto>`. Il modello (`modello_c.py`) controlla la velocità finale, la velocità 0,05 s prima
 del rientro quando le scelte sono finite e le scelte dall'App mai lette (meno della Classe A, che confronta ogni
 istante). Su GitHub: input `classi` = `C:20` (20 lotti di 31.232 casi) oppure `C:auto` (5 lotti di circa 125.000).
+
+### Classe D (Free Cool./Heat.)
+
+VMC in Free (velocità 7 del simulatore) con Free Heating o Free Cooling, mese programmato (P) o no (N), profilo delle
+condizioni FF / SS / SF / FS (favorevoli o sfavorevoli prima e dopo l'allerta; con il mese non programmato solo FF e
+SS), allerta in {nessuna, Congelamento, Δ Temp., Inquinanti CO₂, Lim. Δ PdR, Umidità con avvio 0 o 2}, VMC 0,5/3,7 s,
+nessuna scelta oppure una velocità 0..7 dalla finestra Telecomando o dall'App a ogni istante di 0,1 s da 2 s prima a
+4 s dopo ogni comando del Foglio (allerta e Free); id `D|<modo><mese>|<profilo>|<allerta>|a<avvio>|L<L>|<fonte>|<velocità>|<istante>`
+(es. `D|HP|SF|CO2|a2|L0.5|card_u|0|57.9`), sottoclasse `D/<modo><mese>/<profilo>/<allerta>/<fase della scelta>`. Il
+modello controlla senza scelta la velocità a ogni istante, con una scelta la velocità prima della scelta e la velocità
+finale. Su GitHub: `classi` = `D:auto` (3 lotti) oppure `D:14` (14 lotti di circa 28.600 casi).
 
 ### Scelte sui punti da decidere (giro 5)
 

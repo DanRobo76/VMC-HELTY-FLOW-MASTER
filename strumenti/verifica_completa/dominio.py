@@ -23,6 +23,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modello as M  # noqa: E402
 import dominio_p as P  # noqa: E402  (Classe P, punto 10: dominio_p.py, modello_p.py)
+import dominio_d as D  # noqa: E402  (Classe D, Free Cool./Heat.: dominio_d.py, modello_d.py)
 
 # --------------------------------------------------------------------------------------------- Classe A
 ALLERTE = ['NESSUNA', 'CONG', 'DELTA', 'CO2', 'VOC', 'PDR', 'UMID']
@@ -108,8 +109,7 @@ CLASSI = {
           "Copre i punti 1 (Inquinanti con Δ Temp./Congelamento), 12 (Inquinanti che rientrano durante il Lim. Δ PdR) "
           "e 14 (allerta finita durante Congelamento/Δ Temp.); la Velocità 0 del punto 1 va nella Classe C."),
     'C': None,      # Classe C: dominio_c.DESCRIZIONE (sotto)
-    'D': ("Free Cool./Heat. (proposta): righe 14-19 e Note 2-3, mese programmato o no, condizioni favorevoli o no, "
-          "con una allerta e una scelta. Non ancora elencabile."),
+    'D': D.DESCRIZIONE,
     'E': ("Calendario (proposta): fascia che inizia/finisce prima, durante, dopo una allerta (anche a cavallo della "
           "mezzanotte, punto 9), con una scelta. Non ancora elencabile."),
     'F': ("Black-Out (proposta): VMC OFF-Line per 10-60 s a istanti di 0,1 s rispetto a una allerta, con una scelta "
@@ -163,6 +163,8 @@ def conta(classe):
         return P.conta()
     if classe == 'C':
         return _C().conta()
+    if classe == 'D':
+        return D.conta()
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -210,6 +212,8 @@ def indice(id_caso):
     p = id_caso.split('|')
     if p[0] == 'P':
         return P.indice(id_caso)
+    if p[0] == 'D':
+        return D.indice(id_caso)
     if p[0] != 'A' or len(p) not in (6, 8):
         raise KeyError(id_caso)
     A, s0, av, L = p[1], int(p[2][1:]), int(p[3][1:]), float(p[4][1:])
@@ -237,6 +241,8 @@ def caso_da_id(id_caso):
         return P.caso_da_id(id_caso)
     if id_caso.startswith('C|'):
         return _C().caso_da_id(id_caso)
+    if id_caso.startswith('D|'):
+        return D.caso_da_id(id_caso)
     c = _caso_A(indice(id_caso))
     if c['id'] != id_caso:
         raise KeyError(id_caso)
@@ -253,6 +259,9 @@ def elenca(classe, da=0, a=None):
         return
     if classe == 'C':
         yield from _C().elenca(da, a)
+        return
+    if classe == 'D':
+        yield from D.elenca(da, a)
         return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')
@@ -273,6 +282,8 @@ def sottoclasse(caso):
         return P.sottoclasse(caso)
     if caso['classe'] == 'C':
         return _C().sottoclasse(caso)
+    if caso['classe'] == 'D':
+        return D.sottoclasse(caso)
     return caso['classe']
 
 
@@ -284,6 +295,8 @@ def scenario(caso):
         return P.scenario(caso)
     if caso['classe'] == 'C':
         return _C().scenario(caso)
+    if caso['classe'] == 'D':
+        return D.scenario(caso)
     if caso['classe'] != 'A':
         raise NotImplementedError(caso['classe'])
     A, s0, av, L = caso['A'], caso['s0'], caso['avvio'], caso['L']
@@ -324,6 +337,8 @@ def valuta(caso, grezzo):
         return P.valuta(caso, grezzo)
     if caso.get('classe') == 'C':
         return _C().valuta(caso, grezzo)
+    if caso.get('classe') == 'D':
+        return D.valuta(caso, grezzo)
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)
