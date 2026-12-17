@@ -70,8 +70,8 @@ Automazioni e script validati
    23404  states
     5161  is_state
     3545  now
-    2429  as_timestamp
-     785  state_attr
+    2430  as_timestamp
+     786  state_attr
      270  strptime
       48  namespace
       22  expand
@@ -82,17 +82,17 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31039
+  totale: 31041
   per tipo di lettura:
      23066  states()
       5124  is_state()
-      1864  states.dominio.oggetto
-       783  state_attr()
+      1865  states.dominio.oggetto
+       784  state_attr()
        182  expand()
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     19454  condizione
+     19456  condizione
      10275  trigger
        517  variabili
        229  pausa
@@ -103,7 +103,7 @@ Letture nei modelli (entity_id costante)
          9  nome del servizio
   per entità letta:
      15518  aiutanti: input_boolean
-      8083  altre entità del package: template sensor
+      8085  altre entità del package: template sensor
       2659  altre entità del package: sensor tcp
       2224  aiutanti: input_number
       1176  aiutanti: input_text
@@ -820,8 +820,8 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 1864  (context=11; last_changed=1125; last_reported=728)
-       984  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
+  usi: 1865  (context=11; last_changed=1126; last_reported=728)
+       985  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
        707  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
         42  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
         21  last_changed in bersaglio del servizio: trigger.to_state.last_changed
@@ -856,7 +856,7 @@ Contesto e istanti
   per entità:
        727  last_reported: sensor.vmc_master_status_ventola
        552  last_changed: sensor.vmc_master_status_ventola
-       370  last_changed: sensor.vmc_master_status_ip_interfaccia
+       371  last_changed: sensor.vmc_master_status_ip_interfaccia
         54  last_changed: (da trigger o da una variabile)
         46  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
         21  last_changed: input_boolean.vmc_master_umidita_verifica_soglia_valore_spia
