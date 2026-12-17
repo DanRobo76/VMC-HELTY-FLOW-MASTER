@@ -110,8 +110,7 @@ CLASSI = {
           "e 14 (allerta finita durante Congelamento/Δ Temp.); la Velocità 0 del punto 1 va nella Classe C."),
     'C': None,      # Classe C: dominio_c.DESCRIZIONE (sotto)
     'D': D.DESCRIZIONE,
-    'E': ("Calendario (proposta): fascia che inizia/finisce prima, durante, dopo una allerta (anche a cavallo della "
-          "mezzanotte, punto 9), con una scelta. Non ancora elencabile."),
+    'E': E.DESCRIZIONE,
     'F': ("Black-Out (proposta): VMC OFF-Line per 10-60 s a istanti di 0,1 s rispetto a una allerta, con una scelta "
           "prima del ripristino. Non ancora elencabile."),
     'G': ("Interruttori (proposta): spegnimento di ogni interruttore a ogni istante di una allerta; punto 10: Velocità 0 "
@@ -165,6 +164,8 @@ def conta(classe):
         return _C().conta()
     if classe == 'D':
         return D.conta()
+    if classe == 'E':
+        return E.conta()
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -214,6 +215,8 @@ def indice(id_caso):
         return P.indice(id_caso)
     if p[0] == 'D':
         return D.indice(id_caso)
+    if p[0] == 'E':
+        return E.indice(id_caso)
     if p[0] != 'A' or len(p) not in (6, 8):
         raise KeyError(id_caso)
     A, s0, av, L = p[1], int(p[2][1:]), int(p[3][1:]), float(p[4][1:])
@@ -243,6 +246,8 @@ def caso_da_id(id_caso):
         return _C().caso_da_id(id_caso)
     if id_caso.startswith('D|'):
         return D.caso_da_id(id_caso)
+    if id_caso.startswith('E|'):
+        return E.caso_da_id(id_caso)
     c = _caso_A(indice(id_caso))
     if c['id'] != id_caso:
         raise KeyError(id_caso)
@@ -262,6 +267,8 @@ def elenca(classe, da=0, a=None):
         return
     if classe == 'D':
         yield from D.elenca(da, a)
+    if classe == 'E':
+        yield from E.elenca(da, a)
         return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')
@@ -284,7 +291,16 @@ def sottoclasse(caso):
         return _C().sottoclasse(caso)
     if caso['classe'] == 'D':
         return D.sottoclasse(caso)
+    if caso['classe'] == 'E':
+        return E.sottoclasse(caso)
     return caso['classe']
+
+
+def orologio(classe):
+    """Epoch dell'avvio dell'orologio virtuale per la classe (None: quello del simulatore). Classe E: la sera."""
+    if classe == 'E':
+        return E.inizio_orologio()
+    return None
 
 
 def scenario(caso):
@@ -297,6 +313,8 @@ def scenario(caso):
         return _C().scenario(caso)
     if caso['classe'] == 'D':
         return D.scenario(caso)
+    if caso['classe'] == 'E':
+        return E.scenario(caso)
     if caso['classe'] != 'A':
         raise NotImplementedError(caso['classe'])
     A, s0, av, L = caso['A'], caso['s0'], caso['avvio'], caso['L']
@@ -339,6 +357,8 @@ def valuta(caso, grezzo):
         return _C().valuta(caso, grezzo)
     if caso.get('classe') == 'D':
         return D.valuta(caso, grezzo)
+    if caso.get('classe') == 'E':
+        return E.valuta(caso, grezzo)
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)

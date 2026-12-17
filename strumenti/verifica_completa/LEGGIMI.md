@@ -30,6 +30,8 @@ riepilogo» è rosso).
 | `dominio_c.py`, `modello_c.py` | Classe C (una allerta e due scelte, 624.640 casi): dominio e modello del Foglio (punti da decidere QC1-QC6 in `modello_c.DOMANDE`); agganci in `dominio.py` |
 
 | `dominio_d.py`, `modello_d.py` | Classe D (Free Cooling / Free Heating, righe 14-19 e Note 2-3, 400.040 casi): dominio e modello del Foglio (punti da decidere QD1-QD7 in `modello_d.DOMANDE`); agganci in `dominio.py` |
+
+| `dominio_e.py`, `modello_e.py` | Classe E (Calendario, giro 6: 2° Fascia di giovedì 23:55-23:57 o 23:58-23:59 a cavallo della mezzanotte, una allerta che la fascia attraversa all'inizio, alla fine, tutta o per niente, interruttore del Calendario ON/OFF, una scelta intorno ai comandi, spazzata dell'avvio dell'allerta a 0,1 s; 276.768 casi; punti da decidere QE2, QE3, QE4, QE6, QE7 in `modello_e`); agganci in `dominio.py`, orologio della classe con `dominio.orologio` |
 | `modello_scelte.py` | le scelte sui punti da decidere della Classe B e della Classe P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giro 5) |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
@@ -87,6 +89,18 @@ nessuna scelta oppure una velocità 0..7 dalla finestra Telecomando o dall'App a
 (es. `D|HP|SF|CO2|a2|L0.5|card_u|0|57.9`), sottoclasse `D/<modo><mese>/<profilo>/<allerta>/<fase della scelta>`. Il
 modello controlla senza scelta la velocità a ogni istante, con una scelta la velocità prima della scelta e la velocità
 finale. Su GitHub: `classi` = `D:auto` (3 lotti) oppure `D:14` (14 lotti di circa 28.600 casi).
+
+### Classe E (Calendario)
+
+L'orologio virtuale della Classe E parte alle 23:47 di giovedì 15-01-2026 (`dominio_e.ORA_INIZIO`): ogni caso parte
+alle 23:53:01 (avvio, riscaldamento di 300 s, settle, allineamento al minuto) e la mezzanotte è a t = 419 s.
+`esegui.py` chiede l'ora d'avvio al dominio (`dominio.orologio(classe)`, None = quella del simulatore) prima di avviare
+Home Assistant; `modello_e.valuta` controlla l'ora di t0 (motivo `OROLOGIO`). Fasce programmate con le azioni
+`datetime` e `datetime_min` del runner (`setup_t0`, `align_minute`). Id `E|A|ON/OFF|posizione|s<s0>|f<velocità della
+fascia>|L<L>|-` o `...|<fonte>|<velocità>|<istante>` (posizioni I, F, D, T, M, N) e `E|A|ON|SI/SF|s<s0>|f<vf>|L<L>|<istante
+dell'avvio dell'allerta>` (spazzata); sottoclasse `E/<A>/<ON|OFF>/<posizione>/<finestra della scelta>` o `E/<A>/<SI|SF>`.
+Per i casi con una scelta il modello controlla ogni istante prima della scelta e la velocità finale (regola E_SCELTA).
+Su GitHub: input `classi` = `E:10` (10 lotti di circa 27.700 casi) oppure `E:auto` (2 lotti).
 
 ### Scelte sui punti da decidere (giro 5)
 
