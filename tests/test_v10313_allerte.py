@@ -139,14 +139,15 @@ async def test_b1n1_la_velocita_0_scelta_non_ferma_il_riavvio(hass: HomeAssistan
 
 async def test_b1n1_motore_nativo(hass: HomeAssistant) -> None:
     """Gli stessi controlli nel motore nativo (17 modelli con SCELTA salvo la Velocità 0: 12 nuovi, quello del ritorno
-    dell'Umidità e i 4 dei cicli delle allerte della 10.3.12), resi con il motore e con Home Assistant: stesso
-    risultato, la Velocità 0 scelta non ferma il ciclo."""
+    dell'Umidità e i 4 dei cicli delle allerte della 10.3.12; 10.3.15 giro 7, Classe D: + 2, until e controllo del ciclo
+    della Velocità 1 all'avvio del Δ Temp., dove la Velocità 0 ferma il ciclo solo con la Free sospesa), resi con il
+    motore e con Home Assistant: stesso risultato, la Velocità 0 scelta (senza la Free sospesa) non ferma il ciclo."""
     from custom_components.vmc_master.nativa.motore.contesto import Contesto
     from tests.nativa.motore.traduci_fase4 import mappa_fase4
 
     mappa = mappa_fase4().entita
     modelli = [f for f in _modelli_nativi_della_classe() if SALVO_0 in f.sorgente]
-    assert len(modelli) == 17
+    assert len(modelli) == 19
     c = Contesto(hass)
     ora = 1_800_000_000.0
 

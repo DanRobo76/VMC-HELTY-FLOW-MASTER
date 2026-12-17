@@ -12830,11 +12830,10 @@ actions:
                             or is_state('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'on')
                             or is_state('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'on')) }}
                 alias: >-
-                  Velocità 1 letta durante l'allerta subito dopo una lettura fallita, con un'altra velocità letta prima
-                  dell'interruzione, senza una Velocità 1 scelta dall'utente e con la velocità di prima già memorizzata
-                  dall'allerta: è la ripartenza della VMC dopo un'interruzione della corrente, che vale come un Black-Out e
-                  non come una velocità scelta durante l'allerta: la VMC torna a Velocità 0 e la memoria del PdR resta (a
-                  fine allerta torna la velocità memorizzata) [Foglio Logiche A23 ultimo capoverso, F6]
+                  Velocità 1 letta durante l'allerta subito dopo una lettura fallita, con un'altra velocità letta prima,
+                  senza una Velocità 1 scelta dall'utente e con la velocità di prima già memorizzata dall'allerta: non è
+                  una velocità scelta durante l'allerta. Vale come un Black-Out: la VMC torna a Velocità 0 e la memoria
+                  del PdR resta (a fine allerta torna la velocità memorizzata) [Foglio Logiche A23 ultimo capoverso, F6]
               - variables:
                   vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
                   ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -12848,7 +12847,7 @@ actions:
                         ora_invio_comando: "{{ as_timestamp(now()) }}"
                         esito_invio_comando: {}
                       alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
-                    - alias: Memoria del PdR sulla Velocità 1, salvo la ripartenza della VMC dopo un'interruzione della corrente (la memoria di prima resta)
+                    - alias: Memoria del PdR sulla Velocità 1 letta, salvo la lettura subito dopo una lettura fallita senza una scelta dell'utente (la memoria di prima resta) [Foglio Logiche A23 ultimo capoverso]
                       if:
                         - condition: template
                           value_template: "{{ not ripartenza_vmc }}"
@@ -32534,9 +32533,8 @@ actions:
                    and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + [''])[0] != '00001' }}
             alias: >-
               Velocità 1 letta durante il Congelamento subito dopo una lettura fallita, con un'altra velocità letta
-              prima dell'interruzione e senza una Velocità 1 scelta dall'utente: è la ripartenza della VMC dopo
-              un'interruzione della corrente, che vale come un Black-Out e non come una velocità scelta durante
-              l'allerta: la memoria del Congelamento resta (a fine allerta torna la velocità letta prima
+              prima e senza una Velocità 1 scelta dall'utente: non è una velocità scelta durante l'allerta. Vale come
+              un Black-Out: la memoria del Congelamento resta (a fine allerta torna la velocità letta prima
               dell'interruzione) e la VMC torna a Velocità 0 come per la Velocità 0 letta [Foglio Logiche A23 ultimo
               capoverso, C6]
           - variables:
