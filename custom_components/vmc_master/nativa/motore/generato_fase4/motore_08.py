@@ -13,3571 +13,3572 @@ from ..definizioni import Automazione, Comando, Script
 from ..esecuzione import Annulla, Ferma, Modello
 from . import modelli as M
 from .motore_01 import (
-    k0078, k0853, k0854, k0855, k0856, k0857, k0858, k0859, k0862, k0864,
-    k0866, k0867, k0879, k0882, k0885, k0888, k0889, k0890, k0891, k0892,
-    k0893, k0894, k0895, k0896, k0897, k0898, k0899, k0902, k0904, k0906,
-    k0908, k0910, k0912, k0914, k0916, k0918,
+    k0078, k0859, k0860, k0861, k0862, k0863, k0864, k0867, k0869, k0871,
+    k0872, k0881, k0884, k0887, k0890, k0893, k0894, k0895, k0896, k0897,
+    k0898, k0899, k0900, k0901, k0902, k0903, k0904,
 )
-from .motore_09 import (
-    s2260, s2313, s2366, s2419, s2472, s2525, s2578, s2631,
-)
-from .motore_10 import (
-    s2859,
-)
+
+
+async def s1866(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 3 > 0 choose 1 > 0 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
+async def s1867(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 3 > 0 choose 2
+    c, V = r.c, r.V
+    r.verifica()
+    await r.ripeti_finche(s1868, (k0881, ))
+
+
+async def s1868(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 3 > 0 choose 2 > 0 repeat
+    c, V = r.c, r.V
+    r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
+    r.verifica()
+    if r.prova((k0078, )):
+        await r.sotto(s1869)
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
 async def s1869(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 3 > 0 choose 2 > 0 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
+async def s1870(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 3 > 0 choose 3
+    c, V = r.c, r.V
+    r.verifica()
+    await r.ripeti_finche(s1871, (k0881, ))
+
+
+async def s1871(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1870)
+        await r.sotto(s1872)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1870(r):
+async def s1872(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 3 > 1 choose 3 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1871(r):
+async def s1873(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    if r.prova((k0862, )):
-        await r.sotto(s1872)
-    elif r.prova((k0864, )):
-        await r.sotto(s1885)
-    elif r.prova((k0866, )):
-        await r.sotto(s1898)
-    elif r.prova((k0867, )):
-        await r.sotto(s1911)
+    if r.prova((k0867, )):
+        await r.sotto(s1874)
+    elif r.prova((k0869, )):
+        await r.sotto(s1887)
+    elif r.prova((k0871, )):
+        await r.sotto(s1900)
+    elif r.prova((k0872, )):
+        await r.sotto(s1913)
 
 
-async def s1872(r):
+async def s1874(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s1873)
-    elif r.prova((k0857, )):
-        await r.sotto(s1876)
-    elif r.prova((k0858, )):
-        await r.sotto(s1879)
-    elif r.prova((k0859, )):
-        await r.sotto(s1882)
+    if r.prova((k0860, )):
+        await r.sotto(s1875)
+    elif r.prova((k0862, )):
+        await r.sotto(s1878)
+    elif r.prova((k0863, )):
+        await r.sotto(s1881)
+    elif r.prova((k0864, )):
+        await r.sotto(s1884)
 
 
-async def s1873(r):
+async def s1875(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1874, (k0879, ))
+    await r.ripeti_finche(s1876, (k0884, ))
 
 
-async def s1874(r):
+async def s1876(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1875)
+        await r.sotto(s1877)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1875(r):
+async def s1877(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1876(r):
+async def s1878(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s1877, (k0856, ))
+    await r.ripeti_finche(s1879, (k0861, ))
 
 
-async def s1877(r):
+async def s1879(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1878)
+        await r.sotto(s1880)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1878(r):
+async def s1880(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1879(r):
+async def s1881(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1880, (k0879, ))
+    await r.ripeti_finche(s1882, (k0884, ))
 
 
-async def s1880(r):
+async def s1882(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1881)
+        await r.sotto(s1883)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1881(r):
+async def s1883(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1882(r):
+async def s1884(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1883, (k0879, ))
+    await r.ripeti_finche(s1885, (k0884, ))
 
 
-async def s1883(r):
+async def s1885(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1884)
+        await r.sotto(s1886)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1884(r):
+async def s1886(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 0 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1885(r):
+async def s1887(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s1886)
-    elif r.prova((k0857, )):
-        await r.sotto(s1889)
-    elif r.prova((k0858, )):
-        await r.sotto(s1892)
-    elif r.prova((k0859, )):
-        await r.sotto(s1895)
+    if r.prova((k0860, )):
+        await r.sotto(s1888)
+    elif r.prova((k0862, )):
+        await r.sotto(s1891)
+    elif r.prova((k0863, )):
+        await r.sotto(s1894)
+    elif r.prova((k0864, )):
+        await r.sotto(s1897)
 
 
-async def s1886(r):
+async def s1888(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s1887, (k0856, ))
+    await r.ripeti_finche(s1889, (k0861, ))
 
 
-async def s1887(r):
+async def s1889(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1888)
+        await r.sotto(s1890)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1888(r):
+async def s1890(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1889(r):
+async def s1891(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s1890, (k0856, ))
+    await r.ripeti_finche(s1892, (k0861, ))
 
 
-async def s1890(r):
+async def s1892(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1891)
+        await r.sotto(s1893)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1891(r):
+async def s1893(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1892(r):
+async def s1894(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1893, (k0879, ))
+    await r.ripeti_finche(s1895, (k0884, ))
 
 
-async def s1893(r):
+async def s1895(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1894)
+        await r.sotto(s1896)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1894(r):
+async def s1896(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1895(r):
+async def s1897(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1896, (k0879, ))
+    await r.ripeti_finche(s1898, (k0884, ))
 
 
-async def s1896(r):
+async def s1898(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1897)
+        await r.sotto(s1899)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1897(r):
+async def s1899(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 1 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1898(r):
+async def s1900(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s1899)
-    elif r.prova((k0857, )):
-        await r.sotto(s1902)
-    elif r.prova((k0858, )):
-        await r.sotto(s1905)
-    elif r.prova((k0859, )):
-        await r.sotto(s1908)
+    if r.prova((k0860, )):
+        await r.sotto(s1901)
+    elif r.prova((k0862, )):
+        await r.sotto(s1904)
+    elif r.prova((k0863, )):
+        await r.sotto(s1907)
+    elif r.prova((k0864, )):
+        await r.sotto(s1910)
 
 
-async def s1899(r):
+async def s1901(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1900, (k0879, ))
+    await r.ripeti_finche(s1902, (k0884, ))
 
 
-async def s1900(r):
+async def s1902(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1901)
+        await r.sotto(s1903)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1901(r):
+async def s1903(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1902(r):
+async def s1904(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1903, (k0879, ))
+    await r.ripeti_finche(s1905, (k0884, ))
 
 
-async def s1903(r):
+async def s1905(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1904)
+        await r.sotto(s1906)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1904(r):
+async def s1906(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1905(r):
+async def s1907(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1906, (k0879, ))
+    await r.ripeti_finche(s1908, (k0884, ))
 
 
-async def s1906(r):
+async def s1908(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1907)
+        await r.sotto(s1909)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1907(r):
+async def s1909(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1908(r):
+async def s1910(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1909, (k0879, ))
+    await r.ripeti_finche(s1911, (k0884, ))
 
 
-async def s1909(r):
+async def s1911(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1910)
+        await r.sotto(s1912)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1910(r):
+async def s1912(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 2 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1911(r):
+async def s1913(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s1912)
-    elif r.prova((k0857, )):
-        await r.sotto(s1915)
-    elif r.prova((k0858, )):
-        await r.sotto(s1918)
-    elif r.prova((k0859, )):
-        await r.sotto(s1921)
+    if r.prova((k0860, )):
+        await r.sotto(s1914)
+    elif r.prova((k0862, )):
+        await r.sotto(s1917)
+    elif r.prova((k0863, )):
+        await r.sotto(s1920)
+    elif r.prova((k0864, )):
+        await r.sotto(s1923)
 
 
-async def s1912(r):
+async def s1914(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1913, (k0879, ))
+    await r.ripeti_finche(s1915, (k0884, ))
 
 
-async def s1913(r):
+async def s1915(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1914)
+        await r.sotto(s1916)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1914(r):
+async def s1916(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3 > 0 choose 0 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1915(r):
+async def s1917(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1916, (k0879, ))
+    await r.ripeti_finche(s1918, (k0884, ))
 
 
-async def s1916(r):
+async def s1918(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1917)
+        await r.sotto(s1919)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1917(r):
+async def s1919(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1918(r):
+async def s1920(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1919, (k0879, ))
+    await r.ripeti_finche(s1921, (k0884, ))
 
 
-async def s1919(r):
+async def s1921(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1920)
+        await r.sotto(s1922)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1920(r):
+async def s1922(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1921(r):
+async def s1923(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1922, (k0879, ))
+    await r.ripeti_finche(s1924, (k0884, ))
 
 
-async def s1922(r):
+async def s1924(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1923)
+        await r.sotto(s1925)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1923(r):
+async def s1925(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 4 > 1 choose 3 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1924(r):
+async def s1926(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    if r.prova((k0862, )):
-        await r.sotto(s1925)
-    elif r.prova((k0864, )):
-        await r.sotto(s1938)
-    elif r.prova((k0866, )):
-        await r.sotto(s1951)
-    elif r.prova((k0867, )):
-        await r.sotto(s1964)
+    if r.prova((k0867, )):
+        await r.sotto(s1927)
+    elif r.prova((k0869, )):
+        await r.sotto(s1940)
+    elif r.prova((k0871, )):
+        await r.sotto(s1953)
+    elif r.prova((k0872, )):
+        await r.sotto(s1966)
 
 
-async def s1925(r):
+async def s1927(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s1926)
-    elif r.prova((k0857, )):
-        await r.sotto(s1929)
-    elif r.prova((k0858, )):
-        await r.sotto(s1932)
-    elif r.prova((k0859, )):
-        await r.sotto(s1935)
+    if r.prova((k0860, )):
+        await r.sotto(s1928)
+    elif r.prova((k0862, )):
+        await r.sotto(s1931)
+    elif r.prova((k0863, )):
+        await r.sotto(s1934)
+    elif r.prova((k0864, )):
+        await r.sotto(s1937)
 
 
-async def s1926(r):
+async def s1928(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1927, (k0882, ))
+    await r.ripeti_finche(s1929, (k0887, ))
 
 
-async def s1927(r):
+async def s1929(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1928)
+        await r.sotto(s1930)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1928(r):
+async def s1930(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1929(r):
+async def s1931(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s1930, (k0856, ))
+    await r.ripeti_finche(s1932, (k0861, ))
 
 
-async def s1930(r):
+async def s1932(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1931)
+        await r.sotto(s1933)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1931(r):
+async def s1933(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1932(r):
+async def s1934(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1933, (k0882, ))
+    await r.ripeti_finche(s1935, (k0887, ))
 
 
-async def s1933(r):
+async def s1935(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1934)
+        await r.sotto(s1936)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1934(r):
+async def s1936(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1935(r):
+async def s1937(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1936, (k0882, ))
+    await r.ripeti_finche(s1938, (k0887, ))
 
 
-async def s1936(r):
+async def s1938(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1937)
+        await r.sotto(s1939)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1937(r):
+async def s1939(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 0 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1938(r):
+async def s1940(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s1939)
-    elif r.prova((k0857, )):
-        await r.sotto(s1942)
-    elif r.prova((k0858, )):
-        await r.sotto(s1945)
-    elif r.prova((k0859, )):
-        await r.sotto(s1948)
+    if r.prova((k0860, )):
+        await r.sotto(s1941)
+    elif r.prova((k0862, )):
+        await r.sotto(s1944)
+    elif r.prova((k0863, )):
+        await r.sotto(s1947)
+    elif r.prova((k0864, )):
+        await r.sotto(s1950)
 
 
-async def s1939(r):
+async def s1941(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s1940, (k0856, ))
+    await r.ripeti_finche(s1942, (k0861, ))
 
 
-async def s1940(r):
+async def s1942(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1941)
+        await r.sotto(s1943)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1941(r):
+async def s1943(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1942(r):
+async def s1944(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s1943, (k0856, ))
+    await r.ripeti_finche(s1945, (k0861, ))
 
 
-async def s1943(r):
+async def s1945(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1944)
+        await r.sotto(s1946)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1944(r):
+async def s1946(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1945(r):
+async def s1947(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1946, (k0882, ))
+    await r.ripeti_finche(s1948, (k0887, ))
 
 
-async def s1946(r):
+async def s1948(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1947)
+        await r.sotto(s1949)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1947(r):
+async def s1949(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1948(r):
+async def s1950(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1949, (k0882, ))
+    await r.ripeti_finche(s1951, (k0887, ))
 
 
-async def s1949(r):
+async def s1951(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1950)
+        await r.sotto(s1952)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1950(r):
+async def s1952(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 1 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1951(r):
+async def s1953(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s1952)
-    elif r.prova((k0857, )):
-        await r.sotto(s1955)
-    elif r.prova((k0858, )):
-        await r.sotto(s1958)
-    elif r.prova((k0859, )):
-        await r.sotto(s1961)
+    if r.prova((k0860, )):
+        await r.sotto(s1954)
+    elif r.prova((k0862, )):
+        await r.sotto(s1957)
+    elif r.prova((k0863, )):
+        await r.sotto(s1960)
+    elif r.prova((k0864, )):
+        await r.sotto(s1963)
 
 
-async def s1952(r):
+async def s1954(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1953, (k0882, ))
+    await r.ripeti_finche(s1955, (k0887, ))
 
 
-async def s1953(r):
+async def s1955(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1954)
+        await r.sotto(s1956)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1954(r):
+async def s1956(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1955(r):
+async def s1957(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1956, (k0882, ))
+    await r.ripeti_finche(s1958, (k0887, ))
 
 
-async def s1956(r):
+async def s1958(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1957)
+        await r.sotto(s1959)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1957(r):
+async def s1959(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1958(r):
+async def s1960(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1959, (k0882, ))
+    await r.ripeti_finche(s1961, (k0887, ))
 
 
-async def s1959(r):
+async def s1961(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1960)
+        await r.sotto(s1962)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1960(r):
+async def s1962(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1961(r):
+async def s1963(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1962, (k0882, ))
+    await r.ripeti_finche(s1964, (k0887, ))
 
 
-async def s1962(r):
+async def s1964(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1963)
+        await r.sotto(s1965)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1963(r):
+async def s1965(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 2 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1964(r):
+async def s1966(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s1965)
-    elif r.prova((k0857, )):
-        await r.sotto(s1968)
-    elif r.prova((k0858, )):
-        await r.sotto(s1971)
-    elif r.prova((k0859, )):
-        await r.sotto(s1974)
+    if r.prova((k0860, )):
+        await r.sotto(s1967)
+    elif r.prova((k0862, )):
+        await r.sotto(s1970)
+    elif r.prova((k0863, )):
+        await r.sotto(s1973)
+    elif r.prova((k0864, )):
+        await r.sotto(s1976)
 
 
-async def s1965(r):
+async def s1967(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1966, (k0882, ))
+    await r.ripeti_finche(s1968, (k0887, ))
 
 
-async def s1966(r):
+async def s1968(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1967)
+        await r.sotto(s1969)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1967(r):
+async def s1969(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3 > 0 choose 0 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1968(r):
+async def s1970(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1969, (k0882, ))
+    await r.ripeti_finche(s1971, (k0887, ))
 
 
-async def s1969(r):
+async def s1971(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1970)
+        await r.sotto(s1972)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1970(r):
+async def s1972(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1971(r):
+async def s1973(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1972, (k0882, ))
+    await r.ripeti_finche(s1974, (k0887, ))
 
 
-async def s1972(r):
+async def s1974(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1973)
+        await r.sotto(s1975)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1973(r):
+async def s1975(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1974(r):
+async def s1976(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1975, (k0882, ))
+    await r.ripeti_finche(s1977, (k0887, ))
 
 
-async def s1975(r):
+async def s1977(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_notturna'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1976)
+        await r.sotto(s1978)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1976(r):
+async def s1978(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 5 > 1 choose 3 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1977(r):
+async def s1979(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    if r.prova((k0862, )):
-        await r.sotto(s1978)
-    elif r.prova((k0864, )):
-        await r.sotto(s1991)
-    elif r.prova((k0866, )):
-        await r.sotto(s2004)
-    elif r.prova((k0867, )):
-        await r.sotto(s2017)
+    if r.prova((k0867, )):
+        await r.sotto(s1980)
+    elif r.prova((k0869, )):
+        await r.sotto(s1993)
+    elif r.prova((k0871, )):
+        await r.sotto(s2006)
+    elif r.prova((k0872, )):
+        await r.sotto(s2019)
 
 
-async def s1978(r):
+async def s1980(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s1979)
-    elif r.prova((k0857, )):
-        await r.sotto(s1982)
-    elif r.prova((k0858, )):
-        await r.sotto(s1985)
-    elif r.prova((k0859, )):
-        await r.sotto(s1988)
+    if r.prova((k0860, )):
+        await r.sotto(s1981)
+    elif r.prova((k0862, )):
+        await r.sotto(s1984)
+    elif r.prova((k0863, )):
+        await r.sotto(s1987)
+    elif r.prova((k0864, )):
+        await r.sotto(s1990)
 
 
-async def s1979(r):
+async def s1981(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1980, (k0885, ))
+    await r.ripeti_finche(s1982, (k0890, ))
 
 
-async def s1980(r):
+async def s1982(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1981)
+        await r.sotto(s1983)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1981(r):
+async def s1983(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1982(r):
+async def s1984(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s1983, (k0856, ))
+    await r.ripeti_finche(s1985, (k0861, ))
 
 
-async def s1983(r):
+async def s1985(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1984)
+        await r.sotto(s1986)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1984(r):
+async def s1986(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1985(r):
+async def s1987(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1986, (k0885, ))
+    await r.ripeti_finche(s1988, (k0890, ))
 
 
-async def s1986(r):
+async def s1988(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1987)
+        await r.sotto(s1989)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1987(r):
+async def s1989(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1988(r):
+async def s1990(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1989, (k0885, ))
+    await r.ripeti_finche(s1991, (k0890, ))
 
 
-async def s1989(r):
+async def s1991(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1990)
+        await r.sotto(s1992)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1990(r):
+async def s1992(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 0 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1991(r):
+async def s1993(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s1992)
-    elif r.prova((k0857, )):
-        await r.sotto(s1995)
-    elif r.prova((k0858, )):
-        await r.sotto(s1998)
-    elif r.prova((k0859, )):
-        await r.sotto(s2001)
+    if r.prova((k0860, )):
+        await r.sotto(s1994)
+    elif r.prova((k0862, )):
+        await r.sotto(s1997)
+    elif r.prova((k0863, )):
+        await r.sotto(s2000)
+    elif r.prova((k0864, )):
+        await r.sotto(s2003)
 
 
-async def s1992(r):
+async def s1994(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s1993, (k0856, ))
+    await r.ripeti_finche(s1995, (k0861, ))
 
 
-async def s1993(r):
+async def s1995(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1994)
+        await r.sotto(s1996)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1994(r):
+async def s1996(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1995(r):
+async def s1997(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s1996, (k0856, ))
+    await r.ripeti_finche(s1998, (k0861, ))
 
 
-async def s1996(r):
+async def s1998(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s1997)
+        await r.sotto(s1999)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s1997(r):
+async def s1999(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s1998(r):
+async def s2000(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1999, (k0885, ))
+    await r.ripeti_finche(s2001, (k0890, ))
 
 
-async def s1999(r):
+async def s2001(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2000)
+        await r.sotto(s2002)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2000(r):
+async def s2002(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2001(r):
+async def s2003(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2002, (k0885, ))
+    await r.ripeti_finche(s2004, (k0890, ))
 
 
-async def s2002(r):
+async def s2004(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2003)
+        await r.sotto(s2005)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2003(r):
+async def s2005(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 1 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2004(r):
+async def s2006(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2005)
-    elif r.prova((k0857, )):
-        await r.sotto(s2008)
-    elif r.prova((k0858, )):
-        await r.sotto(s2011)
-    elif r.prova((k0859, )):
-        await r.sotto(s2014)
+    if r.prova((k0860, )):
+        await r.sotto(s2007)
+    elif r.prova((k0862, )):
+        await r.sotto(s2010)
+    elif r.prova((k0863, )):
+        await r.sotto(s2013)
+    elif r.prova((k0864, )):
+        await r.sotto(s2016)
 
 
-async def s2005(r):
+async def s2007(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2006, (k0885, ))
+    await r.ripeti_finche(s2008, (k0890, ))
 
 
-async def s2006(r):
+async def s2008(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2007)
+        await r.sotto(s2009)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2007(r):
+async def s2009(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2008(r):
+async def s2010(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2009, (k0885, ))
+    await r.ripeti_finche(s2011, (k0890, ))
 
 
-async def s2009(r):
+async def s2011(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2010)
+        await r.sotto(s2012)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2010(r):
+async def s2012(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2011(r):
+async def s2013(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2012, (k0885, ))
+    await r.ripeti_finche(s2014, (k0890, ))
 
 
-async def s2012(r):
+async def s2014(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2013)
+        await r.sotto(s2015)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2013(r):
+async def s2015(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2014(r):
+async def s2016(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2015, (k0885, ))
+    await r.ripeti_finche(s2017, (k0890, ))
 
 
-async def s2015(r):
+async def s2017(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2016)
+        await r.sotto(s2018)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2016(r):
+async def s2018(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 2 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2017(r):
+async def s2019(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2018)
-    elif r.prova((k0857, )):
-        await r.sotto(s2021)
-    elif r.prova((k0858, )):
-        await r.sotto(s2024)
-    elif r.prova((k0859, )):
-        await r.sotto(s2027)
+    if r.prova((k0860, )):
+        await r.sotto(s2020)
+    elif r.prova((k0862, )):
+        await r.sotto(s2023)
+    elif r.prova((k0863, )):
+        await r.sotto(s2026)
+    elif r.prova((k0864, )):
+        await r.sotto(s2029)
 
 
-async def s2018(r):
+async def s2020(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2019, (k0885, ))
+    await r.ripeti_finche(s2021, (k0890, ))
 
 
-async def s2019(r):
+async def s2021(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2020)
+        await r.sotto(s2022)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2020(r):
+async def s2022(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3 > 0 choose 0 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2021(r):
+async def s2023(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2022, (k0885, ))
+    await r.ripeti_finche(s2024, (k0890, ))
 
 
-async def s2022(r):
+async def s2024(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2023)
+        await r.sotto(s2025)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2023(r):
+async def s2025(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2024(r):
+async def s2026(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2025, (k0885, ))
+    await r.ripeti_finche(s2027, (k0890, ))
 
 
-async def s2025(r):
+async def s2027(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2026)
+        await r.sotto(s2028)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2026(r):
+async def s2028(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2027(r):
+async def s2029(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2028, (k0885, ))
+    await r.ripeti_finche(s2030, (k0890, ))
 
 
-async def s2028(r):
+async def s2030(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2029)
+        await r.sotto(s2031)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2029(r):
+async def s2031(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 6 > 1 choose 3 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2030(r):
+async def s2032(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    if r.prova((k0891, )):
-        await r.sotto(s2031)
-    elif r.prova((k0898, )):
-        await r.sotto(s2138)
-    elif r.prova((k0899, )):
-        await r.sotto(s2205)
-
-
-async def s2031(r):
-    # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0888, )):
-        await r.sotto(s2032)
-    elif r.prova((k0890, )):
-        await r.sotto(s2085)
-
-
-async def s2032(r):
-    # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0862, )):
+    if r.prova((k0896, )):
         await r.sotto(s2033)
-    elif r.prova((k0864, )):
-        await r.sotto(s2046)
-    elif r.prova((k0866, )):
-        await r.sotto(s2059)
-    elif r.prova((k0867, )):
-        await r.sotto(s2072)
+    elif r.prova((k0903, )):
+        await r.sotto(s2140)
+    elif r.prova((k0904, )):
+        await r.sotto(s2207)
 
 
 async def s2033(r):
-    # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0
+    # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
+    if r.prova((k0893, )):
         await r.sotto(s2034)
-    elif r.prova((k0857, )):
-        await r.sotto(s2037)
-    elif r.prova((k0858, )):
-        await r.sotto(s2040)
-    elif r.prova((k0859, )):
-        await r.sotto(s2043)
+    elif r.prova((k0895, )):
+        await r.sotto(s2087)
 
 
 async def s2034(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0867, )):
+        await r.sotto(s2035)
+    elif r.prova((k0869, )):
+        await r.sotto(s2048)
+    elif r.prova((k0871, )):
+        await r.sotto(s2061)
+    elif r.prova((k0872, )):
+        await r.sotto(s2074)
+
+
+async def s2035(r):
+    # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0860, )):
+        await r.sotto(s2036)
+    elif r.prova((k0862, )):
+        await r.sotto(s2039)
+    elif r.prova((k0863, )):
+        await r.sotto(s2042)
+    elif r.prova((k0864, )):
+        await r.sotto(s2045)
+
+
+async def s2036(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2035, (k0854, ))
+    await r.ripeti_finche(s2037, (k0859, ))
 
 
-async def s2035(r):
+async def s2037(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2036)
+        await r.sotto(s2038)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2036(r):
+async def s2038(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2037(r):
+async def s2039(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2038, (k0856, ))
+    await r.ripeti_finche(s2040, (k0861, ))
 
 
-async def s2038(r):
+async def s2040(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2039)
+        await r.sotto(s2041)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2039(r):
+async def s2041(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2040(r):
+async def s2042(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2041, (k0854, ))
+    await r.ripeti_finche(s2043, (k0859, ))
 
 
-async def s2041(r):
+async def s2043(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2042)
+        await r.sotto(s2044)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2042(r):
+async def s2044(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2043(r):
+async def s2045(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 3
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2044, (k0856, ))
+    await r.ripeti_finche(s2046, (k0861, ))
 
 
-async def s2044(r):
+async def s2046(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 3 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2045)
+        await r.sotto(s2047)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2045(r):
+async def s2047(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 3 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2046(r):
+async def s2048(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2047)
-    elif r.prova((k0857, )):
-        await r.sotto(s2050)
-    elif r.prova((k0858, )):
-        await r.sotto(s2053)
-    elif r.prova((k0859, )):
-        await r.sotto(s2056)
+    if r.prova((k0860, )):
+        await r.sotto(s2049)
+    elif r.prova((k0862, )):
+        await r.sotto(s2052)
+    elif r.prova((k0863, )):
+        await r.sotto(s2055)
+    elif r.prova((k0864, )):
+        await r.sotto(s2058)
 
 
-async def s2047(r):
+async def s2049(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2048, (k0856, ))
+    await r.ripeti_finche(s2050, (k0861, ))
 
 
-async def s2048(r):
+async def s2050(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2049)
+        await r.sotto(s2051)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2049(r):
+async def s2051(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2050(r):
+async def s2052(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2051, (k0856, ))
+    await r.ripeti_finche(s2053, (k0861, ))
 
 
-async def s2051(r):
+async def s2053(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2052)
+        await r.sotto(s2054)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2052(r):
+async def s2054(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2053(r):
+async def s2055(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2054, (k0856, ))
+    await r.ripeti_finche(s2056, (k0861, ))
 
 
-async def s2054(r):
+async def s2056(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2055)
+        await r.sotto(s2057)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2055(r):
+async def s2057(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2056(r):
+async def s2058(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 3
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2057, (k0856, ))
+    await r.ripeti_finche(s2059, (k0861, ))
 
 
-async def s2057(r):
+async def s2059(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 3 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2058)
+        await r.sotto(s2060)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2058(r):
+async def s2060(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 3 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2059(r):
+async def s2061(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2060)
-    elif r.prova((k0857, )):
-        await r.sotto(s2063)
-    elif r.prova((k0858, )):
-        await r.sotto(s2066)
-    elif r.prova((k0859, )):
-        await r.sotto(s2069)
+    if r.prova((k0860, )):
+        await r.sotto(s2062)
+    elif r.prova((k0862, )):
+        await r.sotto(s2065)
+    elif r.prova((k0863, )):
+        await r.sotto(s2068)
+    elif r.prova((k0864, )):
+        await r.sotto(s2071)
 
 
-async def s2060(r):
+async def s2062(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2061, (k0854, ))
+    await r.ripeti_finche(s2063, (k0859, ))
 
 
-async def s2061(r):
+async def s2063(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2062)
+        await r.sotto(s2064)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2062(r):
+async def s2064(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2063(r):
+async def s2065(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2064, (k0856, ))
+    await r.ripeti_finche(s2066, (k0861, ))
 
 
-async def s2064(r):
+async def s2066(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2065)
+        await r.sotto(s2067)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2065(r):
+async def s2067(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2066(r):
+async def s2068(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2067, (k0854, ))
+    await r.ripeti_finche(s2069, (k0859, ))
 
 
-async def s2067(r):
+async def s2069(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2068)
+        await r.sotto(s2070)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2068(r):
+async def s2070(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2069(r):
+async def s2071(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 3
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2070, (k0856, ))
+    await r.ripeti_finche(s2072, (k0861, ))
 
 
-async def s2070(r):
+async def s2072(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 3 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2071)
+        await r.sotto(s2073)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2071(r):
+async def s2073(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 2 > 0 choose 3 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2072(r):
+async def s2074(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2073)
-    elif r.prova((k0857, )):
-        await r.sotto(s2076)
-    elif r.prova((k0858, )):
-        await r.sotto(s2079)
-    elif r.prova((k0859, )):
-        await r.sotto(s2082)
+    if r.prova((k0860, )):
+        await r.sotto(s2075)
+    elif r.prova((k0862, )):
+        await r.sotto(s2078)
+    elif r.prova((k0863, )):
+        await r.sotto(s2081)
+    elif r.prova((k0864, )):
+        await r.sotto(s2084)
 
 
-async def s2073(r):
+async def s2075(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2074, (k0856, ))
+    await r.ripeti_finche(s2076, (k0861, ))
 
 
-async def s2074(r):
+async def s2076(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2075)
+        await r.sotto(s2077)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2075(r):
+async def s2077(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2076(r):
+async def s2078(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2077, (k0856, ))
+    await r.ripeti_finche(s2079, (k0861, ))
 
 
-async def s2077(r):
+async def s2079(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2078)
+        await r.sotto(s2080)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2078(r):
+async def s2080(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2079(r):
+async def s2081(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2080, (k0856, ))
+    await r.ripeti_finche(s2082, (k0861, ))
 
 
-async def s2080(r):
+async def s2082(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2081)
+        await r.sotto(s2083)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2081(r):
+async def s2083(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2082(r):
+async def s2084(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 3
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    await r.ripeti_finche(s2083, (k0856, ))
+    await r.ripeti_finche(s2085, (k0861, ))
 
 
-async def s2083(r):
+async def s2085(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 3 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2084)
+        await r.sotto(s2086)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2084(r):
+async def s2086(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 3 > 0 choose 3 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2085(r):
+async def s2087(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0862, )):
-        await r.sotto(s2086)
-    elif r.prova((k0864, )):
-        await r.sotto(s2099)
-    elif r.prova((k0866, )):
-        await r.sotto(s2112)
-    elif r.prova((k0867, )):
-        await r.sotto(s2125)
+    if r.prova((k0867, )):
+        await r.sotto(s2088)
+    elif r.prova((k0869, )):
+        await r.sotto(s2101)
+    elif r.prova((k0871, )):
+        await r.sotto(s2114)
+    elif r.prova((k0872, )):
+        await r.sotto(s2127)
 
 
-async def s2086(r):
+async def s2088(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2087)
-    elif r.prova((k0857, )):
-        await r.sotto(s2090)
-    elif r.prova((k0858, )):
-        await r.sotto(s2093)
-    elif r.prova((k0859, )):
-        await r.sotto(s2096)
+    if r.prova((k0860, )):
+        await r.sotto(s2089)
+    elif r.prova((k0862, )):
+        await r.sotto(s2092)
+    elif r.prova((k0863, )):
+        await r.sotto(s2095)
+    elif r.prova((k0864, )):
+        await r.sotto(s2098)
 
 
-async def s2087(r):
+async def s2089(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2088, (k0889, ))
+    await r.ripeti_finche(s2090, (k0894, ))
 
 
-async def s2088(r):
+async def s2090(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2089)
+        await r.sotto(s2091)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2089(r):
+async def s2091(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2090(r):
+async def s2092(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2091, (k0856, ))
+    await r.ripeti_finche(s2093, (k0861, ))
 
 
-async def s2091(r):
+async def s2093(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2092)
+        await r.sotto(s2094)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2092(r):
+async def s2094(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2093(r):
+async def s2095(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2094, (k0889, ))
+    await r.ripeti_finche(s2096, (k0894, ))
 
 
-async def s2094(r):
+async def s2096(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2095)
+        await r.sotto(s2097)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2095(r):
+async def s2097(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2096(r):
+async def s2098(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2097, (k0889, ))
+    await r.ripeti_finche(s2099, (k0894, ))
 
 
-async def s2097(r):
+async def s2099(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2098)
+        await r.sotto(s2100)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2098(r):
+async def s2100(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 0 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2099(r):
+async def s2101(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2100)
-    elif r.prova((k0857, )):
-        await r.sotto(s2103)
-    elif r.prova((k0858, )):
-        await r.sotto(s2106)
-    elif r.prova((k0859, )):
-        await r.sotto(s2109)
+    if r.prova((k0860, )):
+        await r.sotto(s2102)
+    elif r.prova((k0862, )):
+        await r.sotto(s2105)
+    elif r.prova((k0863, )):
+        await r.sotto(s2108)
+    elif r.prova((k0864, )):
+        await r.sotto(s2111)
 
 
-async def s2100(r):
+async def s2102(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2101, (k0856, ))
+    await r.ripeti_finche(s2103, (k0861, ))
 
 
-async def s2101(r):
+async def s2103(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2102)
+        await r.sotto(s2104)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2102(r):
+async def s2104(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2103(r):
+async def s2105(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2104, (k0856, ))
+    await r.ripeti_finche(s2106, (k0861, ))
 
 
-async def s2104(r):
+async def s2106(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2105)
+        await r.sotto(s2107)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2105(r):
+async def s2107(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2106(r):
+async def s2108(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2107, (k0889, ))
+    await r.ripeti_finche(s2109, (k0894, ))
 
 
-async def s2107(r):
+async def s2109(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2108)
+        await r.sotto(s2110)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2108(r):
+async def s2110(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2109(r):
+async def s2111(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2110, (k0889, ))
+    await r.ripeti_finche(s2112, (k0894, ))
 
 
-async def s2110(r):
+async def s2112(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2111)
+        await r.sotto(s2113)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2111(r):
+async def s2113(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2112(r):
+async def s2114(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2113)
-    elif r.prova((k0857, )):
-        await r.sotto(s2116)
-    elif r.prova((k0858, )):
-        await r.sotto(s2119)
-    elif r.prova((k0859, )):
-        await r.sotto(s2122)
+    if r.prova((k0860, )):
+        await r.sotto(s2115)
+    elif r.prova((k0862, )):
+        await r.sotto(s2118)
+    elif r.prova((k0863, )):
+        await r.sotto(s2121)
+    elif r.prova((k0864, )):
+        await r.sotto(s2124)
 
 
-async def s2113(r):
+async def s2115(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2114, (k0889, ))
+    await r.ripeti_finche(s2116, (k0894, ))
 
 
-async def s2114(r):
+async def s2116(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2115)
+        await r.sotto(s2117)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2115(r):
+async def s2117(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2116(r):
+async def s2118(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2117, (k0889, ))
+    await r.ripeti_finche(s2119, (k0894, ))
 
 
-async def s2117(r):
+async def s2119(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2118)
+        await r.sotto(s2120)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2118(r):
+async def s2120(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2119(r):
+async def s2121(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2120, (k0889, ))
+    await r.ripeti_finche(s2122, (k0894, ))
 
 
-async def s2120(r):
+async def s2122(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2121)
+        await r.sotto(s2123)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2121(r):
+async def s2123(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2122(r):
+async def s2124(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2123, (k0889, ))
+    await r.ripeti_finche(s2125, (k0894, ))
 
 
-async def s2123(r):
+async def s2125(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2124)
+        await r.sotto(s2126)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2124(r):
+async def s2126(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 2 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2125(r):
+async def s2127(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2126)
-    elif r.prova((k0857, )):
-        await r.sotto(s2129)
-    elif r.prova((k0858, )):
-        await r.sotto(s2132)
-    elif r.prova((k0859, )):
-        await r.sotto(s2135)
+    if r.prova((k0860, )):
+        await r.sotto(s2128)
+    elif r.prova((k0862, )):
+        await r.sotto(s2131)
+    elif r.prova((k0863, )):
+        await r.sotto(s2134)
+    elif r.prova((k0864, )):
+        await r.sotto(s2137)
 
 
-async def s2126(r):
+async def s2128(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2127, (k0889, ))
+    await r.ripeti_finche(s2129, (k0894, ))
 
 
-async def s2127(r):
+async def s2129(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2128)
+        await r.sotto(s2130)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2128(r):
+async def s2130(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 0 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2129(r):
+async def s2131(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2130, (k0889, ))
+    await r.ripeti_finche(s2132, (k0894, ))
 
 
-async def s2130(r):
+async def s2132(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2131)
+        await r.sotto(s2133)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2131(r):
+async def s2133(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2132(r):
+async def s2134(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2133, (k0889, ))
+    await r.ripeti_finche(s2135, (k0894, ))
 
 
-async def s2133(r):
+async def s2135(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2134)
+        await r.sotto(s2136)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2134(r):
+async def s2136(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2135(r):
+async def s2137(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2136, (k0889, ))
+    await r.ripeti_finche(s2138, (k0894, ))
 
 
-async def s2136(r):
+async def s2138(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2137)
+        await r.sotto(s2139)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2137(r):
+async def s2139(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 3 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2138(r):
+async def s2140(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0896, )):
-        await r.sotto(s2139)
-    elif r.prova((k0897, )):
-        await r.sotto(s2152)
+    if r.prova((k0901, )):
+        await r.sotto(s2141)
+    elif r.prova((k0902, )):
+        await r.sotto(s2154)
 
 
-async def s2139(r):
+async def s2141(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0892, )):
-        await r.sotto(s2140)
-    elif r.prova((k0893, )):
-        await r.sotto(s2143)
-    elif r.prova((k0894, )):
-        await r.sotto(s2146)
-    elif r.prova((k0895, )):
-        await r.sotto(s2149)
+    if r.prova((k0897, )):
+        await r.sotto(s2142)
+    elif r.prova((k0898, )):
+        await r.sotto(s2145)
+    elif r.prova((k0899, )):
+        await r.sotto(s2148)
+    elif r.prova((k0900, )):
+        await r.sotto(s2151)
 
 
-async def s2140(r):
+async def s2142(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')]})
     r.verifica()
-    await r.ripeti_finche(s2141, (k0854, ))
+    await r.ripeti_finche(s2143, (k0859, ))
 
 
-async def s2141(r):
+async def s2143(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2142)
+        await r.sotto(s2144)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2142(r):
+async def s2144(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2143(r):
+async def s2145(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2144, (k0856, ))
+    await r.ripeti_finche(s2146, (k0861, ))
 
 
-async def s2144(r):
+async def s2146(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2145)
+        await r.sotto(s2147)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2145(r):
+async def s2147(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2146(r):
+async def s2148(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2147, (k0854, ))
+    await r.ripeti_finche(s2149, (k0859, ))
 
 
-async def s2147(r):
+async def s2149(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2148)
+        await r.sotto(s2150)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2148(r):
+async def s2150(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2149(r):
+async def s2151(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 3
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')]})
     r.verifica()
-    await r.ripeti_finche(s2150, (k0856, ))
+    await r.ripeti_finche(s2152, (k0861, ))
 
 
-async def s2150(r):
+async def s2152(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 3 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2151)
+        await r.sotto(s2153)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2151(r):
+async def s2153(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 0 > 0 choose 3 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2152(r):
+async def s2154(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0862, )):
-        await r.sotto(s2153)
-    elif r.prova((k0864, )):
-        await r.sotto(s2166)
-    elif r.prova((k0866, )):
-        await r.sotto(s2179)
-    elif r.prova((k0867, )):
-        await r.sotto(s2192)
+    if r.prova((k0867, )):
+        await r.sotto(s2155)
+    elif r.prova((k0869, )):
+        await r.sotto(s2168)
+    elif r.prova((k0871, )):
+        await r.sotto(s2181)
+    elif r.prova((k0872, )):
+        await r.sotto(s2194)
 
 
-async def s2153(r):
+async def s2155(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2154)
-    elif r.prova((k0857, )):
-        await r.sotto(s2157)
-    elif r.prova((k0858, )):
-        await r.sotto(s2160)
-    elif r.prova((k0859, )):
-        await r.sotto(s2163)
+    if r.prova((k0860, )):
+        await r.sotto(s2156)
+    elif r.prova((k0862, )):
+        await r.sotto(s2159)
+    elif r.prova((k0863, )):
+        await r.sotto(s2162)
+    elif r.prova((k0864, )):
+        await r.sotto(s2165)
 
 
-async def s2154(r):
+async def s2156(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2155, (k0889, ))
+    await r.ripeti_finche(s2157, (k0894, ))
 
 
-async def s2155(r):
+async def s2157(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2156)
+        await r.sotto(s2158)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2156(r):
+async def s2158(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2157(r):
+async def s2159(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2158, (k0856, ))
+    await r.ripeti_finche(s2160, (k0861, ))
 
 
-async def s2158(r):
+async def s2160(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2159)
+        await r.sotto(s2161)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2159(r):
+async def s2161(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2160(r):
+async def s2162(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2161, (k0889, ))
+    await r.ripeti_finche(s2163, (k0894, ))
 
 
-async def s2161(r):
+async def s2163(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2162)
+        await r.sotto(s2164)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2162(r):
+async def s2164(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2163(r):
+async def s2165(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2164, (k0889, ))
+    await r.ripeti_finche(s2166, (k0894, ))
 
 
-async def s2164(r):
+async def s2166(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2165)
+        await r.sotto(s2167)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2165(r):
+async def s2167(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 0 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2166(r):
+async def s2168(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2167)
-    elif r.prova((k0857, )):
-        await r.sotto(s2170)
-    elif r.prova((k0858, )):
-        await r.sotto(s2173)
-    elif r.prova((k0859, )):
-        await r.sotto(s2176)
+    if r.prova((k0860, )):
+        await r.sotto(s2169)
+    elif r.prova((k0862, )):
+        await r.sotto(s2172)
+    elif r.prova((k0863, )):
+        await r.sotto(s2175)
+    elif r.prova((k0864, )):
+        await r.sotto(s2178)
 
 
-async def s2167(r):
+async def s2169(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2168, (k0856, ))
+    await r.ripeti_finche(s2170, (k0861, ))
 
 
-async def s2168(r):
+async def s2170(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2169)
+        await r.sotto(s2171)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2169(r):
+async def s2171(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2170(r):
+async def s2172(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2171, (k0856, ))
+    await r.ripeti_finche(s2173, (k0861, ))
 
 
-async def s2171(r):
+async def s2173(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2172)
+        await r.sotto(s2174)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2172(r):
+async def s2174(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2173(r):
+async def s2175(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2174, (k0889, ))
+    await r.ripeti_finche(s2176, (k0894, ))
 
 
-async def s2174(r):
+async def s2176(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2175)
+        await r.sotto(s2177)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2175(r):
+async def s2177(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2176(r):
+async def s2178(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2177, (k0889, ))
+    await r.ripeti_finche(s2179, (k0894, ))
 
 
-async def s2177(r):
+async def s2179(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2178)
+        await r.sotto(s2180)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2178(r):
+async def s2180(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 1 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2179(r):
+async def s2181(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2180)
-    elif r.prova((k0857, )):
-        await r.sotto(s2183)
-    elif r.prova((k0858, )):
-        await r.sotto(s2186)
-    elif r.prova((k0859, )):
-        await r.sotto(s2189)
+    if r.prova((k0860, )):
+        await r.sotto(s2182)
+    elif r.prova((k0862, )):
+        await r.sotto(s2185)
+    elif r.prova((k0863, )):
+        await r.sotto(s2188)
+    elif r.prova((k0864, )):
+        await r.sotto(s2191)
 
 
-async def s2180(r):
+async def s2182(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2181, (k0889, ))
+    await r.ripeti_finche(s2183, (k0894, ))
 
 
-async def s2181(r):
+async def s2183(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2182)
+        await r.sotto(s2184)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2182(r):
+async def s2184(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2183(r):
+async def s2185(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2184, (k0889, ))
+    await r.ripeti_finche(s2186, (k0894, ))
 
 
-async def s2184(r):
+async def s2186(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2185)
+        await r.sotto(s2187)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2185(r):
+async def s2187(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2186(r):
+async def s2188(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2187, (k0889, ))
+    await r.ripeti_finche(s2189, (k0894, ))
 
 
-async def s2187(r):
+async def s2189(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2188)
+        await r.sotto(s2190)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2188(r):
+async def s2190(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2189(r):
+async def s2191(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2190, (k0889, ))
+    await r.ripeti_finche(s2192, (k0894, ))
 
 
-async def s2190(r):
+async def s2192(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2191)
+        await r.sotto(s2193)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2191(r):
+async def s2193(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 2 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2192(r):
+async def s2194(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2193)
-    elif r.prova((k0857, )):
-        await r.sotto(s2196)
-    elif r.prova((k0858, )):
-        await r.sotto(s2199)
-    elif r.prova((k0859, )):
-        await r.sotto(s2202)
+    if r.prova((k0860, )):
+        await r.sotto(s2195)
+    elif r.prova((k0862, )):
+        await r.sotto(s2198)
+    elif r.prova((k0863, )):
+        await r.sotto(s2201)
+    elif r.prova((k0864, )):
+        await r.sotto(s2204)
 
 
-async def s2193(r):
+async def s2195(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2194, (k0889, ))
+    await r.ripeti_finche(s2196, (k0894, ))
 
 
-async def s2194(r):
+async def s2196(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2195)
+        await r.sotto(s2197)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2195(r):
+async def s2197(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 0 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2196(r):
+async def s2198(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2197, (k0889, ))
+    await r.ripeti_finche(s2199, (k0894, ))
 
 
-async def s2197(r):
+async def s2199(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2198)
+        await r.sotto(s2200)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2198(r):
+async def s2200(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2199(r):
+async def s2201(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2200, (k0889, ))
+    await r.ripeti_finche(s2202, (k0894, ))
 
 
-async def s2200(r):
+async def s2202(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2201)
+        await r.sotto(s2203)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2201(r):
+async def s2203(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2202(r):
+async def s2204(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2203, (k0889, ))
+    await r.ripeti_finche(s2205, (k0894, ))
 
 
-async def s2203(r):
+async def s2205(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2204)
+        await r.sotto(s2206)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2204(r):
+async def s2206(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 1 > 0 choose 1 > 0 choose 3 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2205(r):
+async def s2207(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0862, )):
-        await r.sotto(s2206)
-    elif r.prova((k0864, )):
-        await r.sotto(s2219)
-    elif r.prova((k0866, )):
-        await r.sotto(s2232)
-    elif r.prova((k0867, )):
-        await r.sotto(s2245)
+    if r.prova((k0867, )):
+        await r.sotto(s2208)
+    elif r.prova((k0869, )):
+        await r.sotto(s2221)
+    elif r.prova((k0871, )):
+        await r.sotto(s2234)
+    elif r.prova((k0872, )):
+        await r.sotto(s2247)
 
 
-async def s2206(r):
+async def s2208(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2207)
-    elif r.prova((k0857, )):
-        await r.sotto(s2210)
-    elif r.prova((k0858, )):
-        await r.sotto(s2213)
-    elif r.prova((k0859, )):
-        await r.sotto(s2216)
+    if r.prova((k0860, )):
+        await r.sotto(s2209)
+    elif r.prova((k0862, )):
+        await r.sotto(s2212)
+    elif r.prova((k0863, )):
+        await r.sotto(s2215)
+    elif r.prova((k0864, )):
+        await r.sotto(s2218)
 
 
-async def s2207(r):
+async def s2209(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2208, (k0889, ))
+    await r.ripeti_finche(s2210, (k0894, ))
 
 
-async def s2208(r):
+async def s2210(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2209)
+        await r.sotto(s2211)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2209(r):
+async def s2211(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2210(r):
+async def s2212(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2211, (k0856, ))
+    await r.ripeti_finche(s2213, (k0861, ))
 
 
-async def s2211(r):
+async def s2213(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2212)
+        await r.sotto(s2214)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2212(r):
+async def s2214(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2213(r):
+async def s2215(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2214, (k0889, ))
+    await r.ripeti_finche(s2216, (k0894, ))
 
 
-async def s2214(r):
+async def s2216(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2215)
+        await r.sotto(s2217)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2215(r):
+async def s2217(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2216(r):
+async def s2218(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2217, (k0889, ))
+    await r.ripeti_finche(s2219, (k0894, ))
 
 
-async def s2217(r):
+async def s2219(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2218)
+        await r.sotto(s2220)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2218(r):
+async def s2220(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 0 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2219(r):
+async def s2221(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2220)
-    elif r.prova((k0857, )):
-        await r.sotto(s2223)
-    elif r.prova((k0858, )):
-        await r.sotto(s2226)
-    elif r.prova((k0859, )):
-        await r.sotto(s2229)
+    if r.prova((k0860, )):
+        await r.sotto(s2222)
+    elif r.prova((k0862, )):
+        await r.sotto(s2225)
+    elif r.prova((k0863, )):
+        await r.sotto(s2228)
+    elif r.prova((k0864, )):
+        await r.sotto(s2231)
 
 
-async def s2220(r):
+async def s2222(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2221, (k0856, ))
+    await r.ripeti_finche(s2223, (k0861, ))
 
 
-async def s2221(r):
+async def s2223(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2222)
+        await r.sotto(s2224)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2222(r):
+async def s2224(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2223(r):
+async def s2225(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s2224, (k0856, ))
+    await r.ripeti_finche(s2226, (k0861, ))
 
 
-async def s2224(r):
+async def s2226(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 1 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2225)
+        await r.sotto(s2227)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2225(r):
+async def s2227(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 1 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2226(r):
+async def s2228(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2227, (k0889, ))
+    await r.ripeti_finche(s2229, (k0894, ))
 
 
-async def s2227(r):
+async def s2229(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2228)
+        await r.sotto(s2230)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2228(r):
+async def s2230(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2229(r):
+async def s2231(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2230, (k0889, ))
+    await r.ripeti_finche(s2232, (k0894, ))
 
 
-async def s2230(r):
+async def s2232(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2231)
+        await r.sotto(s2233)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2231(r):
+async def s2233(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2232(r):
+async def s2234(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2233)
-    elif r.prova((k0857, )):
-        await r.sotto(s2236)
-    elif r.prova((k0858, )):
-        await r.sotto(s2239)
-    elif r.prova((k0859, )):
-        await r.sotto(s2242)
+    if r.prova((k0860, )):
+        await r.sotto(s2235)
+    elif r.prova((k0862, )):
+        await r.sotto(s2238)
+    elif r.prova((k0863, )):
+        await r.sotto(s2241)
+    elif r.prova((k0864, )):
+        await r.sotto(s2244)
 
 
-async def s2233(r):
+async def s2235(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2234, (k0889, ))
+    await r.ripeti_finche(s2236, (k0894, ))
 
 
-async def s2234(r):
+async def s2236(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2235)
+        await r.sotto(s2237)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2235(r):
+async def s2237(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 0 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2236(r):
+async def s2238(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2237, (k0889, ))
+    await r.ripeti_finche(s2239, (k0894, ))
 
 
-async def s2237(r):
+async def s2239(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2238)
+        await r.sotto(s2240)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2238(r):
+async def s2240(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2239(r):
+async def s2241(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s2240, (k0889, ))
+    await r.ripeti_finche(s2242, (k0894, ))
 
 
-async def s2240(r):
+async def s2242(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 2 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2241)
+        await r.sotto(s2243)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2241(r):
+async def s2243(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 2 > 1 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2242(r):
+async def s2244(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2243, (k0889, ))
+    await r.ripeti_finche(s2245, (k0894, ))
 
 
-async def s2243(r):
+async def s2245(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2244)
+        await r.sotto(s2246)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2244(r):
+async def s2246(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 2 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2245(r):
+async def s2247(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
-        await r.sotto(s2246)
-    elif r.prova((k0857, )):
-        await r.sotto(s2249)
-    elif r.prova((k0858, )):
-        await r.sotto(s2252)
-    elif r.prova((k0859, )):
-        await r.sotto(s2255)
+    if r.prova((k0860, )):
+        await r.sotto(s2248)
+    elif r.prova((k0862, )):
+        await r.sotto(s2251)
+    elif r.prova((k0863, )):
+        await r.sotto(s2254)
+    elif r.prova((k0864, )):
+        await r.sotto(s2257)
 
 
-async def s2246(r):
+async def s2248(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2247, (k0889, ))
+    await r.ripeti_finche(s2249, (k0894, ))
 
 
-async def s2247(r):
+async def s2249(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 0 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2248)
+        await r.sotto(s2250)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2248(r):
+async def s2250(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 0 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2249(r):
+async def s2251(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2250, (k0889, ))
+    await r.ripeti_finche(s2252, (k0894, ))
 
 
-async def s2250(r):
+async def s2252(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 1 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2251)
+        await r.sotto(s2253)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2251(r):
+async def s2253(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2252(r):
+async def s2254(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2253, (k0889, ))
+    await r.ripeti_finche(s2255, (k0894, ))
 
 
-async def s2253(r):
+async def s2255(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2254)
+        await r.sotto(s2256)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2254(r):
+async def s2256(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2255(r):
+async def s2257(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2256, (k0889, ))
+    await r.ripeti_finche(s2258, (k0894, ))
 
 
-async def s2256(r):
+async def s2258(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0426), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0078, )):
-        await r.sotto(s2257)
+        await r.sotto(s2259)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0433), 'milliseconds': 0})
 
 
-async def s2257(r):
+async def s2259(r):
     # script vmc_master_calendario_fascia_1_on > 5 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2258(r):
+async def s2260(r):
     # script vmc_master_calendario_fascia_1_on > 6 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', None, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_comando_non_eseguito')]})
-
-
-async def s2259(r):
-    # script vmc_master_calendario_fascia_2_on
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1'), c.N('binary_sensor.vmc_master_spia_velocita_2'), c.N('binary_sensor.vmc_master_spia_velocita_3'), c.N('binary_sensor.vmc_master_spia_velocita_4'), c.N('binary_sensor.vmc_master_spia_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling')]}, alias='La Fascia prevale sul ripristino di un Black-Out rilevato prima della Fascia (memoria del Black-Out spenta) [Foglio Logiche A23 e A25]')
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_comando_non_eseguito')]}, alias='Ogni avvio della Fascia decide di nuovo se il comando viene eseguito (Spia Comando non eseguito del Calendario OFF)')
-    await r.pausa(timedelta(days=0, seconds=5, microseconds=0))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
-    if not r.passo_condizione(k0853, 'Ritorno della VMC dopo un comando non eseguito: la Fascia riparte solo se la velocità della VMC non è cambiata nel frattempo (una velocità scelta, per esempio con il telecomando della VMC, si rispetta); controllo fatto dopo i 5 s, con le letture già aggiornate'):
-        return
-    r.verifica()
-    if r.prova((k0904, )):
-        await r.sotto(s2260)
-    elif r.prova((k0906, )):
-        await r.sotto(s2313)
-    elif r.prova((k0908, )):
-        await r.sotto(s2366)
-    elif r.prova((k0910, )):
-        await r.sotto(s2419)
-    elif r.prova((k0912, )):
-        await r.sotto(s2472)
-    elif r.prova((k0914, )):
-        await r.sotto(s2525)
-    elif r.prova((k0916, )):
-        await r.sotto(s2578)
-    elif r.prova((k0918, )):
-        await r.sotto(s2631)
-    r.verifica()
-    if r.prova((k0902, )):
-        await r.sotto(s2859)
