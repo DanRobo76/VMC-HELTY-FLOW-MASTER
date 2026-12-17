@@ -678,8 +678,11 @@ CLASSE_B = {
     # 10.3.14 (C2-N5): 67 -> 75 pezzi, stessi 7 gruppi: in quei cicli 8 pezzi in più, tutti della forma nuova del giro
     # (l'ora dell'invio e l'esito del comando, la risposta del comando, 1 s e rilettura solo con il comando arrivato,
     # l'attesa fino a 4,05 s dall'invio), uguali in tutti i cicli: nessuna differenza nuova tra le copie
-    "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «Programmato Mese Free Heating»": (7, 75),
-    "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «Programmato Mese Free Heating»": (7, 75),
+    # 10.3.15 giro 7 (g7-e): 75 -> 73 pezzi, stessi 7 gruppi: i template dei casi PdR/Inquinanti leggono le variabili
+    # delle allerte avviate (``pdr_avviata``, ``inquinanti_avviati``) invece dei sensori; nella copia Free Heating
+    # restano gli interruttori nei template (riscrittura compatta B1-3), 2 pezzi diversi in meno: nessuna differenza nuova
+    "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «Programmato Mese Free Heating»": (7, 73),
+    "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «Programmato Mese Free Heating»": (7, 73),
 }
 
 
