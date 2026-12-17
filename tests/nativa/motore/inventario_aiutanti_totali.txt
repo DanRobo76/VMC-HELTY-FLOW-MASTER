@@ -37,17 +37,17 @@ Automazioni e script validati
        6  homeassistant
        2  time
        2  time_pattern
-  condizioni: 3158
-    2661  template
+  condizioni: 3160
+    2663  template
      236  trigger
      144  and
       98  state
       19  or
-  azioni: 7037
+  azioni: 7040
     2950  action
     1242  delay
-    1021  if
-     851  variables
+    1022  if
+     853  variables
      623  repeat until
      240  choose
       51  condition
@@ -55,9 +55,9 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 5357 in tutto, 1242 testi distinti
-    2661  condizione
-    1151  variabili
+  modelli: 5361 in tutto, 1246 testi distinti
+    2663  condizione
+    1153  variabili
      594  pausa
      433  trigger
      273  dati del servizio
@@ -67,11 +67,11 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   23402  states
-    5154  is_state
+   23404  states
+    5161  is_state
     3545  now
     2429  as_timestamp
-     783  state_attr
+     785  state_attr
      270  strptime
       48  namespace
       22  expand
@@ -82,19 +82,19 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31028
+  totale: 31039
   per tipo di lettura:
-     23064  states()
-      5117  is_state()
+     23066  states()
+      5124  is_state()
       1864  states.dominio.oggetto
-       781  state_attr()
+       783  state_attr()
        182  expand()
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     19455  condizione
+     19454  condizione
      10275  trigger
-       505  variabili
+       517  variabili
        229  pausa
        206  bersaglio del servizio
        192  dati del servizio
@@ -102,11 +102,11 @@ Letture nei modelli (entity_id costante)
         24  attesa
          9  nome del servizio
   per entità letta:
-     15510  aiutanti: input_boolean
-      8082  altre entità del package: template sensor
+     15518  aiutanti: input_boolean
+      8083  altre entità del package: template sensor
       2659  altre entità del package: sensor tcp
       2224  aiutanti: input_number
-      1174  aiutanti: input_text
+      1176  aiutanti: input_text
        812  altre entità del package: template binary_sensor
        284  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -128,10 +128,10 @@ Per tipo di oggi e dominio di domani
           36  id costante altrove
           59  indicabili da un nome composto
            0  mai toccate
-    letture: 14680  (expand()=9; is_state()=2395; states()=12168; states.dominio.oggetto=108)
-      per posizione: attesa=4; azioni=163; condizione=7166; trigger=7347
+    letture: 14688  (expand()=9; is_state()=2403; states()=12168; states.dominio.oggetto=108)
+      per posizione: attesa=4; azioni=171; condizione=7166; trigger=7347
       states.dominio.oggetto: (oggetto)=52; last_changed=56
-      valori di is_state: 'off'=287; 'on'=2108
+      valori di is_state: 'off'=287; 'on'=2116
       usi del valore letto:
           9801  states() == 'off'
           2353  states() == 'on'
@@ -421,11 +421,11 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1165  (states()=1164; states.dominio.oggetto=1)
-      per posizione: azioni=182; condizione=934; trigger=49
+    letture: 1167  (states()=1166; states.dominio.oggetto=1)
+      per posizione: azioni=184; condizione=934; trigger=49
       states.dominio.oggetto: last_changed=1
       usi del valore letto:
-          1117  states() .split('|')
+          1119  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()
@@ -793,7 +793,7 @@ Entity_id e nomi di servizio dinamici
         43  nome non di entità
         25  nome
   catene da trigger/this/repeat/wait/context:
-       215  trigger.id
+       217  trigger.id
         27  trigger.to_state.state
         25  trigger.entity_id
         24  trigger.to_state.last_changed
