@@ -119,7 +119,8 @@ def test_congelamento_zero_dopo_scelta_qc1():
     vel = [(16.5, 3, 'cmd_user'), (17.5, 0, 'cmd_ha'), (26.5, 3, 'cmd_ha')]
     assert _v(i, _grezzo(0, 3, cmd, vel, [(17.0, 3), (18.0, 0), (27.0, 3)]))['esito'] == 'giusto'
     r = _v(i, _grezzo(0, 0, cmd[:-1], vel[:-1], [(17.0, 3), (18.0, 0)]))
-    assert r['esito'] == 'da_decidere' and r['motivi'][0].startswith('QC1')
+    # giro 7: QC1 = A (modello_scelte.SCELTE): la lettura B non e' piu' accettata, il motivo nomina la scelta
+    assert r['esito'] == 'sbagliato' and r['motivi'][0].startswith('QC1 scelta A')
 
 
 def test_congelamento_tasto_prima_poi_zero():
@@ -147,7 +148,8 @@ def test_delta_velocita_1_non_cambia_la_memoria():
     cmd2 = [(14.0, 1, 'ha'), (20.0, 6, 'user'), (22.0, 1, 'user'), (38.0, 3, 'ha')]
     vel2 = [(14.5, 1, 'cmd_ha'), (20.5, 6, 'cmd_user'), (22.5, 1, 'cmd_user'), (38.5, 3, 'cmd_ha')]
     r = _v(j, _grezzo(3, 3, cmd2, vel2, [(15.0, 1), (21.0, 6), (23.0, 1), (39.0, 3)]))
-    assert r['esito'] == 'da_decidere' and r['motivi'][0].startswith('QC2')
+    # giro 7: QC2 = A (modello_scelte.SCELTE): la lettura B non e' piu' accettata, il motivo nomina la scelta
+    assert r['esito'] == 'sbagliato' and r['motivi'][0].startswith('QC2 scelta A')
 
 
 def test_inquinanti_velocita_1_dopo_scelta_memorizzata():

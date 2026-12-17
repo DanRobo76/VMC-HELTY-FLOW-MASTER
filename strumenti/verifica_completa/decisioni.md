@@ -236,3 +236,53 @@ come la principale; un'alternativa con l'etichetta di una lettura non scelta, o 
 `Seq.pq` in `modello_b.py`, o `pq` in `modello_p.prevedi_finali`) quando la scelta e' l'altra lettura e la domanda
 non ha `vecchia_accettata`, non e' piu' accettata. Restano da decidere QB1, QB2, QB3, QB4, QB6, QB8 (nessun caso nel
 run 49872793905).
+
+## Giro 7 (17-12-2026): scelte delle classi C-G (`modello_scelte.py`)
+
+Domande dei modelli C-G (rapporti del giro 6 `g6-c` ... `g6-g`, par. «punti da decidere»); esempi, celle e opzioni in
+`domande-per-vuby-3.md` / `proposte-3.md` (agente g7-mod). **Vuby non ha ancora risposto**: il modello usa le proposte
+consigliate dei rapporti del giro 6, tutte in `modello_scelte.SCELTE` (lettera, stato, frase del Foglio proposta,
+opzioni). Cambiare una scelta = cambiare la lettera (una riga) e rilanciare il controllo. Oltre all'etichetta della
+lettura alternativa (QCn, QDn, ...), la lettura principale nella situazione della domanda ha un'etichetta di lettura
+`'<domanda>=<lettere>'` (`modello_scelte.lettura`), cosi' una scelta diversa dalla vecchia principale (QD1, QD2, QD6,
+QE4, QE6, QF1, QF2, QF4, QG1) respinge la vecchia principale; un'etichetta di lettura di una domanda senza scelta non
+conta.
+
+Conti: casi «da decidere» col modello della base (529411f) nei grezzi del giro 6 (campioni e finestre mirate, codice
+bff459f = codice della base), rivalutati senza simulare col modello di questo giro; «giusti -> sbagliati» = casi
+giusti con la vecchia principale che la scelta respinge (il codice fa l'altra lettura).
+
+| domanda | scelta | da decidere -> giusti | da decidere -> sbagliati | giusti -> sbagliati | nel modello |
+|---|---|---:|---:|---:|---|
+| QC1 Velocita' 0 dopo un'altra scelta (Congelamento, Lim. Δ PdR) | A | 0 | 67 | 0 | QC1 = B respinta |
+| QC2 velocita' dell'allerta prima della memorizzazione | A | 0 | 55 | 0 | QC2 = B respinta |
+| QC3 velocita' di avvio dopo la memorizzazione (Umidita') | A | 0 | 4 | 0 | QC3 = B respinta |
+| QC4 scelta dall'App letta dopo | A | 0 | 30 | 0 | lettura dalla lettura (RC_lettura) respinta |
+| QC5 scelta dopo lo scadere di un'attesa | A | 0 | 23 | 0 | QC5 = B respinta |
+| QC6 Velocita' 1 con gli Inquinanti da 0 | A | 0 | 227 | 0 | QC6 = B respinta |
+| QD1 Umidita' con la Free sospesa: 24 o 28 s | B | 167 | 1 (con QD7) | 0 | lettura `umid` 28 s; 24 s respinta |
+| QD2 avviso/ripresa con un'allerta piu' alta | C | 150 | 0 | 0 | lettura `qd2` = C (`_qd2`: B, salvo la ripresa dopo il Lim. Δ PdR = A) |
+| QD6 avviso con l'Umidita' e avvio su 0 | B | 46 | 0 | 0 | lettura `a0` = V0 |
+| QD7 Velocita' 1 nell'attesa dell'avvio con la Free sospesa | A | 0 | 15 | 0 | QD7 = B respinta |
+| QD3, QD4 | — | — | — | — | nessun caso, nessuna proposta: restano da decidere |
+| QE2, QE3 | A | 0 | 0 | 0 | QE2 = B, QE3 = C respinte (QE3: A e B sono la stessa regola di F6) |
+| QE4 fascia finita durante il Lim. Δ PdR | C | 2 | 0 | 47 | senza scelta A, con una velocita' scelta durante il PdR B |
+| QE6 App negli ultimi istanti, letta dopo la fine | B | 8 | 0 | 9 | divisa da QE8 (`modello_e._qe6`) |
+| QE8 scelta conosciuta durante l'allerta (parte di QE6) | A | 0 | 0 | 0 | nuova (prima era dentro QE6: il codice fa A) |
+| QE7 Congelamento/Δ Temp. nell'attesa dello script della fascia | A | 0 | 521 | 0 | QE7 = B respinta |
+| QF1 interruzione non rilevata con l'allerta | B | 4 | 0 | 0 | rimando dell'ultima letta = A |
+| QF2 scelta nell'attesa del ripristino | B | 59 | 0 | 25 | lettura A (`_segna`) respinta |
+| QF3 attese con la VMC OFF-Line | A | 0 | 86 | 0 | QF3 = B respinta |
+| QF4 allerta finita durante il Black-Out | B | 17 | 0 | 39 | lettura A (`_segna`) respinta |
+| QG1 interruttore nello stesso istante del comando | B | 337 | 0 | 0 | lettura A segnata in `letture` |
+| QG2 spento e riacceso nel giro di conferma | A | 0 | 178 | 0 | QG2 = B respinta |
+| QG3 «SALVO INQUINANTI» non ancora partiti | A | 0 | 0 | 0 | QG3 = B respinta |
+| QG4 interruttore con il tasto in viaggio | A | 0 | 57 | 0 | QG4 = B respinta |
+
+Classi A, B, P: nessun cambio (5.116 grezzi di controllo rivalutati: stessi esiti e stessi motivi).
+
+Totale: 2.050 da decidere -> 790 giusti e 1.260 sbagliati; 120 giusti -> sbagliati (QE4 47, QE6 9, QF2 25, QF4 39).
+Con l'altra lettera i casi da correggere nel codice sarebbero: QE4 = A 2, QE6 = A 8, QF2 = A 59, QF4 = A 17 (Classe F
+rivalutata con la scelta rovesciata: QF2 = A 235 sbagliati invece di 201, QF4 = A 179). Per queste quattro domande le
+proposte del giro 6 «uguali al codice» valevano solo per i casi da decidere: nelle prove il codice fa tutte e due le
+letture.

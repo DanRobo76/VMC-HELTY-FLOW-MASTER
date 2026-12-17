@@ -66,6 +66,13 @@ Punti da decidere (esito «da_decidere», rapporto g6-d):
 - QD6 avviso della Free con l'Umidita' gia' in corso e [Set Velocita' Umidita' di Avvio] su Velocita' 0: B19 «CON
   ALLERTA UMIDITA': VELOCITA' 1 [NOTA 3]» (principale) o A21 «CON [Set Velocita' Umidita' di Avvio] SU VELOCITA' 0 LA
   VMC RESTA FERMA» (Velocita' 0).
+
+Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE; proposte consigliate del rapporto g6-d, Vuby non ha ancora
+risposto): QD1 = B (28 s), QD2 = C (quello che fa il codice: dalla fine dell'allerta, salvo la ripresa dopo il Lim. Δ
+PdR che conta dal cambio delle condizioni; lettura 'C' di LETTURE, _qd2), QD6 = B (Velocita' 0), QD7 = A (resta 1).
+QD3 e QD4 restano da decidere (nessun caso nel campione, nessuna proposta). Ogni lettura di LETTURE ha le etichette
+delle sue lettere (etichette()); vale la lettura con le lettere scelte, le altre danno «sbagliato» con il motivo della
+scelta. Cambiare una scelta = una lettera in modello_scelte.SCELTE.
 """
 from __future__ import annotations
 
@@ -74,6 +81,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modello as M  # noqa: E402
+import modello_scelte as S  # noqa: E402  (scelte QD1, QD2, QD6, QD7: modello_scelte.SCELTE)
 import dominio_d as D  # noqa: E402
 
 REGOLE = {
@@ -99,18 +107,34 @@ DOMANDE = {
 }
 TOL = M.TOL             # comando dell'allerta al TIMING esatto (registro al centesimo)
 TOLF = 1.2              # comando della Free (avviso, ripresa): la Free controlla le condizioni al secondo (+0,2 s)
-LETTURE = [dict(qd2=q, umid=u, a0=a) for q in ('A', 'B') for u in (24.0, 28.0) for a in ('V1', 'V0')]
+LETTURE = [dict(qd2=q, umid=u, a0=a) for q in ('A', 'B', 'C') for u in (24.0, 28.0) for a in ('V1', 'V0')]
 
 
 def etichette(rd):
+    """Etichette della lettura rd: QD2 (lettura B), QD2C (lettura C), QD1 (28 s, B), QD6 (Velocita' 0, B); la lettura A
+    di ogni domanda ha l'etichetta di lettura 'QDn=A' (modello_scelte.lettura): con le scelte di modello_scelte.SCELTE
+    vale solo la lettura con le lettere scelte (nei casi in cui la domanda non si pone le letture coincidono)."""
     out = []
-    if rd['qd2'] == 'B':
-        out.append('QD2')
-    if rd['umid'] != 24.0:
-        out.append('QD1')
-    if rd['a0'] != 'V1':
-        out.append('QD6')
+    out.append({'A': S.lettura('QD2', 'A'), 'B': 'QD2', 'C': 'QD2C'}[rd['qd2']])
+    out.append('QD1' if rd['umid'] != 24.0 else S.lettura('QD1', 'A'))
+    out.append('QD6' if rd['a0'] != 'V1' else S.lettura('QD6', 'A'))
     return out
+
+
+def lettura_scelta():
+    """La lettura delle scelte di modello_scelte.SCELTE (per i motivi di un caso sbagliato)."""
+    for rd in LETTURE:
+        if not S.giudica(etichette(rd))[1]:
+            return rd
+    return LETTURE[0]
+
+
+def _qd2(c, rd, sosp):
+    """Lettera di QD2 per il cambio della Free (sosp: la Free e' sospesa, quindi il cambio e' una ripresa): la lettura
+    C e' la B salvo la ripresa dopo il Lim. Δ PdR, che conta dal cambio delle condizioni (A)."""
+    if rd['qd2'] == 'C':
+        return 'A' if (sosp and c['A'] == 'PDR') else 'B'
+    return rd['qd2']
 
 
 # --------------------------------------------------------------------------------------------- condizioni e Free
@@ -152,7 +176,7 @@ def cambi_free(c, rd):
         if fav == sosp:
             # cambio verso lo stato opposto: parte il timer
             start = tc
-            if rd['qd2'] == 'B' and c['A'] != 'NESSUNA' and c['t_on'] - 1e-9 <= tc <= c['t_e'] + 1e-9:
+            if _qd2(c, rd, sosp) == 'B' and c['A'] != 'NESSUNA' and c['t_on'] - 1e-9 <= tc <= c['t_e'] + 1e-9:
                 blocca = ('CONG', 'DELTA', 'PDR') if not sosp else ('CONG', 'DELTA', 'PDR', 'CO2')
                 if c['A'] in blocca:
                     # allerta terminata: ripristino eseguito dalla VMC (subito se la VMC ha gia' quella velocita')
@@ -276,7 +300,7 @@ def _finali(c, rd, cf, t, F):
         if A == 'DELTA' and fase in ('durante', 'attesa_fine'):
             return [(fin0, None, 'D6')]
         if s and fase == 'attesa_avvio' and (A == 'CO2' or (A == 'UMID' and c['avvio'] != 0)):
-            return [(1, None, 'A29, A28'), (fin0, 'QD7', 'E6/E15/E19/G19')]
+            return [(1, S.lettura('QD7', 'A'), 'A29, A28'), (fin0, 'QD7', 'E6/E15/E19/G19')]
         if s and A == 'CO2' and fase in ('durante', 'attesa_fine'):
             return [(fin0, None, 'E6'), (1, 'QD4', 'A29')]
         if s and A == 'UMID' and umid_attiva(c, rd, t, cf)[0] and c['avvio'] != 0:
@@ -361,21 +385,26 @@ def valuta(c, grezzo):
     prove = []
     for rd in LETTURE:
         a, motivi, diff, fins, ok_fin = _prova(c, F, rd)
-        lab = list(a.amb)
         if not motivi and not diff and ok_fin:
-            best = sorted(ok_fin, key=lambda x: x[1] is not None)[0]
-            if best[1] is not None:
-                lab.append(best[1])
-            prove.append((len(lab), lab, a, rd, best))
+            for best in ok_fin:
+                lab = list(a.amb) + ([best[1]] if best[1] is not None else [])
+                # etichette -> scelte (modello_scelte.giudica): rimaste (domande senza scelta), respinte
+                rim, resp = S.giudica(lab)
+                prove.append((len(resp), len(rim), rim, resp, a, rd, best))
     if prove:
-        prove.sort(key=lambda x: x[0])
-        n, lab, a, rd, best = prove[0]
-        if n == 0:
+        prove.sort(key=lambda x: (x[0], x[1]))
+        n_resp, n_rim, rim, resp, a, rd, best = prove[0]
+        tr = 'transizioni: ' + '; '.join(f'{x.lo:.2f}-{x.hi:.2f}->{x.v}' for x in a.tr)
+        if not n_resp and not n_rim:
             return dict(esito='giusto', motivi=[], istanti_diversi=0)
-        return dict(esito='da_decidere', motivi=[f'{q}: {DOMANDE[q]}' for q in sorted(set(lab))] +
-                    ['transizioni: ' + '; '.join(f'{x.lo:.2f}-{x.hi:.2f}->{x.v}' for x in a.tr)], istanti_diversi=0)
-    # sbagliato: motivi della lettura principale
-    rd = LETTURE[0]
+        if not n_resp:
+            return dict(esito='da_decidere', motivi=[f'{q}: {DOMANDE[q]}' for q in sorted(set(rim))] + [tr],
+                        istanti_diversi=0)
+        # il codice segue solo letture non scelte (modello_scelte.SCELTE)
+        return dict(esito='sbagliato', motivi=[S.motivo(d, x, f'{a.nome}, {best[2]}') for d, x in resp] + [tr],
+                    istanti_diversi=0)
+    # sbagliato: motivi della lettura delle scelte
+    rd = lettura_scelta()
     a, motivi, diff, fins, ok_fin = _prova(c, F, rd)
     if not ok_fin:
         motivi.append(f'FIN: velocita\' finale {F.finale}, ammesse {sorted(set(x[0] for x in fins))} '

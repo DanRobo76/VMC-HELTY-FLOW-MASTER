@@ -46,6 +46,11 @@ Regole (REGOLE_F, con la cella):
   corso la VMC resta alla velocita' dell'allerta e a fine allerta torna la memorizzata (lettura B: «VALE COME UN
   BLACK-OUT», stessa velocita' del ripristino). Le due letture sono ammesse con l'etichetta QF1 quando danno velocita'
   diverse.
+
+Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE; proposte consigliate del rapporto g6-f, Vuby non ha ancora
+risposto): QF1 = B, QF2 = B, QF3 = A, QF4 = B. L'etichetta QFn segna la lettura B, l'etichetta di lettura 'QFn=A' la
+lettura A nella situazione della domanda (_segna): vale la lettera scelta, l'altra da' «sbagliato» con il motivo della
+scelta. Cambiare una scelta = una lettera in modello_scelte.SCELTE.
 """
 from __future__ import annotations
 
@@ -55,6 +60,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modello as M  # noqa: E402
+import modello_scelte as S  # noqa: E402  (scelte QF1-QF4: modello_scelte.SCELTE)
 
 T_BO = 32.0          # A23: rilevamento e ripristino - TIMING 32 SECONDI
 EPS, TOL = M.EPS, M.TOL
@@ -245,7 +251,12 @@ def _con_ripristino(alts_A, caso, F, B, nome='', dopo=None, bersaglio=None):
                     c = b.copia(b.nome + f'+rimando{v}')
                     _ripristino(c, B, L, v, 'R_A23_NR', dopo)
                     if tv != {B.v_letta}:
-                        c.amb.append('QF1')
+                        # QF1: B = la velocita' dell'allerta (come il ripristino), A = l'ultima velocita' letta; la
+                        # velocita' che e' tutte e due vale con ogni scelta
+                        if v not in tv:
+                            c.amb.append(S.lettura('QF1', 'A'))
+                        elif v != B.v_letta:
+                            c.amb.append('QF1')
                     out.append(c)
             else:
                 out.append(b)
@@ -373,6 +384,14 @@ def _qf3(alts, caso, B):
     return out
 
 
+def _segna(alts, domanda):
+    """Lettura A (principale) di una domanda nella sua situazione: etichetta di lettura 'QFn=A' (modello_scelte)."""
+    for a in alts:
+        e = S.lettura(domanda, 'A')
+        if e not in a.amb:
+            a.amb.append(e)
+
+
 def prevedi(caso, F, B):
     ca = dict(caso)
     ca.update(classe='A', t_on=caso['t_on'] or 10.0, t_off=caso['t_off'] or 10.0)
@@ -380,8 +399,16 @@ def prevedi(caso, F, B):
     L, s0 = caso['L'], caso['s0']
     if src is None:
         alts = M.prevedi(ca, F)
-        return (_con_ripristino(alts, caso, F, B) + _con_ripristino(_qf3(alts, caso, B), caso, F, B) +
-                _qf4(alts, caso, F, B))
+        q3 = _qf3(alts, caso, B)
+        q4 = _qf4(alts, caso, F, B)
+        princ = _con_ripristino(alts, caso, F, B)
+        q3r = _con_ripristino(q3, caso, F, B)
+        # letture A di QF3 e QF4 nella situazione della domanda (modello_scelte.SCELTE['QF3'], ['QF4'])
+        if q3:
+            _segna(princ, 'QF3')
+        if q4:
+            _segna(princ + q3r, 'QF4')
+        return princ + q3r + q4
     alts_scelta = M.prevedi(ca, F)
     cb = dict(ca, src=None, c=None, t_c=None)
     alts_base = M.prevedi(cb, F)
@@ -408,17 +435,22 @@ def prevedi(caso, F, B):
                 del b._ord
             b.amb.append('QF3')
             extra.append(b)
+        _segna(alts_scelta, 'QF3')
         alts_scelta = alts_scelta + extra
     persa = src == 'press' and F.prima_della_scelta(t_c, c) == c
     indist = src == 'press' and c == 1 and (B.t_leg is None or t_c < B.t_leg - EPS)
     if t_c < vicino[0] and noto < B.t_R - EPS:
-        out += _senza_ripristino(alts_scelta, caso, B, '+scelta_prima')
-        if caso['A'] != 'NESSUNA':
-            out += _qf2(alts_scelta, caso, F, B)
+        prima = _senza_ripristino(alts_scelta, caso, B, '+scelta_prima')
+        q2 = _qf2(alts_scelta, caso, F, B) if caso['A'] != 'NESSUNA' else []
+        if q2:
+            _segna(prima, 'QF2')
+        out += prima + q2
     elif t_c <= vicino[1]:
-        out += _senza_ripristino(alts_scelta, caso, B, '+scelta_prima')
-        if caso['A'] != 'NESSUNA':
-            out += _qf2(alts_scelta, caso, F, B)
+        prima = _senza_ripristino(alts_scelta, caso, B, '+scelta_prima')
+        q2 = _qf2(alts_scelta, caso, F, B) if caso['A'] != 'NESSUNA' else []
+        if q2:
+            _segna(prima, 'QF2')
+        out += prima + q2
         bers = set()
         for ab in alts_base:
             bers |= stato(ab, B.t_R, s0)
@@ -497,10 +529,11 @@ def valuta(caso, grezzo):
         diff = M.confronta(alt, F, caso['end'])
         fin_ok = F.finale == alt.finale
         punti = len(diff) + (0 if fin_ok else 1000) + (500 if alt.flag else 0)
-        prove.append((punti, len(alt.amb), alt, diff, fin_ok))
+        rim, resp = S.giudica(alt.amb)
+        prove.append((punti, len(rim) + 10 * len(resp), alt, diff, fin_ok))
         return punti == 0
     ok = [a for a in alts if prova(a)]
-    if not any(not a.amb for a in ok):
+    if not any(S.accettata(a.amb)[0] for a in ok):
         for a in alts:
             r = M.rilassa(a)
             if r is not None and prova(r):
@@ -508,12 +541,15 @@ def valuta(caso, grezzo):
     info = (f'BO {B.t_bo:.1f}-{B.t_ret:.1f} rilevato={B.rilevato} t_R={B.t_R:.2f} letta={B.v_letta} '
             f'ritorno={B.v_pon}')
     if ok and not motivi:
-        ok.sort(key=lambda a: len(a.amb))
-        alt = ok[0]
-        if not alt.amb:
+        # etichette -> scelte (modello_scelte.giudica): giusto / da_decidere / sbagliato col motivo della scelta
+        gi = sorted(((S.giudica(a.amb), a) for a in ok), key=lambda x: (len(x[0][1]), len(x[0][0])))
+        (rim, resp), alt = gi[0]
+        if not rim and not resp:
             return dict(esito='giusto', motivi=[], istanti_diversi=0)
-        return dict(esito='da_decidere', motivi=[f'{q}: alternativa {alt.nome}' for q in alt.amb] + [info],
-                    istanti_diversi=0)
+        if not resp:
+            return dict(esito='da_decidere', motivi=[f'{q}: alternativa {alt.nome}' for q in rim] + [info],
+                        istanti_diversi=0)
+        return dict(esito='sbagliato', motivi=[S.motivo(d, x, alt.nome) for d, x in resp] + [info], istanti_diversi=0)
     if not prove:
         return dict(esito='sbagliato', motivi=motivi + ['MOD: nessuna alternativa', info], istanti_diversi=-1)
     prove.sort(key=lambda x: (x[0], x[1]))

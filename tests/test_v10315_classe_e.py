@@ -112,22 +112,24 @@ RIGHE = [
      'E|PDR|ON|SI|s2|f3|L0.5|127.7', [('ha', 127.26, 0), ('ha', 175.7, 3), ('ha', 242.26, 0)], 'sbagliato'),
     ('QE2 A', 'Inquinanti da 0 finiti dentro la fascia: la VMC resta alla velocita\' della fascia (lettura principale)',
      'E|CO2|ON|I|s0|f3|L0.5|-', [('ha', 109.0, 1), ('ha', 127.26, 3), ('ha', 242.26, 0)], 'giusto'),
-    ('QE2 B', 'A28 «RITORNO AUTOMATICO DELLA VELOCITA\' 0»: da decidere',
-     'E|CO2|ON|I|s0|f3|L0.5|-', [('ha', 109.0, 1), ('ha', 127.26, 3), ('ha', 141.0, 0), ('ha', 242.26, 0)], 'da_decidere'),
+    # giro 7: le domande hanno la scelta di modello_scelte.SCELTE (QE2 = A, QE3 = A, QE4 = C, QE7 = A): la lettura non
+    # scelta e' «sbagliato» con il motivo della scelta
+    ('QE2 B', 'A28 «RITORNO AUTOMATICO DELLA VELOCITA\' 0»: lettura B, non scelta',
+     'E|CO2|ON|I|s0|f3|L0.5|-', [('ha', 109.0, 1), ('ha', 127.26, 3), ('ha', 141.0, 0), ('ha', 242.26, 0)], 'sbagliato'),
     ('QE3 A', 'F6: fascia iniziata durante il PdR, la VMC resta a 0 e a fine PdR la velocita\' della fascia',
      'E|PDR|ON|I|s2|f3|L0.5|-', [('ha', 109.0, 0), ('ha', 127.26, 0), ('ha', 157.0, 3), ('ha', 242.26, 0)], 'giusto'),
-    ('QE3 C', 'A25: la velocita\' della fascia subito: da decidere',
-     'E|PDR|ON|I|s2|f3|L0.5|-', [('ha', 109.0, 0), ('ha', 127.26, 3), ('ha', 242.26, 0)], 'da_decidere'),
+    ('QE3 C', 'A25: la velocita\' della fascia subito: lettura C, non scelta',
+     'E|PDR|ON|I|s2|f3|L0.5|-', [('ha', 109.0, 0), ('ha', 127.26, 3), ('ha', 242.26, 0)], 'sbagliato'),
     ('QE4 A', 'fascia finita durante il PdR: a fine PdR resta la Velocita\' 0 (A25 uscita)',
      'E|PDR|ON|F|s2|f3|L0.5|-', [('ha', 127.26, 3), ('ha', 229.0, 0), ('ha', 242.26, 0)], 'giusto'),
-    ('QE4 B', 'F6 «A FINE ALLERTA RIPRISTINO DELLA VELOCITA\'»: da decidere',
+    ('QE4 B', 'F6 «A FINE ALLERTA RIPRISTINO DELLA VELOCITA\'» senza scelta: lettura B, non scelta (C = A senza scelta)',
      'E|PDR|ON|F|s2|f3|L0.5|-', [('ha', 127.26, 3), ('ha', 229.0, 0), ('ha', 242.26, 0), ('ha', 295.0, 3)],
-     'da_decidere'),
+     'sbagliato'),
     ('QE7 A', 'A25 N.B.: Congelamento partito nell\'attesa dello script della fascia, l\'entrata aspetta la fine',
      'E|CONG|ON|SI|s2|f3|L0.5|126.0', [('ha', 126.0, 0), ('ha', 142.0, 3), ('ha', 242.26, 0)], 'giusto'),
-    ('QE7 B', 'A27: il comando della fascia gia\' partito arriva, poi il Congelamento impone lo 0: da decidere',
+    ('QE7 B', 'A27: il comando della fascia gia\' partito arriva, poi il Congelamento impone lo 0: lettura B, non scelta',
      'E|CONG|ON|SI|s2|f3|L0.5|126.0', [('ha', 127.26, 3), ('ha', 131.31, 0), ('ha', 142.0, 3), ('ha', 242.26, 0)],
-     'da_decidere'),
+     'sbagliato'),
     ('E_CICLO', 'A27 N.B.: l\'entrata dopo la fine di un\'allerta aspetta il giro di conferma (fino a circa 5 s)',
      'E|CONG|ON|SI|s0|f3|L0.5|102.7', [('ha', 102.7, 0), ('ha', 118.7, 0), ('ha', 127.75, 3), ('ha', 242.26, 0)],
      'giusto'),
@@ -148,6 +150,8 @@ def test_regola(regola, cella, id_caso, azioni, atteso):
     assert v['esito'] == atteso, (regola, cella, v)
     if atteso == 'da_decidere':
         assert any(regola.split()[0] in m for m in v['motivi'])
+    if atteso == 'sbagliato' and regola.startswith('QE'):
+        assert v['motivi'][0].startswith(regola.split()[0] + ' scelta')     # motivo della scelta (giro 7)
 
 
 def test_orologio():

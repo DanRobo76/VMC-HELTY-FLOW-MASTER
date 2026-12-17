@@ -108,21 +108,23 @@ RIGHE = [
      'comando (ripristino di 3, che resta)', 'G|PDR|s3|a2|L0.5|-|73.9', [('ha', 26.0, 0), ('ha', 74.0, 3)], 'giusto'),
     ('G_DECIMO', 'conferma C1: stesso caso, lettura prima del comando (arresto, nessun ripristino)',
      'G|PDR|s3|a2|L0.5|-|73.9', [('ha', 26.0, 0), ('ha', 73.9, 0)], 'giusto'),
+    # giro 7: QG1 = B, QG2 = A, QG3 = A, QG4 = A (modello_scelte.SCELTE): la lettura scelta e' giusta, l'altra
+    # «sbagliato» con il motivo della scelta
     ('QG1', 'spento nello stesso istante dell\'avvio degli Inquinanti da 3 (18 s): la lettura «prima del comando» '
-     '(nessun arresto, l\'allerta riparte dal riaccendere senza comandi) -> da decidere', 'G|CO2|s3|a2|L0.5|-|18.0',
-     [], 'da_decidere'),
-    ('QG1', 'stesso caso, lettura principale «dopo il comando»: arresto, ripartenza a 30 s, fine a 0 -> giusto',
-     'G|CO2|s3|a2|L0.5|-|18.0', [('ha', 18.0, 0), ('ha', 30.0, 1), ('ha', 50.0, 0)], 'giusto'),
+     '(nessun arresto, l\'allerta riparte dal riaccendere senza comandi) -> scelta B: giusto', 'G|CO2|s3|a2|L0.5|-|18.0',
+     [], 'giusto'),
+    ('QG1', 'stesso caso, lettura A «dopo il comando»: arresto, ripartenza a 30 s, fine a 0 -> non scelta: sbagliato',
+     'G|CO2|s3|a2|L0.5|-|18.0', [('ha', 18.0, 0), ('ha', 30.0, 1), ('ha', 50.0, 0)], 'sbagliato'),
     ('QG2', 'Umidita\' da 3 spenta a 38,3 s e riaccesa a 42,3 s, dentro il giro di conferma del comando d\'avvio (38 s): '
-     'l\'arresto non parte e l\'allerta continua -> da decidere', 'G|UMID|s3|a6|L0.5|-|38.3',
-     [('ha', 38.0, 3), ('ha', 86.0, 3)], 'da_decidere'),
+     'l\'arresto non parte e l\'allerta continua (lettura B) -> non scelta: sbagliato', 'G|UMID|s3|a6|L0.5|-|38.3',
+     [('ha', 38.0, 3), ('ha', 86.0, 3)], 'sbagliato'),
     ('G_DECIMO', 'conferma C1 e decisioni 2 e 7: tasto 4 a 32,0 s e interruttore del PdR a 32,1 s (stesso decimo): il tasto '
      'conta come premuto dopo lo spegnimento (rimandato), riacceso a 36,1 s il PdR riparte da 4 (0 a 52,1 s, fine a 4)',
      'G|PDR|s1|a2|L0.5|c4|32.1', [('ha', 26.0, 0), ('card', 32.0, 4), ('ha', 32.1, 0), ('ha', 34.0, 4), ('ha', 52.1, 0),
                                   ('ha', 74.0, 4)], 'giusto'),
     ('QG4', 'stesso caso con l\'interruttore a 32,5 s (tasto ancora in viaggio, piu\' di 0,1 s dopo): il rimando del tasto '
-     '-> da decidere', 'G|PDR|s1|a2|L0.5|c4|32.5', [('ha', 26.0, 0), ('card', 32.0, 4), ('ha', 32.5, 0), ('ha', 34.4, 4),
-                                                    ('ha', 52.5, 0), ('ha', 74.0, 4)], 'da_decidere'),
+     '(lettura B) -> non scelta: sbagliato', 'G|PDR|s1|a2|L0.5|c4|32.5',
+     [('ha', 26.0, 0), ('card', 32.0, 4), ('ha', 32.5, 0), ('ha', 34.4, 4), ('ha', 52.5, 0), ('ha', 74.0, 4)], 'sbagliato'),
     ('QG4', 'stesso caso, lettura principale A27: arresto, memorie azzerate, il PdR riacceso riparte dalla VMC ferma: 0',
      'G|PDR|s1|a2|L0.5|c4|32.5', [('ha', 26.0, 0), ('card', 32.0, 4), ('ha', 32.5, 0)], 'giusto'),
     ('G_COMANDA', 'difetto del codice (Rimando della Scelta): VMC lenta, tasto 3 a 32 s nel PdR, interruttore a 40,1 s: '
@@ -139,8 +141,8 @@ RIGHE = [
      'soglia: arresto, poi gli Inquinanti partono dalla VMC ferma (1 a 42 s, 0 a 98 s)', 'G|SI_PI|s3|a2|L0.5|-|30.0',
      [('ha', 26.0, 0), ('ha', 30.0, 0), ('ha', 42.0, 1), ('ha', 98.0, 0)], 'giusto'),
     ('QG3', 'interruttore a 38 s con la CO₂ oltre soglia da 34 s ma Inquinanti non partiti (42 s): Velocita\' 1 subito '
-     '(conta il sensore) -> da decidere', 'G|SI_PI|s3|a2|L0.5|-|38.0', [('ha', 26.0, 0), ('ha', 38.0, 1), ('ha', 98.0, 0)],
-     'da_decidere'),
+     '(conta il sensore, lettura B) -> non scelta: sbagliato', 'G|SI_PI|s3|a2|L0.5|-|38.0',
+     [('ha', 26.0, 0), ('ha', 38.0, 1), ('ha', 98.0, 0)], 'sbagliato'),
     ('G_NON_COMANDA', 'interruttore del PdR spento nella sua attesa d\'avvio (20 s) e riacceso dopo il rientro: il PdR '
      'non parte, restano gli Inquinanti da 3 (nessun comando)', 'G|SI_PI|s3|a2|L0.5|-|20.0', [], 'giusto'),
     ('G_NON_COMANDA', 'stesso caso con il PdR partito come senza interruttore -> sbagliato', 'G|SI_PI|s3|a2|L0.5|-|20.0',
@@ -159,6 +161,8 @@ def test_regola(regola, cella, i, azioni, atteso):
     assert regola in MG.REGOLE
     if atteso == 'da_decidere':
         assert v['motivi'][0].startswith(regola), v['motivi']
+    if atteso == 'sbagliato' and regola.startswith('QG'):
+        assert v['motivi'][0].startswith(regola + ' scelta'), v['motivi']     # motivo della scelta (giro 7)
 
 
 def test_conto_esatto_e_sottoclassi():
