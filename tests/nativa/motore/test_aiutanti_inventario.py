@@ -356,7 +356,7 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.15 (giro 5, g5-qp): +12 ``last_changed`` (``qp_zero_per_gli_inquinanti`` dei 6 ripristini di fine Lim. Δ PdR
     # con gli Inquinanti guarda quando sono partiti gli Inquinanti e quando si è accesa la memoria del Lim. Δ PdR)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1125,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1 (punto 13) + 10 (punto 7) + 16 (giro 1 Umidità) + 4 (giro 2) + 12 (giro 5, QP) + 4 (giro 5, QB11: i sensori di CO₂ e VOC rientrati nelle condizioni dei 2 rami di fine Umidità)
+        "last_changed": 1126,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1 (punto 13) + 10 (punto 7) + 16 (giro 1 Umidità) + 4 (giro 2) + 12 (giro 5, QP) + 4 (giro 5, QB11: i sensori di CO₂ e VOC rientrati nelle condizioni dei 2 rami di fine Umidità) + 1 (giro 7, D-F2: ritorno ON-Line degli Inquinanti)
         "context": 11,
         "last_reported": 728,
     }

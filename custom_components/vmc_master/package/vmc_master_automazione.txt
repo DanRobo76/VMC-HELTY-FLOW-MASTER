@@ -26292,7 +26292,10 @@ actions:
               memoria Inquinanti di prima non vale più e si spegne.
               La logica Inquinanti riparte dalla velocità in uso, come per ogni velocità scelta con gli Inquinanti
               presenti; una scelta fatta prima dell'evento, o la velocità dell'allerta con gli Inquinanti partiti da
-              Velocità 0, non cambia nulla [Foglio Logiche A27, E6, E7]
+              Velocità 0, non cambia nulla. Con il ritorno della VMC ON-Line l'evento comincia con l'interruzione
+              (ultima lettura riuscita prima delle letture fallite): una velocità scelta dopo il ritorno della corrente
+              e letta prima che Home Assistant veda di nuovo la VMC ON-Line è una scelta fatta dopo l'evento [Foglio
+              Logiche A23, A27, E6, E7]
             if:
               - condition: template
                 value_template: >-                                                    # 10.3.15 (PUNTO 7): TASTO DELLA FINESTRA TELECOMANDO NELLO STESSO DECIMO DELL'EVENTO (ORA DEL TASTO AL DECIMO, ORA DELL'EVENTO ESATTA: CONFRONTO AL DECIMO)
@@ -26300,9 +26303,12 @@ actions:
                   as_timestamp(states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia.last_changed, 0),
                   as_timestamp(states.input_boolean.vmc_master_spia_calendario_black_out.last_changed, 0),
                   as_timestamp(states.sensor.vmc_master_status_ip_interfaccia.last_changed, 0)] | max -%}
+                  {%- set ritorno = as_timestamp(states.sensor.vmc_master_status_ip_interfaccia.last_changed, 0) -%}
+                  {%- set interruzione = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+                  {%- set dopo = interruzione if evento == ritorno and 0 < interruzione < ritorno else evento -%}
                   {%- set scelta = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
                   {{ is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
-                  and (scelta[1] | float(0) > evento or scelta[2] == 'scheda' and scelta[1] | float(0) >= evento | round(1))
+                  and (scelta[1] | float(0) > dopo or scelta[2] == 'scheda' and scelta[1] | float(0) >= dopo | round(1))
                   and as_timestamp(now()) - evento <= 120
                   and not (scelta[0] == '00001' and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) }}
             then:

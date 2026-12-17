@@ -163,3 +163,39 @@ def test_rilievo_ripartenza_nel_pdr_memoria_resta() -> None:
     assert memoria["if"][0]["value_template"] == "{{ not ripartenza_vmc }}"
     assert memoria["then"][0]["target"]["entity_id"] == "input_boolean.vmc_master_spia_velocita_1_un_solo_avvio"
     assert memoria["then"][0]["action"] == "input_boolean.turn_on"
+
+
+# D-F2 (caso della scelta letta prima del ritorno ON-Line) --------------------------------------------------------
+
+def _condizione_ripartenza_inquinanti() -> str:
+    ramo = _ramo("inquinanti_co2_voc_on")
+    (passo,) = [p for p in ramo["sequence"] if "if" in p and "evento" in str(p["if"])]
+    return passo["if"][0]["value_template"]
+
+
+@pytest.mark.parametrize(
+    ("scelta_dal_ritorno", "atteso"),
+    [
+        (-5.0, True),     # scelta letta dopo l'interruzione e prima del ritorno ON-Line: dopo l'evento (rilievo)
+        (-30.0, False),   # scelta prima dell'interruzione: non cambia nulla (regola, come prima)
+        (3.0, True),      # scelta dopo il ritorno ON-Line (regola, come prima)
+    ],
+)
+async def test_rilievo_inquinanti_scelta_prima_del_ritorno_on_line(hass: HomeAssistant, scelta_dal_ritorno: float,
+                                                                   atteso: bool) -> None:
+    """F|C|CO2|s1|L0.5|D10|V1|press|3|70.5: Velocità 3 dall'App a 70,5 s (corrente tornata a 70 s), letta a 73,95 s
+    mentre Home Assistant vede ancora la VMC OFF-Line (ON-Line a 79,05 s): alla ripartenza degli Inquinanti (8 s dopo il
+    ritorno ON-Line) la scelta è dopo l'evento (l'interruzione) e la memoria Inquinanti di prima si spegne (E6: la
+    velocità scelta resta a fine allerta). Nella 529411f l'evento era il ritorno ON-Line e la VMC tornava a Velocità 1."""
+    for e in ("input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia",
+              "input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia",
+              "input_boolean.vmc_master_spia_calendario_black_out",
+              "input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0"):
+        _imposta_una(hass, e, "off")
+    _imposta_una(hass, "input_boolean.vmc_master_spia_co2_o_voc", "on")
+    hass.states.async_set(IP, "ON-Line")
+    ritorno = hass.states.get(IP).last_changed.timestamp()
+    hass.states.async_set(MEMORIZZATA, "VMGO,00003" + ",00000" * 14,
+                          {"ora_ultima_lettura_riuscita": round(ritorno - 20.0, 1)})
+    _imposta_una(hass, SCELTA, f"00003|{ritorno + scelta_dal_ritorno:.1f}|lettura|co2")
+    assert _rendi(hass, _condizione_ripartenza_inquinanti(), {}).strip() == str(atteso)
