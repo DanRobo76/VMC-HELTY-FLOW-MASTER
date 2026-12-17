@@ -1,0 +1,529 @@
+"""Modello del Foglio Logiche per la Classe F (Black-Out), dominio in dominio_f.py.
+
+Scritto SOLO dal Foglio (versione del 16-12-2026: A23 «PRIORITA' 7 - ALLERTA IN CASO DI MANCATA ALIMENTAZIONE DELLA VMC»,
+A27 «CAMBIO MANUALE DELLA VELOCITA'» e N.B.) e, per le allerte, dal modello della Classe A (modello.py: celle C6-G13,
+A21, A27, A28, A31, decisioni 1-14 e decisioni.md). Nessuna riga del codice dell'automazione e' stata letta. Testi per
+l'utente: mai «la VMC riparte a Velocita' 1» (regola del proprietario); qui la ripartenza a Velocita' 1 e' un FATTO della
+VMC finta (fakevmc.power, modello «V1»), non una regola.
+
+Fatti osservati che non dipendono dalle logiche (come RL/RS della Classe A): istante del taglio t_bo e del ritorno
+t_ret (scenario), velocita' della VMC finta al ritorno (voce 'power_on' del registro), istanti in cui Home Assistant vede
+la VMC OFF-Line e di nuovo ON-Line (campo ip del grezzo: sensore dello stato ON/OFF-Line, ping), letture della velocita'
+(campo raw: 'unavailable' mentre la VMC non risponde).
+
+Regole (REGOLE_F, con la cella):
+- R_A23_RIL (A23 «PER RILEVAMENTO E RIPRISTINO - TIMING 32 SECONDI», «VMC OFF-LINE ALMENO 32 SECONDI»): il Black-Out e'
+  rilevato se Home Assistant vede la VMC OFF-Line per almeno 32 secondi;
+- R_A23_RIP (A23 «AL RIPRISTINO LA VMC TORNA ALLA VELOCITA' IN USO PRIMA DEL BLACK-OUT; CON UN'ALLERTA ANCORA IN CORSO
+  RESTA ALLA VELOCITA' DELL'ALLERTA E LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA [...] SE IL BLACK-OUT ARRIVA MENTRE
+  UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «TIMING 32 SECONDI DA QUANDO LA SUA VELOCITA' TORNA
+  LEGGIBILE»): 32 s dopo il ritorno ON-Line con la velocita' leggibile (t_R = max(ON-Line, prima lettura) + 32) la VMC
+  va alla velocita' che avrebbe senza Black-Out in quel momento (modello della Classe A: velocita' in uso, dell'allerta
+  in corso o di fine allerta); il comando e' ripetuto finche' la VMC non lo conferma;
+- R_A23_NR (A23 ultimo capoverso «SE LA VMC RIPARTE DA SOLA A VELOCITA' 1 DOPO UN'INTERRUZIONE NON RILEVATA [...] VALE
+  COME UN BLACK-OUT: SI RIMANDA L'ULTIMA VELOCITA' LETTA PRIMA DELL'INTERRUZIONE - TIMING 32 SECONDI DA QUANDO LA VMC E'
+  DI NUOVO ON-LINE CON LA VELOCITA' LEGGIBILE»): interruzione non rilevata e VMC tornata a Velocita' 1 senza comando
+  con l'ultima velocita' letta diversa da 1: lo stesso comando a t_R; senza ripartenza a Velocita' 1 (VMC tornata alla
+  velocita' di prima) nessun comando;
+- R_A23_SCELTA (A23 «UNA VELOCITA' SCELTA PRIMA DEL RIPRISTINO RESTA E IL RIPRISTINO NON AVVIENE»): una scelta che Home
+  Assistant conosce prima di t_R (finestra Telecomando: subito; App/telecomando della VMC: alla lettura, al massimo
+  5,15 s, A27 N.B.) annulla il ripristino; la scelta segue le regole dell'allerta in corso (Classe A);
+- R_A23_V1 (A23 «UNA VELOCITA' 1 SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC MENTRE LA VELOCITA' NON SI LEGGEVA NON SI
+  DISTINGUE DALLA RIPARTENZA»): Velocita' 1 dall'App prima della prima lettura dopo il ritorno: ammesse le due letture
+  (scelta, oppure ripartenza con il ripristino);
+- R_A27_VIAGGIO (A27 N.B. «UNA VELOCITA' SCELTA MENTRE UN COMANDO DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO LA VMC NON
+  VIENE CANCELLATA: QUANDO IL COMANDO E' ARRIVATO LA SCELTA VIENE RIMANDATA» e «DOPO OGNI COMANDO DELL'AUTOMAZIONE LA
+  VELOCITA' SI LEGGE OGNI SECONDO PER 7 SECONDI [...] VIENE LETTA E RIMANDATA; VA PERSA SOLO [...] SE SI SCEGLIE LA
+  VELOCITA' CHE LA VMC HA ANCORA»): scelta vicino al ripristino (finestra Telecomando dallo stesso decimo a fine viaggio
+  del comando; App da 5,15 s prima): ammesse le due letture (ripristino annullato, oppure ripristino e scelta
+  rimandata); App con la velocita' che la VMC ha gia': la scelta puo' andare persa (ripristino);
+- R_A27_RIP (A27 «OGNI COMANDO DELL'AUTOMAZIONE VIENE RIPETUTO OGNI 4-5 SECONDI FINCHE' LA VMC NON LO ESEGUE»): un
+  comando di un'allerta (avvio, fine, ritorno) che cade mentre la VMC e' OFF-Line arriva dopo il ritorno, al piu' tardi
+  con il ripristino (t_R + tempo della VMC + 1,15 s);
+- QF1 (punto da decidere): interruzione NON rilevata con un'allerta che ha cambiato la velocita' durante l'interruzione
+  (o la cambia prima di t_R): l'ultimo capoverso di A23 dice «SI RIMANDA L'ULTIMA VELOCITA' LETTA PRIMA
+  DELL'INTERRUZIONE» (lettura A, letterale), mentre il secondo capoverso dice per il Black-Out che con un'allerta in
+  corso la VMC resta alla velocita' dell'allerta e a fine allerta torna la memorizzata (lettura B: «VALE COME UN
+  BLACK-OUT», stessa velocita' del ripristino). Le due letture sono ammesse con l'etichetta QF1 quando danno velocita'
+  diverse.
+"""
+from __future__ import annotations
+
+import copy
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import modello as M  # noqa: E402
+
+T_BO = 32.0          # A23: rilevamento e ripristino - TIMING 32 SECONDI
+EPS, TOL = M.EPS, M.TOL
+
+REGOLE_F = {
+    'R_A23_RIL': ('A23', 'Black-Out rilevato: VMC OFF-Line almeno 32 secondi'),
+    'R_A23_RIP': ('A23', 'ripristino 32 s dopo il ritorno ON-Line con la velocita\' leggibile: velocita\' in uso, '
+                  'dell\'allerta in corso o di fine allerta'),
+    'R_A23_NR': ('A23 ultimo capoverso', 'interruzione non rilevata con ripartenza a Velocita\' 1: si rimanda l\'ultima '
+                 'velocita\' letta prima dell\'interruzione, 32 s dopo il ritorno con la velocita\' leggibile'),
+    'R_A23_SCELTA': ('A23', 'una velocita\' scelta prima del ripristino resta e il ripristino non avviene'),
+    'R_A23_V1': ('A23 ultimo capoverso', 'Velocita\' 1 dall\'App mentre la velocita\' non si legge: non si distingue '
+                 'dalla ripartenza'),
+    'R_A27_VIAGGIO': ('A27 N.B.', 'scelta con il comando di ripristino in viaggio: rimandata; App con la velocita\' che '
+                      'la VMC ha ancora: persa'),
+    'R_A27_RIP': ('A27', 'comando dell\'automazione ripetuto ogni 4-5 s finche\' la VMC non lo esegue'),
+}
+
+DOMANDE = {
+    'QF4': ('A23 secondo capoverso: «TORNA ALLA VELOCITA\' IN USO PRIMA DEL BLACK-OUT» contro «LA VELOCITA\' MEMORIZZATA '
+            'TORNA A FINE ALLERTA»',
+            'Black-Out rilevato arrivato durante un\'allerta che finisce prima del ripristino: A) al ripristino la '
+            'velocita\' di fine allerta; B) al ripristino la velocita\' in uso prima del Black-Out (dell\'allerta), poi '
+            'la fine dell\'allerta con la sua attesa dal ripristino'),
+    'QF3': ('C6-G6 (TIMING dal sensore) contro A27 (allerta a Home Assistant spento: «CON LA PROPRIA ATTESA»)',
+            'attesa d\'avvio o di fine di un\'allerta che scade con la VMC OFF-Line o con il sensore cambiato mentre la '
+            'VMC era OFF-Line: A) conta dal sensore, il comando ripetuto arriva al ritorno; B) riparte da quando la VMC '
+            'e\' di nuovo ON-Line'),
+    'QF2': ('A23 contro C6/D6/F6/A21/A31',
+            'velocita\' scelta durante un\'allerta nei 32 s di attesa del ripristino: A) l\'allerta reagisce con il suo '
+            'TIMING dalla scelta (Congelamento subito Velocita\' 0, Δ Temp. dopo 4 s, Lim. Δ PdR dopo 16 s); B) la '
+            'scelta resta fino allo scadere dei 32 s e l\'allerta reagisce da li\''),
+    'QF1': ('A23 ultimo capoverso contro A23 secondo capoverso',
+            'interruzione non rilevata (VMC OFF-Line meno di 32 s) con ripartenza a Velocita\' 1 e un\'allerta che cambia '
+            'la velocita\' durante l\'interruzione o prima del rimando: A) si rimanda l\'ultima velocita\' letta prima '
+            'dell\'interruzione (letterale); B) come il ripristino del Black-Out: la velocita\' dell\'allerta in corso '
+            '(o di fine allerta)'),
+}
+
+
+class FattiBO:
+    """Fatti del Black-Out osservati nel grezzo."""
+
+    def __init__(self, caso, grezzo, F):
+        self.t_bo, self.t_ret = caso['t_bo'], caso['t_ret']
+        ip = [(t, s) for t, s in (grezzo.get('ip') or [])]
+        self.t_ipoff = next((t for t, s in ip if s == 'OFF-Line' and t >= self.t_bo - EPS), None)
+        self.t_ipon = None
+        if self.t_ipoff is not None:
+            self.t_ipon = next((t for t, s in ip if s == 'ON-Line' and t > self.t_ipoff), None)
+        self.t_leg = next((t for t, _ in F.raw if t >= self.t_ret - EPS), None)
+        on = self.t_ipon if self.t_ipon is not None else self.t_ret
+        leg = self.t_leg if self.t_leg is not None else self.t_ret
+        self.t_ref = max(on, leg, self.t_ret)
+        self.t_R = self.t_ref + T_BO
+        fino = self.t_ipon if self.t_ipon is not None else float('inf')
+        self.rilevato = self.t_ipoff is not None and fino - self.t_ipoff >= T_BO - EPS
+        prima = [x for t, x in F.raw if t <= self.t_bo + EPS]
+        self.v_letta = prima[-1] if prima else F.v0
+        self.v_pon = next((v for t, v, s in F.vel if s == 'power_on' and abs(t - self.t_ret) <= EPS), None)
+
+
+NON_DISTINTA = 'scelta App (non distinta dalla ripartenza'
+
+
+def stato(alt, t, s0):
+    """Velocita' dell'alternativa (senza Black-Out) all'istante t: insieme delle velocita' possibili (finestre aperte)."""
+    trs = sorted((x for x in alt.tr if not str(x.ref).startswith(NON_DISTINTA)), key=lambda x: x.lo)
+    fatto, aperto = s0, set()
+    for x in trs:
+        if x.hi <= t + EPS:
+            fatto = x.v
+            aperto = set()
+        elif x.lo <= t + EPS:
+            aperto.add(x.v)
+    return {fatto} | aperto
+
+
+def _nuova(a, nome):
+    b = a.copia(nome)
+    b.tr = []
+    return b
+
+
+def _copia_tr(b, x, lo, hi):
+    b.add(lo, hi, x.v, x.ref)
+    b.tr[-1].ha = getattr(x, 'ha', False)
+    b.tr[-1].ciclo = getattr(x, 'ciclo', False)
+
+
+def _sposta(a, caso, B):
+    """Alternative con le transizioni del modello della Classe A spostate dal Black-Out (R_A27_RIP) e la ripartenza
+    della VMC (fatto) al ritorno."""
+    L = caso['L']
+    hi_post = B.t_R + L + TOL + M.RL
+    out = [_nuova(a, a.nome + '+BO')]
+    for x in sorted(a.tr, key=lambda x: x.lo):
+        if x.hi < B.t_bo - EPS or (x.lo == x.hi and x.lo < B.t_bo - EPS):
+            for b in out:
+                _copia_tr(b, x, x.lo, x.hi)
+        elif x.lo >= B.t_ret - EPS:
+            for b in out:
+                _copia_tr(b, x, x.lo, x.hi)
+        elif x.lo <= B.t_bo + EPS:
+            # finestra che comincia prima del taglio (o nello stesso istante: conta l'ordine del registro della VMC)
+            nuovi = []
+            for b in out:
+                b2 = b.copia(b.nome + '+rimandato')
+                _copia_tr(b, x, x.lo, B.t_bo)
+                _copia_tr(b2, x, B.t_ret + 0.001, max(x.hi, hi_post))
+                nuovi.append(b2)
+            out += nuovi
+        else:
+            for b in out:
+                _copia_tr(b, x, B.t_ret + 0.001, max(x.hi, hi_post))
+                b.regola('R_A27_RIP')
+    # R_A27_RIP: un comando dell'allerta (avvio, fine) mandato mentre la VMC non risponde viene ripetuto e arriva dopo
+    # il ritorno; anche un comando senza cambio di velocita' nel modello della Classe A (es. Umidita' con la VMC gia'
+    # alla sua velocita', fine degli Inquinanti partiti da una velocita' diversa da 0) riporta la VMC, ripartita a
+    # Velocita' 1, alla velocita' dell'allerta. Il Foglio non dice se un comando senza cambio parte: facoltativo
+    # (alternative con e senza)
+    rinvii = []
+    if caso['A'] != 'NESSUNA':
+        t_on, t_a, t_off, t_e = M.tempi(M_caso(caso))
+        for K in (t_a, t_e):
+            if B.t_bo - L - TOL - EPS <= K < B.t_ret - EPS:
+                rinvii.append((B.t_ret + 0.002, hi_post, stato(a, K + L + TOL, caso['s0']), K))
+            elif B.t_ret - EPS <= K < B.t_R:
+                rinvii.append((K + L - TOL, K + L + TOL, stato(a, K + L + TOL, caso['s0']), K))
+    for b in out:
+        if B.v_pon is not None:
+            b.add(B.t_ret, B.t_ret, B.v_pon, 'ritorno della corrente (fatto della VMC)')
+    for lo, hi, vs, K in rinvii:
+        nuovi = []
+        for b in out:
+            for v in sorted(vs):
+                b2 = b.copia(b.nome + f'+comando{K:.0f}')
+                M._ha(b2, lo, hi, v, f'comando dell\'allerta delle {K:.1f} (A27)', ciclo=True)
+                b2.regola('R_A27_RIP')
+                nuovi.append(b2)
+        out += nuovi
+    for b in out:
+        # a parita' di inizio, prima le transizioni esatte (la scelta), poi le finestre che la seguono
+        b.tr = [x for _, x in sorted(enumerate(b.tr), key=lambda p: (round(p[1].lo, 3), 0 if p[1].lo == p[1].hi else 1, p[0]))]
+        b.finale = a.finale
+    return out
+
+
+def M_caso(caso):
+    return dict(caso, classe='A', t_on=caso['t_on'] or 10.0, t_off=caso['t_off'] or 10.0)
+
+
+GIRO = 4.05     # A27: ripetizione del comando ogni 4-5 s (giro di conferma misurato: 4,05 s)
+
+
+def _ripristino(b, B, L, v, ref, dopo=None):
+    """Comando di ripristino (o di rimando) a t_R. dopo: istante di una scelta fatta col comando in viaggio (arriva
+    dopo la scelta, A27 N.B.). A27 N.B. «UN COMANDO DOVUTO A UN NUOVO EVENTO [...] ASPETTA LA FINE DEL GIRO DI CONFERMA
+    DEL COMANDO GIA' PARTITO»: i comandi delle allerte che cadono nel giro di conferma del ripristino possono aspettarlo
+    (Tr.ciclo, lettura dei punti 2 e 3 della Classe A)."""
+    lo = B.t_R - TOL if dopo is None else max(B.t_R - TOL, dopo + 0.001)
+    M._ha(b, lo, B.t_R + TOL + L, v, ref, ciclo=True)
+    b.regola(ref)
+    for x in b.tr:
+        if x.lo < x.hi and B.t_R - TOL <= x.lo <= B.t_R + GIRO + L + M.RL + TOL:
+            x.ciclo = True
+    if hasattr(b, '_ord'):
+        del b._ord
+
+
+def _con_ripristino(alts_A, caso, F, B, nome='', dopo=None, bersaglio=None):
+    """Alternative con il ripristino (o il rimando della ripartenza non rilevata) a t_R. bersaglio: velocita' del
+    ripristino date dal modello senza la scelta (scelta col ripristino in viaggio o non ancora letta)."""
+    out = []
+    s0, L = caso['s0'], caso['L']
+    for a in alts_A:
+        for b in _sposta(a, caso, B):
+            b.nome += nome
+            if B.rilevato:
+                b.regola('R_A23_RIL')
+                for v in sorted(bersaglio or stato(a, B.t_R, s0)):
+                    c = b.copia(b.nome + f'+ripristino{v}')
+                    _ripristino(c, B, L, v, 'R_A23_RIP', dopo)
+                    out.append(c)
+            elif B.v_pon == 1 and B.v_letta != 1:
+                tv = set(bersaglio or stato(a, B.t_R, s0))
+                for v in sorted(tv | {B.v_letta}):
+                    c = b.copia(b.nome + f'+rimando{v}')
+                    _ripristino(c, B, L, v, 'R_A23_NR', dopo)
+                    if tv != {B.v_letta}:
+                        c.amb.append('QF1')
+                    out.append(c)
+            else:
+                out.append(b)
+    # QF1: se le due letture coincidono con una alternativa senza etichetta, quella vale
+    return out
+
+
+def _qf4(alts_A, caso, F, B):
+    """QF4 (da decidere): Black-Out rilevato arrivato durante un'allerta (prima del rientro del sensore) che finisce
+    prima del ripristino. Lettura A (modello): al ripristino la VMC va alla velocita' di fine allerta (A23 «LA
+    VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»). Lettura B: A23 «AL RIPRISTINO LA VMC TORNA ALLA VELOCITA' IN USO PRIMA
+    DEL BLACK-OUT» (la velocita' dell'allerta), poi l'allerta finisce con la sua attesa contata dal ripristino."""
+    A = caso['A']
+    rimando = B.rilevato or (B.v_pon == 1 and B.v_letta != 1)
+    if A == 'NESSUNA' or not rimando:
+        return []
+    t_on, t_a, t_off, t_e = M.tempi(M_caso(caso))
+    if not (t_a - EPS <= B.t_bo < t_off - EPS and t_e < B.t_R + EPS):
+        return []
+    out = []
+    L, s0 = caso['L'], caso['s0']
+    for a in alts_A:
+        prima = stato(a, B.t_bo - EPS, s0)
+        b0 = a.copia(a.nome + '+QF4_B')
+        d = B.t_R + M.T_OFF[A] - t_e
+        for x in b0.tr:
+            if str(x.ref).startswith('fine '):
+                # A27 N.B.: allo scadere dell'attesa, se l'ultimo comando (il ripristino, senza cambio di velocita') non
+                # risulta eseguito si aspetta che la VMC lo esegua, al massimo 12 secondi
+                x.lo += d
+                x.hi += d + M.MAX_ATT
+        if hasattr(b0, '_ord'):
+            del b0._ord
+        for b in _sposta(b0, caso, B):
+            for v in sorted(prima):
+                c = b.copia(b.nome + f'+ripristino{v}')
+                _ripristino(c, B, L, v, 'R_A23_RIP' if B.rilevato else 'R_A23_NR')
+                c.amb.append('QF4')
+                out.append(c)
+    return out
+
+
+def _senza_ripristino(alts_A, caso, B, nome=''):
+    out = []
+    for a in alts_A:
+        for b in _sposta(a, caso, B):
+            b.nome += nome
+            b.regola('R_A23_SCELTA')
+            out.append(b)
+    return out
+
+
+def _rimando_dopo(b, B, L, a_scelta, s0):
+    """Ripristino arrivato dopo la scelta (in viaggio o non ancora letta): la scelta viene rimandata (A27 N.B.)."""
+    for v in sorted(stato(a_scelta, B.t_R + L + M.RL + M.RS, s0)):
+        c = b.copia(b.nome + f'+rimando_scelta{v}')
+        M._ha(c, B.t_R + L - TOL, B.t_R + L + M.RL + M.RS + L + TOL, v, 'R_A27_VIAGGIO', ciclo=True)
+        c.regola('R_A27_VIAGGIO')
+        yield c
+
+
+def _qf2(alts_scelta, caso, F, B):
+    """QF2 (da decidere): scelta durante un'allerta mentre si aspetta il ripristino. Lettura A (modello, C6/D6/F6/A21/A31
+    con i loro TIMING dalla scelta): l'allerta reagisce alla scelta come senza Black-Out, A23 dice solo che il ripristino
+    non avviene. Lettura B: A23 «UNA VELOCITA' SCELTA PRIMA DEL RIPRISTINO RESTA»: la scelta resta fino allo scadere
+    dei 32 s del ripristino, poi l'allerta la tratta come scelta in quell'istante (le sue transizioni dopo la scelta
+    si spostano da quando Home Assistant conosce la scelta a t_R)."""
+    src, c, t_c, L = caso['src'], caso['c'], caso['t_c'], caso['L']
+    if src == 'card_u':
+        noto = t_c
+    else:
+        noto = F.lettura(t_c, c)
+        noto = t_c + M.RS if noto is None else noto
+    d = B.t_R - noto
+    if d <= 0:
+        return []
+    t_on, t_a, t_off, t_e = M.tempi(M_caso(caso))
+    out = []
+    for a in alts_scelta:
+        b = a.copia(a.nome + '+QF2_B')
+        for x in b.tr:
+            if x.lo > t_c - EPS and x.lo < t_e - EPS and not (x.lo == x.hi and x.v == c):
+                x.lo += d
+                x.hi += d
+        if hasattr(b, '_ord'):
+            del b._ord
+        for z in _senza_ripristino([b], caso, B, ''):
+            z.amb.append('QF2')
+            out.append(z)
+    return out
+
+
+def _qf3(alts, caso, B):
+    """QF3 (da decidere): attesa d'avvio o di fine di un'allerta (C6-G6: TIMING dal superamento o dal rientro del
+    sensore) che scade mentre la VMC e' OFF-Line, o con il sensore cambiato mentre la VMC era OFF-Line. Lettura A
+    (modello): l'attesa conta dal sensore e il comando, ripetuto (A27), arriva dopo il ritorno. Lettura B: l'attesa
+    riparte da quando Home Assistant vede la VMC di nuovo ON-Line (come per un'allerta iniziata o finita a Home
+    Assistant spento, A27 «RIPARTE O SI CHIUDE CON LA PROPRIA ATTESA»)."""
+    A = caso['A']
+    if A == 'NESSUNA' or B.t_ipon is None:
+        return []
+    t_on, t_a, t_off, t_e = M.tempi(M_caso(caso))
+    sposta = {}
+    for nome, ev, K, T in (('avvio', t_on, t_a, M.T_ON[A]), ('fine', t_off, t_e, M.T_OFF[A])):
+        if ev < B.t_ipon - EPS and K >= B.t_bo - EPS and B.t_ipon + T > K + EPS:
+            sposta[nome] = B.t_ipon + T - K
+    if not sposta:
+        return []
+    out = []
+    nomi = sorted(sposta)
+    sottoinsiemi = [[n] for n in nomi] + ([nomi] if len(nomi) > 1 else [])
+    for a in alts:
+        for sub in sottoinsiemi:
+            b = a.copia(a.nome + '+QF3_B_' + '_'.join(sub))
+            for x in b.tr:
+                for nome in sub:
+                    if str(x.ref).startswith(nome + ' '):
+                        x.lo += sposta[nome]
+                        x.hi += sposta[nome]
+            if hasattr(b, '_ord'):
+                del b._ord
+            b.amb.append('QF3')
+            b.regola('QF3')
+            out.append(b)
+    return out
+
+
+def prevedi(caso, F, B):
+    ca = dict(caso)
+    ca.update(classe='A', t_on=caso['t_on'] or 10.0, t_off=caso['t_off'] or 10.0)
+    src, c, t_c = caso.get('src'), caso.get('c'), caso.get('t_c')
+    L, s0 = caso['L'], caso['s0']
+    if src is None:
+        alts = M.prevedi(ca, F)
+        return (_con_ripristino(alts, caso, F, B) + _con_ripristino(_qf3(alts, caso, B), caso, F, B) +
+                _qf4(alts, caso, F, B))
+    alts_scelta = M.prevedi(ca, F)
+    cb = dict(ca, src=None, c=None, t_c=None)
+    alts_base = M.prevedi(cb, F)
+    if src == 'card_u':
+        noto = t_c
+        vicino = (B.t_R - M.DEC - EPS, B.t_R + L + M.RL)
+    else:
+        noto = t_c + M.RS
+        vicino = (B.t_R - M.RS, B.t_R + L + M.RL)
+    out = []
+    letta = t_c if src == 'card_u' else (F.lettura(t_c, c) or t_c + M.RS)
+    if caso['A'] != 'NESSUNA' and B.t_ipon is not None and letta < B.t_ipon - EPS:
+        # QF3 (anche per l'attesa che segue una scelta, C6-G6): scelta conosciuta mentre Home Assistant vede ancora la
+        # VMC OFF-Line: la reazione dell'allerta puo' contare da quando la VMC e' di nuovo ON-Line
+        t_e = M.tempi(M_caso(caso))[3]
+        extra = []
+        for a in alts_scelta:
+            b = a.copia(a.nome + '+QF3_B_scelta')
+            for x in b.tr:
+                if x.lo > t_c - EPS and x.lo < t_e - EPS and not (x.lo == x.hi and x.v == c):
+                    x.lo += B.t_ipon - letta
+                    x.hi += B.t_ipon - letta
+            if hasattr(b, '_ord'):
+                del b._ord
+            b.amb.append('QF3')
+            extra.append(b)
+        alts_scelta = alts_scelta + extra
+    persa = src == 'press' and F.prima_della_scelta(t_c, c) == c
+    indist = src == 'press' and c == 1 and (B.t_leg is None or t_c < B.t_leg - EPS)
+    if t_c < vicino[0] and noto < B.t_R - EPS:
+        out += _senza_ripristino(alts_scelta, caso, B, '+scelta_prima')
+        if caso['A'] != 'NESSUNA':
+            out += _qf2(alts_scelta, caso, F, B)
+    elif t_c <= vicino[1]:
+        out += _senza_ripristino(alts_scelta, caso, B, '+scelta_prima')
+        if caso['A'] != 'NESSUNA':
+            out += _qf2(alts_scelta, caso, F, B)
+        bers = set()
+        for ab in alts_base:
+            bers |= stato(ab, B.t_R, s0)
+        # la scelta rimandata dopo il ripristino (A27 N.B.) e' per l'allerta una scelta fatta al rimando: le sue
+        # transizioni dopo la scelta possono arrivare fino alla fine della finestra del rimando piu' tardi
+        t_e = M.tempi(M_caso(caso))[3] if caso['A'] != 'NESSUNA' else float('inf')
+        rit = B.t_R + L + M.RL + M.RS + L + TOL - t_c
+        viaggio = []
+        for a in alts_scelta:
+            b = a.copia(a.nome)
+            if rit > 0:
+                for x in b.tr:
+                    if x.lo > t_c - EPS and x.lo < t_e - EPS and not (x.lo == x.hi and x.v == c):
+                        x.hi += rit
+                if hasattr(b, '_ord'):
+                    del b._ord
+            viaggio.append(b)
+        for dopo in ([None, t_c] if t_c > B.t_R - TOL else [None]):
+            for b in _con_ripristino(viaggio, caso, F, B, '+scelta_in_viaggio', dopo, bers):
+                out.extend(_rimando_dopo(b, B, L, alts_scelta[0], s0))
+                out.append(b)
+    else:
+        out += _con_ripristino(alts_scelta, caso, F, B, '+scelta_dopo')
+    if src == 'press' and B.t_R - TOL <= t_c <= B.t_R + L + TOL:
+        # A27 N.B. «VA PERSA SOLO SE DURA MENO DI UN SECONDO»: App con il ripristino in viaggio, che arriva meno di 1 s
+        # dopo la scelta: la scelta puo' andare persa (resta il ripristino)
+        dopo = F.cambio_dopo_scelta(t_c, c)
+        if dopo is not None and dopo[0] < t_c + 1.0:
+            bers = set()
+            for ab in alts_base:
+                bers |= stato(ab, B.t_R, s0)
+            base = []
+            for a in alts_base:
+                b = a.copia(a.nome)
+                b.add(t_c, t_c, c, NON_DISTINTA + ': scelta App durata meno di 1 s, A27 N.B.)')
+                base.append(b)
+            for b in _con_ripristino(base, caso, F, B, '+scelta_breve_persa', t_c, bers):
+                b.regola('R_A27_VIAGGIO')
+                out.append(b)
+    if persa or indist:
+        base = []
+        for a in alts_base:
+            b = a.copia(a.nome)
+            if indist and not persa:
+                b.add(t_c, t_c, c, 'scelta App (non distinta dalla ripartenza, A23)')
+            base.append(b)
+        B1 = B
+        if indist and not persa and B.v_pon != 1:
+            B1 = copy.copy(B)       # la Velocita' 1 scelta vale come la ripartenza a Velocita' 1 (A23)
+            B1.v_pon = 1
+        for b in _con_ripristino(base, caso, F, B1, '+scelta_persa' if persa else '+ripartenza'):
+            b.regola('R_A27_VIAGGIO' if persa else 'R_A23_V1')
+            if B1 is not B:
+                b.tr = [x for x in b.tr if not (x.ref.startswith('ritorno della corrente') and x.v == 1)]
+                b.add(B.t_ret, B.t_ret, B.v_pon, 'ritorno della corrente (fatto della VMC)')
+                b.tr = [x for _, x in sorted(enumerate(b.tr), key=lambda p: (round(p[1].lo, 3), 0 if p[1].lo == p[1].hi else 1, p[0]))]
+                if hasattr(b, '_ord'):
+                    del b._ord
+            out.append(b)
+    return out
+
+
+def valuta(caso, grezzo):
+    if grezzo.get('error'):
+        return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
+                    istanti_diversi=-1)
+    F = M.Fatti(grezzo, caso['s0'])
+    motivi = []
+    if F.v0 != caso['s0']:
+        motivi.append(f'PREP: VMC a {F.v0} all\'inizio invece di {caso["s0"]}')
+    B = FattiBO(caso, grezzo, F)
+    alts = prevedi(caso, F, B)
+    prove = []
+
+    def prova(alt):
+        diff = M.confronta(alt, F, caso['end'])
+        fin_ok = F.finale == alt.finale
+        punti = len(diff) + (0 if fin_ok else 1000) + (500 if alt.flag else 0)
+        prove.append((punti, len(alt.amb), alt, diff, fin_ok))
+        return punti == 0
+    ok = [a for a in alts if prova(a)]
+    if not any(not a.amb for a in ok):
+        for a in alts:
+            r = M.rilassa(a)
+            if r is not None and prova(r):
+                ok.append(r)
+    info = (f'BO {B.t_bo:.1f}-{B.t_ret:.1f} rilevato={B.rilevato} t_R={B.t_R:.2f} letta={B.v_letta} '
+            f'ritorno={B.v_pon}')
+    if ok and not motivi:
+        ok.sort(key=lambda a: len(a.amb))
+        alt = ok[0]
+        if not alt.amb:
+            return dict(esito='giusto', motivi=[], istanti_diversi=0)
+        return dict(esito='da_decidere', motivi=[f'{q}: alternativa {alt.nome}' for q in alt.amb] + [info],
+                    istanti_diversi=0)
+    if not prove:
+        return dict(esito='sbagliato', motivi=motivi + ['MOD: nessuna alternativa', info], istanti_diversi=-1)
+    prove.sort(key=lambda x: (x[0], x[1]))
+    punti, _, alt, diff, fin_ok = prove[0]
+    if not fin_ok:
+        motivi.append(f'FIN: velocita\' finale {F.finale}, attesa {alt.finale} ({alt.nome})')
+    if diff:
+        motivi.append(f'IST: {len(diff)} istanti diversi da {alt.nome}, primo a {diff[0][0]:.1f} s (VMC a {diff[0][1]}, '
+                      f'ammesse {sorted(M.permessi(alt, F.v0, diff[0][0], getattr(alt, "_arr", None)))})')
+    motivi += alt.flag
+    motivi.append(info)
+    motivi.append('modello: ' + '; '.join(f'{x.lo:.2f}-{x.hi:.2f}->{x.v}' for x in sorted(alt.tr, key=lambda x: x.lo)))
+    return dict(esito='sbagliato', motivi=motivi, istanti_diversi=len(diff))

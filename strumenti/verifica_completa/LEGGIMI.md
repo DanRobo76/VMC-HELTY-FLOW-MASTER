@@ -32,6 +32,8 @@ riepilogo» è rosso).
 | `dominio_d.py`, `modello_d.py` | Classe D (Free Cooling / Free Heating, righe 14-19 e Note 2-3, 400.040 casi): dominio e modello del Foglio (punti da decidere QD1-QD7 in `modello_d.DOMANDE`); agganci in `dominio.py` |
 
 | `dominio_e.py`, `modello_e.py` | Classe E (Calendario, giro 6: 2° Fascia di giovedì 23:55-23:57 o 23:58-23:59 a cavallo della mezzanotte, una allerta che la fascia attraversa all'inizio, alla fine, tutta o per niente, interruttore del Calendario ON/OFF, una scelta intorno ai comandi, spazzata dell'avvio dell'allerta a 0,1 s; 276.768 casi; punti da decidere QE2, QE3, QE4, QE6, QE7 in `modello_e`); agganci in `dominio.py`, orologio della classe con `dominio.orologio` |
+
+| `dominio_f.py`, `modello_f.py` | Classe F (Black-Out, Foglio A23 e A27: VMC OFF-Line per 10/30/60 s a ogni istante di 0,1 s di una allerta, oppure scelta prima del ripristino, 545.664 casi; punti da decidere QF1-QF4 in `modello_f.DOMANDE`); agganci in `dominio.py` |
 | `modello_scelte.py` | le scelte sui punti da decidere della Classe B e della Classe P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giro 5) |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
@@ -101,6 +103,10 @@ fascia>|L<L>|-` o `...|<fonte>|<velocità>|<istante>` (posizioni I, F, D, T, M, 
 dell'avvio dell'allerta>` (spazzata); sottoclasse `E/<A>/<ON|OFF>/<posizione>/<finestra della scelta>` o `E/<A>/<SI|SF>`.
 Per i casi con una scelta il modello controlla ogni istante prima della scelta e la velocità finale (regola E_SCELTA).
 Su GitHub: input `classi` = `E:10` (10 lotti di circa 27.700 casi) oppure `E:auto` (2 lotti).
+
+### Classe F (Black-Out)
+
+Sottoclasse S (272.664 casi): allerta in {nessuna, Congelamento, Δ Temp., Inquinanti CO₂, Lim. Δ PdR, Umidità} con i tempi della Classe A, VMC OFF-Line da ogni istante di 0,1 s della griglia della Classe A per D in {10, 30, 60} s, s0 in 0..6, VMC 0,5/3,7 s, VMC finta che al ritorno si riaccende alla Velocità 1 o alla velocità di prima; id `F|S|<allerta>|s<s0>|L<L>|D<D>|<V1 o R>|<inizio del Black-Out>`. Sottoclasse C (273.000 casi): allerta in corso, Black-Out da 60,0 s per 10 o 60 s, nessuna scelta o velocità 0..6 dalla finestra Telecomando o dall'App a t_ret + {0,5; 2; 5; 10; 20} s e a ogni istante di 0,1 s da t_ret + 35 a t_ret + 46 s (il ripristino misurato è a t_ret + 41,05 s); id `F|C|<allerta>|s<s0>|L<L>|D<D>|V1|<card_u o press>|<velocità>|<istante>` (o `|-`). Sottoclasse per i conti: `F/S/<allerta>/D<D>/<fase del Black-Out>` e `F/C/<allerta>/D<D>/<presto o ripristino>`. Su GitHub: input `classi` = `F:20` (20 lotti di circa 27.300 casi; 0,25 s di CPU per caso misurati in locale, circa 30 minuti per lotto con 4 CPU) oppure `F:auto` (4 lotti).
 
 ### Scelte sui punti da decidere (giro 5)
 
