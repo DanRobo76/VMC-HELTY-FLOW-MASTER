@@ -133,32 +133,40 @@ MESE = "sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling"
 SPIA_FREE = "sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi"
 
 
-def _vera(hass, condizione: dict[str, Any]) -> bool:
+def _vera(hass, condizione: dict[str, Any], variabili: dict[str, Any] | None = None) -> bool:
     from homeassistant.helpers.template import Template
 
     tipo = condizione["condition"]
     if tipo == "template":
-        reso = Template(condizione["value_template"], hass).async_render({}, parse_result=False).strip()
+        reso = Template(condizione["value_template"], hass).async_render(variabili or {}, parse_result=False).strip()
         assert reso in ("True", "False"), reso
         return reso == "True"
     if tipo == "state":
         return hass.states.get(condizione["entity_id"]).state == condizione["state"]
     if tipo == "and":
-        return all(_vera(hass, c) for c in condizione["conditions"])
+        return all(_vera(hass, c, variabili) for c in condizione["conditions"])
     assert tipo == "or", tipo
-    return any(_vera(hass, c) for c in condizione["conditions"])
+    return any(_vera(hass, c, variabili) for c in condizione["conditions"])
 
 
-def _esegui(hass, passi: list[dict[str, Any]], esito: dict[str, Any]) -> dict[str, Any]:
+def _esegui(hass, passi: list[dict[str, Any]], esito: dict[str, Any],
+            variabili: dict[str, Any] | None = None) -> dict[str, Any]:
     """Segue il percorso dello script (primo ramo vero di ogni choose, poi il default se c'e'): comando mandato
-    (primo passo del ciclo) e memorie accese. Nessun comando = None."""
+    (primo passo del ciclo) e memorie accese. Nessun comando = None. 10.3.15 giro 7: le variabili (allerte avviate)
+    si rendono con il loro tipo, come in Home Assistant."""
+    from homeassistant.helpers.template import Template
+
+    variabili = {} if variabili is None else variabili
     for passo in passi:
-        if "choose" in passo:
-            ramo = next((o for o in passo["choose"] if all(_vera(hass, c) for c in o["conditions"])), None)
+        if "variables" in passo:
+            for nome, modello in passo["variables"].items():
+                variabili[nome] = Template(modello, hass).async_render(variabili)
+        elif "choose" in passo:
+            ramo = next((o for o in passo["choose"] if all(_vera(hass, c, variabili) for c in o["conditions"])), None)
             if ramo is not None:
-                _esegui(hass, ramo["sequence"], esito)
+                _esegui(hass, ramo["sequence"], esito, variabili)
             elif "default" in passo:
-                _esegui(hass, passo["default"], esito)
+                _esegui(hass, passo["default"], esito, variabili)
         elif "repeat" in passo:
             assert esito["comando"] is None
             # 10.3.14 (C2-N5): il primo passo del ciclo è l'ora dell'invio del comando, il comando è il secondo
@@ -170,8 +178,18 @@ def _esegui(hass, passi: list[dict[str, Any]], esito: dict[str, Any]) -> dict[st
 
 
 def _imposta(hass, **stati: str) -> None:
+    """10.3.15 giro 7: stati di 10 minuti fa, cosi' i sensori oltre soglia valgono come allerte gia' avviate (lo script
+    della Fascia guarda le allerte avviate allo scadere del loro TIMING: tests/test_v10315_fascia_allerte_avviate.py)."""
     for entita, stato in stati.items():
-        hass.states.async_set(entita, stato)
+        hass.states.async_set(entita, stato, timestamp=time.time() - 600)
+
+
+def _variabili(hass, script: dict[str, Any], nome: str) -> dict[str, Any]:
+    """10.3.15 giro 7: le variabili dello script (allerte avviate) con gli stati di adesso, per seguire un'opzione."""
+    variabili: dict[str, Any] = {}
+    _esegui(hass, [p for p in script[nome]["sequence"] if "variables" in p], {"comando": None, "accese": set()},
+            variabili)
+    return variabili
 
 
 def _opzione_free(script: dict[str, Any], nome: str) -> list[dict[str, Any]]:
@@ -201,9 +219,11 @@ async def test_b1_3_allerte_free_cooling_on_legge_l_interruttore_pdr(hass) -> No
                             _imposta(hass, **{INT_PDR: int_pdr, INT_INQ: int_inq, CO2: co2, VOC: voc,
                                               "sensor.vmc_master_punto_di_rugiada_verifica_confronto": pdr})
                             _imposta(hass, **{MESE: "Free Cooling"})
-                            cooling = _esegui(hass, passi, {"comando": None, "accese": set()})
+                            cooling = _esegui(hass, passi, {"comando": None, "accese": set()},
+                                              _variabili(hass, script, nome))
                             _imposta(hass, **{MESE: "Free Heating"})
-                            heating = _esegui(hass, passi, {"comando": None, "accese": set()})
+                            heating = _esegui(hass, passi, {"comando": None, "accese": set()},
+                                              _variabili(hass, script, nome))
                             gemello = {e.replace("_freeheating", "_freecooling") for e in heating["accese"]}
                             assert cooling["comando"] == heating["comando"] is not None
                             assert cooling["accese"] == gemello, (nome, int_pdr, int_inq, pdr, co2, voc)
@@ -216,13 +236,13 @@ async def test_b1_3_allerte_free_cooling_on_legge_l_interruttore_pdr(hass) -> No
 # ------------------------------------------------------------------------------------------------------------ B1-6
 VELOCITA_FASCIA = ("Velocità 0", "Velocità 1", "Velocità 2", "Velocità 3", "Velocità 4", "Notturna",
                    "Iperventilazione", "Free Cool./Heat.")
-NON_ALLERTA = "not (states('sensor.vmc_master_alert_monitoraggio_co2') == 'Allerta' or " \
-              "states('sensor.vmc_master_alert_monitoraggio_voc') == 'Allerta')"
+# 10.3.15 giro 7: i casi leggono l'allerta Inquinanti avviata (variabile dello script) invece dei sensori CO₂/VOC
+NON_ALLERTA = "not inquinanti_avviati"
 
 
 def _casi(nodo: Any) -> Iterator[dict[str, Any]]:
     if isinstance(nodo, dict):
-        if "choose" in nodo and any("alert_monitoraggio_co2" in str(o["conditions"]) for o in nodo["choose"]):
+        if "choose" in nodo and any("inquinanti_avviati" in str(o["conditions"]) for o in nodo["choose"]):
             yield nodo
         for valore in nodo.values():
             yield from _casi(valore)
@@ -245,13 +265,15 @@ def test_b1_6_casi_senza_lacune() -> None:
             testi = [re.sub(r"\s+", " ", o["conditions"][0]["value_template"]) for o in scelta["choose"]]
             assert len(testi) == 4 and not any("Nessuna Allerta" in t for t in testi)
             allerta = [t for t in testi if NON_ALLERTA not in t]
-            assert len(allerta) == 2 and all(
-                "(states('sensor.vmc_master_alert_monitoraggio_co2') == 'Allerta' or "
-                "states('sensor.vmc_master_alert_monitoraggio_voc') == 'Allerta')" in t for t in allerta)
+            assert len(allerta) == 2 and all("inquinanti_avviati" in t for t in allerta)
         mese = _opzione_free(script, nome)[1]["choose"][2]["conditions"][0]
         assert re.sub(r"\s+", " ", mese["value_template"]) == (
             f"{{{{ states('{MESE}') not in [\"Free Heating\", \"Free Cooling\"] }}}}")
-        assert "default" not in script[nome]["sequence"][3]  # con Congelamento o Δ Temp. nessun comando
+        assert "default" not in script[nome]["sequence"][7]  # con Congelamento o Δ Temp. nessun comando
+        # l'allerta Inquinanti avviata vuole CO₂ o VOC «Allerta»: con i sensori «Non disponibile» nessuna allerta
+        variabili = next(p["variables"] for p in script[nome]["sequence"] if "variables" in p and
+                         "inquinanti_avviati" in p["variables"])
+        assert "is_state('sensor.vmc_master_alert_monitoraggio_co2', 'Allerta')" in variabili["inquinanti_avviati"]
 
 
 async def test_b1_6_sensori_non_disponibili_comando_come_senza_allerte(hass) -> None:

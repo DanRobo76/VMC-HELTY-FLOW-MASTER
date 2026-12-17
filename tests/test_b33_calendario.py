@@ -110,7 +110,12 @@ def test_entrata_in_fascia_ogni_comando_nel_ciclo_di_conferma() -> None:
         assert sequenza[3]["variables"] == MEMORIA, nome  # 10.3.12: con l'ora del comando
         # b34: dopo la velocita' prima del comando, il controllo del ritorno dopo un comando non eseguito
         assert sequenza[4]["condition"] == "template" and "comando_non_eseguito_dalle" in sequenza[4]["value_template"]
-        assert "choose" in sequenza[5] and "if" in sequenza[6] and len(sequenza) == 7, nome
+        # 10.3.15 giro 7 (g7-e): poi le allerte avviate (variabili) e il passo QE7 = A (Congelamento o Δ Temp. partiti
+        # nell'attesa: nessun comando, Spia Comando non eseguito ON), prima della scelta della velocita'
+        assert set(sequenza[5]["variables"]) == {"pdr_avviata", "inquinanti_avviati",
+                                                 "congelamento_o_delta_partiti_nell_attesa"}, nome
+        assert "[QE7 = A]" in sequenza[6]["alias"] and "if" in sequenza[6], nome
+        assert "choose" in sequenza[7] and "if" in sequenza[8] and len(sequenza) == 9, nome
         comandi = [(p, dentro) for p, dentro in _passi(sequenza) if p["action"].startswith("shell_command.")]
         assert comandi and all(dentro for _, dentro in comandi), nome
         cicli = list(_cicli(sequenza))

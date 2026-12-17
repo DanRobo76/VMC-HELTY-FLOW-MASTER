@@ -108,7 +108,10 @@ def test_script_di_fascia_spegne_e_riaccende_la_spia(nome: str) -> None:
         "value_template": ("{{ (comando_non_eseguito_dalle | default(0) | float(0)) == 0 or "
                            f"({LETT} is not none and as_timestamp({LETT}.last_changed, 0) <= "
                            "comando_non_eseguito_dalle | float(0)) }}")}
-    assert "choose" in sequenza[5]
+    # 10.3.15 giro 7 (g7-e): poi le allerte avviate e il passo QE7 = A, prima della scelta della velocita'
+    assert "variables" in sequenza[5] and "[QE7 = A]" in sequenza[6]["alias"]
+    assert sequenza[6]["then"][0] == {"action": "input_boolean.turn_on", "target": {"entity_id": SPIA}}
+    assert "choose" in sequenza[7]
 
 
 @pytest.mark.parametrize(

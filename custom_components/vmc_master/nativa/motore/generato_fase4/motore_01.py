@@ -3419,308 +3419,312 @@ def k0853(c, V):
 
 
 def k0854(c, V):
-    return C.modello(c, M.m1185, V)
-
-
-def k0855(c, V):
-    return C.modello(c, M.m1186, V)
-
-
-def k0856(c, V):
-    return C.modello(c, M.m1187, V)
-
-
-def k0857(c, V):
     return C.modello(c, M.m1188, V)
 
 
-def k0858(c, V):
+def k0855(c, V):
     return C.modello(c, M.m1189, V)
 
 
-def k0859(c, V):
+def k0856(c, V):
     return C.modello(c, M.m1190, V)
 
 
-def k0860(c, V):
+def k0857(c, V):
     return C.modello(c, M.m1191, V)
 
 
-def k0861(c, V):
+def k0858(c, V):
     return C.modello(c, M.m1192, V)
 
 
-def k0862(c, V):
-    return C.e(c, V, (k0860, k0861, ))
-
-
-def k0863(c, V):
+def k0859(c, V):
     return C.modello(c, M.m1193, V)
 
 
-def k0864(c, V):
-    return C.e(c, V, (k0860, k0863, ))
-
-
-def k0865(c, V):
+def k0860(c, V):
     return C.modello(c, M.m1194, V)
 
 
-def k0866(c, V):
-    return C.e(c, V, (k0865, k0861, ))
-
-
-def k0867(c, V):
-    return C.e(c, V, (k0865, k0863, ))
-
-
-def k0868(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 0'])
-
-
-def k0869(c, V):
+def k0861(c, V):
     return C.modello(c, M.m1195, V)
 
 
-def k0870(c, V):
-    return C.e(c, V, (k0868, k0869, ))
-
-
-def k0871(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 1'])
-
-
-def k0872(c, V):
-    return C.e(c, V, (k0871, k0869, ))
-
-
-def k0873(c, V):
+def k0862(c, V):
     return C.modello(c, M.m1196, V)
 
 
-def k0874(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 2'])
+def k0863(c, V):
+    return C.e(c, V, (k0861, k0862, ))
 
 
-def k0875(c, V):
-    return C.e(c, V, (k0874, k0869, ))
-
-
-def k0876(c, V):
+def k0864(c, V):
     return C.modello(c, M.m1197, V)
 
 
-def k0877(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 3'])
+def k0865(c, V):
+    return C.e(c, V, (k0861, k0864, ))
 
 
-def k0878(c, V):
-    return C.e(c, V, (k0877, k0869, ))
-
-
-def k0879(c, V):
+def k0866(c, V):
     return C.modello(c, M.m1198, V)
 
 
-def k0880(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 4'])
+def k0867(c, V):
+    return C.e(c, V, (k0866, k0862, ))
 
 
-def k0881(c, V):
-    return C.e(c, V, (k0880, k0869, ))
+def k0868(c, V):
+    return C.e(c, V, (k0866, k0864, ))
 
 
-def k0882(c, V):
+def k0869(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 0'])
+
+
+def k0870(c, V):
     return C.modello(c, M.m1199, V)
 
 
-def k0883(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Notturna'])
+def k0871(c, V):
+    return C.e(c, V, (k0869, k0870, ))
 
 
-def k0884(c, V):
-    return C.e(c, V, (k0883, k0869, ))
+def k0872(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 1'])
 
 
-def k0885(c, V):
+def k0873(c, V):
+    return C.e(c, V, (k0872, k0870, ))
+
+
+def k0874(c, V):
     return C.modello(c, M.m1200, V)
 
 
-def k0886(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Iperventilazione'])
+def k0875(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 2'])
 
 
-def k0887(c, V):
-    return C.e(c, V, (k0886, k0869, ))
+def k0876(c, V):
+    return C.e(c, V, (k0875, k0870, ))
 
 
-def k0888(c, V):
+def k0877(c, V):
     return C.modello(c, M.m1201, V)
 
 
-def k0889(c, V):
+def k0878(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 3'])
+
+
+def k0879(c, V):
+    return C.e(c, V, (k0878, k0870, ))
+
+
+def k0880(c, V):
     return C.modello(c, M.m1202, V)
 
 
-def k0890(c, V):
+def k0881(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 4'])
+
+
+def k0882(c, V):
+    return C.e(c, V, (k0881, k0870, ))
+
+
+def k0883(c, V):
     return C.modello(c, M.m1203, V)
 
 
-def k0891(c, V):
+def k0884(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Notturna'])
+
+
+def k0885(c, V):
+    return C.e(c, V, (k0884, k0870, ))
+
+
+def k0886(c, V):
     return C.modello(c, M.m1204, V)
 
 
-def k0892(c, V):
+def k0887(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Iperventilazione'])
+
+
+def k0888(c, V):
+    return C.e(c, V, (k0887, k0870, ))
+
+
+def k0889(c, V):
     return C.modello(c, M.m1205, V)
 
 
-def k0893(c, V):
+def k0890(c, V):
     return C.modello(c, M.m1206, V)
 
 
-def k0894(c, V):
+def k0891(c, V):
     return C.modello(c, M.m1207, V)
 
 
-def k0895(c, V):
+def k0892(c, V):
     return C.modello(c, M.m1208, V)
 
 
-def k0896(c, V):
+def k0893(c, V):
     return C.modello(c, M.m1209, V)
 
 
-def k0897(c, V):
+def k0894(c, V):
     return C.modello(c, M.m1210, V)
 
 
-def k0898(c, V):
+def k0895(c, V):
     return C.modello(c, M.m1211, V)
 
 
-def k0899(c, V):
+def k0896(c, V):
     return C.modello(c, M.m1212, V)
 
 
-def k0900(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Free Cool./Heat.'])
-
-
-def k0901(c, V):
-    return C.e(c, V, (k0900, k0869, ))
-
-
-def k0902(c, V):
+def k0897(c, V):
     return C.modello(c, M.m1213, V)
 
 
-def k0903(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 0'])
+def k0898(c, V):
+    return C.modello(c, M.m1214, V)
 
 
-def k0904(c, V):
-    return C.e(c, V, (k0903, k0869, ))
+def k0899(c, V):
+    return C.modello(c, M.m1215, V)
 
 
-def k0905(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 1'])
-
-
-def k0906(c, V):
-    return C.e(c, V, (k0905, k0869, ))
-
-
-def k0907(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 2'])
-
-
-def k0908(c, V):
-    return C.e(c, V, (k0907, k0869, ))
-
-
-def k0909(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 3'])
-
-
-def k0910(c, V):
-    return C.e(c, V, (k0909, k0869, ))
-
-
-def k0911(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 4'])
-
-
-def k0912(c, V):
-    return C.e(c, V, (k0911, k0869, ))
-
-
-def k0913(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Notturna'])
-
-
-def k0914(c, V):
-    return C.e(c, V, (k0913, k0869, ))
-
-
-def k0915(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Iperventilazione'])
-
-
-def k0916(c, V):
-    return C.e(c, V, (k0915, k0869, ))
-
-
-def k0917(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Free Cool./Heat.'])
-
-
-def k0918(c, V):
-    return C.e(c, V, (k0917, k0869, ))
-
-
-def k0919(c, V):
+def k0900(c, V):
     return C.modello(c, M.m1216, V)
 
 
+def k0901(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Free Cool./Heat.'])
+
+
+def k0902(c, V):
+    return C.e(c, V, (k0901, k0870, ))
+
+
+def k0903(c, V):
+    return C.modello(c, M.m1217, V)
+
+
+def k0904(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 0'])
+
+
+def k0905(c, V):
+    return C.e(c, V, (k0904, k0870, ))
+
+
+def k0906(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 1'])
+
+
+def k0907(c, V):
+    return C.e(c, V, (k0906, k0870, ))
+
+
+def k0908(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 2'])
+
+
+def k0909(c, V):
+    return C.e(c, V, (k0908, k0870, ))
+
+
+def k0910(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 3'])
+
+
+def k0911(c, V):
+    return C.e(c, V, (k0910, k0870, ))
+
+
+def k0912(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 4'])
+
+
+def k0913(c, V):
+    return C.e(c, V, (k0912, k0870, ))
+
+
+def k0914(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Notturna'])
+
+
+def k0915(c, V):
+    return C.e(c, V, (k0914, k0870, ))
+
+
+def k0916(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Iperventilazione'])
+
+
+def k0917(c, V):
+    return C.e(c, V, (k0916, k0870, ))
+
+
+def k0918(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Free Cool./Heat.'])
+
+
+def k0919(c, V):
+    return C.e(c, V, (k0918, k0870, ))
+
+
 def k0920(c, V):
-    return C.modello(c, M.m1218, V)
-
-
-def k0921(c, V):
     return C.modello(c, M.m1220, V)
 
 
-def k0922(c, V):
+def k0921(c, V):
     return C.modello(c, M.m1222, V)
 
 
-def k0923(c, V):
+def k0922(c, V):
     return C.modello(c, M.m1224, V)
 
 
-def k0924(c, V):
+def k0923(c, V):
     return C.modello(c, M.m1226, V)
 
 
+def k0924(c, V):
+    return C.modello(c, M.m1228, V)
+
+
 def k0925(c, V):
-    return C.modello(c, M.m1229, V)
+    return C.modello(c, M.m1230, V)
 
 
 def k0926(c, V):
-    return C.modello(c, M.m1232, V)
+    return C.modello(c, M.m1233, V)
 
 
 def k0927(c, V):
-    return C.modello(c, M.m1235, V)
+    return C.modello(c, M.m1236, V)
 
 
 def k0928(c, V):
-    return C.modello(c, M.m1237, V)
+    return C.modello(c, M.m1239, V)
 
 
 def k0929(c, V):
-    return C.modello(c, M.m1240, V)
+    return C.modello(c, M.m1241, V)
 
 
 def k0930(c, V):
-    return C.modello(c, M.m1242, V)
+    return C.modello(c, M.m1244, V)
+
+
+def k0931(c, V):
+    return C.modello(c, M.m1246, V)

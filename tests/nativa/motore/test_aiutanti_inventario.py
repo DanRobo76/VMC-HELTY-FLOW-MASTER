@@ -205,7 +205,10 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # dell'Umidità e poi l'Umidità finisce con la sua attesa
     # 10.3.15 giro 5 (QB11, fine Umidità con gli Inquinanti in corso): +2, le condizioni nuove dei rami «Spia Umidità
     # OFF» e «Umidità finita con Inquinanti in corso» (i 2 trigger e le loro copie cambiano testo)
-    assert sum(inv.modelli.values()) == 5357  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4) + 7 (giro 5, QP) - 7 (giro 5, QB9) + 2 (giro 5, QB11)
+    # 10.3.15 giro 7 (g7-e, Classe E): +8 modelli (4 testi nuovi in ognuno dei 2 script delle fasce): le 3 variabili
+    # dopo l'attesa di 5 s (Lim. Δ PdR avviato, Inquinanti avviati, Congelamento/Δ Temp. partiti nell'attesa) e la
+    # condizione del passo QE7; i 360 template dei rami PdR/Inquinanti cambiano testo (8 testi, restano 8)
+    assert sum(inv.modelli.values()) == 5365  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4) + 7 (giro 5, QP) - 7 (giro 5, QB9) + 2 (giro 5, QB11) + 8 (giro 7, fasce: 3 allerte avviate + QE7, 2 script)
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -282,7 +285,7 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 7 ripristini di fine Lim. Δ PdR (stesso testo nei 7 rami)
     # 10.3.15 giro 5 (QB11): +2, le condizioni nuove dei rami «Spia Umidità OFF» e «Umidità finita con Inquinanti in
     # corso» (i 2 trigger, le loro copie e la condizione della rilettura allo scadere di un'attesa cambiano testo)
-    assert len(inv.posti) == 1242  # 10.3.15: 1200 + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2: PdR 14, Velocità 0 all'avvio 1) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9) + 2 (giro 5, QB11)
+    assert len(inv.posti) == 1246  # 10.3.15: 1200 + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2: PdR 14, Velocità 0 all'avvio 1) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9) + 2 (giro 5, QB11) + 4 (giro 7, fasce)
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -355,8 +358,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # Rimando della Scelta guarda quando sono partiti gli Inquinanti o l'Umidità)
     # 10.3.15 (giro 5, g5-qp): +12 ``last_changed`` (``qp_zero_per_gli_inquinanti`` dei 6 ripristini di fine Lim. Δ PdR
     # con gli Inquinanti guarda quando sono partiti gli Inquinanti e quando si è accesa la memoria del Lim. Δ PdR)
+    # 10.3.15 (giro 7, g7-e, Classe E): +12 ``last_changed`` (6 per script delle fasce: da quando il Punto di Rugiada e
+    # il suo interruttore, CO₂, VOC e l'interruttore degli Inquinanti, il Δ Temp. sono nello stato di adesso, per le
+    # allerte avviate allo scadere del loro TIMING)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1125,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1 (punto 13) + 10 (punto 7) + 16 (giro 1 Umidità) + 4 (giro 2) + 12 (giro 5, QP) + 4 (giro 5, QB11: i sensori di CO₂ e VOC rientrati nelle condizioni dei 2 rami di fine Umidità)
+        "last_changed": 1137,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1 (punto 13) + 10 (punto 7) + 16 (giro 1 Umidità) + 4 (giro 2) + 12 (giro 5, QP) + 4 (giro 5, QB11: i sensori di CO₂ e VOC rientrati nelle condizioni dei 2 rami di fine Umidità) + 12 (giro 7, fasce)
         "context": 11,
         "last_reported": 728,
     }
