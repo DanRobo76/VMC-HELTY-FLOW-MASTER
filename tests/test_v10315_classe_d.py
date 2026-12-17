@@ -155,6 +155,18 @@ RIGHE = [
      'D|CP|SS|NESSUNA|a2|L0.5|press|7|9.0', 0, [('press', 9.0, 7), ('ha', 33.5, 0)], 'giusto'),
     ('D_PERSA', 'A27 N.B.: l\'App sceglie la velocita\' che la VMC ha gia\': non cambia nulla',
      'D|HP|FF|PDR|a2|L0.5|press|0|30.0', 7, [('ha', 26.0, 0), ('press', 30.0, 0), ('ha', 74.0, 7)], 'giusto'),
+    # gruppi di differenze del giro 6 (difetti del codice, rapporto g6-d): il modello resta quello del Foglio
+    ('D_SCELTA_ALTRA', 'D-G1, A28 N.B. «UNA VELOCITA\' SCELTA DURANTE L\'ATTESA ... RESTA»: Inquinanti con la Free sospesa',
+     'D|HP|SS|CO2|a2|L0.5|card_u|4|56.0', 0, [('ha', 18.0, 1), ('card', 56.0, 4)], 'giusto'),
+    ('D_SCELTA_ALTRA', 'D-G1: lo 0 a fine Inquinanti dopo la Velocita\' 4 scelta nell\'attesa della fine e\' sbagliato',
+     'D|HP|SS|CO2|a2|L0.5|card_u|4|56.0', 0, [('ha', 18.0, 1), ('card', 56.0, 4), ('ha', 60.0, 0)], 'sbagliato'),
+    ('D_SCELTA_ALTRA', 'D-G3, A21 «SE L\'UMIDITA\' FINISCE PRIMA CHE SIA MEMORIZZATA, RESTA LA VELOCITA\' SCELTA»',
+     'D|HP|FF|UMID|a2|L0.5|card_u|1|100.0', 7, [('card', 100.0, 1), ('ha', 102.0, 7)], 'sbagliato'),
+    ('D_SCELTA_ALTRA', 'D-G4, E6 «MEMORIZZATA ... E MANTENUTA ANCHE A FINE ALLERTA» (scelta sull\'avviso, VMC lenta)',
+     'D|HP|FS|CO2|a2|L3.7|press|3|41.0', 7, [('ha', 40.0, 1), ('press', 41.0, 3), ('ha', 48.0, 3)], 'giusto'),
+    ('D_SCELTA_ALTRA', 'D-G4: lo 0 a fine Inquinanti dopo la Velocita\' 3 scelta sull\'avviso della Free e\' sbagliato',
+     'D|HP|FS|CO2|a2|L3.7|press|3|41.0', 7, [('ha', 40.0, 1), ('press', 41.0, 3), ('ha', 48.0, 3), ('ha', 58.0, 0)],
+     'sbagliato'),
 ]
 
 

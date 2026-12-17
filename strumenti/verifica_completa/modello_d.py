@@ -152,10 +152,12 @@ def cambi_free(c, rd):
         if fav == sosp:
             # cambio verso lo stato opposto: parte il timer
             start = tc
-            if rd['qd2'] == 'B' and _attiva(c, tc):
+            if rd['qd2'] == 'B' and c['A'] != 'NESSUNA' and c['t_on'] - 1e-9 <= tc <= c['t_e'] + 1e-9:
                 blocca = ('CONG', 'DELTA', 'PDR') if not sosp else ('CONG', 'DELTA', 'PDR', 'CO2')
                 if c['A'] in blocca:
-                    start = c['t_e'] + c['L']     # allerta terminata: ripristino eseguito dalla VMC
+                    # allerta terminata: ripristino eseguito dalla VMC (subito se la VMC ha gia' quella velocita')
+                    v_all = {'CONG': 0, 'DELTA': 1, 'PDR': 0, 'CO2': 1 if sosp else 7}[c['A']]
+                    start = c['t_e'] + (c['L'] if v_all != (0 if sosp else 7) else 0.0)
             inq = c['A'] == 'CO2' and (_attiva(c, start) or _attiva(c, start + D.T_AVVISO_INQ))
             lo = start + (D.T_AVVISO_INQ if inq else D.T_AVVISO)
             hi = start + D.T_AVVISO
