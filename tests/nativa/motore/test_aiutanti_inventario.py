@@ -205,7 +205,7 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # dell'Umidità e poi l'Umidità finisce con la sua attesa
     # 10.3.15 giro 5 (QB11, fine Umidità con gli Inquinanti in corso): +2, le condizioni nuove dei rami «Spia Umidità
     # OFF» e «Umidità finita con Inquinanti in corso» (i 2 trigger e le loro copie cambiano testo)
-    assert sum(inv.modelli.values()) == 5357  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4) + 7 (giro 5, QP) - 7 (giro 5, QB9) + 2 (giro 5, QB11)
+    assert sum(inv.modelli.values()) == 5361  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4) + 7 (giro 5, QP) - 7 (giro 5, QB9) + 2 (giro 5, QB11) + 4 (giro 7, D-F4: ripartenza nel Congelamento e nel Lim. Δ PdR)
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -282,7 +282,7 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 7 ripristini di fine Lim. Δ PdR (stesso testo nei 7 rami)
     # 10.3.15 giro 5 (QB11): +2, le condizioni nuove dei rami «Spia Umidità OFF» e «Umidità finita con Inquinanti in
     # corso» (i 2 trigger, le loro copie e la condizione della rilettura allo scadere di un'attesa cambiano testo)
-    assert len(inv.posti) == 1242  # 10.3.15: 1200 + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2: PdR 14, Velocità 0 all'avvio 1) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9) + 2 (giro 5, QB11)
+    assert len(inv.posti) == 1246  # 10.3.15: 1200 + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2: PdR 14, Velocità 0 all'avvio 1) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9) + 2 (giro 5, QB11) + 4 (giro 7, D-F4: ripartenza nel Congelamento e nel Lim. Δ PdR)
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
