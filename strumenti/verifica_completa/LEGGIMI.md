@@ -27,6 +27,7 @@ riepilogo» è rosso).
 | `modello.py` | il modello eseguibile del Foglio Logiche, usato da `valuta` |
 | `dominio_b.py`, `modello_b.py` | Classe B (due allerte sovrapposte, nessuna scelta, 529.956 casi): dominio e modello del Foglio (punti da decidere QB1-QB12 in `modello_b.DOMANDE`); `dominio.py` passa a loro i casi con id `B|...` |
 | `dominio_p.py`, `modello_p.py` | Classe P (punto 10, decisione 10: Velocità 0 nello stesso decimo di un comando del Lim. Δ PdR con gli Inquinanti in corso, 5.306 casi); agganci in `dominio.py` |
+| `dominio_g.py`, `modello_g.py` | Classe G (interruttori delle funzioni, 433.846 casi: A27 «INTERRUTTORI», A21 N.B., voce 17, «SALVO INQUINANTI»; punti da decidere QG1-QG4 in `modello_g.DOMANDE`); agganci in `dominio.py` |
 | `modello_scelte.py` | le scelte sui punti da decidere della Classe B e della Classe P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giro 5) |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
@@ -61,6 +62,20 @@ con le 4 velocità di avvio, A2 oltre soglia a ogni istante della griglia di 0,1
 mezzo a ogni allerta e 2 s dopo la sua fine): `modello_b.sensori` controlla che il sensore di una allerta non faccia
 partire o finire l'altra (motivo `SENS:`). Su GitHub: input `classi` = `B:16` (16 lotti di circa 33.100 casi, circa 26 minuti
 ciascuno con 4 processi, misurato sul campione del giro 3) oppure `B:auto` (4 lotti di 132.489 casi).
+
+### Classe G (interruttori)
+
+Interruttore della funzione di una allerta spento a ogni istante di 0,1 s e riacceso 4 s dopo (dominio_g.py,
+modello_g.py; giro 6). Allerte con un interruttore che il simulatore fa partire da sole: Inquinanti CO₂, Inquinanti VOC,
+Lim. Δ PdR, Umidità (sensori, istanti e durate della Classe A); s0 in 0..6; Umidità con le 4 velocità di avvio; VMC
+0,5/3,7 s; nessuna scelta prima, oppure un tasto della finestra Telecomando con la velocità 0..6 6 s dopo il comando
+d'avvio (griglia da 0,1 s dopo il tasto). Sottoclasse «SALVO INQUINANTI» (A27): le due allerte della Classe P (SI_IP,
+SI_PI), interruttore del Lim. Δ PdR spento a ogni istante da 1 s prima del sensore del PdR a 6 s dopo il suo comando di
+fine e riacceso dopo il rientro del PdR. id `G|<A>|s<s0>|a<avvio>|L<L>|<-|c<c>>|<istante>` (es. `G|CO2|s3|a2|L0.5|-|24.3`,
+`G|UMID|s0|a3|L3.7|c4|50.1`, `G|SI_PI|s3|a2|L3.7|-|42.0`), sottoclasse `G/<A>/<senza|scelta>/<fase dell'istante>`.
+Free Cool./Heat. e Calendario (interruttori e resto del punto 10) restano fuori: servono le classi D ed E. Su GitHub:
+input `classi` = `G:15` (15 lotti di circa 28.900 casi; 0,18 s reali per caso con 1 processo misurati sul campione del
+giro 6, circa 25 minuti per lotto con 4 processi) oppure `G:auto` (3 lotti di circa 144.600 casi).
 
 ### Scelte sui punti da decidere (giro 5)
 

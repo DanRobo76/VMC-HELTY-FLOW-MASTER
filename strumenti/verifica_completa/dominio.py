@@ -11,8 +11,8 @@ Classe A (una allerta e una scelta) - vedi CLASSI['A'] e il rapporto (mod-scratc
 regole e' in modello.py (scritto solo dal Foglio Logiche, dalle 14 decisioni e dai testi per l'utente; dal giro 2 anche
 le proposte raccomandate del 16-12-2026 sui punti da decidere, da confermare: decisioni.md).
 Classe B (due allerte, nessuna scelta): dominio in dominio_b.py, modello in modello_b.py (giro 3); qui solo gli
-agganci. Le classi C-G sono proposte e contate (conta) ma non ancora elencabili: elenca/scenario/valuta danno
-NotImplementedError.
+agganci. Classe P (punto 10): dominio_p.py, modello_p.py. Classe G (interruttori, giro 6): dominio_g.py, modello_g.py.
+Le classi C-F sono proposte ma non ancora fissate: conta/elenca/scenario/valuta danno NotImplementedError.
 """
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modello as M  # noqa: E402
 import dominio_p as P  # noqa: E402  (Classe P, punto 10: dominio_p.py, modello_p.py)
+import dominio_g as G  # noqa: E402  (Classe G, interruttori: dominio_g.py, modello_g.py)
 
 # --------------------------------------------------------------------------------------------- Classe A
 ALLERTE = ['NESSUNA', 'CONG', 'DELTA', 'CO2', 'VOC', 'PDR', 'UMID']
@@ -115,9 +116,7 @@ CLASSI = {
           "mezzanotte, punto 9), con una scelta. Non ancora elencabile."),
     'F': ("Black-Out (proposta): VMC OFF-Line per 10-60 s a istanti di 0,1 s rispetto a una allerta, con una scelta "
           "prima del ripristino. Non ancora elencabile."),
-    'G': ("Interruttori (proposta): spegnimento di ogni interruttore a ogni istante di una allerta; punto 10: Velocità 0 "
-          "nello stesso decimo di un comando del Lim. Δ PdR o della Free con gli Inquinanti, VMC lenta con "
-          "ripetizione. Non ancora elencabile."),
+    'G': G.DESCRIZIONE,
     'P': P.DESCRIZIONE,
 }
 
@@ -143,7 +142,7 @@ def _conta_B():
 
 
 # conti delle classi proposte (formule dichiarate nel rapporto; None = non ancora fissata)
-_CONTI_PROPOSTI = {'B': _conta_B, 'C': None, 'D': None, 'E': None, 'F': None, 'G': None}
+_CONTI_PROPOSTI = {'B': _conta_B, 'C': None, 'D': None, 'E': None, 'F': None}
 
 
 def conta(classe):
@@ -154,6 +153,8 @@ def conta(classe):
         return _B().conta()
     if classe == 'P':
         return P.conta()
+    if classe == 'G':
+        return G.conta()
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -199,6 +200,8 @@ def indice(id_caso):
     p = id_caso.split('|')
     if p[0] == 'P':
         return P.indice(id_caso)
+    if p[0] == 'G':
+        return G.indice(id_caso)
     if p[0] != 'A' or len(p) not in (6, 8):
         raise KeyError(id_caso)
     A, s0, av, L = p[1], int(p[2][1:]), int(p[3][1:]), float(p[4][1:])
@@ -224,6 +227,8 @@ def caso_da_id(id_caso):
         return _B().caso_da_id(id_caso)
     if id_caso.startswith('P|'):
         return P.caso_da_id(id_caso)
+    if id_caso.startswith('G|'):
+        return G.caso_da_id(id_caso)
     c = _caso_A(indice(id_caso))
     if c['id'] != id_caso:
         raise KeyError(id_caso)
@@ -237,6 +242,9 @@ def elenca(classe, da=0, a=None):
         return
     if classe == 'P':
         yield from P.elenca(da, a)
+        return
+    if classe == 'G':
+        yield from G.elenca(da, a)
         return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')
@@ -255,6 +263,8 @@ def sottoclasse(caso):
         return _B().sottoclasse(caso)
     if caso['classe'] == 'P':
         return P.sottoclasse(caso)
+    if caso['classe'] == 'G':
+        return G.sottoclasse(caso)
     return caso['classe']
 
 
@@ -264,6 +274,8 @@ def scenario(caso):
         return _B().scenario(caso)
     if caso['classe'] == 'P':
         return P.scenario(caso)
+    if caso['classe'] == 'G':
+        return G.scenario(caso)
     if caso['classe'] != 'A':
         raise NotImplementedError(caso['classe'])
     A, s0, av, L = caso['A'], caso['s0'], caso['avvio'], caso['L']
@@ -302,6 +314,8 @@ def valuta(caso, grezzo):
         return _B().valuta(caso, grezzo)
     if caso.get('classe') == 'P':
         return P.valuta(caso, grezzo)
+    if caso.get('classe') == 'G':
+        return G.valuta(caso, grezzo)
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)
