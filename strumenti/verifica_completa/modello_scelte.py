@@ -1,9 +1,10 @@
-"""Scelte sui punti da decidere della Classe B e della Classe P (giro 5, agente g5-mod, 16-12-2026): UN posto.
+"""Scelte sui punti da decidere delle Classi B, P (giro 5, g5-mod, 16-12-2026) e C-G (giro 7, g7-mod): UN posto.
 
-Ogni domanda del controllo completo (DOMANDE di modello_b.py e di modello_p.py; esempi, celle e opzioni in
-domande-per-vuby-2.md e proposte-2.md) ha qui la sua scelta: la lettera dell'opzione, lo stato («proposta consigliata,
-Vuby non ha ancora risposto» oppure «deciso: punto N del 16-12») e la frase del Foglio che la scrive. Cambiare una
-scelta = cambiare la lettera in SCELTE (una riga): i modelli non hanno altre copie della scelta.
+Ogni domanda del controllo completo (DOMANDE di modello_b.py, modello_p.py, modello_c.py ... modello_g.py; esempi,
+celle e opzioni in domande-per-vuby-2.md, proposte-2.md, domande-per-vuby-3.md e proposte-3.md) ha qui la sua
+scelta: la lettera dell'opzione, lo stato («proposta consigliata, Vuby non ha ancora risposto» oppure «deciso: punto N
+del 16-12») e la frase del Foglio che la scrive. Cambiare una scelta = cambiare la lettera in SCELTE (una riga): i
+modelli non hanno altre copie della scelta.
 
 Come i modelli usano le scelte (giudica):
 - 'principale' e' la lettera della lettura che il modello da' senza etichetta (la «vecchia principale»);
@@ -15,7 +16,15 @@ Come i modelli usano le scelte (giudica):
   situazione della domanda) non e' piu' accettata se la scelta non e' la lettera principale, salvo le domande con
   'vecchia_accettata' (la scelta allarga quello che il Foglio ammette, non lo sostituisce: QB10, punto 3 «PUO'
   PARTIRE FINO A ...»);
-- le domande che non sono in SCELTE (QB1, QB2, QB3, QB4, QB6, QB8) restano «da_decidere».
+- le domande che non sono in SCELTE (QB1, QB2, QB3, QB4, QB6, QB8, QD3, QD4) restano «da_decidere».
+
+Classi C-G (giro 7, agente g7-mod, 17-12-2026): le domande QC1-QC6, QD1, QD2, QD6, QD7, QE2, QE3, QE4, QE6, QE7, QE8,
+QF1-QF4, QG1-QG4 hanno qui la scelta consigliata dei rapporti del giro 6 (g6-c ... g6-g). Oltre alle etichette delle
+alternative (una per lettera, in 'etichette'), i modelli C-G segnano anche la lettura principale nella situazione della
+domanda con un'etichetta di lettura «<domanda>=<lettere>» (lettura(), es. 'QD1=A', 'QE4=A/C'): vale solo se la scelta
+e' fra quelle lettere, cosi' cambiare la lettera in SCELTE basta anche quando la scelta non e' la vecchia principale.
+Un'etichetta di lettura di una domanda senza scelta non conta (la principale vale come prima). 'scelta' puo' essere
+anche una lettera «di sintesi» (QD2 = C, QE4 = C) scritta fra le opzioni.
 """
 from __future__ import annotations
 
@@ -89,10 +98,207 @@ SCELTE = {
                  'B': 'gli 8 s del rimando della decisione 2 contati dalla conferma del comando arrivato'},
         frase='decisione 2 e A27 N.B. (la scelta sovrascritta si rimanda alla fine del giro di conferma del comando '
               'arrivato)'),
+    # ------------------------------------------------------------------ Classe C (modello_c.py; rapporto g6-c, par. 4)
+    'QC1': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QC1': 'B'},
+        opzioni={'A': 'Congelamento / Lim. Δ PdR: la Velocita\' 0 scelta durante l\'allerta dopo un\'altra scelta non cambia '
+                      'nulla: a fine allerta torna la velocita\' scelta prima',
+                 'B': '«TORNA LA VELOCITA\' DI PRIMA» = quella di prima dell\'allerta: la prima scelta si annulla'},
+        frase='C6 e F6 «SE SI SCEGLIE VELOCITA\' 0 NON CAMBIA NULLA (VMC GIA\' FERMA) E A FINE ALLERTA TORNA LA VELOCITA\' '
+              'DI PRIMA, CIOE\' L\'ULTIMA SCELTA FATTA PRIMA DELLO 0, ANCHE DURANTE L\'ALLERTA»'),
+    'QC2': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QC2': 'B'},
+        opzioni={'A': 'Δ Temp. / Umidita\' da 0: la velocita\' dell\'allerta scelta meno di 4 s dopo un\'altra scelta non '
+                      'cambia nulla: la prima scelta viene memorizzata lo stesso',
+                 'B': 'la memorizzazione della prima scelta si annulla: a fine allerta la velocita\' di prima'},
+        frase='D6 «SCEGLIERE VELOCITA\' 1 NON CAMBIA LA MEMORIA, ANCHE SUBITO DOPO UN\'ALTRA SCELTA: QUELLA VIENE '
+              'MEMORIZZATA LO STESSO» e A21 «LA STESSA VELOCITA\' DI AVVIO NON CAMBIA NULLA, ANCHE SUBITO DOPO UN\'ALTRA '
+              'SCELTA: QUELLA VIENE MEMORIZZATA LO STESSO»'),
+    'QC3': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QC3': 'B'},
+        opzioni={'A': 'Umidita\' da 0: la velocita\' di avvio scelta dopo che un\'altra scelta e\' memorizzata non cambia '
+                      'nulla: a fine Umidita\' la velocita\' memorizzata (come D6 per il Δ Temp.)',
+                 'B': 'e\' una velocita\' cambiata: memorizzata, a fine Umidita\' la velocita\' di avvio'},
+        frase='A21 «LA STESSA VELOCITA\' DI AVVIO NON CAMBIA NULLA, ANCHE DOPO CHE UN\'ALTRA VELOCITA\' E\' STATA '
+              'MEMORIZZATA: A FINE UMIDITA\' RESTA LA VELOCITA\' MEMORIZZATA»'),
+    'QC4': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QC4': 'B'},
+        opzioni={'A': 'una scelta dall\'App conta dall\'istante in cui e\' fatta (ordine delle scelte, come la Classe A)',
+                 'B': 'una scelta dall\'App conta dall\'istante in cui Home Assistant la legge'},
+        frase='A27 N.B. «UNA VELOCITA\' SCELTA DALL\'APP AIR GUARD O DAL TELECOMANDO DELLA VMC CONTA DAL MOMENTO IN CUI '
+              'E\' SCELTA, ANCHE SE HOME ASSISTANT LA LEGGE DOPO»'),
+    'QC5': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QC5': 'B'},
+        opzioni={'A': 'una scelta fatta dopo lo scadere di un\'attesa conta nella fase in cui e\' fatta (i TIMING sono '
+                      'fissi)',
+                 'B': 'conta ancora nell\'attesa finche\' l\'automazione aspetta che la VMC esegua il tasto premuto prima'},
+        frase='A27 N.B. «UNA VELOCITA\' SCELTA DOPO LO SCADERE DI UN\'ATTESA CONTA PER LA FASE IN CUI E\' SCELTA, ANCHE '
+              'SE L\'AUTOMAZIONE ASPETTA ANCORA CHE LA VMC ESEGUA UN TASTO PREMUTO PRIMA»'),
+    'QC6': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QC6': 'B'},
+        opzioni={'A': 'Inquinanti da 0: la Velocita\' 1 con la VMC a un\'altra velocita\' (o ferma) e\' una velocita\' '
+                      'cambiata, memorizzata e mantenuta: a fine allerta 1',
+                 'B': 'ritorno alla velocita\' dell\'allerta: non cambia nulla, a fine allerta 0'},
+        frase='E6 «SCEGLIERE VELOCITA\' 1 CON LA VMC GIA\' A VELOCITA\' 1 (ALLERTA PARTITA DA VELOCITA\' 0) NON CAMBIA '
+              'NULLA; CON LA VMC A UN\'ALTRA VELOCITA\' O FERMA LA VELOCITA\' 1 E\' UNA VELOCITA\' CAMBIATA, MEMORIZZATA E '
+              'MANTENUTA ANCHE A FINE ALLERTA»'),
+    # ------------------------------------------------------------------ Classe D (modello_d.py; rapporto g6-d, par. 5)
+    'QD1': dict(
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QD1': 'B'},
+        opzioni={'A': 'Umidita\' con la Free sospesa: Velocita\' 1 [NOTA 3] 24 s dopo il sensore (TIMING di G19/B19)',
+                 'B': 'Umidita\' con la Free sospesa: Velocita\' 1 [NOTA 3] 28 s dopo il sensore (TIMING dell\'Umidita\', '
+                      'G6, A21)'},
+        frase='G19 «VELOCITA\' 1 [NOTA 3] - TIMING 28 SECONDI, QUELLO DELL\'UMIDITA\'»'),
+    'QD2': dict(
+        scelta='C', stato=PROPOSTA, principale='A', etichette={'QD2': 'B', 'QD2C': 'C'},
+        opzioni={'A': 'avviso e ripresa della Free con un\'allerta piu\' alta in corso: 24 s (20 con gli Inquinanti) dal '
+                      'cambio delle condizioni',
+                 'B': 'avviso e ripresa: 24 s (20) dalla fine dell\'allerta, ripristino eseguito',
+                 'C': 'come B (dalla fine dell\'allerta) per l\'avviso con Congelamento, Δ Temp. e Lim. Δ PdR e per la '
+                      'ripresa dopo Congelamento, Δ Temp. e Inquinanti; come A (dal cambio delle condizioni) per la ripresa '
+                      'dopo il Lim. Δ PdR (quello che fa il codice)'},
+        frase='A29/A30 «CON UN\'ALLERTA CONGELAMENTO, Δ TEMP. O Lim. Δ PdR IN CORSO L\'AVVISO (24 SECONDI) SI CONTA DALLA '
+              'FINE DELL\'ALLERTA; LA RIPRESA AUTOMATICA DOPO CONGELAMENTO, Δ TEMP. E INQUINANTI SI CONTA DALLA FINE '
+              'DELL\'ALLERTA, QUELLA DOPO IL Lim. Δ PdR DAL RITORNO DELLE CONDIZIONI FAVOREVOLI»'),
+    'QD6': dict(
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QD6': 'B'},
+        opzioni={'A': 'avviso della Free con l\'Umidita\' in corso e avvio su Velocita\' 0: Velocita\' 1 [NOTA 3] (B19)',
+                 'B': 'Velocita\' 0: la VMC resta ferma (A21 «CON [Set Velocita\' Umidita\' di Avvio] SU VELOCITA\' 0 LA '
+                      'VMC RESTA FERMA»)'},
+        frase='B19 «CON ALLERTA UMIDITA\': VELOCITA\' 1 [NOTA 3], SALVO CON [Set Velocita\' Umidita\' di Avvio] SU '
+              'VELOCITA\' 0: LA VMC RESTA FERMA (A21)»'),
+    'QD7': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QD7': 'B'},
+        opzioni={'A': 'Velocita\' 1 scelta con la Free sospesa nell\'attesa dell\'avvio di Inquinanti o Umidita\': resta 1 '
+                      'a fine allerta (A29 «ANNULLA LA RIPRESA»)',
+                 'B': 'non cambia nulla (1 e\' la velocita\' dell\'allerta [NOTA 3], E6)'},
+        frase='A29 «UNA VELOCITA\' 1 SCELTA CON LA FREE SOSPESA NELL\'ATTESA DELL\'AVVIO DEGLI INQUINANTI O DELL\'UMIDITA\' '
+              'E\' UN\'ALTRA VELOCITA\': ANNULLA LA RIPRESA E RESTA ANCHE A FINE ALLERTA»'),
+    # ------------------------------------------------------------------ Classe E (modello_e.py; rapporto g6-e, par. 3)
+    'QE2': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QE2': 'B'},
+        opzioni={'A': 'Inquinanti partiti da 0 prima della fascia e finiti dentro: resta la velocita\' della fascia',
+                 'B': 'Velocita\' 0 (A28 «RITORNO AUTOMATICO DELLA VELOCITA\' 0»)'},
+        frase='A25 N.B. «GLI INQUINANTI PARTITI DA VELOCITA\' 0 PRIMA DELLA FASCIA E FINITI DENTRO LA FASCIA LASCIANO LA '
+              'VMC ALLA VELOCITA\' DELLA FASCIA»'),
+    'QE3': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QE3': 'C'},
+        opzioni={'A': 'fascia che inizia durante il Lim. Δ PdR: la VMC resta a 0 e a fine PdR va alla velocita\' della '
+                      'fascia (F6; la lettura B, fascia e di nuovo 0 entro 16 s, e\' la stessa regola di F6 «SUBITO O AL '
+                      'PIU\' TARDI ... 16 SECONDI» e vale con A)',
+                 'B': 'la velocita\' della fascia e poi di nuovo 0 entro 16 s (F6; vale con A)',
+                 'C': 'la velocita\' della fascia (A25: la fascia comanda)'},
+        frase='F6 «ANCHE UNA FASCIA DEL CALENDARIO CHE INIZIA DURANTE L\'ALLERTA E\' UN CAMBIO DI VELOCITA\': LA VMC RESTA '
+              'O TORNA A VELOCITA\' 0 E A FINE ALLERTA VA ALLA VELOCITA\' DELLA FASCIA»'),
+    'QE4': dict(
+        scelta='C', stato=PROPOSTA, principale='A', etichette={'QE4': 'B'},
+        opzioni={'A': 'fascia che finisce durante il Lim. Δ PdR: a fine PdR resta la Velocita\' 0 (anche con una velocita\' '
+                      'scelta durante il PdR)',
+                 'B': 'a fine PdR il ripristino (la velocita\' della fascia o quella scelta)',
+                 'C': 'A senza scelta (a fine PdR Velocita\' 0), B con una velocita\' scelta durante il PdR (a fine PdR '
+                      'la velocita\' scelta, F6)'},
+        frase='F6 «SE UNA FASCIA DEL CALENDARIO FINISCE DURANTE L\'ALLERTA, A FINE ALLERTA LA VMC RESTA A VELOCITA\' 0; SE '
+              'DURANTE L\'ALLERTA SI E\' SCELTA UN\'ALTRA VELOCITA\', A FINE ALLERTA TORNA LA VELOCITA\' SCELTA»'),
+    'QE6': dict(
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QE6': 'B'},
+        opzioni={'A': 'scelta dall\'App negli ultimi istanti di un Congelamento / Δ Temp. con la fascia finita durante '
+                      'l\'allerta, che Home Assistant legge dopo la fine: decide il Calendario (Velocita\' 0)',
+                 'B': 'la velocita\' scelta (C6/D6 «A FINE ALLERTA VA ALLA VELOCITA\' SCELTA», A27 N.B.)'},
+        frase='C6 e D6 «UNA VELOCITA\' SCELTA DURANTE L\'ALLERTA, ANCHE NEGLI ULTIMI SECONDI E LETTA DOPO LA FINE, VALE '
+              'ANCHE SE LA FASCIA DEL CALENDARIO E\' FINITA DURANTE L\'ALLERTA: A FINE ALLERTA LA VELOCITA\' SCELTA»'),
+    'QE8': dict(
+        scelta='A', stato='proposta g7-mod (parte di QE6 che Home Assistant conosce durante l\'allerta: nessun caso da '
+                            'decidere, il codice fa A), Vuby non ha ancora risposto',
+        principale='A', etichette={'QE8': 'B'},
+        opzioni={'A': 'scelta conosciuta durante un Congelamento / Δ Temp. con la fascia finita durante l\'allerta (finestra '
+                      'Telecomando, o App letta prima della fine): decide il Calendario (Velocita\' 0)',
+                 'B': 'la velocita\' scelta (C6/D6 «A FINE ALLERTA VA ALLA VELOCITA\' SCELTA»)'},
+        frase='C6 e D6 «SE DURANTE L\'ALLERTA UNA FASCIA DEL CALENDARIO FINISCE, A FINE ALLERTA DECIDE IL CALENDARIO, '
+              'ANCHE SE DURANTE L\'ALLERTA SI E\' SCELTA UN\'ALTRA VELOCITA\'»'),
+    'QE7': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QE7': 'B'},
+        opzioni={'A': 'Congelamento / Δ Temp. partito nei 5 s fra l\'entrata e il comando della fascia: il comando della '
+                      'fascia aspetta la fine dell\'allerta',
+                 'B': 'il comando della fascia arriva alla VMC e l\'allerta impone la sua velocita\' dopo il giro di '
+                      'conferma'},
+        frase='A25 N.B. «L\'ENTRATA E L\'USCITA DALLA FASCIA ASPETTANO LA FINE DI UN\'ALLERTA CONGELAMENTO O Δ TEMP., ANCHE '
+              'SE L\'ALLERTA PARTE NEI 5 SECONDI FRA L\'ENTRATA E IL COMANDO DELLA FASCIA»'),
+    # ------------------------------------------------------------------ Classe F (modello_f.py; rapporto g6-f, par. 5)
+    'QF1': dict(
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QF1': 'B'},
+        opzioni={'A': 'interruzione non rilevata con un\'allerta che ha cambiato la velocita\': si rimanda l\'ultima '
+                      'velocita\' letta prima dell\'interruzione',
+                 'B': 'come il ripristino del Black-Out: la velocita\' dell\'allerta in corso (o di fine allerta)'},
+        frase='A23 «... SI RIMANDA L\'ULTIMA VELOCITA\' LETTA PRIMA DELL\'INTERRUZIONE (CON UN\'ALLERTA IN CORSO LA '
+              'VELOCITA\' DELL\'ALLERTA)»'),
+    'QF2': dict(
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QF2': 'B'},
+        opzioni={'A': 'velocita\' scelta durante un\'allerta nei 32 s di attesa del ripristino: l\'allerta reagisce con il '
+                      'suo TIMING dalla scelta',
+                 'B': 'la scelta resta fino allo scadere dei 32 s, poi l\'allerta la tratta come scelta in quell\'istante'},
+        frase='A23 «UNA VELOCITA\' SCELTA PRIMA DEL RIPRISTINO RESTA E IL RIPRISTINO NON AVVIENE; CON UN\'ALLERTA IN CORSO '
+              'LA SCELTA E\' GESTITA DALL\'ALLERTA ALLO SCADERE DEI 32 SECONDI»'),
+    'QF3': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QF3': 'B'},
+        opzioni={'A': 'attesa d\'avvio o di fine che scade con la VMC OFF-Line: conta dal sensore, il comando ripetuto '
+                      'arriva al ritorno',
+                 'B': 'l\'attesa riparte da quando la VMC e\' di nuovo ON-Line'},
+        frase='A23 «I TIMING DELLE ALLERTE SI CONTANO DAL SENSORE ANCHE CON LA VMC OFF-LINE: IL COMANDO, RIPETUTO, ARRIVA '
+              'QUANDO LA VMC E\' DI NUOVO ON-LINE»'),
+    'QF4': dict(
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QF4': 'B'},
+        opzioni={'A': 'Black-Out arrivato durante un\'allerta che finisce prima del ripristino: al ripristino la velocita\' '
+                      'di fine allerta',
+                 'B': 'al ripristino la velocita\' in uso prima del Black-Out (dell\'allerta), poi la fine con la sua '
+                      'attesa dal ripristino'},
+        frase='A23 «... SE L\'ALLERTA E\' FINITA DURANTE IL BLACK-OUT, DOPO IL RIPRISTINO FINISCE CON LA SUA ATTESA»'),
+    # ------------------------------------------------------------------ Classe G (modello_g.py; rapporto g6-g)
+    'QG1': dict(
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QG1': 'B'},
+        opzioni={'A': 'interruttore spento nello stesso istante del comando d\'avvio o di fine: vale come spento subito '
+                      'dopo il comando',
+                 'B': 'vale come spento subito prima del comando (all\'avvio l\'allerta non parte, alla fine la VMC va a '
+                      'Velocita\' 0)'},
+        frase='A27 «UN INTERRUTTORE SPENTO NELLO STESSO ISTANTE DEL COMANDO D\'AVVIO O DI FINE DELLA SUA FUNZIONE CONTA '
+              'COME SPENTO PRIMA DEL COMANDO: ALL\'AVVIO L\'ALLERTA NON PARTE, ALLA FINE LA VMC VA A VELOCITA\' 0»'),
+    'QG2': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QG2': 'B'},
+        opzioni={'A': 'spento e riacceso entro il giro di conferma: l\'arresto vale comunque, poi l\'allerta riparte dal '
+                      'riaccendere',
+                 'B': 'l\'arresto che aspettava il giro di conferma non parte piu\': l\'allerta continua'},
+        frase='A27 «L\'ARRESTO VALE ANCHE SE L\'INTERRUTTORE VIENE RIACCESO PRIMA DELLA FINE DEL GIRO DI CONFERMA: LA VMC '
+              'SI FERMA E L\'ALLERTA RIPARTE DAL RIACCENDERE»'),
+    'QG3': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QG3': 'B'},
+        opzioni={'A': '«SALVO INQUINANTI» con gli Inquinanti oltre soglia non ancora partiti: contano gli Inquinanti '
+                      'partiti (arresto, poi l\'avvio degli Inquinanti dalla VMC ferma)',
+                 'B': 'conta il sensore: Velocita\' 1 subito'},
+        frase='A27 «SALVO INQUINANTI (GIA\' PARTITI: CON GLI INQUINANTI OLTRE SOGLIA MA NON ANCORA PARTITI LA VMC SI '
+              'ARRESTA E GLI INQUINANTI LA AVVIANO DALLA VMC FERMA)»'),
+    'QG4': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QG4': 'B'},
+        opzioni={'A': 'interruttore spento con il tasto della finestra Telecomando ancora in viaggio: vale l\'arresto, '
+                      'la scelta non viene rimandata',
+                 'B': 'la scelta in viaggio sovrascritta dall\'arresto viene rimandata (A27 N.B.)'},
+        frase='A27 «LO SPEGNIMENTO VALE ANCHE PER UNA VELOCITA\' SCELTA POCO PRIMA E ANCORA IN VIAGGIO VERSO LA VMC: NON '
+              'VIENE RIMANDATA»'),
 }
 
-# etichetta -> (domanda, lettera)
-ETICHETTE = {e: (d, x) for d, s in SCELTE.items() for e, x in s['etichette'].items()}
+# etichetta -> (domanda, lettere accettate)
+ETICHETTE = {e: (d, tuple(x.split('/'))) for d, s in SCELTE.items() for e, x in s['etichette'].items()}
+
+
+def lettura(domanda, *lettere):
+    """Etichetta di lettura dei modelli C-G: l'alternativa segue le lettere date della domanda (es. 'QE4=A/C')."""
+    return f'{domanda}={"/".join(lettere)}'
+
+
+def _lettere(e):
+    """Etichetta -> (domanda, lettere) oppure None (etichetta di una domanda senza scelta: resta da decidere)."""
+    if '=' in e:
+        d, x = e.split('=', 1)
+        return d, tuple(x.split('/'))
+    return ETICHETTE.get(e)
 
 
 def accetta_principale(domanda):
@@ -102,17 +308,20 @@ def accetta_principale(domanda):
 
 
 def giudica(amb, pq=()):
-    """Etichette di un'alternativa (amb: letture non principali; pq: domande di cui e' la vecchia principale nella
-    situazione della domanda) -> (rimaste, respinte): rimaste = etichette di domande senza scelta (esito da_decidere),
-    respinte = [(domanda, lettera)] delle letture non scelte (alternativa non piu' accettata)."""
+    """Etichette di un'alternativa (amb: letture non principali, ed etichette di lettura «Q=lettere» dei modelli C-G; pq:
+    domande di cui e' la vecchia principale nella situazione della domanda) -> (rimaste, respinte): rimaste = etichette
+    di domande senza scelta (esito da_decidere), respinte = [(domanda, lettere)] delle letture non scelte (alternativa
+    non piu' accettata)."""
     rimaste, respinte = [], []
     for e in amb:
-        if e not in ETICHETTE:
-            rimaste.append(e)
+        dx = _lettere(e)
+        if dx is None or dx[0] not in SCELTE:
+            if '=' not in e:
+                rimaste.append(e)
             continue
-        d, x = ETICHETTE[e]
-        if x != SCELTE[d]['scelta'] and (d, x) not in respinte:
-            respinte.append((d, x))
+        d, x = dx
+        if SCELTE[d]['scelta'] not in x and (d, '/'.join(x)) not in respinte:
+            respinte.append((d, '/'.join(x)))
     for d in pq:
         if not accetta_principale(d):
             x = SCELTE[d]['principale']
@@ -121,8 +330,26 @@ def giudica(amb, pq=()):
     return rimaste, respinte
 
 
+def accettata(amb, pq=()):
+    """(accettata senza domande aperte, accettata) per un'alternativa: comodo per i modelli C-G."""
+    rim, resp = giudica(amb, pq)
+    return (not rim and not resp), not resp
+
+
+def domande(amb):
+    """Domande toccate da un insieme di etichette (anche quelle di lettura)."""
+    out = []
+    for e in amb:
+        dx = _lettere(e)
+        d = dx[0] if dx is not None else e
+        if d not in out:
+            out.append(d)
+    return out
+
+
 def motivo(domanda, lettera, nome):
     """Motivo di un caso «sbagliato» perche' il codice segue una lettura non scelta (il primo motivo del caso)."""
     s = SCELTE[domanda]
+    descr = ' / '.join(s['opzioni'][x] for x in lettera.split('/'))
     return (f'{domanda} scelta {s["scelta"]} ({s["stato"]}): il codice segue la lettura {lettera} ({nome}: '
-            f'{s["opzioni"][lettera]}), non la {s["scelta"]} ({s["opzioni"][s["scelta"]]})')
+            f'{descr}), non la {s["scelta"]} ({s["opzioni"][s["scelta"]]})')

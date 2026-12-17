@@ -32,7 +32,7 @@ riepilogo» è rosso).
 | `dominio_e.py`, `modello_e.py` | Classe E (Calendario, giro 6: 2° Fascia di giovedì 23:55-23:57 o 23:58-23:59 a cavallo della mezzanotte, una allerta che la fascia attraversa all'inizio, alla fine, tutta o per niente, interruttore del Calendario ON/OFF, una scelta intorno ai comandi, spazzata dell'avvio dell'allerta a 0,1 s; 276.768 casi; punti da decidere QE2, QE3, QE4, QE6, QE7 in `modello_e`); agganci in `dominio.py`, orologio della classe con `dominio.orologio` |
 | `dominio_f.py`, `modello_f.py` | Classe F (Black-Out, Foglio A23 e A27: VMC OFF-Line per 10/30/60 s a ogni istante di 0,1 s di una allerta, oppure scelta prima del ripristino, 545.664 casi; punti da decidere QF1-QF4 in `modello_f.DOMANDE`); agganci in `dominio.py` |
 | `dominio_g.py`, `modello_g.py` | Classe G (interruttori delle funzioni, 433.846 casi: A27 «INTERRUTTORI», A21 N.B., voce 17, «SALVO INQUINANTI»; punti da decidere QG1-QG4 in `modello_g.DOMANDE`); agganci in `dominio.py` |
-| `modello_scelte.py` | le scelte sui punti da decidere della Classe B e della Classe P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giro 5) |
+| `modello_scelte.py` | le scelte sui punti da decidere delle classi B, P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4) e C-G (QC1-QC6, QD1, QD2, QD6, QD7, QE2, QE3, QE4, QE6, QE7, QE8, QF1-QF4, QG1-QG4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giri 5 e 7) |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
 | `esegui.py` | esegue un lotto di una classe e scrive i risultati del lotto |
@@ -130,6 +130,17 @@ risposto): il codice segue la lettura B (...)`), così il riepilogo li raggruppa
 punti 3 e 2) allargano quello che il modello accetta: la vecchia lettura resta ammessa. Le domande senza scelta (QB1,
 QB2, QB3, QB4, QB6, QB8) restano «da decidere». Se Vuby sceglie un'altra opzione si cambia la lettera in `SCELTE` e si
 rilancia il controllo.
+
+### Scelte sui punti da decidere delle classi C-G (giro 7)
+
+Anche i modelli C-G passano le etichette da `modello_scelte.giudica` (proposte consigliate dei rapporti del giro 6,
+Vuby non ha ancora risposto; tabella e conti in `decisioni.md`, giro 7): un'alternativa della lettera scelta è
+giusta, una della lettera non scelta dà «sbagliato» con il motivo della scelta (`QE7 scelta A (...): il codice segue
+la lettura B (...)`). La lettura principale nella situazione della domanda porta un'etichetta di lettura
+`'<domanda>=<lettere>'` (es. `QD1=A`, `QE4=A/C`): così anche le scelte diverse dalla vecchia principale (QD1 = B,
+QD2 = C, QD6 = B, QE4 = C, QE6 = B, QF1 = B, QF2 = B, QF4 = B, QG1 = B) sono una riga. Restano «da decidere» QD3 e QD4
+(nessun caso, nessuna proposta). QE6 è divisa in QE6 (scelta dall'App letta da Home Assistant solo dopo la fine
+dell'allerta) e QE8 (scelta conosciuta durante l'allerta).
 
 ## Come si lancia in locale
 

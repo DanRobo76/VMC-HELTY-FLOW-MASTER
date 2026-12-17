@@ -66,6 +66,11 @@ Punti da decidere (esito «da_decidere»):
 - QG3 («SALVO INQUINANTI» con gli Inquinanti oltre soglia ma non ancora partiti, SI_PI fra 34 e 42 s): A) contano gli
   Inquinanti partiti (F6, come QB7 = B): arresto, poi l'avvio degli Inquinanti dalla VMC ferma (lettura principale);
   B) conta il sensore (A27 «MENTRE SONO PRESENTI INQUINANTI»): Velocita' 1 subito, 0 alla fine degli Inquinanti.
+
+Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE; proposte consigliate del rapporto g6-g, Vuby non ha ancora
+risposto): QG1 = B, QG2 = A, QG3 = A, QG4 = A. L'etichetta QGn segna la lettura B, l'etichetta di lettura 'QGn=A' la
+lettura A nella situazione della domanda: vale la lettera scelta, l'altra da' «sbagliato» con il motivo della scelta.
+Cambiare una scelta = una lettera in modello_scelte.SCELTE.
 """
 from __future__ import annotations
 
@@ -75,6 +80,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modello as M  # noqa: E402
+import modello_scelte as S  # noqa: E402  (scelte QG1-QG4: modello_scelte.SCELTE)
 import modello_p as MP  # noqa: E402  (base della Classe P per «SALVO INQUINANTI»)
 
 REGOLE = {
@@ -115,7 +121,7 @@ def letture(d):
         if abs(t_sw - (K - M.DEC)) <= e:            # G_DECIMO, conferma C1: le due letture
             return [(prima_comanda, t_sw, None), (not prima_comanda, K, None)]
         if abs(t_sw - K) <= e:                      # stesso istante: dopo il comando (A), prima (B, QG1)
-            return [(not prima_comanda, K, None), (prima_comanda, t_sw - 0.05, 'QG1')]
+            return [(not prima_comanda, K, S.lettura('QG1', 'A')), (prima_comanda, t_sw - 0.05, 'QG1')]
     if t_a - e < t_sw < t_e - e:
         out.append((True, t_sw, None))
     else:
@@ -176,11 +182,17 @@ def _comanda(d, F, alts_base, t_cut):
                         M._ha(b, t_e + L, t_e + M.TOL + L, M._fine(A, 0, av), f'fine {A} (A28, A21)', ciclo=True)
                 b.finale = 0
                 out.append(b)
-    out += _scelta_dopo(d, F)
+    sd = _scelta_dopo(d, F)
+    if any('QG4' in b.amb for b in sd):
+        for b in out:
+            b.amb = list(b.amb) + [S.lettura('QG4', 'A')]     # arresto senza rimando (lettura A di QG4)
+    out += sd
     # QG2 lettura B: riacceso prima della fine del giro di conferma di un comando dell'automazione partito fino a t_sw
     # (non il comando di arresto dell'interruttore stesso: Velocita' 0 da t_sw in poi)
     if any(s == 'ha' and tt <= t_sw + M.EPS and not (v == 0 and tt >= t_sw - M.EPS) and t_r <= tt + T_GIRO + M.EPS
            for tt, v, s in F.cmd):
+        for b in out:
+            b.amb = list(b.amb) + [S.lettura('QG2', 'A')]     # l'arresto vale (lettura A di QG2)
         for a in alts_base:
             b = a.copia(a.nome + '|spento_perso')
             b.amb = list(b.amb) + ['QG2']
@@ -304,6 +316,9 @@ def _prevedi_si(d, F):
                 letture_inq.append(('ferma', None))
                 if t_sw >= d['ev']['co2_on'] - 1e-6:
                     letture_inq.append(('salvo', 'QG3'))
+                    # lettura A di QG3: contano gli Inquinanti partiti (arresto)
+                    letture_inq = [(m, S.lettura('QG3', 'A') if (m, e) == ('ferma', None) else e)
+                                   for m, e in letture_inq]
             for scelta in itertools.product([True, False], repeat=len(forse[:3])):
                 for modo, e3 in letture_inq:
                     b = base.copia(f'P|spento|{modo}')
@@ -324,7 +339,11 @@ def _prevedi_si(d, F):
                     if e3:
                         b.amb = list(b.amb) + [e3]
                     alts.append(b)
-            alts += _qg2(d, F, [base])
+            q2 = _qg2(d, F, [base])
+            if q2:
+                for b in alts:
+                    b.amb = list(b.amb) + [S.lettura('QG2', 'A')]     # l'arresto vale (lettura A di QG2)
+            alts += q2
         for a in alts:
             if eti:
                 a.amb = list(a.amb) + [eti]
@@ -364,22 +383,26 @@ def valuta(d, grezzo):
         diff = M.confronta(alt, F, d['end'])
         fin_ok = F.finale == alt.finale
         punti = len(diff) + (0 if fin_ok else 1000) + (500 if alt.flag else 0)
-        prove.append((punti, len(alt.amb), alt, diff, fin_ok))
+        rim, resp = S.giudica(alt.amb)
+        prove.append((punti, len(rim) + 10 * len(resp), alt, diff, fin_ok))
         return punti == 0
     ok = [a for a in alts if prova(a)]
-    if not any(not a.amb for a in ok):
+    if not any(S.accettata(a.amb)[0] for a in ok):
         for a in alts:
             r = M.rilassa(a)
             if r is not None and prova(r):
                 ok.append(r)
     if ok and not motivi:
-        ok.sort(key=lambda a: len(a.amb))
-        alt = ok[0]
-        if not alt.amb:
+        # etichette -> scelte (modello_scelte.giudica): giusto / da_decidere / sbagliato col motivo della scelta
+        gi = sorted(((S.giudica(a.amb), a) for a in ok), key=lambda x: (len(x[0][1]), len(x[0][0])))
+        (rim, resp), alt = gi[0]
+        tr = 'transizioni: ' + '; '.join(f'{x.lo:.2f}-{x.hi:.2f}->{x.v}' for x in sorted(alt.tr, key=lambda x: x.lo))
+        if not rim and not resp:
             return dict(esito='giusto', motivi=[], istanti_diversi=0)
-        return dict(esito='da_decidere', motivi=[f'{q}: alternativa {alt.nome}' for q in alt.amb] +
-                    ['transizioni: ' + '; '.join(f'{x.lo:.2f}-{x.hi:.2f}->{x.v}' for x in sorted(alt.tr, key=lambda x: x.lo))],
-                    istanti_diversi=0)
+        if not resp:
+            return dict(esito='da_decidere', motivi=[f'{q}: alternativa {alt.nome}' for q in rim] + [tr],
+                        istanti_diversi=0)
+        return dict(esito='sbagliato', motivi=[S.motivo(dd, x, alt.nome) for dd, x in resp] + [tr], istanti_diversi=0)
     prove.sort(key=lambda x: (x[0], x[1]))
     punti, _, alt, diff, fin_ok = prove[0]
     if not fin_ok:

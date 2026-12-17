@@ -23,6 +23,11 @@ nei casi di A27 N.B. (meno di 1 s, la velocita' che la VMC ha ancora, la velocit
 C3): allora si provano le due letture (presa e persa). Esito: giusto se il grezzo segue una lettura principale;
 da_decidere se segue solo una lettura con un'etichetta QC (punti dove il Foglio permette piu' risposte: DOMANDE);
 sbagliato altrimenti.
+
+Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE): QC1-QC6 = A (proposte consigliate del rapporto g6-c, Vuby non ha
+ancora risposto). L'etichetta QCn segna la lettura B, l'etichetta di lettura 'QCn=A' la lettura A nella situazione della
+domanda: un'alternativa della lettera scelta vale come principale (giusto), una della lettera non scelta non e' piu'
+accettata (sbagliato, con il motivo che nomina la scelta). Cambiare una scelta = una lettera in modello_scelte.SCELTE.
 """
 from __future__ import annotations
 
@@ -32,6 +37,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modello as M  # noqa: E402
+import modello_scelte as S  # noqa: E402  (scelte QC1-QC6: modello_scelte.SCELTE)
 
 T_MEM = {'CONG': 0.0, 'DELTA': 4.0, 'CO2': 8.0, 'PDR': 16.0, 'UMID': 4.0}
 T_RIAV = {'CO2': 8.0, 'UMID': 4.0}      # A27 (Inquinanti: riavvio a Velocita' 1 dopo 8 s), A21 (Umidita' da 0: 4 s)
@@ -261,6 +267,7 @@ def _durante1(s, c, t, th, src, L):
                 b = s.copia()
                 b.mem, b.mem_scelta = b.u, False
                 b.amb.append('QC1')
+                s.amb.append(S.lettura('QC1', 'A'))
                 return [s, b]
             return [s]
         s.mem, s.mem_scelta = c, True
@@ -274,6 +281,7 @@ def _durante1(s, c, t, th, src, L):
                 b = s.copia()
                 b.mem, b.mem_scelta, b.pend = b.u, False, None
                 b.amb.append('QC1')
+                s.amb.append(S.lettura('QC1', 'A'))
                 return [s, b]
             return [s]
         s.pend = (c, t, th)
@@ -287,6 +295,7 @@ def _durante1(s, c, t, th, src, L):
                 b = s.copia()
                 b.pend = None
                 b.amb.append('QC2')
+                s.amb.append(S.lettura('QC2', 'A'))
                 return [s, b]
             return [s]
         s.pend = (c, t, th)
@@ -313,6 +322,7 @@ def _durante1(s, c, t, th, src, L):
             b.amb.append('QC6')
             b.t_ult, b.marg = th, base
             out.append(b)
+            s.amb.append(S.lettura('QC6', 'A'))
         s.pend = (c, t, th)
         s.v, s.riav = c, None
         s.t_ult, s.marg = th, base
@@ -325,11 +335,13 @@ def _durante1(s, c, t, th, src, L):
                 b = s.copia()
                 b.pend = None
                 b.amb.append('QC2')
+                s.amb.append(S.lettura('QC2', 'A'))
                 out = [s, b]
             elif s.mem_scelta and s.mem != 0:
                 b = s.copia()
                 b.mem = b.av
                 b.amb.append('QC3')
+                s.amb.append(S.lettura('QC3', 'A'))
                 out = [s, b]
             else:
                 out = [s]
@@ -429,6 +441,7 @@ def prevedi(caso, F):
     t_on, t_a, t_off, t_e = _tempi(caso)
     scelte = [(caso['t_c'], caso['src'], caso['c']), (caso['t_c2'], caso['src2'], caso['c2'])]
     opz = []
+    situa = []          # per scelta: (QC4 si pone: lettura dall'istante della lettura; QC5 si pone)
     for i, (t, src, c) in enumerate(scelte):
         let = letture_press(caso, F, t, c) if src == 'press' else [(True, 'RC_ultima', None, t)]
         alt = []
@@ -446,12 +459,19 @@ def prevedi(caso, F):
             q = _qc5(caso, F, t, *scelte[0][1:], scelte[0][0])
             if q is not None:
                 alt += [(t, src, c, presa, reg, flag, q, 'QC5') for (presa, reg, flag, te) in let if te == t]
+        situa.append((any(x[1] == 'RC_lettura' for x in let), any(x[7] == 'QC5' for x in alt)))
         opz.append(alt)
     out = []
     for combo in itertools.product(*opz):
         flags = [x[5] for x in combo if x[5]]
         prese = sorted([x for x in combo if x[3]], key=lambda x: (x[0], x[4] == 'RC_lettura'))
         extra = sorted({x[7] for x in combo if x[7]} | ({'QC4'} if any(x[4] == 'RC_lettura' for x in combo) else set()))
+        # lettura A (principale) nella situazione di QC4 / QC5: etichetta di lettura (modello_scelte.lettura)
+        for (q4, q5), x in zip(situa, combo):
+            if q4 and x[3] and x[4] != 'RC_lettura':
+                extra.append(S.lettura('QC4', 'A'))
+            if q5 and x[7] is None:
+                extra.append(S.lettura('QC5', 'A'))
         pre = [x for x in prese if x[6] in ('prima', 'attesa_avvio')]
         u = pre[-1][2] if pre else caso['s0']
         s0_ = Stato(caso, u)
@@ -515,14 +535,19 @@ def valuta(caso, grezzo):
             continue
         if a['dur'] is not None and v_r != a['dur']:
             continue
-        ok.append(a)
+        rim, resp = S.giudica(a['amb'])
+        ok.append((len(resp), len(rim), a, rim, resp))
     if ok and not motivi:
-        ok.sort(key=lambda a: len(a['amb']))
-        a = ok[0]
-        if not a['amb']:
+        # etichette -> scelte (modello_scelte.giudica): giusto / da_decidere (domande senza scelta) / sbagliato (il
+        # codice segue solo letture non scelte: il motivo nomina la scelta)
+        ok.sort(key=lambda x: (x[0], x[1]))
+        n_resp, n_rim, a, rim, resp = ok[0]
+        if not n_resp and not n_rim:
             return dict(esito='giusto', motivi=[], istanti_diversi=0)
-        return dict(esito='da_decidere', motivi=[f"{q}: lettura {a['nome']}" for q in a['amb']], istanti_diversi=0)
-    princ = [a for a in alts if not a['amb']] or alts
+        if not n_resp:
+            return dict(esito='da_decidere', motivi=[f"{q}: lettura {a['nome']}" for q in rim], istanti_diversi=0)
+        return dict(esito='sbagliato', motivi=[S.motivo(d, x, a['nome']) for d, x in resp], istanti_diversi=0)
+    princ = [a for a in alts if not S.giudica(a['amb'])[1]] or alts
     a = princ[0]
     fin = sorted({x['finale'] for x in princ})
     if F.finale not in fin:

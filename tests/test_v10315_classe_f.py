@@ -132,7 +132,8 @@ def test_qf2_scelta_durante_congelamento_nell_attesa_del_ripristino():
     # come il caso del campione F|C|CONG|s1|L0.5|D60|V1|press|6|153.7 (codice bff459f, dominio di prova): Congelamento
     # in corso, Black-Out 60-120 s, Notturna dall'App a 140,0 s (letta a 143,95 s); il codice tiene la Notturna fino al
     # ripristino (161,05 s) e solo allora il Congelamento impone la Velocita' 0 (lettura B di QF2); la lettura A (C6/A31:
-    # subito Velocita' 0) non lo ammette: punto da decidere
+    # subito Velocita' 0) non lo ammette. Giro 7: QF2 = B (modello_scelte.SCELTE): la lettura B e' giusta, la A sbagliata
+    # con il motivo della scelta
     c = D.caso_da_id('F|C|CONG|s1|L0.5|D60|V1|press|6|140.0')
     log = [[10.0, 'cmd', '0000000', 'ha', 1], [10.5, 'speed', 0, 'cmd_ha', 1], [60.0, 'power', 'off', 'power_off', 0],
            [120.0, 'speed', 0, 'power_on', 0], [140.0, 'speed', 6, 'user', 0], [161.05, 'cmd', '0000000', 'ha', 6],
@@ -141,12 +142,12 @@ def test_qf2_scelta_durante_congelamento_nell_attesa_del_ripristino():
            [191.0, '00006']]
     ip = [[73.0, 'OFF-Line'], [129.05, 'ON-Line']]
     v = D.valuta(c, dict(log=log, raw=[[0.0, '00001']] + raw, ip=ip, seen=[[0.0, 1]], snaps={'final': [6, True]}))
-    assert v['esito'] == 'da_decidere' and v['motivi'][0].startswith('QF2'), v
-    # lettura A (Velocita' 0 subito dopo la lettura della scelta, A31 TIMING 0): giusto
+    assert v['esito'] == 'giusto', v
+    # lettura A (Velocita' 0 subito dopo la lettura della scelta, A31 TIMING 0): non scelta
     log_a = log[:5] + [[143.95, 'cmd', '0000000', 'ha', 6], [144.45, 'speed', 0, 'cmd_ha', 6]] + log[7:]
     raw_a = raw[:3] + [[143.95, '00006'], [144.95, '00000'], [191.0, '00006']]
     v = D.valuta(c, dict(log=log_a, raw=[[0.0, '00001']] + raw_a, ip=ip, seen=[[0.0, 1]], snaps={'final': [6, True]}))
-    assert v['esito'] == 'giusto', v
+    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QF2 scelta B'), v
 
 
 def test_regole_e_domande_con_la_cella():
