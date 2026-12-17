@@ -11,8 +11,8 @@ Classe A (una allerta e una scelta) - vedi CLASSI['A'] e il rapporto (mod-scratc
 regole e' in modello.py (scritto solo dal Foglio Logiche, dalle 14 decisioni e dai testi per l'utente; dal giro 2 anche
 le proposte raccomandate del 16-12-2026 sui punti da decidere, da confermare: decisioni.md).
 Classe B (due allerte, nessuna scelta): dominio in dominio_b.py, modello in modello_b.py (giro 3); qui solo gli
-agganci. Le classi C-G sono proposte e contate (conta) ma non ancora elencabili: elenca/scenario/valuta danno
-NotImplementedError.
+agganci. Classe C (una allerta, due scelte): dominio_c.py, modello_c.py (giro 6); qui solo gli agganci. Le classi D-G
+sono proposte ma non ancora elencabili: elenca/scenario/valuta danno NotImplementedError.
 """
 from __future__ import annotations
 
@@ -107,8 +107,7 @@ CLASSI = {
           "sua durata della Classe A; s0 in 0..6; VMC 0,5/3,7 s; Umidità con le 4 velocità di avvio; nessuna scelta. "
           "Copre i punti 1 (Inquinanti con Δ Temp./Congelamento), 12 (Inquinanti che rientrano durante il Lim. Δ PdR) "
           "e 14 (allerta finita durante Congelamento/Δ Temp.); la Velocità 0 del punto 1 va nella Classe C."),
-    'C': ("Due scelte (proposta): una allerta, due scelte (card_u/press, 0..6) con la seconda a 0,1-8 s dalla prima "
-          "intorno ai comandi dell'automazione (punti 3, 4, 5, 6). Non ancora elencabile."),
+    'C': None,      # Classe C: dominio_c.DESCRIZIONE (sotto)
     'D': ("Free Cool./Heat. (proposta): righe 14-19 e Note 2-3, mese programmato o no, condizioni favorevoli o no, "
           "con una allerta e una scelta. Non ancora elencabile."),
     'E': ("Calendario (proposta): fascia che inizia/finisce prima, durante, dopo una allerta (anche a cavallo della "
@@ -120,6 +119,14 @@ CLASSI = {
           "ripetizione. Non ancora elencabile."),
     'P': P.DESCRIZIONE,
 }
+
+
+def _C():
+    import dominio_c
+    return dominio_c
+
+
+CLASSI['C'] = _C().DESCRIZIONE
 
 GRUPPI_B = [['CONG', 'DELTA', 'PDR'], ['CO2'], ['VOC'], ['UMID']]   # sensori indipendenti nel simulatore
 
@@ -143,7 +150,7 @@ def _conta_B():
 
 
 # conti delle classi proposte (formule dichiarate nel rapporto; None = non ancora fissata)
-_CONTI_PROPOSTI = {'B': _conta_B, 'C': None, 'D': None, 'E': None, 'F': None, 'G': None}
+_CONTI_PROPOSTI = {'B': _conta_B, 'C': lambda: _C().conta(), 'D': None, 'E': None, 'F': None, 'G': None}
 
 
 def conta(classe):
@@ -154,6 +161,8 @@ def conta(classe):
         return _B().conta()
     if classe == 'P':
         return P.conta()
+    if classe == 'C':
+        return _C().conta()
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -196,6 +205,8 @@ def indice(id_caso):
     """Indice (caso['n']) di un caso della Classe A (o B) dal suo id, senza elencare i precedenti."""
     if id_caso.startswith('B|'):
         return _B().indice(id_caso)
+    if id_caso.startswith('C|'):
+        return _C().indice(id_caso)
     p = id_caso.split('|')
     if p[0] == 'P':
         return P.indice(id_caso)
@@ -224,6 +235,8 @@ def caso_da_id(id_caso):
         return _B().caso_da_id(id_caso)
     if id_caso.startswith('P|'):
         return P.caso_da_id(id_caso)
+    if id_caso.startswith('C|'):
+        return _C().caso_da_id(id_caso)
     c = _caso_A(indice(id_caso))
     if c['id'] != id_caso:
         raise KeyError(id_caso)
@@ -237,6 +250,9 @@ def elenca(classe, da=0, a=None):
         return
     if classe == 'P':
         yield from P.elenca(da, a)
+        return
+    if classe == 'C':
+        yield from _C().elenca(da, a)
         return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')
@@ -255,6 +271,8 @@ def sottoclasse(caso):
         return _B().sottoclasse(caso)
     if caso['classe'] == 'P':
         return P.sottoclasse(caso)
+    if caso['classe'] == 'C':
+        return _C().sottoclasse(caso)
     return caso['classe']
 
 
@@ -264,6 +282,8 @@ def scenario(caso):
         return _B().scenario(caso)
     if caso['classe'] == 'P':
         return P.scenario(caso)
+    if caso['classe'] == 'C':
+        return _C().scenario(caso)
     if caso['classe'] != 'A':
         raise NotImplementedError(caso['classe'])
     A, s0, av, L = caso['A'], caso['s0'], caso['avvio'], caso['L']
@@ -302,6 +322,8 @@ def valuta(caso, grezzo):
         return _B().valuta(caso, grezzo)
     if caso.get('classe') == 'P':
         return P.valuta(caso, grezzo)
+    if caso.get('classe') == 'C':
+        return _C().valuta(caso, grezzo)
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)

@@ -27,6 +27,7 @@ riepilogo» è rosso).
 | `modello.py` | il modello eseguibile del Foglio Logiche, usato da `valuta` |
 | `dominio_b.py`, `modello_b.py` | Classe B (due allerte sovrapposte, nessuna scelta, 529.956 casi): dominio e modello del Foglio (punti da decidere QB1-QB12 in `modello_b.DOMANDE`); `dominio.py` passa a loro i casi con id `B|...` |
 | `dominio_p.py`, `modello_p.py` | Classe P (punto 10, decisione 10: Velocità 0 nello stesso decimo di un comando del Lim. Δ PdR con gli Inquinanti in corso, 5.306 casi); agganci in `dominio.py` |
+| `dominio_c.py`, `modello_c.py` | Classe C (una allerta e due scelte, 624.640 casi): dominio e modello del Foglio (punti da decidere QC1-QC6 in `modello_c.DOMANDE`); agganci in `dominio.py` |
 | `modello_scelte.py` | le scelte sui punti da decidere della Classe B e della Classe P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giro 5) |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
@@ -61,6 +62,18 @@ con le 4 velocità di avvio, A2 oltre soglia a ogni istante della griglia di 0,1
 mezzo a ogni allerta e 2 s dopo la sua fine): `modello_b.sensori` controlla che il sensore di una allerta non faccia
 partire o finire l'altra (motivo `SENS:`). Su GitHub: input `classi` = `B:16` (16 lotti di circa 33.100 casi, circa 26 minuti
 ciascuno con 4 processi, misurato sul campione del giro 3) oppure `B:auto` (4 lotti di 132.489 casi).
+
+### Classe C (due scelte)
+
+Una allerta (Congelamento, Δ Temp., Inquinanti CO₂, Lim. Δ PdR, Umidità con avvio Notturna; sensori e durate della
+Classe A), s0 in {0, 3}, VMC 0,5/3,7 s, due scelte (card_u/press) con velocità in {0, 1, 3, Notturna}: la prima in 6
+punti intorno ai comandi dell'automazione (`dominio_c.punti`: 1 s prima e 0,5 s dopo l'avvio, 6 s dopo l'avvio, 1 s
+prima del rientro, 1 s prima e 0,5 s dopo il comando di fine), la seconda a 0,1-8 s dalla prima a passo 0,1 s (nel
+punto «durante» fino alla memorizzazione + 4 s: Inquinanti 12 s, Lim. Δ PdR 8 s e 12,1-20 s). id
+`C|<allerta>|s<s0>|a<avvio>|L<L>|<f1>|<c1>|<t1>|<f2>|<c2>|<t2>` (es. `C|DELTA|s0|a2|L3.7|card_u|3|14.5|press|0|18.0`),
+sottoclasse `C/<allerta>/<punto>`. Il modello (`modello_c.py`) controlla la velocità finale, la velocità 0,05 s prima
+del rientro quando le scelte sono finite e le scelte dall'App mai lette (meno della Classe A, che confronta ogni
+istante). Su GitHub: input `classi` = `C:20` (20 lotti di 31.232 casi) oppure `C:auto` (5 lotti di circa 125.000).
 
 ### Scelte sui punti da decidere (giro 5)
 
