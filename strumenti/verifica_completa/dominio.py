@@ -11,8 +11,10 @@ Classe A (una allerta e una scelta) - vedi CLASSI['A'] e il rapporto (mod-scratc
 regole e' in modello.py (scritto solo dal Foglio Logiche, dalle 14 decisioni e dai testi per l'utente; dal giro 2 anche
 le proposte raccomandate del 16-12-2026 sui punti da decidere, da confermare: decisioni.md).
 Classe B (due allerte, nessuna scelta): dominio in dominio_b.py, modello in modello_b.py (giro 3); qui solo gli
-agganci. Classe C (una allerta, due scelte): dominio_c.py, modello_c.py (giro 6); qui solo gli agganci. Le classi D-G
-sono proposte ma non ancora elencabili: elenca/scenario/valuta danno NotImplementedError.
+agganci. Giro 6: Classe C (una allerta, due scelte: dominio_c.py, modello_c.py), Classe D (Free Cool./Heat.:
+dominio_d.py, modello_d.py), Classe E (Calendario: dominio_e.py, modello_e.py, con l'orologio della classe, orologio()),
+Classe F (Black-Out: dominio_f.py, modello_f.py), Classe G (interruttori: dominio_g.py, modello_g.py); Classe P (punto
+10): dominio_p.py, modello_p.py. Qui solo gli agganci.
 """
 from __future__ import annotations
 
@@ -24,6 +26,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modello as M  # noqa: E402
 import dominio_p as P  # noqa: E402  (Classe P, punto 10: dominio_p.py, modello_p.py)
 import dominio_d as D  # noqa: E402  (Classe D, Free Cool./Heat.: dominio_d.py, modello_d.py)
+import dominio_e as E  # noqa: E402  (Classe E, Calendario: dominio_e.py, modello_e.py)
+import dominio_f as FB  # noqa: E402  (Classe F, Black-Out: dominio_f.py, modello_f.py)
+import dominio_g as G  # noqa: E402  (Classe G, interruttori: dominio_g.py, modello_g.py)
 
 # --------------------------------------------------------------------------------------------- Classe A
 ALLERTE = ['NESSUNA', 'CONG', 'DELTA', 'CO2', 'VOC', 'PDR', 'UMID']
@@ -146,7 +151,7 @@ def _conta_B():
 
 
 # conti delle classi proposte (formule dichiarate nel rapporto; None = non ancora fissata)
-_CONTI_PROPOSTI = {'B': _conta_B, 'C': lambda: _C().conta(), 'D': None, 'E': None, 'F': None, 'G': None}
+_CONTI_PROPOSTI = {'B': _conta_B, 'C': lambda: _C().conta(), 'D': D.conta, 'E': E.conta, 'F': FB.conta, 'G': G.conta}
 
 
 def conta(classe):
@@ -276,10 +281,13 @@ def elenca(classe, da=0, a=None):
         return
     if classe == 'D':
         yield from D.elenca(da, a)
+        return
     if classe == 'E':
         yield from E.elenca(da, a)
+        return
     if classe == 'F':
         yield from FB.elenca(da, a)
+        return
     if classe == 'G':
         yield from G.elenca(da, a)
         return

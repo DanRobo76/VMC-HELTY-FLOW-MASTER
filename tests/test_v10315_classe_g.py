@@ -219,6 +219,5 @@ def test_altre_classi_invariate():
     assert D.conta('A') == 1_303_540 and D.conta('B') == 529_956 and D.conta('P') == 5_306
     c = next(D.elenca('A', 654_321, 654_322))
     assert D.caso_da_id(c['id']) == c and D.sottoclasse(c).startswith('A/')
-    for k in 'CDEF':
-        with pytest.raises(NotImplementedError):
-            D.conta(k)
+    # le altre classi del giro 6 (unite insieme): conti esatti
+    assert [D.conta(k) for k in 'CDEF'] == [624_640, 400_040, 276_768, 545_664]

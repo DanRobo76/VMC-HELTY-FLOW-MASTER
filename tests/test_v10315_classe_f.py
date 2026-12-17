@@ -32,8 +32,8 @@ def test_conto_esatto():
     assert D.conta('B') == 529_956
     assert D.conta('P') == 5_306
     assert 'F' in D.CLASSI and D.CLASSI['F'] == DF.DESCRIZIONE
-    with pytest.raises(NotImplementedError):
-        D.conta('C')
+    # le altre classi del giro 6 (unite insieme): conti esatti
+    assert (D.conta('C'), D.conta('D'), D.conta('E'), D.conta('G')) == (624_640, 400_040, 276_768, 433_846)
 
 
 def test_id_avanti_e_indietro():
