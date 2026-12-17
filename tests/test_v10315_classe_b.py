@@ -239,8 +239,9 @@ def test_conto_esatto():
     assert all(D.GRUPPI_B.index(next(g for g in D.GRUPPI_B if a in g)) !=
                D.GRUPPI_B.index(next(g for g in D.GRUPPI_B if b in g)) for a, b in B.COPPIE)
     assert D.conta('A') == 1_303_540
-    with pytest.raises(NotImplementedError):
-        D.conta('C')
+    for k in [k for k, f in D._CONTI_PROPOSTI.items() if f is None]:   # classi solo proposte
+        with pytest.raises(NotImplementedError):
+            D.conta(k)
 
 
 def test_id_avanti_e_indietro():

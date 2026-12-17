@@ -271,8 +271,9 @@ def test_regole_hanno_cella():
 def test_conti_esatti():
     assert D.conta('A') == 1_303_540
     assert D.conta('B') == 529_956
-    with pytest.raises(NotImplementedError):
-        D.conta('C')
+    for k in [k for k, f in D._CONTI_PROPOSTI.items() if f is None]:   # classi solo proposte
+        with pytest.raises(NotImplementedError):
+            D.conta(k)
 
 
 def test_elenca_deterministico_e_id():
