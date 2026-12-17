@@ -980,7 +980,7 @@ async def test_modelli_come_home_assistant(
     # 10.3.15: +3 (punto 1 +2, punto 7 +1) e giro 1 del controllo completo +7 (Δ Temp. +5, Umidità +2): gli stessi testi
     # nuovi dell'inventario degli aiutanti
     # 10.3.15 giro 2: +15 (Lim. Δ PdR 14, Velocità 0 all'avvio 1), gli stessi testi nuovi dell'inventario degli aiutanti
-    assert len(sorgenti) == 1242  # 10.3.14: 1200; 10.3.15: + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9) + 2 (giro 5, QB11)
+    assert len(sorgenti) == 1247  # 10.3.14: 1200; 10.3.15: + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9) + 2 (giro 5, QB11) + 5 (giro 7, Classe C)
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(
