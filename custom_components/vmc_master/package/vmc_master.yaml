@@ -370,7 +370,7 @@ template:
         to: unavailable
         id: lettura_fallita
     sensor:
-      - default_entity_id: sensor.vmc_master_status_ventola_memorizzata          # [CONFIGURAZIONE, 379 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 368 RICHIAMI] ULTIMA LETTURA VALIDA DELLO STATO VENTOLA (VMGH?)
+      - default_entity_id: sensor.vmc_master_status_ventola_memorizzata          # [CONFIGURAZIONE, 379 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 371 RICHIAMI] ULTIMA LETTURA VALIDA DELLO STATO VENTOLA (VMGH?)
         name: "Ultima Lettura Valida Stato Ventola"
         unique_id: vmc_master_status_ventola_memorizzata
         state: >

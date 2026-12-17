@@ -116,7 +116,9 @@ async def test_telecomando_o_scheda_con_la_vmc_gia_a_velocita_1(hass: HomeAssist
     [
         ("utente", {}, True),
         (None, {}, False),  # comando dell'automazione (nessun utente)
-        ("utente", {LETTURA: "Velocità 3"}, False),  # VMC non ancora a Velocità 1: decide il cambio della lettura
+        # 10.3.15 (giro 7, D-F3): VMC non ancora a Velocità 1 (VMC lenta o lettura ogni 5 s): il tasto vale subito, Home
+        # Assistant lo vede al momento (prima la scelta aspettava la lettura, che poteva arrivare dopo il ripristino)
+        ("utente", {LETTURA: "Velocità 3"}, True),
         ("utente", {"input_boolean.vmc_master_spia_velocita_1": "on"}, False),  # ripristino della Velocità 1
         ("utente", {"input_boolean.vmc_master_spia_velocita_3": "off"}, False),  # nessun ripristino in attesa
         ("utente", {IP: "OFF-Line"}, False),

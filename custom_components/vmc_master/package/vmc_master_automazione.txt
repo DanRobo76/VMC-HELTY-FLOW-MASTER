@@ -12817,6 +12817,25 @@ actions:
                   'off'}}
             then:
               - variables:
+                  ripartenza_vmc: >-
+                    {%- set prima = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'lettura_prima_dell_interruzione') | default('', true) | string -%}
+                    {{ trigger.id == 'PdR Vel. 1-> Imposta Velocità 0'
+                       and prima.split('|')[0] not in ['', '00001', 'None']
+                       and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + [''])[0] != '00001'
+                       and (is_state('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'on')
+                            or is_state('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'on')
+                            or is_state('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'on')
+                            or is_state('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'on')
+                            or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio', 'on')
+                            or is_state('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'on')
+                            or is_state('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'on')) }}
+                alias: >-
+                  Velocità 1 letta durante l'allerta subito dopo una lettura fallita, con un'altra velocità letta prima
+                  dell'interruzione, senza una Velocità 1 scelta dall'utente e con la velocità di prima già memorizzata
+                  dall'allerta: è la ripartenza della VMC dopo un'interruzione della corrente, che vale come un Black-Out e
+                  non come una velocità scelta durante l'allerta: la VMC torna a Velocità 0 e la memoria del PdR resta (a
+                  fine allerta torna la velocità memorizzata) [Foglio Logiche A23 ultimo capoverso, F6]
+              - variables:
                   vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
                   ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
                 alias: Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]
@@ -12829,28 +12848,33 @@ actions:
                         ora_invio_comando: "{{ as_timestamp(now()) }}"
                         esito_invio_comando: {}
                       alias: Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]
-                    - data: {}
-                      target:
-                        entity_id: input_boolean.vmc_master_spia_velocita_1_un_solo_avvio
-                      action: input_boolean.turn_on
-                    - data: {}
-                      target:
-                        entity_id:
-                          - >-
-                            input_boolean.vmc_master_spia_velocita_0_un_solo_avvio
-                          - >-
-                            input_boolean.vmc_master_spia_velocita_2_un_solo_avvio
-                          - >-
-                            input_boolean.vmc_master_spia_velocita_3_un_solo_avvio
-                          - >-
-                            input_boolean.vmc_master_spia_velocita_4_un_solo_avvio
-                          - >-
-                            input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio
-                          - >-
-                            input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio
-                          - >-
-                            input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio
-                      action: input_boolean.turn_off
+                    - alias: Memoria del PdR sulla Velocità 1, salvo la ripartenza della VMC dopo un'interruzione della corrente (la memoria di prima resta)
+                      if:
+                        - condition: template
+                          value_template: "{{ not ripartenza_vmc }}"
+                      then:
+                        - data: {}
+                          target:
+                            entity_id: input_boolean.vmc_master_spia_velocita_1_un_solo_avvio
+                          action: input_boolean.turn_on
+                        - data: {}
+                          target:
+                            entity_id:
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_0_un_solo_avvio
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_2_un_solo_avvio
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_3_un_solo_avvio
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_4_un_solo_avvio
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio
+                          action: input_boolean.turn_off
                     - data: {}
                       action: shell_command.vmc_master_velocita_0
                       response_variable: esito_invio_comando
@@ -21521,7 +21545,8 @@ actions:
         sequence:
           - alias: >-
               Velocità 1 scelta dall'utente prima del ripristino: dalla finestra Telecomando (comando Velocità 1
-              inviato da un utente con la VMC già a Velocità 1) oppure lettura passata a Velocità 1 da un'altra velocità
+              inviato da un utente, subito, qualunque sia la velocità letta: Home Assistant vede subito il tasto, anche
+              se la lettura arriva dopo il ripristino) oppure lettura passata a Velocità 1 da un'altra velocità
               letta (anche dall'App o dal telecomando della VMC; non dopo una lettura fallita), con la VMC ON-Line o già
               letta prima che risulti ON-Line (come la tolleranza di 20 Secondi degli altri rami) e il ripristino di
               un'altra velocità in attesa, o il ritorno della Fascia del Calendario in attesa (Spia Black-Out del
@@ -21535,8 +21560,7 @@ actions:
                 value_template: >-
                   {%- set da = trigger.from_state.state.split(',') if trigger.platform == 'state' and trigger.from_state is not none else [] -%}
                   {%- set a = trigger.to_state.state.split(',') if trigger.platform == 'state' and trigger.to_state is not none else [] -%}
-                  {{ ((trigger.platform == 'event' and trigger.event.context.user_id is not none
-                       and is_state('sensor.vmc_master_status_ventola_lettura_codice_interpretato', 'Velocità 1'))
+                  {{ ((trigger.platform == 'event' and trigger.event.context.user_id is not none)
                       or (trigger.platform == 'state' and da | length > 1 and a | length > 1 and a[1] == '00001'
                           and da[1] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007']))
                      and (is_state('sensor.vmc_master_status_ip_interfaccia', 'ON-Line')
@@ -26305,7 +26329,10 @@ actions:
               memoria Inquinanti di prima non vale più e si spegne.
               La logica Inquinanti riparte dalla velocità in uso, come per ogni velocità scelta con gli Inquinanti
               presenti; una scelta fatta prima dell'evento, o la velocità dell'allerta con gli Inquinanti partiti da
-              Velocità 0, non cambia nulla [Foglio Logiche A27, E6, E7]
+              Velocità 0, non cambia nulla. Con il ritorno della VMC ON-Line l'evento comincia con l'interruzione
+              (ultima lettura riuscita prima delle letture fallite): una velocità scelta dopo il ritorno della corrente
+              e letta prima che Home Assistant veda di nuovo la VMC ON-Line è una scelta fatta dopo l'evento [Foglio
+              Logiche A23, A27, E6, E7]
             if:
               - condition: template
                 value_template: >-                                                    # 10.3.15 (PUNTO 7): TASTO DELLA FINESTRA TELECOMANDO NELLO STESSO DECIMO DELL'EVENTO (ORA DEL TASTO AL DECIMO, ORA DELL'EVENTO ESATTA: CONFRONTO AL DECIMO)
@@ -26313,9 +26340,12 @@ actions:
                   as_timestamp(states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia.last_changed, 0),
                   as_timestamp(states.input_boolean.vmc_master_spia_calendario_black_out.last_changed, 0),
                   as_timestamp(states.sensor.vmc_master_status_ip_interfaccia.last_changed, 0)] | max -%}
+                  {%- set ritorno = as_timestamp(states.sensor.vmc_master_status_ip_interfaccia.last_changed, 0) -%}
+                  {%- set interruzione = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+                  {%- set dopo = interruzione if evento == ritorno and 0 < interruzione < ritorno else evento -%}
                   {%- set scelta = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
                   {{ is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
-                  and (scelta[1] | float(0) > evento or scelta[2] == 'scheda' and scelta[1] | float(0) >= evento | round(1))
+                  and (scelta[1] | float(0) > dopo or scelta[2] == 'scheda' and scelta[1] | float(0) >= dopo | round(1))
                   and as_timestamp(now()) - evento <= 120
                   and not (scelta[0] == '00001' and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) }}
             then:
@@ -32496,6 +32526,20 @@ actions:
                   - spia_velocita_Free Cooling_congelamento
         sequence:
           - variables:
+              ripartenza_vmc: >-
+                {%- set prima = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'lettura_prima_dell_interruzione') | default('', true) | string -%}
+                {{ trigger.id == 'spia_velocita_1_congelamento'
+                   and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'on')
+                   and prima.split('|')[0] not in ['', '00001', 'None']
+                   and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + [''])[0] != '00001' }}
+            alias: >-
+              Velocità 1 letta durante il Congelamento subito dopo una lettura fallita, con un'altra velocità letta
+              prima dell'interruzione e senza una Velocità 1 scelta dall'utente: è la ripartenza della VMC dopo
+              un'interruzione della corrente, che vale come un Black-Out e non come una velocità scelta durante
+              l'allerta: la memoria del Congelamento resta (a fine allerta torna la velocità letta prima
+              dell'interruzione) e la VMC torna a Velocità 0 come per la Velocità 0 letta [Foglio Logiche A23 ultimo
+              capoverso, C6]
+          - variables:
               arrivo_comando_inquinanti: >-                                     # 10.3.15 (PUNTO 1): VELOCITA' 1 LETTA DURANTE IL CONGELAMENTO CON GLI INQUINANTI IN CORSO E NON SCELTA DALL'UTENTE (L'ULTIMA SCELTA DEL REGISTRO E' UN'ALTRA VELOCITA') = ARRIVO DI UN COMANDO DEGLI INQUINANTI ANCORA IN VIAGGIO (AVVIO O RIAVVIO A VELOCITA' 1, O LA SUA RIPETIZIONE): PRIMA ERA PRESA PER UNA SCELTA, LA MEMORIA INQUINANTI SI AZZERAVA E A FINE INQUINANTI LA VMC RESTAVA A VELOCITA' 1 INVECE DI TORNARE ALLA VELOCITA' 0 SCELTA
                 {{ trigger.id == 'spia_velocita_1_congelamento'
                    and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'on')
@@ -32513,7 +32557,7 @@ actions:
           - alias: Velocità scelta dall'utente durante l'allerta Congelamento con Inquinanti in corso -> azzera la memoria Inquinanti (a fine allerta Congelamento la logica Inquinanti riparte dalla velocità scelta); non con l'arrivo di un comando degli Inquinanti in viaggio (10.3.15)
             if:
               - condition: template
-                value_template: "{{ trigger.id not in ['Congelamento ON', 'spia_velocita_0_congelamento'] and not arrivo_comando_inquinanti and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'on') and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on') }}"
+                value_template: "{{ trigger.id not in ['Congelamento ON', 'spia_velocita_0_congelamento'] and not arrivo_comando_inquinanti and not ripartenza_vmc and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'on') and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on') }}"
             then:
               - action: input_boolean.turn_off
                 target:
@@ -32553,6 +32597,9 @@ actions:
                       - condition: template
                         value_template: "{{ arrivo_comando_inquinanti }}"
                         alias: Arrivo di un comando degli Inquinanti in viaggio (10.3.15, non una scelta)
+                      - condition: template
+                        value_template: "{{ ripartenza_vmc }}"
+                        alias: Ripartenza della VMC dopo un'interruzione della corrente (vale come un Black-Out, non una scelta)
                 sequence:
                   - alias: >-
                       Verifica se mettere la Spia Congelamento Velocità 0 su ON
