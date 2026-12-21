@@ -357,7 +357,9 @@ def _modelli_del_segno() -> dict[str, str]:
     # 10.3.15 giro 7 (G2, QC1): non la Velocità 0 scelta durante il Congelamento dopo un'altra scelta
     (blocco,) = [p for p in _rimando()["actions"] if "if" in p and "then" in p
                  and not str(p.get("alias", "")).startswith("Nessun comando dell'automazione")
-                 and not str(p.get("alias", "")).startswith("Velocità 0 scelta durante il Congelamento")]
+                 and not str(p.get("alias", "")).startswith("Velocità 0 scelta durante il Congelamento")
+                 # 10.3.15 giro 8 (g8-c3, QC1 A): il passo della Velocità 0 durante il Lim. Δ PdR dopo un'altra scelta
+                 and not str(p.get("alias", "")).startswith("Velocità 0 scelta durante il Lim. Δ Punto di Rugiada")]
     # 10.3.12 (audit 10.3.12, A1-N7): tra l'attesa e il segno tolto, la nuova allerta iniziata (variabili e segno)
     (segna, attesa, _superiore, _nuovo_segno, togli) = blocco["then"]
     (condizione,) = [p for p in _rimando()["actions"] if str(p.get("alias", "")).startswith("Nessuna di queste allerte")]
