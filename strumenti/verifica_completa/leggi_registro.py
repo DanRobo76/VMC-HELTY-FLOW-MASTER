@@ -20,7 +20,13 @@ def main():
     ap.add_argument('--repo', default='DanRobo76/VMC-HELTY-FLOW-MASTER')
     ap.add_argument('--uscita', required=True)
     a = ap.parse_args()
-    jobs = json.loads(gh(f'repos/{a.repo}/actions/runs/{a.run}/jobs?per_page=100'))['jobs']
+    jobs, pagina = [], 1
+    while True:     # pagine da 100 job: un run con piu' di 99 lotti ha il job della somma nella seconda pagina
+        parte = json.loads(gh(f'repos/{a.repo}/actions/runs/{a.run}/jobs?per_page=100&page={pagina}'))['jobs']
+        jobs += parte
+        if len(parte) < 100:
+            break
+        pagina += 1
     for job in jobs:
         if job['name'] not in ('Stampa i risultati', 'Somma dei lotti e riepilogo'):
             continue
