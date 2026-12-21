@@ -570,12 +570,12 @@ def m0463(c, V):
 
 
 def m0464(c, V):
-    # {%- set ns = namespace(comando=false) -%} {%- for t in comandi -%}{%- if loop.index0 !=...
+    # {%- set ns = namespace(comando=false) -%} {%- for t in comandi -%}{%- if loop.index0 ==...
     v_ns = J.MANCANTE
     _o = []
     v_ns = J.namespace(comando=False)
     for v_t_1, v_loop_1 in J.LoopContext(V['comandi'], J.Indefinito):
-        if ((J.attributo(v_loop_1, 'index0') != V['codice_prima']) and (v_t_1 > V['prima_dalle'])):
+        if ((J.attributo(v_loop_1, 'index0') == 1) and (v_t_1 > V['prima_dalle'])):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'comando', True)
     _o.append(J.testo(((not J.attributo(J.leggi(v_ns, 'ns'), 'comando')) and (not (((J.elemento(V['scelta'], 2) == 'scheda') and (J.f_int(J.elemento(V['scelta'], 0), (-1)) != V['codice_prima'])) and (J.f_float(J.elemento(V['scelta'], 1), 0) > V['prima_dalle']))))))
     return ''.join(_o)
