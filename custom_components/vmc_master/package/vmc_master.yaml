@@ -36695,10 +36695,12 @@ automation:
           {%- if not ns.eseguito -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
         {%- endif -%}{%- endfor -%}
         {{ ns.i }}
-      tasto_non_eseguito: >-                                                    # 10.3.14 (CORREZIONE R1, CLASSE R2): ULTIMA SCELTA = TASTO DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO E MANDATO DA MENO DELLA LATENZA (LA VMC NON PUO' ANCORA AVERLO ESEGUITO: UNA VELOCITA' LETTA ORA E' STATA SCELTA PRIMA DEL TASTO E NON LO SOSTITUISCE COME ULTIMA SCELTA, XAT|300)
+      tasto_non_eseguito: >-                                                    # 10.3.14 (CORREZIONE R1, CLASSE R2): ULTIMA SCELTA = TASTO DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO E MANDATO DA MENO DELLA LATENZA (LA VMC NON PUO' ANCORA AVERLO ESEGUITO: UNA VELOCITA' LETTA ORA E' STATA SCELTA PRIMA DEL TASTO E NON LO SOSTITUISCE COME ULTIMA SCELTA, XAT|300); 10.3.15 GIRO 8 (G1b): NON SE DOPO L'INVIO DEL TASTO E' ARRIVATA UNA LETTURA DELLA VELOCITA' DI PRIMA (LA VELOCITA' LETTA ORA E' STATA SCELTA DOPO IL TASTO: E' UNA SCELTA, CHE IL RIMANDO DELLA SCELTA RIMANDA QUANDO IL TASTO E' ARRIVATO)
         {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
         {%- set ns = namespace(t=false) -%}
-        {%- if s | length > 2 and s[2] == 'scheda' and latenza >= 0 -%}
+        {%- set riportata_dopo = trigger.id == 'lettura' and trigger.from_state is not none and s | length > 2
+              and (as_timestamp(trigger.from_state.last_reported, 0) - (s[1] | float(0))) | round(2) >= 0.05 -%}
+        {%- if s | length > 2 and s[2] == 'scheda' and latenza >= 0 and not riportata_dopo -%}
           {%- for e in in_viaggio -%}{%- if ('0000' ~ e[0]) == s[0] and (e[1] - (s[1] | float(0))) | abs < 0.05 and (ora - e[1]) | round(1) < latenza | round(1) -%}{%- set ns.t = true -%}{%- endif -%}{%- endfor -%}
         {%- endif -%}
         {{ ns.t }}
@@ -36852,7 +36854,10 @@ automation:
       mentre un comando dell'automazione con un'altra velocità è ancora in viaggio verso la VMC (mandato fino a 8
       secondi prima della scelta o nello stesso istante, o fino a 13 secondi prima della lettura per una scelta dall'App) può essere
       cancellata da quel comando, che arriva dopo: una VMC lenta può metterci circa 6 secondi a eseguirlo e il ciclo di
-      conferma lo ripete ogni 4 secondi. Questa automazione aspetta che il comando sia arrivato (8 secondi dall'ultimo
+      conferma lo ripete ogni 4 secondi. Lo stesso per una scelta dall'App Air Guard o dal telecomando della VMC letta
+      mentre il tasto della finestra Telecomando premuto prima (fino a 8 secondi prima, con un'altra velocità, mai
+      letto) è ancora in viaggio: il tasto arriva dopo e la cancellerebbe, quindi si aspetta anche il suo arrivo (conta
+      l'ultima velocità scelta). Questa automazione aspetta che il comando sia arrivato (8 secondi dall'ultimo
       invio; non contano le conferme mandate con la VMC già tornata alla sua velocità), rilegge la velocità e, se la VMC è tornata alla velocità di quel comando, rimanda la scelta con il ciclo di
       conferma (al massimo 5 invii, uno ogni 4 secondi; 4-5 secondi anche se la VMC non risponde, 7 secondi con una VMC
       che accetta il collegamento ma non risponde). Non rimanda se dopo la scelta l'automazione manda una velocità
@@ -36926,6 +36931,16 @@ automation:
           {%- if loop.index0 != indice and 0 <= (ts_scelta - (t | float(0))) | round(1) <= finestra -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
         {%- endfor -%}
         {{ ns.l }}
+      tasto_prima_in_viaggio: >-                                                # 10.3.15 GIRO 8 (G1a, G1b): SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC LETTA DOPO UN TASTO DELLA FINESTRA TELECOMANDO CON UN'ALTRA VELOCITA' ANCORA IN VIAGGIO (L'ULTIMA SCELTA DI PRIMA, PREMUTO FINO A 8 SECONDI PRIMA E MAI LETTO): VELOCITA' DEL TASTO, CHE ARRIVA DOPO E CANCELLA LA SCELTA (-1 = NESSUNO); PRIMA IL RIMANDO GUARDAVA SOLO I COMANDI DELL'AUTOMAZIONE E LA SCELTA SI PERDEVA
+        {%- set p = (trigger.from_state.state if trigger.from_state is not none else '').split('|') + ['', '0', ''] -%}
+        {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+        {%- set t = p[1] | float(0) -%}
+        {%- if trigger.to_state.state.split('|')[2] == 'lettura' and p[2] == 'scheda' and p[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+            and p[0] != codice and t > 0 and 0 <= (ts_scelta - t) | round(1) <= 8 and r | length == 8 and (r[p[0] | int] | float(0)) < t -%}
+          {{ p[0] | int }}
+        {%- else -%}
+          {{ -1 }}
+        {%- endif -%}
       qp_zero_per_gli_inquinanti: >-                                          # 10.3.15 GIRO 5 (QP, PROPOSTA A): CON GLI INQUINANTI IN CORSO LA VELOCITA' 0 SCELTA DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE VALE PER GLI INQUINANTI (IL LIM. Δ PDR CON GLI INQUINANTI MANTIENE LA VELOCITA' IN USO, NON LA IMPONE); CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEI RIPRISTINI DI FINE LIM. Δ PDR CON GLI INQUINANTI DELL'AUTOMAZIONE)
         {{ codice == '00000' and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on') }}
       allerta_scelta: >-                                                        # 10.3.15 GIRO 5 (QP A, G2): IL LIM. Δ PDR NON CONTA PER LA VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO: COME SENZA IL LIM. Δ PDR IL RIAVVIO DEGLI INQUINANTI E' UNA LORO DECISIONE E LA VELOCITA' 0 NON SI RIMANDA DOPO IL RIAVVIO
@@ -37063,16 +37078,18 @@ automation:
               {%- if loop.index0 in in_viaggio and (t | float(0)) >= ts_scelta -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
-          invio_in_viaggio: >-                                                      # 10.3.14 (AUDIT C1-N9): ULTIMO INVIO DEI COMANDI IN VIAGGIO ALLA SCELTA (L'ATTESA DEL LORO ARRIVO PARTE DA QUI; LE CONFERME MANDATE DOPO CON LA VMC GIA' ALLA LORO VELOCITA' NON LA ALLUNGANO)
+          invio_in_viaggio: >-                                                      # 10.3.14 (AUDIT C1-N9): ULTIMO INVIO DEI COMANDI IN VIAGGIO ALLA SCELTA (L'ATTESA DEL LORO ARRIVO PARTE DA QUI; LE CONFERME MANDATE DOPO CON LA VMC GIA' ALLA LORO VELOCITA' NON LA ALLUNGANO); 10.3.15 GIRO 8 (G1a, G1b): ANCHE IL TASTO DI PRIMA ANCORA IN VIAGGIO
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-            {%- set ns = namespace(ultimo=0) -%}
+            {%- set ns = namespace(ultimo=((trigger.from_state.state.split('|') + ['', '0'])[1] | float(0)) if tasto_prima_in_viaggio | int(-1) >= 0 else 0) -%}
             {%- for t in (c if c | length == 8 else []) -%}
               {%- if loop.index0 in in_viaggio -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.ultimo }}
-      - alias: Nessun comando dell'automazione con un'altra velocità in viaggio al momento della scelta -> niente da rimandare
+      - alias: >-
+          Nessun comando dell'automazione con un'altra velocità in viaggio al momento della scelta, né il tasto della
+          finestra Telecomando di prima ancora in viaggio -> niente da rimandare
         condition: template
-        value_template: "{{ in_viaggio | length > 0 }}"
+        value_template: "{{ in_viaggio | length > 0 or tasto_prima_in_viaggio | int(-1) >= 0 }}"                     # 10.3.15 GIRO 8 (G1a, G1b): ANCHE CON IL SOLO TASTO DI PRIMA IN VIAGGIO
       - alias: >-
           Velocità dell'allerta (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada senza Inquinanti in corso: con gli
           Inquinanti vale per loro [Foglio Logiche F6, A27], velocità di avvio dell'Umidità partita da Velocità 0) scelta nell'attesa
@@ -37226,7 +37243,7 @@ automation:
             {%- endfor -%}
             {{ ns.l }}
           comandi_alla_decisione: "{{ states('input_text.vmc_master_ultimi_comandi_automazione').split('|') }}"
-          attesi: "{{ in_viaggio + nuovi }}"
+          attesi: "{{ in_viaggio + nuovi + ([tasto_prima_in_viaggio | int] if tasto_prima_in_viaggio | int(-1) >= 0 else []) }}"   # 10.3.15 GIRO 8 (G1a, G1b): ANCHE LA VELOCITA' DEL TASTO DI PRIMA ANCORA IN VIAGGIO
           ultimo: >-
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
             {%- set ns = namespace(ultimo=invio_in_viaggio) -%}

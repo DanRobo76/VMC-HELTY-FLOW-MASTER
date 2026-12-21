@@ -7466,11 +7466,15 @@ actions:
           comando dell'allerta con la sua velocità (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada, anche
           mandato con la VMC già a quella velocità) se la velocità letta è la scelta dell'utente letta dopo l'invio del
           comando (la VMC lo aveva già eseguito o lo eseguirà comunque): l'allerta memorizza la scelta e riporta subito la VMC
-          alla sua velocità, al più tardi quando la nuova velocità è memorizzata [Foglio Logiche D6, F6]
+          alla sua velocità, al più tardi quando la nuova velocità è memorizzata [Foglio Logiche D6, F6]; allo scadere
+          dell'attesa di una memoria dell'Umidità con una velocità diversa da 0 non si aspetta il comando non ancora letto
+          (per esempio quello d'avvio, eseguito nello stesso istante della scelta) se la velocità letta è la scelta
+          dell'utente letta dopo il suo invio (la VMC lo aveva già eseguito o lo eseguirà comunque e la scelta si rimanda):
+          l'Umidità memorizza la velocità tenuta 4 secondi e la Velocità 0 scelta dopo resta [Foglio Logiche A21, A27 N.B.]
         repeat:
           while:
             - condition: template
-              value_template: >-                                                # 10.3.15 (PUNTO 7): TASTO DELLA VELOCITA' DELL'ALLERTA NELLO STESSO DECIMO DELLA RILETTURA ALLO SCADERE DELL'ATTESA DELLA FINE ALLERTA: NON SI ASPETTA; 10.3.15 GIRO 2 (PUNTO 8): TASTO VELOCITA' 0 NELLO STESSO ISTANTE DELL'AVVIO DI INQUINANTI O UMIDITA' CON LA VMC IN MOTO: NON SI ASPETTA; 10.3.15 (GIRO 2, PUNTO 4): MEMORIA DELLA SCELTA DEL Δ TEMP. E DEL LIM. Δ PDR: IL COMANDO DELL'ALLERTA NON SI ASPETTA
+              value_template: >-                                                # 10.3.15 (PUNTO 7): TASTO DELLA VELOCITA' DELL'ALLERTA NELLO STESSO DECIMO DELLA RILETTURA ALLO SCADERE DELL'ATTESA DELLA FINE ALLERTA: NON SI ASPETTA; 10.3.15 GIRO 2 (PUNTO 8): TASTO VELOCITA' 0 NELLO STESSO ISTANTE DELL'AVVIO DI INQUINANTI O UMIDITA' CON LA VMC IN MOTO: NON SI ASPETTA; 10.3.15 (GIRO 2, PUNTO 4): MEMORIA DELLA SCELTA DEL Δ TEMP. E DEL LIM. Δ PDR: IL COMANDO DELL'ALLERTA NON SI ASPETTA; 10.3.15 GIRO 8 (G5): MEMORIA DELL'UMIDITA' DI UNA VELOCITA' DIVERSA DA 0 SCELTA DALL'UTENTE E LETTA DOPO L'INVIO DEL COMANDO: IL COMANDO NON SI ASPETTA (PRIMA SI ASPETTAVA FINO A 12 SECONDI IL COMANDO D'AVVIO MAI LETTO E LA VELOCITA' 0 SCELTA INTANTO FACEVA CADERE L'EVENTO: LA SCELTA TENUTA 4 SECONDI NON SI MEMORIZZAVA E LA VMC RIPARTIVA)
                 {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
                 {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
@@ -7500,7 +7504,8 @@ actions:
                 {%- endif -%}
                 {%- set letta = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -%}
                 {%- set memoria_della_scelta = (ns.i == 1 and evento in ['spia_velocita_0_delta_temp', 'spia_velocita_1_delta_temp', 'spia_velocita_2_delta_temp', 'spia_velocita_3_delta_temp', 'spia_velocita_4_delta_temp', 'spia_velocita_notturna_delta_temp', 'spia_velocita_iperventilazione_delta_temp', 'spia_velocita_Free Cooling_delta_temp'])
-                      or (ns.i == 0 and evento in ['PdR Vel. 1-> Imposta Velocità 0', 'PdR Vel. 2-> Imposta Velocità 0', 'PdR Vel. 3-> Imposta Velocità 0', 'PdR Vel. 4-> Imposta Velocità 0', 'PdR Notturna -> Imposta Velocità 0', 'PdR Free-Cooling -> Imposta Velocità 0', 'PdR Iperventilazione -> Imposta Velocità 0']) -%}
+                      or (ns.i == 0 and evento in ['PdR Vel. 1-> Imposta Velocità 0', 'PdR Vel. 2-> Imposta Velocità 0', 'PdR Vel. 3-> Imposta Velocità 0', 'PdR Vel. 4-> Imposta Velocità 0', 'PdR Notturna -> Imposta Velocità 0', 'PdR Free-Cooling -> Imposta Velocità 0', 'PdR Iperventilazione -> Imposta Velocità 0'])
+                      or (letta != '00000' and evento in ['umidita_velocita_1', 'umidita_velocita_2', 'umidita_velocita_3', 'umidita_velocita_4', 'umidita_velocita_notturna', 'umidita_velocita_iperventilazione', 'umidita_velocita_free_cooling']) -%}
                 {%- set scelta_letta_dopo_il_comando = memoria_della_scelta and scelta[2] == 'lettura' and scelta[0] == letta
                       and (scelta[1] | float(0)) > ns.ts -%}
                 {{ repeat.index <= 6 and ns.i >= 0 and ('0000' ~ ns.i) != letta and r[ns.i] < ns.ts
