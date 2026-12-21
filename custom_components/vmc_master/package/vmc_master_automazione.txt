@@ -28101,6 +28101,27 @@ actions:
                           entity_id: input_text.vmc_master_comando_non_eseguito
                         data:
                           value: ""
+                  - alias: >-
+                      Velocità 0 scelta dall'utente all'avvio dell'allerta Inquinanti con la Free Cool./Heat. sospesa, nello
+                      stesso decimo di secondo del comando della Velocità 1 [Nota 3] o mentre il comando è ancora in viaggio
+                      (la VMC esegue prima la Velocità 1 e poi la Velocità 0, la lettura vede ancora la Velocità 0) -> la ripresa
+                      in Free Cool./Heat. si annulla subito: gli Inquinanti riavviano la VMC a Velocità 1 dopo 8 Secondi e a fine
+                      allerta resta la Velocità 0, come per la Velocità 0 scelta durante l'allerta e come per il Δ Temp.
+                      [Foglio Logiche E6, A29, A27 N.B.; decisione del proprietario 2]
+                    if:
+                      - condition: template
+                        value_template: >-                                      # 10.3.15 (GIRO 8, D2-E6): PRIMA LA VELOCITA' 0 SCELTA NEI PRIMI DECIMI DELL'ALLERTA NON VENIVA LETTA COME SCELTA E A FINE ALLERTA TORNAVA LA FREE
+                          {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
+                          {{ trigger.id == 'inquinanti_co2_voc_on' and s[0] == '00000'
+                          and (s[1] | float(0) > ora_prima_del_comando | float(0) or (s[1] | float(0) - ora_prima_del_comando | float(0)) | round(1) == 0)
+                          and (is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'on')
+                          or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'on')) }}
+                    then:
+                      - action: input_boolean.turn_off
+                        target:
+                          entity_id:
+                            - input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling
+                            - input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating
                 alias: >-
                   Velocità 0 con PdR Off su tutte le Velocità e (FreeHeating
                   Programmato su On o FreeCooling Programmato su On) e Spia

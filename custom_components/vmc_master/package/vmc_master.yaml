@@ -4014,7 +4014,7 @@ input_text:
     icon: mdi:timer-sand
 ################### Fine Creazione Testi per il Countdown in Scheda delle Attese dell'Automazione ###################
 ################### Inizio Creazione Registro dei Comandi e delle Scelte di Velocità (9.0.0b38) ###################
-  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 401 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 694 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
+  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 401 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 695 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
     name: "Ultima Scelta di Velocità dell'Utente"
     initial: ""
     max: 255
@@ -5379,11 +5379,11 @@ input_boolean:
     name: "Spia Velocità freecooling 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling: # [CONFIGURAZIONE, 91 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 272 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE COOLING
+  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling: # [CONFIGURAZIONE, 92 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 274 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE COOLING
     name: "Spia su Programmazione Velocità Free Cooling 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating: # [CONFIGURAZIONE, 115 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 270 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE HEATING
+  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating: # [CONFIGURAZIONE, 116 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 272 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE HEATING
     name: "Spia su Programmazione Velocità Free Heating 1° Avvio"
     icon: mdi:memory
 
@@ -37028,7 +37028,10 @@ automation:
           dall'App Air Guard o dal telecomando della VMC allo scadere dell'attesa d'avvio, o tasto della finestra
           Telecomando premuto prima dell'avvio, con la VMC già a Velocità 0) non è cancellata dal loro comando d'avvio dello
           stesso decimo di secondo: l'avvio l'ha vista e la VMC resta alla velocità dell'allerta fino alla fine (niente
-          rimando né riavvio) [Foglio Logiche A27 N.B., E7, G7]
+          rimando né riavvio) [Foglio Logiche A27 N.B., E7, G7]; lo stesso per la Velocità 0 scelta con la Free
+          Cool./Heat. sospesa e letta allo scadere dell'attesa della ripresa: il comando della ripresa in Free Cool./Heat. dello
+          stesso decimo di secondo l'ha vista e non è in viaggio, la Velocità 0 non si rimanda e la VMC resta in Free Cool./Heat.
+          [Foglio Logiche A29]
         variables:
           zero_in_uso_all_avvio: >-                                           # 10.3.15 GIRO 2 (PUNTO 5): VELOCITA' 0 SCELTA NELL'ATTESA D'AVVIO DI INQUINANTI O UMIDITA' E LETTA (O TASTO PREMUTO) PRIMA DEL COMANDO D'AVVIO DELLO STESSO DECIMO: E' LA VELOCITA' IN USO, NON SI RIMANDA
             {%- set fonte = trigger.to_state.state.split('|')[2] -%}
@@ -37038,6 +37041,12 @@ automation:
                   else (as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) if umidita else 0) -%}
             {{ codice == '00000' and allerta_scelta == '' and avvio > 0 and ((avvio | round(1)) - ts_scelta) | round(1) == 0
             and (fonte == 'lettura' or fonte == 'scheda' and avvio - as_timestamp(trigger.to_state.last_changed, 0) >= 0.05) }}
+          zero_vista_dalla_ripresa_free: >-                                   # 10.3.15 GIRO 8 (D2-A29): VELOCITA' 0 SCELTA CON LA FREE SOSPESA E LETTA ALLO SCADERE DELL'ATTESA DELLA RIPRESA, PRIMA DEL COMANDO DELLA RIPRESA DELLO STESSO DECIMO: LA RIPRESA L'HA VISTA (A29), IL SUO COMANDO NON E' IN VIAGGIO E LA VELOCITA' 0 NON SI RIMANDA
+            {%- set fh = states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating -%}
+            {%- set fc = states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling -%}
+            {{ codice == '00000' and trigger.to_state.state.split('|')[2] == 'lettura' and fh is not none and fc is not none
+            and fh.state == 'off' and fc.state == 'off'
+            and 0 <= ((([as_timestamp(fh.last_changed, 0), as_timestamp(fc.last_changed, 0)] | max) | round(1)) - ts_scelta) | round(1) <= 0.1 }}
           in_viaggio: >-                                                      # 10.3.14 (AUDIT C1-N7): CALCOLATO DI NUOVO DOPO 1 SECONDO SE ALL'AVVIO ERA VUOTO; 10.3.15 GIRO 2 (PUNTO 5): SENZA IL COMANDO D'AVVIO DELLO STESSO DECIMO DELLA VELOCITA' 0 IN USO
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
             {%- set finestra = 8 if trigger.to_state.state.split('|')[2] == 'scheda' else 13 -%}
@@ -37048,7 +37057,7 @@ automation:
             {%- endfor -%}
             {%- endif -%}
             {%- for i in ns.l -%}
-              {%- if not (zero_in_uso_all_avvio and c | length == 8 and ((c[i | int] | float(0)) - ts_scelta) | round(1) == 0) -%}{%- set ns.senza = ns.senza + [i] -%}{%- endif -%}
+              {%- if not (zero_in_uso_all_avvio and c | length == 8 and ((c[i | int] | float(0)) - ts_scelta) | round(1) == 0) and not (zero_vista_dalla_ripresa_free and i | int == 7 and c | length == 8 and 0 <= ((c[i | int] | float(0)) - ts_scelta) | round(1) <= 0.1) -%}{%- set ns.senza = ns.senza + [i] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.senza }}
           zero_vista: >-                                                      # 10.3.14 (R2, PUNTO 2; W-2): VELOCITA' 0 SCELTA CON GLI INQUINANTI O CON L'UMIDITA' PARTITA DA VELOCITA' 0 IN CORSO: I LORO CICLI LA VEDONO ANCHE NELLO STESSO DECIMO DEL COMANDO; NON CON IL CONGELAMENTO O IL Δ TEMP. IN CORSO O INIZIATO/FINITO NELLO STESSO DECIMO (IL LORO COMANDO NON LA VEDE)

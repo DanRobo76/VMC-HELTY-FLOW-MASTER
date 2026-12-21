@@ -150,6 +150,9 @@ def _in_viaggio(hass: HomeAssistant, *, allerta: str, fonte: str, codice: str = 
     blocco = _blocco()
     if "zero_in_uso_all_avvio" in blocco:
         variabili["zero_in_uso_all_avvio"] = _rendi(hass, blocco["zero_in_uso_all_avvio"], variabili).strip() == "True"
+    if "zero_vista_dalla_ripresa_free" in blocco:  # 10.3.15 giro 8 (g8-d2): Velocità 0 vista dalla ripresa della Free
+        variabili["zero_vista_dalla_ripresa_free"] = (
+            _rendi(hass, blocco["zero_vista_dalla_ripresa_free"], variabili).strip() == "True")
     reso = _rendi(hass, blocco["in_viaggio"], variabili).strip()
     return [int(x) for x in reso.strip("[]").split(",") if x.strip()]
 
