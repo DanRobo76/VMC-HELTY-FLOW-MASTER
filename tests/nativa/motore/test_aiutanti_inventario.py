@@ -208,7 +208,11 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.15 giro 7 (g7-e, Classe E): +8 modelli (4 testi nuovi in ognuno dei 2 script delle fasce): le 3 variabili
     # dopo l'attesa di 5 s (Lim. Δ PdR avviato, Inquinanti avviati, Congelamento/Δ Temp. partiti nell'attesa) e la
     # condizione del passo QE7; i 360 template dei rami PdR/Inquinanti cambiano testo (8 testi, restano 8)
-    assert sum(inv.modelli.values()) == 5399  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4) + 7 (giro 5, QP) - 7 (giro 5, QB9) + 2 (giro 5, QB11) + 8 (giro 7, fasce: 3 allerte avviate + QE7, 2 script) + 5 (giro 7, interruttori D-G1/D-G2) + 3 (giro 7, Free) + 4 (giro 7, Black-Out) + 5 (giro 7, due scelte) + 17 (giro 8: Free sospesa 2 = Velocità 0 all'avvio degli Inquinanti e vista dalla ripresa; QC1 del Lim. Δ PdR 3 = condizione e due bersagli del passo nuovo del Rimando; tasto_prima_in_viaggio del Rimando 1; memorie Umidità/Inquinanti 11 = variabile G4/QC3 e 7 condizioni «nulla» dei rami Umidità ON, variabile, condizione e attesa della memoria Inquinanti Velocità 1 di QC6)
+    # 10.3.15 giro 9 (g9-c2): +20, QC2 (la variabile ``qc2_velocita_scelta_prima``; nel ramo «Velocità 1» del Δ Temp.
+    # la condizione, la condizione della Velocità 0 con la Free sospesa e le memorie da accendere e da spegnere; i 14
+    # bersagli delle memorie dei 7 rami «Umidità ON Vel. X») e QC5 (la variabile ``qc5_ora_dello_scadere``); la
+    # condizione della rilettura allo scadere e le variabili delle fini del Δ Temp. e dell'Umidità cambiano testo
+    assert sum(inv.modelli.values()) == 5419  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4) + 7 (giro 5, QP) - 7 (giro 5, QB9) + 2 (giro 5, QB11) + 8 (giro 7, fasce: 3 allerte avviate + QE7, 2 script) + 5 (giro 7, interruttori D-G1/D-G2) + 3 (giro 7, Free) + 4 (giro 7, Black-Out) + 5 (giro 7, due scelte) + 17 (giro 8: Free sospesa 2 = Velocità 0 all'avvio degli Inquinanti e vista dalla ripresa; QC1 del Lim. Δ PdR 3 = condizione e due bersagli del passo nuovo del Rimando; tasto_prima_in_viaggio del Rimando 1; memorie Umidità/Inquinanti 11 = variabile G4/QC3 e 7 condizioni «nulla» dei rami Umidità ON, variabile, condizione e attesa della memoria Inquinanti Velocità 1 di QC6)
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -285,7 +289,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 7 ripristini di fine Lim. Δ PdR (stesso testo nei 7 rami)
     # 10.3.15 giro 5 (QB11): +2, le condizioni nuove dei rami «Spia Umidità OFF» e «Umidità finita con Inquinanti in
     # corso» (i 2 trigger, le loro copie e la condizione della rilettura allo scadere di un'attesa cambiano testo)
-    assert len(inv.posti) == 1275  # 10.3.15: 1200 + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2: PdR 14, Velocità 0 all'avvio 1) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9) + 2 (giro 5, QB11) + 4 (giro 7, fasce) + 5 (giro 7, interruttori) + 5 (giro 7, Free) + 4 (giro 7, Black-Out) + 5 (giro 7, due scelte) + 10 (giro 8: Free sospesa 2, QC1 del Lim. Δ PdR 3, tasto_prima_in_viaggio 1, memorie Umidità/Inquinanti 4)
+    # 10.3.15 giro 9 (g9-c2): +8 testi distinti (QC2: la variabile, le due condizioni e i due bersagli del ramo
+    # «Velocità 1» del Δ Temp., i due bersagli dei rami «Umidità ON Vel. X»; QC5: la variabile)
+    assert len(inv.posti) == 1283  # 10.3.15: 1200 + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2: PdR 14, Velocità 0 all'avvio 1) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9) + 2 (giro 5, QB11) + 4 (giro 7, fasce) + 5 (giro 7, interruttori) + 5 (giro 7, Free) + 4 (giro 7, Black-Out) + 5 (giro 7, due scelte) + 10 (giro 8: Free sospesa 2, QC1 del Lim. Δ PdR 3, tasto_prima_in_viaggio 1, memorie Umidità/Inquinanti 4)
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -362,7 +368,9 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # il suo interruttore, CO₂, VOC e l'interruttore degli Inquinanti, il Δ Temp. sono nello stato di adesso, per le
     # allerte avviate allo scadere del loro TIMING)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1153,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1 (punto 13) + 10 (punto 7) + 16 (giro 1 Umidità) + 4 (giro 2) + 12 (giro 5, QP) + 4 (giro 5, QB11: i sensori di CO₂ e VOC rientrati nelle condizioni dei 2 rami di fine Umidità) + 12 (giro 7, fasce) + 9 (giro 7: interruttori, Free, Black-Out, due scelte) + 7 (giro 8: le due spie della Free sospesa nel Rimando della Scelta e la Velocità 0 vista dalla ripresa 2, QC1 del Lim. Δ PdR 2 = memoria dell'allerta e rientro della condizione nel Rimando, memorie Umidità/Inquinanti 3)
+        "last_changed": 1159,  # 10.3.15 giro 9 (g9-c2): + 6 (QC2: 2 nella variabile ``qc2_velocita_scelta_prima``,
+        # inizio dell'allerta e memorie; G4: 4 nel Rimando della Scelta, Spia Umidità Velocità 0 e inizio dell'Umidità)
+        # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1 (punto 13) + 10 (punto 7) + 16 (giro 1 Umidità) + 4 (giro 2) + 12 (giro 5, QP) + 4 (giro 5, QB11: i sensori di CO₂ e VOC rientrati nelle condizioni dei 2 rami di fine Umidità) + 12 (giro 7, fasce) + 9 (giro 7: interruttori, Free, Black-Out, due scelte) + 7 (giro 8: le due spie della Free sospesa nel Rimando della Scelta e la Velocità 0 vista dalla ripresa 2, QC1 del Lim. Δ PdR 2 = memoria dell'allerta e rientro della condizione nel Rimando, memorie Umidità/Inquinanti 3)
         "context": 11,
         "last_reported": 729,  # 10.3.15 giro 8 (G1b): + 1 (``riportata_dopo`` di ``tasto_non_eseguito`` del Registro)
     }

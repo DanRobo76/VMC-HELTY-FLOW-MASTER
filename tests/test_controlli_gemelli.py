@@ -651,7 +651,11 @@ CLASSE_A = {
     # e Iperventilazione e quella della Free Cooling leggono tutte la variabile ``umidita_velocita_di_avvio`` (in cima
     # alle azioni) invece della Spia Umidità Velocità 0, e tutti i 7 rami hanno lo stesso passo «nulla»: un gruppo di
     # differenze in meno tra la copia Free Cooling e le altre
-    "[ramo d'azione] Umidità ON Vel. X": 22,
+    # 10.3.15 giro 9 (g9-c2, QC2 proposta A): 22 -> 26, la memoria dell'Umidità partita da Velocità 0 accesa con la
+    # velocità di avvio è quella della velocità scelta prima (``qc2_velocita_scelta_prima``) o la Velocità 0: lo stesso
+    # testo nei 7 rami, ma nelle copie speciali (Velocità 1 con la sua opzione «Selettore == Velocità 1», Free Cooling con
+    # il ramo «then») cade in posti diversi da quelli delle copie normali
+    "[ramo d'azione] Umidità ON Vel. X": 26,
     "[opzioni annidate] automazione «inquinanti_co2_voc_on»: «Caso Velocità 0 con PdR su Velocità 1 o Spia Inquinanti "
     "su Velocità 1»": 5,
     # 10.3.15 (punto 1): l'opzione Velocità 0 ha una condizione in più (l'arrivo di un comando degli Inquinanti in
@@ -676,7 +680,10 @@ CLASSE_A = {
     # 10.3.15 giro 7 (g7-d, D-G2, Foglio D6 e A29): 8 -> 10 (17 -> 30 pezzi), solo l'opzione Velocità 0 (avvio del Δ Temp.
     # dalla VMC ferma) ha l'uscita della Velocità 0 scelta con la Free sospesa nell'«until» del ciclo e nella sua copia
     # «Comando non confermato», e il passo dopo il ciclo che annulla subito la ripresa
-    "[opzioni annidate] automazione «delta_temp_ON» (+8 trigger): «Velocità 0»": 10,
+    # 10.3.15 giro 9 (g9-c2, QC2 proposta A, Foglio D6): 10 -> 13, solo l'opzione Velocità 1 (evento della memoria della
+    # Velocità 1) ha il passo che memorizza la velocità scelta prima (condizione, Velocità 0 con la Free sospesa, memorie
+    # da accendere e da spegnere)
+    "[opzioni annidate] automazione «delta_temp_ON» (+8 trigger): «Velocità 0»": 13,
     "[opzioni annidate] automazione «delta_temp_OFF»: «Spia Velocità 0 per Δ Temp. > 23 [°C]»": 3,
     "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «opzione 0»": 7,
     "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «opzione 0»": 7,
@@ -686,6 +693,12 @@ CLASSE_A = {
 # «TeVsTi Free-Cooling e Spia Inquinanti ON» con la spia «per programmazione» Free Cooling in più (B1: la spia viene
 # accesa nello stesso giro del ciclo, nessun effetto pratico; da decidere se allineare).
 CLASSE_B = {
+    # 10.3.15 giro 9 (g9-c2, QC2 proposta A, Foglio D6 e A21): nei 7 rami Velocità 1-4, Notturna, Iperventilazione e Free
+    # Cooling la memoria dell'Umidità partita da Velocità 0 è quella della velocità scelta prima (variabile
+    # ``qc2_velocita_scelta_prima``) o la Velocità 0, con lo stesso testo in tutti i rami: l'elenco delle 8 memorie nel
+    # testo contiene anche il nome della velocità della copia, che il confronto sostituisce (3 gruppi, 3 pezzi: il
+    # bersaglio da accendere e quello da spegnere nelle copie normali): nessuna differenza vera tra le copie
+    "[ramo d'azione] Umidità ON Vel. X": (3, 3),
     # b39: 1 -> 2 pezzi, il passo dopo il ciclo che memorizza il Comando non eseguito ripete l'«until» (con la stessa spia
     # «per programmazione» in più della copia Free Cooling): stessa differenza B1, nessuna nuova
     "[ramo d'azione] TeVsTi Free-X e Spia Inquinanti ON": (1, 2),

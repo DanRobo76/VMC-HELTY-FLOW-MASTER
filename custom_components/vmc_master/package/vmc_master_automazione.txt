@@ -7441,6 +7441,20 @@ actions:
           and states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line'
           and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', ''] }}
     then:
+      - variables:
+          qc5_ora_dello_scadere: >-                                             # 10.3.15 GIRO 9 (QC5): CON 'A' LA RILETTURA NON ASPETTA IL TASTO PREMUTO DOPO LO SCADERE; LASCIATA 'B' (COME PRIMA): CON 'A' UN TASTO PREMUTO DOPO L'AVVIO DI UN'ALLERTA CHE IMPONE LA VELOCITA' SI PERDE (IL SUO COMANDO PARTE DOPO IL TASTO)
+            {%- set qc5 = 'B' -%}
+            {{ (as_timestamp(now()) | round(1)) if qc5 == 'A' else 0 }}
+        alias: >-
+          Punto QC5 (si sceglie QUI, variabile «qc5»): ora dello scadere dell'attesa (inizio della rilettura). Con «qc5» =
+          'A' (proposta) un tasto della finestra Telecomando premuto dopo lo scadere, mentre la rilettura aspetta che la
+          VMC esegua il comando o il tasto mandato prima, conta nella fase in cui è premuto (dopo l'avvio o dopo la fine
+          dell'allerta, dopo la memoria): la rilettura aspetta solo l'ultimo comando o tasto mandato fino allo scadere e
+          l'evento decide con quella velocità; il tasto premuto dopo resta una scelta della fase dopo [Foglio Logiche A27
+          N.B.: le attese hanno durata fissa]. Con 'B' (0, come prima; scelta lasciata finché con 'A' un tasto premuto
+          dopo l'avvio del Δ Temp., del Lim. Δ Punto di Rugiada, dell'Umidità o degli Inquinanti non va perso: l'allerta
+          manda il suo comando dopo il tasto e il tasto non si memorizza) la rilettura aspetta anche il tasto premuto dopo
+          lo scadere, che conta ancora nell'attesa
       - alias: Rilettura immediata della velocità
         action: homeassistant.update_entity
         target:
@@ -7470,7 +7484,10 @@ actions:
           dell'attesa di una memoria dell'Umidità con una velocità diversa da 0 non si aspetta il comando non ancora letto
           (per esempio quello d'avvio, eseguito nello stesso istante della scelta) se la velocità letta è la scelta
           dell'utente letta dopo il suo invio (la VMC lo aveva già eseguito o lo eseguirà comunque e la scelta si rimanda):
-          l'Umidità memorizza la velocità tenuta 4 secondi e la Velocità 0 scelta dopo resta [Foglio Logiche A21, A27 N.B.]
+          l'Umidità memorizza la velocità tenuta 4 secondi e la Velocità 0 scelta dopo resta [Foglio Logiche A21, A27 N.B.];
+          con «qc5» = 'A' (punto QC5, oggi 'B') un tasto della finestra Telecomando premuto dopo lo scadere non si aspetta: si aspetta
+          l'ultimo comando o tasto mandato fino allo scadere e ancora in viaggio, e il tasto premuto dopo conta nella fase
+          dopo [Foglio Logiche A27 N.B.]
         repeat:
           while:
             - condition: template
@@ -7498,7 +7515,17 @@ actions:
                 {%- set zero_all_avvio = evento in ['inquinanti_co2_voc_on', 'spia_umidita_on'] and scelta[2] == 'scheda' and scelta[0] == '00000'
                       and (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] in ['00001', '00002', '00003', '00004', '00005', '00006', '00007']
                       and (as_timestamp(now()) - as_timestamp(states.input_text.vmc_master_ultima_scelta_utente.last_changed, 0)) | abs < 0.05 -%}
-                {%- if scelta[2] == 'scheda' and not tasto_nello_stesso_decimo and not zero_all_avvio and scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                {%- set ora_scadere = qc5_ora_dello_scadere | float(0) if qc5_ora_dello_scadere is defined else 0 -%}
+                {%- set tasto_dopo_lo_scadere = ora_scadere > 0 and scelta[2] == 'scheda' and (scelta[1] | float(0)) > ora_scadere -%}
+                {%- if tasto_dopo_lo_scadere -%}
+                  {%- set ns.i = -1 -%}{%- set ns.ts = 0 -%}
+                  {%- for t in c -%}{%- if ora_scadere >= t > ns.ts -%}{%- set ns.i = loop.index0 -%}{%- set ns.ts = t -%}{%- endif -%}{%- endfor -%}
+                  {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
+                    {%- set x = e.split('@') -%}
+                    {%- if x | length == 2 and x[0] in ['0', '1', '2', '3', '4', '5', '6', '7'] and ora_scadere >= x[1] | float(0) > ns.ts -%}{%- set ns.i = x[0] | int -%}{%- set ns.ts = x[1] | float(0) -%}{%- endif -%}
+                  {%- endfor -%}
+                {%- endif -%}
+                {%- if not tasto_dopo_lo_scadere and scelta[2] == 'scheda' and not tasto_nello_stesso_decimo and not zero_all_avvio and scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
                       and ((scelta[1] | float(0)) > ns.ts or (scelta[0] == '00000' and ((scelta[1] | float(0)) - ns.ts) | round(1) == 0)) -%}
                   {%- set ns.i = scelta[0] | int -%}{%- set ns.ts = scelta[1] | float(0) -%}
                 {%- endif -%}
@@ -11751,6 +11778,17 @@ actions:
           entity_id:
             - input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling
             - input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating
+  - variables:
+      qc2: A                                                                    # 10.3.15 GIRO 9 (QC2): SCELTA A (PROPOSTA); 'B' = COME PRIMA
+    alias: >-
+      Punto QC2 (si sceglie QUI, variabile «qc2»): velocità dell'allerta (Velocità 1 del Δ Temp., velocità di avvio
+      dell'Umidità partita da Velocità 0) scelta dall'utente durante l'allerta subito dopo un'altra velocità, prima che
+      questa sia memorizzata (TIMING della memoria). 'A' (proposta): la velocità dell'allerta non cambia nulla e la
+      velocità scelta prima viene memorizzata lo stesso (a fine allerta torna quella) [Foglio Logiche D6 «SCEGLIERE
+      VELOCITA' 1 NON CAMBIA LA MEMORIA», A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]; 'B': la memorizzazione
+      della prima scelta si annulla (a fine allerta la velocità di prima dell'allerta, come prima). La usano la fine del
+      Δ Temp. e la fine dell'Umidità qui sotto e la variabile «qc2_velocita_scelta_prima» (eventi della memoria della
+      velocità dell'allerta)
   - alias: >-
       Fine dell'allerta Δ Temp. con la Velocità 1 (la velocità dell'allerta) scelta dall'utente nell'attesa della fine
       dopo una velocità scelta durante l'allerta, o nell'attesa, e non ancora memorizzata (anche non ancora letta: tasto
@@ -11759,7 +11797,10 @@ actions:
       scelta prima diventa la memoria del Δ Temp. e il ripristino di fine allerta la rimanda alla VMC (resta la velocità
       scelta); lo stesso con un tasto della finestra Telecomando premuto dopo la memoria del Δ Temp. (durante l'allerta,
       non ancora memorizzato, o nell'attesa della fine) e mai letto, con la VMC letta alla Velocità 1 (riportata alla Velocità 1 dal telecomando della VMC prima della lettura: Home Assistant non
-      lo vede) [Foglio Logiche D6, E6, F6, A27]
+      lo vede) [Foglio Logiche D6, E6, F6, A27]. Con «qc2» = 'A' (punto QC2) vale lo stesso con la Velocità 1 scelta durante
+      l'allerta subito dopo un'altra velocità non ancora memorizzata, quando la memoria della Velocità 1 non è scattata
+      (Velocità 1 tenuta meno del TIMING prima del rientro, o mai letta diversa) [Foglio Logiche D6 «SCEGLIERE VELOCITA'
+      1 NON CAMBIA LA MEMORIA»]
     if:
       - condition: trigger
         id:
@@ -11776,7 +11817,7 @@ actions:
             {%- for m in [states.input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore] -%}
               {%- if m is not none and m.state == 'on' -%}{%- set ns.da = [ns.da, as_timestamp(m.last_changed, 0)] | max -%}{%- endif -%}
             {%- endfor -%}
-            {%- if states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' and s[0] == '00001' and ts >= fine and r | length == 8 -%}
+            {%- if states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' and s[0] == '00001' and (ts >= fine or (qc2 == 'A' and ts > ns.da)) and r | length == 8 -%}
               {%- for t in r -%}{%- if loop.index0 != 1 and (ts >= t | float(0) or t | float(0) < r[1] | float(0)) and t | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}{%- endfor -%}
               {%- for t in (c if c | length == 8 else []) -%}
                 {%- if loop.index0 != 1 and ts > t | float(0) >= fine and t | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}
@@ -11854,7 +11895,9 @@ actions:
       partita da Velocità 0 non cambia nulla nell'attesa della fine, né con la Velocità 0 memorizzata (decisione del
       proprietario del 16-12-2026, punto 13: la stessa regola per tutte le allerte). Gli Inquinanti
       partiti da Velocità 0 non passano di qui: la Velocità 1 scelta nell'attesa della ripresa resta e la ripresa non
-      avviene [Foglio Logiche F6, E6, D6, A21, A27, A28]
+      avviene [Foglio Logiche F6, E6, D6, A21, A27, A28]. Con «qc2» = 'A' (punto QC2) per l'Umidità vale lo stesso con
+      la velocità di avvio scelta durante l'Umidità subito dopo un'altra velocità non ancora memorizzata, quando la
+      memoria della velocità di avvio non è scattata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]
     if:
       - condition: template
         value_template: >-
@@ -11886,7 +11929,7 @@ actions:
             {%- for m in memorie -%}
               {%- if m is not none and m.state == 'on' -%}{%- set ns.da = [ns.da, as_timestamp(m.last_changed, 0)] | max -%}{%- set ns.mem = loop.index0 -%}{%- endif -%}
             {%- endfor -%}
-            {%- if lettura in allerta and s[0] == codici.get(lettura, '') and ts >= fine and r | length == 8 -%}
+            {%- if lettura in allerta and s[0] == codici.get(lettura, '') and (ts >= fine or (qc2 == 'A' and evento == 'spia_umidita_off' and ts > ns.da > 0)) and r | length == 8 -%}
               {%- for t in r -%}{%- if nomi[loop.index0] not in allerta and (ts >= t | float(0) or t | float(0) < r[codici[lettura] | int] | float(0)) and t | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}{%- endfor -%}
               {%- for t in (c if c | length == 8 else []) -%}
                 {%- if nomi[loop.index0] not in allerta and ts > t | float(0) >= fine and t | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}
@@ -11895,7 +11938,7 @@ actions:
                 {%- set x = e.split('@') -%}
                 {%- if x | length == 2 and x[0] in ['0', '1', '2', '3', '4', '5', '6', '7'] and nomi[x[0] | int] not in allerta and ts > x[1] | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = x[0] | int -%}{%- set ns.t = x[1] | float(0) -%}{%- endif -%}
               {%- endfor -%}
-              {%- if ns.i < 0 and evento == 'spia_umidita_off' -%}{%- set ns.i = ns.mem -%}{%- endif -%}
+              {%- if ns.i < 0 and evento == 'spia_umidita_off' and ts >= fine -%}{%- set ns.i = ns.mem -%}{%- endif -%}
               {%- if ns.i >= 0 and nomi[ns.i] not in allerta and nomi[ns.i] != 'Velocità 0'
                     and not (evento != 'spia_umidita_off'
                     and is_state('input_boolean.vmc_master_spia_velocita_' ~ chiavi[ns.i] ~ '_un_solo_avvio', 'on')) -%}
@@ -12055,6 +12098,52 @@ actions:
       velocità cambiata e memorizzata (come prima). Anche alla fine dell'Umidità (evento «Spia Umidità OFF»): con «nulla»
       la VMC alla velocità di avvio non è una velocità scelta negli ultimi secondi e il ripristino rimanda la velocità
       memorizzata. Altre velocità o altri eventi -> «diversa» (niente cambia)
+  - variables:
+      qc2_velocita_scelta_prima: >-                                             # 10.3.15 GIRO 9 (QC2 A): PRIMA LA VELOCITA' DELL'ALLERTA SCELTA MENO DEL TIMING DOPO UN'ALTRA SCELTA ANNULLAVA LA MEMORIZZAZIONE DELLA PRIMA (A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DELL'ALLERTA)
+        {%- set eventi_umidita = {'umidita_velocita_1': 1, 'umidita_velocita_2': 2, 'umidita_velocita_3': 3, 'umidita_velocita_4': 4, 'umidita_velocita_iperventilazione': 5, 'umidita_velocita_notturna': 6, 'umidita_velocita_free_cooling': 7} -%}
+        {%- set codice_avvio = {'Velocità 1': 1, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Iperventilazione': 5, 'Notturna': 6, 'Free Cool./Heat.': 7}.get(states('input_select.vmc_master_speed_umidita'), -1) -%}
+        {%- if qc2 != 'A' -%}
+          -1
+        {%- elif trigger.id == 'spia_velocita_1_delta_temp' or (trigger.id in eventi_umidita and eventi_umidita[trigger.id] == codice_avvio and umidita_velocita_di_avvio == 'avvio_da_0') -%}
+          {%- set delta = trigger.id == 'spia_velocita_1_delta_temp' -%}
+          {%- set va = 1 if delta else codice_avvio -%}
+          {%- set inizio = as_timestamp((states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia if delta else states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia).last_changed, 0) -%}
+          {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''] -%}
+          {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+          {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+          {%- set ns = namespace(i=-1, t=0, da=inizio, mem=-1) -%}
+          {%- set memorie = [states.input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore,
+                states.input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore,
+                states.input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore,
+                states.input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore]
+                if delta else [states.input_boolean.vmc_master_spia_umidita_velocita_0, states.input_boolean.vmc_master_spia_umidita_velocita_1,
+                states.input_boolean.vmc_master_spia_umidita_velocita_2, states.input_boolean.vmc_master_spia_umidita_velocita_3,
+                states.input_boolean.vmc_master_spia_umidita_velocita_4, states.input_boolean.vmc_master_spia_umidita_velocita_iperventilazione,
+                states.input_boolean.vmc_master_spia_umidita_velocita_notturna, states.input_boolean.vmc_master_spia_umidita_velocita_freecooling] -%}
+          {%- for m in memorie -%}
+            {%- if m is not none and m.state == 'on' -%}{%- set ns.da = [ns.da, as_timestamp(m.last_changed, 0)] | max -%}{%- set ns.mem = loop.index0 -%}{%- endif -%}
+          {%- endfor -%}
+          {%- if s[0] == '0000' ~ va and s[1] | float(0) > ns.da and r | length == 8 -%}
+            {%- for t in r -%}
+              {%- if loop.index0 != va and t | float(0) > [ns.da, ns.t] | max and t | float(0) <= r[va] | float(0)
+                    and not (c | length == 8 and 0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13) -%}
+                {%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endif -%}
+          {{ ns.i if ns.i != ns.mem else -1 }}
+        {%- else -%}
+          -1
+        {%- endif -%}
+    alias: >-
+      Punto QC2 (variabile «qc2» prima della fine del Δ Temp.): velocità dell'allerta (Velocità 1 del Δ Temp., velocità
+      di avvio dell'Umidità partita da Velocità 0) scelta dall'utente e tenuta il TIMING della memoria, con un'altra velocità
+      scelta prima durante l'allerta e letta per meno del TIMING (non ancora memorizzata, non portata da un comando
+      dell'automazione) -> con «qc2» = 'A' (proposta) la velocità dell'allerta non cambia nulla e la velocità scelta
+      prima viene memorizzata lo stesso: a fine allerta torna quella [Foglio Logiche D6 «SCEGLIERE VELOCITA' 1 NON
+      CAMBIA LA MEMORIA», A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]; con 'B' la memorizzazione della prima
+      scelta si annulla (come prima). Valore: la velocità da memorizzare (0 = Velocità 0, 1-4, 5 = Iperventilazione,
+      6 = Notturna, 7 = Free Cool./Heat.), -1 = nessuna
   - choose:
       - conditions:
           - condition: trigger
@@ -42835,23 +42924,18 @@ actions:
                     metadata: {}
                     data: {}
                     target:
-                      entity_id: input_boolean.vmc_master_spia_umidita_velocita_0
+                      entity_id: "{{ 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max] }}"   # 10.3.15 GIRO 9 (QC2 A): PRIMA SEMPRE LA VELOCITA' 0 (LA VELOCITA' SCELTA PRIMA NON SI MEMORIZZAVA)
                   - action: input_boolean.turn_off
                     metadata: {}
                     data: {}
                     target:
-                      entity_id:
-                        - input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0
-                        - input_boolean.vmc_master_spia_umidita_velocita_1
-                        - input_boolean.vmc_master_spia_umidita_velocita_2
-                        - input_boolean.vmc_master_spia_umidita_velocita_3
-                        - input_boolean.vmc_master_spia_umidita_velocita_4
-                        - >-
-                          input_boolean.vmc_master_spia_umidita_velocita_notturna
-                        - >-
-                          input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
-                        - >-
-                          input_boolean.vmc_master_spia_umidita_velocita_freecooling
+                      entity_id: >-
+                        {{ ['input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'input_boolean.vmc_master_spia_umidita_velocita_0',
+                        'input_boolean.vmc_master_spia_umidita_velocita_1', 'input_boolean.vmc_master_spia_umidita_velocita_2',
+                        'input_boolean.vmc_master_spia_umidita_velocita_3', 'input_boolean.vmc_master_spia_umidita_velocita_4',
+                        'input_boolean.vmc_master_spia_umidita_velocita_notturna', 'input_boolean.vmc_master_spia_umidita_velocita_iperventilazione',
+                        'input_boolean.vmc_master_spia_umidita_velocita_freecooling']
+                        | reject('eq', 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max]) | join(',') }}
                 alias: >-
                   Selettore Velocità Umidità != Free Cool./Heat. E Seletore
                   Velocità Umidità == Velocità 1
@@ -42985,21 +43069,18 @@ actions:
                 metadata: {}
                 data: {}
                 target:
-                  entity_id: input_boolean.vmc_master_spia_umidita_velocita_0
+                  entity_id: "{{ 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max] }}"   # 10.3.15 GIRO 9 (QC2 A): PRIMA SEMPRE LA VELOCITA' 0 (LA VELOCITA' SCELTA PRIMA NON SI MEMORIZZAVA)
               - action: input_boolean.turn_off
                 metadata: {}
                 data: {}
                 target:
-                  entity_id:
-                    - input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0
-                    - input_boolean.vmc_master_spia_umidita_velocita_1
-                    - input_boolean.vmc_master_spia_umidita_velocita_2
-                    - input_boolean.vmc_master_spia_umidita_velocita_3
-                    - input_boolean.vmc_master_spia_umidita_velocita_4
-                    - input_boolean.vmc_master_spia_umidita_velocita_notturna
-                    - >-
-                      input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
-                    - input_boolean.vmc_master_spia_umidita_velocita_freecooling
+                  entity_id: >-
+                    {{ ['input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'input_boolean.vmc_master_spia_umidita_velocita_0',
+                    'input_boolean.vmc_master_spia_umidita_velocita_1', 'input_boolean.vmc_master_spia_umidita_velocita_2',
+                    'input_boolean.vmc_master_spia_umidita_velocita_3', 'input_boolean.vmc_master_spia_umidita_velocita_4',
+                    'input_boolean.vmc_master_spia_umidita_velocita_notturna', 'input_boolean.vmc_master_spia_umidita_velocita_iperventilazione',
+                    'input_boolean.vmc_master_spia_umidita_velocita_freecooling']
+                    | reject('eq', 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max]) | join(',') }}
         alias: Umidità ON Vel. 2 [Spia Umidità ON]
       - conditions:
           - condition: trigger
@@ -43130,21 +43211,18 @@ actions:
                 metadata: {}
                 data: {}
                 target:
-                  entity_id: input_boolean.vmc_master_spia_umidita_velocita_0
+                  entity_id: "{{ 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max] }}"   # 10.3.15 GIRO 9 (QC2 A): PRIMA SEMPRE LA VELOCITA' 0 (LA VELOCITA' SCELTA PRIMA NON SI MEMORIZZAVA)
               - action: input_boolean.turn_off
                 metadata: {}
                 data: {}
                 target:
-                  entity_id:
-                    - input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0
-                    - input_boolean.vmc_master_spia_umidita_velocita_1
-                    - input_boolean.vmc_master_spia_umidita_velocita_2
-                    - input_boolean.vmc_master_spia_umidita_velocita_3
-                    - input_boolean.vmc_master_spia_umidita_velocita_4
-                    - input_boolean.vmc_master_spia_umidita_velocita_notturna
-                    - >-
-                      input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
-                    - input_boolean.vmc_master_spia_umidita_velocita_freecooling
+                  entity_id: >-
+                    {{ ['input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'input_boolean.vmc_master_spia_umidita_velocita_0',
+                    'input_boolean.vmc_master_spia_umidita_velocita_1', 'input_boolean.vmc_master_spia_umidita_velocita_2',
+                    'input_boolean.vmc_master_spia_umidita_velocita_3', 'input_boolean.vmc_master_spia_umidita_velocita_4',
+                    'input_boolean.vmc_master_spia_umidita_velocita_notturna', 'input_boolean.vmc_master_spia_umidita_velocita_iperventilazione',
+                    'input_boolean.vmc_master_spia_umidita_velocita_freecooling']
+                    | reject('eq', 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max]) | join(',') }}
         alias: Umidità ON Vel. 3 [Spia Umidità ON]
       - conditions:
           - condition: trigger
@@ -43275,21 +43353,18 @@ actions:
                 metadata: {}
                 data: {}
                 target:
-                  entity_id: input_boolean.vmc_master_spia_umidita_velocita_0
+                  entity_id: "{{ 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max] }}"   # 10.3.15 GIRO 9 (QC2 A): PRIMA SEMPRE LA VELOCITA' 0 (LA VELOCITA' SCELTA PRIMA NON SI MEMORIZZAVA)
               - action: input_boolean.turn_off
                 metadata: {}
                 data: {}
                 target:
-                  entity_id:
-                    - input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0
-                    - input_boolean.vmc_master_spia_umidita_velocita_1
-                    - input_boolean.vmc_master_spia_umidita_velocita_2
-                    - input_boolean.vmc_master_spia_umidita_velocita_3
-                    - input_boolean.vmc_master_spia_umidita_velocita_4
-                    - input_boolean.vmc_master_spia_umidita_velocita_notturna
-                    - >-
-                      input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
-                    - input_boolean.vmc_master_spia_umidita_velocita_freecooling
+                  entity_id: >-
+                    {{ ['input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'input_boolean.vmc_master_spia_umidita_velocita_0',
+                    'input_boolean.vmc_master_spia_umidita_velocita_1', 'input_boolean.vmc_master_spia_umidita_velocita_2',
+                    'input_boolean.vmc_master_spia_umidita_velocita_3', 'input_boolean.vmc_master_spia_umidita_velocita_4',
+                    'input_boolean.vmc_master_spia_umidita_velocita_notturna', 'input_boolean.vmc_master_spia_umidita_velocita_iperventilazione',
+                    'input_boolean.vmc_master_spia_umidita_velocita_freecooling']
+                    | reject('eq', 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max]) | join(',') }}
         alias: Umidità ON Vel. 4 [Spia Umidità ON]
       - conditions:
           - condition: trigger
@@ -43420,21 +43495,18 @@ actions:
                 metadata: {}
                 data: {}
                 target:
-                  entity_id: input_boolean.vmc_master_spia_umidita_velocita_0
+                  entity_id: "{{ 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max] }}"   # 10.3.15 GIRO 9 (QC2 A): PRIMA SEMPRE LA VELOCITA' 0 (LA VELOCITA' SCELTA PRIMA NON SI MEMORIZZAVA)
               - action: input_boolean.turn_off
                 metadata: {}
                 data: {}
                 target:
-                  entity_id:
-                    - input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0
-                    - input_boolean.vmc_master_spia_umidita_velocita_1
-                    - input_boolean.vmc_master_spia_umidita_velocita_2
-                    - input_boolean.vmc_master_spia_umidita_velocita_3
-                    - input_boolean.vmc_master_spia_umidita_velocita_4
-                    - input_boolean.vmc_master_spia_umidita_velocita_notturna
-                    - >-
-                      input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
-                    - input_boolean.vmc_master_spia_umidita_velocita_freecooling
+                  entity_id: >-
+                    {{ ['input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'input_boolean.vmc_master_spia_umidita_velocita_0',
+                    'input_boolean.vmc_master_spia_umidita_velocita_1', 'input_boolean.vmc_master_spia_umidita_velocita_2',
+                    'input_boolean.vmc_master_spia_umidita_velocita_3', 'input_boolean.vmc_master_spia_umidita_velocita_4',
+                    'input_boolean.vmc_master_spia_umidita_velocita_notturna', 'input_boolean.vmc_master_spia_umidita_velocita_iperventilazione',
+                    'input_boolean.vmc_master_spia_umidita_velocita_freecooling']
+                    | reject('eq', 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max]) | join(',') }}
         alias: Umidità ON Vel. Notturna [Spia Umidità ON]
       - conditions:
           - condition: trigger
@@ -43565,21 +43637,18 @@ actions:
                 metadata: {}
                 data: {}
                 target:
-                  entity_id: input_boolean.vmc_master_spia_umidita_velocita_0
+                  entity_id: "{{ 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max] }}"   # 10.3.15 GIRO 9 (QC2 A): PRIMA SEMPRE LA VELOCITA' 0 (LA VELOCITA' SCELTA PRIMA NON SI MEMORIZZAVA)
               - action: input_boolean.turn_off
                 metadata: {}
                 data: {}
                 target:
-                  entity_id:
-                    - input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0
-                    - input_boolean.vmc_master_spia_umidita_velocita_1
-                    - input_boolean.vmc_master_spia_umidita_velocita_2
-                    - input_boolean.vmc_master_spia_umidita_velocita_3
-                    - input_boolean.vmc_master_spia_umidita_velocita_4
-                    - input_boolean.vmc_master_spia_umidita_velocita_notturna
-                    - >-
-                      input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
-                    - input_boolean.vmc_master_spia_umidita_velocita_freecooling
+                  entity_id: >-
+                    {{ ['input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'input_boolean.vmc_master_spia_umidita_velocita_0',
+                    'input_boolean.vmc_master_spia_umidita_velocita_1', 'input_boolean.vmc_master_spia_umidita_velocita_2',
+                    'input_boolean.vmc_master_spia_umidita_velocita_3', 'input_boolean.vmc_master_spia_umidita_velocita_4',
+                    'input_boolean.vmc_master_spia_umidita_velocita_notturna', 'input_boolean.vmc_master_spia_umidita_velocita_iperventilazione',
+                    'input_boolean.vmc_master_spia_umidita_velocita_freecooling']
+                    | reject('eq', 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max]) | join(',') }}
         alias: Umidità ON Vel. Iperventilazione [Spia Umidità ON]
       - conditions:
           - condition: trigger
@@ -43641,21 +43710,18 @@ actions:
                 metadata: {}
                 data: {}
                 target:
-                  entity_id: input_boolean.vmc_master_spia_umidita_velocita_0
+                  entity_id: "{{ 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max] }}"   # 10.3.15 GIRO 9 (QC2 A): PRIMA SEMPRE LA VELOCITA' 0 (LA VELOCITA' SCELTA PRIMA NON SI MEMORIZZAVA)
               - action: input_boolean.turn_off
                 metadata: {}
                 data: {}
                 target:
-                  entity_id:
-                    - input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0
-                    - input_boolean.vmc_master_spia_umidita_velocita_1
-                    - input_boolean.vmc_master_spia_umidita_velocita_2
-                    - input_boolean.vmc_master_spia_umidita_velocita_3
-                    - input_boolean.vmc_master_spia_umidita_velocita_4
-                    - input_boolean.vmc_master_spia_umidita_velocita_notturna
-                    - >-
-                      input_boolean.vmc_master_spia_umidita_velocita_iperventilazione
-                    - input_boolean.vmc_master_spia_umidita_velocita_freecooling
+                  entity_id: >-
+                    {{ ['input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'input_boolean.vmc_master_spia_umidita_velocita_0',
+                    'input_boolean.vmc_master_spia_umidita_velocita_1', 'input_boolean.vmc_master_spia_umidita_velocita_2',
+                    'input_boolean.vmc_master_spia_umidita_velocita_3', 'input_boolean.vmc_master_spia_umidita_velocita_4',
+                    'input_boolean.vmc_master_spia_umidita_velocita_notturna', 'input_boolean.vmc_master_spia_umidita_velocita_iperventilazione',
+                    'input_boolean.vmc_master_spia_umidita_velocita_freecooling']
+                    | reject('eq', 'input_boolean.vmc_master_spia_umidita_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][[qc2_velocita_scelta_prima | int(-1), 0] | max]) | join(',') }}
             else:
               - variables:
                   memoria_umidita_gia_uguale: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_freecooling', 'on') }}"
@@ -43923,6 +43989,45 @@ actions:
                       - condition: template
                         value_template: "{{ trigger.id == 'delta_temp_ON' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' }}"
                 sequence:
+                  - alias: >-
+                      Velocità 1 scelta dall'utente (tenuta il TIMING della memoria) subito dopo un'altra velocità scelta durante
+                      l'allerta, letta e non ancora memorizzata (punto QC2, scelta A, variabile «qc2» in cima alle azioni) -> la
+                      Velocità 1 non cambia la memoria: la velocità scelta prima diventa l'unica memoria del Δ Temp., che il ripristino di
+                      fine allerta rimanda alla VMC (con la Velocità 0 e la Free Cool./Heat. sospesa la ripresa in Free
+                      Cool./Heat. si annulla, come per la Velocità 0 memorizzata durante l'allerta) [Foglio Logiche D6
+                      «SCEGLIERE VELOCITA' 1 NON CAMBIA LA MEMORIA», A29]
+                    if:
+                      - condition: template
+                        value_template: "{{ trigger.id == 'spia_velocita_1_delta_temp' and qc2_velocita_scelta_prima | int(-1) >= 0 }}"   # 10.3.15 GIRO 9 (QC2 A): PRIMA LA MEMORIA RESTAVA QUELLA DI PRIMA DELLA SCELTA
+                    then:
+                      - if:
+                          - condition: template
+                            value_template: >-
+                              {{ qc2_velocita_scelta_prima | int(-1) == 0
+                              and (is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'on')
+                              or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'on')) }}
+                        then:
+                          - action: input_boolean.turn_off
+                            target:
+                              entity_id:
+                                - input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling
+                                - input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating
+                      - action: input_boolean.turn_on
+                        target:
+                          entity_id: "{{ 'input_boolean.vmc_master_spia_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][qc2_velocita_scelta_prima | int] ~ '_delta_temp_verifica_soglia_valore' }}"
+                      - action: input_boolean.turn_off
+                        target:
+                          entity_id: >-
+                            {{ ['input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore',
+                            'input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore',
+                            'input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore',
+                            'input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore',
+                            'input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore',
+                            'input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore',
+                            'input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore',
+                            'input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore']
+                            | reject('eq', 'input_boolean.vmc_master_spia_velocita_' ~ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][qc2_velocita_scelta_prima | int] ~ '_delta_temp_verifica_soglia_valore')
+                            | join(',') }}
                   - alias: >-
                       Verifica se mettere la Spia Δ Temp. > 23 [°C]  Velocità 1
                       su ON o su OFF in funzione della Velocità Precedentemente
