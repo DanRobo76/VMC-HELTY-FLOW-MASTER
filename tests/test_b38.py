@@ -97,7 +97,9 @@ def test_rilettura_prima_della_guardia_per_tutte_le_attese() -> None:
     assert condizione.count("trigger.id") == 1
     assert "and not (trigger.id == 'umidita_off_con_inquinanti_partenza_velocita_0' and not (" in condizione
     assert "ON-Line" in condizione
-    passi = rilettura["then"]
+    # 10.3.15 giro 9: il primo passo è la variabile del punto QC5 («qc5_ora_dello_scadere»), poi la rilettura
+    assert "qc5_ora_dello_scadere" in rilettura["then"][0]["variables"]
+    passi = rilettura["then"][1:]
     assert passi[0]["action"] == "homeassistant.update_entity" and passi[0]["target"]["entity_id"] == GREZZA
     ciclo = passi[1]["repeat"]
     attesa = ciclo["while"][0]["value_template"]
@@ -266,7 +268,7 @@ async def test_rimando_comandi_in_viaggio(hass: HomeAssistant) -> None:
 async def test_rilettura_aspetta_solo_un_comando_in_viaggio(hass: HomeAssistant) -> None:
     """Si aspetta solo se l'ultimo comando (dell'automazione o un tasto della finestra Telecomando) è diverso dalla lettura, mandato da
     meno di 12 s e non ancora letto dopo l'invio; un comando già letto e poi cambiato dall'App non fa aspettare."""
-    attesa = Template(_automazione()["actions"][0]["then"][1]["repeat"]["while"][0]["value_template"], hass)
+    attesa = Template(_automazione()["actions"][0]["then"][2]["repeat"]["while"][0]["value_template"], hass)
     ora = dt_util.utcnow().timestamp()
 
     def aspetta(lettura: str, comandi: dict[int, float], letture: dict[int, float], scelta: str = "") -> bool:

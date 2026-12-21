@@ -316,7 +316,7 @@ async def test_guardia_b38_velocita_0_nello_stesso_decimo(hass: HomeAssistant, s
     hass.states.async_set(SCELTA, f"{scelta}|{round(ora + dopo, 1)}|scheda")
     hass.states.async_set(GREZZA, "VMGO,00000", timestamp=ora + 1)
     hass.states.async_set("sensor.vmc_master_status_ip_interfaccia", "ON-Line")
-    variabili = {"repeat": {"index": 1, "first": True}}
+    variabili = {"repeat": {"index": 1, "first": True}, "qc5_ora_dello_scadere": 0}  # 10.3.15 giro 9: punto QC5
     assert _rendi(hass, _guardia_b38(), variabili).strip().lower() == str(rilegge).lower()
 
 

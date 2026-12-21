@@ -74,7 +74,7 @@ def _aspetta(hass: HomeAssistant, freezer, evento: str, codice: str, prima: floa
     _alle(hass, UMIDITA_DA_0, "off", adesso - 1000)
     _alle(hass, UMIDITA_MANTENUTA_0, "off", adesso - 1000)
     trigger = {"platform": "template", "id": evento, "for": timedelta(seconds=8)}
-    return _rendi(hass, _rilettura(), {"trigger": trigger, "repeat": {"index": 1}}).strip().lower() == "true"
+    return _rendi(hass, _rilettura(), {"trigger": trigger, "repeat": {"index": 1}, "qc5_ora_dello_scadere": 0}).strip().lower() == "true"
 
 
 @pytest.mark.parametrize("evento", [AVVIO_INQUINANTI, AVVIO_UMIDITA_ID])

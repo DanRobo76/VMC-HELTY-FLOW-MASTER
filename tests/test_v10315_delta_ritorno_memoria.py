@@ -99,7 +99,7 @@ def _aspetta(hass: HomeAssistant, freezer, evento: str, *, comando: int, letta: 
     codice = scelta if scelta is not None else f"0000{letta}"
     hass.states.async_set(SCELTA, f"{codice}|{round(invio + scelta_dopo, 1)}|{fonte}")
     trigger = {"platform": "template", "id": evento, "for": timedelta(seconds=attesa)}
-    return _rendi(hass, _rilettura(), {"trigger": trigger, "repeat": {"index": indice}}).strip().lower() == "true"
+    return _rendi(hass, _rilettura(), {"trigger": trigger, "repeat": {"index": indice}, "qc5_ora_dello_scadere": 0}).strip().lower() == "true"
 
 
 # --------------------------------------------------------------------------------------------- 1. Δ Temp.: rilievo

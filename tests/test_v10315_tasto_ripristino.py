@@ -367,7 +367,7 @@ def _aspetta(hass: HomeAssistant, freezer, evento: str, codice: str, decimi: int
     _alle(hass, UMIDITA_DA_0, "on" if umidita_da_0 else "off", adesso - 1000)
     _alle(hass, UMIDITA_MANTENUTA_0, "off", adesso - 1000)
     trigger = {"platform": "template", "id": evento, "for": timedelta(seconds=4)}
-    return _rendi(hass, _rilettura(), {"trigger": trigger, "repeat": {"index": 1}}).strip().lower() == "true"
+    return _rendi(hass, _rilettura(), {"trigger": trigger, "repeat": {"index": 1}, "qc5_ora_dello_scadere": 0}).strip().lower() == "true"
 
 
 @pytest.mark.parametrize(("evento", "codice"), [
@@ -421,4 +421,4 @@ async def test_regola_rilettura_senza_trigger_come_prima(hass: HomeAssistant) ->
     hass.states.async_set(LETTURE, "|".join(str(adesso - 100) for _ in range(8)))
     hass.states.async_set(SCELTA, f"00001|{round(adesso, 1)}|scheda")
     assert Template(_rilettura(), hass).async_render({"repeat": {"index": 1}}) is True
-    assert _rendi(hass, _rilettura(), {"repeat": {"index": 1}}).strip().lower() == "true"
+    assert _rendi(hass, _rilettura(), {"repeat": {"index": 1}, "qc5_ora_dello_scadere": 0}).strip().lower() == "true"
