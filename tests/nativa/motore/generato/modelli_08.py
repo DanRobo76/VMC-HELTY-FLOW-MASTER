@@ -9,6 +9,13 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
+def m0659(c, V):
+    # {{ not (states('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia') == 'on' ...
+    _o = []
+    _o.append(J.testo((not ((c.states(c.N('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia')) == 'on') and ((((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) != 'ON-Line') or (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) == 'Non disponibile')) or (c.states(c.N('input_boolean.vmc_master_spia_velocita_0')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_velocita_1')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_velocita_2')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_velocita_3')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_velocita_4')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')) == 'on')) or (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling')) == 'on'))))))
+    return ''.join(_o)
+
+
 def m0660(c, V):
     # {{ is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on') and (is_state('sensor.vmc_...
     _o = []

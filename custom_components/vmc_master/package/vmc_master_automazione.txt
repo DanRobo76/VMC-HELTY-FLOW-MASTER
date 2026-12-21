@@ -11709,6 +11709,10 @@ actions:
       Velocità 0), senza altre allerte in corso -> è un'altra velocità scelta durante l'attesa della ripresa: la ripresa in
       Free Cool./Heat. si annulla (Spie Free Heating e Free Cooling spente) e l'allerta parte dalla Velocità 1 come velocità
       in uso, che resta a fine allerta [Foglio Logiche A29 «UN'ALTRA VELOCITA' SCELTA ... ANNULLA LA RIPRESA»]. Con
+      l'Umidità in corso all'avvio degli Inquinanti vale lo stesso (priorità più alta, regola del 25-11-2026), salvo la
+      Velocità 1 data dall'Umidità con la Free sospesa [Nota 3] (memoria Free Cooling dell'Umidità, o memoria Velocità 0
+      con [Set Velocità Umidità di Avvio] su Free Cool./Heat.; non con l'avvio su Velocità 0, regola 21-11-2026): la VMC
+      è già a Velocità 1 e non cambia nulla (E6). Con
       «qd7» = 'B' la Velocità 1 scelta nell'attesa dell'avvio dell'allerta è la sua velocità [Nota 3] e non cambia nulla
       (E6, E15/E19, G19): vale solo quella scelta prima dell'attesa
     if:
@@ -11733,7 +11737,9 @@ actions:
           and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off')
           and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off')
           and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'off')
-          and (trigger.id == 'spia_umidita_on' or is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'off')) }}
+          and (trigger.id == 'spia_umidita_on' or states('input_select.vmc_master_speed_umidita') == 'Velocità 0'
+          or not (is_state('input_boolean.vmc_master_spia_umidita_velocita_freecooling', 'on')
+          or (is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and states('input_select.vmc_master_speed_umidita') == 'Free Cool./Heat.'))) }}
     then:
       - action: input_boolean.turn_off
         target:

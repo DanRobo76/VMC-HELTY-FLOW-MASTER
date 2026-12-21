@@ -608,7 +608,11 @@ CLASSE_A = {
     # copie speciali (V0/V1/Free): tolti i 135 passi i conteggi tornano quelli della b38 (11, 16, 20, 21, 59), prova
     # rifatta dopo l'«else» che annulla il comando più vecchio (prima il passo di «Rip. Vel. X No PdR se Spia Inquinanti
     # ON» cadeva in un gruppo già contato)
-    "[ramo d'azione] PdR Vel. X -> Imposta Velocità 0": 13,
+    # 10.3.15 giro 7 (g7-f, D-F4, Foglio A23 ultimo capoverso e F6): 13 -> 18 (72 -> 88 pezzi), solo nella copia Velocità 1
+    # la variabile ``ripartenza_vmc`` (Velocità 1 letta subito dopo una lettura fallita, con la velocità di prima già
+    # memorizzata dal Lim. Δ PdR: è la ripartenza della VMC, vale come un Black-Out) e il passo che non porta la memoria
+    # del PdR a Velocità 1 in quel caso: la ripartenza della VMC dopo un'interruzione è sempre a Velocità 1
+    "[ramo d'azione] PdR Vel. X -> Imposta Velocità 0": 18,
     "[ramo d'azione] PdR Vel. X se Spia Inquinanti ON": 18,
     "[trigger] Rip. Vel. X No PdR": 2,
     # 10.3.15 giro 5 (g5-qb9, QB9 proposta A): 22 -> 19, tolto dai 7 rami (non dalla Velocità 0, che non l'aveva) il
@@ -653,10 +657,16 @@ CLASSE_A = {
     # b36 (b36-umi): 7 -> 11, protezione della scelta con esclusioni proprie nei casi Velocità 0, 1 e Free Cooling
     # 10.3.14 (audit C1-N6, gemella nell'Umidità): 11 -> 13, solo il caso Velocità 0 (Umidità partita da ferma) ha la
     # variabile ``scelta_negli_ultimi_secondi`` e la condizione con la scelta coperta dal comando di avvio in viaggio
-    "[opzioni annidate] automazione «spia_umidita_off»: «Velocità 0»": 13,
+    # 10.3.15 giro 7 (g7-d, D-G3, Foglio A21, A27 N.B., G14-G18): 13 -> 14 (44 -> 48 pezzi), solo l'opzione della memoria
+    # Free Cooling ha la variabile ``velocita_1_della_free_sospesa`` (la Velocità 1 è quella dell'Umidità [Nota 3] solo
+    # con la Free sospesa durante l'Umidità) e la usa nella sua protezione della scelta
+    "[opzioni annidate] automazione «spia_umidita_off»: «Velocità 0»": 14,
     # b40 (free_v0, decisione 1 del 23-11-2026): 6 -> 8, solo l'opzione Velocità 0 annulla la ripresa Free (le altre
     # velocità scelte la annullano già a fine allerta con il trigger «Cambio Velocità quanto Spia ... - Inquinanti OFF»)
-    "[opzioni annidate] automazione «delta_temp_ON» (+8 trigger): «Velocità 0»": 8,
+    # 10.3.15 giro 7 (g7-d, D-G2, Foglio D6 e A29): 8 -> 10 (17 -> 30 pezzi), solo l'opzione Velocità 0 (avvio del Δ Temp.
+    # dalla VMC ferma) ha l'uscita della Velocità 0 scelta con la Free sospesa nell'«until» del ciclo e nella sua copia
+    # «Comando non confermato», e il passo dopo il ciclo che annulla subito la ripresa
+    "[opzioni annidate] automazione «delta_temp_ON» (+8 trigger): «Velocità 0»": 10,
     "[opzioni annidate] automazione «delta_temp_OFF»: «Spia Velocità 0 per Δ Temp. > 23 [°C]»": 3,
     "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «opzione 0»": 7,
     "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «opzione 0»": 7,
