@@ -282,7 +282,7 @@ def _finali(c, rd, cf, t, F):
     s = sospesa(c, rd, t, cf)
     if cc == 7:
         return [(fin0, None, 'D_SCELTA_FREE')]
-    if A == 'UMID' and fase == 'attesa_fine' and sospesa(c, rd, c['t_on'], cf) and cc == (0 if c['avvio'] == 0 else 1):
+    if A == 'UMID' and fase == 'attesa_fine' and sospesa(c, rd, c['t_on'], cf) and sospesa(c, rd, t, cf) and cc == (0 if c['avvio'] == 0 else 1):
         # decisione 11, A27 N.B. «SALVO LA VELOCITA' DELL'ALLERTA SCELTA NELL'ATTESA DELLA FINE DI ... UMIDITA'»: con
         # l'Umidita' partita con la Free sospesa la sua velocita' e' 1 [NOTA 3] (0 con l'avvio su Velocita' 0, A21)
         return [(fin0, None, 'decisione 11')]
@@ -323,6 +323,14 @@ def finali(c, rd, cf, F):
     for lo, hi, v in cf:
         if lo - M.EPS <= t <= hi + TOLF + c['L']:
             out += _finali(c, rd, cf, lo - 1e-3, F) + _finali(c, rd, cf, hi + TOLF + c['L'] + 1e-3, F)
+    # punto 9 del 16-12 (secondo insieme, deciso; R_P9_avvio di modello.py), giro 8 (g8-d2): tasto della finestra
+    # Telecomando con la velocita' dell'allerta nello stesso istante in cui parte l'allerta con attesa d'avvio: vale come
+    # velocita' in uso, a fine allerta resta (anche con la Free sospesa: i 16 casi del controllo completo di QD4)
+    if c['A'] in ('DELTA', 'CO2', 'PDR', 'UMID') and src == 'card_u' and abs(t - c['t_a']) < 1e-6:
+        v_prima = bersaglio(c, rd, c['t_a'] - 1e-3, cf)
+        v_all = bersaglio(c, rd, c['t_a'] + 1e-6, cf)
+        if c['c'] == v_all and c['c'] != v_prima:
+            out.append((c['c'], None, 'punto 9'))
     # decisione 7: tasto della finestra Telecomando nello stesso decimo del ripristino di fine allerta: vale il tasto
     if c['A'] != 'NESSUNA' and src == 'card_u' and c['t_e'] - M.DEC - M.EPS <= t < c['t_e'] + M.EPS:
         out.append((c['c'], None, 'decisione 7'))

@@ -174,7 +174,7 @@ SCELTE = {
         scelta='A', stato=PROPOSTA, principale='A', etichette={'QD4': 'B'},
         motivo='giro 8: A e\' la cella scritta per questo caso (E6 «SCEGLIERE VELOCITA\' 1 CON LA VMC GIA\' A VELOCITA\' 1 '
                '(ALLERTA PARTITA DA VELOCITA\' 0) NON CAMBIA NULLA»); A29 parla di «UN\'ALTRA VELOCITA\'», qui la '
-               'velocita\' e\' la stessa. Nell\'intera classe (run 49964071168) il codice fa B in 16 casi (da correggere)',
+               'velocita\' e\' la stessa. I 16 casi del controllo completo (run 49964071168) sono il tasto Velocita\' 1 nello stesso istante dell\'avvio: li decide il punto 9 (velocita\' in uso, resta 1), non QD4 (g8-d2)',
         opzioni={'A': 'Velocita\' 1 scelta con la Free sospesa durante gli Inquinanti o l\'Umidita\' e la VMC gia\' a '
                       'Velocita\' 1 [NOTA 3]: non cambia nulla (E6, A21): a fine allerta torna la Free sospesa (VMC '
                       'ferma) o la ripresa',
