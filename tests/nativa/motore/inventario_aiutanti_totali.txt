@@ -55,9 +55,9 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 5399 in tutto, 1275 testi distinti
+  modelli: 5400 in tutto, 1276 testi distinti
     2680  condizione
-    1170  variabili
+    1171  variabili
      594  pausa
      433  trigger
      273  dati del servizio
@@ -67,7 +67,7 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22360  states
+   22361  states
     5269  is_state
     3556  now
     2469  as_timestamp
@@ -82,9 +82,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 30153
+  totale: 30154
   per tipo di lettura:
-     22022  states()
+     22023  states()
       5230  is_state()
       1915  states.dominio.oggetto
        784  state_attr()
@@ -94,7 +94,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      18423  condizione
      10275  trigger
-       662  variabili
+       663  variabili
        229  pausa
        206  bersaglio del servizio
        192  dati del servizio
@@ -106,7 +106,7 @@ Letture nei modelli (entity_id costante)
       7032  altre entità del package: template sensor
       2659  altre entità del package: sensor tcp
       2235  aiutanti: input_number
-      1192  aiutanti: input_text
+      1193  aiutanti: input_text
        812  altre entità del package: template binary_sensor
        282  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -425,11 +425,11 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1183  (states()=1182; states.dominio.oggetto=1)
-      per posizione: azioni=191; condizione=943; trigger=49
+    letture: 1184  (states()=1183; states.dominio.oggetto=1)
+      per posizione: azioni=192; condizione=943; trigger=49
       states.dominio.oggetto: last_changed=1
       usi del valore letto:
-          1135  states() .split('|')
+          1136  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()
@@ -797,13 +797,13 @@ Entity_id e nomi di servizio dinamici
         43  nome non di entità
         25  nome
   catene da trigger/this/repeat/wait/context:
-       225  trigger.id
+       226  trigger.id
         27  trigger.to_state.state
         25  trigger.entity_id
         24  trigger.to_state.last_changed
+        19  trigger.to_state.state.split
         18  trigger.from_state
-        18  trigger.to_state.state.split
-        17  trigger.to_state
+        18  trigger.to_state
         12  repeat.index
         10  trigger.platform
          8  repeat.item
