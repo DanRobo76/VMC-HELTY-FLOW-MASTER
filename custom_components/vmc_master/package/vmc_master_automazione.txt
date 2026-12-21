@@ -12009,6 +12009,52 @@ actions:
                     'input_boolean.vmc_master_spia_velocita_iperventilazione', 'input_boolean.vmc_master_spia_velocita_freecooling']
                     | reject('eq', 'input_boolean.vmc_master_spia_velocita_' ~ comando_tenuto | replace('velocita_', '')) | join(',') }}
               - stop: Velocità scelta dall'utente durante l'allerta mantenuta (Black-Out)
+  - variables:
+      umidita_velocita_di_avvio: >-                                             # 10.3.15 GIRO 8 (G4, QC3): PRIMA LA VELOCITA' DI AVVIO SCELTA CON LA VELOCITA' 0 MEMORIZZATA NON CAMBIAVA NULLA ANCHE CON L'UMIDITA' PARTITA IN MOTO, E CON L'UMIDITA' PARTITA DA 0 E UN'ALTRA VELOCITA' MEMORIZZATA ERA UNA VELOCITA' CAMBIATA
+        {%- set qc3 = 'A' -%}
+        {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
+        {%- set uguale = avvio == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
+              or (avvio == 'Free Cool./Heat.' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') in ['Free Cooling', 'Free Heating', 'Free Cool./Heat.']) -%}
+        {%- if trigger.id not in ['umidita_velocita_1', 'umidita_velocita_2', 'umidita_velocita_3', 'umidita_velocita_4', 'umidita_velocita_notturna', 'umidita_velocita_iperventilazione', 'umidita_velocita_free_cooling', 'spia_umidita_off'] or not uguale -%}
+          diversa
+        {%- else -%}
+          {%- set t0 = as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) -%}
+          {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+          {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+          {%- set nomi = ['Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cool./Heat.'] -%}
+          {%- set ns = namespace(moto=false) -%}
+          {%- for m in [states.input_boolean.vmc_master_spia_umidita_velocita_1, states.input_boolean.vmc_master_spia_umidita_velocita_2,
+                states.input_boolean.vmc_master_spia_umidita_velocita_3, states.input_boolean.vmc_master_spia_umidita_velocita_4,
+                states.input_boolean.vmc_master_spia_umidita_velocita_iperventilazione, states.input_boolean.vmc_master_spia_umidita_velocita_notturna,
+                states.input_boolean.vmc_master_spia_umidita_velocita_freecooling] -%}
+            {%- if m is not none and as_timestamp(m.last_changed, 0) >= t0 - 1
+                  and (nomi[loop.index0] == avvio or (r | length == 8 and r[loop.index] | float(0) < t0)
+                  or (c | length == 8 and (c[loop.index] | float(0) - t0) | abs <= 1)) -%}
+              {%- set ns.moto = true -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if ns.moto -%}
+            cambiata
+          {%- elif is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') -%}
+            avvio_da_0
+          {%- else -%}
+            {{ 'nulla' if qc3 == 'A' else 'cambiata' }}
+          {%- endif -%}
+        {%- endif -%}
+    alias: >-
+      Punti G4 e QC3 (si sceglie QUI, variabile «qc3»): velocità di avvio dell'Umidità letta dopo il TIMING della memoria
+      (velocità scelta dall'utente o comando di avvio). Umidità partita in moto (all'avvio la memoria dell'Umidità è la
+      velocità in uso, accesa all'avvio senza che la VMC ci passi dopo, o con il comando dell'avvio a quella velocità,
+      che può arrivare dopo una scelta con una VMC lenta; per la velocità di avvio basta la memoria cambiata
+      dopo l'avvio, perché con l'Umidità partita da 0 la sua memoria non si accende mai) -> «cambiata»: è una velocità
+      cambiata, memorizzata e mantenuta anche dopo la Velocità 0 memorizzata [Foglio Logiche A21 «SE DURANTE L'ALLERTA SI
+      CAMBIA VELOCITA', LA NUOVA VELOCITA' VIENE MEMORIZZATA ... E MANTENUTA»]. Umidità partita da 0 con la memoria a 0
+      -> «avvio_da_0»: non cambia nulla, a fine Umidità Velocità 0 (come prima). Umidità partita da 0 con un'altra
+      velocità memorizzata -> con «qc3» = 'A' (proposta) «nulla»: la velocità di avvio non cambia nulla e a fine Umidità
+      torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]; con 'B' è una
+      velocità cambiata e memorizzata (come prima). Anche alla fine dell'Umidità (evento «Spia Umidità OFF»): con «nulla»
+      la VMC alla velocità di avvio non è una velocità scelta negli ultimi secondi e il ripristino rimanda la velocità
+      memorizzata. Altre velocità o altri eventi -> «diversa» (niente cambia)
   - choose:
       - conditions:
           - condition: trigger
@@ -31581,8 +31627,93 @@ actions:
             id:
               - spia_velocita_1_inquinanti_co2_voc
         sequence:
+          - variables:
+              qc6_velocita_1_cambiata: >-                                       # 10.3.15 GIRO 8 (QC6 A, G3): PRIMA LA VELOCITA' 1 SCELTA CON LA VMC A UN'ALTRA VELOCITA' (O FERMA) TORNAVA ALLA MEMORIA DELL'AVVIO DA 0 E A FINE ALLERTA LA VMC SI FERMAVA
+                {%- set qc6 = 'A' -%}
+                {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', ''] -%}
+                {%- set ts = s[1] | float(0) -%}
+                {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+                {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                {%- set ns = namespace(t=0, v=-1) -%}
+                {%- for x in (r if r | length == 8 else []) -%}
+                  {%- if ns.t < x | float(0) < ts -%}{%- set ns.t = x | float(0) -%}{%- set ns.v = loop.index0 -%}{%- endif -%}
+                {%- endfor -%}
+                {%- for x in (c if c | length == 8 else []) -%}
+                  {%- if ns.t <= x | float(0) <= ts -%}{%- set ns.t = x | float(0) -%}{%- set ns.v = loop.index0 -%}{%- endif -%}
+                {%- endfor -%}
+                {{ qc6 == 'A' and s[0] == '00001' and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')
+                and ts >= (as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0.last_changed, 0) | round(1))
+                and ns.v >= 0 and ns.v != 1 }}
+            alias: >-
+              Punto QC6 (si sceglie QUI, variabile «qc6»; scelta A, proposta): Inquinanti partiti da Velocità 0, ultima
+              scelta del Registro Comandi e Scelte = Velocità 1, fatta dopo l'avvio degli Inquinanti con la VMC a un'altra
+              velocità o ferma (l'ultimo passaggio letto o l'ultimo comando dell'automazione prima della scelta non è la
+              Velocità 1: per esempio un'altra velocità scelta, memorizzata o no, o la Velocità 0 prima del riavvio) -> è
+              una velocità cambiata: viene memorizzata e mantenuta anche a fine allerta; l'eccezione «non cambia nulla» vale
+              solo con la VMC già a Velocità 1 (anche con il comando di avvio degli Inquinanti ancora in viaggio). Con «qc6» =
+              'B' la Velocità 1 torna alla memoria dell'avvio da 0 (a fine allerta Velocità 0) [Foglio Logiche E6, E7 NOTA 1]
           - alias: 4 Casistiche
             choose:
+              - conditions:
+                  - condition: template
+                    value_template: "{{ qc6_velocita_1_cambiata and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'on') }}"   # 10.3.15 GIRO 8 (QC6 A): VELOCITA' 1 CAMBIATA CON GLI INQUINANTI PARTITI DA VELOCITA' 0
+                sequence:
+                  - metadata: {}
+                    data: {}
+                    target:
+                      entity_id: input_boolean.vmc_master_spia_velocita_1_co2_o_voc
+                    action: input_boolean.turn_on
+                  - repeat:
+                      sequence:
+                        - data: {}
+                          target:
+                            entity_id:
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr
+                              - >-
+                                input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_0_co2_o_voc
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_2_co2_o_voc
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_3_co2_o_voc
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_4_co2_o_voc
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc
+                              - >-
+                                input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc
+                          action: input_boolean.turn_off
+                      until:
+                        - condition: template
+                          value_template: >-
+                            {{states('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')=='off'
+                            and
+                            states('input_boolean.vmc_master_spia_velocita_0_co2_o_voc')=='off'
+                            and
+                            states('input_boolean.vmc_master_spia_velocita_2_co2_o_voc')=='off'
+                            and
+                            states('input_boolean.vmc_master_spia_velocita_3_co2_o_voc')=='off'
+                            and
+                            states('input_boolean.vmc_master_spia_velocita_4_co2_o_voc')=='off'
+                            and
+                            states('input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc')=='off'
+                            and
+                            states('input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc')=='off'
+                            and
+                            states('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc')=='off'
+                            and
+                            states('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr')=='off'}}
+                  - metadata: {}
+                    data: {}
+                    action: shell_command.vmc_master_velocita_1
+                alias: >-
+                  Velocità 1 scelta dall'utente con la VMC a un'altra velocità, Inquinanti partiti da Velocità 0 (punto
+                  QC6, scelta A) -> memoria Inquinanti Velocità 1 e niente ritorno a Velocità 0 a fine allerta [Foglio
+                  Logiche E6]
               - conditions:
                   - condition: template
                     value_template: >-
@@ -41652,7 +41783,7 @@ actions:
                       velocità memorizzata (Velocità 1): ogni altra velocità valida è una scelta dell'utente
                     if:
                       - condition: template
-                        value_template: "{{ vel_prima_del_comando in ['Velocità 0', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] }}"
+                        value_template: "{{ umidita_velocita_di_avvio != 'nulla' and vel_prima_del_comando in ['Velocità 0', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] }}"   # 10.3.15 GIRO 8 (QC3 A): PRIMA LA VELOCITA' DI AVVIO NON MEMORIZZATA (CHE NON CAMBIA NULLA) RESTAVA A FINE UMIDITA' COME UNA SCELTA DEGLI ULTIMI SECONDI
                     then:
                       - stop: Velocità scelta dall'utente durante l'allerta Umidità mantenuta
                   - repeat:
@@ -41747,7 +41878,7 @@ actions:
                       velocità memorizzata (Velocità 2): ogni altra velocità valida è una scelta dell'utente
                     if:
                       - condition: template
-                        value_template: "{{ vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] }}"
+                        value_template: "{{ umidita_velocita_di_avvio != 'nulla' and vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] }}"   # 10.3.15 GIRO 8 (QC3 A): PRIMA LA VELOCITA' DI AVVIO NON MEMORIZZATA (CHE NON CAMBIA NULLA) RESTAVA A FINE UMIDITA' COME UNA SCELTA DEGLI ULTIMI SECONDI
                     then:
                       - stop: Velocità scelta dall'utente durante l'allerta Umidità mantenuta
                   - repeat:
@@ -41842,7 +41973,7 @@ actions:
                       velocità memorizzata (Velocità 3): ogni altra velocità valida è una scelta dell'utente
                     if:
                       - condition: template
-                        value_template: "{{ vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] }}"
+                        value_template: "{{ umidita_velocita_di_avvio != 'nulla' and vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] }}"   # 10.3.15 GIRO 8 (QC3 A): PRIMA LA VELOCITA' DI AVVIO NON MEMORIZZATA (CHE NON CAMBIA NULLA) RESTAVA A FINE UMIDITA' COME UNA SCELTA DEGLI ULTIMI SECONDI
                     then:
                       - stop: Velocità scelta dall'utente durante l'allerta Umidità mantenuta
                   - repeat:
@@ -41937,7 +42068,7 @@ actions:
                       velocità memorizzata (Velocità 4): ogni altra velocità valida è una scelta dell'utente
                     if:
                       - condition: template
-                        value_template: "{{ vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Notturna', 'Iperventilazione', 'Free Cooling'] }}"
+                        value_template: "{{ umidita_velocita_di_avvio != 'nulla' and vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Notturna', 'Iperventilazione', 'Free Cooling'] }}"   # 10.3.15 GIRO 8 (QC3 A): PRIMA LA VELOCITA' DI AVVIO NON MEMORIZZATA (CHE NON CAMBIA NULLA) RESTAVA A FINE UMIDITA' COME UNA SCELTA DEGLI ULTIMI SECONDI
                     then:
                       - stop: Velocità scelta dall'utente durante l'allerta Umidità mantenuta
                   - repeat:
@@ -42032,7 +42163,7 @@ actions:
                       velocità memorizzata (Notturna): ogni altra velocità valida è una scelta dell'utente
                     if:
                       - condition: template
-                        value_template: "{{ vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Free Cooling'] }}"
+                        value_template: "{{ umidita_velocita_di_avvio != 'nulla' and vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Free Cooling'] }}"   # 10.3.15 GIRO 8 (QC3 A): PRIMA LA VELOCITA' DI AVVIO NON MEMORIZZATA (CHE NON CAMBIA NULLA) RESTAVA A FINE UMIDITA' COME UNA SCELTA DEGLI ULTIMI SECONDI
                     then:
                       - stop: Velocità scelta dall'utente durante l'allerta Umidità mantenuta
                   - repeat:
@@ -42143,7 +42274,7 @@ actions:
                       poi la ripresa in Free Cool./Heat. [Foglio Logiche A29]
                     if:
                       - condition: template
-                        value_template: "{{ vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione'] and not (vel_prima_del_comando == 'Velocità 0' and (states('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling') == 'on' or states('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating') == 'on')) and not (vel_prima_del_comando == 'Velocità 1' and states('input_select.vmc_master_speed_umidita') != 'Velocità 0' and velocita_1_della_free_sospesa) }}"
+                        value_template: "{{ umidita_velocita_di_avvio != 'nulla' and vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione'] and not (vel_prima_del_comando == 'Velocità 0' and (states('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling') == 'on' or states('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating') == 'on')) and not (vel_prima_del_comando == 'Velocità 1' and states('input_select.vmc_master_speed_umidita') != 'Velocità 0' and velocita_1_della_free_sospesa) }}"   # 10.3.15 GIRO 8 (QC3 A): PRIMA LA VELOCITA' DI AVVIO NON MEMORIZZATA (CHE NON CAMBIA NULLA) RESTAVA A FINE UMIDITA' COME UNA SCELTA DEGLI ULTIMI SECONDI
                     then:
                       - stop: Velocità scelta dall'utente durante l'allerta Umidità mantenuta
                   - repeat:
@@ -42247,7 +42378,7 @@ actions:
                       velocità memorizzata (Iperventilazione): ogni altra velocità valida è una scelta dell'utente
                     if:
                       - condition: template
-                        value_template: "{{ vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Free Cooling'] }}"
+                        value_template: "{{ umidita_velocita_di_avvio != 'nulla' and vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Free Cooling'] }}"   # 10.3.15 GIRO 8 (QC3 A): PRIMA LA VELOCITA' DI AVVIO NON MEMORIZZATA (CHE NON CAMBIA NULLA) RESTAVA A FINE UMIDITA' COME UNA SCELTA DEGLI ULTIMI SECONDI
                     then:
                       - stop: Velocità scelta dall'utente durante l'allerta Umidità mantenuta
                   - repeat:
@@ -42511,6 +42642,12 @@ actions:
               ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
             condition: template
             value_template: "{{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off') and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta' and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) }}"
+          - alias: >-
+              Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3,
+              scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la
+              velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]
+            condition: template
+            value_template: "{{ umidita_velocita_di_avvio != 'nulla' }}"       # 10.3.15 GIRO 8 (QC3 A): PRIMA ERA UNA VELOCITA' CAMBIATA E MEMORIZZATA
           - choose:
               - conditions:
                   - alias: >-
@@ -42611,8 +42748,8 @@ actions:
                       locità Umidità != Free Cool./Heat. E Seletore Velocità
                       Umidità != Velocità 1
                     condition: template
-                    value_template: >-
-                      {{states('input_select.vmc_master_speed_umidita')!=states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') or not is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}
+                    value_template: >-                                                  # 10.3.15 GIRO 8 (G4): PRIMA LA VELOCITA' DI AVVIO CON LA SPIA UMIDITA' VELOCITA' 0 ACCESA NON CAMBIAVA NULLA ANCHE CON L'UMIDITA' PARTITA IN MOTO
+                      {{ umidita_velocita_di_avvio != 'avvio_da_0' }}
                 sequence:
                   - variables:
                       memoria_umidita_gia_uguale: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_1', 'on') }}"
@@ -42764,10 +42901,16 @@ actions:
               ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
             condition: template
             value_template: "{{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off') and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta' and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) }}"
+          - alias: >-
+              Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3,
+              scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la
+              velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]
+            condition: template
+            value_template: "{{ umidita_velocita_di_avvio != 'nulla' }}"       # 10.3.15 GIRO 8 (QC3 A): PRIMA ERA UNA VELOCITA' CAMBIATA E MEMORIZZATA
           - if:
               - condition: template
-                value_template: >-
-                  {{states('input_select.vmc_master_speed_umidita')!=states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') or not is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}
+                value_template: >-                                                  # 10.3.15 GIRO 8 (G4): PRIMA LA VELOCITA' DI AVVIO CON LA SPIA UMIDITA' VELOCITA' 0 ACCESA NON CAMBIAVA NULLA ANCHE CON L'UMIDITA' PARTITA IN MOTO
+                  {{ umidita_velocita_di_avvio != 'avvio_da_0' }}
                 enabled: true
             then:
               - variables:
@@ -42903,10 +43046,16 @@ actions:
               ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
             condition: template
             value_template: "{{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off') and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta' and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) }}"
+          - alias: >-
+              Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3,
+              scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la
+              velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]
+            condition: template
+            value_template: "{{ umidita_velocita_di_avvio != 'nulla' }}"       # 10.3.15 GIRO 8 (QC3 A): PRIMA ERA UNA VELOCITA' CAMBIATA E MEMORIZZATA
           - if:
               - condition: template
-                value_template: >-
-                  {{states('input_select.vmc_master_speed_umidita')!=states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') or not is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}
+                value_template: >-                                                  # 10.3.15 GIRO 8 (G4): PRIMA LA VELOCITA' DI AVVIO CON LA SPIA UMIDITA' VELOCITA' 0 ACCESA NON CAMBIAVA NULLA ANCHE CON L'UMIDITA' PARTITA IN MOTO
+                  {{ umidita_velocita_di_avvio != 'avvio_da_0' }}
                 enabled: true
             then:
               - variables:
@@ -43042,10 +43191,16 @@ actions:
               ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
             condition: template
             value_template: "{{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off') and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta' and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) }}"
+          - alias: >-
+              Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3,
+              scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la
+              velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]
+            condition: template
+            value_template: "{{ umidita_velocita_di_avvio != 'nulla' }}"       # 10.3.15 GIRO 8 (QC3 A): PRIMA ERA UNA VELOCITA' CAMBIATA E MEMORIZZATA
           - if:
               - condition: template
-                value_template: >-
-                  {{states('input_select.vmc_master_speed_umidita')!=states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') or not is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}
+                value_template: >-                                                  # 10.3.15 GIRO 8 (G4): PRIMA LA VELOCITA' DI AVVIO CON LA SPIA UMIDITA' VELOCITA' 0 ACCESA NON CAMBIAVA NULLA ANCHE CON L'UMIDITA' PARTITA IN MOTO
+                  {{ umidita_velocita_di_avvio != 'avvio_da_0' }}
                 enabled: true
             then:
               - variables:
@@ -43181,10 +43336,16 @@ actions:
               ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
             condition: template
             value_template: "{{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off') and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta' and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) }}"
+          - alias: >-
+              Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3,
+              scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la
+              velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]
+            condition: template
+            value_template: "{{ umidita_velocita_di_avvio != 'nulla' }}"       # 10.3.15 GIRO 8 (QC3 A): PRIMA ERA UNA VELOCITA' CAMBIATA E MEMORIZZATA
           - if:
               - condition: template
-                value_template: >-
-                  {{states('input_select.vmc_master_speed_umidita')!=states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') or not is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}
+                value_template: >-                                                  # 10.3.15 GIRO 8 (G4): PRIMA LA VELOCITA' DI AVVIO CON LA SPIA UMIDITA' VELOCITA' 0 ACCESA NON CAMBIAVA NULLA ANCHE CON L'UMIDITA' PARTITA IN MOTO
+                  {{ umidita_velocita_di_avvio != 'avvio_da_0' }}
                 enabled: true
             then:
               - variables:
@@ -43320,10 +43481,16 @@ actions:
               ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]
             condition: template
             value_template: "{{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off') and states('sensor.vmc_master_alert_monitoraggio_umidita') != 'Allerta' and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1 and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) }}"
+          - alias: >-
+              Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3,
+              scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la
+              velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]
+            condition: template
+            value_template: "{{ umidita_velocita_di_avvio != 'nulla' }}"       # 10.3.15 GIRO 8 (QC3 A): PRIMA ERA UNA VELOCITA' CAMBIATA E MEMORIZZATA
           - if:
               - condition: template
-                value_template: >-
-                  {{states('input_select.vmc_master_speed_umidita')!=states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') or not is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}
+                value_template: >-                                                  # 10.3.15 GIRO 8 (G4): PRIMA LA VELOCITA' DI AVVIO CON LA SPIA UMIDITA' VELOCITA' 0 ACCESA NON CAMBIAVA NULLA ANCHE CON L'UMIDITA' PARTITA IN MOTO
+                  {{ umidita_velocita_di_avvio != 'avvio_da_0' }}
                 enabled: true
             then:
               - variables:
@@ -43453,6 +43620,12 @@ actions:
               {{ states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is none
               or as_timestamp(now()) - as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0)
               >= states('input_number.vmc_master_attesa_umidita_memoria') | int(4) - 0.5 }}
+          - alias: >-
+              Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3,
+              scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la
+              velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]
+            condition: template
+            value_template: "{{ umidita_velocita_di_avvio != 'nulla' }}"       # 10.3.15 GIRO 8 (QC3 A): PRIMA ERA UNA VELOCITA' CAMBIATA E MEMORIZZATA
           - if:
               - condition: template
                 enabled: true
@@ -43462,7 +43635,7 @@ actions:
                   in [
                     'Free Cooling', 
                     'Free Heating', 
-                    'Free Cool./Heat.'] and states('input_select.vmc_master_speed_umidita') == 'Free Cool./Heat.' and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') }}
+                    'Free Cool./Heat.'] and states('input_select.vmc_master_speed_umidita') == 'Free Cool./Heat.' and umidita_velocita_di_avvio == 'avvio_da_0' }}
             then:
               - action: input_boolean.turn_on
                 metadata: {}

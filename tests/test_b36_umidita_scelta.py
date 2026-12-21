@@ -94,7 +94,10 @@ def test_blocco_dopo_la_lettura_e_prima_del_comando(chiave: str) -> None:
 def test_condizione_dei_6_casi_con_la_vmc_gia_in_moto(chiave: str) -> None:
     (condizione,) = _blocco(chiave)[1]["if"]
     altre = [v for v in VALIDE if v != CASI[chiave][2]]
-    attesa = "{{ vel_prima_del_comando in [" + ", ".join(f"'{v}'" for v in altre) + "] }}"
+    # 10.3.15 giro 8 (QC3 A): la velocità di avvio dell'Umidità partita da 0, non memorizzata («nulla»), non è una
+    # velocità scelta negli ultimi secondi: il ripristino rimanda la velocità memorizzata
+    attesa = ("{{ umidita_velocita_di_avvio != 'nulla' and vel_prima_del_comando in ["
+              + ", ".join(f"'{v}'" for v in altre) + "] }}")
     assert condizione == {"condition": "template", "value_template": attesa}
 
 
