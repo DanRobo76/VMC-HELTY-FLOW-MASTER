@@ -651,11 +651,12 @@ def m0379(c, V):
 
 def m0380(c, V):
     # {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%} {%- set...
-    v_s = v_ns = J.MANCANTE
+    v_s = v_ns = v_riportata_dopo = J.MANCANTE
     _o = []
     v_s = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|')
     v_ns = J.namespace(t=False)
-    if (((J.f_length(J.leggi(v_s, 's')) > 2) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (V['latenza'] >= 0)):
+    v_riportata_dopo = ((((J.attributo(V['trigger'], 'id') == 'lettura') and (not J.t_none(J.attributo(V['trigger'], 'from_state')))) and (J.f_length(J.leggi(v_s, 's')) > 2)) and (J.f_round((J.as_timestamp(J.attributo(J.attributo(V['trigger'], 'from_state'), 'last_reported'), 0) - J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)), 2) >= 0.05))
+    if ((((J.f_length(J.leggi(v_s, 's')) > 2) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (V['latenza'] >= 0)) and (not J.leggi(v_riportata_dopo, 'riportata_dopo'))):
         for v_e_1 in V['in_viaggio']:
             if (((J.concat('0000', J.elemento(v_e_1, 0)) == J.elemento(J.leggi(v_s, 's'), 0)) and (J.f_abs((J.elemento(v_e_1, 1) - J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0))) < 0.05)) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) < J.f_round(V['latenza'], 1))):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 't', True)
@@ -770,7 +771,7 @@ def m0390(c, V):
     v_c = v_ns = J.MANCANTE
     _o = []
     v_c = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultimi_comandi_automazione')), 'split'), '|')
-    v_ns = J.namespace(ultimo=0)
+    v_ns = J.namespace(ultimo=(J.f_float(J.elemento((J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'from_state'), 'state'), 'split'), '|') + ['', '0']), 1), 0) if (J.f_int(V['tasto_prima_in_viaggio'], (-1)) >= 0) else 0))
     for v_t_1, v_loop_1 in J.LoopContext((J.leggi(v_c, 'c') if (J.f_length(J.leggi(v_c, 'c')) == 8) else []), J.Indefinito):
         if (J.attributo(v_loop_1, 'index0') in V['in_viaggio']):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'ultimo', J.f_max([J.attributo(J.leggi(v_ns, 'ns'), 'ultimo'), J.f_float(v_t_1, 0)]))
@@ -779,9 +780,9 @@ def m0390(c, V):
 
 
 def m0391(c, V):
-    # {{ in_viaggio | length > 0 }}
+    # {{ in_viaggio | length > 0 or tasto_prima_in_viaggio | int(-1) >= 0 }}
     _o = []
-    _o.append(J.testo((J.f_length(V['in_viaggio']) > 0)))
+    _o.append(J.testo(((J.f_length(V['in_viaggio']) > 0) or (J.f_int(V['tasto_prima_in_viaggio'], (-1)) >= 0))))
     return ''.join(_o)
 
 
@@ -927,9 +928,9 @@ def m0402(c, V):
 
 
 def m0403(c, V):
-    # {{ in_viaggio + nuovi }}
+    # {{ in_viaggio + nuovi + ([tasto_prima_in_viaggio | int] if tasto_prima_in_viaggio | int...
     _o = []
-    _o.append(J.testo((V['in_viaggio'] + V['nuovi'])))
+    _o.append(J.testo(((V['in_viaggio'] + V['nuovi']) + ([J.f_int(V['tasto_prima_in_viaggio'])] if (J.f_int(V['tasto_prima_in_viaggio'], (-1)) >= 0) else []))))
     return ''.join(_o)
 
 

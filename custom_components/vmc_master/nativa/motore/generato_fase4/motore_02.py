@@ -629,7 +629,7 @@ async def s0066(r):
     if r.prova((k0062, )):
         await r.sotto(s0068)
     r.variabili({'zero_in_uso_all_avvio': Modello(M.m0386), 'in_viaggio': Modello(M.m0387), 'zero_vista': Modello(M.m0388), 'pari_alla_scelta': Modello(M.m0389), 'invio_in_viaggio': Modello(M.m0390)}, alias="Comandi in viaggio al momento della scelta (calcolati di nuovo dopo l'attesa se all'avvio non ce n'erano); la Velocità 0 che è la velocità in uso all'avvio degli Inquinanti o dell'Umidità partiti da Velocità 0 (letta dall'App Air Guard o dal telecomando della VMC allo scadere dell'attesa d'avvio, o tasto della finestra Telecomando premuto prima dell'avvio, con la VMC già a Velocità 0) non è cancellata dal loro comando d'avvio dello stesso decimo di secondo: l'avvio l'ha vista e la VMC resta alla velocità dell'allerta fino alla fine (niente rimando né riavvio) [Foglio Logiche A27 N.B., E7, G7]")
-    if not r.passo_condizione(k0063, "Nessun comando dell'automazione con un'altra velocità in viaggio al momento della scelta -> niente da rimandare"):
+    if not r.passo_condizione(k0063, "Nessun comando dell'automazione con un'altra velocità in viaggio al momento della scelta, né il tasto della finestra Telecomando di prima ancora in viaggio -> niente da rimandare"):
         return
     if not r.passo_condizione(k0064, "Velocità dell'allerta (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada senza Inquinanti in corso: con gli Inquinanti vale per loro [Foglio Logiche F6, A27], velocità di avvio dell'Umidità partita da Velocità 0) scelta nell'attesa della fine allerta -> niente da rimandare: la scelta non cambia nulla e decide il ripristino di fine allerta, che tiene la velocità scelta durante l'allerta (per l'Umidità anche già memorizzata) [Foglio Logiche A21, D6, E6, F6]; non se il ripristino di fine allerta parte nello stesso decimo di secondo del tasto della finestra Telecomando (memoria del Δ Temp. o del Lim. Δ Punto di Rugiada spenta nello stesso decimo): il tasto vale come premuto subito dopo il ripristino, che lo cancella, e si rimanda (vale l'ultimo tasto premuto, come con il Congelamento, gli Inquinanti e l'Umidità) [Foglio Logiche A27 N.B.]; la velocità scelta con l'App o con il telecomando della VMC e letta nello stesso decimo è quella letta allo scadere dell'attesa, prima del comando di ripristino: è scelta nell'attesa e non cambia nulla"):
         return
@@ -812,7 +812,7 @@ async def s0085(r):
 async def s0086(r):
     # automazione VMC Master - Ripartenza della VMC > 0 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m0456)})
+    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m0457)})
 
 
 async def s0087(r):
@@ -832,25 +832,25 @@ async def s0087(r):
 async def s0088(r):
     # automazione VMC Master - Esclusività Finestre Opzioni > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0467)}, alias="Chiude solo le finestre aperte prima di questo evento [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0468)}, alias="Chiude solo le finestre aperte prima di questo evento [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0089(r):
     # automazione VMC Master - Esclusività Finestre Opzioni > 0 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0469)}, alias="Chiude solo le finestre aperte prima di questo evento [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0470)}, alias="Chiude solo le finestre aperte prima di questo evento [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0090(r):
     # automazione VMC Master - Esclusività Finestre Opzioni > 0 choose 2
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0470)}, alias="Chiude solo le finestre aperte prima di questo evento [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0471)}, alias="Chiude solo le finestre aperte prima di questo evento [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0091(r):
     # automazione VMC Master - Esclusività Finestre Opzioni > 0 choose 3
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0471)}, alias="Chiude solo le finestre aperte prima di questo evento [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0472)}, alias="Chiude solo le finestre aperte prima di questo evento [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0092(r):
@@ -1300,7 +1300,7 @@ async def s0096(r):
 async def s0097(r):
     # automazione Automazione VMC Master > 3 then
     c, V = r.c, r.V
-    r.variabili({'scelta_prima_della_velocita_1': Modello(M.m0477)}, alias="Velocità 1 scelta dall'utente nell'attesa della fine allerta Δ Temp. (dopo la fine della condizione): l'ultima velocità diversa dalla Velocità 1 letta dopo la memoria del Δ Temp. (prima della scelta, o dopo ma prima che la VMC esegua la Velocità 1), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC al momento della scelta; se non ce n'è, il tasto della finestra Telecomando premuto dopo la memoria (durante l'allerta o nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla Velocità 1 (-1 = nessuna velocità scelta durante l'allerta da tenere)")
+    r.variabili({'scelta_prima_della_velocita_1': Modello(M.m0478)}, alias="Velocità 1 scelta dall'utente nell'attesa della fine allerta Δ Temp. (dopo la fine della condizione): l'ultima velocità diversa dalla Velocità 1 letta dopo la memoria del Δ Temp. (prima della scelta, o dopo ma prima che la VMC esegua la Velocità 1), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC al momento della scelta; se non ce n'è, il tasto della finestra Telecomando premuto dopo la memoria (durante l'allerta o nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla Velocità 1 (-1 = nessuna velocità scelta durante l'allerta da tenere)")
     r.verifica()
     if r.prova((k0102, )):
         await r.sotto(s0098)
@@ -1312,8 +1312,8 @@ async def s0098(r):
     r.verifica()
     if r.prova((k0101, )):
         await r.sotto(s0099)
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m0479)})
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0480)})
+    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m0480)})
+    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0481)})
 
 
 async def s0099(r):
@@ -1325,7 +1325,7 @@ async def s0099(r):
 async def s0100(r):
     # automazione Automazione VMC Master > 4 then
     c, V = r.c, r.V
-    r.variabili({'velocita_tenuta': Modello(M.m0482), 'comando_tenuto': Modello(M.m0483)}, alias="Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine: l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata; se non c'è nemmeno quella, il tasto della finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità dell'allerta (per l'Umidità alla velocità che tiene: quella di avvio se è partita da Velocità 0, altrimenti la velocità memorizzata, anche la Velocità 0 memorizzata; il tasto della Velocità 0 solo con l'Umidità che non è partita da Velocità 0) (vuota: nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino)")
+    r.variabili({'velocita_tenuta': Modello(M.m0483), 'comando_tenuto': Modello(M.m0484)}, alias="Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine: l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata; se non c'è nemmeno quella, il tasto della finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità dell'allerta (per l'Umidità alla velocità che tiene: quella di avvio se è partita da Velocità 0, altrimenti la velocità memorizzata, anche la Velocità 0 memorizzata; il tasto della Velocità 0 solo con l'Umidità che non è partita da Velocità 0) (vuota: nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino)")
     r.verifica()
     if r.prova((k0107, )):
         await r.sotto(s0101)
@@ -1351,7 +1351,7 @@ async def s0102(r):
     # automazione Automazione VMC Master > 4 then > 1 then > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0433), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(Modello(M.m0484), {}, None, risposta='esito_invio_comando')
+    await r.servizio(Modello(M.m0485), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0079, )):
         await r.sotto(s0103)
@@ -1368,7 +1368,7 @@ async def s0103(r):
 async def s0104(r):
     # automazione Automazione VMC Master > 4 then > 1 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0486)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0487)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0105(r):
@@ -1380,8 +1380,8 @@ async def s0105(r):
 async def s0106(r):
     # automazione Automazione VMC Master > 4 then > 1 then > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m0488)})
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0489)})
+    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m0489)})
+    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0490)})
     r.verifica()
     raise Ferma("Velocità scelta dall'utente durante l'allerta mantenuta (Black-Out)")
 
@@ -1390,7 +1390,7 @@ async def s0107(r):
     # automazione Automazione VMC Master > 5 choose 0
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_vmc')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0493)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0494)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0108(r):
@@ -1403,7 +1403,7 @@ async def s0109(r):
     # automazione Automazione VMC Master > 5 choose 2
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_monitoraggio_sensori')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0494)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0495)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0110(r):
@@ -1416,7 +1416,7 @@ async def s0111(r):
     # automazione Automazione VMC Master > 5 choose 4
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_interruttore_offset_sensori')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0495)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0496)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0112(r):
@@ -1429,7 +1429,7 @@ async def s0113(r):
     # automazione Automazione VMC Master > 5 choose 6
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_interruttore_monitoraggio_sensori_extra')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0496)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0497)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0114(r):
@@ -1442,7 +1442,7 @@ async def s0115(r):
     # automazione Automazione VMC Master > 5 choose 8
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_interruttore_sensori_vmc_interni')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0497)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0498)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0116(r):
@@ -1455,7 +1455,7 @@ async def s0117(r):
     # automazione Automazione VMC Master > 5 choose 10
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_interruttore_calendario')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0498)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0499)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0118(r):
@@ -1468,8 +1468,8 @@ async def s0119(r):
     # automazione Automazione VMC Master > 5 choose 12
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_offset_sensori')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0499)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0500)}, {'entity_id': [c.N('input_text.vmc_master_ultime_aperture_finestra_opzioni')]}, alias="Memorizza il contesto di questa corsa prima di aggiornare gli elenchi (restano i contesti delle ultime 9 corse partite aprendo la finestra Opzioni): il rilancio «Save Selected … Entity» resta senza avvisi solo quando l'elenco l'ha cambiato una di queste corse, anche se Invio Notifica si accende nello stesso contesto dell'apertura della finestra (Profilo Inizializzazione) o se la finestra si chiude o si riapre prima del rilancio (automazione occupata) [10.3.7]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0500)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0501)}, {'entity_id': [c.N('input_text.vmc_master_ultime_aperture_finestra_opzioni')]}, alias="Memorizza il contesto di questa corsa prima di aggiornare gli elenchi (restano i contesti delle ultime 9 corse partite aprendo la finestra Opzioni): il rilancio «Save Selected … Entity» resta senza avvisi solo quando l'elenco l'ha cambiato una di queste corse, anche se Invio Notifica si accende nello stesso contesto dell'apertura della finestra (Profilo Inizializzazione) o se la finestra si chiude o si riapre prima del rilancio (automazione occupata) [10.3.7]")
     await r.servizio('script.turn_on', {'variables': {'senza_avvisi': True}}, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_esterna'), c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_interna'), c.N('script.vmc_master_aggiorna_elenco_entita_umidita_esterna'), c.N('script.vmc_master_aggiorna_elenco_entita_umidita_interna'), c.N('script.vmc_master_aggiorna_elenco_entita_co2_interna'), c.N('script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo'), c.N('script.vmc_master_aggiorna_elenco_entita_media_player')]}, alias="Aggiorna gli elenchi delle Entità selezionabili (Temperatura, Umidità, Anidride Carbonica, Dispositivo Mobile, Media Player) senza avvisi: gli avvisi «Aggiornare Manualmente l'Entità…», «Nessun cellulare…» e «Nessun media player…» compaiono solo con la VMC ON-Line e Invio Notifica acceso (quelli del Media Player con Invio Notifica Audio acceso), all'avvio di Home Assistant, con la VMC di nuovo ON-Line, accendendo Invio Notifica (per il Media Player anche Invio Notifica Audio), con Agg. Sensori e scegliendo la voce «Aggiorna Elenco…»; mai aprendo la finestra Opzioni, anche quando un elenco cambia")
 
 
@@ -1483,7 +1483,7 @@ async def s0121(r):
     # automazione Automazione VMC Master > 5 choose 14
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_punto_di_rugiada')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0501)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0502)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0122(r):
@@ -1496,7 +1496,7 @@ async def s0123(r):
     # automazione Automazione VMC Master > 5 choose 16
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_calendario_main')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0502)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0503)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0124(r):
@@ -1509,7 +1509,7 @@ async def s0125(r):
     # automazione Automazione VMC Master > 5 choose 18
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_calendario')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0503)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0504)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0126(r):
@@ -1522,7 +1522,7 @@ async def s0127(r):
     # automazione Automazione VMC Master > 5 choose 20
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_free_heating_o_free_cooling')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0504)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0505)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0128(r):
@@ -1535,7 +1535,7 @@ async def s0129(r):
     # automazione Automazione VMC Master > 5 choose 22
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_avvisi')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0505)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0506)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0130(r):
@@ -1548,7 +1548,7 @@ async def s0131(r):
     # automazione Automazione VMC Master > 5 choose 24
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_lettura_sensori')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0506)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0507)}, alias="Chiude le altre finestre solo se sono state aperte prima di questa [b42: una finestra aperta dopo, mentre l'automazione era occupata, resta aperta e vince l'ultimo tocco]")
 
 
 async def s0132(r):
@@ -1579,7 +1579,7 @@ async def s0134(r):
 async def s0135(r):
     # automazione Automazione VMC Master > 5 choose 26 > 1 then
     c, V = r.c, r.V
-    r.variabili({'ripartenza_vmc': Modello(M.m0508)}, alias="Velocità 1 letta durante l'allerta subito dopo una lettura fallita, con un'altra velocità letta prima, senza una Velocità 1 scelta dall'utente e con la velocità di prima già memorizzata dall'allerta: non è una velocità scelta durante l'allerta. Vale come un Black-Out: la VMC torna a Velocità 0 e la memoria del PdR resta (a fine allerta torna la velocità memorizzata) [Foglio Logiche A23 ultimo capoverso, F6]")
+    r.variabili({'ripartenza_vmc': Modello(M.m0509)}, alias="Velocità 1 letta durante l'allerta subito dopo una lettura fallita, con un'altra velocità letta prima, senza una Velocità 1 scelta dall'utente e con la velocità di prima già memorizzata dall'allerta: non è una velocità scelta durante l'allerta. Vale come un Black-Out: la VMC torna a Velocità 0 e la memoria del PdR resta (a fine allerta torna la velocità memorizzata) [Foglio Logiche A23 ultimo capoverso, F6]")
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
     r.verifica()
     await r.ripeti_finche(s0136, (k0163, ))
@@ -1621,7 +1621,7 @@ async def s0138(r):
 async def s0139(r):
     # automazione Automazione VMC Master > 5 choose 26 > 1 then > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0512)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0140(r):
@@ -1667,7 +1667,7 @@ async def s0143(r):
 async def s0144(r):
     # automazione Automazione VMC Master > 5 choose 26 > 1 else > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0512)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0145(r):
@@ -1729,7 +1729,7 @@ async def s0150(r):
 async def s0151(r):
     # automazione Automazione VMC Master > 5 choose 27 > 1 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0512)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0152(r):
@@ -1791,7 +1791,7 @@ async def s0157(r):
 async def s0158(r):
     # automazione Automazione VMC Master > 5 choose 28 > 1 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0512)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0159(r):
@@ -1853,7 +1853,7 @@ async def s0164(r):
 async def s0165(r):
     # automazione Automazione VMC Master > 5 choose 29 > 1 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0512)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0166(r):
@@ -1915,7 +1915,7 @@ async def s0171(r):
 async def s0172(r):
     # automazione Automazione VMC Master > 5 choose 30 > 1 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0512)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0173(r):
@@ -1968,7 +1968,7 @@ async def s0177(r):
 async def s0178(r):
     # automazione Automazione VMC Master > 5 choose 31 > 0 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0512)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0179(r):
@@ -2030,7 +2030,7 @@ async def s0184(r):
 async def s0185(r):
     # automazione Automazione VMC Master > 5 choose 32 > 1 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0512)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0186(r):
@@ -2095,7 +2095,7 @@ async def s0191(r):
 async def s0192(r):
     # automazione Automazione VMC Master > 5 choose 33 > 0 then > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0539)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0540)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0193(r):
@@ -2140,7 +2140,7 @@ async def s0196(r):
 async def s0197(r):
     # automazione Automazione VMC Master > 5 choose 33 > 0 then > 0 choose 1 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0539)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0540)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0198(r):
@@ -2185,7 +2185,7 @@ async def s0201(r):
 async def s0202(r):
     # automazione Automazione VMC Master > 5 choose 33 > 0 then > 0 choose 2 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0539)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0540)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0203(r):
@@ -2238,7 +2238,7 @@ async def s0207(r):
 async def s0208(r):
     # automazione Automazione VMC Master > 5 choose 34 > 0 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0546)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0547)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0209(r):
@@ -2291,7 +2291,7 @@ async def s0213(r):
 async def s0214(r):
     # automazione Automazione VMC Master > 5 choose 35 > 0 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0549)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0550)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0215(r):
@@ -2344,7 +2344,7 @@ async def s0219(r):
 async def s0220(r):
     # automazione Automazione VMC Master > 5 choose 36 > 0 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0552)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0553)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0221(r):
@@ -2397,7 +2397,7 @@ async def s0225(r):
 async def s0226(r):
     # automazione Automazione VMC Master > 5 choose 37 > 0 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0555)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0556)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0227(r):
@@ -2460,7 +2460,7 @@ async def s0231(r):
 async def s0232(r):
     # automazione Automazione VMC Master > 5 choose 38 > 0 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0539)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0540)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0233(r):
@@ -2507,7 +2507,7 @@ async def s0236(r):
 async def s0237(r):
     # automazione Automazione VMC Master > 5 choose 38 > 0 choose 1 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0539)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0540)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0238(r):
@@ -2554,7 +2554,7 @@ async def s0241(r):
 async def s0242(r):
     # automazione Automazione VMC Master > 5 choose 38 > 0 choose 2 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0560)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0561)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0243(r):
@@ -2601,7 +2601,7 @@ async def s0246(r):
 async def s0247(r):
     # automazione Automazione VMC Master > 5 choose 38 > 0 choose 3 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0560)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0561)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0248(r):
@@ -2648,7 +2648,7 @@ async def s0251(r):
 async def s0252(r):
     # automazione Automazione VMC Master > 5 choose 38 > 0 choose 4 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0560)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0561)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0253(r):
@@ -2701,7 +2701,7 @@ async def s0257(r):
 async def s0258(r):
     # automazione Automazione VMC Master > 5 choose 39 > 0 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0566)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0567)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0259(r):
@@ -2765,7 +2765,7 @@ async def s0264(r):
 async def s0265(r):
     # automazione Automazione VMC Master > 5 choose 41 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0512)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0266(r):
@@ -2825,7 +2825,7 @@ async def s0271(r):
 async def s0272(r):
     # automazione Automazione VMC Master > 5 choose 42 > 1 then > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0539)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0540)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0273(r):
@@ -2884,7 +2884,7 @@ async def s0277(r):
 async def s0278(r):
     # automazione Automazione VMC Master > 5 choose 43 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0511)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0512)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0279(r):
@@ -2949,7 +2949,7 @@ async def s0284(r):
 async def s0285(r):
     # automazione Automazione VMC Master > 5 choose 44 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0539)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0540)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0286(r):
@@ -3021,7 +3021,7 @@ async def s0292(r):
 async def s0293(r):
     # automazione Automazione VMC Master > 5 choose 45 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0546)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0547)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0294(r):
@@ -3093,7 +3093,7 @@ async def s0300(r):
 async def s0301(r):
     # automazione Automazione VMC Master > 5 choose 46 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0549)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0550)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0302(r):
@@ -3165,7 +3165,7 @@ async def s0308(r):
 async def s0309(r):
     # automazione Automazione VMC Master > 5 choose 47 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0552)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0553)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0310(r):
@@ -3237,7 +3237,7 @@ async def s0316(r):
 async def s0317(r):
     # automazione Automazione VMC Master > 5 choose 48 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0555)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0556)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0318(r):
@@ -3272,7 +3272,7 @@ async def s0320(r):
         await r.sotto(s0328)
     else:
         await r.sotto(s0329)
-    r.variabili({'velocita_fine_allerta': Modello(M.m0592)}, alias='Velocità di fine allerta (per il ripristino dopo un Black-Out)')
+    r.variabili({'velocita_fine_allerta': Modello(M.m0593)}, alias='Velocità di fine allerta (per il ripristino dopo un Black-Out)')
     r.verifica()
     if r.prova((k0259, )):
         await r.sotto(s0330)
@@ -3336,7 +3336,7 @@ async def s0327(r):
 async def s0328(r):
     # automazione Automazione VMC Master > 5 choose 49 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0590)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0591)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0329(r):
@@ -3348,8 +3348,8 @@ async def s0329(r):
 async def s0330(r):
     # automazione Automazione VMC Master > 5 choose 49 > 7 then
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m0593)})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0594)})
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m0594)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0595)})
 
 
 async def s0331(r):
@@ -3408,7 +3408,7 @@ async def s0335(r):
 async def s0336(r):
     # automazione Automazione VMC Master > 5 choose 50 > 4 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0566)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0567)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0337(r):
@@ -3440,7 +3440,7 @@ async def s0340(r):
 async def s0341(r):
     # automazione Automazione VMC Master > 5 choose 52
     c, V = r.c, r.V
-    r.variabili({'qp_zero_per_gli_inquinanti': Modello(M.m0599)}, alias='Velocità 0 scelta con gli Inquinanti in corso durante il Lim. Δ PdR o nella sua attesa della fine, vista prima di spegnere le memorie del Lim. Δ PdR: vale per gli Inquinanti [Foglio Logiche F6, A27, E6]')
+    r.variabili({'qp_zero_per_gli_inquinanti': Modello(M.m0600)}, alias='Velocità 0 scelta con gli Inquinanti in corso durante il Lim. Δ PdR o nella sua attesa della fine, vista prima di spegnere le memorie del Lim. Δ PdR: vale per gli Inquinanti [Foglio Logiche F6, A27, E6]')
     r.verifica()
     await r.ripeti_finche(s0342, (k0240, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
@@ -3494,7 +3494,7 @@ async def s0345(r):
 async def s0346(r):
     # automazione Automazione VMC Master > 5 choose 52 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0546)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0547)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0347(r):
@@ -3513,7 +3513,7 @@ async def s0348(r):
 async def s0349(r):
     # automazione Automazione VMC Master > 5 choose 53
     c, V = r.c, r.V
-    r.variabili({'qp_zero_per_gli_inquinanti': Modello(M.m0601)}, alias='Velocità 0 scelta con gli Inquinanti in corso durante il Lim. Δ PdR o nella sua attesa della fine, vista prima di spegnere le memorie del Lim. Δ PdR: vale per gli Inquinanti [Foglio Logiche F6, A27, E6]')
+    r.variabili({'qp_zero_per_gli_inquinanti': Modello(M.m0602)}, alias='Velocità 0 scelta con gli Inquinanti in corso durante il Lim. Δ PdR o nella sua attesa della fine, vista prima di spegnere le memorie del Lim. Δ PdR: vale per gli Inquinanti [Foglio Logiche F6, A27, E6]')
     r.verifica()
     await r.ripeti_finche(s0350, (k0240, ))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")

@@ -9,7 +9,7 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
-def m1354(c, V):
+def m1355(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_umidita_soglia_float = V.get('umidita_soglia_float', J.MANCANTE)
     v_stati = v_umidita_soglia = v_umidita_soglia_limite = J.MANCANTE
@@ -43,7 +43,7 @@ def m1354(c, V):
     return ''.join(_o)
 
 
-def m1355(c, V):
+def m1356(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_PdRi_str = V.get('PdRi_str', J.MANCANTE)
     v_PdRe_str = V.get('PdRe_str', J.MANCANTE)
@@ -108,7 +108,7 @@ def m1355(c, V):
     return ''.join(_o)
 
 
-def m1356(c, V):
+def m1357(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_PdRi_str = V.get('PdRi_str', J.MANCANTE)
     v_PdRe_str = V.get('PdRe_str', J.MANCANTE)
@@ -157,7 +157,7 @@ def m1356(c, V):
     return ''.join(_o)
 
 
-def m1357(c, V):
+def m1358(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_umidita_soglia = V.get('umidita_soglia', J.MANCANTE)
     v_umidita_soglia_limite = V.get('umidita_soglia_limite', J.MANCANTE)
@@ -198,7 +198,7 @@ def m1357(c, V):
     return ''.join(_o)
 
 
-def m1358(c, V):
+def m1359(c, V):
     # {% set co2_raw = states('sensor.vmc_master_co2_status') %} {% set stati = ["sconosciuto...
     v_co2 = V.get('co2', J.MANCANTE)
     v_co2_raw = v_stati = J.MANCANTE
@@ -234,7 +234,7 @@ def m1358(c, V):
     return ''.join(_o)
 
 
-def m1359(c, V):
+def m1360(c, V):
     # {% set voc_raw = states('sensor.vmc_master_voc_status') %} {% set stati = ["sconosciuto...
     v_voc = V.get('voc', J.MANCANTE)
     v_voc_raw = v_stati = J.MANCANTE
@@ -268,7 +268,7 @@ def m1359(c, V):
     return ''.join(_o)
 
 
-def m1360(c, V):
+def m1361(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_congelamento = V.get('congelamento', J.MANCANTE)
     v_congelamento_vmc = V.get('congelamento_vmc', J.MANCANTE)
@@ -295,7 +295,7 @@ def m1360(c, V):
     return ''.join(_o)
 
 
-def m1361(c, V):
+def m1362(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_temperatura_esterna = V.get('temperatura_esterna', J.MANCANTE)
     v_temperatura_interna = V.get('temperatura_interna', J.MANCANTE)
@@ -345,7 +345,7 @@ def m1361(c, V):
     return ''.join(_o)
 
 
-def m1362(c, V):
+def m1363(c, V):
     # {% set stati = ['unknown','unavailable'] %} {% if states('sensor.vmc_master_sensori_mem...
     v_Rh = V.get('Rh', J.MANCANTE)
     v_Tc = V.get('Tc', J.MANCANTE)
@@ -388,7 +388,7 @@ def m1362(c, V):
     return ''.join(_o)
 
 
-def m1363(c, V):
+def m1364(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_Rh = V.get('Rh', J.MANCANTE)
     v_Tc = V.get('Tc', J.MANCANTE)
@@ -431,7 +431,7 @@ def m1363(c, V):
     return ''.join(_o)
 
 
-def m1364(c, V):
+def m1365(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_PdRi = V.get('PdRi', J.MANCANTE)
     v_PdRe = V.get('PdRe', J.MANCANTE)
@@ -457,7 +457,7 @@ def m1364(c, V):
     return ''.join(_o)
 
 
-def m1365(c, V):
+def m1366(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_PdRi = V.get('PdRi', J.MANCANTE)
     v_PdRe = V.get('PdRe', J.MANCANTE)
@@ -502,7 +502,7 @@ def m1365(c, V):
     return ''.join(_o)
 
 
-def m1366(c, V):
+def m1367(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_h_str = V.get('h_str', J.MANCANTE)
     v_t_str = V.get('t_str', J.MANCANTE)
@@ -539,7 +539,7 @@ def m1366(c, V):
     return ''.join(_o)
 
 
-def m1367(c, V):
+def m1368(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_h_str = V.get('h_str', J.MANCANTE)
     v_t_str = V.get('t_str', J.MANCANTE)
@@ -576,7 +576,7 @@ def m1367(c, V):
     return ''.join(_o)
 
 
-def m1368(c, V):
+def m1369(c, V):
     # {%- set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] ...
     v_dp_raw = V.get('dp_raw', J.MANCANTE)
     v_dp = V.get('dp', J.MANCANTE)
@@ -615,7 +615,7 @@ def m1368(c, V):
     return ''.join(_o)
 
 
-def m1369(c, V):
+def m1370(c, V):
     # {%- set invalidi = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile...
     v_congelamento = V.get('congelamento', J.MANCANTE)
     v_delta = V.get('delta', J.MANCANTE)
@@ -652,7 +652,7 @@ def m1369(c, V):
     return ''.join(_o)
 
 
-def m1370(c, V):
+def m1371(c, V):
     # {#- Alert = PdR sfavorevole (interruttore PdR ON) o Congelamento: tutti i tasti di velo...
     v_congelamento = V.get('congelamento', J.MANCANTE)
     v_delta = V.get('delta', J.MANCANTE)
@@ -682,7 +682,7 @@ def m1370(c, V):
     return ''.join(_o)
 
 
-def m1371(c, V):
+def m1372(c, V):
     # {% set v = states('sensor.vmc_master_temp_interna_status') | float(none) %} {{ v if v i...
     v_v = J.MANCANTE
     _o = []
@@ -691,7 +691,7 @@ def m1371(c, V):
     return ''.join(_o)
 
 
-def m1372(c, V):
+def m1373(c, V):
     # {% set v = states('sensor.vmc_master_umidita_interna_status') | float(none) %} {{ v if ...
     v_v = J.MANCANTE
     _o = []
@@ -700,7 +700,7 @@ def m1372(c, V):
     return ''.join(_o)
 
 
-def m1373(c, V):
+def m1374(c, V):
     # {%- set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] ...
     v_c1 = V.get('c1', J.MANCANTE)
     v_c2 = V.get('c2', J.MANCANTE)
@@ -736,7 +736,7 @@ def m1373(c, V):
     return ''.join(_o)
 
 
-def m1374(c, V):
+def m1375(c, V):
     # {%- set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] ...
     v_c1 = V.get('c1', J.MANCANTE)
     v_c2 = V.get('c2', J.MANCANTE)
@@ -772,7 +772,7 @@ def m1374(c, V):
     return ''.join(_o)
 
 
-def m1375(c, V):
+def m1376(c, V):
     # {%- set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] ...
     v_c1 = V.get('c1', J.MANCANTE)
     v_c2 = V.get('c2', J.MANCANTE)
@@ -808,7 +808,7 @@ def m1375(c, V):
     return ''.join(_o)
 
 
-def m1376(c, V):
+def m1377(c, V):
     # {%- set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] ...
     v_stati = v_map = v_s12 = v_s8 = v_s4 = J.MANCANTE
     _o = []
@@ -834,7 +834,7 @@ def m1376(c, V):
     return ''.join(_o)
 
 
-def m1377(c, V):
+def m1378(c, V):
     # {%- set stati = ["sconosciuto","unknown","","unavailable",none,"Non disponibile", "[Non...
     v_m = V.get('m', J.MANCANTE)
     v_stati = v_txt = J.MANCANTE
@@ -849,7 +849,7 @@ def m1377(c, V):
     return ''.join(_o)
 
 
-def m1378(c, V):
+def m1379(c, V):
     # {% set v = states('sensor.vmc_master_trend_muffa_level') | float(none) %} {{ v if v is ...
     v_v = J.MANCANTE
     _o = []
@@ -858,7 +858,7 @@ def m1378(c, V):
     return ''.join(_o)
 
 
-def m1379(c, V):
+def m1380(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_componenti = V.get('componenti', J.MANCANTE)
     v_codice = V.get('codice', J.MANCANTE)
@@ -885,7 +885,7 @@ def m1379(c, V):
     return ''.join(_o)
 
 
-def m1380(c, V):
+def m1381(c, V):
     # {% set stati_invalidi = ["sconosciuto", "unknown", "", none, "unavailable", "Non dispon...
     v_portata = V.get('portata', J.MANCANTE)
     v_volume = V.get('volume', J.MANCANTE)
@@ -932,7 +932,7 @@ def m1380(c, V):
     return ''.join(_o)
 
 
-def m1381(c, V):
+def m1382(c, V):
     # {% set totale = ( states('input_number.vmc_master_aria_scambiata_v1') | float(0) + stat...
     v_totale = v_prima = J.MANCANTE
     _o = []
@@ -943,7 +943,7 @@ def m1381(c, V):
     return ''.join(_o)
 
 
-def m1382(c, V):
+def m1383(c, V):
     # {% set volume = states('input_number.vmc_master_volume_da_inserire') | float(1) %} {% s...
     v_volume = v_aria_totale = J.MANCANTE
     _o = []
@@ -958,7 +958,7 @@ def m1382(c, V):
     return ''.join(_o)
 
 
-def m1383(c, V):
+def m1384(c, V):
     # {% set portata_str = states('sensor.vmc_master_status_portata_ventola_lettura_codice_in...
     v_portata = V.get('portata', J.MANCANTE)
     v_volume = V.get('volume', J.MANCANTE)
@@ -1032,7 +1032,7 @@ def m1383(c, V):
     return ''.join(_o)
 
 
-def m1384(c, V):
+def m1385(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_umidità = V.get('umidità', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -1053,7 +1053,7 @@ def m1384(c, V):
     return ''.join(_o)
 
 
-def m1385(c, V):
+def m1386(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_co2 = V.get('co2', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -1074,7 +1074,7 @@ def m1385(c, V):
     return ''.join(_o)
 
 
-def m1386(c, V):
+def m1387(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_voc = V.get('voc', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -1095,7 +1095,7 @@ def m1386(c, V):
     return ''.join(_o)
 
 
-def m1387(c, V):
+def m1388(c, V):
     # {% set stati_non_validi = ["sconosciuto", "unknown", "", none, "unavailable", "Non disp...
     v_stati_non_validi = v_PdRvc = J.MANCANTE
     _o = []
@@ -1117,7 +1117,7 @@ def m1387(c, V):
     return ''.join(_o)
 
 
-def m1388(c, V):
+def m1389(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_congelamento = V.get('congelamento', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -1138,7 +1138,7 @@ def m1388(c, V):
     return ''.join(_o)
 
 
-def m1389(c, V):
+def m1390(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_delta = V.get('delta', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -1159,7 +1159,7 @@ def m1389(c, V):
     return ''.join(_o)
 
 
-def m1390(c, V):
+def m1391(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_automazione_free_cooling = V.get('automazione_free_cooling', J.MANCANTE)
     v_automazione_free_heating = V.get('automazione_free_heating', J.MANCANTE)
@@ -1226,7 +1226,7 @@ def m1390(c, V):
     return ''.join(_o)
 
 
-def m1391(c, V):
+def m1392(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_spia_free_cooling = V.get('spia_free_cooling', J.MANCANTE)
     v_spia_free_heating = V.get('spia_free_heating', J.MANCANTE)
@@ -1381,7 +1381,7 @@ def m1391(c, V):
     return ''.join(_o)
 
 
-def m1392(c, V):
+def m1393(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_avviso_disabilitato = V.get('avviso_disabilitato', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -1402,7 +1402,7 @@ def m1392(c, V):
     return ''.join(_o)
 
 
-def m1393(c, V):
+def m1394(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_valore_minimo_temp_esterna = V.get('valore_minimo_temp_esterna', J.MANCANTE)
     v_valore_minimo_temp_interna = V.get('valore_minimo_temp_interna', J.MANCANTE)
@@ -1438,7 +1438,7 @@ def m1393(c, V):
     return ''.join(_o)
 
 
-def m1394(c, V):
+def m1395(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_stati = J.MANCANTE
     _o = []
@@ -1456,7 +1456,7 @@ def m1394(c, V):
     return ''.join(_o)
 
 
-def m1395(c, V):
+def m1396(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_umidità = V.get('umidità', J.MANCANTE)
     v_umidità_non_calcolabile = V.get('umidità_non_calcolabile', J.MANCANTE)
@@ -1513,7 +1513,7 @@ def m1395(c, V):
     return ''.join(_o)
 
 
-def m1396(c, V):
+def m1397(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_monitoraggio = V.get('monitoraggio', J.MANCANTE)
     v_spia_avvisi = V.get('spia_avvisi', J.MANCANTE)
@@ -1539,7 +1539,7 @@ def m1396(c, V):
     return ''.join(_o)
 
 
-def m1397(c, V):
+def m1398(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -1572,7 +1572,7 @@ def m1397(c, V):
     return ''.join(_o)
 
 
-def m1398(c, V):
+def m1399(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -1605,7 +1605,7 @@ def m1398(c, V):
     return ''.join(_o)
 
 
-def m1399(c, V):
+def m1400(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -1638,7 +1638,7 @@ def m1399(c, V):
     return ''.join(_o)
 
 
-def m1400(c, V):
+def m1401(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -1671,7 +1671,7 @@ def m1400(c, V):
     return ''.join(_o)
 
 
-def m1401(c, V):
+def m1402(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -1704,7 +1704,7 @@ def m1401(c, V):
     return ''.join(_o)
 
 
-def m1402(c, V):
+def m1403(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_input1 = V.get('input1', J.MANCANTE)
     v_input2 = V.get('input2', J.MANCANTE)
@@ -1889,7 +1889,7 @@ def m1402(c, V):
     return ''.join(_o)
 
 
-def m1403(c, V):
+def m1404(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_input1_freeheating = V.get('input1_freeheating', J.MANCANTE)
     v_input2_freeheating = V.get('input2_freeheating', J.MANCANTE)
