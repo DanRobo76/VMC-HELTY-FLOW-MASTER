@@ -9,6 +9,13 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
+def m0411(c, V):
+    # {{ {'congelamento': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_congelamento...
+    _o = []
+    _o.append(J.testo(J.chiama(J.attributo({'congelamento': J.concat(c.N('binary_sensor.vmc_master_spia_velocita_'), V['chiave'], '_congelamento'), 'delta': J.concat(c.N('binary_sensor.vmc_master_spia_velocita_'), V['chiave'], '_delta_temp_verifica_soglia_valore'), 'pdr': J.concat(c.N('binary_sensor.vmc_master_spia_velocita_'), V['chiave'], '_un_solo_avvio')}, 'get'), V['allerta_ora'], '')))
+    return ''.join(_o)
+
+
 def m0412(c, V):
     # {{ nuovi | length > 0 and allerta_ora != '' and not is_state(memoria_ora, 'on') }}
     _o = []
@@ -418,7 +425,7 @@ def m0455(c, V):
     _o = []
     v_avvio = c.states(c.N('select.vmc_master_speed_umidita'))
     v_nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling']
-    v_avvio_umidita = ((((c.is_state(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia'), 'on') and (c.states(c.N('sensor.vmc_master_alert_monitoraggio_umidita')) != 'Allerta')) and (V['ts_scelta'] >= J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_alert_monitoraggio_umidita')), 'last_changed'), 0))) and (J.elemento(J.leggi(v_nomi, 'nomi'), V['indice']) in (['Free Cooling', 'Velocità 1'] if (J.leggi(v_avvio, 'avvio') == 'Free Cool./Heat.') else [J.leggi(v_avvio, 'avvio')]))) and (c.is_state(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), 'on') or ((J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0')), 'last_changed'), 0) > (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia')), 'last_changed'), 0) + 1)) and (J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0')), 'last_changed'), 0) < (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia')), 'last_changed'), 0) + 1)))))
+    v_avvio_umidita = ((((c.is_state(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia'), 'on') and (c.states(c.N('sensor.vmc_master_alert_monitoraggio_umidita')) != 'Allerta')) and (V['ts_scelta'] >= J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_alert_monitoraggio_umidita')), 'last_changed'), 0))) and (J.elemento(J.leggi(v_nomi, 'nomi'), V['indice']) in (['Free Cooling', 'Velocità 1'] if (J.leggi(v_avvio, 'avvio') == 'Free Cool./Heat.') else [J.leggi(v_avvio, 'avvio')]))) and ((c.is_state(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), 'on') and (not (c.is_state(c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), 'on') and (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0')), 'last_changed'), 0) > (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia')), 'last_changed'), 0) + 1))))) or ((J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0')), 'last_changed'), 0) > (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia')), 'last_changed'), 0) + 1)) and (J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0')), 'last_changed'), 0) < (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia')), 'last_changed'), 0) + 1)))))
     _o.append(J.testo(((((((V['codice'] == '00001') and (V['allerta_scelta'] == 'delta')) and (not c.is_state(c.N('sensor.vmc_master_delta_temp_verifica_soglia'), 'Si'))) or (((V['codice'] == '00000') and (V['allerta_scelta'] == 'pdr')) and (not c.is_state(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto'), "Se ne sconsiglia l'impiego")))) or J.leggi(v_avvio_umidita, 'avvio_umidita')) and (J.elemento(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), '|'), 2) == 'scheda'))))
     return ''.join(_o)
 
@@ -590,9 +597,18 @@ def m0477(c, V):
 
 
 def m0478(c, V):
+    # {%- set qc5 = 'B' -%} {{ (as_timestamp(now()) | round(1)) if qc5 == 'A' else 0 }}
+    v_qc5 = J.MANCANTE
+    _o = []
+    v_qc5 = 'B'
+    _o.append(J.testo((J.f_round(J.as_timestamp(c.now()), 1) if (J.leggi(v_qc5, 'qc5') == 'A') else 0)))
+    return ''.join(_o)
+
+
+def m0479(c, V):
     # {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + [''...
     v_trigger = V.get('trigger', J.MANCANTE)
-    v_scelta = v_c = v_r = v_ns = v_evento = v_avvio = v_umidita_da_0 = v_codici_allerta = v_tasto_nello_stesso_decimo = v_zero_all_avvio = v_letta = v_memoria_della_scelta = v_scelta_letta_dopo_il_comando = J.MANCANTE
+    v_scelta = v_c = v_r = v_ns = v_evento = v_avvio = v_umidita_da_0 = v_codici_allerta = v_tasto_nello_stesso_decimo = v_zero_all_avvio = v_ora_scadere = v_tasto_dopo_lo_scadere = v_letta = v_memoria_della_scelta = v_scelta_letta_dopo_il_comando = J.MANCANTE
     _o = []
     v_scelta = J.elemento((J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0', '']), slice(None, 3, None))
     v_c = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultimi_comandi_automazione')), 'split'), '|')
@@ -611,7 +627,22 @@ def m0478(c, V):
     v_codici_allerta = (['00001'] if (J.leggi(v_evento, 'evento') == 'delta_temp_OFF') else (['00000'] if (J.leggi(v_evento, 'evento') in ['Rip. Vel. 0 No PdR -> Spia PdR Velocità 0 OFF', 'Rip. Vel. 1 No PdR', 'Rip. Vel. 2 No PdR', 'Rip. Vel. 3 No PdR', 'Rip. Vel. 4 No PdR', 'Rip. Notturno No PdR', 'Rip. Iperventilazione No PdR', 'Rip. Free Cool./Heat. No PdR']) else (['00000', '00001'] if (J.leggi(v_evento, 'evento') in ['Rip. Vel. 1 No PdR se Spia Inquinanti ON', 'Rip. Vel. 2 No PdR se Spia Inquinanti ON', 'Rip. Vel. 3 No PdR  se Spia Inquinanti ON', 'Rip. Vel. 4 No PdR se Spia Inquinanti ON', 'Rip. Notturno No PdR se Spia Inquinanti ON', 'Rip. Iperventilazione No PdR se Spia Inquinanti ON', 'Rip. Free Cool./Heat. No PdR se Spia Inquinanti ON']) else ((['00007', '00001'] if (J.leggi(v_avvio, 'avvio') == 'Free Cool./Heat.') else [J.chiama(J.attributo({'Velocità 1': '00001', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006'}, 'get'), J.leggi(v_avvio, 'avvio'), '')]) if ((J.leggi(v_evento, 'evento') == 'spia_umidita_off') and J.leggi(v_umidita_da_0, 'umidita_da_0')) else []))))
     v_tasto_nello_stesso_decimo = ((((J.f_length(J.leggi(v_codici_allerta, 'codici_allerta')) > 0) and (J.elemento(J.leggi(v_scelta, 'scelta'), 2) == 'scheda')) and (J.elemento(J.leggi(v_scelta, 'scelta'), 0) in J.leggi(v_codici_allerta, 'codici_allerta'))) and (J.f_round((J.f_float(J.elemento(J.leggi(v_scelta, 'scelta'), 1), 0) - J.f_round(J.as_timestamp(c.now()), 1)), 1) == 0))
     v_zero_all_avvio = (((((J.leggi(v_evento, 'evento') in ['inquinanti_co2_voc_on', 'spia_umidita_on']) and (J.elemento(J.leggi(v_scelta, 'scelta'), 2) == 'scheda')) and (J.elemento(J.leggi(v_scelta, 'scelta'), 0) == '00000')) and (J.elemento((J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_status_ventola')), 'split'), ',') + ['', '']), 1) in ['00001', '00002', '00003', '00004', '00005', '00006', '00007'])) and (J.f_abs((J.as_timestamp(c.now()) - J.as_timestamp(J.attributo(c.oggetto(c.N('input_text.vmc_master_ultima_scelta_utente')), 'last_changed'), 0))) < 0.05))
-    if (((((J.elemento(J.leggi(v_scelta, 'scelta'), 2) == 'scheda') and (not J.leggi(v_tasto_nello_stesso_decimo, 'tasto_nello_stesso_decimo'))) and (not J.leggi(v_zero_all_avvio, 'zero_all_avvio'))) and (J.elemento(J.leggi(v_scelta, 'scelta'), 0) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) and ((J.f_float(J.elemento(J.leggi(v_scelta, 'scelta'), 1), 0) > J.attributo(J.leggi(v_ns, 'ns'), 'ts')) or ((J.elemento(J.leggi(v_scelta, 'scelta'), 0) == '00000') and (J.f_round((J.f_float(J.elemento(J.leggi(v_scelta, 'scelta'), 1), 0) - J.attributo(J.leggi(v_ns, 'ns'), 'ts')), 1) == 0)))):
+    v_ora_scadere = (J.f_float(V['qc5_ora_dello_scadere'], 0) if J.t_defined(V['qc5_ora_dello_scadere']) else 0)
+    v_tasto_dopo_lo_scadere = (((J.leggi(v_ora_scadere, 'ora_scadere') > 0) and (J.elemento(J.leggi(v_scelta, 'scelta'), 2) == 'scheda')) and (J.f_float(J.elemento(J.leggi(v_scelta, 'scelta'), 1), 0) > J.leggi(v_ora_scadere, 'ora_scadere')))
+    if J.leggi(v_tasto_dopo_lo_scadere, 'tasto_dopo_lo_scadere'):
+        J.imposta_ns(J.leggi(v_ns, 'ns'), 'i', (-1))
+        J.imposta_ns(J.leggi(v_ns, 'ns'), 'ts', 0)
+        for v_t_1, v_loop_1 in J.LoopContext(J.leggi(v_c, 'c'), J.Indefinito):
+            if (J.leggi(v_ora_scadere, 'ora_scadere') >= v_t_1 > J.attributo(J.leggi(v_ns, 'ns'), 'ts')):
+                J.imposta_ns(J.leggi(v_ns, 'ns'), 'i', J.attributo(v_loop_1, 'index0'))
+                J.imposta_ns(J.leggi(v_ns, 'ns'), 'ts', v_t_1)
+        for v_e_1 in J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), slice(1, None, None)):
+            v_x_1 = J.MANCANTE
+            v_x_1 = J.chiama(J.attributo(v_e_1, 'split'), '@')
+            if (((J.f_length(J.leggi(v_x_1, 'x')) == 2) and (J.elemento(J.leggi(v_x_1, 'x'), 0) in ['0', '1', '2', '3', '4', '5', '6', '7'])) and (J.leggi(v_ora_scadere, 'ora_scadere') >= J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0) > J.attributo(J.leggi(v_ns, 'ns'), 'ts'))):
+                J.imposta_ns(J.leggi(v_ns, 'ns'), 'i', J.f_int(J.elemento(J.leggi(v_x_1, 'x'), 0)))
+                J.imposta_ns(J.leggi(v_ns, 'ns'), 'ts', J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0))
+    if ((((((not J.leggi(v_tasto_dopo_lo_scadere, 'tasto_dopo_lo_scadere')) and (J.elemento(J.leggi(v_scelta, 'scelta'), 2) == 'scheda')) and (not J.leggi(v_tasto_nello_stesso_decimo, 'tasto_nello_stesso_decimo'))) and (not J.leggi(v_zero_all_avvio, 'zero_all_avvio'))) and (J.elemento(J.leggi(v_scelta, 'scelta'), 0) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) and ((J.f_float(J.elemento(J.leggi(v_scelta, 'scelta'), 1), 0) > J.attributo(J.leggi(v_ns, 'ns'), 'ts')) or ((J.elemento(J.leggi(v_scelta, 'scelta'), 0) == '00000') and (J.f_round((J.f_float(J.elemento(J.leggi(v_scelta, 'scelta'), 1), 0) - J.attributo(J.leggi(v_ns, 'ns'), 'ts')), 1) == 0)))):
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'i', J.f_int(J.elemento(J.leggi(v_scelta, 'scelta'), 0)))
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'ts', J.f_float(J.elemento(J.leggi(v_scelta, 'scelta'), 1), 0))
     v_letta = J.elemento((J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_status_ventola')), 'split'), ',') + ['', '']), 1)
@@ -621,7 +652,7 @@ def m0478(c, V):
     return ''.join(_o)
 
 
-def m0479(c, V):
+def m0480(c, V):
     # {{ trigger.platform == 'template' and trigger.for is not none and not (trigger.id == 'u...
     _o = []
     _o.append(J.testo((((((J.attributo(V['trigger'], 'platform') == 'template') and (not J.t_none(J.attributo(V['trigger'], 'for')))) and (not ((J.attributo(V['trigger'], 'id') == 'umidita_off_con_inquinanti_partenza_velocita_0') and (not (((((((((c.is_state(c.N('binary_sensor.vmc_master_spia_co2_o_voc'), 'on') or c.is_state(c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), 'on')))))) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('sensor.vmc_master_status_ventola')) not in ['unavailable', 'unknown', '']))))
