@@ -733,6 +733,16 @@ def m0386(c, V):
 
 
 def m0387(c, V):
+    # {%- set fh = states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_pe...
+    v_fh = v_fc = J.MANCANTE
+    _o = []
+    v_fh = c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating'))
+    v_fc = c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'))
+    _o.append(J.testo((((((((V['codice'] == '00000') and (J.elemento(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), '|'), 2) == 'lettura')) and (not J.t_none(J.leggi(v_fh, 'fh')))) and (not J.t_none(J.leggi(v_fc, 'fc')))) and (J.attributo(J.leggi(v_fh, 'fh'), 'state') == 'off')) and (J.attributo(J.leggi(v_fc, 'fc'), 'state') == 'off')) and (0 <= J.f_round((J.f_round(J.f_max([J.as_timestamp(J.attributo(J.leggi(v_fh, 'fh'), 'last_changed'), 0), J.as_timestamp(J.attributo(J.leggi(v_fc, 'fc'), 'last_changed'), 0)]), 1) - V['ts_scelta']), 1) <= 0.1))))
+    return ''.join(_o)
+
+
+def m0388(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_finestra = v_ns = J.MANCANTE
     _o = []
@@ -746,20 +756,20 @@ def m0387(c, V):
             if ((J.attributo(v_loop_1, 'index0') != V['indice']) and (0 <= J.f_round((V['ts_scelta'] - J.f_float(v_t_1, 0)), 1) <= J.leggi(v_finestra, 'finestra'))):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [J.attributo(v_loop_1, 'index0')]))
     for v_i_1 in J.attributo(J.leggi(v_ns, 'ns'), 'l'):
-        if (not ((V['zero_in_uso_all_avvio'] and (J.f_length(J.leggi(v_c, 'c')) == 8)) and (J.f_round((J.f_float(J.elemento(J.leggi(v_c, 'c'), J.f_int(v_i_1)), 0) - V['ts_scelta']), 1) == 0))):
+        if ((not ((V['zero_in_uso_all_avvio'] and (J.f_length(J.leggi(v_c, 'c')) == 8)) and (J.f_round((J.f_float(J.elemento(J.leggi(v_c, 'c'), J.f_int(v_i_1)), 0) - V['ts_scelta']), 1) == 0))) and (not (((V['zero_vista_dalla_ripresa_free'] and (J.f_int(v_i_1) == 7)) and (J.f_length(J.leggi(v_c, 'c')) == 8)) and (0 <= J.f_round((J.f_float(J.elemento(J.leggi(v_c, 'c'), J.f_int(v_i_1)), 0) - V['ts_scelta']), 1) <= 0.1)))):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'senza', (J.attributo(J.leggi(v_ns, 'ns'), 'senza') + [v_i_1]))
     _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'senza')))
     return ''.join(_o)
 
 
-def m0388(c, V):
+def m0389(c, V):
     # {{ codice == '00000' and allerta_scelta == '' and (is_state('input_boolean.vmc_master_s...
     _o = []
     _o.append(J.testo(((((V['codice'] == '00000') and (V['allerta_scelta'] == '')) and (c.is_state(c.N('input_boolean.vmc_master_spia_co2_o_voc'), 'on') or (c.is_state(c.N('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia'), 'on') and c.is_state(c.N('input_boolean.vmc_master_spia_umidita_velocita_0'), 'on')))) and (not ((J.f_abs(J.f_round((J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')), 'last_changed'), 0) - V['ts_scelta']), 1)) <= 0.1) or (J.f_abs(J.f_round((J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')), 'last_changed'), 0) - V['ts_scelta']), 1)) <= 0.1))))))
     return ''.join(_o)
 
 
-def m0389(c, V):
+def m0390(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_ns = J.MANCANTE
     _o = []
@@ -772,7 +782,7 @@ def m0389(c, V):
     return ''.join(_o)
 
 
-def m0390(c, V):
+def m0391(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_ns = J.MANCANTE
     _o = []
@@ -785,14 +795,14 @@ def m0390(c, V):
     return ''.join(_o)
 
 
-def m0391(c, V):
+def m0392(c, V):
     # {{ in_viaggio | length > 0 }}
     _o = []
     _o.append(J.testo((J.f_length(V['in_viaggio']) > 0)))
     return ''.join(_o)
 
 
-def m0392(c, V):
+def m0393(c, V):
     # {%- set avvio = states('input_select.vmc_master_speed_umidita') -%} {%- set nomi = ['Ve...
     v_memorie = V.get('memorie', J.MANCANTE)
     v_avvio = v_nomi = v_avvio_umidita = v_ns = v_ripristino_nello_stesso_decimo = J.MANCANTE
@@ -817,7 +827,7 @@ def m0392(c, V):
     return ''.join(_o)
 
 
-def m0393(c, V):
+def m0394(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_ns = J.MANCANTE
     _o = []
@@ -830,35 +840,35 @@ def m0393(c, V):
     return ''.join(_o)
 
 
-def m0394(c, V):
+def m0395(c, V):
     # {{ zero_vista and not (((as_timestamp(states.input_boolean.vmc_master_congelamento_veri...
     _o = []
     _o.append(J.testo((V['zero_vista'] and (not ((J.f_abs(J.f_round((J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')), 'last_changed'), 0) - V['ts_scelta']), 1)) <= 0.1) or (J.f_abs(J.f_round((J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')), 'last_changed'), 0) - V['ts_scelta']), 1)) <= 0.1))))))
     return ''.join(_o)
 
 
-def m0395(c, V):
+def m0396(c, V):
     # {{ in_viaggio + ([] if zero_vista or zero_in_uso_all_avvio else nello_stesso_istante) }}
     _o = []
     _o.append(J.testo((V['in_viaggio'] + ([] if (V['zero_vista'] or V['zero_in_uso_all_avvio']) else V['nello_stesso_istante']))))
     return ''.join(_o)
 
 
-def m0396(c, V):
+def m0397(c, V):
     # {{ pari_alla_scelta + ([] if zero_vista or zero_in_uso_all_avvio else nello_stesso_ista...
     _o = []
     _o.append(J.testo((V['pari_alla_scelta'] + ([] if (V['zero_vista'] or V['zero_in_uso_all_avvio']) else V['nello_stesso_istante']))))
     return ''.join(_o)
 
 
-def m0397(c, V):
+def m0398(c, V):
     # {{ [invio_in_viaggio | float(0), ts_scelta] | max if nello_stesso_istante | length > 0 ...
     _o = []
     _o.append(J.testo((J.f_max([J.f_float(V['invio_in_viaggio'], 0), V['ts_scelta']]) if (((J.f_length(V['nello_stesso_istante']) > 0) and (not V['zero_vista'])) and (not V['zero_in_uso_all_avvio'])) else V['invio_in_viaggio'])))
     return ''.join(_o)
 
 
-def m0398(c, V):
+def m0399(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_ns = v_lettura = v_letta_dalle = v_nomi = J.MANCANTE
     _o = []
@@ -876,7 +886,7 @@ def m0398(c, V):
     return ''.join(_o)
 
 
-def m0399(c, V):
+def m0400(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_ns = v_lettura = v_letta_dalle = v_nomi = J.MANCANTE
     _o = []
@@ -892,7 +902,7 @@ def m0399(c, V):
     return ''.join(_o)
 
 
-def m0400(c, V):
+def m0401(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_ns = v_lettura = v_letta_dalle = v_nomi = J.MANCANTE
     _o = []
@@ -910,7 +920,7 @@ def m0400(c, V):
     return ''.join(_o)
 
 
-def m0401(c, V):
+def m0402(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_ns = v_lettura = v_letta_dalle = v_nomi = J.MANCANTE
     _o = []
@@ -926,21 +936,21 @@ def m0401(c, V):
     return ''.join(_o)
 
 
-def m0402(c, V):
+def m0403(c, V):
     # {{ states('input_text.vmc_master_ultimi_comandi_automazione').split('|') }}
     _o = []
     _o.append(J.testo(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultimi_comandi_automazione')), 'split'), '|')))
     return ''.join(_o)
 
 
-def m0403(c, V):
+def m0404(c, V):
     # {{ in_viaggio + nuovi }}
     _o = []
     _o.append(J.testo((V['in_viaggio'] + V['nuovi'])))
     return ''.join(_o)
 
 
-def m0404(c, V):
+def m0405(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_ns = v_lettura = v_letta_dalle = v_nomi = J.MANCANTE
     _o = []
@@ -956,7 +966,7 @@ def m0404(c, V):
     return ''.join(_o)
 
 
-def m0405(c, V):
+def m0406(c, V):
     # {{ ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'][indice] }}
     _o = []
     _o.append(J.testo(J.elemento(['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'], V['indice'])))
