@@ -25,7 +25,8 @@ da_decidere se segue solo una lettura con un'etichetta QC (punti dove il Foglio 
 sbagliato altrimenti.
 
 Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE): QC1-QC6 = A (proposte consigliate del rapporto g6-c, Vuby non ha
-ancora risposto). L'etichetta QCn segna la lettura B, l'etichetta di lettura 'QCn=A' la lettura A nella situazione della
+ancora risposto); giro 9 (21-12-2026, g9-mod): QC7 = C (ordine di un tasto della finestra Telecomando e di una scelta
+dall'App senza nessuna lettura di Home Assistant fra le due: valgono i due ordini). L'etichetta QCn segna la lettura B, l'etichetta di lettura 'QCn=A' la lettura A nella situazione della
 domanda: un'alternativa della lettera scelta vale come principale (giusto), una della lettera non scelta non e' piu'
 accettata (sbagliato, con il motivo che nomina la scelta). Cambiare una scelta = una lettera in modello_scelte.SCELTE.
 """
@@ -75,6 +76,11 @@ REGOLE_C = {
     'RC_persa': ('A27 N.B., decisioni 3 e 6, conferma C3', 'una scelta dall\'App o dal telecomando della VMC va persa '
                  'solo se dura meno di 1 s, se e\' la velocita\' che la VMC ha ancora o quella di un comando in '
                  'viaggio (anche partito dopo, prima della lettura)'),
+    'RC_ordine': ('A27 N.B. «CONTA L\'ULTIMO TASTO PREMUTO», A27 «HOME ASSISTANT LEGGE LA VELOCITA\' OGNI 5 SECONDI», '
+                  'domanda QC7', 'un tasto della finestra Telecomando e una scelta dall\'App senza nessuna lettura di '
+                  'Home Assistant fra i due (meno di 5 s, nessuna lettura certa ne\' cambio letto in mezzo, App letta '
+                  'dopo il tasto): l\'ordine vero non e\' visibile, la scelta dall\'App puo\' contare anche dall\'altra '
+                  'parte del tasto (QC7 = C)'),
     'RC_dur': ('C6, D6, F6, E6, A21', 'velocita\' della VMC durante l\'allerta a scelte finite: Congelamento e Lim. Δ PdR '
                '0, Δ Temp. 1, Inquinanti e Umidita\' la velocita\' in uso o scelta (riavvio dopo la Velocita\' 0)'),
 }
@@ -97,7 +103,10 @@ DOMANDE = {
             'VEDE, VIENE LETTA E RIMANDATA», C6 «UN TASTO ... PREMUTO PRIMA DEL CONGELAMENTO E\' LA VELOCITA\' IN USO»',
             'scelta dall\'App letta da Home Assistant in una fase successiva (dopo l\'avvio, il rientro o il comando di '
             'fine) o dopo l\'altra scelta: A) conta dall\'istante in cui e\' fatta (ordine delle scelte; proposta, '
-            'come la Classe A); B) conta dall\'istante in cui Home Assistant la legge'),
+            'come la Classe A); B) conta dall\'istante in cui Home Assistant la legge. Giro 9: l\'ordine fra la scelta '
+            'dall\'App e un tasto della finestra Telecomando senza nessuna lettura in mezzo e\' della QC7; alla QC4 '
+            'restano la fase (avvio, rientro, fine: istanti in cui Home Assistant rilegge la velocita\') e l\'ordine '
+            'quando una lettura in mezzo lo rende visibile'),
     'QC5': ('A27 N.B. «ALLO SCADERE DELL\'ATTESA LA VELOCITA\' VIENE RILETTA E, SE L\'ULTIMO COMANDO MANDATO ALLA VMC NON '
             'E\' ANCORA STATO ESEGUITO, SI ASPETTA CHE LA VMC LO ESEGUA (MAX 12 SECONDI)»', 'scelta fatta dopo lo '
             'scadere di un\'attesa (avvio o fine) mentre l\'automazione aspetta ancora che la VMC esegua un tasto della '
@@ -109,6 +118,14 @@ DOMANDE = {
             'non ancora memorizzata, o VMC ferma dalla Velocita\' 0 prima del riavvio): A) velocita\' cambiata, '
             'memorizzata e mantenuta (a fine allerta 1; proposta: l\'eccezione di E6 vale solo con la VMC gia\' a 1); '
             'B) ritorno alla velocita\' dell\'allerta: non cambia nulla, a fine allerta 0'),
+    'QC7': ('A27 N.B. «CONTA L\'ULTIMO TASTO PREMUTO», «UNA VELOCITA\' SCELTA DALL\'APP AIR GUARD O DAL TELECOMANDO '
+            'DELLA VMC, CHE HOME ASSISTANT NON VEDE, VIENE LETTA E RIMANDATA», A27 «HOME ASSISTANT LEGGE LA VELOCITA\' '
+            'OGNI 5 SECONDI»', 'tasto della finestra Telecomando e scelta dall\'App (in un ordine o nell\'altro, meno '
+            'di 5 s l\'uno dall\'altra) senza nessuna lettura di Home Assistant fra i due, scelta dall\'App letta dopo '
+            'il tasto: Home Assistant non vede l\'ordine vero (sa quando ha mandato il tasto, non quando e\' stata '
+            'fatta la scelta dall\'App). A) conta l\'ultimo tasto premuto davvero (ordine vero); B) conta l\'ordine in '
+            'cui Home Assistant li vede (il tasto quando lo manda, l\'App quando la legge); C) valgono i due ordini '
+            '(proposta: e\' quanto il codice puo\' fare, A27 N.B. ammette i limiti della lettura come per il punto 6)'),
 }
 
 
@@ -435,6 +452,39 @@ def _qc5(caso, F, t, src_prec, c_prec, t_prec):
     return None
 
 
+def _qc7(caso, F, scelte):
+    """QC7: un tasto della finestra Telecomando e una scelta dall'App (in un ordine o nell'altro) senza nessuna lettura
+    di Home Assistant fra i due: l'ordine vero non e' visibile. Home Assistant sa quando ha mandato il tasto; della
+    scelta dall'App sa solo che e' stata fatta dopo l'ultima lettura con la velocita' di prima e non dopo la lettura che
+    la mostra. Nessuna lettura fra i due vuol dire: meno di 5 s (A27 «HOME ASSISTANT LEGGE LA VELOCITA' OGNI 5
+    SECONDI», RS), nessuna lettura certa in mezzo (ogni secondo dopo un comando dell'automazione, rilettura allo
+    scadere di un'attesa con TIMING) e nessun cambio letto in mezzo; la scelta dall'App letta dopo l'invio del tasto
+    (letta prima, l'ordine si vede). Ritorna (indice dell'App, indice del tasto) o None."""
+    srcs = [x[1] for x in scelte]
+    if sorted(srcs) != ['card_u', 'press']:
+        return None
+    ia = srcs.index('press')
+    it = 1 - ia
+    t_app, _, c_app = scelte[ia]
+    t_k = scelte[it][0]
+    lo, hi = min(t_app, t_k), max(t_app, t_k)
+    if hi - lo < EPS or hi - lo >= M.RS:
+        return None
+    _, t_a, _, t_e = _tempi(caso)
+    certe = F.letture_veloci() + [x for x, T in ((t_a, M.T_ON[caso['A']]), (t_e, M.T_OFF[caso['A']])) if T > 0]
+    if any(lo + 0.05 < x < hi - 0.05 for x in certe):
+        return None
+    if any(lo + EPS < x < hi - EPS for x, _ in F.raw):
+        return None
+    if F.prima_della_scelta(t_app, c_app) == c_app:
+        return None                     # la velocita' che la VMC ha ancora: nessun effetto (RC_persa)
+    pc = F.cambio_dopo_scelta(t_app, c_app)
+    t_vis = F.lettura(t_app, c_app, fino=pc[0] if pc else None)
+    if t_vis is None or t_vis < t_k - EPS:
+        return None                     # mai letta (A27 N.B.: LET/persa) o letta prima del tasto (ordine visibile)
+    return ia, it
+
+
 def prevedi(caso, F):
     """Letture ammesse: lista di dict(finale, dur, amb, flag, regole, nome)."""
     A, L = caso['A'], caso['L']
@@ -442,6 +492,7 @@ def prevedi(caso, F):
     scelte = [(caso['t_c'], caso['src'], caso['c']), (caso['t_c2'], caso['src2'], caso['c2'])]
     opz = []
     situa = []          # per scelta: (QC4 si pone: lettura dall'istante della lettura; QC5 si pone)
+    q7 = _qc7(caso, F, scelte)
     for i, (t, src, c) in enumerate(scelte):
         let = letture_press(caso, F, t, c) if src == 'press' else [(True, 'RC_ultima', None, t)]
         alt = []
@@ -459,6 +510,16 @@ def prevedi(caso, F):
             q = _qc5(caso, F, t, *scelte[0][1:], scelte[0][0])
             if q is not None:
                 alt += [(t, src, c, presa, reg, flag, q, 'QC5') for (presa, reg, flag, te) in let if te == t]
+        if q7 is not None and i == q7[0]:
+            # QC7: la scelta dall'App dall'altra parte del tasto (stessa fase del tasto, subito prima o subito dopo):
+            # App poi tasto -> anche dopo il tasto (ordine in cui Home Assistant li vede, B/C); tasto poi App -> anche
+            # prima del tasto (C). La lettura con l'ordine vero e' segnata 'QC7=A/C' o 'QC7=A/B/C' (sotto)
+            t_k = scelte[q7[1]][0]
+            dopo = t < t_k
+            te7 = t_k + (1e-3 if dopo else -1e-3)
+            alt += [(te7, src, c, True, 'RC_ordine', flag, ph, S.lettura('QC7', 'B', 'C') if dopo else
+                     S.lettura('QC7', 'C')) for (presa, reg, flag, te) in let if te == t and presa
+                    for ph in fasi(caso, t_k)]
         situa.append((any(x[1] == 'RC_lettura' for x in let), any(x[7] == 'QC5' for x in alt)))
         opz.append(alt)
     out = []
@@ -470,8 +531,15 @@ def prevedi(caso, F):
         for (q4, q5), x in zip(situa, combo):
             if q4 and x[3] and x[4] != 'RC_lettura':
                 extra.append(S.lettura('QC4', 'A'))
-            if q5 and x[7] is None:
+            if q5 and x[7] != 'QC5':
                 extra.append(S.lettura('QC5', 'A'))
+        if q7 is not None and combo[q7[0]][3] and combo[q7[0]][4] != 'RC_ordine':
+            # QC7: ordine vero (A, anche C; tasto poi App: anche B) o, App poi tasto, App letta dopo il tasto (B/C)
+            app_prima = scelte[q7[0]][0] < scelte[q7[1]][0]
+            if combo[q7[0]][4] == 'RC_lettura' and app_prima:
+                extra.append(S.lettura('QC7', 'B', 'C'))
+            else:
+                extra.append(S.lettura('QC7', 'A', 'C') if app_prima else S.lettura('QC7', 'A', 'B', 'C'))
         pre = [x for x in prese if x[6] in ('prima', 'attesa_avvio')]
         u = pre[-1][2] if pre else caso['s0']
         s0_ = Stato(caso, u)
@@ -482,6 +550,9 @@ def prevedi(caso, F):
         th_pre = max([_noto(caso, F, x[0], x[1], x[2]) for x in pre] + [t_a])
         s0_.t_ult, s0_.marg = th_pre, L + GIRO + MARG
         perse = [x[0] for x in combo if not x[3] and x[0] < t_off]
+        # QC7: la scelta dall'App spostata dopo il tasto oltre il rientro ha cambiato la VMC al suo istante vero (prima
+        # del rientro): per il controllo prima del rientro vale come una scelta persa
+        perse += [sc[0] for sc, x in zip(scelte, combo) if x[4] == 'RC_ordine' and sc[0] < t_off <= x[0]]
         if perse and max(perse) + M.RS > s0_.t_ult + s0_.marg:
             # una scelta dall'App persa cambia la VMC finche' Home Assistant non la rilegge: niente controllo prima
             # del rientro se e' l'ultima

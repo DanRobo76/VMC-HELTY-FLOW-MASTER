@@ -36,15 +36,15 @@ S = sys.modules["modello_scelte"]
 assert Path(S.__file__).resolve().parent == _CARTELLA
 
 DOMANDE_CG = {
-    'C': ['QC1', 'QC2', 'QC3', 'QC4', 'QC5', 'QC6'],
+    'C': ['QC1', 'QC2', 'QC3', 'QC4', 'QC5', 'QC6', 'QC7'],
     'D': ['QD1', 'QD2', 'QD4', 'QD6', 'QD7'],
     'E': ['QE2', 'QE3', 'QE4', 'QE6', 'QE7', 'QE8'],
     'F': ['QF1', 'QF2', 'QF3', 'QF4', 'QF5'],
     'G': ['QG1', 'QG2', 'QG3', 'QG4'],
 }
 # giro 8 (g8-mod2): QE4 C->A, QE6 B->A, QF1 B->A, QF2 B->A, QF3 A->B, QF4 B->A, QG2 A->B (il codice segue quella
-# lettura nell'intera classe, run 49964071168); nuove QD4 = A e QF5 = B
-SCELTE_CG = {'QC1': 'A', 'QC2': 'A', 'QC3': 'A', 'QC4': 'A', 'QC5': 'A', 'QC6': 'A', 'QD1': 'B', 'QD2': 'C',
+# lettura nell'intera classe, run 49964071168); nuove QD4 = A e QF5 = B; giro 9 (g9-mod): nuova QC7 = C
+SCELTE_CG = {'QC1': 'A', 'QC2': 'A', 'QC3': 'A', 'QC4': 'A', 'QC5': 'A', 'QC6': 'A', 'QC7': 'C', 'QD1': 'B', 'QD2': 'C',
              'QD4': 'A', 'QD6': 'B', 'QD7': 'A', 'QE2': 'A', 'QE3': 'A', 'QE4': 'A', 'QE6': 'A', 'QE7': 'A', 'QE8': 'A',
              'QF1': 'A', 'QF2': 'A', 'QF3': 'B', 'QF4': 'A', 'QF5': 'B', 'QG1': 'B', 'QG2': 'B', 'QG3': 'A', 'QG4': 'A'}
 CAMBIATE_G8 = {'QE4': 'C', 'QE6': 'B', 'QF1': 'B', 'QF2': 'B', 'QF3': 'A', 'QF4': 'B', 'QG2': 'A'}

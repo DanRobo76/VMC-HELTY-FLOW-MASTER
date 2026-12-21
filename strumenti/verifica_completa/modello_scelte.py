@@ -31,6 +31,10 @@ mostra che dove nel campione le letture sembravano alla pari il codice segue qua
 diventano QE4 = A (8.564 casi), QE6 = A (1.320), QF1 = A (625), QF2 = A (4.964 + 748 con QF3), QF4 = A (9.731 + 50),
 QF3 = B (16.193 + 798), QG2 = B (3.466); ogni voce cambiata ha 'motivo' (perche' e lettera del giro 7). Nuove: QF5 = B
 (Black-Out: le allerte restano ferme fino al ripristino, modello_f._qf5) e QD4 = A (E6 «NON CAMBIA NULLA»).
+
+Giro 9 (agente g9-mod, 21-12-2026): nuova QC7 = C (modello_c._qc7: tasto della finestra Telecomando e scelta dall'App
+senza nessuna lettura di Home Assistant fra le due, l'ordine vero non e' visibile: valgono i due ordini). La QC4 resta
+A per la fase (avvio, rientro, fine) e per l'ordine visibile da una lettura in mezzo.
 """
 from __future__ import annotations
 
@@ -152,6 +156,22 @@ SCELTE = {
         frase='E6 «SCEGLIERE VELOCITA\' 1 CON LA VMC GIA\' A VELOCITA\' 1 (ALLERTA PARTITA DA VELOCITA\' 0) NON CAMBIA '
               'NULLA; CON LA VMC A UN\'ALTRA VELOCITA\' O FERMA LA VELOCITA\' 1 E\' UNA VELOCITA\' CAMBIATA, MEMORIZZATA E '
               'MANTENUTA ANCHE A FINE ALLERTA»'),
+    'QC7': dict(
+        scelta='C', stato=PROPOSTA, principale='A', etichette={'QC7': 'C'},
+        motivo='giro 9 (domanda nuova, rapporto g8-c1 par. 4.1 e 4.2): con un tasto della finestra Telecomando e una '
+               'scelta dall\'App senza nessuna lettura in mezzo Home Assistant sa quando ha mandato il tasto ma non '
+               'quando e\' stata fatta la scelta dall\'App: A chiede al codice un dato che non ha, B (l\'ordine in cui '
+               'Home Assistant li vede) da\' torto all\'ultimo tasto premuto quando l\'App e\' prima; C e\' la lettura '
+               'piu\' vicina al Foglio che il codice puo\' fare (come il punto 6 del 16-12: A27 N.B. ammette i limiti '
+               'della lettura). Con una lettura in mezzo l\'ordine si vede e vale A (QC4)',
+        opzioni={'A': 'conta sempre l\'ultimo tasto premuto davvero (ordine vero delle due scelte)',
+                 'B': 'conta l\'ordine in cui Home Assistant le vede (il tasto quando lo manda, l\'App quando la legge)',
+                 'C': 'senza una lettura di Home Assistant fra le due (meno di 5 secondi l\'una dall\'altra) valgono '
+                      'tutti e due gli ordini; con una lettura in mezzo conta l\'ultimo tasto premuto (A)'},
+        frase='A27 N.B. «SE UN TASTO DELLA FINESTRA TELECOMANDO E UNA VELOCITA\' SCELTA DALL\'APP AIR GUARD O DAL '
+              'TELECOMANDO DELLA VMC ARRIVANO A MENO DI 5 SECONDI L\'UNO DALL\'ALTRA, SENZA CHE HOME ASSISTANT LEGGA LA '
+              'VELOCITA\' FRA I DUE, HOME ASSISTANT NON PUO\' SAPERE QUALE E\' STATO SCELTO PER ULTIMO: PUO\' RESTARE '
+              'L\'UNO O L\'ALTRA»'),
     # ------------------------------------------------------------------ Classe D (modello_d.py; rapporto g6-d, par. 5)
     'QD1': dict(
         scelta='B', stato=PROPOSTA, principale='A', etichette={'QD1': 'B'},
@@ -294,10 +314,13 @@ SCELTE = {
                       'del Black-Out accesa: il comando, ripetuto, arriva al ritorno',
                  'B': 'fino al ripristino (32 s dopo il ritorno ON-Line, o il rimando dell\'interruzione non rilevata) le '
                       'allerte restano ferme: non partono e non finiscono; dopo il ripristino partono o finiscono con la '
-                      'loro attesa dal ripristino (un sensore rientrato prima non le fa partire)'},
+                      'loro attesa dal ripristino (un sensore rientrato prima non le fa partire); un\'allerta che stava '
+                      'finendo quando e\' arrivato il Black-Out non finisce prima del ripristino e al ripristino la VMC va '
+                      'alla velocita\' di fine allerta (A23, giro 9)'},
         frase='A23 «FINO AL RIPRISTINO LE ALLERTE RESTANO FERME: NON PARTONO E NON FINISCONO; DOPO IL RIPRISTINO PARTONO '
-              'O FINISCONO CON IL LORO TIMING CONTATO DAL RIPRISTINO (UNA VELOCITA\' SCELTA PRIMA DEL RIPRISTINO VALE COME '
-              'IL RIPRISTINO)»'),
+              'O FINISCONO CON IL LORO TIMING CONTATO DAL RIPRISTINO, SALVO UN\'ALLERTA CHE STAVA FINENDO QUANDO E\' '
+              'ARRIVATO IL BLACK-OUT: AL RIPRISTINO LA VMC VA SUBITO ALLA VELOCITA\' DI FINE ALLERTA (UNA VELOCITA\' '
+              'SCELTA PRIMA DEL RIPRISTINO VALE COME IL RIPRISTINO)»'),
     # ------------------------------------------------------------------ Classe G (modello_g.py; rapporto g6-g)
     'QG1': dict(
         scelta='B', stato=PROPOSTA, principale='A', etichette={'QG1': 'B'},

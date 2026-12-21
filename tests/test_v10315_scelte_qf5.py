@@ -58,9 +58,18 @@ def test_qf5_scelta_b_nelle_scelte():
 def test_qf5_b_giusto_a_sbagliato(caso, monkeypatch):
     # con QF5 = B il codice (allerte ferme fino al ripristino) e' giusto; con A e' sbagliato col motivo di QF5
     assert _valuta(caso)['esito'] == 'giusto'
+    if caso is _MAI:
+        # giro 9 (g9-mod): con QF3 = B l'attesa d'avvio riparte dal ritorno ON-Line (79,05 + 16 s), dopo il rientro del
+        # sensore (58 s): il PdR non parte nemmeno con QF5 = A (modello_f._qf3, 'mai'). Le due letture di QF5 si
+        # separano solo con QF3 = A (TIMING dal sensore: avvio a 26 s, comando ripetuto fino al ritorno)
+        monkeypatch.setitem(S.SCELTE['QF5'], 'scelta', 'A')
+        assert _valuta(caso)['esito'] == 'giusto'
+        monkeypatch.setitem(S.SCELTE['QF3'], 'scelta', 'A')
     monkeypatch.setitem(S.SCELTE['QF5'], 'scelta', 'A')
     v = _valuta(caso)
-    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QF5 scelta A'), v
+    # _MAI: il codice segue QF5 B o QF3 B ('mai'): il motivo nomina l'una o l'altra
+    assert v['esito'] == 'sbagliato' and v['motivi'][0][:12] in ('QF5 scelta A', 'QF3 scelta A'), v
+    assert caso is _MAI or v['motivi'][0].startswith('QF5 scelta A'), v
 
 
 def test_qf5_lettura_a_resta_possibile():
@@ -77,13 +86,15 @@ def test_qf5_lettura_a_resta_possibile():
 
 
 def test_qf5_non_tocca_la_fine_che_stava_gia_finendo():
-    # A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA»: fuori da QF5
+    # A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA»: la fine non
+    # riparte con la sua attesa dal ripristino. Giro 9 (g9-mod): con la lettura B (allerte ferme fino al ripristino) la
+    # fine non parte prima del ripristino e al ripristino la VMC va alla velocita' di fine allerta ('finendo')
     i, g = _MAI
     k = dict(TF.D.caso_da_id(i), t_on=0.5, t_off=9.0)       # avvio a 16,5 s, rientro a 9 s (prima del taglio a 10,1 s)
     F = MF.M.Fatti(g, 2)
     B = MF.FattiBO(k, g, F)
     t_gf = B.t_R + MF.GIRO
-    assert MF._qf5_tempi(k, B, t_gf) is None
+    assert MF._qf5_tempi(k, B, t_gf) == ['finendo']
     # rientro a 11 s, dopo il taglio: la fine (27 s, dopo l'OFF-Line delle 23 s) resta ferma fino al ripristino
     k = dict(k, t_off=11.0)
     assert MF._qf5_tempi(k, B, t_gf) == (0.5, t_gf)
