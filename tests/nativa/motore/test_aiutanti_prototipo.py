@@ -175,8 +175,11 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
     # Comando non eseguito del Calendario accesa negli script delle due Fasce con Congelamento o Δ Temp. partiti
     # nell'attesa di 5 s; unione del giro 7: +1 turn_on e +4 turn_off delle correzioni delle classi C, D, F e G (memorie
     # del Lim. Δ PdR azzerate all'avvio degli Inquinanti con l'interruttore spento, Free sospesa, ripartenza dopo il
-    # Black-Out, Velocità 0 durante il Congelamento dopo un'altra scelta)
-    for servizio, quante in (("turn_on", 585), ("turn_off", 589), ("toggle", 0)):
+    # Black-Out, Velocità 0 durante il Congelamento dopo un'altra scelta); unione del giro 8: +2 turn_on e +3 turn_off
+    # (g8-c2: memoria Inquinanti Velocità 1 di QC6 accesa e le altre memorie spente; g8-c3: memoria del Lim. Δ PdR della
+    # scelta di prima accesa con la Velocità 0 durante il PdR (QC1) e le altre spente; g8-d2: ripresa in Free annullata
+    # dalla Velocità 0 all'avvio degli Inquinanti con la Free sospesa)
+    for servizio, quante in (("turn_on", 587), ("turn_off", 592), ("toggle", 0)):
         assert motore_oggi.count(f"'input_boolean.{servizio}'") == quante
         assert motore.count(f"'nativa_prova.{servizio}'") == quante
 

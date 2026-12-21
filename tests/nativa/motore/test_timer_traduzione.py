@@ -101,9 +101,11 @@ from .traduci_jinja import NonTraducibile
 # Rimando della Scelta (m0446: legge ``last_changed`` di uno stato preso da un elenco, che potrebbe essere un timer) va
 # ai timer del motore. Unione del giro 7 (fasce, interruttori, Free, Black-Out, due scelte): i modelli nuovi spostano
 # gli indici (stessi 17 modelli instradati).
-# 10.3.15 giro 8 (g8-c1): + 1 dopo m0431 (``tasto_prima_in_viaggio`` del Rimando della Scelta, modello nuovo)
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0408", "m0417", "m0421", "m0422", "m0427", "m0429", "m0431",
-              "m0452", "m0469", "m0864", "m1015", "m1019", "m1195"]
+# 10.3.15 giro 8 (g8-c1): + 1 dopo m0431 (``tasto_prima_in_viaggio`` del Rimando della Scelta, modello nuovo). Unione
+# del giro 8 (due scelte, Free sospesa, memorie dell'Umidità e degli Inquinanti): i modelli nuovi spostano gli indici
+# (stessi 17 modelli instradati).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0412", "m0421", "m0425", "m0426", "m0431", "m0433", "m0435",
+              "m0456", "m0473", "m0872", "m1024", "m1028", "m1204"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

@@ -630,7 +630,10 @@ CLASSE_A = {
     "[trigger] Spia Velocità X CO2/VOC": 1,
     # 10.3.14 (audit C1-N2, GRN|2155): 68 -> 72, la pausa dopo una seconda Velocità 0 nei cicli del riavvio ripete la
     # condizione «comando confermato» del suo ciclo (con la velocità del comando del ciclo), come il suo ``until``
-    "[ramo d'azione] Spia Velocità X CO2/VOC": 72,
+    # 10.3.15 giro 8 (g8-c2, QC6 proposta A e G3, Foglio E6 «CON LA VMC GIA' A VELOCITA' 1»): 72 -> 73, solo la copia
+    # Velocità 1 ha la variabile ``qc6_velocita_1_cambiata`` e il ramo che memorizza la Velocità 1 scelta con gli
+    # Inquinanti partiti da 0 e la VMC a un'altra velocità (velocità cambiata, mantenuta a fine allerta)
+    "[ramo d'azione] Spia Velocità X CO2/VOC": 73,
     # 10.3.12 (A1-R1): +1 nel Congelamento e 1 nel Δ Temp., la scelta segnata per l'allerta dal Rimando della Scelta
     # («['0000<codice>', '<allerta>']») nei trigger di memoria: manca solo nella copia della velocità dell'allerta
     # (Velocità 0 nel Congelamento, Velocità 1 nel Δ, Foglio C6/D6), che l'allerta non memorizza come scelta
@@ -644,7 +647,11 @@ CLASSE_A = {
     # (regole sue in A21) e nella Free Cooling (memoria della Free con un ramo suo); 10.3.15 giro 4 (g4-rip): 25 -> 23,
     # la memoria già uguale (nessun comando ripetuto) avvolge il ciclo del comando in tutti gli 8 rami con lo stesso
     # passo: i pezzi del ciclo delle copie speciali (V0, Free) cadono nei gruppi delle copie normali
-    "[ramo d'azione] Umidità ON Vel. X": 23,
+    # 10.3.15 giro 8 (g8-c2, G4 e QC3 proposta A, Foglio A21): 23 -> 22, le 6 condizioni dei rami Velocità 1-4, Notturna
+    # e Iperventilazione e quella della Free Cooling leggono tutte la variabile ``umidita_velocita_di_avvio`` (in cima
+    # alle azioni) invece della Spia Umidità Velocità 0, e tutti i 7 rami hanno lo stesso passo «nulla»: un gruppo di
+    # differenze in meno tra la copia Free Cooling e le altre
+    "[ramo d'azione] Umidità ON Vel. X": 22,
     "[opzioni annidate] automazione «inquinanti_co2_voc_on»: «Caso Velocità 0 con PdR su Velocità 1 o Spia Inquinanti "
     "su Velocità 1»": 5,
     # 10.3.15 (punto 1): l'opzione Velocità 0 ha una condizione in più (l'arrivo di un comando degli Inquinanti in
@@ -660,7 +667,10 @@ CLASSE_A = {
     # 10.3.15 giro 7 (g7-d, D-G3, Foglio A21, A27 N.B., G14-G18): 13 -> 14 (44 -> 48 pezzi), solo l'opzione della memoria
     # Free Cooling ha la variabile ``velocita_1_della_free_sospesa`` (la Velocità 1 è quella dell'Umidità [Nota 3] solo
     # con la Free sospesa durante l'Umidità) e la usa nella sua protezione della scelta
-    "[opzioni annidate] automazione «spia_umidita_off»: «Velocità 0»": 14,
+    # 10.3.15 giro 8 (g8-c2, QC3 proposta A, Foglio A21): 14 -> 15, le 7 opzioni delle memorie 1-4, Notturna, Free
+    # Cooling e Iperventilazione hanno davanti alla condizione «velocità cambiata negli ultimi secondi» la stessa
+    # ``umidita_velocita_di_avvio != 'nulla'``, l'opzione Velocità 0 (regole sue in A21) no
+    "[opzioni annidate] automazione «spia_umidita_off»: «Velocità 0»": 15,
     # b40 (free_v0, decisione 1 del 23-11-2026): 6 -> 8, solo l'opzione Velocità 0 annulla la ripresa Free (le altre
     # velocità scelte la annullano già a fine allerta con il trigger «Cambio Velocità quanto Spia ... - Inquinanti OFF»)
     # 10.3.15 giro 7 (g7-d, D-G2, Foglio D6 e A29): 8 -> 10 (17 -> 30 pezzi), solo l'opzione Velocità 0 (avvio del Δ Temp.
