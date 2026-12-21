@@ -108,7 +108,7 @@ RIGHE = [
      'comando (ripristino di 3, che resta)', 'G|PDR|s3|a2|L0.5|-|73.9', [('ha', 26.0, 0), ('ha', 74.0, 3)], 'giusto'),
     ('G_DECIMO', 'conferma C1: stesso caso, lettura prima del comando (arresto, nessun ripristino)',
      'G|PDR|s3|a2|L0.5|-|73.9', [('ha', 26.0, 0), ('ha', 73.9, 0)], 'giusto'),
-    # giro 7: QG1 = B, QG2 = A, QG3 = A, QG4 = A (modello_scelte.SCELTE): la lettura scelta e' giusta, l'altra
+    # giro 7: QG1 = B, QG2 = A, QG3 = A, QG4 = A; giro 8: QG2 = B (modello_scelte.SCELTE): la lettura scelta e' giusta, l'altra
     # «sbagliato» con il motivo della scelta
     ('QG1', 'spento nello stesso istante dell\'avvio degli Inquinanti da 3 (18 s): la lettura «prima del comando» '
      '(nessun arresto, l\'allerta riparte dal riaccendere senza comandi) -> scelta B: giusto', 'G|CO2|s3|a2|L0.5|-|18.0',
@@ -116,8 +116,8 @@ RIGHE = [
     ('QG1', 'stesso caso, lettura A «dopo il comando»: arresto, ripartenza a 30 s, fine a 0 -> non scelta: sbagliato',
      'G|CO2|s3|a2|L0.5|-|18.0', [('ha', 18.0, 0), ('ha', 30.0, 1), ('ha', 50.0, 0)], 'sbagliato'),
     ('QG2', 'Umidita\' da 3 spenta a 38,3 s e riaccesa a 42,3 s, dentro il giro di conferma del comando d\'avvio (38 s): '
-     'l\'arresto non parte e l\'allerta continua (lettura B) -> non scelta: sbagliato', 'G|UMID|s3|a6|L0.5|-|38.3',
-     [('ha', 38.0, 3), ('ha', 86.0, 3)], 'sbagliato'),
+     'l\'arresto non parte e l\'allerta continua (lettura B) -> scelta B (giro 8): giusto', 'G|UMID|s3|a6|L0.5|-|38.3',
+     [('ha', 38.0, 3), ('ha', 86.0, 3)], 'giusto'),
     ('G_DECIMO', 'conferma C1 e decisioni 2 e 7: tasto 4 a 32,0 s e interruttore del PdR a 32,1 s (stesso decimo): il tasto '
      'conta come premuto dopo lo spegnimento (rimandato), riacceso a 36,1 s il PdR riparte da 4 (0 a 52,1 s, fine a 4)',
      'G|PDR|s1|a2|L0.5|c4|32.1', [('ha', 26.0, 0), ('card', 32.0, 4), ('ha', 32.1, 0), ('ha', 34.0, 4), ('ha', 52.1, 0),

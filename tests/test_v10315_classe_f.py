@@ -141,19 +141,20 @@ def test_qf2_scelta_durante_congelamento_nell_attesa_del_ripristino():
     raw = [[10.95, '00000'], [63.95, 'unavailable'], [123.95, '00000'], [143.95, '00006'], [162.05, '00000'],
            [191.0, '00006']]
     ip = [[73.0, 'OFF-Line'], [129.05, 'ON-Line']]
+    # giro 8: QF2 = A (il codice segue A nell'intera classe): la lettura B e' sbagliata col motivo di QF2
     v = D.valuta(c, dict(log=log, raw=[[0.0, '00001']] + raw, ip=ip, seen=[[0.0, 1]], snaps={'final': [6, True]}))
-    assert v['esito'] == 'giusto', v
-    # lettura A (Velocita' 0 subito dopo la lettura della scelta, A31 TIMING 0): non scelta
+    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QF2 scelta A'), v
+    # lettura A (Velocita' 0 subito dopo la lettura della scelta, A31 TIMING 0): scelta (giro 8)
     log_a = log[:5] + [[143.95, 'cmd', '0000000', 'ha', 6], [144.45, 'speed', 0, 'cmd_ha', 6]] + log[7:]
     raw_a = raw[:3] + [[143.95, '00006'], [144.95, '00000'], [191.0, '00006']]
     v = D.valuta(c, dict(log=log_a, raw=[[0.0, '00001']] + raw_a, ip=ip, seen=[[0.0, 1]], snaps={'final': [6, True]}))
-    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QF2 scelta B'), v
+    assert v['esito'] == 'giusto', v
 
 
 def test_regole_e_domande_con_la_cella():
     for nome, (cella, testo) in MF.REGOLE_F.items():
         assert cella and testo, nome
-    assert set(MF.DOMANDE) == {'QF1', 'QF2', 'QF3', 'QF4'}
+    assert set(MF.DOMANDE) == {'QF1', 'QF2', 'QF3', 'QF4', 'QF5'}
     for q, (celle, testo) in MF.DOMANDE.items():
         assert celle and 'A)' in testo and 'B)' in testo, q
     # regola del proprietario: nei testi della classe mai «la VMC riparte a Velocita' 1»
