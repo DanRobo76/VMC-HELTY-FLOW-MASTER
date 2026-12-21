@@ -25,9 +25,13 @@ from .motore_01 import (
     k0617, k0618, k0619, k0620, k0621, k0622, k0623, k0624, k0625, k0626,
     k0627, k0628, k0629, k0630, k0631, k0632, k0634, k0635,
 )
-from .motore_06 import (
-    s1253, s1255, s1256,
-)
+
+
+async def s1001(r):
+    # automazione Automazione VMC Master > 6 choose 137 > 0 choose 9 > 1 repeat > 3 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
 async def s1002(r):
@@ -2320,16 +2324,3 @@ async def s1251(r):
     # automazione Automazione VMC Master > 6 choose 148 > 2 else
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
-
-
-async def s1252(r):
-    # automazione Automazione VMC Master > 6 choose 149
-    c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
-    r.verifica()
-    await r.ripeti_finche(s1253, (k0231, ))
-    r.verifica()
-    if r.prova((k0232, )):
-        await r.sotto(s1255)
-    else:
-        await r.sotto(s1256)

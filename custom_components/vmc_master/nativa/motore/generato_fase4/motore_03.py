@@ -22,11 +22,16 @@ from .motore_01 import (
     k0337, k0338, k0340, k0341, k0342, k0343, k0344, k0345, k0346, k0347,
     k0348, k0349, k0350, k0351, k0352, k0353, k0354, k0355, k0356, k0357,
     k0358, k0359, k0360, k0361, k0362, k0366, k0380, k0381, k0382, k0383,
-    k0384,
 )
 from .motore_04 import (
-    s0659, s0662,
+    s0658,
 )
+
+
+async def s0348(r):
+    # automazione Automazione VMC Master > 6 choose 52 > 5 else
+    c, V = r.c, r.V
+    await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
 
 
 async def s0349(r):
@@ -2817,13 +2822,3 @@ async def s0657(r):
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-
-
-async def s0658(r):
-    # automazione Automazione VMC Master > 6 choose 96 > 2 default
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0384, )):
-        await r.sotto(s0659)
-    else:
-        await r.sotto(s0662)
