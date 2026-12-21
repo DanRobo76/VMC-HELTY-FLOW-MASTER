@@ -400,8 +400,9 @@ async def test_rimando_zero_vista_non_con_congelamento_o_delta_nello_stesso_deci
     _imposta(hass, SPIA_U0, "off", ora - 30)
     _imposta_spia_allerta(hass, CONGELAMENTO, "off", ora + congelamento)
     _imposta_spia_allerta(hass, DELTA_SPIA, "off", ora + delta)
+    # 10.3.15 giro 8 (G1a, G1b): ``tasto_prima_in_viaggio`` (variabile del Rimando, -1 = nessun tasto di prima in viaggio)
     valori: dict = {"codice": "00000", "indice": 0, "ts_scelta": ora, "in_viaggio": [1], "allerta_scelta": allerta_scelta,
-                    "trigger": {"to_state": {"state": f"00000|{ora}|scheda"}}}
+                    "tasto_prima_in_viaggio": "-1", "trigger": {"to_state": {"state": f"00000|{ora}|scheda"}}}
     for nome, testo in _variabili_in_viaggio().items():
         reso = _rendi(hass, str(testo), valori).strip()
         valori[nome] = ast.literal_eval(reso) if nome in ("in_viaggio", "pari_alla_scelta") else (

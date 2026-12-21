@@ -4024,7 +4024,7 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:history
-  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 5 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
+  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 7 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 5 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
     name: "Ultime Letture di Velocità della VMC"
     initial: ""
     max: 255
