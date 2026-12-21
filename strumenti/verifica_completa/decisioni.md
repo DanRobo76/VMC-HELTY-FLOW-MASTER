@@ -286,3 +286,47 @@ Con l'altra lettera i casi da correggere nel codice sarebbero: QE4 = A 2, QE6 = 
 rivalutata con la scelta rovesciata: QF2 = A 235 sbagliati invece di 201, QF4 = A 179). Per queste quattro domande le
 proposte del giro 6 «uguali al codice» valevano solo per i casi da decidere: nelle prove il codice fa tutte e due le
 letture.
+
+## Giro 9 (g9-mod, 21-12-2026): QC7 nuova, limiti del modello F per l'Umidità
+
+**QC7** (Classe C, `modello_c._qc7`, regola `RC_ordine`, `modello_scelte.SCELTE['QC7']` = C, proposta): un tasto della
+finestra Telecomando e una scelta dall'App, in un ordine o nell'altro, senza nessuna lettura di Home Assistant fra i due
+(meno di 5 s = RS, nessuna lettura certa in mezzo: ogni secondo dopo un comando dell'automazione, rilettura allo scadere
+di un'attesa con TIMING; nessun cambio letto in mezzo; scelta dall'App letta dopo l'invio del tasto). Home Assistant sa
+quando ha mandato il tasto, della scelta dall'App sa solo che è dopo l'ultima lettura: l'ordine vero non è visibile.
+A = ordine vero (A27 N.B. «CONTA L'ULTIMO TASTO PREMUTO»), B = ordine in cui Home Assistant li vede (il tasto all'invio,
+l'App alla lettura), C = valgono i due ordini (come il punto 6: A27 N.B. ammette i limiti della lettura). Nel modello:
+alternativa con la scelta dall'App dall'altra parte del tasto, nella fase del tasto (App poi tasto: subito dopo, 'QC7=B/C';
+tasto poi App: subito prima, 'QC7=C'); la lettura con l'ordine vero ha 'QC7=A/C' (App poi tasto) o 'QC7=A/B/C'. La QC4
+resta per la fase (avvio, rientro, fine) e per l'ordine visibile da una lettura in mezzo.
+
+Conti (codice f89cd5b rifatto col simulatore, `rifai.py`; prima = modello di f89cd5b, dopo = modello del giro 9):
+
+| lista | casi | prima | dopo |
+|---|---:|---|---|
+| `C_QC4` | 1.302 | 40 giusti, 1.262 sbagliati QC4 | **1.302 giusti** |
+| `C_DIFETTOFIN_` | 4.217 | 3.190 giusti, 1.027 sbagliati FIN | **3.814 giusti**, 363 FIN, 40 QC1 |
+| di cui G1a/G1b «fine±» (tasto poi App) | 553 | 553 sbagliati FIN | **531 giusti**, 22 QC1 |
+| gli 8 peggiorati di g8-c1 | 8 | 8 sbagliati (4 QC4, 3 FIN, 1 QC5) | **7 giusti**, 1 QC5 |
+
+I 40 QC1 (Congelamento, tasto 0 poi App diversa da 0 a meno di 5 s): in tutti e due gli ordini a fine allerta la velocità
+dell'App (C6, QC1 A); il codice la perde (regola R2 della 10.3.14): difetto del codice. Controlli (grezzi esistenti
+rivalutati): Classe C e A di g8-c1 (2.378) nessun giusto peggiorato, 7 sbagliati diventano giusti.
+
+**Classe F, Umidità** (campione di g8-mod2, 473 casi `F|S|UMID` non giusti): limiti del modello corretti in
+`modello_f.py`: (1) QF3 B con l'avvio dopo il rientro del sensore: l'allerta non parte (`_qf3`, 'mai'); (2) QF3 solo se
+l'attesa scade dopo che Home Assistant vede la VMC OFF-Line (prima, per Home Assistant la VMC è ON-Line: comando
+ripetuto, R_A27_RIP); (3) comando d'avvio o di fine mandato durante il taglio: non arriva anche se il tempo della VMC
+finisce dopo il ritorno (`_sposta`); (4) QF5 B con l'allerta che stava finendo al taglio (`_qf5_finendo`): nessuna fine
+prima del ripristino, al ripristino la velocità di fine allerta (A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA
+FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA»), senza la domanda QF1; (5) taglio nello stesso istante del rientro: le due
+fasi; esclusione della situazione di QF4 con la stessa condizione di `_qf4`.
+
+Conti (i 474 `F|S|UMID` del campione rifatti sul codice f89cd5b; prima = modello di f89cd5b, dopo = modello del giro 9):
+giusti 1 -> **169**. I 168 in più: 156 per (1), 9 per (2) e (3) con l'avvio, 2 per (5), 1 per (3) con la fine. Restano
+305: **304 difetti del codice** (265 D-F6: Umidità che stava finendo al taglio, il codice al ripristino rimette la sua
+velocità e la fa finire 28 s dopo; 33 comando di fine mandato alla VMC già senza corrente prima dell'OFF-Line, non
+ripetuto; 3 interruzione non rilevata presa per una scelta; 2 QF4; 1 ripristino dal ritorno ON-Line) e 1 limite del
+modello (comando d'avvio eseguito subito prima del taglio ma non letto: il codice lo ripete, il modello no). Controllo
+sui 3.101 grezzi F del giro 7: nessun giusto peggiorato, 156 sbagliati diventano giusti. Elenco degli id per classe nel
+rapporto di g9-mod.
