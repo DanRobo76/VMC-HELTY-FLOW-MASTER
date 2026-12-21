@@ -36586,7 +36586,10 @@ automation:
       Air Guard o telecomando della VMC) una velocità letta che cambia senza un comando o un tasto in viaggio con quella
       velocità, salvo quando l'ultima scelta è un tasto della finestra Telecomando ancora in viaggio e mandato da meno
       del tempo impiegato dalla VMC per l'ultimo comando eseguito (la VMC non può ancora averlo eseguito: la velocità
-      letta è stata scelta prima del tasto e l'ultima scelta resta il tasto), anche quando
+      letta è stata scelta prima del tasto e l'ultima scelta resta il tasto), salvo la velocità di un comando
+      dell'automazione mandato da non più di 6 secondi e già letta dopo quel comando, prima di un'altra scelta (è
+      l'arrivo del comando ancora in viaggio: la lettura di prima era una scelta dall'App Air Guard o dal telecomando
+      della VMC uguale al comando, che va persa, e l'ultima scelta resta l'altra), anche quando
       è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima (anche dopo un avvio di Home
       Assistant, quando il Registro riparte vuoto: alla prima lettura fallita annota l'ultima velocità letta), salvo
       la Velocità 1 letta senza un comando dopo le letture fallite (la gestisce la Ripartenza della VMC: non è una
@@ -36704,6 +36707,17 @@ automation:
           {%- for e in in_viaggio -%}{%- if ('0000' ~ e[0]) == s[0] and (e[1] - (s[1] | float(0))) | abs < 0.05 and (ora - e[1]) | round(1) < latenza | round(1) -%}{%- set ns.t = true -%}{%- endif -%}{%- endfor -%}
         {%- endif -%}
         {{ ns.t }}
+      arrivo_comando_gia_letto: >-                                              # 10.3.15 GIRO 9 (G1b «APP, APP»): VELOCITA' LETTA DI NUOVO (SENZA UN COMANDO O UN TASTO IN VIAGGIO CON QUELLA VELOCITA') ENTRO 6 SECONDI DA UN COMANDO DELL'AUTOMAZIONE CON QUELLA VELOCITA', DOPO UNA LETTURA DELLA STESSA VELOCITA' ARRIVATA DOPO IL COMANDO (PRESA PER LA SUA ESECUZIONE) E DOPO UN'ALTRA SCELTA ANNOTATA DOPO QUELLA LETTURA CON IL COMANDO NELLA SUA FINESTRA DEL RIMANDO (13 SECONDI): E' L'ARRIVO DEL COMANDO ANCORA IN VIAGGIO (LA PRIMA LETTURA ERA UNA SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC UGUALE AL COMANDO, PERSA, A27 N.B. E DECISIONE 3), NON UNA SCELTA: L'ULTIMA SCELTA RESTA QUELLA DI PRIMA E IL RIMANDO LA RIMANDA; PRIMA DIVENTAVA UNA SCELTA NUOVA E LA SCELTA DI PRIMA SI PERDEVA
+        {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
+        {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+        {%- if a | length > 1 and a[1] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] and s | length > 2 and s[0] != a[1] -%}
+          {%- set i = a[1] | int -%}
+          {%- set t = comandi[i] -%}
+          {%- set ts = s[1] | float(0) -%}
+          {{ t > 0 and 0 < (ora - t) | round(1) <= 6 and (letture[i] - t) | round(2) >= 0.05 and ts > letture[i] and (ts - t) | round(1) <= 13 }}
+        {%- else -%}
+          {{ false }}
+        {%- endif -%}
     actions:
       - alias: >-
           Lettura passata a un'altra velocità (anche dopo letture fallite o all'avvio, se diversa dall'ultima velocità
@@ -36783,7 +36797,10 @@ automation:
               VMC non può ancora averlo eseguito: la velocità letta è stata scelta prima del tasto, che resta l'ultima
               scelta), salvo la velocità di un comando dell'automazione ancora in viaggio e mandato da meno del tempo
               impiegato dalla VMC per l'ultimo comando eseguito meno 1 secondo (la VMC non può ancora averlo eseguito: è
-              una scelta uguale al comando in viaggio, che va persa, e il comando resta in viaggio) e salvo le
+              una scelta uguale al comando in viaggio, che va persa, e il comando resta in viaggio), salvo la velocità
+              di un comando dell'automazione mandato da non più di 6 secondi e già letta dopo quel comando, prima di
+              un'altra scelta (è l'arrivo del comando ancora in viaggio: l'ultima scelta resta l'altra, che il Rimando
+              della Scelta rimanda) e salvo le
               letture fallite iniziate prima della fine del riallineamento delle allerte dopo un avvio di Home Assistant (la
               prima lettura dopo l'avvio non è una scelta) [Foglio Logiche A23 e A27]
             conditions:
@@ -36793,7 +36810,7 @@ automation:
                   {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
                   {%- if da | length > 1 and a | length > 1 and a[1] != da[1] and a[1] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] -%}
-                    {{ spiegata < 0 and not tasto_non_eseguito and troppo_presto | length == 0 }}
+                    {{ spiegata < 0 and not tasto_non_eseguito and troppo_presto | length == 0 and not arrivo_comando_gia_letto }}
                   {%- elif a | length > 1 and a[1] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007']
                         and trigger.from_state is not none and trigger.from_state.state == 'unavailable'
                         and ultima >= 0 and (a[1] | int) != ultima
