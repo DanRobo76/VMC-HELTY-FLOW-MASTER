@@ -1046,7 +1046,7 @@ template:
         icon: mdi:code-array
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato # [CONFIGURAZIONE, 1267 RICHIAMI] [INTERFACCIA, 55 RICHIAMI] [AUTOMAZIONE, 1724 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA", PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
+      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato # [CONFIGURAZIONE, 1267 RICHIAMI] [INTERFACCIA, 55 RICHIAMI] [AUTOMAZIONE, 1719 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA", PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
         name: "Status Ventilazione"
         unique_id: vmc_master_status_ventola_lettura_codice_interpretato
         state: >
@@ -1197,7 +1197,7 @@ template:
           {{ (ns.righe | join(' · '))[:255] if ns.righe | count > 0 and att != 'Non disponibile' else 'Nessuna' }}
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia # [CONFIGURAZIONE, 258 RICHIAMI] [INTERFACCIA, 100 RICHIAMI] [AUTOMAZIONE, 275 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA" CON LA POSSIBILITA' DI VISUALIZZARE FREE COOLING O FREE HEATING O FREE C./H. (IN FUNZIONE DEL VALORE LETTO DEL SENSORE vmc_master_status_mese_corrente_freeheating_o_freecooling), PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
+      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia # [CONFIGURAZIONE, 258 RICHIAMI] [INTERFACCIA, 100 RICHIAMI] [AUTOMAZIONE, 276 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA" CON LA POSSIBILITA' DI VISUALIZZARE FREE COOLING O FREE HEATING O FREE C./H. (IN FUNZIONE DEL VALORE LETTO DEL SENSORE vmc_master_status_mese_corrente_freeheating_o_freecooling), PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
         name: "Status Ventilazione"
         unique_id: vmc_master_status_ventola_lettura_codice_interpretato_interfaccia
         state: >
@@ -4014,17 +4014,17 @@ input_text:
     icon: mdi:timer-sand
 ################### Fine Creazione Testi per il Countdown in Scheda delle Attese dell'Automazione ###################
 ################### Inizio Creazione Registro dei Comandi e delle Scelte di Velocità (9.0.0b38) ###################
-  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 401 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 694 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
+  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 401 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 695 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
     name: "Ultima Scelta di Velocità dell'Utente"
     initial: ""
     max: 255
     icon: mdi:gesture-tap-button
-  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 19 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 17 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 19 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 19 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Ultimi Comandi di Velocità dell'Automazione"
     initial: ""
     max: 255
     icon: mdi:history
-  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 5 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
+  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 7 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
     name: "Ultime Letture di Velocità della VMC"
     initial: ""
     max: 255
@@ -4698,7 +4698,7 @@ input_select:
       - Dicembre
     icon: mdi:calendar-month-outline  
 
-  vmc_master_speed_umidita:                                                     # [CONFIGURAZIONE, 27 RICHIAMI] [INTERFACCIA, 29 RICHIAMI] [AUTOMAZIONE, 87 RICHIAMI] SENSORE DI MEMORIZZAZIONE DELLA VELOCITA' CHE SI DESIDERA IMPOSTARE NELLA VMC
+  vmc_master_speed_umidita:                                                     # [CONFIGURAZIONE, 27 RICHIAMI] [INTERFACCIA, 29 RICHIAMI] [AUTOMAZIONE, 82 RICHIAMI] SENSORE DI MEMORIZZAZIONE DELLA VELOCITA' CHE SI DESIDERA IMPOSTARE NELLA VMC
     name: "Set Velocità Umidità di Avvio"
     options:
       - Velocità 0
@@ -5387,7 +5387,7 @@ input_boolean:
     name: "Spia su Programmazione Velocità Free Heating 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 19 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 90 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 19 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 84 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 0"
     icon: mdi:memory
 
@@ -5395,31 +5395,31 @@ input_boolean:
     name: "Spia Umidità Velocità 0 Mantenuta"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_1:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 56 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 1, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_1:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 57 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 1, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 1"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_2:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 56 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 2, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_2:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 57 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 2, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 2"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_3:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 56 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 3, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_3:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 57 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 3, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 3"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_4:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 56 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 4, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_4:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 57 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 4, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 4"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_iperventilazione:                            # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 56 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' IPERVENTILAZIONE, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_iperventilazione:                            # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 57 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' IPERVENTILAZIONE, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità Iperventilazione"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_notturna:                                    # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 56 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' NOTTURNA, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_notturna:                                    # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 57 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' NOTTURNA, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità Notturna"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_freecooling:                                 # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 57 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE COOL./HEAT, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_freecooling:                                 # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 58 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE COOL./HEAT, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità Free Cool./Heat."
     icon: mdi:memory
 ################### Fine Creazione Switch Booleani impiegati nell'Automazione, per valutare la Velocità in caso di Black-Out e/o SUPERAMENTO DEL Set Lim. Δ Punto di Rugiada ##############################################
@@ -5429,43 +5429,43 @@ input_boolean:
     name: "Spia Inquinanti CO₂ e/o VOC"
     icon: mdi:memory
 
-  vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0:                        # [CONFIGURAZIONE, 77 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 259 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC PARTENZA DA VELOCITA' 0 E RITORNO A VELOCITA' 0
+  vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0:                        # [CONFIGURAZIONE, 77 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 263 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC PARTENZA DA VELOCITA' 0 E RITORNO A VELOCITA' 0
     name: "Spia di Richiamo Vel. 0 CO₂ e/o VOC"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_0_co2_o_voc:                                         # [CONFIGURAZIONE, 43 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 220 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI INQUINANTI CO2 E VOC
+  vmc_master_spia_velocita_0_co2_o_voc:                                         # [CONFIGURAZIONE, 43 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 222 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI INQUINANTI CO2 E VOC
     name: "Spia Velocità 0 CO₂ e/o VOC"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_1_co2_o_voc:                                         # [CONFIGURAZIONE, 85 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 263 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI INQUINANTI CO2 E VOCT
+  vmc_master_spia_velocita_1_co2_o_voc:                                         # [CONFIGURAZIONE, 85 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 264 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI INQUINANTI CO2 E VOCT
     name: "Spia Velocità 1 CO₂ e/o VOC"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_2_co2_o_voc:                                         # [CONFIGURAZIONE, 51 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 233 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI INQUINANTI CO2 E VOC
+  vmc_master_spia_velocita_2_co2_o_voc:                                         # [CONFIGURAZIONE, 51 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 235 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI INQUINANTI CO2 E VOC
     name: "Spia Velocità 2 CO₂ e/o VOC"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_3_co2_o_voc:                                         # [CONFIGURAZIONE, 51 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 233 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI INQUINANTI CO2 E VOC
+  vmc_master_spia_velocita_3_co2_o_voc:                                         # [CONFIGURAZIONE, 51 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 235 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI INQUINANTI CO2 E VOC
     name: "Spia Velocità 3 CO₂ e/o VOC"
     icon: mdi:memory
     
-  vmc_master_spia_velocita_4_co2_o_voc:                                         # [CONFIGURAZIONE, 51 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 233 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI INQUINANTI CO2 E VOC
+  vmc_master_spia_velocita_4_co2_o_voc:                                         # [CONFIGURAZIONE, 51 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 235 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI INQUINANTI CO2 E VOC
     name: "Spia Velocità 4 CO₂ e/o VOC"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_iperventilazione_co2_o_voc:                          # [CONFIGURAZIONE, 51 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 233 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI INQUINANTI CO2 E VOC
+  vmc_master_spia_velocita_iperventilazione_co2_o_voc:                          # [CONFIGURAZIONE, 51 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 235 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI INQUINANTI CO2 E VOC
     name: "Spia Velocità Iperventilazione CO₂ e/o VOC"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_notturna_co2_o_voc:                                  # [CONFIGURAZIONE, 51 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 233 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI INQUINANTI CO2 E VOC
+  vmc_master_spia_velocita_notturna_co2_o_voc:                                  # [CONFIGURAZIONE, 51 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 235 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI INQUINANTI CO2 E VOC
     name: "Spia Velocità Notturna CO₂ e/o VOC"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_co2_o_voc:                               # [CONFIGURAZIONE, 67 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 240 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI INQUINANTI CO2 E VOC
+  vmc_master_spia_velocita_freecooling_co2_o_voc:                               # [CONFIGURAZIONE, 67 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 242 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI INQUINANTI CO2 E VOC
     name: "Spia Velocità Free Cool./Heat. CO₂ e/o VOC"
     icon: mdi:memory        
 
-  vmc_master_spia_velocita_1_co2_o_voc_pdr:                                     # [CONFIGURAZIONE, 108 RICHIAMI] [INTERFACCIA, 11 RICHIAMI] [AUTOMAZIONE, 292 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI AVVIO PUNTO DI RUGIADA A VELOCITA 1 E INQUINANTI CO2 E VOC ASSENTI MA PRECEDENTEMENTE PRESENTI A VELOCITA 0
+  vmc_master_spia_velocita_1_co2_o_voc_pdr:                                     # [CONFIGURAZIONE, 108 RICHIAMI] [INTERFACCIA, 11 RICHIAMI] [AUTOMAZIONE, 295 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI AVVIO PUNTO DI RUGIADA A VELOCITA 1 E INQUINANTI CO2 E VOC ASSENTI MA PRECEDENTEMENTE PRESENTI A VELOCITA 0
     name: "Spia Velocità 1 CO₂ e/o VOC Vs PdR"
     icon: mdi:memory
 
@@ -5514,7 +5514,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare UMIDITA' ############################
 
-  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 48 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 80 RICHIAMI] SENSORE TRACCIAMENTO umidità
+  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 48 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 81 RICHIAMI] SENSORE TRACCIAMENTO umidità
     name: "Spia VMC Umidità"
     icon: mdi:memory
 
@@ -39078,7 +39078,7 @@ shell_command:
   vmc_master_velocita_4:                   printf 'VMWH0000004\n' | timeout 5 nc -w 3 999.999.999.999 5001 # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 14 RICHIAMI] INVIO COMANDO VELOCITA' 4 ALLA VMC
   vmc_master_velocita_3:                   printf 'VMWH0000003\n' | timeout 5 nc -w 3 999.999.999.999 5001 # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 14 RICHIAMI] INVIO COMANDO VELOCITA' 3 ALLA VMC
   vmc_master_velocita_2:                   printf 'VMWH0000002\n' | timeout 5 nc -w 3 999.999.999.999 5001 # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 14 RICHIAMI] INVIO COMANDO VELOCITA' 2 ALLA VMC
-  vmc_master_velocita_1:                   printf 'VMWH0000001\n' | timeout 5 nc -w 3 999.999.999.999 5001 # [CONFIGURAZIONE, 48 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 69 RICHIAMI] INVIO COMANDO VELOCITA' 1 ALLA VMC
+  vmc_master_velocita_1:                   printf 'VMWH0000001\n' | timeout 5 nc -w 3 999.999.999.999 5001 # [CONFIGURAZIONE, 48 RICHIAMI] [INTERFACCIA, 2 RICHIAMI] [AUTOMAZIONE, 70 RICHIAMI] INVIO COMANDO VELOCITA' 1 ALLA VMC
   vmc_master_velocita_0:                   printf 'VMWH0000000\n' | timeout 5 nc -w 3 999.999.999.999 5001 # [CONFIGURAZIONE, 111 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 52 RICHIAMI] INVIO COMANDO VELOCITA' 0 ALLA VMC
   vmc_master_sensori_on:                   printf 'VMWH0300000\n' | timeout 5 nc -w 3 999.999.999.999 5001 # [CONFIGURAZIONE, 1 RICHIAMO] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI] INVIO COMANDO SENSORI ON ALLA VMC PER ACCENDERE I SENSORI DELLA VMC; I valori rilevati dai sensori nella schermata INFO dell'App Mobile saranno disponibili e i relativi allarmi verrano segnalati
   vmc_master_sensori_off:                  printf 'VMWH0300002\n' | timeout 5 nc -w 3 999.999.999.999 5001 # [CONFIGURAZIONE, 2 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI] INVIO COMANDO SENSORI OFF ALLA VMC PER DISATTIVARE I SENSORI DELLA VMC; I valori rilevati dai sensori nella schermata INFO dell'App Mobile NON saranno disponibili e i relativi allarmi NON verrano segnalati
