@@ -9,6 +9,18 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
+def m0249(c, V):
+    # {%- set vmc_master_esito -%} {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_...
+    v_vmc_master_esito = J.MANCANTE
+    _o = []
+    _b1 = []
+    _b1.append(J.testo((((((((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == 'Sabato') and (c.states(c.N('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2')) == 'Sabato')) and ((J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_accensione_sabato_2')), '%H:%M:%S'), 'strftime'), '%H:%M')) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.chiama(J.attributo(J.strptime(c.states(c.N('input_datetime.vmc_master_spegnimento_sabato_2')), '%H:%M:%S'), 'strftime'), '%H:%M')))) == False) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('input_boolean.vmc_master_spia_calendario_sabato_2')) == 'on')) and ((c.states(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')) == 'off') and (c.states(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')) == 'off'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('input_number.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 4)))))
+    v_vmc_master_esito = ''.join(_b1)
+    v_vmc_master_esito = J.f_lower(J.f_trim(J.leggi(v_vmc_master_esito, c.N('vmc_master_esito'))))
+    _o.append(J.testo((not ((J.leggi(v_vmc_master_esito, c.N('vmc_master_esito')) in ['true', 'yes', 'on', 'enable']) or (J.f_is_number(J.leggi(v_vmc_master_esito, c.N('vmc_master_esito'))) and (J.f_float(J.leggi(v_vmc_master_esito, c.N('vmc_master_esito')), 0) != 0))))))
+    return ''.join(_o)
+
+
 def m0250(c, V):
     # {{ (( ((((states('sensor.vmc_master_status_accensione_vmc_tramite_calendario') == "Dome...
     _o = []
