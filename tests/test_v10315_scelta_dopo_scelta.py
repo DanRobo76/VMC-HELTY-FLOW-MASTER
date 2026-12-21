@@ -122,7 +122,7 @@ def _registro_lettura(hass: HomeAssistant, letta: int, dopo: float, latenza: flo
     variabili = _variabili_registro(hass, trigger, letture, f"{latenza}|3@{invio}")
     variabili["ora"] = adesso
     variabili["comandi"] = [0.0, 0.0, 0.0, 0.0 if tasto else invio, 0.0, 0.0, 0.0, 0.0]
-    for nome in ("troppo_presto", "spiegata"):
+    for nome in ("troppo_presto", "spiegata", "arrivo_comando_gia_letto"):   # 10.3.15 giro 9: anche arrivo_comando_gia_letto
         if nome in _registro()["variables"]:
             testo = _registro()["variables"][nome]
             _rendi(hass, testo, variabili)
