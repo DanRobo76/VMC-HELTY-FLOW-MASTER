@@ -395,12 +395,14 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
     # velocità tenuta alla fine delle allerte con un'attesa; 10.3.14: +1 (C1-N2) il passo d'attesa dopo una seconda
     # Velocità 0 del ritorno dell'Umidità alla velocità di avvio (secondi d'attesa, controllato a parte qui sotto), +22
     # (R2, Velocità 0 nello stesso decimo del comando) i testi diventati distinti dei cicli di avvio degli Inquinanti e
-    # dell'Umidità (15 until e 7 condizioni negate)
-    assert len(modelli) == 117, len(modelli)
+    # dell'Umidità (15 until e 7 condizioni negate); 10.3.15 giro 7 (D-G2, Foglio D6 e A29): +2, l'until e la condizione
+    # negata del ciclo dell'avvio del Δ Temp. dalla Velocità 0, diventati distinti con l'uscita della Velocità 0 scelta
+    # con la Free Cool./Heat. sospesa
+    assert len(modelli) == 119, len(modelli)
     attese = [f for f in modelli if "| max | round(2)) if not (" in f.sorgente]
     assert len(attese) == 1, [f.__name__ for f in attese]
     modelli = [f for f in modelli if f not in attese]
-    assert sum(UTENTE in f.sorgente for f in modelli) == 115
+    assert sum(UTENTE in f.sorgente for f in modelli) == 117  # 10.3.15 giro 7 (D-G2): +2, i 2 modelli qui sopra
     # 10.3.12 (audit 10.3.12, A2-D1): ora del comando prima delle letture del test (la lettura leggibile è dopo)
     ora = round(dt_util.utcnow().timestamp() - 100, 1)
 
@@ -452,8 +454,9 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
             controllati += 1
     # 10.3.12 (audit 10.3.12, A1-N1): +32 modelli delle allerte; 10.3.13 (audit B1-N1): +12 del riavvio degli Inquinanti;
     # audit B1-X4: +2 del ciclo della velocità tenuta alla fine delle allerte con un'attesa; 10.3.14 (R2): +22 dei cicli
-    # di avvio degli Inquinanti e dell'Umidità (Velocità 0 nello stesso decimo del comando)
-    assert controllati == 104, controllati
+    # di avvio degli Inquinanti e dell'Umidità (Velocità 0 nello stesso decimo del comando); 10.3.15 giro 7 (D-G2): +2
+    # del ciclo dell'avvio del Δ Temp. dalla Velocità 0 (Velocità 0 scelta con la Free Cool./Heat. sospesa)
+    assert controllati == 106, controllati
     # 10.3.14 (C1-N2): il passo d'attesa del ritorno dell'Umidità, Velocità 0 scelta di nuovo dalla finestra Telecomando
     # 1 s dopo il comando: attende con la lettura ancora quella di prima del comando, 0 s con la lettura cambiata
     adesso = round(dt_util.utcnow().timestamp(), 1)

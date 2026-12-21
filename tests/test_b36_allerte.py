@@ -286,12 +286,22 @@ async def test_c3_2_senza_scelta_ripristino_come_prima(hass: HomeAssistant, altr
     assert comandi[:1] == ["vmc_master_velocita_2"]
 
 
-async def test_c3_2_free_sospesa_esclusa(hass: HomeAssistant) -> None:
-    """Free sospesa da un'allerta (spia «per programmazione» accesa): ha la sua ripresa, la protezione non vale."""
+@pytest.mark.parametrize("letta", ["Velocità 1", "Velocità 3"])
+async def test_c3_2_free_sospesa_esclusa(hass: HomeAssistant, letta: str) -> None:
+    """Free sospesa da un'allerta (spia «per programmazione» accesa): ha la sua ripresa, la protezione non vale per la
+    Velocità 1 dell'allerta [Nota 3]. 10.3.15 giro 7 (g7-d, D-G1, Foglio A28 N.B., A29 «UN'ALTRA VELOCITA' SCELTA ...
+    ANNULLA LA RIPRESA», E6): un'altra velocità scelta nell'attesa della fine (qui la Velocità 3) resta, nessun
+    comando, memorie Inquinanti spente e ripresa annullata (prima tornava la Velocità 0 [Nota 2] della Free sospesa)."""
     stati = _stati_fine_inquinanti(**{"input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc": "on",
-                                      FREE_C: "on", LETTURA: "Velocità 3"})
+                                      FREE_C: "on", LETTURA: letta})
     comandi = await _esegui(hass, _ramo("inquinanti_co2_voc_off")["sequence"], stati, attesa=0.5)
-    assert comandi[:1] in (["vmc_master_freecooling"], ["vmc_master_velocita_0"], ["vmc_master_velocita_1"])
+    if letta == "Velocità 1":
+        assert comandi[:1] in (["vmc_master_freecooling"], ["vmc_master_velocita_0"], ["vmc_master_velocita_1"])
+        assert _stato(hass, FREE_C) == "on"
+    else:
+        assert comandi == []
+        assert all(_stato(hass, e) == "off" for e in (SPIA_CO2, PARTENZA, *MEMORIE_CO2))
+        assert _stato(hass, FREE_C) == "off"
 
 
 async def test_c3_2_free_non_sospesa_scelta_resta(hass: HomeAssistant) -> None:

@@ -331,8 +331,10 @@ async def test_d1_motore_nativo_letta_dopo_il_comando(hass: HomeAssistant, freez
     # 10.3.13 (audit B1-N1): +12 dei cicli del riavvio degli Inquinanti; audit B1-X4: +2 del ciclo della velocità
     # tenuta alla fine delle allerte con un'attesa; 10.3.14: +7 (C1-N2) i passi d'attesa dopo una seconda Velocità 0
     # dei cicli del riavvio degli Inquinanti (uno per velocità), +22 (R2, Velocità 0 nello stesso decimo del comando)
-    # i testi diventati distinti dei cicli di avvio degli Inquinanti e dell'Umidità (15 until e 7 condizioni negate)
-    assert len(modelli) == 122, len(modelli)
+    # i testi diventati distinti dei cicli di avvio degli Inquinanti e dell'Umidità (15 until e 7 condizioni negate);
+    # 10.3.15 giro 7 (D-G2, Foglio D6 e A29): +2, l'until e la condizione negata del ciclo dell'avvio del Δ Temp. dalla
+    # Velocità 0, diventati distinti con l'uscita della Velocità 0 scelta con la Free Cool./Heat. sospesa
+    assert len(modelli) == 124, len(modelli)
     assert sum(f.sorgente.startswith("{{ ([0, ") for f in modelli) == 7
     adesso = T0.timestamp()
 
