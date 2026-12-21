@@ -70,7 +70,9 @@ Punti da decidere (esito «da_decidere», rapporto g6-d):
 Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE; proposte consigliate del rapporto g6-d, Vuby non ha ancora
 risposto): QD1 = B (28 s), QD2 = C (quello che fa il codice: dalla fine dell'allerta, salvo la ripresa dopo il Lim. Δ
 PdR che conta dal cambio delle condizioni; lettura 'C' di LETTURE, _qd2), QD6 = B (Velocita' 0), QD7 = A (resta 1).
-QD3 e QD4 restano da decidere (nessun caso nel campione, nessuna proposta). Ogni lettura di LETTURE ha le etichette
+Giro 8 (g8-mod2): QD4 = A (E6 «NON CAMBIA NULLA», la cella scritta per la VMC gia' a Velocita' 1; nell'intera classe il
+codice fa B in 16 casi), con l'etichetta di lettura 'QD4=A' sulla lettura principale. QD3 resta da decidere (nessun
+caso, nessuna proposta). Ogni lettura di LETTURE ha le etichette
 delle sue lettere (etichette()); vale la lettura con le lettere scelte, le altre danno «sbagliato» con il motivo della
 scelta. Cambiare una scelta = una lettera in modello_scelte.SCELTE.
 """
@@ -302,9 +304,9 @@ def _finali(c, rd, cf, t, F):
         if s and fase == 'attesa_avvio' and (A == 'CO2' or (A == 'UMID' and c['avvio'] != 0)):
             return [(1, S.lettura('QD7', 'A'), 'A29, A28'), (fin0, 'QD7', 'E6/E15/E19/G19')]
         if s and A == 'CO2' and fase in ('durante', 'attesa_fine'):
-            return [(fin0, None, 'E6'), (1, 'QD4', 'A29')]
+            return [(fin0, S.lettura('QD4', 'A'), 'E6'), (1, 'QD4', 'A29')]
         if s and A == 'UMID' and umid_attiva(c, rd, t, cf)[0] and c['avvio'] != 0:
-            return [(fin0, None, 'E6/A21'), (1, 'QD4', 'A29')]
+            return [(fin0, S.lettura('QD4', 'A'), 'E6/A21'), (1, 'QD4', 'A29')]
     return [(cc, None, 'D_SCELTA_ALTRA')]
 
 

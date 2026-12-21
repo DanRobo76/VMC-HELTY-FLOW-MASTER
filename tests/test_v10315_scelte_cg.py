@@ -1,4 +1,4 @@
-"""10.3.15, giro 7: le scelte sui punti da decidere delle classi C-G (modello_scelte.SCELTE) nei modelli C-G.
+"""10.3.15, giro 7 (lettere aggiornate nel giro 8, vedi SCELTE_CG): le scelte sui punti da decidere delle classi C-G (modello_scelte.SCELTE) nei modelli C-G.
 
 Proposte consigliate dei rapporti del giro 6 (Vuby non ha ancora risposto): QC1-QC6 = A; QD1 = B, QD2 = C (quello che fa
 il codice), QD6 = B, QD7 = A (QD3, QD4 da decidere); QE2 = A, QE3 = A, QE4 = C (A senza scelta, B con la scelta),
@@ -37,14 +37,17 @@ assert Path(S.__file__).resolve().parent == _CARTELLA
 
 DOMANDE_CG = {
     'C': ['QC1', 'QC2', 'QC3', 'QC4', 'QC5', 'QC6'],
-    'D': ['QD1', 'QD2', 'QD6', 'QD7'],
+    'D': ['QD1', 'QD2', 'QD4', 'QD6', 'QD7'],
     'E': ['QE2', 'QE3', 'QE4', 'QE6', 'QE7', 'QE8'],
-    'F': ['QF1', 'QF2', 'QF3', 'QF4'],
+    'F': ['QF1', 'QF2', 'QF3', 'QF4', 'QF5'],
     'G': ['QG1', 'QG2', 'QG3', 'QG4'],
 }
+# giro 8 (g8-mod2): QE4 C->A, QE6 B->A, QF1 B->A, QF2 B->A, QF3 A->B, QF4 B->A, QG2 A->B (il codice segue quella
+# lettura nell'intera classe, run 49964071168); nuove QD4 = A e QF5 = B
 SCELTE_CG = {'QC1': 'A', 'QC2': 'A', 'QC3': 'A', 'QC4': 'A', 'QC5': 'A', 'QC6': 'A', 'QD1': 'B', 'QD2': 'C',
-             'QD6': 'B', 'QD7': 'A', 'QE2': 'A', 'QE3': 'A', 'QE4': 'C', 'QE6': 'B', 'QE7': 'A', 'QE8': 'A',
-             'QF1': 'B', 'QF2': 'B', 'QF3': 'A', 'QF4': 'B', 'QG1': 'B', 'QG2': 'A', 'QG3': 'A', 'QG4': 'A'}
+             'QD4': 'A', 'QD6': 'B', 'QD7': 'A', 'QE2': 'A', 'QE3': 'A', 'QE4': 'A', 'QE6': 'A', 'QE7': 'A', 'QE8': 'A',
+             'QF1': 'A', 'QF2': 'A', 'QF3': 'B', 'QF4': 'A', 'QF5': 'B', 'QG1': 'B', 'QG2': 'B', 'QG3': 'A', 'QG4': 'A'}
+CAMBIATE_G8 = {'QE4': 'C', 'QE6': 'B', 'QF1': 'B', 'QF2': 'B', 'QF3': 'A', 'QF4': 'B', 'QG2': 'A'}
 
 
 def test_scelte_delle_classi_c_g():
@@ -56,9 +59,20 @@ def test_scelte_delle_classi_c_g():
         assert s['frase'] and '«' in s['frase'], q
         for e, lettere in s['etichette'].items():
             assert all(y in s['opzioni'] for y in lettere.split('/')), (q, e)
-    # QD3 e QD4: nessun caso e nessuna proposta, restano da decidere
-    assert 'QD3' not in S.SCELTE and 'QD4' not in S.SCELTE
-    assert S.giudica(['QD3']) == (['QD3'], []) and S.giudica([S.lettura('QD4', 'A')]) == ([], [])
+    # QD3: nessun caso e nessuna proposta, resta da decidere; QD4 (16 casi nell'intera classe) ha la proposta A
+    assert 'QD3' not in S.SCELTE and 'QD4' in S.SCELTE
+    assert S.giudica(['QD3']) == (['QD3'], []) and S.giudica([S.lettura('QD3', 'A')]) == ([], [])
+    assert S.giudica([S.lettura('QD4', 'A')]) == ([], []) and S.giudica(['QD4']) == ([], [('QD4', 'B')])
+
+
+def test_lettere_cambiate_nel_giro_8_hanno_il_motivo():
+    # ogni lettera cambiata dice perche' (conto dell'intera classe) e qual era la lettera del giro 7
+    for q, vecchia in CAMBIATE_G8.items():
+        s = S.SCELTE[q]
+        assert s['scelta'] != vecchia and s['scelta'] == SCELTE_CG[q], q
+        assert 'intera classe' in s['motivo'] and f'giro 7: {vecchia}' in s['motivo'], q
+    assert 'Fino al ripristino le allerte restano ferme' in S.SCELTE['QF5']['motivo']
+    assert S.SCELTE['QF5']['etichette'] == {'QF5': 'B'} and S.SCELTE['QF5']['principale'] == 'A'
 
 
 @pytest.mark.parametrize('classe', sorted(DOMANDE_CG))
@@ -69,17 +83,19 @@ def test_ogni_domanda_del_modello_ha_la_scelta(classe):
     spec.loader.exec_module(mod)
     domande = set(getattr(mod, 'DOMANDE', None) or {k for k in mod.REGOLE if k.startswith('Q')})
     assert set(DOMANDE_CG[classe]) <= domande | {'QE8'}
-    assert domande - set(DOMANDE_CG[classe]) <= {'QD3', 'QD4'}
+    assert domande - set(DOMANDE_CG[classe]) <= {'QD3'}
 
 
 def test_etichette_di_lettura():
     # 'Q=lettere': vale solo con la scelta fra le lettere; senza scelta non conta (ne' rimasta ne' respinta)
     assert S.giudica([S.lettura('QE4', 'A', 'C')]) == ([], [])
-    assert S.giudica([S.lettura('QE4', 'A')]) == ([], [('QE4', 'A')])
+    assert S.giudica([S.lettura('QE4', 'B', 'C')]) == ([], [('QE4', 'B/C')])
+    assert S.giudica([S.lettura('QE4', 'A')]) == ([], [])
     assert S.giudica([S.lettura('QD1', 'A'), 'QD2C', 'QD6']) == ([], [('QD1', 'A')])
     assert S.giudica(['QC1', S.lettura('QC1', 'A')]) == ([], [('QC1', 'B')])
-    assert S.accettata(['QG1']) == (True, True) and S.accettata(['QG2']) == (False, False)
-    assert S.motivo('QE4', 'A', 'x').startswith('QE4 scelta C (proposta consigliata')
+    assert S.accettata(['QG1']) == (True, True) and S.accettata(['QG2']) == (True, True)
+    assert S.accettata([S.lettura('QG2', 'A')]) == (False, False)
+    assert S.motivo('QE4', 'B/C', 'x').startswith('QE4 scelta A (proposta consigliata')
     # le etichette di B e P sono quelle di prima (una lettera)
     assert S.ETICHETTE['QP5'] == ('QP', ('B1',)) and S.giudica(['QP5']) == ([], [('QP', 'B1')])
 
@@ -171,20 +187,21 @@ def test_qd2_c_e_il_codice_di_oggi():
     assert _d('D|HP|SF|PDR|a2|L0.5|-', 0, [('ha', 98.0, 7)])['motivi'][0].startswith('QD2 scelta C')
 
 
-def test_qe4_c_senza_e_con_la_scelta():
-    # QE4 = C: senza scelta a fine PdR resta 0 (A); con una velocita' scelta durante il PdR a fine PdR la scelta (B)
+def test_qe4_a_senza_e_con_la_scelta():
+    # QE4 = A (giro 8): a fine PdR resta 0 senza e con una velocita' scelta durante il PdR prima dell'uscita dalla
+    # fascia; il ripristino della scelta (B, e C con la scelta) e' sbagliato col motivo di QE4
     senza = 'E|PDR|ON|F|s2|f3|L0.5|-'
     assert _e(senza, [('ha', 127.26, 3), ('ha', 229.0, 0), ('ha', 242.26, 0)])['esito'] == 'giusto'
     v = _e(senza, [('ha', 127.26, 3), ('ha', 229.0, 0), ('ha', 242.26, 0), ('ha', 295.0, 3)])
-    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QE4 scelta C'), v
+    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QE4 scelta A'), v
     con = 'E|PDR|ON|F|s2|f3|L0.5|card_u|5|229.4'
     az = [('ha', 127.26, 3), ('ha', 229.0, 0), ('card', 229.4, 5), ('ha', 242.26, 0)]
-    assert _e(con, az + [('ha', 295.0, 5)])['esito'] == 'giusto'
-    v = _e(con, az)
-    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QE4 scelta C'), v
+    assert _e(con, az)['esito'] == 'giusto'
+    v = _e(con, az + [('ha', 295.0, 5)])
+    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QE4 scelta A'), v
 
 
-def test_qf2_b():
+def test_qf2_a():
     c = TF.D.caso_da_id(_FQF2)
     log = [[10.0, 'cmd', '0000000', 'ha', 1], [10.5, 'speed', 0, 'cmd_ha', 1], [60.0, 'power', 'off', 'power_off', 0],
            [120.0, 'speed', 0, 'power_on', 0], [140.0, 'speed', 6, 'user', 0], [161.05, 'cmd', '0000000', 'ha', 6],
@@ -193,7 +210,9 @@ def test_qf2_b():
            [162.05, '00000'], [191.0, '00006']]
     ip = [[73.0, 'OFF-Line'], [129.05, 'ON-Line']]
     g = dict(log=log, raw=raw, ip=ip, seen=[[0.0, 1]], snaps={'final': [6, True]})
-    assert TF.D.valuta(c, g)['esito'] == 'giusto'
+    # la scelta 6 resta fino allo scadere dei 32 s (B): con QF2 = A (giro 8) e' sbagliato col motivo di QF2
+    v = TF.D.valuta(c, g)
+    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QF2 scelta A'), v
 
 
 def test_classi_a_b_p_non_cambiano():

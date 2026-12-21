@@ -16,7 +16,7 @@ Come i modelli usano le scelte (giudica):
   situazione della domanda) non e' piu' accettata se la scelta non e' la lettera principale, salvo le domande con
   'vecchia_accettata' (la scelta allarga quello che il Foglio ammette, non lo sostituisce: QB10, punto 3 «PUO'
   PARTIRE FINO A ...»);
-- le domande che non sono in SCELTE (QB1, QB2, QB3, QB4, QB6, QB8, QD3, QD4) restano «da_decidere».
+- le domande che non sono in SCELTE (QB1, QB2, QB3, QB4, QB6, QB8, QD3) restano «da_decidere».
 
 Classi C-G (giro 7, agente g7-mod, 17-12-2026): le domande QC1-QC6, QD1, QD2, QD6, QD7, QE2, QE3, QE4, QE6, QE7, QE8,
 QF1-QF4, QG1-QG4 hanno qui la scelta consigliata dei rapporti del giro 6 (g6-c ... g6-g). Oltre alle etichette delle
@@ -25,10 +25,20 @@ domanda con un'etichetta di lettura «<domanda>=<lettere>» (lettura(), es. 'QD1
 e' fra quelle lettere, cosi' cambiare la lettera in SCELTE basta anche quando la scelta non e' la vecchia principale.
 Un'etichetta di lettura di una domanda senza scelta non conta (la principale vale come prima). 'scelta' puo' essere
 anche una lettera «di sintesi» (QD2 = C, QE4 = C) scritta fra le opzioni.
+
+Giro 8 (agente g8-mod2, 21-12-2026): il controllo completo di TUTTE le classi sul codice 8f13875 (run 49964071168)
+mostra che dove nel campione le letture sembravano alla pari il codice segue quasi sempre una lettura sola: le proposte
+diventano QE4 = A (8.564 casi), QE6 = A (1.320), QF1 = A (625), QF2 = A (4.964 + 748 con QF3), QF4 = A (9.731 + 50),
+QF3 = B (16.193 + 798), QG2 = B (3.466); ogni voce cambiata ha 'motivo' (perche' e lettera del giro 7). Nuove: QF5 = B
+(Black-Out: le allerte restano ferme fino al ripristino, modello_f._qf5) e QD4 = A (E6 «NON CAMBIA NULLA»).
 """
 from __future__ import annotations
 
 PROPOSTA = 'proposta consigliata, Vuby non ha ancora risposto'
+
+
+GIRO8 = ('giro 8: nel controllo completo dell\'intera classe (codice 8f13875, run 49964071168) il codice segue questa '
+         'lettura nei casi della domanda: {n}; le letture sono alla pari: vince quella che il codice fa gia\'')
 
 
 def deciso(punto):
@@ -160,6 +170,18 @@ SCELTE = {
         frase='A29/A30 «CON UN\'ALLERTA CONGELAMENTO, Δ TEMP. O Lim. Δ PdR IN CORSO L\'AVVISO (24 SECONDI) SI CONTA DALLA '
               'FINE DELL\'ALLERTA; LA RIPRESA AUTOMATICA DOPO CONGELAMENTO, Δ TEMP. E INQUINANTI SI CONTA DALLA FINE '
               'DELL\'ALLERTA, QUELLA DOPO IL Lim. Δ PdR DAL RITORNO DELLE CONDIZIONI FAVOREVOLI»'),
+    'QD4': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QD4': 'B'},
+        motivo='giro 8: A e\' la cella scritta per questo caso (E6 «SCEGLIERE VELOCITA\' 1 CON LA VMC GIA\' A VELOCITA\' 1 '
+               '(ALLERTA PARTITA DA VELOCITA\' 0) NON CAMBIA NULLA»); A29 parla di «UN\'ALTRA VELOCITA\'», qui la '
+               'velocita\' e\' la stessa. Nell\'intera classe (run 49964071168) il codice fa B in 16 casi (da correggere)',
+        opzioni={'A': 'Velocita\' 1 scelta con la Free sospesa durante gli Inquinanti o l\'Umidita\' e la VMC gia\' a '
+                      'Velocita\' 1 [NOTA 3]: non cambia nulla (E6, A21): a fine allerta torna la Free sospesa (VMC '
+                      'ferma) o la ripresa',
+                 'B': 'e\' una velocita\' scelta (A29 «UN\'ALTRA VELOCITA\' ... ANNULLA LA RIPRESA»): a fine allerta '
+                      'resta la Velocita\' 1'},
+        frase='E6 «SCEGLIERE VELOCITA\' 1 CON LA VMC GIA\' A VELOCITA\' 1 (ALLERTA PARTITA DA VELOCITA\' 0) NON CAMBIA '
+              'NULLA, ANCHE CON LA FREE SOSPESA: A FINE ALLERTA TORNA LA FREE SOSPESA O LA SUA RIPRESA»'),
     'QD6': dict(
         scelta='B', stato=PROPOSTA, principale='A', etichette={'QD6': 'B'},
         opzioni={'A': 'avviso della Free con l\'Umidita\' in corso e avvio su Velocita\' 0: Velocita\' 1 [NOTA 3] (B19)',
@@ -191,21 +213,24 @@ SCELTE = {
         frase='F6 «ANCHE UNA FASCIA DEL CALENDARIO CHE INIZIA DURANTE L\'ALLERTA E\' UN CAMBIO DI VELOCITA\': LA VMC RESTA '
               'O TORNA A VELOCITA\' 0 E A FINE ALLERTA VA ALLA VELOCITA\' DELLA FASCIA»'),
     'QE4': dict(
-        scelta='C', stato=PROPOSTA, principale='A', etichette={'QE4': 'B'},
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QE4': 'B'},
+        motivo=GIRO8.format(n='8.564 (tutti con la scelta prima dell\'uscita dalla fascia o nello stesso istante: '
+                              'l\'uscita, A25 «LA VMC SI ARRESTA», e\' l\'ultimo evento)') + '; giro 7: C',
         opzioni={'A': 'fascia che finisce durante il Lim. Δ PdR: a fine PdR resta la Velocita\' 0 (anche con una velocita\' '
                       'scelta durante il PdR)',
                  'B': 'a fine PdR il ripristino (la velocita\' della fascia o quella scelta)',
                  'C': 'A senza scelta (a fine PdR Velocita\' 0), B con una velocita\' scelta durante il PdR (a fine PdR '
                       'la velocita\' scelta, F6)'},
-        frase='F6 «SE UNA FASCIA DEL CALENDARIO FINISCE DURANTE L\'ALLERTA, A FINE ALLERTA LA VMC RESTA A VELOCITA\' 0; SE '
-              'DURANTE L\'ALLERTA SI E\' SCELTA UN\'ALTRA VELOCITA\', A FINE ALLERTA TORNA LA VELOCITA\' SCELTA»'),
+        frase='F6 «SE UNA FASCIA DEL CALENDARIO FINISCE DURANTE L\'ALLERTA, A FINE ALLERTA LA VMC RESTA A VELOCITA\' 0, '
+              'ANCHE SE PRIMA DELL\'USCITA DALLA FASCIA SI E\' SCELTA UN\'ALTRA VELOCITA\'»'),
     'QE6': dict(
-        scelta='B', stato=PROPOSTA, principale='A', etichette={'QE6': 'B'},
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QE6': 'B'},
+        motivo=GIRO8.format(n='1.320 (tutti Δ Temp.); come QE8 = A') + '; giro 7: B',
         opzioni={'A': 'scelta dall\'App negli ultimi istanti di un Congelamento / Δ Temp. con la fascia finita durante '
                       'l\'allerta, che Home Assistant legge dopo la fine: decide il Calendario (Velocita\' 0)',
                  'B': 'la velocita\' scelta (C6/D6 «A FINE ALLERTA VA ALLA VELOCITA\' SCELTA», A27 N.B.)'},
-        frase='C6 e D6 «UNA VELOCITA\' SCELTA DURANTE L\'ALLERTA, ANCHE NEGLI ULTIMI SECONDI E LETTA DOPO LA FINE, VALE '
-              'ANCHE SE LA FASCIA DEL CALENDARIO E\' FINITA DURANTE L\'ALLERTA: A FINE ALLERTA LA VELOCITA\' SCELTA»'),
+        frase='C6 e D6 «SE DURANTE L\'ALLERTA UNA FASCIA DEL CALENDARIO FINISCE, A FINE ALLERTA DECIDE IL CALENDARIO, '
+              'ANCHE CON UNA VELOCITA\' SCELTA DALL\'APP NEGLI ULTIMI SECONDI DELL\'ALLERTA E LETTA DOPO LA FINE»'),
     'QE8': dict(
         scelta='A', stato='proposta g7-mod (parte di QE6 che Home Assistant conosce durante l\'allerta: nessun caso da '
                             'decidere, il codice fa A), Vuby non ha ancora risposto',
@@ -225,33 +250,54 @@ SCELTE = {
               'SE L\'ALLERTA PARTE NEI 5 SECONDI FRA L\'ENTRATA E IL COMANDO DELLA FASCIA»'),
     # ------------------------------------------------------------------ Classe F (modello_f.py; rapporto g6-f, par. 5)
     'QF1': dict(
-        scelta='B', stato=PROPOSTA, principale='A', etichette={'QF1': 'B'},
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QF1': 'B'},
+        motivo=GIRO8.format(n='625') + ' (ed e\' anche la lettura letterale di A23, ultimo capoverso); giro 7: B',
         opzioni={'A': 'interruzione non rilevata con un\'allerta che ha cambiato la velocita\': si rimanda l\'ultima '
                       'velocita\' letta prima dell\'interruzione',
                  'B': 'come il ripristino del Black-Out: la velocita\' dell\'allerta in corso (o di fine allerta)'},
-        frase='A23 «... SI RIMANDA L\'ULTIMA VELOCITA\' LETTA PRIMA DELL\'INTERRUZIONE (CON UN\'ALLERTA IN CORSO LA '
-              'VELOCITA\' DELL\'ALLERTA)»'),
+        frase='A23 «... SI RIMANDA L\'ULTIMA VELOCITA\' LETTA PRIMA DELL\'INTERRUZIONE, ANCHE CON UN\'ALLERTA IN '
+              'CORSO»'),
     'QF2': dict(
-        scelta='B', stato=PROPOSTA, principale='A', etichette={'QF2': 'B'},
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QF2': 'B'},
+        motivo=GIRO8.format(n='4.964 (+748 insieme a QF3)') + ' (e con il Congelamento la VMC si ferma subito, A31); '
+                              'giro 7: B',
         opzioni={'A': 'velocita\' scelta durante un\'allerta nei 32 s di attesa del ripristino: l\'allerta reagisce con il '
                       'suo TIMING dalla scelta',
                  'B': 'la scelta resta fino allo scadere dei 32 s, poi l\'allerta la tratta come scelta in quell\'istante'},
         frase='A23 «UNA VELOCITA\' SCELTA PRIMA DEL RIPRISTINO RESTA E IL RIPRISTINO NON AVVIENE; CON UN\'ALLERTA IN CORSO '
-              'LA SCELTA E\' GESTITA DALL\'ALLERTA ALLO SCADERE DEI 32 SECONDI»'),
+              'LA SCELTA E\' GESTITA SUBITO DALL\'ALLERTA, CON IL SUO TIMING DALLA SCELTA»'),
     'QF3': dict(
-        scelta='A', stato=PROPOSTA, principale='A', etichette={'QF3': 'B'},
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QF3': 'B'},
+        motivo=GIRO8.format(n='16.193 (+798 con QF2 o QF4)') + ' (come A25 N.B. e A27 N.B., che fanno aspettare il '
+                              'ritorno ON-Line della VMC); giro 7: A',
         opzioni={'A': 'attesa d\'avvio o di fine che scade con la VMC OFF-Line: conta dal sensore, il comando ripetuto '
                       'arriva al ritorno',
                  'B': 'l\'attesa riparte da quando la VMC e\' di nuovo ON-Line'},
-        frase='A23 «I TIMING DELLE ALLERTE SI CONTANO DAL SENSORE ANCHE CON LA VMC OFF-LINE: IL COMANDO, RIPETUTO, ARRIVA '
+        frase='A23 «SE UN\'ATTESA D\'AVVIO O DI FINE DI UN\'ALLERTA SCADE CON LA VMC OFF-LINE, L\'ATTESA RIPARTE DA '
               'QUANDO LA VMC E\' DI NUOVO ON-LINE»'),
     'QF4': dict(
-        scelta='B', stato=PROPOSTA, principale='A', etichette={'QF4': 'B'},
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QF4': 'B'},
+        motivo=GIRO8.format(n='9.731 (+50 con QF3)') + ' (A23 «LA VELOCITA\' MEMORIZZATA TORNA A FINE ALLERTA»); '
+                              'giro 7: B',
         opzioni={'A': 'Black-Out arrivato durante un\'allerta che finisce prima del ripristino: al ripristino la velocita\' '
                       'di fine allerta',
                  'B': 'al ripristino la velocita\' in uso prima del Black-Out (dell\'allerta), poi la fine con la sua '
                       'attesa dal ripristino'},
-        frase='A23 «... SE L\'ALLERTA E\' FINITA DURANTE IL BLACK-OUT, DOPO IL RIPRISTINO FINISCE CON LA SUA ATTESA»'),
+        frase='A23 «... SE L\'ALLERTA E\' FINITA DURANTE IL BLACK-OUT, AL RIPRISTINO LA VMC VA ALLA VELOCITA\' DI FINE '
+              'ALLERTA»'),
+    'QF5': dict(
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QF5': 'B'},
+        motivo='giro 8 (domanda nuova, difetti D-F1, D-F5, D-F6, D-F7 del giro 6): A23 non dice nulla delle allerte '
+               'durante il Black-Out; B e\' quello che fa il codice (descrizione del package: «Fino al ripristino le '
+               'allerte restano ferme»)',
+        opzioni={'A': 'avvio e fine delle allerte col loro TIMING dal sensore anche con la VMC OFF-Line o con la memoria '
+                      'del Black-Out accesa: il comando, ripetuto, arriva al ritorno',
+                 'B': 'fino al ripristino (32 s dopo il ritorno ON-Line, o il rimando dell\'interruzione non rilevata) le '
+                      'allerte restano ferme: non partono e non finiscono; dopo il ripristino partono o finiscono con la '
+                      'loro attesa dal ripristino (un sensore rientrato prima non le fa partire)'},
+        frase='A23 «FINO AL RIPRISTINO LE ALLERTE RESTANO FERME: NON PARTONO E NON FINISCONO; DOPO IL RIPRISTINO PARTONO '
+              'O FINISCONO CON IL LORO TIMING CONTATO DAL RIPRISTINO (UNA VELOCITA\' SCELTA PRIMA DEL RIPRISTINO VALE COME '
+              'IL RIPRISTINO)»'),
     # ------------------------------------------------------------------ Classe G (modello_g.py; rapporto g6-g)
     'QG1': dict(
         scelta='B', stato=PROPOSTA, principale='A', etichette={'QG1': 'B'},
@@ -262,12 +308,14 @@ SCELTE = {
         frase='A27 «UN INTERRUTTORE SPENTO NELLO STESSO ISTANTE DEL COMANDO D\'AVVIO O DI FINE DELLA SUA FUNZIONE CONTA '
               'COME SPENTO PRIMA DEL COMANDO: ALL\'AVVIO L\'ALLERTA NON PARTE, ALLA FINE LA VMC VA A VELOCITA\' 0»'),
     'QG2': dict(
-        scelta='A', stato=PROPOSTA, principale='A', etichette={'QG2': 'B'},
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QG2': 'B'},
+        motivo=GIRO8.format(n='3.466 (tutti i casi della domanda)') + ' (A27 parla dell\'interruttore spento: '
+                              'riacceso prima che l\'arresto parta, l\'arresto non serve piu\'); giro 7: A',
         opzioni={'A': 'spento e riacceso entro il giro di conferma: l\'arresto vale comunque, poi l\'allerta riparte dal '
                       'riaccendere',
                  'B': 'l\'arresto che aspettava il giro di conferma non parte piu\': l\'allerta continua'},
-        frase='A27 «L\'ARRESTO VALE ANCHE SE L\'INTERRUTTORE VIENE RIACCESO PRIMA DELLA FINE DEL GIRO DI CONFERMA: LA VMC '
-              'SI FERMA E L\'ALLERTA RIPARTE DAL RIACCENDERE»'),
+        frase='A27 «SE L\'INTERRUTTORE VIENE RIACCESO PRIMA DELLA FINE DEL GIRO DI CONFERMA DEL COMANDO GIA\' PARTITO, '
+              'L\'ARRESTO NON PARTE PIU\' E L\'ALLERTA CONTINUA»'),
     'QG3': dict(
         scelta='A', stato=PROPOSTA, principale='A', etichette={'QG3': 'B'},
         opzioni={'A': '«SALVO INQUINANTI» con gli Inquinanti oltre soglia non ancora partiti: contano gli Inquinanti '

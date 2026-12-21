@@ -68,7 +68,7 @@ Punti da decidere (esito «da_decidere»):
   B) conta il sensore (A27 «MENTRE SONO PRESENTI INQUINANTI»): Velocita' 1 subito, 0 alla fine degli Inquinanti.
 
 Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE; proposte consigliate del rapporto g6-g, Vuby non ha ancora
-risposto): QG1 = B, QG2 = A, QG3 = A, QG4 = A. L'etichetta QGn segna la lettura B, l'etichetta di lettura 'QGn=A' la
+risposto): QG1 = B, QG2 = A, QG3 = A, QG4 = A (giro 8: QG2 = B, il codice la segue nell'intera classe). L'etichetta QGn segna la lettura B, l'etichetta di lettura 'QGn=A' la
 lettura A nella situazione della domanda: vale la lettera scelta, l'altra da' «sbagliato» con il motivo della scelta.
 Cambiare una scelta = una lettera in modello_scelte.SCELTE.
 """
@@ -188,8 +188,10 @@ def _comanda(d, F, alts_base, t_cut):
             b.amb = list(b.amb) + [S.lettura('QG4', 'A')]     # arresto senza rimando (lettura A di QG4)
     out += sd
     # QG2 lettura B: riacceso prima della fine del giro di conferma di un comando dell'automazione partito fino a t_sw
-    # (non il comando di arresto dell'interruttore stesso: Velocita' 0 da t_sw in poi)
-    if any(s == 'ha' and tt <= t_sw + M.EPS and not (v == 0 and tt >= t_sw - M.EPS) and t_r <= tt + T_GIRO + M.EPS
+    # (non il comando dell'interruttore stesso: Velocita' 0 da t_sw in poi, o Velocita' 1 con «SALVO INQUINANTI», A27;
+    # giro 8: con QG2 = B quel comando faceva respingere la lettura giusta)
+    proprio = (0, 1) if A.startswith('SI_') else (0,)
+    if any(s == 'ha' and tt <= t_sw + M.EPS and not (v in proprio and tt >= t_sw - M.EPS) and t_r <= tt + T_GIRO + M.EPS
            for tt, v, s in F.cmd):
         for b in out:
             b.amb = list(b.amb) + [S.lettura('QG2', 'A')]     # l'arresto vale (lettura A di QG2)
@@ -288,7 +290,8 @@ def _qg2(d, F, alts_base):
     """QG2 lettura B (vedi _comanda)."""
     t_sw, t_r = d['t_sw'], d['t_r']
     out = []
-    if any(s == 'ha' and tt <= t_sw + M.EPS and not (v == 0 and tt >= t_sw - M.EPS) and t_r <= tt + T_GIRO + M.EPS
+    proprio = (0, 1) if d['A'].startswith('SI_') else (0,)       # come in _comanda (giro 8)
+    if any(s == 'ha' and tt <= t_sw + M.EPS and not (v in proprio and tt >= t_sw - M.EPS) and t_r <= tt + T_GIRO + M.EPS
            for tt, v, s in F.cmd):
         for a in alts_base:
             b = a.copia(a.nome + '|spento_perso')
