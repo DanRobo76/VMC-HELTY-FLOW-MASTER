@@ -2122,7 +2122,7 @@ template:
         icon: mdi:hvac
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_punto_di_rugiada_verifica_confronto # [CONFIGURAZIONE, 90 RICHIAMI] [INTERFACCIA, 36 RICHIAMI] [AUTOMAZIONE, 93 RICHIAMI] SENSORE DI MONITORAGGIO DEL PUNTO DI RUGIADA ESTERNO - PUNTO DI RUGIADA INTERNO < DELTA (OVVERO IL VALORE DEL SENSORE vmc_master_offset_verifica_impiego_vmc [°C]); DIVERSAMENTE NON DEVE ESSERE IMPIEGATA LA VMC
+      - default_entity_id: sensor.vmc_master_punto_di_rugiada_verifica_confronto # [CONFIGURAZIONE, 92 RICHIAMI] [INTERFACCIA, 36 RICHIAMI] [AUTOMAZIONE, 93 RICHIAMI] SENSORE DI MONITORAGGIO DEL PUNTO DI RUGIADA ESTERNO - PUNTO DI RUGIADA INTERNO < DELTA (OVVERO IL VALORE DEL SENSORE vmc_master_offset_verifica_impiego_vmc [°C]); DIVERSAMENTE NON DEVE ESSERE IMPIEGATA LA VMC
         name: "Verifica Lim. Δ P. di Rugiada"
         unique_id: vmc_master_punto_di_rugiada_verifica_confronto
         state: >
@@ -4918,7 +4918,7 @@ input_number:
     mode: box
     unit_of_measurement: s
     icon: mdi:timer-cog-outline
-  vmc_master_attesa_pdr_ripristino:                                            # [CONFIGURAZIONE, 3 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 9 RICHIAMI] TEMPO DI ATTESA [s] DI 9 TRIGGER DELL'AUTOMAZIONE VMC MASTER (VALORE ORIGINALE 16 s), LETTO ANCHE DAL COUNTDOWN
+  vmc_master_attesa_pdr_ripristino:                                            # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 9 RICHIAMI] TEMPO DI ATTESA [s] DI 9 TRIGGER DELL'AUTOMAZIONE VMC MASTER (VALORE ORIGINALE 16 s), LETTO ANCHE DAL COUNTDOWN
     name: "Attesa Ripristino dopo Lim. Δ PdR"
     min: 1
     max: 300
@@ -5347,43 +5347,43 @@ input_boolean:
     name: "Spia Comando non eseguito all'interno del Calendario"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_0_un_solo_avvio:                                     # [CONFIGURAZIONE, 69 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 272 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_0_un_solo_avvio:                                     # [CONFIGURAZIONE, 71 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 272 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 0 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_1_un_solo_avvio:                                     # [CONFIGURAZIONE, 81 RICHIAMI] [INTERFACCIA, 28 RICHIAMI] [AUTOMAZIONE, 284 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 1, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_1_un_solo_avvio:                                     # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 28 RICHIAMI] [AUTOMAZIONE, 284 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 1, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 1 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_2_un_solo_avvio:                                     # [CONFIGURAZIONE, 81 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 282 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 2, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_2_un_solo_avvio:                                     # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 282 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 2, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 2 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_3_un_solo_avvio:                                     # [CONFIGURAZIONE, 81 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 282 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 3, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_3_un_solo_avvio:                                     # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 282 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 3, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 3 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_4_un_solo_avvio:                                     # [CONFIGURAZIONE, 81 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 282 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 4, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_4_un_solo_avvio:                                     # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 282 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 4, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità 4 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_iperventilazione_un_solo_avvio:                      # [CONFIGURAZIONE, 81 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 282 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' IPERVENTILAZIONE, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_iperventilazione_un_solo_avvio:                      # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 282 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' IPERVENTILAZIONE, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità Iperventilazione 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_notturna_un_solo_avvio:                              # [CONFIGURAZIONE, 81 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 282 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' NOTTURNA, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_notturna_un_solo_avvio:                              # [CONFIGURAZIONE, 83 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 282 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' NOTTURNA, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità notturna 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_un_solo_avvio:                           # [CONFIGURAZIONE, 115 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 289 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
+  vmc_master_spia_velocita_freecooling_un_solo_avvio:                           # [CONFIGURAZIONE, 117 RICHIAMI] [INTERFACCIA, 31 RICHIAMI] [AUTOMAZIONE, 289 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO SUPERAMENTO del Lim. Δ P. di Rugiada
     name: "Spia Velocità freecooling 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling: # [CONFIGURAZIONE, 91 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 272 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE COOLING
+  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling: # [CONFIGURAZIONE, 92 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 272 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE COOLING
     name: "Spia su Programmazione Velocità Free Cooling 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating: # [CONFIGURAZIONE, 115 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 270 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE HEATING
+  vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating: # [CONFIGURAZIONE, 116 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 270 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE-COOLING, IN CASO DI ALLERTA PROGRAMMATA DEL FREE HEATING
     name: "Spia su Programmazione Velocità Free Heating 1° Avvio"
     icon: mdi:memory
 
@@ -5429,7 +5429,7 @@ input_boolean:
     name: "Spia Inquinanti CO₂ e/o VOC"
     icon: mdi:memory
 
-  vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0:                        # [CONFIGURAZIONE, 77 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 259 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC PARTENZA DA VELOCITA' 0 E RITORNO A VELOCITA' 0
+  vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0:                        # [CONFIGURAZIONE, 78 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 259 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC PARTENZA DA VELOCITA' 0 E RITORNO A VELOCITA' 0
     name: "Spia di Richiamo Vel. 0 CO₂ e/o VOC"
     icon: mdi:memory
 
@@ -5465,7 +5465,7 @@ input_boolean:
     name: "Spia Velocità Free Cool./Heat. CO₂ e/o VOC"
     icon: mdi:memory        
 
-  vmc_master_spia_velocita_1_co2_o_voc_pdr:                                     # [CONFIGURAZIONE, 108 RICHIAMI] [INTERFACCIA, 11 RICHIAMI] [AUTOMAZIONE, 292 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI AVVIO PUNTO DI RUGIADA A VELOCITA 1 E INQUINANTI CO2 E VOC ASSENTI MA PRECEDENTEMENTE PRESENTI A VELOCITA 0
+  vmc_master_spia_velocita_1_co2_o_voc_pdr:                                     # [CONFIGURAZIONE, 109 RICHIAMI] [INTERFACCIA, 11 RICHIAMI] [AUTOMAZIONE, 292 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI AVVIO PUNTO DI RUGIADA A VELOCITA 1 E INQUINANTI CO2 E VOC ASSENTI MA PRECEDENTEMENTE PRESENTI A VELOCITA 0
     name: "Spia Velocità 1 CO₂ e/o VOC Vs PdR"
     icon: mdi:memory
 
@@ -36871,6 +36871,9 @@ automation:
       cancellata prima che l'allerta la vedesse) il Rimando la segna per l'allerta, che la memorizza come una velocità
       scelta, dopo la sua attesa, senza mandarla alla VMC; se intanto inizia il Congelamento (o il Δ Temp. dopo il Lim.
       Δ PdR) la segna per la nuova allerta. Smette di rimandare la scelta anche se inizia il Congelamento o il Δ Temp.
+      La Velocità 0 scelta durante il Congelamento o durante il Lim. Δ Punto di Rugiada (anche nell'attesa della sua
+      fine, senza Inquinanti in corso) dopo un'altra scelta che l'allerta non ha ancora memorizzato non cambia nulla: la
+      scelta di prima diventa subito la velocità memorizzata e a fine allerta la VMC va a quella velocità.
       Il Δ Temp. vale iniziato già dopo l'attesa del suo avvio. Nell'attesa della fine del Δ Temp. o del Lim. Δ Punto di
       Rugiada (condizione rientrata, ripristino non ancora partito) una velocità scelta già memorizzata dall'allerta non
       si rimanda: la manda il ripristino di fine allerta, dopo la sua attesa; una scelta segnata per il Δ Temp. e non
@@ -36965,16 +36968,20 @@ automation:
       pdr_acceso_alla_scelta: "{{ is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', 'on') }}"  # 10.3.15 GIRO 7 (D-G2): PER LA SCELTA SEGNATA PER IL LIM. Δ PDR INIZIATO DOPO LA SCELTA
     actions:
       - variables:
-          qc1_scelta_prima_dello_zero: >-                                   # 10.3.15 GIRO 7 (G2; QC1, PROPOSTA A): VELOCITA' 0 SCELTA DURANTE IL CONGELAMENTO DOPO UN'ALTRA SCELTA NON MEMORIZZATA (TASTO PREMUTO PRIMA = VELOCITA' IN USO, O SCELTA DURANTE L'ALLERTA): NON CAMBIA NULLA, LA SCELTA DI PRIMA DIVENTA LA MEMORIA (PRIMA LO 0 LA CANCELLAVA E A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DELL'ALLERTA); CON UN'ALTRA LETTURA DI QC1 SI CAMBIA SOLO QUI
+          qc1_scelta_prima_dello_zero: >-                                   # 10.3.15 GIRO 7 (G2; QC1, PROPOSTA A): VELOCITA' 0 SCELTA DURANTE IL CONGELAMENTO DOPO UN'ALTRA SCELTA NON MEMORIZZATA (TASTO PREMUTO PRIMA = VELOCITA' IN USO, O SCELTA DURANTE L'ALLERTA): NON CAMBIA NULLA, LA SCELTA DI PRIMA DIVENTA LA MEMORIA (PRIMA LO 0 LA CANCELLAVA E A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DELL'ALLERTA); GIRO 8 (QC1 A ANCHE PER IL LIM. Δ PDR): VELOCITA' 0 SCELTA DURANTE IL LIM. Δ PDR (O NELLA SUA ATTESA DELLA FINE) DOPO UNA SCELTA NON ANCORA MEMORIZZATA (16 SECONDI) O SEGNATA PER IL LIM. Δ PDR: LA SCELTA DI PRIMA DIVENTA SUBITO LA MEMORIA (PRIMA LO 0 FERMAVA L'ATTESA DEI 16 SECONDI E A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DELL'ALLERTA); CON UN'ALTRA LETTURA DI QC1 SI CAMBIA SOLO QUI, PER TUTTE E DUE LE ALLERTE
             {%- set p = (trigger.from_state.state if trigger.from_state is not none else '').split('|') + ['', '0', ''] -%}
             {%- set chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
             {%- set inizio = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
             {%- set t_inizio = as_timestamp(inizio.last_changed, 0) if inizio is not none else 0 -%}
             {%- set ora = p[1] | float(0) -%}
             {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
-            {%- set ns = namespace(memoria='', letta=false) -%}
+            {%- set ns = namespace(memoria='', letta=false, memoria_pdr='', t_memoria_pdr=0) -%}
             {%- for k in chiavi -%}
               {%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k ~ '_congelamento', 'on') -%}{%- set ns.memoria = k -%}{%- endif -%}
+            {%- endfor -%}
+            {%- set memorie_pdr = [states.input_boolean.vmc_master_spia_velocita_0_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_1_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_2_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_3_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_4_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio, states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio] -%}
+            {%- for m in memorie_pdr -%}
+              {%- if m is not none and m.state == 'on' -%}{%- set ns.memoria_pdr = chiavi[loop.index0] -%}{%- set ns.t_memoria_pdr = as_timestamp(m.last_changed, 0) -%}{%- endif -%}
             {%- endfor -%}
             {%- for x in (r if r | length == 8 else []) -%}
               {%- if ora <= x | float(0) < t_inizio -%}{%- set ns.letta = true -%}{%- endif -%}
@@ -36985,12 +36992,25 @@ automation:
                 and (ora > t_inizio and p[0] != '00000'
                 or p[2] == 'scheda' and (p[0] != '00000' or ora < t_inizio | round(1)) and 0 < ora <= t_inizio and t_inizio - ora <= 12 and not ns.letta) -%}
               {{ chiavi[p[0] | int] }}
+            {%- elif codice == '00000' and allerta_scelta == 'pdr' and ns.memoria_pdr != ''
+                and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off')
+                and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'off')
+                and p[0] in ['00001', '00002', '00003', '00004', '00005', '00006', '00007'] and chiavi[p[0] | int] != ns.memoria_pdr
+                and (ora > ns.t_memoria_pdr | round(1) or p[3] == 'pdr')
+                and (is_state('sensor.vmc_master_punto_di_rugiada_verifica_confronto', "Se ne sconsiglia l'impiego")
+                or ts_scelta - as_timestamp(states.sensor.vmc_master_punto_di_rugiada_verifica_confronto.last_changed, 0) < states('input_number.vmc_master_attesa_pdr_ripristino') | int(16)) -%}
+              {{ chiavi[p[0] | int] }}
             {%- endif -%}
         alias: >-
           Velocità 0 scelta durante il Congelamento dopo un'altra scelta che l'allerta non ha memorizzato: il tasto della
           finestra Telecomando premuto nei 12 secondi prima dell'inizio e mai letto prima dell'inizio (è la velocità in
           uso, anche la Velocità 0), o una velocità scelta durante l'allerta e non ancora letta (stesse regole del
-          ripristino di fine Congelamento); la Velocità 0 si confronta con la memoria del Congelamento
+          ripristino di fine Congelamento); la Velocità 0 si confronta con la memoria del Congelamento. Velocità 0 scelta
+          durante il Lim. Δ Punto di Rugiada (o nell'attesa della sua fine) dopo un'altra scelta che l'allerta non ha
+          ancora memorizzato: scelta dopo l'ultima memorizzazione dell'allerta (non ancora passati i 16 secondi) o segnata
+          per il Lim. Δ Punto di Rugiada; non con gli Inquinanti in corso (la Velocità 0 vale per gli Inquinanti) né con la
+          memoria degli Inquinanti finiti durante l'allerta, e non dopo il ripristino di fine allerta (passati i 16 secondi
+          dal rientro della condizione)
       - alias: >-
           Velocità 0 scelta durante il Congelamento dopo un'altra scelta non memorizzata -> la Velocità 0 non cambia nulla:
           la scelta di prima diventa la velocità memorizzata, che il ripristino di fine allerta rimette (la memoria nuova si
@@ -36999,7 +37019,7 @@ automation:
           IN USO»]
         if:
           - condition: template
-            value_template: "{{ qc1_scelta_prima_dello_zero != '' }}"
+            value_template: "{{ qc1_scelta_prima_dello_zero != '' and allerta_scelta == 'congelamento' }}"          # 10.3.15 GIRO 8: SOLO IL CONGELAMENTO (IL LIM. Δ PDR NEL PASSO SOTTO)
         then:
           - action: input_boolean.turn_on
             target:
@@ -37007,6 +37027,23 @@ automation:
           - action: input_boolean.turn_off
             target:
               entity_id: "{{ ['input_boolean.vmc_master_spia_velocita_0_congelamento', 'input_boolean.vmc_master_spia_velocita_1_congelamento', 'input_boolean.vmc_master_spia_velocita_2_congelamento', 'input_boolean.vmc_master_spia_velocita_3_congelamento', 'input_boolean.vmc_master_spia_velocita_4_congelamento', 'input_boolean.vmc_master_spia_velocita_iperventilazione_congelamento', 'input_boolean.vmc_master_spia_velocita_notturna_congelamento', 'input_boolean.vmc_master_spia_velocita_freecooling_congelamento'] | reject('eq', 'input_boolean.vmc_master_spia_velocita_' ~ qc1_scelta_prima_dello_zero ~ '_congelamento') | join(',') }}"
+      - alias: >-                                                              # 10.3.15 GIRO 8 (QC1, PROPOSTA A, LIM. Δ PDR): STESSA LETTURA DI QC1 DEL CONGELAMENTO (VARIABILE SOPRA)
+          Velocità 0 scelta durante il Lim. Δ Punto di Rugiada (o nell'attesa della sua fine) dopo un'altra scelta non
+          ancora memorizzata -> la Velocità 0 non cambia nulla (la VMC è già ferma): la scelta di prima diventa subito la
+          velocità memorizzata, anche al posto della ripresa in Free Cool./Heat., e il ripristino di fine allerta la
+          rimette (la memoria nuova si accende prima di spegnere le altre) [Foglio Logiche F6 «SE DURANTE L'ALLERTA SI
+          SCEGLIE VELOCITA' 0 NON CAMBIA NULLA (VMC GIA' FERMA) E A FINE ALLERTA TORNA LA VELOCITA' DI PRIMA», «LA NUOVA
+          VELOCITA' VIENE MEMORIZZATA E RIPRISTINATA A FINE ALLERTA ..., ANCHE AL POSTO DELLA RIPRESA IN FREE COOL./HEAT.»]
+        if:
+          - condition: template
+            value_template: "{{ qc1_scelta_prima_dello_zero != '' and allerta_scelta == 'pdr' }}"
+        then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: "{{ 'input_boolean.vmc_master_spia_velocita_' ~ qc1_scelta_prima_dello_zero ~ '_un_solo_avvio' }}"
+          - action: input_boolean.turn_off
+            target:
+              entity_id: "{{ ['input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating'] | reject('eq', 'input_boolean.vmc_master_spia_velocita_' ~ qc1_scelta_prima_dello_zero ~ '_un_solo_avvio') | join(',') }}"
       - alias: >-
           Nessun comando dell'automazione con un'altra velocità in viaggio all'avvio, o velocità dell'allerta scelta
           nell'attesa della fine allerta (vedi sotto) -> si guarda di nuovo dopo 1 secondo: un comando mandato nello stesso
