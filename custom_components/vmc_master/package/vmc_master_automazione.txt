@@ -2041,6 +2041,41 @@ triggers:
       seconds: "{{ states('input_number.vmc_master_attesa_free_sospensione') | int(24) }}"
     trigger: template
   - alias: >-
+      Free Heating scelta dalla finestra Telecomando mentre il comando dell'avviso (Velocità 0) è ancora in
+      viaggio verso la VMC (la VMC esegue il comando e poi la Free, Home Assistant legge sempre la Free e
+      l'avviso non riparte) -> stesso evento dell'avviso: la sua attesa riparte dalla scelta, come scegliendo
+      Free Cool./Heat. con le condizioni ancora sfavorevoli (scelta più recente dell'ultimo cambio
+      dell'avviso) [Foglio Logiche A29]
+    value_template: |
+      {{ (
+      (
+        states('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi') in [
+          'Allerta Free Heating Programmato (Raffrescamento in atto)',
+          'Allerta Free Heating Programmato (Raffrescamento in atto, Presenza di Inquinanti)'
+        ]
+        and states('input_boolean.vmc_master_spia_co2_o_voc') == 'off'
+        and states('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia') == 'off'
+        and states('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia') == 'off'
+        and states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line'
+        and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_2') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_3') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_4') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_notturna') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_freecooling') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_iperventilazione') == 'off' and states('input_boolean.vmc_master_spia_calendario_black_out') == 'off'
+        and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') != 'Non disponibile'
+      )
+      and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[0] == '00007'
+      and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[2] == 'scheda'
+      and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[1] | float(0) > as_timestamp(states.sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi.last_changed, 0) | round(1)
+      ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 4) }}
+    id: TeVsTi Free-Heating -> Imposta Velocità 0
+    for:
+      seconds: "{{ states('input_number.vmc_master_attesa_free_sospensione') | int(24) }}"
+    trigger: template
+  - alias: >-
       Condizioni Sfavorevoli Temp. Ext Vs Temp. Int. a Velocità Free Cooling ->
       Vel. 0 se Spia Congelamento Off e Spia Delta Temp Off e se Spia Inquinanti
       OFF
@@ -2065,6 +2100,41 @@ triggers:
         and states('input_boolean.vmc_master_spia_velocita_iperventilazione') == 'off' and states('input_boolean.vmc_master_spia_calendario_black_out') == 'off'
         and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') != 'Non disponibile'
       )
+      ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 4) }}
+    id: TeVsTi Free-Cooling -> Imposta Velocità 0
+    for:
+      seconds: "{{ states('input_number.vmc_master_attesa_free_sospensione') | int(24) }}"
+    trigger: template
+  - alias: >-
+      Free Cooling scelta dalla finestra Telecomando mentre il comando dell'avviso (Velocità 0) è ancora in
+      viaggio verso la VMC (la VMC esegue il comando e poi la Free, Home Assistant legge sempre la Free e
+      l'avviso non riparte) -> stesso evento dell'avviso: la sua attesa riparte dalla scelta, come scegliendo
+      Free Cool./Heat. con le condizioni ancora sfavorevoli (scelta più recente dell'ultimo cambio
+      dell'avviso) [Foglio Logiche A29]
+    value_template: |
+      {{ (
+      (
+        states('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi') in [
+          'Allerta Free Cooling Programmato (Riscaldamento in atto)',
+          'Allerta Free Cooling Programmato (Riscaldamento in atto, Presenza di Inquinanti)'
+        ]
+        and states('input_boolean.vmc_master_spia_co2_o_voc') == 'off'
+        and states('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia') == 'off'
+        and states('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia') == 'off'
+        and states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line'
+        and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_2') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_3') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_4') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_notturna') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_freecooling') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_iperventilazione') == 'off' and states('input_boolean.vmc_master_spia_calendario_black_out') == 'off'
+        and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') != 'Non disponibile'
+      )
+      and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[0] == '00007'
+      and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[2] == 'scheda'
+      and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[1] | float(0) > as_timestamp(states.sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi.last_changed, 0) | round(1)
       ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 4) }}
     id: TeVsTi Free-Cooling -> Imposta Velocità 0
     for:
@@ -2100,6 +2170,41 @@ triggers:
       seconds: "{{ states('input_number.vmc_master_attesa_free_sospensione_inquinanti') | int(20) }}"
     trigger: template
   - alias: >-
+      Free Heating scelta dalla finestra Telecomando mentre il comando dell'avviso (Velocità 1) è ancora in
+      viaggio verso la VMC (la VMC esegue il comando e poi la Free, Home Assistant legge sempre la Free e
+      l'avviso non riparte) -> stesso evento dell'avviso: la sua attesa riparte dalla scelta, come scegliendo
+      Free Cool./Heat. con le condizioni ancora sfavorevoli (scelta più recente dell'ultimo cambio
+      dell'avviso) [Foglio Logiche A29]
+    value_template: |
+      {{ (
+      (
+        states('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi') in [
+          'Allerta Free Heating Programmato (Raffrescamento in atto)',
+          'Allerta Free Heating Programmato (Raffrescamento in atto, Presenza di Inquinanti)'
+        ]
+        and states('input_boolean.vmc_master_spia_co2_o_voc') == 'on'
+        and states('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia') == 'off'
+        and states('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia') == 'off'
+        and states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line'
+        and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_2') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_3') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_4') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_notturna') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_freecooling') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_iperventilazione') == 'off' and states('input_boolean.vmc_master_spia_calendario_black_out') == 'off'
+        and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') != 'Non disponibile'
+      )
+      and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[0] == '00007'
+      and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[2] == 'scheda'
+      and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[1] | float(0) > as_timestamp(states.sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi.last_changed, 0) | round(1)
+      ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 4) }}
+    id: TeVsTi Free-Heating e Spia Inquinanti ON
+    for:
+      seconds: "{{ states('input_number.vmc_master_attesa_free_sospensione_inquinanti') | int(20) }}"
+    trigger: template
+  - alias: >-
       Condizioni Sfavorevoli Temp. Ext Vs Temp. Int. a Velocità Free Cooling se
       Spia Congelamento Off e Spia Delta Temp Off e se Spia Inquinanti ON
     value_template: |
@@ -2128,6 +2233,41 @@ triggers:
     for:
       seconds: "{{ states('input_number.vmc_master_attesa_free_sospensione_inquinanti') | int(20) }}"
     enabled: true
+    trigger: template
+  - alias: >-
+      Free Cooling scelta dalla finestra Telecomando mentre il comando dell'avviso (Velocità 1) è ancora in
+      viaggio verso la VMC (la VMC esegue il comando e poi la Free, Home Assistant legge sempre la Free e
+      l'avviso non riparte) -> stesso evento dell'avviso: la sua attesa riparte dalla scelta, come scegliendo
+      Free Cool./Heat. con le condizioni ancora sfavorevoli (scelta più recente dell'ultimo cambio
+      dell'avviso) [Foglio Logiche A29]
+    value_template: |
+      {{ (
+      (
+        states('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi') in [
+          'Allerta Free Cooling Programmato (Riscaldamento in atto)',
+          'Allerta Free Cooling Programmato (Riscaldamento in atto, Presenza di Inquinanti)'
+        ]
+        and states('input_boolean.vmc_master_spia_co2_o_voc') == 'on'
+        and states('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia') == 'off'
+        and states('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia') == 'off'
+        and states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line'
+        and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_2') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_3') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_4') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_notturna') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_freecooling') == 'off'
+        and states('input_boolean.vmc_master_spia_velocita_iperventilazione') == 'off' and states('input_boolean.vmc_master_spia_calendario_black_out') == 'off'
+        and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') != 'Non disponibile'
+      )
+      and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[0] == '00007'
+      and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[2] == 'scheda'
+      and (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[1] | float(0) > as_timestamp(states.sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi.last_changed, 0) | round(1)
+      ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 4) }}
+    id: TeVsTi Free-Cooling e Spia Inquinanti ON
+    for:
+      seconds: "{{ states('input_number.vmc_master_attesa_free_sospensione_inquinanti') | int(20) }}"
     trigger: template
   - alias: >-
       Condizioni Favorevoli Temp. Ext Vs Temp. Int. Ripristinate su Velocità
@@ -11880,7 +12020,17 @@ actions:
             {%- set lettura = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
             {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
             {%- set ts = s[1] | float(0) -%}
+            {%- set ripresa_free = [as_timestamp(states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling.last_changed, 0),
+                  as_timestamp(states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating.last_changed, 0)] | max -%}
             {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+            {%- if evento == 'spia_umidita_off'
+                  and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'off')
+                  and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'off')
+                  and ripresa_free > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0)
+                  and r | length == 8 and r[7] | float(0) >= ripresa_free
+                  and ts > ripresa_free -%}
+              {%- set allerta = [] -%}
+            {%- endif -%}
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
             {%- set ns = namespace(i=-1, t=0, nome='', da=0, mem=-1) -%}
             {%- for m in memorie -%}
@@ -11925,7 +12075,11 @@ actions:
           letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità dell'allerta (per l'Umidità alla velocità che tiene: quella di avvio se è partita da
           Velocità 0, altrimenti la velocità memorizzata, anche la Velocità 0 memorizzata; il tasto della Velocità 0 solo
           con l'Umidità che non è partita da Velocità 0) (vuota:
-          nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino)
+          nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino). Con la Free Cool./Heat.
+          ripresa durante l'Umidità (sospesa all'avvio, VMC in Free prima della scelta) la velocità scelta dopo la ripresa
+          non è la velocità dell'allerta: non si torna alla Free e la velocità scelta resta, anche quella scelta nello
+          stesso istante in cui parte il ripristino [Foglio Logiche A21 «SE L'UMIDITA' FINISCE PRIMA CHE SIA MEMORIZZATA,
+          RESTA LA VELOCITA' SCELTA», A25, decisioni 7 e 11 del proprietario]
       - if:
           - condition: template
             value_template: "{{ comando_tenuto != '' }}"
@@ -12010,7 +12164,7 @@ actions:
                     | reject('eq', 'input_boolean.vmc_master_spia_velocita_' ~ comando_tenuto | replace('velocita_', '')) | join(',') }}
               - stop: Velocità scelta dall'utente durante l'allerta mantenuta (Black-Out)
   - variables:
-      umidita_velocita_di_avvio: >-                                             # 10.3.15 GIRO 8 (G4, QC3): PRIMA LA VELOCITA' DI AVVIO SCELTA CON LA VELOCITA' 0 MEMORIZZATA NON CAMBIAVA NULLA ANCHE CON L'UMIDITA' PARTITA IN MOTO, E CON L'UMIDITA' PARTITA DA 0 E UN'ALTRA VELOCITA' MEMORIZZATA ERA UNA VELOCITA' CAMBIATA
+      umidita_velocita_di_avvio: >-                                             # 10.3.15 GIRO 8 (G4, QC3): PRIMA LA VELOCITA' DI AVVIO SCELTA CON LA VELOCITA' 0 MEMORIZZATA NON CAMBIAVA NULLA ANCHE CON L'UMIDITA' PARTITA IN MOTO, E CON L'UMIDITA' PARTITA DA 0 E UN'ALTRA VELOCITA' MEMORIZZATA ERA UNA VELOCITA' CAMBIATA; 10.3.15 GIRO 9: LA MEMORIA FREE COOLING ACCESA ALL'AVVIO (UMIDITA' PARTITA IN FREE O CON LA FREE SOSPESA) E' UMIDITA' PARTITA IN MOTO ANCHE CON LA FREE RILETTA DOPO LA RIPRESA (PRIMA «NULLA»: TORNAVA LA FREE)
         {%- set qc3 = 'A' -%}
         {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
         {%- set uguale = avvio == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
@@ -12029,7 +12183,8 @@ actions:
                 states.input_boolean.vmc_master_spia_umidita_velocita_freecooling] -%}
             {%- if m is not none and as_timestamp(m.last_changed, 0) >= t0 - 1
                   and (nomi[loop.index0] == avvio or (r | length == 8 and r[loop.index] | float(0) < t0)
-                  or (c | length == 8 and (c[loop.index] | float(0) - t0) | abs <= 1)) -%}
+                  or (c | length == 8 and (c[loop.index] | float(0) - t0) | abs <= 1)
+                  or (loop.index0 == 6 and (as_timestamp(m.last_changed, 0) - t0) | abs <= 1)) -%}
               {%- set ns.moto = true -%}
             {%- endif -%}
           {%- endfor -%}
@@ -12045,7 +12200,8 @@ actions:
       Punti G4 e QC3 (si sceglie QUI, variabile «qc3»): velocità di avvio dell'Umidità letta dopo il TIMING della memoria
       (velocità scelta dall'utente o comando di avvio). Umidità partita in moto (all'avvio la memoria dell'Umidità è la
       velocità in uso, accesa all'avvio senza che la VMC ci passi dopo, o con il comando dell'avvio a quella velocità,
-      che può arrivare dopo una scelta con una VMC lenta; per la velocità di avvio basta la memoria cambiata
+      che può arrivare dopo una scelta con una VMC lenta, o la memoria Free Cooling accesa all'avvio anche se la Free è
+      stata riletta dopo, con la ripresa in Free Cool./Heat. dopo l'avvio con la Free sospesa [Nota 3]; per la velocità di avvio basta la memoria cambiata
       dopo l'avvio, perché con l'Umidità partita da 0 la sua memoria non si accende mai) -> «cambiata»: è una velocità
       cambiata, memorizzata e mantenuta anche dopo la Velocità 0 memorizzata [Foglio Logiche A21 «SE DURANTE L'ALLERTA SI
       CAMBIA VELOCITA', LA NUOVA VELOCITA' VIENE MEMORIZZATA ... E MANTENUTA»]. Umidità partita da 0 con la memoria a 0
@@ -42231,17 +42387,22 @@ actions:
                       == 'on' }}
                 sequence:
                   - variables:
-                      velocita_1_della_free_sospesa: >-                                  # 10.3.15 (GIRO 7, D-G3): PRIMA LA VELOCITA' 1 NON ERA MAI UNA SCELTA, ANCHE CON LA FREE MAI SOSPESA DURANTE L'UMIDITA'
+                      velocita_1_della_free_sospesa: >-                                  # 10.3.15 (GIRO 7, D-G3): PRIMA LA VELOCITA' 1 NON ERA MAI UNA SCELTA, ANCHE CON LA FREE MAI SOSPESA DURANTE L'UMIDITA'; 10.3.15 GIRO 9 (DECISIONE 7): PRIMA ANCHE LA VELOCITA' 1 SCELTA DOPO LA RIPRESA IN FREE (TASTO NELLO STESSO ISTANTE DEL RIPRISTINO) ERA LA VELOCITA' DELL'UMIDITA' E TORNAVA LA FREE
+                        {%- set ripresa = [as_timestamp(states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling.last_changed, 0),
+                        as_timestamp(states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating.last_changed, 0)] | max -%}
+                        {%- set scelta = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
                         {{ is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'on')
                         or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'on')
-                        or [as_timestamp(states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling.last_changed, 0),
-                        as_timestamp(states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating.last_changed, 0)] | max
-                        > as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_freecooling.last_changed, 0) }}
+                        or (ripresa > as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_freecooling.last_changed, 0)
+                        and not (scelta[0] == '00001' and scelta[1] | float(0) > ripresa)) }}
                     alias: >-
                       Velocità 1 data dall'Umidità con la Free Cool./Heat. sospesa [Nota 3]: solo se la Free è sospesa, o lo è
                       stata dopo l'avvio dell'Umidità (memoria Free Cooling dell'Umidità; ripresa avvenuta nell'attesa della
-                      fine); con la VMC in Free Cool./Heat. per tutta l'Umidità (l'Umidità mantiene la Free) la Velocità 1 non è
-                      la velocità dell'allerta ed è una scelta dell'utente [Foglio Logiche A21, A27 N.B., G14-G18]
+                      fine) e la Velocità 1 non è stata scelta dopo la ripresa (con la VMC già in Free la Velocità 1 è un'altra
+                      velocità: per esempio il tasto della finestra Telecomando premuto nello stesso istante in cui parte il
+                      ripristino di fine Umidità, che vale [decisione 7 del proprietario, Foglio Logiche A27 N.B.]); con la VMC in
+                      Free Cool./Heat. per tutta l'Umidità (l'Umidità mantiene la Free) la Velocità 1 non è la velocità
+                      dell'allerta ed è una scelta dell'utente [Foglio Logiche A21, A27 N.B., G14-G18]
                   - action: input_boolean.turn_off
                     metadata: {}
                     data: {}

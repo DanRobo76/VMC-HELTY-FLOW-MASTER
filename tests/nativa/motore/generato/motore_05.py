@@ -26,8 +26,21 @@ from .motore_01 import (
     k0627, k0628, k0629, k0630, k0631, k0632, k0634, k0635,
 )
 from .motore_06 import (
-    s1251,
+    s1248, s1250, s1251,
 )
+
+
+async def s1000(r):
+    # automazione Automazione VMC Master > 6 choose 137 > 0 choose 9 > 1 repeat
+    c, V = r.c, r.V
+    r.variabili({'ora_invio_comando': Modello(M.m0437), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_3_co2_o_voc')]})
+    await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
+    r.verifica()
+    if r.prova((k0080, )):
+        await r.sotto(s1001)
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0444), 'milliseconds': 0})
+    await r.pausa({'seconds': Modello(M.m0810)}, alias="Velocità 0 scelta di nuovo dopo l'invio del comando di riavvio degli Inquinanti -> il comando si ripete solo 8 secondi dopo la scelta (TIMING 8 Secondi; l'ora della scelta è al decimo di secondo, si conta da 0,05 Secondi dopo, anche per la Velocità 0 scelta nello stesso decimo di secondo del comando; solo se alla fine del giro la VMC non è ancora letta alla velocità del comando: con la velocità già letta il ciclo finisce come prima e la memoria riavvia la VMC dopo il TIMING dalla lettura dello 0) [Foglio Logiche A27]")
 
 
 async def s1001(r):
@@ -2295,29 +2308,3 @@ async def s1247(r):
         await r.sotto(s1250)
     else:
         await r.sotto(s1251)
-
-
-async def s1248(r):
-    # automazione Automazione VMC Master > 6 choose 148 > 1 repeat
-    c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0437), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')]})
-    await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
-    r.verifica()
-    if r.prova((k0080, )):
-        await r.sotto(s1249)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0444), 'milliseconds': 0})
-
-
-async def s1249(r):
-    # automazione Automazione VMC Master > 6 choose 148 > 1 repeat > 4 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-
-
-async def s1250(r):
-    # automazione Automazione VMC Master > 6 choose 148 > 2 then
-    c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0517)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})

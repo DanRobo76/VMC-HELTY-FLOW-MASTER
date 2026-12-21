@@ -1110,9 +1110,12 @@ def m0963(c, V):
 
 
 def m0964(c, V):
-    # {{ is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_progr...
+    # {%- set ripresa = [as_timestamp(states.input_boolean.vmc_master_spia_velocita_freecooli...
+    v_ripresa = v_scelta = J.MANCANTE
     _o = []
-    _o.append(J.testo(((c.is_state(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), 'on') or c.is_state(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating'), 'on')) or (J.f_max([J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')), 'last_changed'), 0), J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')), 'last_changed'), 0)]) > J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_spia_umidita_velocita_freecooling')), 'last_changed'), 0)))))
+    v_ripresa = J.f_max([J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')), 'last_changed'), 0), J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')), 'last_changed'), 0)])
+    v_scelta = (J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0'])
+    _o.append(J.testo(((c.is_state(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), 'on') or c.is_state(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating'), 'on')) or ((J.leggi(v_ripresa, 'ripresa') > J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_spia_umidita_velocita_freecooling')), 'last_changed'), 0)) and (not ((J.elemento(J.leggi(v_scelta, 'scelta'), 0) == '00001') and (J.f_float(J.elemento(J.leggi(v_scelta, 'scelta'), 1), 0) > J.leggi(v_ripresa, 'ripresa'))))))))
     return ''.join(_o)
 
 

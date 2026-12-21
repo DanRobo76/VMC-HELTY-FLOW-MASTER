@@ -16,4 +16,4 @@ automazione «VMC Master - Letture Ravvicinate»;4;;call_service;{domain: shell_
 automazione «VMC Master - Letture Ravvicinate»;5;;call_service;{domain: shell_command, service: vmc_master_iperventilazione};{};shell_command;vmc_master_iperventilazione;(nessuna: tutte)
 automazione «VMC Master - Letture Ravvicinate»;6;;call_service;{domain: shell_command, service: vmc_master_notturna};{};shell_command;vmc_master_notturna;(nessuna: tutte)
 automazione «VMC Master - Letture Ravvicinate»;7;;call_service;{domain: shell_command, service: vmc_master_freecooling};{};shell_command;vmc_master_freecooling;(nessuna: tutte)
-automazione «Automazione VMC Master»;94;Black-Out Scelta Vel. 1;call_service;{domain: shell_command, service: vmc_master_velocita_1};{};shell_command;vmc_master_velocita_1;(nessuna: tutte)
+automazione «Automazione VMC Master»;98;Black-Out Scelta Vel. 1;call_service;{domain: shell_command, service: vmc_master_velocita_1};{};shell_command;vmc_master_velocita_1;(nessuna: tutte)

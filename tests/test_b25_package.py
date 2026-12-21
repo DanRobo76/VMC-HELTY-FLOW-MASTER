@@ -23,6 +23,8 @@ SPIA_U0 = "input_boolean.vmc_master_spia_umidita_velocita_0"
 SPIA_U0_MANTENUTA = "input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0"
 
 
+GEMELLO_FREE = "scelta dalla finestra Telecomando mentre il comando dell'avviso"
+
 def _norm(testo: str) -> str:
     return re.sub(r"\s+", " ", testo).strip()
 
@@ -61,7 +63,8 @@ def test_verifica_al_riavvio_sempre_nella_stessa_forma():
     con_fase = [_norm(str(t["value_template"])) for t in _trigger_template() if "fase_riallineamento" in str(t["value_template"])]
     # b34: ritorno della VMC dopo un comando della Fascia non eseguito; b36: Spia Avvisi On; b39: ritorno della lettura
     # dopo un comando di un'allerta non eseguito durante una Fascia
-    assert len(con_fase) == 144
+    # 10.3.15 giro 9: +4, i trigger gemelli degli avvisi della Free (Free scelta con il comando dell'avviso in viaggio)
+    assert len(con_fase) == 148
     soglie: Counter = Counter()
     for testo in con_fase:
         trovata = GUARDIA.search(testo)
@@ -72,7 +75,7 @@ def test_verifica_al_riavvio_sempre_nella_stessa_forma():
             assert altra in PRESE_IN_CARICO or re.fullmatch(
                 r"\(states\('input_boolean\.vmc_master_spia_velocita_[a-z0-9_]+_un_solo_avvio'\) == 'on'( or .+)?\)", altra
             ), altra
-    assert soglie == Counter({"4": 93, "2": 40, "3": 11})
+    assert soglie == Counter({"4": 97, "2": 40, "3": 11})  # 10.3.15 giro 9: +4, i trigger gemelli degli avvisi della Free
 
 
 def test_copie_in_evento_ancora_valido_identiche():
@@ -80,9 +83,16 @@ def test_copie_in_evento_ancora_valido_identiche():
     trigger = _trigger_template()
     # b28: avviso «Non Disponibile» del Dispositivo per Invio Notifica; b34: ritorno dopo un comando non eseguito; b39:
     # ritorno della lettura dopo un comando di un'allerta non eseguito in Fascia
-    assert len(trigger) == 169
+    # 10.3.15 giro 9: +4, i trigger gemelli degli avvisi della Free: stesso id dell'avviso, la copia è quella dell'avviso
+    # (la condizione del gemello è quella dell'avviso più la Free scelta dalla finestra Telecomando dopo l'ultimo cambio
+    # dell'avviso, test_v10315_free_scelta_in_viaggio)
+    assert len(trigger) == 173
+    gemelli = 0
     for t in trigger:
         tid = str(t["id"])
+        if GEMELLO_FREE in str(t.get("alias", "")):
+            gemelli += 1
+            continue
         intestazione = re.compile(r"\{%-? (el)?if trigger\.id == ['\"]" + re.escape(tid) + r"['\"] -?%\}")
         trovate = [k for k, r in enumerate(righe) if intestazione.fullmatch(r.strip())]
         assert len(trovate) == 1, tid
@@ -93,10 +103,14 @@ def test_copie_in_evento_ancora_valido_identiche():
             if len(righe[k]) - len(righe[k].lstrip()) == rientro and re.match(r"\{%-? (elif|else|endif)\b", righe[k].strip())
         )
         assert _norm("\n".join(righe[trovate[0] + 1 : fine])) == _norm(str(t["value_template"])), tid
+    assert gemelli == 4
 
 
 def test_copie_nel_countdown_identiche():
-    con_attesa = [_norm(str(t["value_template"])) for t in _trigger_template() if "for" in t]
+    # 10.3.15 giro 9: i 4 trigger gemelli degli avvisi della Free non hanno un countdown loro (riarmano l'attesa
+    # dell'avviso, il countdown resta quello dell'avviso)
+    con_attesa = [_norm(str(t["value_template"])) for t in _trigger_template()
+                  if "for" in t and GEMELLO_FREE not in str(t.get("alias", ""))]
     assert len(con_attesa) == 132
     accese, spente = _copie_countdown()
     for testo in con_attesa:

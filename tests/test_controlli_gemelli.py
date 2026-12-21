@@ -461,6 +461,11 @@ def famiglie_esplicite(aut: Fonte, pkg: Fonte) -> list[tuple[str, list[Membro], 
         mo: dict[str, Membro] = {}
         for t in trigger:
             tid = mappa(t).get("id")
+            # 10.3.15 giro 9 (D_SCELTA_FREE): i 4 trigger gemelli degli avvisi della Free (stesso id, Free scelta dalla
+            # finestra Telecomando con il comando dell'avviso in viaggio) non sono membri: li prova
+            # test_v10315_free_scelta_in_viaggio
+            if "scelta dalla finestra Telecomando mentre il comando dell'avviso" in str(mappa(t).get("alias")):
+                continue
             if tid is not None and (m := r.fullmatch(tid.value)):
                 k = kf(m.group(1))
                 assert k not in mt, (nome, tid.value)

@@ -16,23 +16,40 @@ from .motore_01 import (
     k0080, k0198, k0199, k0205, k0206, k0208, k0209, k0211, k0212, k0214,
     k0215, k0225, k0226, k0231, k0232, k0233, k0239, k0243, k0246, k0249,
     k0252, k0257, k0260, k0263, k0285, k0286, k0321, k0322, k0323, k0325,
-    k0326, k0327, k0341, k0345, k0355, k0387, k0388, k0389, k0390, k0392,
-    k0395, k0396, k0397, k0398, k0399, k0400, k0401, k0403, k0404, k0405,
-    k0408, k0409, k0414, k0419, k0424, k0429, k0434, k0439, k0449, k0450,
-    k0451, k0452, k0453, k0454, k0455, k0456, k0457, k0458, k0459, k0460,
-    k0461, k0462, k0463, k0464, k0465, k0466, k0467, k0468, k0469, k0470,
-    k0471, k0472, k0473, k0474, k0475, k0476, k0477, k0478, k0479, k0480,
-    k0481, k0482, k0483, k0484, k0485, k0486, k0487, k0488, k0490, k0491,
-    k0492, k0493, k0494, k0495, k0496, k0497, k0498, k0499, k0500, k0501,
-    k0502, k0503, k0504, k0505, k0506, k0507, k0509, k0510, k0513, k0516,
-    k0517, k0518, k0519, k0520, k0521, k0522, k0523, k0524, k0525, k0526,
-    k0527, k0528, k0529, k0530, k0533, k0534, k0537, k0538, k0541, k0542,
-    k0545,
+    k0326, k0327, k0341, k0345, k0355, k0384, k0387, k0388, k0389, k0390,
+    k0392, k0395, k0396, k0397, k0398, k0399, k0400, k0401, k0403, k0404,
+    k0405, k0408, k0409, k0414, k0419, k0424, k0429, k0434, k0439, k0449,
+    k0450, k0451, k0452, k0453, k0454, k0455, k0456, k0457, k0458, k0459,
+    k0460, k0461, k0462, k0463, k0464, k0465, k0466, k0467, k0468, k0469,
+    k0470, k0471, k0472, k0473, k0474, k0475, k0476, k0477, k0478, k0479,
+    k0480, k0481, k0482, k0483, k0484, k0485, k0486, k0487, k0488, k0490,
+    k0491, k0492, k0493, k0494, k0495, k0496, k0497, k0498, k0499, k0500,
+    k0501, k0502, k0503, k0504, k0505, k0506, k0507, k0509, k0510, k0513,
+    k0516, k0517, k0518, k0519, k0520, k0521, k0522, k0523, k0524, k0525,
+    k0526, k0527, k0528, k0529, k0530, k0533, k0534, k0537, k0538, k0541,
+    k0542, k0545,
 )
 from .motore_05 import (
-    s1001, s1002, s1003, s1004, s1009, s1014, s1019, s1024, s1029, s1034,
+    s1000, s1002, s1003, s1004, s1009, s1014, s1019, s1024, s1029, s1034,
     s1039, s1044,
 )
+
+
+async def s0657(r):
+    # automazione Automazione VMC Master > 6 choose 96 > 2 choose 3 > 1 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
+async def s0658(r):
+    # automazione Automazione VMC Master > 6 choose 96 > 2 default
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0384, )):
+        await r.sotto(s0659)
+    else:
+        await r.sotto(s0662)
 
 
 async def s0659(r):
@@ -3168,16 +3185,3 @@ async def s0999(r):
         await r.sotto(s1002)
     else:
         await r.sotto(s1003)
-
-
-async def s1000(r):
-    # automazione Automazione VMC Master > 6 choose 137 > 0 choose 9 > 1 repeat
-    c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0437), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_3_co2_o_voc')]})
-    await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
-    r.verifica()
-    if r.prova((k0080, )):
-        await r.sotto(s1001)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0444), 'milliseconds': 0})
-    await r.pausa({'seconds': Modello(M.m0810)}, alias="Velocità 0 scelta di nuovo dopo l'invio del comando di riavvio degli Inquinanti -> il comando si ripete solo 8 secondi dopo la scelta (TIMING 8 Secondi; l'ora della scelta è al decimo di secondo, si conta da 0,05 Secondi dopo, anche per la Velocità 0 scelta nello stesso decimo di secondo del comando; solo se alla fine del giro la VMC non è ancora letta alla velocità del comando: con la velocità già letta il ciclo finisce come prima e la memoria riavvia la VMC dopo il TIMING dalla lettura dello 0) [Foglio Logiche A27]")
