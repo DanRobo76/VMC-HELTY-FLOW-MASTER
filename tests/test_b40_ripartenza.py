@@ -225,8 +225,8 @@ async def test_ripartenza_non_scatta_da_velocita_1_o_da_lettura_valida(hass: Hom
 
 @pytest.mark.parametrize(("comandi", "scelta", "scatta"), [
     ({1: 1.0}, "", False),
-    ({2: 1.0}, "", False),
-    ({0: 1.0}, "", False),
+    ({2: 1.0}, "", True),
+    ({0: 1.0}, "", True),
     ({3: 1.0}, "", True),
     ({1: -100.0, 2: -50.0}, "", True),
     ({}, "00001|{t}|scheda", False),
@@ -236,10 +236,13 @@ async def test_ripartenza_non_scatta_da_velocita_1_o_da_lettura_valida(hass: Hom
 ])
 async def test_ripartenza_nessun_comando_mandato(hass: HomeAssistant, comandi: dict[int, float], scelta: str,
                                                   scatta: bool) -> None:
-    """Un comando dell'automazione o un tasto della finestra Telecomando di un'altra velocità (Velocità 1 compresa)
-    dopo l'ultima lettura di prima blocca la regola: la Velocità 1 è stata chiesta, o un altro comando è ancora in
-    viaggio e ha il suo ciclo. Un comando della stessa velocità di prima (un ritorno a Velocità 3 perso nel taglio) e i
-    comandi più vecchi della lettura di prima non la bloccano; le scelte «lettura» (App) sono già letture valide."""
+    """Un comando dell'automazione della Velocità 1 o un tasto della finestra Telecomando di un'altra velocità
+    (Velocità 1 compresa) dopo l'ultima lettura di prima blocca la regola: la Velocità 1 è stata chiesta, o la scelta
+    resta (A23). Dalla 10.3.15 (giro 9, Classe F) un comando dell'automazione di un'altra velocità (Velocità 0 o 2, per
+    esempio l'avvio di un'allerta poco prima o durante il taglio, mai eseguito) non la blocca più: non spiega la
+    velocità letta e il rimando della velocità di prima scatta (A23 ultimo capoverso; prima la VMC restava alla
+    velocità della riaccensione). Un comando della stessa velocità di prima e i comandi più vecchi della lettura di
+    prima non la bloccano; le scelte «lettura» (App) sono già letture valide."""
     await _prepara(hass)
     inizio = round(hass.states.get(MEMORIZZATA).last_changed.timestamp(), 1)  # ora della lettura di prima
     await _imposta(hass, COMANDI, "|".join(str(round(inizio + comandi[i], 1)) if i in comandi else "0" for i in range(8)))

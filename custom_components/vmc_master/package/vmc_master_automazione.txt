@@ -55,7 +55,8 @@ description: >-
   toccata);
 
   - Se un Black-Out arriva mentre un'allerta sta finendo, al ripristino la VMC
-  torna alla velocità di fine allerta (Priorità 7); con un'allerta ancora in
+  torna alla velocità di fine allerta (Priorità 7); il ripristino parte 32
+  Secondi dopo che la VMC è di nuovo ON-Line con la velocità leggibile; con un'allerta ancora in
   corso (per esempio il Lim. Δ PdR) resta alla velocità dell'allerta e la
   velocità memorizzata torna a fine allerta; ogni ciclo di conferma si ferma se
   l'utente sceglie un'altra velocità (con il Congelamento, il Δ Temp. o il Lim.
@@ -2985,7 +2986,7 @@ triggers:
   - alias: Black-Out Velocità 1 [OFF, Ripristino]
     value_template: |
       {{ (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
         and states('input_boolean.vmc_master_spia_velocita_1') == 'on'
         and states('input_boolean.vmc_master_spia_velocita_2') == "off"
@@ -3015,7 +3016,7 @@ triggers:
   - alias: Black-Out Velocità 2 [OFF, Ripristino]
     value_template: |
       {{ (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_2') == "on"
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
         and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
@@ -3045,7 +3046,7 @@ triggers:
   - alias: Black-Out Velocità 3 [OFF, Ripristino]
     value_template: |
       {{ (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_3') == "on"
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
         and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
@@ -3076,7 +3077,7 @@ triggers:
     value_template: |
       {{ (
       (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_4') == "on"
 
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -3110,7 +3111,7 @@ triggers:
     value_template: |
       {{ (
       (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_notturna') == "on"
 
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -3144,7 +3145,7 @@ triggers:
     value_template: |
       {{ (
       (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_iperventilazione') == "on"
 
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -3178,7 +3179,7 @@ triggers:
     value_template: |
       {{ (
       (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_freecooling') == "on"
 
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -3212,7 +3213,7 @@ triggers:
     value_template: |
       {{ (
       (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_0') == "on"
 
         and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
@@ -9170,7 +9171,7 @@ actions:
       ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 2) }}
       {%- elif trigger.id == 'Black-Out Off Vel. 1' -%}
       {{ (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
         and states('input_boolean.vmc_master_spia_velocita_1') == 'on'
         and states('input_boolean.vmc_master_spia_velocita_2') == "off"
@@ -9195,7 +9196,7 @@ actions:
         and states('input_boolean.vmc_master_spia_calendario_domenica_2') == 'off' ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 2) }}
       {%- elif trigger.id == 'Black-Out Off Vel. 2' -%}
       {{ (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_2') == "on"
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
         and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
@@ -9220,7 +9221,7 @@ actions:
         and states('input_boolean.vmc_master_spia_calendario_domenica_2') == 'off' ) and (states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) == 0 or states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) >= 2) }}
       {%- elif trigger.id == 'Black-Out Off Vel. 3' -%}
       {{ (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_3') == "on"
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
         and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
@@ -9246,7 +9247,7 @@ actions:
       {%- elif trigger.id == 'Black-Out Off Vel. 4' -%}
       {{ (
       (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_4') == "on"
 
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -9275,7 +9276,7 @@ actions:
       {%- elif trigger.id == 'Black-Out Off Notturna' -%}
       {{ (
       (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_notturna') == "on"
 
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -9304,7 +9305,7 @@ actions:
       {%- elif trigger.id == 'Black-Out Off Iperventilazione' -%}
       {{ (
       (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_iperventilazione') == "on"
 
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -9333,7 +9334,7 @@ actions:
       {%- elif trigger.id == 'Black-Out Off Free Cool./Heat.' -%}
       {{ (
       (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_freecooling') == "on"
 
         and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -9362,7 +9363,7 @@ actions:
       {%- elif trigger.id == 'Black-Out Off Vel. 0' -%}
       {{ (
       (
-        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+        states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
         and states('input_boolean.vmc_master_spia_velocita_0') == "on"
 
         and states('input_boolean.vmc_master_spia_velocita_1') == 'off'

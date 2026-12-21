@@ -231,7 +231,7 @@ command_line:
 ################### Inizio Creazione Sensori Principali della VMC  ########################################################################################################################################################
 sensor:
   - platform: tcp
-    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1826 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1421 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
+    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1842 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1437 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
     host: 999.999.999.999                        # INDIRIZZO IP DELLA VMC MASTER
     port: 5001                                 # PORTA 5001 DELLA VMC IMPOSTAZIONE DI DEFAULT
     timeout: 3
@@ -31663,7 +31663,7 @@ automation:
         id: "ON|blackout_ripristino|blackout_ripristino|Black-Out Velocità 1 terminato, ripristino"
         value_template: |-
           {{ (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
             and states('input_boolean.vmc_master_spia_velocita_1') == 'on'
             and states('input_boolean.vmc_master_spia_velocita_2') == "off"
@@ -31691,7 +31691,7 @@ automation:
         value_template: |-
           {%- set vmc_master_esito -%}
           {{ (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
             and states('input_boolean.vmc_master_spia_velocita_1') == 'on'
             and states('input_boolean.vmc_master_spia_velocita_2') == "off"
@@ -31721,7 +31721,7 @@ automation:
         id: "ON|blackout_ripristino|blackout_ripristino|Black-Out Velocità 2 terminato, ripristino"
         value_template: |-
           {{ (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_2') == "on"
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
             and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
@@ -31749,7 +31749,7 @@ automation:
         value_template: |-
           {%- set vmc_master_esito -%}
           {{ (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_2') == "on"
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
             and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
@@ -31779,7 +31779,7 @@ automation:
         id: "ON|blackout_ripristino|blackout_ripristino|Black-Out Velocità 3 terminato, ripristino"
         value_template: |-
           {{ (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_3') == "on"
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
             and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
@@ -31807,7 +31807,7 @@ automation:
         value_template: |-
           {%- set vmc_master_esito -%}
           {{ (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_3') == "on"
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
             and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
@@ -31838,7 +31838,7 @@ automation:
         value_template: |-
           {{ (
           (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_4') == "on"
 
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -31870,7 +31870,7 @@ automation:
           {%- set vmc_master_esito -%}
           {{ (
           (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_4') == "on"
 
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -31904,7 +31904,7 @@ automation:
         value_template: |-
           {{ (
           (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_notturna') == "on"
 
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -31936,7 +31936,7 @@ automation:
           {%- set vmc_master_esito -%}
           {{ (
           (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_notturna') == "on"
 
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -31970,7 +31970,7 @@ automation:
         value_template: |-
           {{ (
           (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_iperventilazione') == "on"
 
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -32002,7 +32002,7 @@ automation:
           {%- set vmc_master_esito -%}
           {{ (
           (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_iperventilazione') == "on"
 
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -32036,7 +32036,7 @@ automation:
         value_template: |-
           {{ (
           (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_freecooling') == "on"
 
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -32068,7 +32068,7 @@ automation:
           {%- set vmc_master_esito -%}
           {{ (
           (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_freecooling') == "on"
 
             and states('input_boolean.vmc_master_spia_velocita_0') == 'off'
@@ -32102,7 +32102,7 @@ automation:
         value_template: |-
           {{ (
           (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_0') == "on"
 
             and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
@@ -32134,7 +32134,7 @@ automation:
           {%- set vmc_master_esito -%}
           {{ (
           (
-            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line"
+            states('sensor.vmc_master_status_ip_interfaccia') == "ON-Line" and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', '']
             and states('input_boolean.vmc_master_spia_velocita_0') == "on"
 
             and states('input_boolean.vmc_master_spia_velocita_1') == 'off'
@@ -37807,13 +37807,14 @@ automation:
     alias: "VMC Master - Ripartenza della VMC"
     description: >
       Se dopo un'interruzione della lettura (letture fallite, oppure Home Assistant appena riavviato) la velocità si
-      legge a Velocità 1 senza che nessun comando l'abbia chiesta (dopo l'ultima lettura di prima nessun comando di
-      un'altra velocità dall'Automazione VMC Master, dal Calendario o dal Rimando della Scelta, e nessun tasto di
+      legge a Velocità 1 senza che nessun comando l'abbia chiesta (dopo l'ultima lettura di prima nessun comando della
+      Velocità 1 dall'Automazione VMC Master, dal Calendario o dal Rimando della Scelta: un comando di un'altra velocità
+      mandato poco prima o durante l'interruzione non spiega la velocità letta; e nessun tasto di
       un'altra velocità come ultimo tasto premuto nella finestra Telecomando: dei tasti conta solo l'ultimo, così con
       un tasto di un'altra velocità e poi il tasto della velocità di prima il rimando scatta e la VMC va alla velocità
       dell'ultimo tasto premuto), si rimanda l'ultima velocità letta prima dell'interruzione, ripetendo il comando finché la VMC lo esegue. Il rimando
       usa il ripristino del Black-Out: si accende la spia del Black-Out di quella velocità e il comando parte dopo 32
-      Secondi con la VMC ON-Line (dopo un riavvio di Home Assistant, a 1° gruppo del riallineamento riattivato); durante
+      Secondi con la VMC ON-Line e la velocità leggibile (dopo un riavvio di Home Assistant, a 1° gruppo del riallineamento riattivato); durante
       una Fascia del Calendario si accende invece la Spia Black-Out del Calendario e dopo 32 Secondi riparte la Fascia.
       Fino al ripristino le allerte restano ferme e non prendono la velocità letta né la velocità rimandata come una
       scelta dell'utente; una velocità scelta dall'utente prima del ripristino resta. Non scatta se l'ultima velocità
@@ -37860,13 +37861,15 @@ automation:
         condition: template
         value_template: "{{ codice_prima in [0, 2, 3, 4, 5, 6, 7] }}"
       - alias: >-
-          Nessun comando di un'altra velocità dopo l'ultima lettura di prima dell'interruzione, né dell'automazione né da un
-          tasto della finestra Telecomando (nessun comando ha chiesto la velocità letta e nessun comando di un'altra
-          velocità è ancora in viaggio)
+          Nessun comando della Velocità 1 dell'automazione dopo l'ultima lettura di prima dell'interruzione (nessun
+          comando ha chiesto la velocità letta) e nessun tasto di un'altra velocità come ultimo tasto della finestra
+          Telecomando; un comando dell'automazione di un'altra velocità mandato dopo l'ultima lettura (anche poco
+          prima dell'interruzione o durante l'interruzione) non spiega la velocità letta: vale come la ripartenza
+          della VMC dopo l'interruzione e il rimando scatta [Foglio Logiche A23 ultimo capoverso]
         condition: template
         value_template: >-
           {%- set ns = namespace(comando=false) -%}
-          {%- for t in comandi -%}{%- if loop.index0 != codice_prima and t > prima_dalle -%}{%- set ns.comando = true -%}{%- endif -%}{%- endfor -%}
+          {%- for t in comandi -%}{%- if loop.index0 == 1 and t > prima_dalle -%}{%- set ns.comando = true -%}{%- endif -%}{%- endfor -%}
           {{ not ns.comando and not (scelta[2] == 'scheda' and (scelta[0] | int(-1)) != codice_prima and (scelta[1] | float(0)) > prima_dalle) }}
       - alias: >-
           Black-Out non rilevato e nessun ripristino in attesa (spie del Black-Out e Spia Black-Out del Calendario
