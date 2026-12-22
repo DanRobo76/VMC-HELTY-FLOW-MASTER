@@ -433,3 +433,19 @@ sbagliato a giusto, 0 da giusto a sbagliato**. Non rivalutati (tempo): `g9-f-scr
   g11-mod par. 3): decide 300 grezzi del codice dei giri 10-11 (100 id), tutti giusti con A e con C: con A nessun caso
   del codice di oggi cambia. Diventano sbagliati i 101 grezzi del codice del giro 9 (`g9-c1-scratch/dopo1_g1b`, `tr2`),
   che perdeva la scelta (B).
+
+## Giro 13 (22-12-2026, g13-mod): QF7 allo specchio
+
+- **QF7 allargata, lettera C invariata** (A23; rapporto g12-f par. 4, i «2 QF5 A» `F|S|CONG|s1|L3.7|D60|R|7.9` e
+  `F|S|DELTA|s0|L3.7|D60|V1|12.7`): non sono 2 casi ma tutti i tagli PRIMA del comando d'avvio che Home Assistant vede
+  (VMC OFF-Line dal ping, ogni 10 s) solo DOPO il comando, con la memoria del Black-Out accesa. Per Home Assistant
+  l'allerta e' partita prima del Black-Out (A = situazione di QF4), alla lettera durante il Black-Out (B = QF5): non
+  distingue questo taglio da quello subito dopo il comando d'avvio, come QF7. Il codice 6c7d9be fa A con Congelamento e
+  Δ Temp. (avvio mandato e ripetuto, perso; al ripristino la velocita' di fine allerta, QF4 A con l'allerta ferma) e B
+  con gli Inquinanti (i 73 `F|S|CO2|s0|L0.5|D60|V1|9.1-16.3` del giro 12). Prova mirata (617 casi `F|S|CONG` e
+  `F|S|DELTA` D60, taglio 4,0-16,0 s, codice 6c7d9be, `g13-mod-scratch/qf5`): **220 da sbagliato a giusto, 0 da giusto
+  a sbagliato**: 178 erano «QF5 scelta B: il codice segue la lettura A», 42 (Congelamento e Δ Temp. con la VMC che riparte a
+  Velocita' 1, s3) sbagliati con tutte e due
+  le letture di QF5 (VMC a 1 dal ritorno al ripristino). Modello: `modello_f._taglio_visto_dopo_l_avvio` (taglio
+  all'istante del comando d'avvio, alternative di `_qf4` e `_qf4_ferma` con la lettura A di QF7, quelle di prima con la
+  B). Frase di A23 allargata in `SCELTE['QF7']`.

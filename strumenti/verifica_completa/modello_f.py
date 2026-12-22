@@ -90,6 +90,13 @@ Regole (REGOLE_F, con la cella):
   dall'App della velocita' letta prima del ripristino, fatta dopo il suo arrivo e prima della sua lettura: con la
   lettura B puo' andare persa (il ripristino non confermato si ripete, A23).
 
+- Giro 13 (g13-mod, 22-12-2026; rapporto g12-f par. 4, «2 QF5 A»): QF7 allo specchio (_taglio_visto_dopo_l_avvio):
+  taglio PRIMA del comando d'avvio (t_bo < t_a) che Home Assistant vede (VMC OFF-Line dal ping) solo DOPO il comando
+  (t_a < t_ipoff), memoria accesa. Per Home Assistant l'allerta e' partita prima del Black-Out: alternative della
+  situazione di QF4 con il taglio all'istante del comando d'avvio (_qf4, _qf4_ferma) con la lettura A di QF7, quelle di
+  prima (QF5) con la lettura B; con C (SCELTE) valgono tutte e due. Il codice 6c7d9be fa A con Congelamento e Δ Temp.
+  (prova mirata g13-mod-scratch/qf5: 220 casi su 617 da sbagliato a giusto, nessun giusto peggiorato).
+
 Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE; proposte consigliate del rapporto g6-f, Vuby non ha ancora
 risposto): QF1 = B, QF2 = B, QF3 = A, QF4 = B. Giro 8 (g8-mod2, controllo completo dell'intera classe sul codice
 8f13875): QF1 = A, QF2 = A, QF3 = B, QF4 = A (il codice segue quella lettura nell'intera classe) e QF5 = B (nuova). L'etichetta QFn segna la lettura B, l'etichetta di lettura 'QFn=A' la
@@ -404,6 +411,24 @@ def _avvio_in_viaggio(alts, caso, F, B):
     for a in alts:
         allerta |= stato(a, t_a + L + 0.5, caso['s0'])
     return v0 not in allerta
+
+
+def _taglio_visto_dopo_l_avvio(caso, B):
+    """(giro 13, g13-mod) QF7 allo specchio: taglio PRIMA del comando d'avvio dell'allerta (t_bo < t_a) che Home
+    Assistant vede (VMC OFF-Line dal ping) solo DOPO il comando d'avvio (t_a < t_ipoff), con la memoria del Black-Out
+    accesa. Per Home Assistant l'allerta e' partita prima del Black-Out (situazione di QF4): non distingue questo taglio
+    da quello subito dopo il comando d'avvio (come QF7). Esempi (codice 6c7d9be, rapporto g12-f par. 4, «2 QF5 A»):
+    F|S|CONG|s1|L3.7|D60|R|7.9 (taglio a 7,9, avvio del Congelamento a 10,0, OFF-Line visto a 13,0: al ripristino la
+    velocita' di fine allerta) e F|S|DELTA|s0|L3.7|D60|V1|12.7 (avvio a 14,0, OFF-Line visto a 23,0). Restituisce una
+    copia dei fatti del Black-Out con il taglio all'istante del comando d'avvio (come lo vede Home Assistant), o None."""
+    if caso.get('A', 'NESSUNA') == 'NESSUNA' or not B.memoria or B.t_ipoff is None:
+        return None
+    t_on, t_a, t_off, t_e = M.tempi(M_caso(caso))
+    if not (B.t_bo < t_a - EPS and t_a < B.t_ipoff - EPS and t_a < t_off - EPS):
+        return None
+    Bv = copy.copy(B)
+    Bv.t_bo = t_a
+    return Bv
 
 
 def _qf4(alts_A, caso, F, B):
@@ -747,6 +772,19 @@ def prevedi(caso, F, B):
                 a.nome += '+QF7_B'
                 a.amb.append(S.lettura('QF7', 'B', 'C'))
             tutte = tutte + q7
+        Bv = _taglio_visto_dopo_l_avvio(caso, B)
+        if Bv is not None:
+            # (giro 13) QF7 allo specchio: taglio prima del comando d'avvio visto da Home Assistant dopo il comando.
+            # B = avvio durante il Black-Out (QF5, le alternative sopra, com'era), A = situazione di QF4 come la vede Home
+            # Assistant (taglio all'istante del comando d'avvio: QF4 A con l'allerta ferma, QF4 B), C = tutte e due
+            v4 = _qf4(alts, caso, F, Bv) + _qf4_ferma(alts, caso, F, Bv)
+            if v4:
+                for a in tutte:
+                    a.amb.append(S.lettura('QF7', 'B', 'C'))
+                for a in v4:
+                    a.nome += '+QF7_A_visto'
+                    a.amb.append(S.lettura('QF7', 'A', 'C'))
+                tutte = tutte + v4
         return tutte
     alts_scelta = M.prevedi(ca, F)
     cb = dict(ca, src=None, c=None, t_c=None)
