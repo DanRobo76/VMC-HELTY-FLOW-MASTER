@@ -305,6 +305,16 @@ GIRO = 4.05     # A27: ripetizione del comando ogni 4-5 s (giro di conferma misu
 RIL_CONF = 7.0 + M.RL   # A27 N.B. «DOPO OGNI COMANDO DELL'AUTOMAZIONE LA VELOCITA' SI LEGGE OGNI SECONDO PER 7 SECONDI»
 
 
+def _conferma_del_ripristino(L):
+    """(giro 13, g13-f1) Secondi fra il comando di ripristino e la sua conferma letta (A23 «FINCHE' LA VMC NON LO
+    CONFERMA»): la prima lettura dopo che la VMC lo ha eseguito (latenza L), con le letture ogni secondo dopo il comando
+    (A27 N.B.): 1 s con una VMC veloce (rilettura), 4 s con L = 3,7 s; al più il giro di conferma (4,05 s)."""
+    secondi = 1.0
+    while secondi < L - EPS:
+        secondi += 1.0
+    return min(GIRO, secondi)
+
+
 def _ripristino(b, B, L, v, ref, dopo=None):
     """Comando di ripristino (o di rimando) a t_R. dopo: istante di una scelta fatta col comando in viaggio (arriva
     dopo la scelta, A27 N.B.). A27 N.B. «UN COMANDO DOVUTO A UN NUOVO EVENTO [...] ASPETTA LA FINE DEL GIRO DI CONFERMA
@@ -641,7 +651,11 @@ def _qf5_tempi(caso, B, t_gf, qf4=True):
 def _qf5(caso, F, B, ca_scelta=None, noto=None, qf4=True):
     """QF5 lettura B (vedi il docstring): alternative con l'avvio o la fine fermi fino al ripristino (t_R), o fino alla
     scelta che annulla il ripristino (A23), con la loro attesa contata da li'. Etichetta 'QF5'."""
-    t_gf = B.t_R + GIRO         # la memoria si spegne alla fine del giro di conferma del ripristino (A27)
+    # (giro 13, g13-f1) A23 «IL COMANDO DI RIPRISTINO VIENE RIPETUTO FINCHE' LA VMC NON LO CONFERMA»: la memoria si
+    # spegne quando la VMC conferma il ripristino, cioè alla prima lettura dopo che la VMC lo ha eseguito (dopo ogni
+    # comando la velocità si legge ogni secondo, A27 N.B.), al più alla fine del giro di conferma. Prima: sempre alla
+    # fine del giro di 4,05 s (il codice controllava la conferma solo lì)
+    t_gf = B.t_R + _conferma_del_ripristino(caso['L'])
     if noto is not None and noto < B.t_R - EPS:
         t_gf = max(noto, B.t_cf)
     tt = _qf5_tempi(caso, B, t_gf, qf4)

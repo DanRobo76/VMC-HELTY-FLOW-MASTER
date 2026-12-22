@@ -231,7 +231,7 @@ command_line:
 ################### Inizio Creazione Sensori Principali della VMC  ########################################################################################################################################################
 sensor:
   - platform: tcp
-    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1842 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1481 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
+    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1842 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1571 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
     host: 999.999.999.999                        # INDIRIZZO IP DELLA VMC MASTER
     port: 5001                                 # PORTA 5001 DELLA VMC IMPOSTAZIONE DI DEFAULT
     timeout: 3
@@ -370,7 +370,7 @@ template:
         to: unavailable
         id: lettura_fallita
     sensor:
-      - default_entity_id: sensor.vmc_master_status_ventola_memorizzata          # [CONFIGURAZIONE, 379 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 388 RICHIAMI] ULTIMA LETTURA VALIDA DELLO STATO VENTOLA (VMGH?)
+      - default_entity_id: sensor.vmc_master_status_ventola_memorizzata          # [CONFIGURAZIONE, 379 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 418 RICHIAMI] ULTIMA LETTURA VALIDA DELLO STATO VENTOLA (VMGH?)
         name: "Ultima Lettura Valida Stato Ventola"
         unique_id: vmc_master_status_ventola_memorizzata
         state: >
@@ -657,7 +657,7 @@ template:
           {{ states('sensor.vmc_master_status_ip') in ['ON-Line', 'OFF-Line'] }}
 
   - binary_sensor:
-      - default_entity_id: binary_sensor.vmc_master_black_out_rilevato          # [CONFIGURAZIONE, 367 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 457 RICHIAMI] BLACK-OUT RILEVATO: ON QUANDO UNA DELLE CONDIZIONI DEI TRIGGER «BLACK-OUT» DELL'AUTOMAZIONE (STESSO TESTO, 1:1) E' VERA DA ALMENO «ATTESA BLACK-OUT RILEVAZIONE» SECONDI; CON L'AUTOMAZIONE IN MODALITA' QUEUED FA USCIRE I CICLI DI CONFERMA DELLA VELOCITA', COME FACEVA IL RIAVVIO DELLA MODALITA' RESTART
+      - default_entity_id: binary_sensor.vmc_master_black_out_rilevato          # [CONFIGURAZIONE, 367 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 487 RICHIAMI] BLACK-OUT RILEVATO: ON QUANDO UNA DELLE CONDIZIONI DEI TRIGGER «BLACK-OUT» DELL'AUTOMAZIONE (STESSO TESTO, 1:1) E' VERA DA ALMENO «ATTESA BLACK-OUT RILEVAZIONE» SECONDI; CON L'AUTOMAZIONE IN MODALITA' QUEUED FA USCIRE I CICLI DI CONFERMA DELLA VELOCITA', COME FACEVA IL RIAVVIO DELLA MODALITA' RESTART
         name: "Black-Out Rilevato"
         unique_id: vmc_master_black_out_rilevato
         state: >
@@ -1046,7 +1046,7 @@ template:
         icon: mdi:code-array
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato # [CONFIGURAZIONE, 1267 RICHIAMI] [INTERFACCIA, 55 RICHIAMI] [AUTOMAZIONE, 1761 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA", PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
+      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato # [CONFIGURAZIONE, 1267 RICHIAMI] [INTERFACCIA, 55 RICHIAMI] [AUTOMAZIONE, 1851 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA", PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
         name: "Status Ventilazione"
         unique_id: vmc_master_status_ventola_lettura_codice_interpretato
         state: >
@@ -3381,7 +3381,7 @@ template:
         icon: mdi:timer-stop-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_accensione_vmc_tramite_calendario # [CONFIGURAZIONE, 30 RICHIAMI] [INTERFACCIA, 7 RICHIAMI] [AUTOMAZIONE, 127 RICHIAMI] SENSORE DI VERIFICA 1° FASCIA ACCENSIONE SE GLI ORARI SONO STATI INSERITI CORRETTAMENTE, DIVERSAMENTE MOSTRERA' "DISABILITATA"
+      - default_entity_id: sensor.vmc_master_status_accensione_vmc_tramite_calendario # [CONFIGURAZIONE, 30 RICHIAMI] [INTERFACCIA, 7 RICHIAMI] [AUTOMAZIONE, 157 RICHIAMI] SENSORE DI VERIFICA 1° FASCIA ACCENSIONE SE GLI ORARI SONO STATI INSERITI CORRETTAMENTE, DIVERSAMENTE MOSTRERA' "DISABILITATA"
         name: "1° Accensione programmata"
         unique_id: vmc_master_status_accensione_vmc_tramite_calendario
         state: >
@@ -3411,7 +3411,7 @@ template:
         icon: mdi:timer-play-outline
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_accensione_vmc_tramite_calendario_2 # [CONFIGURAZIONE, 30 RICHIAMI] [INTERFACCIA, 5 RICHIAMI] [AUTOMAZIONE, 130 RICHIAMI] SENSORE DI VERIFICA 2° FASCIA ACCENSIONE SE GLI ORARI SONO STATI INSERITI CORRETTAMENTE, DIVERSAMENTE MOSTRERA' "DISABILITATA"
+      - default_entity_id: sensor.vmc_master_status_accensione_vmc_tramite_calendario_2 # [CONFIGURAZIONE, 30 RICHIAMI] [INTERFACCIA, 5 RICHIAMI] [AUTOMAZIONE, 160 RICHIAMI] SENSORE DI VERIFICA 2° FASCIA ACCENSIONE SE GLI ORARI SONO STATI INSERITI CORRETTAMENTE, DIVERSAMENTE MOSTRERA' "DISABILITATA"
         name: "2° Accensione programmata"
         unique_id: vmc_master_status_accensione_vmc_tramite_calendario_2
         state: >
@@ -5218,7 +5218,7 @@ input_boolean:
     name: "VMC ON/OFF, in Funzione del Lim. Δ P. di Rugiada"
     icon: mdi:light-switch-off
 
-  vmc_master_opzioni_accendi_spegni_vmc_vs_calendario:                          # [CONFIGURAZIONE, 68 RICHIAMI] [INTERFACCIA, 6 RICHIAMI] [AUTOMAZIONE, 137 RICHIAMI] VERIFICA SE RENDERE AUTONOMA LA VMC, SE "ON" VERRA' IMPIEGATO IL CALENDARIO AVVIANDO IN AUTONOMIA L'ACCENSIONE E LO SPEGNIMENTO; SE "OFF" NON VERRA' IMPIEGATO IL CALENDARIO PERTENDO L'AUTONOMIA DI ACCENSIONE E SPEGNIMENTO AUTOMATICO
+  vmc_master_opzioni_accendi_spegni_vmc_vs_calendario:                          # [CONFIGURAZIONE, 68 RICHIAMI] [INTERFACCIA, 6 RICHIAMI] [AUTOMAZIONE, 167 RICHIAMI] VERIFICA SE RENDERE AUTONOMA LA VMC, SE "ON" VERRA' IMPIEGATO IL CALENDARIO AVVIANDO IN AUTONOMIA L'ACCENSIONE E LO SPEGNIMENTO; SE "OFF" NON VERRA' IMPIEGATO IL CALENDARIO PERTENDO L'AUTONOMIA DI ACCENSIONE E SPEGNIMENTO AUTOMATICO
     name: "VMC ON/OFF, in Funzione del Calendario"
     icon: mdi:light-switch-off
 
@@ -5474,7 +5474,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare CONGELAMENTO ############################
 
-  vmc_master_congelamento_verifica_soglia_valore_spia:                          # [CONFIGURAZIONE, 204 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 360 RICHIAMI] SENSORE TRACCIAMENTO CONGELAMENTO
+  vmc_master_congelamento_verifica_soglia_valore_spia:                          # [CONFIGURAZIONE, 204 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 390 RICHIAMI] SENSORE TRACCIAMENTO CONGELAMENTO
     name: "Spia VMC Congelamento ≤ -18 [°C] Temp. Esterna ?"
     icon: mdi:memory
 
@@ -5522,7 +5522,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare DIFFERENZA DI TEMPERATURA ############################
 
-  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 231 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 367 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 231 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 397 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia VMC Sensori Int. Δ Temp. > 23 [°C] ?"
     icon: mdi:memory
 

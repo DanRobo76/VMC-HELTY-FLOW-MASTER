@@ -53,7 +53,9 @@ DOPO = (f"(states('{LETTURA}') != vel_prima_del_comando or (as_timestamp(states.
 # 10.3.14 (C1-N2, seconda Velocità 0): +20 nell'automazione, la stessa espressione dentro i 20 passi d'attesa dei cicli
 # del riavvio degli Inquinanti (ruolo «attesa»: 0 s con il comando confermato, letto dopo il comando)
 # 10.3.15 giro 10 (QF4 = A, D-F6): +8, l'until del ciclo della velocità di fine allerta negli 8 rami del ripristino dopo il Black-Out
-ATTESI = {"vmc_master.yaml": 360, "vmc_master_automazione.txt": 375}
+# 10.3.15 giro 13 (g13-f1, A23): automazione 375 -> 405, le 30 attese della conferma dei cicli del ripristino dopo il
+# Black-Out (``wait_template`` con l'until del loro ciclo: ruolo «until»)
+ATTESI = {"vmc_master.yaml": 360, "vmc_master_automazione.txt": 405}
 ETICHETTE = ("Velocità 0", "Velocità 1", "Velocità 2", "Velocità 3", "Velocità 4", "Iperventilazione", "Notturna",
              "Free Cooling")
 T0 = datetime(2026, 12, 10, 10, 0, 0, tzinfo=UTC)
@@ -159,7 +161,8 @@ async def test_d1_letta_dopo_il_comando_e_poi_muta_conferma(hass: HomeAssistant,
     controlli = _controlli()
     # 10.3.14 (C1-N2): +20 passi d'attesa (ruolo «attesa») dei cicli del riavvio degli Inquinanti
     # 10.3.15 giro 10 (QF4 = A, D-F6): +8, l'until del ciclo della velocità di fine allerta negli 8 rami del ripristino dopo il Black-Out
-    assert len(controlli) == 735
+    # 10.3.15 giro 13 (g13-f1, A23): +30, le attese della conferma dei cicli del ripristino dopo il Black-Out
+    assert len(controlli) == 765
     for b in {b for _n, _r, testo in controlli for b in _BOOLEANI.findall(testo)}:
         hass.states.async_set(b, "off")
     sbagliati: list[tuple[str, ...]] = []

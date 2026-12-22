@@ -631,7 +631,9 @@ CLASSE_A = {
     "[ramo d'azione] Rip. Vel. X No PdR se Spia Inquinanti ON": 24,
     "[trigger] Black-Out Velocità X [ON]": 1,
     "[ramo d'azione] Black-Out Velocità X [ON]": 2,
-    "[ramo d'azione] Black-Out Velocità X [OFF, Ripristino]": 18,
+    # 10.3.15 giro 13 (g13-f1, Foglio A23 «il ripristino finisce quando la VMC lo conferma»): 18 -> 20, l'attesa della
+    # conferma come ultimo passo dei cicli del ripristino ripete la condizione del suo until (con la velocità del ciclo)
+    "[ramo d'azione] Black-Out Velocità X [OFF, Ripristino]": 20,
     "[trigger] Spia Velocità X CO2/VOC": 1,
     # 10.3.14 (audit C1-N2, GRN|2155): 68 -> 72, la pausa dopo una seconda Velocità 0 nei cicli del riavvio ripete la
     # condizione «comando confermato» del suo ciclo (con la velocità del comando del ciclo), come il suo ``until``

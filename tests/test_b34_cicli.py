@@ -24,7 +24,8 @@ from homeassistant.util import yaml as hay
 from tests.test_b40 import FASCIA58
 from tests.test_v10312_conferma import DOPO_RAGGIUNTA, DOPO_RAGGIUNTA_ZERO
 from tests.test_v10312_conferma import MEMORIA as MEMORIA_10312
-from tests.test_v10314_ripetizione_cadenza import ATTESA_3, ATTESA_4, ESITO, ORA_INVIO_COMANDO, rilettura_se_arrivato
+from tests.test_v10314_ripetizione_cadenza import (ATTESA_3, ATTESA_4, ESITO, ORA_INVIO_COMANDO, attesa_della_conferma,
+                                                    rilettura_se_arrivato)
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 LETTURA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
@@ -113,9 +114,9 @@ def _coppie(nodo: Any) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
 
 
 def _ciclo_standard(precedente: dict[str, Any], passo: dict[str, Any], fascia: bool = True,
-                    zero: bool = False) -> str:
-    """La forma esatta del ciclo standard (fascia: ramo che puo' girare anche in Fascia, b39); restituisce il nome del
-    comando."""
+                    zero: bool = False, ripristino: bool = False) -> str:
+    """La forma esatta del ciclo standard (fascia: ramo che puo' girare anche in Fascia, b39; ripristino: ciclo del
+    ripristino dopo il Black-Out, 10.3.15 giro 13); restituisce il nome del comando."""
     assert precedente.get("variables") == MEMORIA
     ciclo = passo["repeat"]
     assert set(ciclo) == {"sequence", "until"}
@@ -127,7 +128,9 @@ def _ciclo_standard(precedente: dict[str, Any], passo: dict[str, Any], fascia: b
     assert set(comando) == {"data", "action", "response_variable"} and comando["data"] == {}
     assert comando["response_variable"] == ESITO
     nome = comando["action"].removeprefix("shell_command.vmc_master_")
-    assert (uno, rilettura, tre) == (UNO, RILETTURA, TRE)
+    # 10.3.15 giro 13 (Foglio A23, il ripristino finisce quando la VMC lo conferma): nei cicli del ripristino dopo il
+    # Black-Out l'ultimo passo è l'attesa della conferma (condizione dell'until, timeout del tempo che manca a 4,05 s)
+    assert (uno, rilettura, tre) == (UNO, RILETTURA, attesa_della_conferma(ciclo) if ripristino else TRE)
     assert ciclo["until"] == [{"condition": "template", "value_template": _fine(ETICHETTA[nome], fascia, zero)}]
     return nome
 
@@ -154,7 +157,8 @@ def test_ciclo_della_velocita_di_fine_allerta_al_ripristino() -> None:
         assert ora["variables"] == ORA_INVIO_COMANDO
         assert comando["action"] == "shell_command.vmc_master_{{ comando_fine_allerta }}"
         assert comando["response_variable"] == ESITO
-        assert (*rilettura_se_arrivato(se), tre) == (UNO, RILETTURA, TRE)
+        # 10.3.15 giro 13 (A23): l'ultimo passo è l'attesa della conferma (finisce appena vale l'until)
+        assert (*rilettura_se_arrivato(se), tre) == (UNO, RILETTURA, attesa_della_conferma(passo["repeat"]))
         conferma = passo["repeat"]["until"][0]["value_template"]
         assert conferma == _fine("Velocità 1", False, False).replace("== 'Velocità 1'", "== nome_fine_allerta", 1)
 
@@ -192,7 +196,7 @@ def test_ripristino_dopo_il_black_out_ogni_comando_nel_ciclo_standard() -> None:
     for ident in ("Black-Out Off Vel. 1", "Black-Out Off Vel. 2", "Black-Out Off Vel. 3", "Black-Out Off Vel. 4",
                   "Black-Out Off Notturna", "Black-Out Off Iperventilazione"):
         ((precedente, passo),) = _coppie_ripristino(rami[ident]["sequence"])
-        _ciclo_standard(precedente, passo, fascia=False)
+        _ciclo_standard(precedente, passo, fascia=False, ripristino=True)
         alias_modello.add(passo["alias"])
     (modello_alias,) = alias_modello
     attesi = {
@@ -205,7 +209,7 @@ def test_ripristino_dopo_il_black_out_ogni_comando_nel_ciclo_standard() -> None:
         ramo = rami[ident]
         assert all(dentro for _, dentro in _comandi(ramo)), ident
         coppie = _coppie_ripristino(ramo["sequence"])
-        assert [_ciclo_standard(p, c, fascia=False) for p, c in coppie] == nomi, ident
+        assert [_ciclo_standard(p, c, fascia=False, ripristino=True) for p, c in coppie] == nomi, ident
         assert all(c["alias"] == modello_alias for _, c in coppie), ident
         attesa = [p for p in ramo["sequence"] if "wait_template" in p]
         assert len(attesa) == 1 and attesa[0]["timeout"] == "00:00:12", ident

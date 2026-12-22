@@ -95,7 +95,9 @@ CAMBIO = f"states('{LETTURA}') not in [vel_prima_del_comando, 'Non disponibile',
 # 10.3.13 (audit B1-X4): +1 memoria, +1 ciclo, +1 until e +1 controllo dopo il ciclo: il ciclo della velocità scelta
 # durante l'allerta e tenuta alla fine (velocità dell'allerta scelta nell'attesa della fine) [Foglio Logiche F6, E6]
 # 10.3.15 giro 10 (QF4 = A, D-F6): +8, memorie, until e cicli: il ciclo della velocità di fine allerta negli 8 rami del ripristino dopo il Black-Out
-FISSATI = {"memorie_automazione": 222, "memorie_package": 2, "until_automazione": 219, "until_package": 360,
+# 10.3.15 giro 13 (g13-f1, A23): until_automazione 219 -> 249, le 30 attese della conferma dei cicli del ripristino dopo
+# il Black-Out (stessa condizione dell'until del loro ciclo)
+FISSATI = {"memorie_automazione": 222, "memorie_package": 2, "until_automazione": 249, "until_package": 360,
            "dopo_ciclo_automazione": 136, "cambio_automazione": 1, "cicli_automazione": 220, "cicli_package": 360,
            # 10.3.12 (audit 10.3.12, A1-N1): controlli (until e dopo il ciclo) dei 24 cicli delle allerte con SCELTA_SALVO;
            # 10.3.13 (audit B1-N1): + 40 controlli dei 20 cicli del riavvio degli Inquinanti e l'until del ciclo del
@@ -139,7 +141,9 @@ def _controlli(nome: str) -> list[tuple[str, str]]:
     out = []
     for percorso, n in _visita(_carica(nome)):
         if isinstance(n, str) and "vel_prima_del_comando" in n and (UTENTE in n or n.lstrip("{ ").startswith(CAMBIO)):
-            out.append(("until" if "until" in percorso else "dopo", n))
+            # 10.3.15 giro 13 (g13-f1, A23): l'attesa della conferma dei 30 cicli del ripristino dopo il Black-Out
+            # (``wait_template`` con la condizione dell'until del suo ciclo) ha il ruolo dell'until
+            out.append(("until" if "until" in percorso or percorso[-1:] == ("wait_template",) else "dopo", n))
     return out
 
 

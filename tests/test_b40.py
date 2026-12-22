@@ -96,13 +96,16 @@ def test_fascia58_rami_del_black_out_attese_e_memoria() -> None:
         assert ultimo["action"] == "input_boolean.turn_off" and _bersagli(ultimo) == SPIE_VELOCITA, ids
         assert prima["condition"] == "template" and prima["value_template"] == "{{ not " + FASCIA58 + " }}", ids
         for n in _nodi(seq):
-            if isinstance(n, dict) and "wait_template" in n:
+            # 10.3.15 giro 13 (g13-f1, A23): l'attesa della conferma nei cicli del ripristino (ripete l'until del ciclo, con
+            # il timeout del giro di 4,05 s) è controllata in tests/test_v10315_black_out_conferma.py
+            if isinstance(n, dict) and "wait_template" in n and "timeout" in n and isinstance(n["timeout"], str):
                 attese += 1
                 assert n["wait_template"].rstrip().endswith(BLACK_OUT + " or " + FASCIA58 + " }}"), ids
                 assert (n["timeout"], n["continue_on_timeout"]) == ("00:00:12", True), ids
     assert attese == 2
     # 10.3.15 giro 10 (g10-f, QF4 = A e D-F6): +8 cicli della velocità di fine allerta e +8 condizioni «non (Fascia iniziata ...)» dopo il ciclo
-    assert (PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8").count(FASCIA58) == 66 + 2 + 8 + 9 + 8
+    # 10.3.15 giro 13 (g13-f1, A23): +30, l'attesa della conferma dei 30 cicli del ripristino ripete l'until del ciclo
+    assert (PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8").count(FASCIA58) == 66 + 2 + 8 + 9 + 8 + 30
 
 
 MEMORIA_BO = "Black-Out prima della conferma"
