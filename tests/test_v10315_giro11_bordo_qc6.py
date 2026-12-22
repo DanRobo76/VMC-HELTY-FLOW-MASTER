@@ -144,13 +144,23 @@ async def test_qc6_tasto_mai_letto_e_scelta_cancellata(hass: HomeAssistant, nome
     # controllo: memoria della Velocità 3 mai letta dopo l'avvio (tasto mai letto memorizzato, Umidità «in moto» per
     # la velocità di avvio): il passo manda la Velocità 3 (come prima)
     ("memoria_mai_letta", {"v3": -150.0}, "Velocità 3"),
+    # controllo: velocità di avvio scelta dall'App (il Rimando della Scelta la rimanderebbe dopo il comando del
+    # ripristino, XAT|3009): il passo manda la Velocità 3 (come prima)
+    ("scelta_dall_app", {"v3": -80.0, "app": True}, "Velocità 3"),
+    # controllo: un tasto ancora in viaggio verso la VMC: il passo manda la Velocità 3 (come prima)
+    ("tasto_in_viaggio", {"v3": -80.0, "viaggio": True}, "Velocità 3"),
 ])
-async def test_xat967_velocita_tenuta_senza_comando_doppio(hass: HomeAssistant, nome: str, letture: dict[str, float],
+async def test_xat967_velocita_tenuta_senza_comando_doppio(hass: HomeAssistant, nome: str, letture: dict,
                                                            atteso: str) -> None:
     vecchia = time.time() - 300
     for s in ("1", "2", "4", "notturna", "iperventilazione", "freecooling"):
         _metti(hass, f"input_boolean.vmc_master_spia_umidita_velocita_{s}", "off", vecchia)
+    app = letture.pop("app", False)
+    viaggio = letture.pop("viaggio", False)
     stati = _fine_umidita(hass, 3, 4, 4, ATTESA, avvio=4, da_zero=True, **letture)
+    if app:
+        stati[SCELTA] = stati[SCELTA].replace("|scheda", "|lettura")
+    stati[IN_VIAGGIO] = f"1.0|4@{time.time() + 1.0:.1f}" if viaggio else "1.0"
     for entita, stato in stati.items():
         _metti(hass, entita, stato) if entita == AVVIO else hass.states.async_set(entita, stato)
     passo = _passo("Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta")

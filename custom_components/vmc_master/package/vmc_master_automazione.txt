@@ -12114,7 +12114,9 @@ actions:
                     {%- set nm.moto = true -%}
                   {%- endif -%}
                 {%- endfor -%}
-                {%- if not (lettura == avvio and ns.mem > 0 and not nm.moto and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off')) -%}{%- set ns.i = ns.mem -%}{%- endif -%}
+                {%- set nessuno_in_viaggio = states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] | select('ne', '') | list | count == 0 -%}
+                {%- if not (lettura == avvio and ns.mem > 0 and not nm.moto and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off')
+                      and s[2] == 'scheda' and nessuno_in_viaggio) -%}{%- set ns.i = ns.mem -%}{%- endif -%}
               {%- endif -%}
               {%- if ns.i >= 0 and nomi[ns.i] not in allerta and nomi[ns.i] != 'Velocità 0'
                     and not (evento != 'spia_umidita_off'
@@ -12141,8 +12143,10 @@ actions:
           l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo
           ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso
           la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata (non se la VMC è alla velocità di avvio dell'Umidità
-          partita da Velocità 0, la memoria non è dell'Umidità partita in moto e il ripristino qui sotto la rimanda comunque:
-          prima partiva due volte, la seconda con la VMC già a quella velocità); se non c'è nemmeno quella, il tasto della
+          partita da Velocità 0 scelta con un tasto della finestra Telecomando già letto, senza comandi in viaggio, la memoria
+          non è dell'Umidità partita in moto e il ripristino qui sotto la rimanda comunque: prima partiva due volte, la
+          seconda con la VMC già a quella velocità; con la scelta dall'App resta come prima, perché il Rimando della Scelta
+          rimanderebbe la velocità dell'App dopo il comando del ripristino); se non c'è nemmeno quella, il tasto della
           finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto (anche senza
           letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità dell'allerta (per l'Umidità alla velocità che tiene: quella di avvio se è partita da
           Velocità 0, altrimenti la velocità memorizzata, anche la Velocità 0 memorizzata; il tasto della Velocità 0 solo
