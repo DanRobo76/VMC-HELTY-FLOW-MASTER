@@ -130,7 +130,7 @@ def m0836(c, V):
 
 def m0837(c, V):
     # {%- set qc6 = 'A' -%} {%- set s = states('input_text.vmc_master_ultima_scelta_utente')....
-    v_qc6 = v_s = v_ts = v_r = v_c = v_ns = J.MANCANTE
+    v_qc6 = v_s = v_ts = v_r = v_c = v_ns = v_nd = J.MANCANTE
     _o = []
     v_qc6 = 'A'
     v_s = (J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', ''])
@@ -146,7 +146,11 @@ def m0837(c, V):
         if (J.attributo(J.leggi(v_ns, 'ns'), 't') <= J.f_float(v_x_1, 0) <= J.leggi(v_ts, 'ts')):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 't', J.f_float(v_x_1, 0))
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'v', J.attributo(v_loop_1, 'index0'))
-    _o.append(J.testo(((((((J.leggi(v_qc6, 'qc6') == 'A') and (J.elemento(J.leggi(v_s, 's'), 0) == '00001')) and c.is_state(c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), 'on')) and (J.leggi(v_ts, 'ts') >= J.f_round(J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')), 'last_changed'), 0), 1))) and (J.attributo(J.leggi(v_ns, 'ns'), 'v') >= 0)) and (J.attributo(J.leggi(v_ns, 'ns'), 'v') != 1))))
+    v_nd = J.namespace(dopo=False)
+    for v_x_1, v_loop_1 in J.LoopContext((J.leggi(v_r, 'r') if ((J.f_length(J.leggi(v_r, 'r')) == 8) and (J.f_length(J.leggi(v_c, 'c')) == 8)) else []), J.Indefinito):
+        if (((J.attributo(v_loop_1, 'index0') != 1) and (J.leggi(v_ts, 'ts') < J.f_float(v_x_1, 0) < J.f_float(J.elemento(J.leggi(v_r, 'r'), 1), 0))) and (not (0 <= (J.f_float(v_x_1, 0) - J.f_float(J.elemento(J.leggi(v_c, 'c'), J.attributo(v_loop_1, 'index0')), 0)) <= 13))):
+            J.imposta_ns(J.leggi(v_nd, 'nd'), 'dopo', True)
+    _o.append(J.testo((((((J.leggi(v_qc6, 'qc6') == 'A') and (J.elemento(J.leggi(v_s, 's'), 0) == '00001')) and c.is_state(c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), 'on')) and (J.leggi(v_ts, 'ts') >= J.f_round(J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')), 'last_changed'), 0), 1))) and (((J.attributo(J.leggi(v_ns, 'ns'), 'v') >= 0) and (J.attributo(J.leggi(v_ns, 'ns'), 'v') != 1)) or J.attributo(J.leggi(v_nd, 'nd'), 'dopo')))))
     return ''.join(_o)
 
 

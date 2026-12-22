@@ -620,10 +620,10 @@ def m0478(c, V):
 
 
 def m0479(c, V):
-    # {%- set qc5 = 'B' -%} {{ (as_timestamp(now()) | round(1)) if qc5 == 'A' else 0 }}
+    # {%- set qc5 = 'A' -%} {{ (as_timestamp(now()) | round(1)) if qc5 == 'A' else 0 }}
     v_qc5 = J.MANCANTE
     _o = []
-    v_qc5 = 'B'
+    v_qc5 = 'A'
     _o.append(J.testo((J.f_round(J.as_timestamp(c.now()), 1) if (J.leggi(v_qc5, 'qc5') == 'A') else 0)))
     return ''.join(_o)
 
@@ -631,7 +631,7 @@ def m0479(c, V):
 def m0480(c, V):
     # {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + [''...
     v_trigger = V.get('trigger', J.MANCANTE)
-    v_scelta = v_c = v_r = v_ns = v_evento = v_avvio = v_umidita_da_0 = v_codici_allerta = v_tasto_nello_stesso_decimo = v_zero_all_avvio = v_ora_scadere = v_tasto_dopo_lo_scadere = v_letta = v_memoria_della_scelta = v_scelta_letta_dopo_il_comando = J.MANCANTE
+    v_scelta = v_c = v_r = v_ns = v_evento = v_avvio = v_umidita_da_0 = v_codici_allerta = v_tasto_nello_stesso_decimo = v_zero_all_avvio = v_ora_scadere = v_letta_prima = v_codici_imposti = v_tasto_dopo_lo_scadere = v_letta = v_memoria_della_scelta = v_scelta_letta_dopo_il_comando = J.MANCANTE
     _o = []
     v_scelta = J.elemento((J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0', '']), slice(None, 3, None))
     v_c = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultimi_comandi_automazione')), 'split'), '|')
@@ -651,7 +651,9 @@ def m0480(c, V):
     v_tasto_nello_stesso_decimo = ((((J.f_length(J.leggi(v_codici_allerta, 'codici_allerta')) > 0) and (J.elemento(J.leggi(v_scelta, 'scelta'), 2) == 'scheda')) and (J.elemento(J.leggi(v_scelta, 'scelta'), 0) in J.leggi(v_codici_allerta, 'codici_allerta'))) and (J.f_round((J.f_float(J.elemento(J.leggi(v_scelta, 'scelta'), 1), 0) - J.f_round(J.as_timestamp(c.now()), 1)), 1) == 0))
     v_zero_all_avvio = (((((J.leggi(v_evento, 'evento') in ['inquinanti_co2_voc_on', 'spia_umidita_on']) and (J.elemento(J.leggi(v_scelta, 'scelta'), 2) == 'scheda')) and (J.elemento(J.leggi(v_scelta, 'scelta'), 0) == '00000')) and (J.elemento((J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_status_ventola')), 'split'), ',') + ['', '']), 1) in ['00001', '00002', '00003', '00004', '00005', '00006', '00007'])) and (J.f_abs((J.as_timestamp(c.now()) - J.as_timestamp(J.attributo(c.oggetto(c.N('input_text.vmc_master_ultima_scelta_utente')), 'last_changed'), 0))) < 0.05))
     v_ora_scadere = (J.f_float(V['qc5_ora_dello_scadere'], 0) if J.t_defined(V['qc5_ora_dello_scadere']) else 0)
-    v_tasto_dopo_lo_scadere = (((J.leggi(v_ora_scadere, 'ora_scadere') > 0) and (J.elemento(J.leggi(v_scelta, 'scelta'), 2) == 'scheda')) and (J.f_float(J.elemento(J.leggi(v_scelta, 'scelta'), 1), 0) > J.leggi(v_ora_scadere, 'ora_scadere')))
+    v_letta_prima = J.elemento((J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_status_ventola')), 'split'), ',') + ['', '']), 1)
+    v_codici_imposti = (['00001'] if (J.leggi(v_evento, 'evento') in ['delta_temp_ON', 'spia_velocita_0_delta_temp', 'spia_velocita_1_delta_temp', 'spia_velocita_2_delta_temp', 'spia_velocita_3_delta_temp', 'spia_velocita_4_delta_temp', 'spia_velocita_notturna_delta_temp', 'spia_velocita_iperventilazione_delta_temp', 'spia_velocita_Free Cooling_delta_temp']) else (['00000'] if (J.leggi(v_evento, 'evento') in ['PdR Avvio -> Imposta Velocità 0', 'PdR Vel. 1-> Imposta Velocità 0', 'PdR Vel. 2-> Imposta Velocità 0', 'PdR Vel. 3-> Imposta Velocità 0', 'PdR Vel. 4-> Imposta Velocità 0', 'PdR Notturna -> Imposta Velocità 0', 'PdR Free-Cooling -> Imposta Velocità 0', 'PdR Iperventilazione -> Imposta Velocità 0']) else (['00001'] if ((J.leggi(v_evento, 'evento') == 'inquinanti_co2_voc_on') and (J.leggi(v_letta_prima, 'letta_prima') == '00000')) else ((['00007', '00001'] if (J.leggi(v_avvio, 'avvio') == 'Free Cool./Heat.') else [J.chiama(J.attributo({'Velocità 1': '00001', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006'}, 'get'), J.leggi(v_avvio, 'avvio'), '')]) if ((J.leggi(v_evento, 'evento') == 'spia_umidita_on') and (J.leggi(v_letta_prima, 'letta_prima') == '00000')) else []))))
+    v_tasto_dopo_lo_scadere = ((((J.leggi(v_ora_scadere, 'ora_scadere') > 0) and (J.elemento(J.leggi(v_scelta, 'scelta'), 2) == 'scheda')) and (J.f_float(J.elemento(J.leggi(v_scelta, 'scelta'), 1), 0) > J.leggi(v_ora_scadere, 'ora_scadere'))) and (J.elemento(J.leggi(v_scelta, 'scelta'), 0) in J.leggi(v_codici_imposti, 'codici_imposti')))
     if J.leggi(v_tasto_dopo_lo_scadere, 'tasto_dopo_lo_scadere'):
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'i', (-1))
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'ts', 0)
