@@ -475,3 +475,25 @@ e F|QF3_A S/CONG/D30/prima: **533 da sbagliato a giusto, 0 da giusto a sbagliato
   e' partito: vale G_COMANDA, senza domanda (A27; la lettura B di QG2 parla dell'arresto «che aspettava»). Grezzi
   rivalutati: 199 del campione g13-mod (codice 6c7d9be) e 2.854 del campione di g14-g (codice a430692) da sbagliato a
   giusto (tutti «QG2 scelta B»), 150 di g11-mod giusti e giusti, nessun giusto peggiorato.
+
+## Giro 15 (22-12-2026, g15-mce): Classe E (QE6/QE8 nello stesso istante, Lim. Δ PdR nello stesso decimo dell'uscita), motivi C-E
+
+Nessuna lettera di `SCELTE` cambia (rapporto g14-e par. 6; grezzi E dei giri 11-14: 6.193 grezzi unici, modello della
+base 027095c contro questo: **43 da sbagliato a giusto, 0 da giusto a sbagliato**).
+- **Scelta dall'App letta nello stesso istante della fine di un Congelamento/Δ Temp.** con la fascia finita durante
+  l'allerta (`modello_e._qe6`): nel grezzo la lettura e la fine sono allo stesso centesimo (es. 279,0 s; nella traccia
+  del simulatore la lettura e' a 278,999999 s e l'allerta la vede): Home Assistant puo' averla letta prima o dopo la
+  fine (decisioni 7 e 10, «stesso istante»), valgono tutte e due le domande (QE6 e QE8, `_finali_varianti`). Prima era
+  solo QE6. Con QE6 = QE8 = A nessun esito cambia (1.440 grezzi del codice di prima del giro 14 sono in questa
+  situazione).
+- **Lim. Δ PdR con la fascia finita durante l'allerta** (`modello_e._finali_scelta`): la tolleranza E_SCELTA «nello
+  stesso istante dell'uscita (entro la latenza della VMC)» resta sostituita dall'etichetta di QE4 (l'uscita non aspetta
+  la fine del Lim. Δ PdR, A25 N.B.; una scelta dall'App fatta prima dell'uscita e' «PRIMA DELL'USCITA», F6, QC4 A): con
+  la tolleranza intera 501 grezzi B del codice di prima del giro 14 diventerebbero giusti. Vale solo lo stesso decimo
+  dell'uscita (scelta a f_off + 3 s, decisioni 7 e 10): tutte e due le letture (43 grezzi B da sbagliato a giusto).
+- Motivi aggiornati coi conti: QC9 (non piu' «come QC7 e QC8»: QC8 e' A dal giro 12), QE4, QE6, QE8 (codice A in tutti
+  i casi dal giro 14).
+- I 68 `F|C|UMID|s{1,2,4}|...|press|3|t` «scelta in viaggio» di g14-fc non sono un limite del modello: le alternative
+  del modello ammettono il ripristino seguito dalla scelta (A27 N.B.) e chiedono a fine Umidita' la velocita' scelta
+  (A21 «LA NUOVA VELOCITA' VIENE MEMORIZZATA DOPO 4 SECONDI E MANTENUTA A FINE UMIDITA'»); il codice a fine Umidita'
+  rimette la velocita' di prima (difetto del codice, rapporto g15-mce par. 1).
