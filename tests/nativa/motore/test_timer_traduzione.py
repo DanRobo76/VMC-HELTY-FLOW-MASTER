@@ -116,8 +116,10 @@ from .traduci_jinja import NonTraducibile
 # «Velocità scelta dall'utente prima del ripristino» degli 8 rami del Black-Out, testo nuovo: legge con ``is_state`` le
 # spie delle allerte prese da un elenco, che potrebbero essere timer: va ai timer del motore; il vecchio testo resta nel
 # ritorno della Fascia del Calendario): 18 modelli instradati.
+# 10.3.15 giro 12 (g12-f): la condizione del ritorno della Fascia del Calendario ha ora lo stesso testo degli 8 rami
+# (gemella): - 1 modello, gli indici dopo m0682 si spostano di 1 (stessi 18 modelli instradati).
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0422", "m0431", "m0435", "m0436", "m0441", "m0443", "m0445",
-              "m0467", "m0484", "m0682", "m0895", "m1054", "m1058", "m1238"]
+              "m0467", "m0484", "m0682", "m0894", "m1053", "m1057", "m1237"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
@@ -158,7 +160,9 @@ async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
     # nuovi instradati
     # 10.3.15 giro 7 (g7-g): +1 is_state, ``interruttori_alla_scelta`` del Rimando della Scelta (interruttore preso da
     # un elenco)
-    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 13}
+    # 10.3.15 giro 12 (g12-f): + 1 is_state (le spie delle allerte prese da un elenco nella condizione del ritorno della
+    # Fascia del Calendario, ora con lo stesso testo degli 8 rami del Black-Out)
+    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 14}
     assert "c.timer." not in modelli
 
     # nient'altro: tolte le differenze contate, il testo è lo stesso

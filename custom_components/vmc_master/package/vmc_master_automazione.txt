@@ -21892,7 +21892,9 @@ actions:
               inviato da un utente, subito, qualunque sia la velocità letta: Home Assistant vede subito il tasto, anche
               se la lettura arriva dopo il ripristino) oppure lettura passata a Velocità 1 da un'altra velocità
               letta (anche dall'App o dal telecomando della VMC; non dopo una lettura fallita), con la VMC ON-Line o già
-              letta prima che risulti ON-Line (come la tolleranza di 20 Secondi degli altri rami) e il ripristino di
+              letta prima che risulti ON-Line (come la tolleranza di 20 Secondi degli altri rami; il tasto della
+              finestra Telecomando vale anche prima, appena tornata la corrente, quando Home Assistant vede ancora la
+              VMC OFF-Line e non la legge ancora) e il ripristino di
               un'altra velocità in attesa, o il ritorno della Fascia del Calendario in attesa (Spia Black-Out del
               Calendario accesa) -> come per le altre velocità scelte prima del ripristino (rami «Black-Out Off» e
               ritorno della Fascia): la velocità scelta resta, il ripristino non avviene e la Fascia non riparte, si
@@ -21907,7 +21909,8 @@ actions:
                   {{ ((trigger.platform == 'event' and trigger.event.context.user_id is not none)
                       or (trigger.platform == 'state' and da | length > 1 and a | length > 1 and a[1] == '00001'
                           and da[1] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007']))
-                     and (is_state('sensor.vmc_master_status_ip_interfaccia', 'ON-Line')
+                     and (trigger.platform == 'event'
+                          or is_state('sensor.vmc_master_status_ip_interfaccia', 'ON-Line')
                           or states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', ''])
                      and ((is_state('input_boolean.vmc_master_spia_velocita_1', 'off')
                            and (is_state('input_boolean.vmc_master_spia_velocita_0', 'on') or is_state('input_boolean.vmc_master_spia_velocita_2', 'on') or is_state('input_boolean.vmc_master_spia_velocita_3', 'on') or is_state('input_boolean.vmc_master_spia_velocita_4', 'on') or is_state('input_boolean.vmc_master_spia_velocita_notturna', 'on') or is_state('input_boolean.vmc_master_spia_velocita_iperventilazione', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling', 'on'))
@@ -25456,17 +25459,26 @@ actions:
               la velocità scelta resta e la Fascia non riparte, come il ripristino dopo un Black-Out fuori dalle Fasce
               [Foglio Logiche A23]. Dopo un riavvio di Home Assistant vale solo un cambio successivo all'ultimo passo
               del riallineamento (all'avvio le letture rinascono tutte insieme); per lo stesso motivo non nel ritorno
-              durante il riallineamento al riavvio
+              durante il riallineamento al riavvio. Con un'allerta ancora attiva non vale la velocità di un comando
+              dell'automazione mandato dopo l'ultima lettura riuscita prima dell'interruzione e arrivato alla VMC dopo
+              la riaccensione: è il comando ripetuto finché la VMC non lo esegue, non una scelta (come nei rami
+              «Black-Out Off»): la Fascia riparte
             if:
               - condition: template
                 value_template: >-
                   {%- set vel = states.sensor.vmc_master_status_ventola_lettura_codice_interpretato -%}
                   {%- set rete = states.sensor.vmc_master_status_ip_interfaccia -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
+                  {%- set k = {'Velocità 0': 0, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Iperventilazione': 5, 'Notturna': 6, 'Free Cooling': 7}.get(states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'), -1) -%}
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set inizio = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+                  {%- set att = namespace(n=0) -%}
+                  {%- for e in ['input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_co2_o_voc', 'input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'] -%}{%- if is_state(e, 'on') -%}{%- set att.n = att.n + 1 -%}{%- endif -%}{%- endfor -%}
                   {{ vel is not none and rete is not none
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
-                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed)) }}
+                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
+                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - stop: Velocità scelta dall'utente dopo il ritorno della corrente mantenuta (la Fascia non riparte)
           - alias: >-
