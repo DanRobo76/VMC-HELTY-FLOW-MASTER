@@ -126,7 +126,8 @@ def _modelli_con(testo: str) -> list[str]:
 def test_rilievo_qc6_in_un_posto_solo() -> None:
     """La scelta QC6 è fra le variabili dell'automazione; nessun modello la imposta da sé, e la usano la variabile
     della Spia Velocità 1 Inquinanti e il caso della QC6 della fine degli Inquinanti."""
-    assert _automazione()["variables"] == {"qc6": "A"}
+    # giro 14 (g14-e): accanto a «qc6» c'è la scelta «qe4_qe6» del Calendario, anche lei in un posto solo
+    assert _automazione()["variables"] == {"qc6": "A", "qe4_qe6": "A"}
     assert not _modelli_con("set qc6")
     usano = _modelli_con("qc6 == 'A'")
     assert len(usano) == 2

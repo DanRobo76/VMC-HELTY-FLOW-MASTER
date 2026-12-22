@@ -435,7 +435,9 @@ CICLI_AMMESSI = {
 # 10.3.12 (audit 10.3.12, A2-R1b): +1 nodo e +1 arco (il trigger «lettura_fallita» del Registro Comandi e Scelte; i
 # rami dell'automazione possono scrivere l'Ultima Scelta di Velocità dell'Utente, che fa partire il Rimando della
 # Scelta: nessun ciclo nuovo)
-FISSATI_GRAFO = {False: (103, 242), True: (83, 206)}
+# 10.3.15 giro 13 (g13-f2, QF2 = A): + 1 nodo, il trigger «Black-Out Scelta Lettura» dell'Automazione VMC Master sulla
+# lettura della velocità (la scelta nell'attesa dei 32 secondi del ripristino); nessun arco nuovo, nessun ciclo
+FISSATI_GRAFO = {False: (104, 242), True: (84, 206)}
 
 
 def _effetti(nodo: Any, script: dict[str, Any], visti: set[str], out: list[tuple[str, str | None]]) -> None:

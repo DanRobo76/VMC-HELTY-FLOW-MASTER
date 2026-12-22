@@ -99,7 +99,9 @@ async def test_g5_velocita_tenuta_4_secondi(hass: HomeAssistant, nome: str, scel
     _metti(hass, SCELTA, f"00000|{t0 + scelta:.1f}|{fonte}" if fonte else f"00003|{t0 - 50:.1f}|scheda")
     _metti(hass, LETTURE, _ore(t0, letture))
     _metti(hass, COMANDI, _ore(t0, comandi))
-    reso = _rendi(hass, _condizione_g5(), {})
+    # giro 14 (g14-fc): la condizione usa anche la variabile dell'automazione «lettura_ripartenza_black_out» (0 = nessun
+    # Black-Out: la memoria del Black-Out non c'è in questi casi)
+    reso = _rendi(hass, _condizione_g5(), {"lettura_ripartenza_black_out": 0})
     assert (reso.strip() == "True") is atteso, nome
 
 

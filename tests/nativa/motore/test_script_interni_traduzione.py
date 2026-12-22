@@ -74,14 +74,15 @@ def test_comando_sconosciuto() -> None:
 
 async def test_package_con_script_interni(hass: HomeAssistant) -> None:
     """Il package tradotto con gli script e i comandi dentro il motore è quello di
-    sempre, salvo i 17 trigger segnati, ``Comando`` e ``comandi(c)``."""
+    sempre, salvo i 23 trigger segnati, ``Comando`` e ``comandi(c)``. 10.3.15 giro 13 (g13-f2, QF2 = A): + 6, i
+    trigger «Black-Out Scelta ...» sui comandi della velocità mandati dalla finestra Telecomando."""
     automazioni, script = leggi_package()
     _, _, modelli_oggi, motore_oggi = await traduzione(hass, automazioni, script)
     _, g, modelli, motore = await traduzione(
         hass, automazioni, script, comandi=leggi_comandi()
     )
-    assert g.agganci == 17
-    assert motore.count(AGGANCIO) == 17
+    assert g.agganci == 23
+    assert motore.count(AGGANCIO) == 23
     corpo, separatore, comandi = motore.partition("\n\n\ndef comandi(c):\n")
     assert separatore
     assert (
