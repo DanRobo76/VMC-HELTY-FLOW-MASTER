@@ -127,8 +127,10 @@ from .traduci_jinja import NonTraducibile
 # 10.3.15 giro 14 (g14-e): +2 dopo m0742, i due modelli nuovi m0743 e m0744 del passo «[QE4 = A, QE6 = A]»
 # Unione del giro 14: + 1 da m0422 (g14-c, ``invio_tasto_di_prima`` del Rimando della Scelta) e + 1 da m0684 (g14-fc,
 # la variabile «lettura_ripartenza_black_out» in cima alle azioni); stessi 19 modelli instradati.
+# 10.3.15 giro 16 (g16-u): + 1 da m0499 (la variabile «umidita_partita_in_moto» in cima alle azioni): gli
+# instradati da m0686 si spostano di 1; stessi 19 modelli instradati (stessi testi, verificato con la traduzione).
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0423", "m0432", "m0436", "m0437", "m0442", "m0444", "m0446",
-              "m0468", "m0485", "m0686", "m0688", "m0902", "m1063", "m1067", "m1247"]
+              "m0468", "m0485", "m0687", "m0689", "m0903", "m1064", "m1068", "m1248"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

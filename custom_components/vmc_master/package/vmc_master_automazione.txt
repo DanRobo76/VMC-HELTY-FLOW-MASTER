@@ -12118,6 +12118,44 @@ actions:
       di avvio; la velocità di avvio scelta non cambia nulla e a fine Umidità torna la Velocità 0); 0 = nessuna
       [Foglio Logiche A21, A23 «UNA VELOCITA' SCELTA PRIMA DEL RIPRISTINO RESTA E IL RIPRISTINO NON AVVIENE; CON
       UN'ALLERTA IN CORSO LA SCELTA E' GESTITA SUBITO DALL'ALLERTA, CON IL SUO TIMING DALLA SCELTA», punto QF2 = A]
+  - variables:
+      umidita_partita_in_moto: >-                                               # 10.3.15 GIRO 16 (F|C UMIDITA'): PRIMA IL SEGNO «UMIDITA' PARTITA IN MOTO» SI LEGGEVA SOLO DAL REGISTRO (LETTURA DELLA VELOCITA' IN USO PRIMA DELL'AVVIO, COMANDO ENTRO 1 SECONDO DALL'AVVIO), CHE IL RIPRISTINO DEL BLACK-OUT RISCRIVE: LA VELOCITA' DI AVVIO SCELTA DOPO IL RIPRISTINO «NON CAMBIAVA NULLA» E A FINE UMIDITA' TORNAVA LA VELOCITA' DI PRIMA; ERA CALCOLATO IN DUE POSTI (VELOCITA' DI AVVIO E FINE UMIDITA')
+        {%- if trigger.id not in ['umidita_velocita_1', 'umidita_velocita_2', 'umidita_velocita_3', 'umidita_velocita_4', 'umidita_velocita_notturna', 'umidita_velocita_iperventilazione', 'umidita_velocita_free_cooling', 'spia_umidita_off'] -%}
+          {{ false }}
+        {%- else -%}
+          {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
+          {%- set t0 = as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) -%}
+          {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+          {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+          {%- set nomi = ['Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cool./Heat.'] -%}
+          {%- set ns = namespace(moto=false) -%}
+          {%- for m in [states.input_boolean.vmc_master_spia_umidita_velocita_1, states.input_boolean.vmc_master_spia_umidita_velocita_2,
+                states.input_boolean.vmc_master_spia_umidita_velocita_3, states.input_boolean.vmc_master_spia_umidita_velocita_4,
+                states.input_boolean.vmc_master_spia_umidita_velocita_iperventilazione, states.input_boolean.vmc_master_spia_umidita_velocita_notturna,
+                states.input_boolean.vmc_master_spia_umidita_velocita_freecooling] -%}
+            {%- if m is not none and (m.state == 'on' and (as_timestamp(m.last_changed, 0) - t0) | abs <= 1
+                  or as_timestamp(m.last_changed, 0) >= t0 - 1
+                  and (nomi[loop.index0] == avvio or (r | length == 8 and r[loop.index] | float(0) < t0)
+                  or (c | length == 8 and (c[loop.index] | float(0) - t0) | abs <= 1)
+                  or (loop.index0 == 6 and (as_timestamp(m.last_changed, 0) - t0) | abs <= 1))) -%}
+              {%- set ns.moto = true -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {{ ns.moto }}
+        {%- endif -%}
+    alias: >-
+      Umidità partita in moto (si decide QUI, per la velocità di avvio scelta durante l'Umidità e per la fine
+      dell'Umidità): la memoria dell'Umidità della velocità in uso accesa all'avvio e mai cambiata dopo, anche se la VMC
+      è ripassata a quella velocità (per esempio con il comando e la lettura del ripristino dopo un Black-Out, che
+      riscrivono il Registro); oppure una memoria dell'Umidità diversa da 0 cambiata dall'avvio in poi senza che la VMC
+      sia passata dopo l'avvio a quella velocità (lettura nel Registro prima dell'avvio), o con il comando dell'avvio a
+      quella velocità (con una VMC lenta può arrivare dopo una scelta), o la memoria della velocità di avvio cambiata
+      dall'avvio in poi (con l'Umidità partita da 0 non si accende mai), o la memoria Free Cooling accesa all'avvio anche
+      se la Free è stata riletta dopo, con la ripresa in Free Cool./Heat. dopo l'avvio con la Free sospesa [Nota 3] ->
+      la velocità di avvio scelta durante l'Umidità è una velocità cambiata, memorizzata e mantenuta [Foglio Logiche A21
+      «SE DURANTE L'ALLERTA SI CAMBIA VELOCITA', LA NUOVA VELOCITA' VIENE MEMORIZZATA DOPO 4 SECONDI E MANTENUTA A FINE
+      UMIDITA'», A23 «CON UN'ALLERTA ANCORA IN CORSO RESTA ALLA VELOCITA' DELL'ALLERTA E LA VELOCITA' MEMORIZZATA TORNA A
+      FINE ALLERTA»]. Solo per gli eventi delle memorie dell'Umidità e per la fine dell'Umidità (altri eventi: falso)
   - alias: >-
       Fine dell'allerta Δ Temp. con la Velocità 1 (la velocità dell'allerta) scelta dall'utente nell'attesa della fine
       dopo una velocità scelta durante l'allerta, o nell'attesa, e non ancora memorizzata (anche non ancora letta: tasto
@@ -12278,19 +12316,8 @@ actions:
                 {%- if x | length == 2 and x[0] in ['0', '1', '2', '3', '4', '5', '6', '7'] and nomi[x[0] | int] not in allerta and ts > x[1] | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = x[0] | int -%}{%- set ns.t = x[1] | float(0) -%}{%- endif -%}
               {%- endfor -%}
               {%- if ns.i < 0 and evento == 'spia_umidita_off' and ts >= fine -%}
-                {%- set t0 = as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) -%}
-                {%- set nomi_avvio = ['Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cool./Heat.'] -%}
-                {%- set nm = namespace(moto=false) -%}
-                {%- for m in memorie[1:] -%}
-                  {%- if m is not none and as_timestamp(m.last_changed, 0) >= t0 - 1
-                        and (nomi_avvio[loop.index0] == avvio or (r | length == 8 and r[loop.index] | float(0) < t0)
-                        or (c | length == 8 and (c[loop.index] | float(0) - t0) | abs <= 1)
-                        or (loop.index0 == 6 and (as_timestamp(m.last_changed, 0) - t0) | abs <= 1)) -%}
-                    {%- set nm.moto = true -%}
-                  {%- endif -%}
-                {%- endfor -%}
                 {%- set nessuno_in_viaggio = states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] | select('ne', '') | list | count == 0 -%}
-                {%- if not (lettura == avvio and ns.mem > 0 and not nm.moto and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off')
+                {%- if not (lettura == avvio and ns.mem > 0 and not umidita_partita_in_moto and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off')
                       and s[2] == 'scheda' and nessuno_in_viaggio) -%}{%- set ns.i = ns.mem -%}{%- endif -%}
               {%- endif -%}
               {%- if ns.i >= 0 and nomi[ns.i] not in allerta and nomi[ns.i] != 'Velocità 0'
@@ -12319,7 +12346,7 @@ actions:
           ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso
           la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata (non se la VMC è alla velocità di avvio dell'Umidità
           partita da Velocità 0 scelta con un tasto della finestra Telecomando già letto, senza comandi in viaggio, la memoria
-          non è dell'Umidità partita in moto e il ripristino qui sotto la rimanda comunque: prima partiva due volte, la
+          non è dell'Umidità partita in moto, variabile «umidita_partita_in_moto», e il ripristino qui sotto la rimanda comunque: prima partiva due volte, la
           seconda con la VMC già a quella velocità; con la scelta dall'App resta come prima, perché il Rimando della Scelta
           rimanderebbe la velocità dell'App dopo il comando del ripristino); se non c'è nemmeno quella, il tasto della
           finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto (anche senza
@@ -12415,7 +12442,7 @@ actions:
                     | reject('eq', 'input_boolean.vmc_master_spia_velocita_' ~ comando_tenuto | replace('velocita_', '')) | join(',') }}
               - stop: Velocità scelta dall'utente durante l'allerta mantenuta (Black-Out)
   - variables:
-      umidita_velocita_di_avvio: >-                                             # 10.3.15 GIRO 8 (G4, QC3): PRIMA LA VELOCITA' DI AVVIO SCELTA CON LA VELOCITA' 0 MEMORIZZATA NON CAMBIAVA NULLA ANCHE CON L'UMIDITA' PARTITA IN MOTO, E CON L'UMIDITA' PARTITA DA 0 E UN'ALTRA VELOCITA' MEMORIZZATA ERA UNA VELOCITA' CAMBIATA; 10.3.15 GIRO 9: LA MEMORIA FREE COOLING ACCESA ALL'AVVIO (UMIDITA' PARTITA IN FREE O CON LA FREE SOSPESA) E' UMIDITA' PARTITA IN MOTO ANCHE CON LA FREE RILETTA DOPO LA RIPRESA (PRIMA «NULLA»: TORNAVA LA FREE)
+      umidita_velocita_di_avvio: >-                                             # 10.3.15 GIRO 8 (G4, QC3): PRIMA LA VELOCITA' DI AVVIO SCELTA CON LA VELOCITA' 0 MEMORIZZATA NON CAMBIAVA NULLA ANCHE CON L'UMIDITA' PARTITA IN MOTO, E CON L'UMIDITA' PARTITA DA 0 E UN'ALTRA VELOCITA' MEMORIZZATA ERA UNA VELOCITA' CAMBIATA; 10.3.15 GIRO 9: LA MEMORIA FREE COOLING ACCESA ALL'AVVIO (UMIDITA' PARTITA IN FREE O CON LA FREE SOSPESA) E' UMIDITA' PARTITA IN MOTO ANCHE CON LA FREE RILETTA DOPO LA RIPRESA (PRIMA «NULLA»: TORNAVA LA FREE); 10.3.15 GIRO 16: IL SEGNO «IN MOTO» E' LA VARIABILE «UMIDITA_PARTITA_IN_MOTO» (ANCHE DOPO IL RIPRISTINO DEL BLACK-OUT)
         {%- set qc3 = 'A' -%}
         {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
         {%- set uguale = avvio == states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
@@ -12423,23 +12450,7 @@ actions:
         {%- if trigger.id not in ['umidita_velocita_1', 'umidita_velocita_2', 'umidita_velocita_3', 'umidita_velocita_4', 'umidita_velocita_notturna', 'umidita_velocita_iperventilazione', 'umidita_velocita_free_cooling', 'spia_umidita_off'] or not uguale -%}
           diversa
         {%- else -%}
-          {%- set t0 = as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) -%}
-          {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
-          {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-          {%- set nomi = ['Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cool./Heat.'] -%}
-          {%- set ns = namespace(moto=false) -%}
-          {%- for m in [states.input_boolean.vmc_master_spia_umidita_velocita_1, states.input_boolean.vmc_master_spia_umidita_velocita_2,
-                states.input_boolean.vmc_master_spia_umidita_velocita_3, states.input_boolean.vmc_master_spia_umidita_velocita_4,
-                states.input_boolean.vmc_master_spia_umidita_velocita_iperventilazione, states.input_boolean.vmc_master_spia_umidita_velocita_notturna,
-                states.input_boolean.vmc_master_spia_umidita_velocita_freecooling] -%}
-            {%- if m is not none and as_timestamp(m.last_changed, 0) >= t0 - 1
-                  and (nomi[loop.index0] == avvio or (r | length == 8 and r[loop.index] | float(0) < t0)
-                  or (c | length == 8 and (c[loop.index] | float(0) - t0) | abs <= 1)
-                  or (loop.index0 == 6 and (as_timestamp(m.last_changed, 0) - t0) | abs <= 1)) -%}
-              {%- set ns.moto = true -%}
-            {%- endif -%}
-          {%- endfor -%}
-          {%- if ns.moto -%}
+          {%- if umidita_partita_in_moto -%}
             cambiata
           {%- elif is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') -%}
             avvio_da_0
@@ -12449,11 +12460,9 @@ actions:
         {%- endif -%}
     alias: >-
       Punti G4 e QC3 (si sceglie QUI, variabile «qc3»): velocità di avvio dell'Umidità letta dopo il TIMING della memoria
-      (velocità scelta dall'utente o comando di avvio). Umidità partita in moto (all'avvio la memoria dell'Umidità è la
-      velocità in uso, accesa all'avvio senza che la VMC ci passi dopo, o con il comando dell'avvio a quella velocità,
-      che può arrivare dopo una scelta con una VMC lenta, o la memoria Free Cooling accesa all'avvio anche se la Free è
-      stata riletta dopo, con la ripresa in Free Cool./Heat. dopo l'avvio con la Free sospesa [Nota 3]; per la velocità di avvio basta la memoria cambiata
-      dopo l'avvio, perché con l'Umidità partita da 0 la sua memoria non si accende mai) -> «cambiata»: è una velocità
+      (velocità scelta dall'utente o comando di avvio). Umidità partita in moto (variabile «umidita_partita_in_moto» qui
+      sopra: all'avvio la memoria dell'Umidità è la velocità in uso, anche dopo il ripristino di un Black-Out che
+      riscrive il Registro) -> «cambiata»: è una velocità
       cambiata, memorizzata e mantenuta anche dopo la Velocità 0 memorizzata [Foglio Logiche A21 «SE DURANTE L'ALLERTA SI
       CAMBIA VELOCITA', LA NUOVA VELOCITA' VIENE MEMORIZZATA ... E MANTENUTA»]. Umidità partita da 0 con la memoria a 0
       -> «avvio_da_0»: non cambia nulla, a fine Umidità Velocità 0 (come prima). Umidità partita da 0 con un'altra
