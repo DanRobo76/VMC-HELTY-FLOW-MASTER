@@ -119,7 +119,9 @@ async def test_telecomando_o_scheda_con_la_vmc_gia_a_velocita_1(hass: HomeAssist
         # 10.3.15 (giro 7, D-F3): VMC non ancora a Velocità 1 (VMC lenta o lettura ogni 5 s): il tasto vale subito, Home
         # Assistant lo vede al momento (prima la scelta aspettava la lettura, che poteva arrivare dopo il ripristino)
         ("utente", {LETTURA: "Velocità 3"}, True),
-        ("utente", {"input_boolean.vmc_master_spia_velocita_1": "on"}, False),  # ripristino della Velocità 1
+        # 10.3.15 giro 14 (g14-fc, QF2 = A): il tasto con un utente vale anche con la memoria della Velocità 1 (prima
+        # False: ripristino della Velocità 1), tests/test_v10315_black_out_scelta_memoria.py
+        ("utente", {"input_boolean.vmc_master_spia_velocita_1": "on"}, True),
         ("utente", {"input_boolean.vmc_master_spia_velocita_3": "off"}, False),  # nessun ripristino in attesa
         # 10.3.15 (giro 12, Classe F|C ...|card_u|1|120.5): il tasto della finestra Telecomando vale anche con la VMC
         # OFF-Line per Home Assistant e non ancora letta (subito dopo il ritorno della corrente; prima non contava e il
