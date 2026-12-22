@@ -22300,7 +22300,7 @@ actions:
                   {%- set c = states.sensor.vmc_master_alert_monitoraggio_co2 -%}
                   {%- set v = states.sensor.vmc_master_alert_monitoraggio_voc -%}
                   {%- set rientro = [as_timestamp(c.last_changed, 0) if c is not none else 0, as_timestamp(v.last_changed, 0) if v is not none else 0] | max -%}
-                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') -%}
+                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and (is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') or is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) -%}
                     {%- set ns.finite = ns.finite + 1 -%}{%- set ns.k = mem.k -%}
                   {%- endif -%}
                 {%- endif -%}
@@ -23285,7 +23285,7 @@ actions:
                   {%- set c = states.sensor.vmc_master_alert_monitoraggio_co2 -%}
                   {%- set v = states.sensor.vmc_master_alert_monitoraggio_voc -%}
                   {%- set rientro = [as_timestamp(c.last_changed, 0) if c is not none else 0, as_timestamp(v.last_changed, 0) if v is not none else 0] | max -%}
-                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') -%}
+                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and (is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') or is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) -%}
                     {%- set ns.finite = ns.finite + 1 -%}{%- set ns.k = mem.k -%}
                   {%- endif -%}
                 {%- endif -%}
@@ -23611,7 +23611,7 @@ actions:
                   {%- set c = states.sensor.vmc_master_alert_monitoraggio_co2 -%}
                   {%- set v = states.sensor.vmc_master_alert_monitoraggio_voc -%}
                   {%- set rientro = [as_timestamp(c.last_changed, 0) if c is not none else 0, as_timestamp(v.last_changed, 0) if v is not none else 0] | max -%}
-                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') -%}
+                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and (is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') or is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) -%}
                     {%- set ns.finite = ns.finite + 1 -%}{%- set ns.k = mem.k -%}
                   {%- endif -%}
                 {%- endif -%}
@@ -23937,7 +23937,7 @@ actions:
                   {%- set c = states.sensor.vmc_master_alert_monitoraggio_co2 -%}
                   {%- set v = states.sensor.vmc_master_alert_monitoraggio_voc -%}
                   {%- set rientro = [as_timestamp(c.last_changed, 0) if c is not none else 0, as_timestamp(v.last_changed, 0) if v is not none else 0] | max -%}
-                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') -%}
+                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and (is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') or is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) -%}
                     {%- set ns.finite = ns.finite + 1 -%}{%- set ns.k = mem.k -%}
                   {%- endif -%}
                 {%- endif -%}
@@ -24263,7 +24263,7 @@ actions:
                   {%- set c = states.sensor.vmc_master_alert_monitoraggio_co2 -%}
                   {%- set v = states.sensor.vmc_master_alert_monitoraggio_voc -%}
                   {%- set rientro = [as_timestamp(c.last_changed, 0) if c is not none else 0, as_timestamp(v.last_changed, 0) if v is not none else 0] | max -%}
-                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') -%}
+                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and (is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') or is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) -%}
                     {%- set ns.finite = ns.finite + 1 -%}{%- set ns.k = mem.k -%}
                   {%- endif -%}
                 {%- endif -%}
@@ -24589,7 +24589,7 @@ actions:
                   {%- set c = states.sensor.vmc_master_alert_monitoraggio_co2 -%}
                   {%- set v = states.sensor.vmc_master_alert_monitoraggio_voc -%}
                   {%- set rientro = [as_timestamp(c.last_changed, 0) if c is not none else 0, as_timestamp(v.last_changed, 0) if v is not none else 0] | max -%}
-                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') -%}
+                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and (is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') or is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) -%}
                     {%- set ns.finite = ns.finite + 1 -%}{%- set ns.k = mem.k -%}
                   {%- endif -%}
                 {%- endif -%}
@@ -24915,7 +24915,7 @@ actions:
                   {%- set c = states.sensor.vmc_master_alert_monitoraggio_co2 -%}
                   {%- set v = states.sensor.vmc_master_alert_monitoraggio_voc -%}
                   {%- set rientro = [as_timestamp(c.last_changed, 0) if c is not none else 0, as_timestamp(v.last_changed, 0) if v is not none else 0] | max -%}
-                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') -%}
+                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and (is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') or is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) -%}
                     {%- set ns.finite = ns.finite + 1 -%}{%- set ns.k = mem.k -%}
                   {%- endif -%}
                 {%- endif -%}
@@ -25240,7 +25240,7 @@ actions:
                   {%- set c = states.sensor.vmc_master_alert_monitoraggio_co2 -%}
                   {%- set v = states.sensor.vmc_master_alert_monitoraggio_voc -%}
                   {%- set rientro = [as_timestamp(c.last_changed, 0) if c is not none else 0, as_timestamp(v.last_changed, 0) if v is not none else 0] | max -%}
-                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') -%}
+                  {%- if states('sensor.vmc_master_alert_monitoraggio_co2') != 'Allerta' and states('sensor.vmc_master_alert_monitoraggio_voc') != 'Allerta' and rientro > 0 and ora - rientro >= (states('input_number.vmc_master_attesa_inquinanti_fine') | float(8)) and (is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') or is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) -%}
                     {%- set ns.finite = ns.finite + 1 -%}{%- set ns.k = mem.k -%}
                   {%- endif -%}
                 {%- endif -%}

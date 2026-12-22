@@ -97,6 +97,16 @@ Regole (REGOLE_F, con la cella):
   prima (QF5) con la lettura B; con C (SCELTE) valgono tutte e due. Il codice 6c7d9be fa A con Congelamento e Δ Temp.
   (prova mirata g13-mod-scratch/qf5: 220 casi su 617 da sbagliato a giusto, nessun giusto peggiorato).
 
+- Giro 14 (g14-fs, 22-12-2026; rapporti g13-mod par. 1.7 «Limiti del modello» e g13-f2 par. 3): (1) interruzione NON
+  rilevata: Home Assistant vede la ripartenza a Velocita' 1 (A23 ultimo capoverso «SE LA VMC RIPARTE DA SOLA A
+  VELOCITA' 1») solo se la prima velocita' che legge dopo il ritorno e' la 1 e non e' la conferma del suo ultimo comando
+  ancora da confermare (FattiBO.ripartenza_letta); senza, la memoria del Black-Out (QF5) non si accende e non c'e'
+  rimando (_con_ripristino). Prima bastava la velocita' della VMC al ritorno (v_pon). (2) Comando eseguito dalla VMC nel
+  TOL prima del taglio (ordine del registro della VMC): e' il comando eseguito e non letto (QF6), non un comando in
+  viaggio (_sposta, FattiBO.eseguiti_al_taglio). (3) QF3 B con il comando d'avvio perso e ripetuto: la fine ripartita dal
+  ritorno ON-Line aspetta la conferma dell'avvio (A27 N.B.), al piu' fino al ripristino (_qf3). (4) _sposta: chiave
+  arrotondata al millesimo (pareggio di 155,1 + 3,7 con una scelta a 158,8).
+
 Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE; proposte consigliate del rapporto g6-f, Vuby non ha ancora
 risposto): QF1 = B, QF2 = B, QF3 = A, QF4 = B. Giro 8 (g8-mod2, controllo completo dell'intera classe sul codice
 8f13875): QF1 = A, QF2 = A, QF3 = B, QF4 = A (il codice segue quella lettura nell'intera classe) e QF5 = B (nuova). L'etichetta QFn segna la lettura B, l'etichetta di lettura 'QFn=A' la
@@ -192,7 +202,26 @@ class FattiBO:
         # rilevata)
         t_nl = next((t for t, x in (grezzo.get('raw') or []) if t >= self.t_bo - EPS and not str(x).isdigit()), None)
         self.t_cf = self.t_ipoff if self.t_ipoff is not None else (t_nl if t_nl is not None else self.t_ret)
-        self.memoria = self.rilevato or (self.v_pon == 1 and self.v_letta != 1)
+        # (giro 14, g14-fs) A23 ultimo capoverso «SE LA VMC RIPARTE DA SOLA A VELOCITA' 1 DOPO UN'INTERRUZIONE NON
+        # RILEVATA»: Home Assistant vede la ripartenza solo se la prima velocita' che LEGGE dopo il ritorno e' la 1 e non
+        # e' la velocita' del suo ultimo comando ancora da confermare (A27: comando ripetuto finche' la VMC non lo esegue;
+        # ripetuto, in viaggio o gia' arrivato). Se il comando ripetuto arriva prima della prima lettura (es.
+        # F|S|CONG|s2|L0.5|D10|V1|4.1: ritorno a 14,1, Velocita' 0 del Congelamento a 18,6, prima lettura 0 a 18,95), o se
+        # e' la Velocita' 1 (es. F|S|CONG|s1|L3.7|D30|V1|29.7: fine del Congelamento ripetuta a 62,45, lettura 1 a 63,5),
+        # Home Assistant non distingue la ripartenza dalla conferma del suo comando: la memoria del Black-Out (QF5) non si
+        # accende e non c'e' rimando (_con_ripristino). Prima: bastava la velocita' della VMC al ritorno (v_pon)
+        cmd = [(t, v) for t, v, o in F.cmd if o == 'ha' and (self.t_leg is None or t < self.t_leg - EPS)]
+        comandata = bool(cmd) and cmd[-1][1] == 1 and not any(
+            cmd[-1][0] < t <= self.t_bo + EPS and x == 1 for t, x in F.raw)
+        self.ripartenza_letta = self.v_pon == 1 and self.v_leg == 1 and not comandata
+        self.memoria = self.rilevato or (self.v_pon == 1 and self.v_letta != 1 and self.ripartenza_letta)
+        # (giro 14) comandi dell'automazione eseguiti dalla VMC prima del taglio (nell'ordine del registro della VMC, anche
+        # nello stesso istante del taglio): (istante, velocita'), per _sposta
+        log = grezzo.get('log') or []
+        i_off = next((i for i, e in enumerate(log) if len(e) > 3 and e[1] == 'power' and e[3] == 'power_off'
+                      and e[0] >= self.t_bo - EPS), len(log))
+        self.eseguiti_al_taglio = [(e[0], int(e[2])) for e in log[:i_off]
+                                   if e[1] == 'speed' and e[3] == 'cmd_ha' and e[0] >= self.t_bo - 10.0]
 
 
 NON_DISTINTA = 'scelta App (non distinta dalla ripartenza'
@@ -229,7 +258,10 @@ def _sposta(a, caso, B):
     L = caso['L']
     hi_post = B.t_R + L + TOL + M.RL
     out = [_nuova(a, a.nome + '+BO')]
-    for x in sorted(a.tr, key=lambda x: x.lo):
+    # (giro 14, g14-fs; rapporto g13-f2 par. 3) chiave arrotondata al millesimo: un comando dell'allerta a tt + L
+    # (155,1 + 3,7 = 158,79999999999998) e una scelta nello stesso istante (158,8) sono pari e restano nell'ordine delle
+    # transizioni del modello della Classe A (prima la scelta), come a 140,0 + 3,7 = 143,7 (A27 N.B., stesso decimo)
+    for x in sorted(a.tr, key=lambda x: round(x.lo, 3)):
         if x.hi < B.t_bo - EPS or (x.lo == x.hi and x.lo < B.t_bo - EPS):
             for b in out:
                 _copia_tr(b, x, x.lo, x.hi)
@@ -262,7 +294,14 @@ def _sposta(a, caso, B):
         t_on, t_a, t_off, t_e = M.tempi(M_caso(caso))
         for K in (t_a, t_e):
             if B.t_bo - L - TOL - EPS <= K < B.t_ret - EPS:
-                rinvii.append((B.t_ret + 0.002, hi_post, stato(a, K + L + TOL, caso['s0']), K, False))
+                # (giro 14, g14-fs) comando che la VMC ha eseguito nel TOL prima del taglio (o nello stesso istante, prima
+                # del taglio nell'ordine del registro della VMC): e' il comando eseguito e non letto del giro 10 (QF6), non
+                # un comando in viaggio. Es. F|S|CONG|s2|L3.7|D30|V1|29.8: fine del Congelamento mandata a 26,0, eseguita a
+                # 29,7, taglio a 29,8, ultima lettura 0
+                vs = stato(a, K + L + TOL, caso['s0'])
+                eseguito = any(K + L - TOL - EPS <= t and v in vs for t, v in B.eseguiti_al_taglio)
+                rinvii.append((B.t_ret + 0.002, hi_post, vs, K,
+                               eseguito and (B.v_letta not in vs or B.t_bo < K + L + M.RL)))
             elif B.t_ret - EPS <= K < B.t_R:
                 rinvii.append((K + L - TOL, K + L + TOL, stato(a, K + L + TOL, caso['s0']), K, False))
             elif K < B.t_bo - L - TOL - EPS and B.t_bo - K <= RIL_CONF + L:
@@ -352,6 +391,15 @@ def _con_ripristino(alts_A, caso, F, B, nome='', dopo=None, bersaglio=None, fine
                     c = b.copia(b.nome + f'+ripristino{v}')
                     _ripristino(c, B, L, v, 'R_A23_RIP', dopo)
                     out.append(c)
+            elif B.v_pon == 1 and B.v_letta != 1 and not B.ripartenza_letta:
+                # (giro 14, g14-fs) A23 ultimo capoverso «SE LA VMC RIPARTE DA SOLA A VELOCITA' 1»: Home Assistant non legge
+                # la Velocita' 1 della ripartenza (il comando dell'automazione ripetuto, A27, arriva prima della prima
+                # lettura dopo il ritorno, anche se e' la Velocita' 1): non vede la ripartenza e non c'e' nulla da
+                # rimandare, come per il comando eseguito e non letto del giro 10 (QF6: «SE IL COMANDO RIPETUTO ARRIVA
+                # PRIMA CHE HOME ASSISTANT LEGGA LA VELOCITA' 1 LA RIPARTENZA NON SI VEDE»). Es. F|S|CONG|s1|L0.5|D30|R|26.5:
+                # fine del Congelamento eseguita a 26,5 nell'istante del taglio, ripetuta e arrivata a 58,9, prima lettura
+                # (1) a 58,95: nessun rimando della Velocita' 0 letta prima dell'interruzione
+                out.append(b)
             elif B.v_pon == 1 and B.v_letta != 1 and finendo:
                 for v in sorted(bersaglio):
                     c = b.copia(b.nome + f'+rimando{v}')
@@ -596,6 +644,18 @@ def _qf3(alts, caso, B):
         # sensore rientrato prima non la fa partire»). Alternative del modello senza allerta (qf3_mai)
         sottoinsiemi = [x for x in sottoinsiemi if 'avvio' not in x]
         out.append('mai')
+    # (giro 14, g14-fs) comando d'avvio mandato durante il taglio (perso) e ripetuto (A27 «RIPETUTO OGNI 4-5 SECONDI
+    # FINCHE' LA VMC NON LO ESEGUE»): con la fine ripartita dal ritorno ON-Line (lettura B) il comando di fine aspetta
+    # la conferma dell'avvio ripetuto (A27 N.B. «ASPETTA LA FINE DEL GIRO DI CONFERMA DEL COMANDO GIA' PARTITO»), al piu'
+    # come la ripetizione dell'avvio (R_A27_RIP, _sposta: fino al ripristino). Es. F|S|CONG|s2|L3.7|D30|R|6.0: taglio
+    # 6,0-36,0, avvio del Congelamento a 10,0 ripetuto e confermato a 43,4, fine (rientro a 26,0, attesa ripartita da
+    # ON-Line a 39,05) mandata a 46,45 dopo il giro di conferma dell'avvio. Prima la lettura B voleva la fine entro il
+    # TOL da 39,05 + L: non si distingueva dalla A solo per il ritardo della ripetizione
+    L = caso['L']
+    # Solo senza la memoria del Black-Out: con la memoria accesa (Black-Out rilevato) la ripetizione dell'avvio si ferma al
+    # rilevamento e al ritorno ON-Line non c'e' nessun comando da confermare
+    avvio_ripetuto = (not B.memoria and 'avvio' not in sposta and B.t_bo - L - TOL - EPS <= t_a < B.t_ret - EPS)
+    hi_rip = B.t_R + L + TOL + M.RL
     for a in alts:
         for sub in sottoinsiemi:
             b = a.copia(a.nome + '+QF3_B_' + '_'.join(sub))
@@ -604,6 +664,8 @@ def _qf3(alts, caso, B):
                     if str(x.ref).startswith(nome + ' '):
                         x.lo += sposta[nome]
                         x.hi += sposta[nome]
+                        if nome == 'fine' and avvio_ripetuto and x.lo < x.hi:
+                            x.hi = max(x.hi, hi_rip)
             if hasattr(b, '_ord'):
                 del b._ord
             b.amb.append('QF3')

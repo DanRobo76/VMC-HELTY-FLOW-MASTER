@@ -449,3 +449,23 @@ sbagliato a giusto, 0 da giusto a sbagliato**. Non rivalutati (tempo): `g9-f-scr
   le letture di QF5 (VMC a 1 dal ritorno al ripristino). Modello: `modello_f._taglio_visto_dopo_l_avvio` (taglio
   all'istante del comando d'avvio, alternative di `_qf4` e `_qf4_ferma` con la lettura A di QF7, quelle di prima con la
   B). Frase di A23 allargata in `SCELTE['QF7']`.
+
+## Giro 14 (22-12-2026, g14-fs): interruzione non rilevata, comando eseguito al taglio, QF3 B con l'avvio ripetuto, pareggio di _sposta
+
+Nessuna lettera di `SCELTE` cambia: sono letture del Foglio che il modello faceva male (rapporti g13-mod par. 1.7
+«Limiti del modello» e g13-f2 par. 3; prova sui 609 grezzi del codice a430692 dei gruppi F|QF1_B «dopo»/«attesa_fine»
+e F|QF3_A S/CONG/D30/prima: **533 da sbagliato a giusto, 0 da giusto a sbagliato**, 76 Umidita' L3,7 restano).
+- **Ripartenza a Velocita' 1 vista da Home Assistant** (A23 ultimo capoverso «SE LA VMC RIPARTE DA SOLA A VELOCITA' 1
+  DOPO UN'INTERRUZIONE NON RILEVATA»): solo se la prima velocita' letta dopo il ritorno e' la 1 e non e' la conferma
+  dell'ultimo comando dell'automazione ancora da confermare (ripetuto, A27). Senza: niente memoria del Black-Out (QF5)
+  e niente rimando (prima bastava la velocita' della VMC al ritorno). Es. `F|S|CONG|s2|L0.5|D10|V1|4.1` (prima lettura
+  0, il comando ripetuto arriva prima), `F|S|CONG|s1|L0.5|D30|R|26.5` e `F|S|CONG|s1|L3.7|D30|V1|29.7` (fine del
+  Congelamento ripetuta: la lettura 1 e' la sua conferma).
+- **Comando eseguito nel TOL prima del taglio** (ordine del registro della VMC): e' il comando eseguito e non letto
+  (QF6 = B: vale il comando ripetuto), non un comando in viaggio con QF1 (`F|S|CONG|s2-s6|L3.7|D30|V1|29.7-29.8`).
+- **QF3 B con l'avvio perso e ripetuto** (A27 N.B. «ASPETTA LA FINE DEL GIRO DI CONFERMA DEL COMANDO GIA' PARTITO»):
+  senza memoria del Black-Out la fine ripartita dal ritorno ON-Line aspetta la conferma dell'avvio ripetuto (al piu'
+  fino al ripristino); la lettura B voleva la fine entro il TOL da «ON-Line + attesa» e non si distingueva dalla A solo
+  per il ritardo della ripetizione (383 `F|S|CONG|...|D30|...|4.4-9.0`).
+- **_sposta, chiave arrotondata al millesimo**: 155,1 + 3,7 = 158,79999999999998 e la scelta a 158,8 sono pari (24
+  `F|C|CONG|s0|L3.7|D60|V1|card_u|1|155.1-160.7` di g13-f2).
