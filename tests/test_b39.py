@@ -183,7 +183,9 @@ def test_cicli_in_fascia_escono_con_la_lettura_persa() -> None:
     b40 hanno per ultima, dopo il Black-Out, l'uscita «Fascia iniziata con la velocità non leggibile» (senza attesa dei
     32 s e senza le spie, che lì non possono accendersi; prova completa in tests/test_b40.py)."""
     classi = _classi()
-    assert {k: len(v) for k, v in classi.items()} == {"calendario": 18, "fuori": 58, "fascia": 135}
+    # 10.3.15 giro 10 (g10-f, QF4 = A e D-F6): +8 «fuori», il ciclo della velocità di fine allerta negli 8 rami del ripristino dopo il Black-Out
+    # (gira solo fuori Fascia come gli altri cicli del ripristino; uscita della Fascia in tests/test_b40.py)
+    assert {k: len(v) for k, v in classi.items()} == {"calendario": 18, "fuori": 66, "fascia": 135}
     for ids, testo, _, _ in classi["calendario"]:
         assert LETTURA_PERSA in testo and LETTURA_PERSA_IN_FASCIA not in testo, ids
     for ids, testo, _, _ in classi["fuori"]:
@@ -454,7 +456,9 @@ def test_trigger_delle_allerte_aspettano_il_ritorno_della_fascia() -> None:
                 con_guardia.append(str(t["id"]))
                 assert testo.count(GUARDIA) == 1, t["id"]
                 assert re.search(r"vmc_master_spia_velocita_\w+'\)\s*==\s*'off' and " + re.escape(GUARDIA), testo), t["id"]
-    assert len(con_blocco) == 118 and len(con_guardia) == 99
+    # 10.3.15 giro 9 (g9-d, D_SCELTA_FREE): +4 trigger, i gemelli dei 4 avvisi della Free con il comando in viaggio,
+    # tutti con la guardia del Calendario
+    assert len(con_blocco) == 122 and len(con_guardia) == 103
     assert set(con_blocco) - set(con_guardia) == SENZA_GUARDIA
 
 

@@ -70,10 +70,11 @@ def test_fascia58_i_58_cicli_fuori_fascia_si_fermano_quando_inizia_una_fascia() 
     altri 153 cicli dell'automazione (135 che possono girare in Fascia, 18 del Calendario) la ha."""
     classi = _classi()
     fuori = classi["fuori"]
-    assert len(fuori) == 58
+    # 10.3.15 giro 10 (g10-f, QF4 = A e D-F6): +8 del ripristino dopo il Black-Out, il ciclo della velocità di fine allerta (22 -> 30)
+    assert len(fuori) == 66
     bo = [c for c in fuori if all(i.startswith("Black-Out Off") for i in c[0])]
     umi = [c for c in fuori if all(i.startswith(("spia_umidita_", "umidita_")) for i in c[0])]
-    assert (len(bo), len(umi)) == (22, 36)
+    assert (len(bo), len(umi)) == (30, 36)
     for ids, testo, _, _ in fuori:
         assert testo.count(FASCIA58) == 1, ids
         assert testo.rstrip().endswith(BLACK_OUT + " or " + FASCIA58 + " }}"), ids
@@ -100,7 +101,8 @@ def test_fascia58_rami_del_black_out_attese_e_memoria() -> None:
                 assert n["wait_template"].rstrip().endswith(BLACK_OUT + " or " + FASCIA58 + " }}"), ids
                 assert (n["timeout"], n["continue_on_timeout"]) == ("00:00:12", True), ids
     assert attese == 2
-    assert (PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8").count(FASCIA58) == 58 + 2 + 8 + 9
+    # 10.3.15 giro 10 (g10-f, QF4 = A e D-F6): +8 cicli della velocità di fine allerta e +8 condizioni «non (Fascia iniziata ...)» dopo il ciclo
+    assert (PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8").count(FASCIA58) == 66 + 2 + 8 + 9 + 8
 
 
 MEMORIA_BO = "Black-Out prima della conferma"

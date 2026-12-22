@@ -189,4 +189,5 @@ def test_tutti_i_cicli_dell_automazione_restano_uguali() -> None:
     # ritorno della VMC), piu' il ciclo della Velocita' 1 della b36 (C1-5, ramo del ritorno della VMC); b39: i 135 passi
     # «Comando non eseguito» dopo i cicli in Fascia (ripetono l'until senza l'uscita a 32 s) e il ciclo del ramo nuovo;
     # 10.3.13 (audit B1-X4): il ciclo della velocità tenuta alla fine delle allerte con un'attesa e il suo controllo
-    assert testo.count(UTENTE) == 176 + 14 + 17 + 1 + 1 + 135 + 1 + 2
+    # 10.3.15 giro 10 (g10-f, QF4 = A e D-F6): +8, il ciclo della velocità di fine allerta negli 8 rami del ripristino dopo il Black-Out
+    assert testo.count(UTENTE) == 176 + 14 + 17 + 1 + 1 + 135 + 1 + 2 + 8

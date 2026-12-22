@@ -117,9 +117,10 @@ from .traduci_jinja import NonTraducibile
 # spie delle allerte prese da un elenco, che potrebbero essere timer: va ai timer del motore; il vecchio testo resta nel
 # ritorno della Fascia del Calendario): 18 modelli instradati.
 # 10.3.15 giro 12 (g12-c5, QC5 con la scelta dall'App): + 3 da m0682 (le 3 variabili nuove della rilettura allo
-# scadere; stessi 18 modelli instradati).
+# scadere; stessi 18 modelli instradati). Unione del giro 12: - 1 dopo m0685 (g12-f, la condizione della scelta nel
+# ritorno della Fascia del Calendario ha ora lo stesso testo degli 8 rami del Black-Out; stessi 18 modelli instradati).
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0422", "m0431", "m0435", "m0436", "m0441", "m0443", "m0445",
-              "m0467", "m0484", "m0685", "m0898", "m1057", "m1061", "m1241"]
+              "m0467", "m0484", "m0685", "m0897", "m1056", "m1060", "m1240"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

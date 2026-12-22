@@ -43,25 +43,25 @@ from .motore_01 import (
     k0316, k0317, k0319, k0320, k0321, k0325, k0329, k0331, k0332, k0333,
     k0336, k0337, k0340, k0366, k0367, k0368, k0370, k0371, k0372, k0373,
     k0374, k0375, k0376, k0377, k0378, k0379, k0380, k0381, k0382, k0388,
-    k0389, k0395, k0397, k0398, k0400, k0406, k0410, k0411, k0414, k0415,
-    k0416, k0417, k0419, k0420, k0421, k0422, k0424, k0425, k0426, k0427,
-    k0429, k0430, k0431, k0432, k0434, k0435, k0436, k0437, k0439, k0440,
-    k0441, k0442, k0444, k0445, k0446, k0447, k0448, k0449, k0450, k0451,
-    k0452, k0495, k0514, k0552, k0561, k0563, k0565, k0567, k0569, k0571,
-    k0574, k0618, k0639, k0642, k0643, k0644, k0647, k0650, k0651, k0652,
-    k0653, k0654, k0655, k0656, k0657, k0658, k0659, k0660, k0661, k0662,
-    k0663, k0664, k0665, k0666, k0667, k0668, k0669, k0670, k0671, k0672,
-    k0673, k0674, k0675, k0676, k0677, k0678, k0679, k0680, k0681, k0682,
-    k0685, k0686, k0687, k0688, k0689, k0690, k0691, k0692, k0693, k0720,
-    k0722, k0723, k0749, k0750, k0758, k0764, k0765, k0766, k0767, k0768,
-    k0769, k0771, k0819,
+    k0389, k0394, k0396, k0397, k0399, k0405, k0409, k0410, k0413, k0414,
+    k0415, k0416, k0418, k0419, k0420, k0421, k0423, k0424, k0425, k0426,
+    k0428, k0429, k0430, k0431, k0433, k0434, k0435, k0436, k0438, k0439,
+    k0440, k0441, k0443, k0444, k0445, k0446, k0447, k0448, k0449, k0450,
+    k0451, k0494, k0513, k0551, k0560, k0562, k0564, k0566, k0568, k0570,
+    k0573, k0617, k0638, k0641, k0642, k0643, k0646, k0649, k0650, k0651,
+    k0652, k0653, k0654, k0655, k0656, k0657, k0658, k0659, k0660, k0661,
+    k0662, k0663, k0664, k0665, k0666, k0667, k0668, k0669, k0670, k0671,
+    k0672, k0673, k0674, k0675, k0676, k0677, k0678, k0679, k0680, k0681,
+    k0684, k0685, k0686, k0687, k0688, k0689, k0690, k0691, k0692, k0719,
+    k0721, k0722, k0748, k0749, k0757, k0763, k0764, k0765, k0766, k0767,
+    k0768, k0770, k0818,
 )
 from .motore_03 import (
-    s0336, s0337, s0339, s0340, s0341, s0342, s0344, s0352, s0360, s0368,
-    s0376, s0405, s0413, s0421, s0429, s0430, s0438, s0443, s0451, s0456,
-    s0463, s0470, s0477, s0484, s0494, s0504, s0514, s0524, s0532, s0539,
-    s0546, s0549, s0558, s0559, s0562, s0601, s0602, s0603, s0606, s0616,
-    s0617, s0627, s0628, s0638, s0639,
+    s0335, s0336, s0337, s0339, s0340, s0341, s0342, s0344, s0352, s0360,
+    s0368, s0376, s0405, s0413, s0421, s0429, s0430, s0438, s0443, s0451,
+    s0456, s0463, s0470, s0477, s0484, s0494, s0504, s0514, s0524, s0532,
+    s0539, s0546, s0549, s0558, s0559, s0562, s0601, s0602, s0603, s0606,
+    s0616, s0617, s0627, s0628, s0638, s0639,
 )
 from .motore_04 import (
     s0649, s0650, s0660, s0661, s0671, s0672, s0699, s0700, s0705, s0710,
@@ -1102,203 +1102,203 @@ async def s0095(r):
         await r.sotto(s0672)
     elif r.prova((k0389, )):
         await r.sotto(s0699)
-    elif r.prova((k0395, )):
+    elif r.prova((k0394, )):
         await r.sotto(s0700)
-    elif r.prova((k0397, k0398, )):
+    elif r.prova((k0396, k0397, )):
         await r.sotto(s0705)
-    elif r.prova((k0406, )):
+    elif r.prova((k0405, )):
         await r.sotto(s0710)
-    elif r.prova((k0410, )):
+    elif r.prova((k0409, )):
         await r.sotto(s0723)
-    elif r.prova((k0411, k0400, )):
+    elif r.prova((k0410, k0399, )):
         await r.sotto(s0728)
-    elif r.prova((k0414, k0400, )):
+    elif r.prova((k0413, k0399, )):
         await r.sotto(s0729)
-    elif r.prova((k0415, k0400, )):
+    elif r.prova((k0414, k0399, )):
         await r.sotto(s0735)
-    elif r.prova((k0416, k0400, )):
+    elif r.prova((k0415, k0399, )):
         await r.sotto(s0736)
-    elif r.prova((k0417, k0400, )):
+    elif r.prova((k0416, k0399, )):
         await r.sotto(s0742)
-    elif r.prova((k0419, k0400, )):
+    elif r.prova((k0418, k0399, )):
         await r.sotto(s0743)
-    elif r.prova((k0420, k0400, )):
+    elif r.prova((k0419, k0399, )):
         await r.sotto(s0749)
-    elif r.prova((k0421, k0400, )):
+    elif r.prova((k0420, k0399, )):
         await r.sotto(s0750)
-    elif r.prova((k0422, k0400, )):
+    elif r.prova((k0421, k0399, )):
         await r.sotto(s0756)
-    elif r.prova((k0424, k0400, )):
+    elif r.prova((k0423, k0399, )):
         await r.sotto(s0757)
-    elif r.prova((k0425, k0400, )):
+    elif r.prova((k0424, k0399, )):
         await r.sotto(s0763)
-    elif r.prova((k0426, k0400, )):
+    elif r.prova((k0425, k0399, )):
         await r.sotto(s0764)
-    elif r.prova((k0427, k0400, )):
+    elif r.prova((k0426, k0399, )):
         await r.sotto(s0770)
-    elif r.prova((k0429, k0400, )):
+    elif r.prova((k0428, k0399, )):
         await r.sotto(s0771)
-    elif r.prova((k0430, k0400, )):
+    elif r.prova((k0429, k0399, )):
         await r.sotto(s0777)
-    elif r.prova((k0431, k0400, )):
+    elif r.prova((k0430, k0399, )):
         await r.sotto(s0778)
-    elif r.prova((k0432, k0400, )):
+    elif r.prova((k0431, k0399, )):
         await r.sotto(s0784)
-    elif r.prova((k0434, k0400, )):
+    elif r.prova((k0433, k0399, )):
         await r.sotto(s0785)
-    elif r.prova((k0435, k0400, )):
+    elif r.prova((k0434, k0399, )):
         await r.sotto(s0791)
-    elif r.prova((k0436, k0400, )):
+    elif r.prova((k0435, k0399, )):
         await r.sotto(s0792)
-    elif r.prova((k0437, k0400, )):
+    elif r.prova((k0436, k0399, )):
         await r.sotto(s0798)
-    elif r.prova((k0439, k0400, )):
+    elif r.prova((k0438, k0399, )):
         await r.sotto(s0799)
-    elif r.prova((k0440, k0400, )):
+    elif r.prova((k0439, k0399, )):
         await r.sotto(s0805)
-    elif r.prova((k0441, k0400, )):
+    elif r.prova((k0440, k0399, )):
         await r.sotto(s0806)
-    elif r.prova((k0442, k0400, )):
+    elif r.prova((k0441, k0399, )):
         await r.sotto(s0812)
-    elif r.prova((k0444, k0400, )):
+    elif r.prova((k0443, k0399, )):
         await r.sotto(s0813)
-    elif r.prova((k0445, k0400, )):
+    elif r.prova((k0444, k0399, )):
         await r.sotto(s0819)
-    elif r.prova((k0446, k0400, )):
+    elif r.prova((k0445, k0399, )):
         await r.sotto(s0820)
-    elif r.prova((k0447, k0448, )):
+    elif r.prova((k0446, k0447, )):
         await r.sotto(s0826)
-    elif r.prova((k0449, )):
+    elif r.prova((k0448, )):
         await r.sotto(s0827)
-    elif r.prova((k0450, )):
+    elif r.prova((k0449, )):
         await r.sotto(s0828)
-    elif r.prova((k0451, )):
+    elif r.prova((k0450, )):
         await r.sotto(s0829)
-    elif r.prova((k0452, )):
+    elif r.prova((k0451, )):
         await r.sotto(s0830)
-    elif r.prova((k0495, )):
+    elif r.prova((k0494, )):
         await r.sotto(s0831)
-    elif r.prova((k0514, )):
+    elif r.prova((k0513, )):
         await r.sotto(s0906)
-    elif r.prova((k0552, )):
+    elif r.prova((k0551, )):
         await r.sotto(s0982)
-    elif r.prova((k0561, )):
+    elif r.prova((k0560, )):
         await r.sotto(s1084)
-    elif r.prova((k0563, )):
+    elif r.prova((k0562, )):
         await r.sotto(s1095)
-    elif r.prova((k0565, )):
+    elif r.prova((k0564, )):
         await r.sotto(s1097)
-    elif r.prova((k0567, )):
+    elif r.prova((k0566, )):
         await r.sotto(s1099)
-    elif r.prova((k0569, )):
+    elif r.prova((k0568, )):
         await r.sotto(s1101)
-    elif r.prova((k0571, )):
+    elif r.prova((k0570, )):
         await r.sotto(s1103)
-    elif r.prova((k0574, )):
+    elif r.prova((k0573, )):
         await r.sotto(s1105)
-    elif r.prova((k0618, )):
+    elif r.prova((k0617, )):
         await r.sotto(s1124)
-    elif r.prova((k0639, )):
+    elif r.prova((k0638, )):
         await r.sotto(s1210)
-    elif r.prova((k0642, )):
+    elif r.prova((k0641, )):
         await r.sotto(s1279)
-    elif r.prova((k0643, )):
+    elif r.prova((k0642, )):
         await r.sotto(s1282)
-    elif r.prova((k0644, )):
+    elif r.prova((k0643, )):
         await r.sotto(s1287)
-    elif r.prova((k0647, )):
+    elif r.prova((k0646, )):
         await r.sotto(s1292)
-    elif r.prova((k0650, )):
+    elif r.prova((k0649, )):
         await r.sotto(s1303)
-    elif r.prova((k0651, )):
+    elif r.prova((k0650, )):
         await r.sotto(s1314)
-    elif r.prova((k0652, )):
+    elif r.prova((k0651, )):
         await r.sotto(s1315)
-    elif r.prova((k0653, )):
+    elif r.prova((k0652, )):
         await r.sotto(s1316)
-    elif r.prova((k0654, )):
+    elif r.prova((k0653, )):
         await r.sotto(s1317)
-    elif r.prova((k0655, )):
+    elif r.prova((k0654, )):
         await r.sotto(s1318)
-    elif r.prova((k0656, )):
+    elif r.prova((k0655, )):
         await r.sotto(s1319)
-    elif r.prova((k0657, )):
+    elif r.prova((k0656, )):
         await r.sotto(s1320)
-    elif r.prova((k0658, )):
+    elif r.prova((k0657, )):
         await r.sotto(s1321)
-    elif r.prova((k0659, )):
+    elif r.prova((k0658, )):
         await r.sotto(s1322)
-    elif r.prova((k0660, )):
+    elif r.prova((k0659, )):
         await r.sotto(s1323)
-    elif r.prova((k0661, k0662, )):
+    elif r.prova((k0660, k0661, )):
         await r.sotto(s1325)
-    elif r.prova((k0663, k0664, )):
+    elif r.prova((k0662, k0663, )):
         await r.sotto(s1326)
-    elif r.prova((k0665, k0666, )):
+    elif r.prova((k0664, k0665, )):
         await r.sotto(s1327)
-    elif r.prova((k0667, k0668, )):
+    elif r.prova((k0666, k0667, )):
         await r.sotto(s1328)
-    elif r.prova((k0669, k0670, )):
+    elif r.prova((k0668, k0669, )):
         await r.sotto(s1329)
-    elif r.prova((k0671, k0672, )):
+    elif r.prova((k0670, k0671, )):
         await r.sotto(s1330)
-    elif r.prova((k0673, k0674, )):
+    elif r.prova((k0672, k0673, )):
         await r.sotto(s1331)
-    elif r.prova((k0675, )):
+    elif r.prova((k0674, )):
         await r.sotto(s1332)
-    elif r.prova((k0676, )):
+    elif r.prova((k0675, )):
         await r.sotto(s1333)
-    elif r.prova((k0677, )):
+    elif r.prova((k0676, )):
         await r.sotto(s1334)
-    elif r.prova((k0678, )):
+    elif r.prova((k0677, )):
         await r.sotto(s1335)
-    elif r.prova((k0679, )):
+    elif r.prova((k0678, )):
         await r.sotto(s1336)
-    elif r.prova((k0680, )):
+    elif r.prova((k0679, )):
         await r.sotto(s1337)
-    elif r.prova((k0681, k0682, )):
+    elif r.prova((k0680, k0681, )):
         await r.sotto(s1338)
-    elif r.prova((k0685, )):
+    elif r.prova((k0684, )):
         await r.sotto(s1339)
-    elif r.prova((k0686, )):
+    elif r.prova((k0685, )):
         await r.sotto(s1340)
-    elif r.prova((k0687, )):
+    elif r.prova((k0686, )):
         await r.sotto(s1341)
-    elif r.prova((k0688, )):
+    elif r.prova((k0687, )):
         await r.sotto(s1342)
-    elif r.prova((k0689, )):
+    elif r.prova((k0688, )):
         await r.sotto(s1343)
-    elif r.prova((k0690, )):
+    elif r.prova((k0689, )):
         await r.sotto(s1344)
-    elif r.prova((k0691, )):
+    elif r.prova((k0690, )):
         await r.sotto(s1345)
-    elif r.prova((k0692, )):
+    elif r.prova((k0691, )):
         await r.sotto(s1346)
-    elif r.prova((k0693, )):
+    elif r.prova((k0692, )):
         await r.sotto(s1347)
-    elif r.prova((k0720, )):
+    elif r.prova((k0719, )):
         await r.sotto(s1348)
-    elif r.prova((k0722, k0723, )):
+    elif r.prova((k0721, k0722, )):
         await r.sotto(s1402)
-    elif r.prova((k0749, k0750, )):
+    elif r.prova((k0748, k0749, )):
         await r.sotto(s1406)
-    elif r.prova((k0758, )):
+    elif r.prova((k0757, )):
         await r.sotto(s1450)
-    elif r.prova((k0764, )):
+    elif r.prova((k0763, )):
         await r.sotto(s1458)
-    elif r.prova((k0765, )):
+    elif r.prova((k0764, )):
         await r.sotto(s1467)
-    elif r.prova((k0766, )):
+    elif r.prova((k0765, )):
         await r.sotto(s1473)
-    elif r.prova((k0767, )):
+    elif r.prova((k0766, )):
         await r.sotto(s1479)
-    elif r.prova((k0768, )):
+    elif r.prova((k0767, )):
         await r.sotto(s1485)
-    elif r.prova((k0769, )):
+    elif r.prova((k0768, )):
         await r.sotto(s1491)
-    elif r.prova((k0771, )):
+    elif r.prova((k0770, )):
         await r.sotto(s1497)
-    elif r.prova((k0819, )):
+    elif r.prova((k0818, )):
         await r.sotto(s1503)
     elif r.prova((k0105, )):
         await r.sotto(s1550)
@@ -1618,7 +1618,7 @@ async def s0138(r):
     # automazione Automazione VMC Master > 8 choose 26 > 1 then
     c, V = r.c, r.V
     r.variabili({'ripartenza_vmc': Modello(M.m0530)}, alias="Velocità 1 letta durante l'allerta subito dopo una lettura fallita, con un'altra velocità letta prima, senza una Velocità 1 scelta dall'utente e con la velocità di prima già memorizzata dall'allerta: non è una velocità scelta durante l'allerta. Vale come un Black-Out: la VMC torna a Velocità 0 e la memoria del PdR resta (a fine allerta torna la velocità memorizzata) [Foglio Logiche A23 ultimo capoverso, F6]")
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0, e salvo la scelta della Velocità 0, la velocità dell'allerta, che non cambia nulla, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche F6, A27]")
     r.verifica()
     await r.ripeti_finche(s0139, (k0165, ))
     r.verifica()
@@ -1734,7 +1734,7 @@ async def s0150(r):
 async def s0151(r):
     # automazione Automazione VMC Master > 8 choose 27 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0, e salvo la scelta della Velocità 0, la velocità dell'allerta, che non cambia nulla, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche F6, A27]")
     r.verifica()
     await r.ripeti_finche(s0152, (k0171, ))
     r.verifica()
@@ -1796,7 +1796,7 @@ async def s0157(r):
 async def s0158(r):
     # automazione Automazione VMC Master > 8 choose 28 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0, e salvo la scelta della Velocità 0, la velocità dell'allerta, che non cambia nulla, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche F6, A27]")
     r.verifica()
     await r.ripeti_finche(s0159, (k0176, ))
     r.verifica()
@@ -1858,7 +1858,7 @@ async def s0164(r):
 async def s0165(r):
     # automazione Automazione VMC Master > 8 choose 29 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0, e salvo la scelta della Velocità 0, la velocità dell'allerta, che non cambia nulla, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche F6, A27]")
     r.verifica()
     await r.ripeti_finche(s0166, (k0181, ))
     r.verifica()
@@ -1920,7 +1920,7 @@ async def s0171(r):
 async def s0172(r):
     # automazione Automazione VMC Master > 8 choose 30 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0, e salvo la scelta della Velocità 0, la velocità dell'allerta, che non cambia nulla, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche F6, A27]")
     r.verifica()
     await r.ripeti_finche(s0173, (k0186, ))
     r.verifica()
@@ -1973,7 +1973,7 @@ async def s0177(r):
 async def s0178(r):
     # automazione Automazione VMC Master > 8 choose 31 > 0 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0, e salvo la scelta della Velocità 0, la velocità dell'allerta, che non cambia nulla, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche F6, A27]")
     r.verifica()
     await r.ripeti_finche(s0179, (k0190, ))
     r.verifica()
@@ -2035,7 +2035,7 @@ async def s0184(r):
 async def s0185(r):
     # automazione Automazione VMC Master > 8 choose 32 > 1 then
     c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0) [Foglio Logiche F6, A27]")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0, e salvo la scelta della Velocità 0, la velocità dell'allerta, che non cambia nulla, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche F6, A27]")
     r.verifica()
     await r.ripeti_finche(s0186, (k0195, ))
     r.verifica()
@@ -3409,9 +3409,3 @@ async def s0334(r):
     r.verifica()
     if r.prova((k0264, )):
         await r.sotto(s0341)
-
-
-async def s0335(r):
-    # automazione Automazione VMC Master > 8 choose 50 > 0 repeat
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
