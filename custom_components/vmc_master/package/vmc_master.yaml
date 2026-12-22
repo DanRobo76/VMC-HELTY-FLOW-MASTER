@@ -36880,7 +36880,8 @@ automation:
       mentre il tasto della finestra Telecomando premuto prima (fino a 8 secondi prima, con un'altra velocità, mai
       letto) è ancora in viaggio: il tasto arriva dopo e la cancellerebbe, quindi si aspetta anche il suo arrivo (conta
       l'ultima velocità scelta). Questa automazione aspetta che il comando sia arrivato (8 secondi dall'ultimo
-      invio; non contano le conferme mandate con la VMC già tornata alla sua velocità), rilegge la velocità e, se la VMC è tornata alla velocità di quel comando, rimanda la scelta con il ciclo di
+      invio; non contano le conferme mandate con la VMC già tornata alla sua velocità; il tasto della finestra
+      Telecomando di prima, che non si ripete, è arrivato appena se ne legge la velocità), rilegge la velocità e, se la VMC è tornata alla velocità di quel comando, rimanda la scelta con il ciclo di
       conferma (al massimo 5 invii, uno ogni 4 secondi; 4-5 secondi anche se la VMC non risponde, 7 secondi con una VMC
       che accetta il collegamento ma non risponde). Non rimanda se dopo la scelta l'automazione manda una velocità
       nuova (è una sua decisione, anche con la stessa velocità del comando in viaggio mandato prima della scelta, per
@@ -37225,13 +37226,14 @@ automation:
               {%- if loop.index0 in in_viaggio and (t | float(0)) >= ts_scelta -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
-          invio_in_viaggio: >-                                                      # 10.3.14 (AUDIT C1-N9): ULTIMO INVIO DEI COMANDI IN VIAGGIO ALLA SCELTA (L'ATTESA DEL LORO ARRIVO PARTE DA QUI; LE CONFERME MANDATE DOPO CON LA VMC GIA' ALLA LORO VELOCITA' NON LA ALLUNGANO); 10.3.15 GIRO 8 (G1a, G1b): ANCHE IL TASTO DI PRIMA ANCORA IN VIAGGIO
+          invio_in_viaggio: >-                                                      # 10.3.14 (AUDIT C1-N9): ULTIMO INVIO DEI COMANDI IN VIAGGIO ALLA SCELTA (L'ATTESA DEL LORO ARRIVO PARTE DA QUI; LE CONFERME MANDATE DOPO CON LA VMC GIA' ALLA LORO VELOCITA' NON LA ALLUNGANO); 10.3.15 GIRO 8 (G1a, G1b): ANCHE IL TASTO DI PRIMA ANCORA IN VIAGGIO; 10.3.15 GIRO 14 (COMB, DUR): IL TASTO DI PRIMA E' IN invio_tasto_di_prima
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-            {%- set ns = namespace(ultimo=((trigger.from_state.state.split('|') + ['', '0'])[1] | float(0)) if tasto_prima_in_viaggio | int(-1) >= 0 else 0) -%}
+            {%- set ns = namespace(ultimo=0) -%}
             {%- for t in (c if c | length == 8 else []) -%}
               {%- if loop.index0 in in_viaggio -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.ultimo }}
+          invio_tasto_di_prima: "{{ (trigger.from_state.state.split('|') + ['', '0'])[1] | float(0) if tasto_prima_in_viaggio | int(-1) >= 0 else 0 }}"   # 10.3.15 GIRO 14 (COMB, DUR): INVIO DEL TASTO DI PRIMA ANCORA IN VIAGGIO (0 = NESSUNO), FUORI DA invio_in_viaggio: L'ATTESA DEL SUO ARRIVO FINISCE APPENA SI LEGGE LA SUA VELOCITA'
       - alias: >-
           Nessun comando dell'automazione con un'altra velocità in viaggio al momento della scelta, né il tasto della
           finestra Telecomando di prima ancora in viaggio, né un evento deciso allo scadere di un'attesa prima della scelta
@@ -37284,7 +37286,11 @@ automation:
           Attesa dell'arrivo del comando in viaggio: 8 secondi dall'ultimo invio delle sue velocità (il ciclo di
           conferma può ripeterlo; non conta una conferma mandata con la VMC già tornata alla sua velocità: il comando è
           arrivato, e il ciclo di un'allerta che conferma ogni pochi secondi non allunga l'attesa fino alla fine
-          dell'allerta) [Foglio Logiche D6], al massimo 30 secondi; si ferma se l'automazione manda una velocità nuova, anche
+          dell'allerta) [Foglio Logiche D6], al massimo 30 secondi; il tasto della finestra Telecomando di prima ancora in
+          viaggio, che non si ripete, è arrivato appena Home Assistant ne legge la velocità dopo la scelta: da lì non si
+          aspetta più (con un'attesa più lunga la VMC resterebbe alla velocità del tasto e l'attesa dell'allerta, per
+          esempio la memoria del Lim. Δ Punto di Rugiada o il riavvio degli Inquinanti, ripartirebbe a ogni lettura)
+          [Foglio Logiche A27 N.B., E6, F6]; si ferma se l'automazione manda una velocità nuova, anche
           la stessa del comando in viaggio mandata di nuovo più di 1 secondo dopo la scelta (il ciclo di conferma si
           ferma con la scelta: è una decisione nuova dell'automazione, per esempio il riavvio degli Inquinanti o il
           ritorno dell'Umidità alla velocità di avvio, o l'allerta che impone la sua velocità) [Foglio Logiche A27];
@@ -37367,10 +37373,11 @@ automation:
             - condition: template
               value_template: >-
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-                {%- set ns = namespace(ultimo=invio_in_viaggio, nuovo=false) -%}
                 {%- set lettura = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
                 {%- set letta_dalle = as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) if states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none else 0 -%}
                 {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+                {%- set tasto_arrivato = tasto_prima_in_viaggio | int(-1) >= 0 and lettura == nomi[tasto_prima_in_viaggio | int] and letta_dalle > ts_scelta + 0.5 -%}
+                {%- set ns = namespace(ultimo=[invio_in_viaggio | float(0), 0 if tasto_arrivato else invio_tasto_di_prima | float(0)] | max, nuovo=false) -%}
                 {%- for t in (c if c | length == 8 else []) -%}
                   {%- if loop.index0 in in_viaggio and not (lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05) -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
                   {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and ((t | float(0)) - ts_scelta) | round(1) > (1 if loop.index0 in in_viaggio else 0) and not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05) -%}{%- set ns.nuovo = true -%}{%- endif -%}
@@ -37431,10 +37438,11 @@ automation:
           attesi: "{{ in_viaggio + nuovi + ([tasto_prima_in_viaggio | int] if tasto_prima_in_viaggio | int(-1) >= 0 else []) }}"   # 10.3.15 GIRO 8 (G1a, G1b): ANCHE LA VELOCITA' DEL TASTO DI PRIMA ANCORA IN VIAGGIO
           ultimo: >-
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-            {%- set ns = namespace(ultimo=invio_in_viaggio) -%}
             {%- set lettura = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
             {%- set letta_dalle = as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) if states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none else 0 -%}
             {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+            {%- set tasto_arrivato = tasto_prima_in_viaggio | int(-1) >= 0 and lettura == nomi[tasto_prima_in_viaggio | int] and letta_dalle > ts_scelta + 0.5 -%}
+            {%- set ns = namespace(ultimo=[invio_in_viaggio | float(0), 0 if tasto_arrivato else invio_tasto_di_prima | float(0)] | max) -%}
             {%- for t in (c if c | length == 8 else []) -%}
               {%- if loop.index0 in nuovi or (loop.index0 in in_viaggio and not (lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05)) -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
             {%- endfor -%}
