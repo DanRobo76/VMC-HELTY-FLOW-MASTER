@@ -238,11 +238,14 @@ def test_ramo_della_velocita_1_scelta_e_avviso_senza_black_out() -> None:
     nome; l'avviso [MOBILE] della VMC in funzione senza l'elenco «Velocità 1-4» nella frase del Black-Out."""
     automazione = _yaml(PKG / "vmc_master_automazione.txt")
     nomi = [_norm(s) for s in _valori(automazione, ("alias",))]
-    assert sum(n.startswith("Velocità 1 scelta prima del Ripristino [") for n in nomi) == 3
+    # 10.3.15 giro 13 (g13-f2, QF2 = A): il ramo riconosce ogni velocità («Velocità scelta prima del Ripristino [»)
+    assert sum(n.startswith("Velocità 1 scelta prima del Ripristino [") for n in nomi) == 2
+    assert sum(n.startswith("Velocità scelta prima del Ripristino [") for n in nomi) == 1
     assert not [n for n in nomi if "Black-Out Velocità 1 scelta" in n]
     assert sum("salvo la Velocità 1 (la riconosce il ramo «Velocità 1 scelta prima del Ripristino»);" in n
                for n in nomi) == 9
-    assert "Velocità 1 scelta dall'utente mantenuta (nessun ripristino)" in _valori(automazione, ("stop",))
+    assert ("Velocità scelta dall'utente prima del ripristino mantenuta (nessun ripristino, QF2 = A)"
+            in _valori(automazione, ("stop",)))
     avviso = _norm(_yaml(PKG / "vmc_master.yaml")["script"]["vmc_master_notifica_velocita_diversa_da_0"]["description"])
     assert avviso.startswith("Avviso [MOBILE] richiamato dall'Automazione VMC Master quando la VMC passa a una velocità "
                              "diversa da Velocità 0 (Notturna, Iperventilazione e Free Cool./Heat. comprese), con Invio "

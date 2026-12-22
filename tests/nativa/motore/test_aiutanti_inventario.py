@@ -101,17 +101,19 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
         # 10.3.1: +1, Invio Notifica Audio acceso riverifica il Media Player; 10.3.2: +2, Invio
         # Notifica e Invio Notifica Audio spenti tolgono le loro notifiche; 10.3.12 (audit 10.3.12,
         # A2-R1b): +1, il Registro Comandi e Scelte ascolta anche la lettura fallita dopo una lettura valida
-        "state": 83,
-        "event": 18,
+        # 10.3.15 giro 13 (g13-f2, QF2 = A): +6 eventi (tasti delle altre velocità della finestra Telecomando) e +1 stato
+        # (velocità letta interpretata) del ramo «Velocità scelta prima del Ripristino»
+        "state": 84,
+        "event": 24,
         "homeassistant": 6,
         # 10.3.12: -1, i totali dell'aria scambiata si azzerano al cambio di data del trigger
         # di ogni secondo, non più dal trigger delle 00:00:00 (audit A4-N1)
         "time": 2,
         "time_pattern": 2,
     }
-    assert len(inv.eventi) == 18
+    assert len(inv.eventi) == 24
     assert Counter(evento[3] for evento in inv.eventi) == {
-        "call_service": 17,
+        "call_service": 23,
         "timer.finished": 1,
     }
     # 10.3.1: +4, le due condizioni e i due titoli della notifica del Media Player; 10.3.2: +7,
@@ -208,7 +210,7 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # 10.3.15 giro 7 (g7-e, Classe E): +8 modelli (4 testi nuovi in ognuno dei 2 script delle fasce): le 3 variabili
     # dopo l'attesa di 5 s (Lim. Δ PdR avviato, Inquinanti avviati, Congelamento/Δ Temp. partiti nell'attesa) e la
     # condizione del passo QE7; i 360 template dei rami PdR/Inquinanti cambiano testo (8 testi, restano 8)
-    assert sum(inv.modelli.values()) == 5534  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4) + 7 (giro 5, QP) - 7 (giro 5, QB9) + 2 (giro 5, QB11) + 8 (giro 7, fasce: 3 allerte avviate + QE7, 2 script) + 5 (giro 7, interruttori D-G1/D-G2) + 3 (giro 7, Free) + 4 (giro 7, Black-Out) + 5 (giro 7, due scelte) + 17 (giro 8: Free sospesa 2 = Velocità 0 all'avvio degli Inquinanti e vista dalla ripresa; QC1 del Lim. Δ PdR 3 = condizione e due bersagli del passo nuovo del Rimando; tasto_prima_in_viaggio del Rimando 1; memorie Umidità/Inquinanti 11 = variabile G4/QC3 e 7 condizioni «nulla» dei rami Umidità ON, variabile, condizione e attesa della memoria Inquinanti Velocità 1 di QC6) + 8 (giro 9, D_SCELTA_FREE: i 4 trigger gemelli degli avvisi della Free, condizione e attesa) [unione del giro 9: 5407 + 1 (g9-c1, ``arrivo_comando_gia_letto`` del Registro) + 20 (g9-c2, QC2 ``qc2_velocita_scelta_prima``, QC5 ``qc5`` e G4 nel Rimando)] + 4 (giro 10, g10-c1: G2 nel Rimando = variabile ``qc1_zero_all_inizio``, condizione e due bersagli del passo nuovo) [unione del giro 10: 5432 di g10-c1 + 92 (g10-f: il passo «allerta finita durante l'interruzione» negli 8 rami del ripristino del Black-Out, D-F6 e QF4 A, e la Velocità 0 degli Inquinanti dopo il ritorno, D-F2)] + 6 (giro 11, g11-c5: QC5 nel Rimando = variabile ``qc5_dopo_lo_scadere`` e le 5 variabili del passo nuovo nell'attesa del comando in viaggio) + 1 (giro 11, g11-c: G5, condizione nuova del ramo «Umidità ON Vel. 0») + 3 (giro 12, g12-c5: QC5 con la scelta dall'App, 3 variabili della rilettura allo scadere)
+    assert sum(inv.modelli.values()) == 5535  # 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4) + 7 (giro 5, QP) - 7 (giro 5, QB9) + 2 (giro 5, QB11) + 8 (giro 7, fasce: 3 allerte avviate + QE7, 2 script) + 5 (giro 7, interruttori D-G1/D-G2) + 3 (giro 7, Free) + 4 (giro 7, Black-Out) + 5 (giro 7, due scelte) + 17 (giro 8: Free sospesa 2 = Velocità 0 all'avvio degli Inquinanti e vista dalla ripresa; QC1 del Lim. Δ PdR 3 = condizione e due bersagli del passo nuovo del Rimando; tasto_prima_in_viaggio del Rimando 1; memorie Umidità/Inquinanti 11 = variabile G4/QC3 e 7 condizioni «nulla» dei rami Umidità ON, variabile, condizione e attesa della memoria Inquinanti Velocità 1 di QC6) + 8 (giro 9, D_SCELTA_FREE: i 4 trigger gemelli degli avvisi della Free, condizione e attesa) [unione del giro 9: 5407 + 1 (g9-c1, ``arrivo_comando_gia_letto`` del Registro) + 20 (g9-c2, QC2 ``qc2_velocita_scelta_prima``, QC5 ``qc5`` e G4 nel Rimando)] + 4 (giro 10, g10-c1: G2 nel Rimando = variabile ``qc1_zero_all_inizio``, condizione e due bersagli del passo nuovo) [unione del giro 10: 5432 di g10-c1 + 92 (g10-f: il passo «allerta finita durante l'interruzione» negli 8 rami del ripristino del Black-Out, D-F6 e QF4 A, e la Velocità 0 degli Inquinanti dopo il ritorno, D-F2)] + 6 (giro 11, g11-c5: QC5 nel Rimando = variabile ``qc5_dopo_lo_scadere`` e le 5 variabili del passo nuovo nell'attesa del comando in viaggio) + 1 (giro 11, g11-c: G5, condizione nuova del ramo «Umidità ON Vel. 0») + 3 (giro 12, g12-c5: QC5 con la scelta dall'App, 3 variabili della rilettura allo scadere) + 1 (giro 13, g13-f2: la condizione della Velocità 0 per gli Inquinanti nel ramo «Velocità scelta prima del Ripristino»)
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
