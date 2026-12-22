@@ -44,8 +44,8 @@ DOMANDE_CG = {
 }
 # giro 8 (g8-mod2): QE4 C->A, QE6 B->A, QF1 B->A, QF2 B->A, QF3 A->B, QF4 B->A, QG2 A->B (il codice segue quella
 # lettura nell'intera classe, run 49964071168); nuove QD4 = A e QF5 = B; giro 9 (g9-mod): nuova QC7 = C; giro 10
-# (g10-mod): nuove QC8 = C, QD8 = B, QF6 = B
-SCELTE_CG = {'QC1': 'A', 'QC2': 'A', 'QC3': 'A', 'QC4': 'A', 'QC5': 'A', 'QC6': 'A', 'QC7': 'C', 'QC8': 'C', 'QD1': 'B',
+# (g10-mod): nuove QC8 = C, QD8 = B, QF6 = B; giro 12 (g12-mod): QC8 C -> A
+SCELTE_CG = {'QC1': 'A', 'QC2': 'A', 'QC3': 'A', 'QC4': 'A', 'QC5': 'A', 'QC6': 'A', 'QC7': 'C', 'QC8': 'A', 'QD1': 'B',
              'QD2': 'C', 'QD4': 'A', 'QD6': 'B', 'QD7': 'A', 'QD8': 'B', 'QE2': 'A', 'QE3': 'A', 'QE4': 'A', 'QE6': 'A',
              'QE7': 'A', 'QE8': 'A', 'QF1': 'A', 'QF2': 'A', 'QF3': 'B', 'QF4': 'A', 'QF5': 'B', 'QF6': 'B', 'QG1': 'B',
              'QG2': 'B', 'QG3': 'A', 'QG4': 'A'}

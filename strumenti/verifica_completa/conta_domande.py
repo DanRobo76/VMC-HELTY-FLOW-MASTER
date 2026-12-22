@@ -14,11 +14,14 @@ insieme non sono contati come decisi).
 Ingressi:
 - grezzi del banco degli scenari o di rifai.py (un grezzo per riga, con 'id' e 'snaps': cartelle g*-scratch);
 - risultati di un controllo completo nel formato di leggi_registro.py (una cartella con le cartelle dei lotti:
-  esiti.jsonl, conti.json, ed eventualmente grezzi_non_giusti.jsonl.gz se scaricati dagli artifact). Il controllo
-  completo salva solo i casi NON giusti: da esiti.jsonl si contano esatti i casi in cui il codice segue l'altra
-  lettura (motivo «Qxx scelta ...: il codice segue la lettura ...»); i casi giusti in cui la domanda decide (il codice
-  come la proposta) NON si possono contare senza i loro grezzi: lo script lo scrive. Con i grezzi dei non giusti
-  (artifact) quei casi si rivalutano anche con le altre lettere.
+  esiti.jsonl, conti.json, ed eventualmente grezzi_non_giusti.jsonl.gz se scaricati dagli artifact). Dal giro 12
+  esegui.py fa questi conti in OGNI caso del lotto (giusto o no) nel processo figlio, dove il grezzo c'e', e li somma
+  in conti.json («domande»: {domanda: {voce: casi}}, «domande_casi», «domande_scelte», «domande_esempi»): conti.json e'
+  nell'archivio stampato nel registro del job (leggi_registro.py), e --controllo li somma su tutti i lotti (conti
+  esatti del run intero, anche «come la proposta»). Per i run di prima (conti.json senza «domande») da esiti.jsonl si
+  contano esatti solo i casi in cui il codice segue l'altra lettura (motivo «Qxx scelta ...: il codice segue la
+  lettura ...»); i casi giusti in cui la domanda decide non si possono contare senza i loro grezzi: lo script lo
+  scrive. Con i grezzi dei non giusti (artifact) quei casi si rivalutano anche con le altre lettere.
 
 uso:
     python strumenti/verifica_completa/conta_domande.py --grezzi <grezzi.jsonl> [<grezzi.jsonl> ...] [--uscita <f.json>]
@@ -26,7 +29,7 @@ uso:
     python strumenti/verifica_completa/conta_domande.py --somma <parte1.json> <parte2.json> ... [--uscita <f.json>]
     (--grezzi @lista.txt: i file di grezzi da una lista, uno per riga)
     opzioni: --classi C,F (solo queste classi), --domande QF3,QF4 (solo queste domande), --esempi N (id per voce)
-Controllo completo del codice a7df234 (run 50951273441):
+Controllo completo del codice a7df234 (run 50951273441, prima del giro 12: solo i non giusti):
     python strumenti/verifica_completa/leggi_registro.py --run 50951273441 --uscita /tmp/run50951273441
     python strumenti/verifica_completa/conta_domande.py --controllo /tmp/run50951273441 --uscita domande_a7df234.json
 """
@@ -41,6 +44,7 @@ import sys
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import comune  # noqa: E402
 import modello_scelte as S  # noqa: E402
 
 _MOTIVO = re.compile(r'^(Q[A-Z]+\d*) scelta (\S+) .*?: il codice segue la lettura (\S+) ')
@@ -91,10 +95,17 @@ def conta_caso(dom, caso, grezzo, solo=None):
     'nessuna' (la domanda decide), 'vista' (toccata, stesso esito con ogni lettera)."""
     with _Registro() as reg:
         e0 = _valuta(dom, caso, grezzo)
+    return e0, altre_lettere(dom, caso, grezzo, reg.viste, e0, solo)
+
+
+def altre_lettere(dom, caso, grezzo, viste, e0, solo=None):
+    """Seconda parte di conta_caso: il caso gia' valutato con le scelte di SCELTE (esito e0, domande toccate viste) si
+    rivaluta con ogni altra lettera di ogni domanda toccata. esegui.py la chiama nel processo figlio dopo la valutazione
+    del caso (giro 12: conti per domanda in ogni caso del controllo completo)."""
     out = {}
     if solo is None:
         solo = ()
-    for d in sorted(reg.viste):
+    for d in sorted(viste):
         if solo and d not in solo:
             continue
         s = S.SCELTE[d]
@@ -117,7 +128,31 @@ def conta_caso(dom, caso, grezzo, solo=None):
         else:
             cat = 'nessuna'
         out[d] = (cat, esiti)
-    return e0, out
+    return out
+
+
+def voci(d, cat, esiti):
+    """Voci dei conti di una domanda in un caso: la categoria, e per 'altra' le lettere giuste ('altra:B'), per
+    'proposta' le altre lettere giuste ('proposta_e:A')."""
+    out = [cat]
+    if cat == 'altra':
+        out.append('altra:' + '+'.join(sorted(x for x, v in esiti.items() if v == 'giusto')))
+    elif cat == 'proposta':
+        altre = sorted(x for x, v in esiti.items() if v == 'giusto' and x != S.SCELTE[d]['scelta'])
+        if altre:
+            out.append('proposta_e:' + '+'.join(altre))
+    return out
+
+
+def compatta(per_domanda):
+    """{domanda: (categoria, esiti)} -> riga compatta di domande.tsv («QC4=p QC5=a:B QC7=p:A+B QB5=v», «-» se vuoto):
+    sigle di comune.SIGLE_DOMANDE, le lettere dopo i due punti."""
+    parti = []
+    for d in sorted(per_domanda, key=comune.ordina_domanda):
+        cat, esiti = per_domanda[d]
+        vv = voci(d, cat, esiti)
+        parti.append(f'{d}={cat[0]}' + (':' + vv[1].split(':', 1)[1] if len(vv) > 1 else ''))
+    return ' '.join(parti) or '-'
 
 
 # --------------------------------------------------------------------------------------------- conti
@@ -133,17 +168,21 @@ class Conti:
         self.casi[classe] += 1
         self.esiti[classe][esito] += 1
         for d, (cat, esiti) in per_domanda.items():
-            voci = [cat]
-            if cat == 'altra':
-                voci.append('altra:' + '+'.join(sorted(x for x, v in esiti.items() if v == 'giusto')))
-            elif cat == 'proposta':
-                altre = sorted(x for x, v in esiti.items() if v == 'giusto' and x != S.SCELTE[d]['scelta'])
-                if altre:
-                    voci.append('proposta_e:' + '+'.join(altre))
-            for v in voci:
+            for v in voci(d, cat, esiti):
                 self.voci[(d, classe)][v] += 1
                 if len(self.es[(d, v)]) < self.esempi:
                     self.es[(d, v)].append(cid)
+
+    def aggiungi_lotto(self, classe, conti_lotto):
+        """Conti per domanda gia' fatti da esegui.py (conti.json di un lotto: «domande», «domande_casi»,
+        «domande_esempi»; giro 12)."""
+        self.casi[classe] += conti_lotto.get('domande_casi', 0)
+        for d, v in (conti_lotto.get('domande') or {}).items():
+            for k, n in v.items():
+                self.voci[(d, classe)][k] += n
+        for k, ids in (conti_lotto.get('domande_esempi') or {}).items():
+            d, x = k.split('|', 1)
+            self.es[(d, x)] = (self.es[(d, x)] + [i for i in ids if i not in self.es[(d, x)]])[:self.esempi]
 
     def dati(self):
         return dict(casi=dict(self.casi), esiti={c: dict(v) for c, v in self.esiti.items()}, domande=self.tabella(),
@@ -233,6 +272,8 @@ def da_controllo(cartella, classi=None, solo=None, esempi=3):
     come_oggi = defaultdict(lambda: defaultdict(int))   # domanda -> classe -> casi (lettura seguita = scelta di oggi)
     es = defaultdict(list)
     grezzi = []
+    lotti = Conti(esempi)                               # conti per domanda di esegui.py (giro 12), se ci sono
+    casi_lotti, scelte_run = defaultdict(int), defaultdict(set)
     for radice, _, nomi in sorted(os.walk(cartella)):
         if 'conti.json' in nomi and os.path.basename(radice).startswith('lotto'):
             with open(os.path.join(radice, 'conti.json'), encoding='utf-8') as f:
@@ -243,6 +284,12 @@ def da_controllo(cartella, classi=None, solo=None, esempi=3):
                 continue
             giusti[cl] += tot.get('giusti', 0)
             non_giusti[cl] += sum(tot.get(k, 0) for k in ('sbagliati', 'da_decidere', 'errori', 'mancanti'))
+            casi_lotti[cl] += tot.get('casi', 0)
+            if c.get('domande_casi'):               # lotti di esegui.py dal giro 12
+                dd = c['domande'] if not solo else {d: v for d, v in c['domande'].items() if d in solo}
+                lotti.aggiungi_lotto(cl, dict(c, domande=dd))
+                for d, x in (c.get('domande_scelte') or {}).items():
+                    scelte_run[d].add(x)
         if 'esiti.jsonl' in nomi:
             for r in righe_jsonl(os.path.join(radice, 'esiti.jsonl')):
                 cid = r.get('id', '')
@@ -274,7 +321,8 @@ def da_controllo(cartella, classi=None, solo=None, esempi=3):
     return dict(giusti=dict(giusti), non_giusti=dict(non_giusti),
                 altra={d: dict(v) for d, v in altra.items()}, lettere={d: dict(v) for d, v in lettere.items()},
                 come_oggi={d: dict(v) for d, v in come_oggi.items()},
-                esempi=dict(es), grezzi=grezzi)
+                esempi=dict(es), grezzi=grezzi, lotti=lotti, casi_lotti=dict(casi_lotti),
+                scelte_run={d: sorted(x) for d, x in scelte_run.items()})
 
 
 def main(argv=None):
@@ -325,15 +373,27 @@ def main(argv=None):
                   + ', '.join(f'{x} {k}' for x, k in sorted(r['lettere'][d].items())) + ' | '
                   + ', '.join(f'{c} {k}' for c, k in sorted(r['altra'].get(d, {}).items())) + ' | '
                   + ', '.join(r['esempi'].get(d, [])) + ' |')
-        print('casi giusti in cui una domanda decide (codice come la proposta): NON contabili dal controllo completo, '
-              'che salva solo i grezzi dei non giusti; servono i grezzi (rifai.py sui casi, oppure --grezzi su '
-              'grezzi salvati per ogni caso)')
+        lc = r['lotti']
+        if lc.casi:
+            print('conti per domanda di OGNI caso, fatti da esegui.py nei lotti (conti.json «domande», giro 12): casi '
+                  'contati ' + ', '.join(f'{c} {n} di {r["casi_lotti"].get(c, 0)}' for c, n in sorted(lc.casi.items())))
+            diverse = {d: x for d, x in r['scelte_run'].items() if d in S.SCELTE and x != [S.SCELTE[d]['scelta']]}
+            if diverse:
+                print('ATTENZIONE: scelte del run diverse da quelle di oggi (i conti valgono con le lettere del run): '
+                      + ', '.join(f'{d} run {"/".join(x)} oggi {S.SCELTE[d]["scelta"]}' for d, x in sorted(diverse.items())))
+            lc.stampa()
+        else:
+            print('casi giusti in cui una domanda decide (codice come la proposta): NON contabili dal controllo '
+                  'completo senza i conti per domanda dei lotti (esegui.py prima del giro 12), che salva solo i grezzi '
+                  'dei non giusti; servono i grezzi (rifai.py sui casi, oppure --grezzi su grezzi salvati per ogni '
+                  'caso)')
         if r['grezzi']:
             print(f'grezzi dei non giusti trovati ({len(r["grezzi"])} file): rivalutati con ogni lettera')
             da_grezzi(dom, r['grezzi'], conti, classi, solo)
             conti.stampa()
-        dati = dict(fonte='controllo', cartella=a.controllo, **{k: v for k, v in r.items() if k != 'grezzi'},
-                    grezzi=dict(file=r['grezzi'], **conti.dati()))
+        dati = dict(fonte='controllo', cartella=a.controllo,
+                    **{k: v for k, v in r.items() if k not in ('grezzi', 'lotti')},
+                    lotti=r['lotti'].dati(), grezzi=dict(file=r['grezzi'], **conti.dati()))
     if a.uscita:
         with open(a.uscita, 'w', encoding='utf-8') as f:
             json.dump(dati, f, ensure_ascii=False, indent=1)

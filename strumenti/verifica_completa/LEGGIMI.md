@@ -229,6 +229,16 @@ Gli artifact restano 30 giorni (il riepilogo 90). Permessi del workflow: solo `c
   (solo i non giusti), `grezzi_non_giusti.jsonl.gz` (il grezzo del simulatore dei non giusti: al massimo 2.000 per
   lotto e 50 per gruppo di motivo; `grezzi_omessi` in `conti.json`), `fatti.tsv` (un esito per caso),
   `stato.json`. Per rivedere un caso: `scenario(caso)` del dominio col banco degli scenari, o il suo grezzo.
+- conti per domanda (giro 12): nel processo figlio, dopo la valutazione, `esegui.py` rivaluta OGNI caso (giusto o no)
+  con ogni lettera delle domande di `modello_scelte.SCELTE` che il modello ha toccato (`conta_domande.altre_lettere`) e
+  scrive la riga compatta in `domande.tsv` (`indice<TAB>QC4=p QC5=a:B QB5=v`: `p` come la proposta, `p:X` giusto
+  anche con X, `a:X` come l'altra lettura X, `n` nessuna lettera giusta, `v` vista, stesso esito con ogni lettera) e le
+  somme in `conti.json` (`domande`, `domande_casi`, `domande_scelte`, `domande_esempi`), che è nell'archivio stampato
+  nel registro del job; a fine lotto una riga `domande: QC4 56/56/0/0/19, ...` (decide/proposta/altra/nessuna/vista)
+  nel registro del lotto. `raccogli.py` le somma per classe (`riepilogo.json`, tabella «Conti per domanda» del
+  riepilogo), `leggi_registro.py` stampa la somma dopo aver estratto l'archivio e
+  `python strumenti/verifica_completa/conta_domande.py --controllo <cartella>` dà la tabella intera (per classe, con
+  gli esempi). `--senza-domande` li toglie.
 
 ## Velocità e dimensionamento
 
@@ -240,6 +250,11 @@ Misure del 16-12-2026 sulla macchina degli agenti (4 CPU Xeon 2,3 GHz condivise 
 | `dominio_prova` PROVA (1.960, nessuna allerta) | 50 s | 0,056-0,059 s | 6,0-7,0 con 1 processo |
 | `dominio_prova` RZD (6.000, una allerta e una scelta) | 93 s in media | 0,155-0,165 s | 3,2-3,8 con 1 processo, 2,7 con 2 (carico 11-13) |
 | Classe A del dominio (400 casi in 8 punti della classe) | 49-133 s | 0,132 s in media (0,05-0,19) | 2,5 con 1 processo (carico 12-15) |
+
+Conti per domanda (giro 12, misure del 22-12-2026, 60 casi per lotto con 1 processo, carico 9-14): `domande_media_s`
+in `conti.json` = tempo della rivalutazione con le altre lettere per caso: Classe F 0,0014 s (con la memoria delle
+alternative di `modello_f.valuta`; senza era 0,072 s, +12-15 % del lotto), Classe D 0,025 s (circa +5 %), Classe C
+0,00003 s; la CPU per caso con e senza i conti resta nel rumore del carico (F 0,360 s con, 0,398 s senza).
 
 Più l'avvio di ogni lotto: configurazione 2-4 s, avvio e riscaldamento di Home Assistant 5-9 s (su GitHub anche
 l'installazione dei pacchetti, 1-3 minuti con la cache di pip).

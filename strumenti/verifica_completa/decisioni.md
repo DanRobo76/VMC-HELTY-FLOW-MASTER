@@ -396,3 +396,40 @@ e5f13d9 e a7df234 lo stesso id e' sbagliato QF4 prima e dopo).
 grezzi (`--grezzi`) o dai motivi dei non giusti di un controllo completo (`--controllo`, formato di `leggi_registro.py`:
 i casi giusti non hanno grezzo e non si possono contare). Sul controllo completo del giro 7 (`giro7/run_tutte`) ridà i
 conti del giro 8 (QE4 8.564, QE6 1.320, QF1 625, QF2 5.712, QF3 16.991, QF4 9.781, QG2 3.466).
+
+## Giro 12 (g12-mod, 22-12-2026): conti per domanda in ogni caso, domande nuove QF7-QF10 e QC9, QC8 = A, QF9 = A
+
+**Conti per domanda nel controllo completo**: `esegui.py` rivaluta OGNI caso (giusto o no) nel processo figlio con ogni
+lettera delle domande toccate (`conta_domande.altre_lettere`), `domande.tsv` e `conti.json` («domande»), sommati da
+`raccogli.py`, `leggi_registro.py` e `conta_domande.py --controllo` (LEGGIMI, «Come si leggono i risultati»).
+`modello_f.valuta` calcola le alternative e il loro confronto una volta per oggetto grezzo (non dipendono dalle
+lettere): la rivalutazione con le altre lettere costa circa 1-2 ms per caso (497 + 290 grezzi: esiti, motivi e conti
+uguali con e senza la memoria).
+
+Regola delle domande nuove: vince la lettura piu' letterale; alla pari quella che il codice fa gia'; se Home Assistant
+non distingue due situazioni che il Foglio tratta in due modi, valgono le due (come QC7 e QC8 del giro 10).
+Conti sui grezzi dei giri 9-11 (72 file, 80.510 grezzi; prima = modello di cfce72d, dopo = questo, con QF9 = B e QC8 =
+C: le due lettere nuove non cambiano nessun esito, vedi sotto): giusti 73.038 -> 73.697, **659 grezzi = 163 id da
+sbagliato a giusto, 0 da giusto a sbagliato**. Non rivalutati (tempo): `g9-f-scratch/dopo`, `g9-f-scratch/prima`,
+`g11-f-scratch/prima_proxy`.
+- **QF7 = C** (A23; rapporto g11-f par. 2b): taglio con il comando d'avvio ancora in viaggio. A = situazione di QF4
+  (come prima), B = avvio durante il Black-Out (QF5), C = tutte e due. Decide 694 grezzi (93 id): 84 Inquinanti
+  `F|S|CO2|s0|...|18.0-21.6` in cui il codice fa B (sbagliati con A; con A non si correggono senza rompere i 73
+  `F|S|CO2|s0|L0.5|D60|V1|9.1-16.3`, QF5 B) e 9 Umidita' `F|S|UMID|s0|L3.7|D60|V1|40.0-41.6` in cui fa A (sbagliati
+  con B). Il codice segue tutte e due: solo C li tiene giusti tutti.
+- **QF8 = A** (A23 ultimo capoverso; g11-f par. 1): interruzione non rilevata nell'attesa della fine. Decide 612 grezzi
+  (152 id `F|S|UMID|s0|L0.5/L3.7|D10/D30|V1|79.1-83.9`), tutti come A (il codice rimanda l'ultima velocita' letta): con B
+  sarebbero 612 grezzi sbagliati. A e' la frase dell'interruzione non rilevata («SI RIMANDA L'ULTIMA VELOCITA' LETTA»),
+  B passa da «VALE COME UN BLACK-OUT» a «STA FINENDO»: alla pari vince il codice. I «54 QF1 scelta A» di g11-f par.
+  4a-bis sono gia' giusti dal giro 11 (QF4 A con l'allerta ferma).
+- **QF9 = A** (g11-mod par. 5): nella situazione di QF4 con la memoria accesa la principale (fine prima del ripristino)
+  vale solo con QF5 = A. Toccata in 2.561 grezzi, non ne decide nessuno: la lettura letterale di QF5 B non costa nulla.
+- **QF10 = B** (A23 «IL COMANDO DI RIPRISTINO VIENE RIPETUTO FINCHE' LA VMC NON LO CONFERMA»; g11-f par. 3): Velocita' 1
+  dall'App dopo l'arrivo del ripristino e prima della sua lettura. Decide 240 grezzi (60 id `F|C|NESSUNA|s2-s6|...|
+  press|1|111.7-112.0, 114.9-115.0, 161.7-162.0, 164.9-165.0`), tutti come B (sbagliati con A).
+- **QC9 = B** (A21; g11-c par. 5): Velocita' 0 dall'App letta 4-5 s dopo la lettura della velocita' di prima. Decide
+  79 grezzi (19 id `C|UMID|s0|a6|...|press|0|...`, VMC 0,5 e 3,7 s), tutti come B (sbagliati con A).
+- **QC8 C -> A** (A27 N.B. «... NON VIENE CANCELLATA: QUANDO IL COMANDO E' ARRIVATO LA SCELTA VIENE RIMANDATA»;
+  g11-mod par. 3): decide 300 grezzi del codice dei giri 10-11 (100 id), tutti giusti con A e con C: con A nessun caso
+  del codice di oggi cambia. Diventano sbagliati i 101 grezzi del codice del giro 9 (`g9-c1-scratch/dopo1_g1b`, `tr2`),
+  che perdeva la scelta (B).

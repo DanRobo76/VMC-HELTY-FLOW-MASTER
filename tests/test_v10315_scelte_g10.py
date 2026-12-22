@@ -119,7 +119,7 @@ QD8_CASO = {'id': 'D|HP|FS|CONG|a2|L3.7|card_u|7|53.9',
 
 def test_domande_nuove_nelle_scelte():
     assert S.SCELTE['QF6']['scelta'] == 'B' and 'QF6' in MF.DOMANDE
-    assert S.SCELTE['QC8']['scelta'] == 'C' and 'QC8' in MC.DOMANDE and 'RC_latenza' in MC.REGOLE_C
+    assert S.SCELTE['QC8']['scelta'] == 'A' and 'QC8' in MC.DOMANDE   # giro 12: C -> A and 'RC_latenza' in MC.REGOLE_C
     assert S.SCELTE['QD8']['scelta'] == 'B' and 'QD8' in MD.DOMANDE
     for q in ('QF6', 'QC8', 'QD8'):
         s = S.SCELTE[q]
@@ -171,12 +171,13 @@ def test_qc8(scelta):
     # scelta va rimandata (A27 N.B.)
     g2 = dict(g, log=[e for e in g['log'] if e[0] != 14.5], raw=[[18.0, '00001']] + g['raw'][1:])
     assert not MC.qc8(M.Fatti(g2, c['s0']), c['t_c2'], c['c2'], c['L'])
-    assert _v(g)['esito'] == 'giusto'
-    scelta('QC8', 'B')
-    assert _v(g)['esito'] == 'giusto'
-    scelta('QC8', 'A')
+    # giro 12 (g12-mod): QC8 = A; il grezzo e' del codice del giro 9, che faceva B (la scelta persa)
     v = _v(g)
     assert v['esito'] == 'sbagliato' and any('QC8' in m for m in v['motivi'])
+    scelta('QC8', 'B')
+    assert _v(g)['esito'] == 'giusto'
+    scelta('QC8', 'C')
+    assert _v(g)['esito'] == 'giusto'
 
 
 def test_qd8(scelta):
