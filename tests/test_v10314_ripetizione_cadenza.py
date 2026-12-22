@@ -183,7 +183,8 @@ def _comandi(nodo: Any):
 
 
 # ------------------------------------------------------------------ forma dei cicli (package e motore nativo)
-@pytest.mark.parametrize(("nome", "attese", "comandi"), [("vmc_master_automazione.txt", {3: 176, 4: 36}, 218),
+# 10.3.15 giro 10 (QF4 = A, D-F6): +8, cicli e comandi: il ciclo della velocità di fine allerta (226 comandi in 220 cicli) negli 8 rami del ripristino dopo il Black-Out
+@pytest.mark.parametrize(("nome", "attese", "comandi"), [("vmc_master_automazione.txt", {3: 184, 4: 36}, 226),
                                                          ("vmc_master.yaml", {3: 360}, 360)])
 def test_forma_di_tutti_i_cicli_del_package(nome: str, attese: dict[int, int], comandi: int) -> None:
     """Ogni ciclo memorizza l'ora d'inizio del giro e azzera l'esito del comando come primo passo, ogni comando del
@@ -292,7 +293,8 @@ def test_forma_dei_corpi_del_motore_nativo() -> None:
         assert re.search(rf"\ndef {chiave}\(c, V\):\n    return C\.modello\(c, M\.{condizione}, V\)\n",
                          "\n".join(_tutti_i_moduli())), chiave
         risposte += corpo.count(f"risposta='{ESITO}'")
-    assert conta == {3: 536, 4: 36}
+    # 10.3.15 giro 10 (QF4 = A, D-F6): +8, i corpi del ciclo della velocità di fine allerta (attesa finale fino a 4,05 s) negli 8 rami del ripristino dopo il Black-Out
+    assert conta == {3: 544, 4: 36}
     assert rimando == 1
     # ogni comando dei giri (anche nei rami di un if, in corpi a parte) dà la risposta all'esito
     tutti = "\n".join(_tutti_i_moduli())

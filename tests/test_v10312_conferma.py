@@ -83,8 +83,9 @@ COMANDO = re.compile(r"^shell_command\.vmc_master_(velocita_[0-4]|notturna|freec
 CAMBIO = f"states('{LETTURA}') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']"
 # 10.3.13 (audit B1-X4): +1 memoria, +1 ciclo, +1 until e +1 controllo dopo il ciclo: il ciclo della velocità scelta
 # durante l'allerta e tenuta alla fine (velocità dell'allerta scelta nell'attesa della fine) [Foglio Logiche F6, E6]
-FISSATI = {"memorie_automazione": 214, "memorie_package": 2, "until_automazione": 211, "until_package": 360,
-           "dopo_ciclo_automazione": 136, "cambio_automazione": 1, "cicli_automazione": 212, "cicli_package": 360,
+# 10.3.15 giro 10 (QF4 = A, D-F6): +8, memorie, until e cicli: il ciclo della velocità di fine allerta negli 8 rami del ripristino dopo il Black-Out
+FISSATI = {"memorie_automazione": 222, "memorie_package": 2, "until_automazione": 219, "until_package": 360,
+           "dopo_ciclo_automazione": 136, "cambio_automazione": 1, "cicli_automazione": 220, "cicli_package": 360,
            # 10.3.12 (audit 10.3.12, A1-N1): controlli (until e dopo il ciclo) dei 24 cicli delle allerte con SCELTA_SALVO;
            # 10.3.13 (audit B1-N1): + 40 controlli dei 20 cicli del riavvio degli Inquinanti e l'until del ciclo del
            # ritorno dell'Umidità alla velocità di avvio, con SCELTA salvo la Velocità 0 [Foglio Logiche A27]
@@ -238,7 +239,9 @@ def test_nessun_controllo_con_la_lettura_di_prima_del_comando() -> None:
 def _variabili(vel_prima: str, ora: float) -> dict[str, Any]:
     # 10.3.13 (audit B1-X4): ``velocita_tenuta``, la velocità del ciclo della velocità tenuta alla fine delle allerte
     return {"vel_prima_del_comando": vel_prima, "ora_prima_del_comando": ora, "velocita_finale": "Velocità 3",
-            "velocita_del_comando": "Velocità 3", "velocita_tenuta": "Velocità 3"}
+            "velocita_del_comando": "Velocità 3", "velocita_tenuta": "Velocità 3",
+            # 10.3.15 giro 10 (QF4 = A, D-F6): la velocità del ciclo della velocità di fine allerta al ripristino
+            "nome_fine_allerta": "Velocità 3"}
 
 
 def _stati_base(hass: HomeAssistant) -> None:
@@ -398,11 +401,14 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
     # dell'Umidità (15 until e 7 condizioni negate); 10.3.15 giro 7 (D-G2, Foglio D6 e A29): +2, l'until e la condizione
     # negata del ciclo dell'avvio del Δ Temp. dalla Velocità 0, diventati distinti con l'uscita della Velocità 0 scelta
     # con la Free Cool./Heat. sospesa
-    assert len(modelli) == 119, len(modelli)
+    # 10.3.15 giro 10 (QF4 = A, D-F6): +1, l'until del ciclo della velocità di fine allerta, uguale negli 8 rami del ripristino dopo il Black-Out (un modello solo)
+    assert len(modelli) == 120, len(modelli)
     attese = [f for f in modelli if "| max | round(2)) if not (" in f.sorgente]
     assert len(attese) == 1, [f.__name__ for f in attese]
     modelli = [f for f in modelli if f not in attese]
-    assert sum(UTENTE in f.sorgente for f in modelli) == 117  # 10.3.15 giro 7 (D-G2): +2, i 2 modelli qui sopra
+    # 10.3.15 giro 7 (D-G2): +2, i 2 modelli qui sopra; giro 10 (QF4 = A, D-F6): +1, l'until del ciclo della velocità
+    # di fine allerta al ripristino dopo il Black-Out (con l'uscita SCELTA)
+    assert sum(UTENTE in f.sorgente for f in modelli) == 118
     # 10.3.12 (audit 10.3.12, A2-D1): ora del comando prima delle letture del test (la lettura leggibile è dopo)
     ora = round(dt_util.utcnow().timestamp() - 100, 1)
 

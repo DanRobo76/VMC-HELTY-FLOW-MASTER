@@ -235,7 +235,8 @@ def test_n1_controllo_gli_altri_cicli_come_a1r2() -> None:
     from tests.test_v10312_conferma import SCELTA_ZERO
 
     altri = [c for c in _cicli() if c not in _delle_allerte()]
-    assert len(altri) + len(_delle_allerte()) == 212
+    # 10.3.15 giro 10 (QF4 = A, D-F6): +8, il ciclo della velocità di fine allerta (comando con l'uscita SCELTA nell'until) negli 8 rami del ripristino dopo il Black-Out
+    assert len(altri) + len(_delle_allerte()) == 220
     salvo_0 = [c for c in altri if _scelta_salvo("00000") in c["fine"]]
     assert len(salvo_0) == 21
     zero = [c for c in altri if f" or {SCELTA_ZERO}" in c["fine"]]

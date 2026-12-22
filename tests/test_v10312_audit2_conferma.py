@@ -52,7 +52,8 @@ DOPO = (f"(states('{LETTURA}') != vel_prima_del_comando or (as_timestamp(states.
 # allerte con un'attesa)
 # 10.3.14 (C1-N2, seconda Velocità 0): +20 nell'automazione, la stessa espressione dentro i 20 passi d'attesa dei cicli
 # del riavvio degli Inquinanti (ruolo «attesa»: 0 s con il comando confermato, letto dopo il comando)
-ATTESI = {"vmc_master.yaml": 360, "vmc_master_automazione.txt": 367}
+# 10.3.15 giro 10 (QF4 = A, D-F6): +8, l'until del ciclo della velocità di fine allerta negli 8 rami del ripristino dopo il Black-Out
+ATTESI = {"vmc_master.yaml": 360, "vmc_master_automazione.txt": 375}
 ETICHETTE = ("Velocità 0", "Velocità 1", "Velocità 2", "Velocità 3", "Velocità 4", "Iperventilazione", "Notturna",
              "Free Cooling")
 T0 = datetime(2026, 12, 10, 10, 0, 0, tzinfo=UTC)
@@ -107,8 +108,10 @@ def _stati_base(hass: HomeAssistant) -> None:
 
 def _variabili(x: str, ora: float) -> dict[str, Any]:
     """Variabili del ciclo: velocità di prima del comando = velocità del comando (caso di A2-R2 e A2-D1)."""
+    # 10.3.15 giro 10 (QF4 = A, D-F6): ``nome_fine_allerta``, la velocità del ciclo della velocità di fine allerta al
+    # ripristino dopo il Black-Out
     return {"vel_prima_del_comando": x, "ora_prima_del_comando": ora, "velocita_finale": x, "velocita_del_comando": x,
-            "velocita_tenuta": x}
+            "velocita_tenuta": x, "nome_fine_allerta": x}
 
 
 def _confermato(hass: HomeAssistant, ruolo: str, testo: str, variabili: dict[str, Any]) -> bool:
@@ -155,7 +158,8 @@ async def test_d1_letta_dopo_il_comando_e_poi_muta_conferma(hass: HomeAssistant,
     adesso = T0.timestamp()
     controlli = _controlli()
     # 10.3.14 (C1-N2): +20 passi d'attesa (ruolo «attesa») dei cicli del riavvio degli Inquinanti
-    assert len(controlli) == 727
+    # 10.3.15 giro 10 (QF4 = A, D-F6): +8, l'until del ciclo della velocità di fine allerta negli 8 rami del ripristino dopo il Black-Out
+    assert len(controlli) == 735
     for b in {b for _n, _r, testo in controlli for b in _BOOLEANI.findall(testo)}:
         hass.states.async_set(b, "off")
     sbagliati: list[tuple[str, ...]] = []
@@ -334,7 +338,8 @@ async def test_d1_motore_nativo_letta_dopo_il_comando(hass: HomeAssistant, freez
     # i testi diventati distinti dei cicli di avvio degli Inquinanti e dell'Umidità (15 until e 7 condizioni negate);
     # 10.3.15 giro 7 (D-G2, Foglio D6 e A29): +2, l'until e la condizione negata del ciclo dell'avvio del Δ Temp. dalla
     # Velocità 0, diventati distinti con l'uscita della Velocità 0 scelta con la Free Cool./Heat. sospesa
-    assert len(modelli) == 124, len(modelli)
+    # 10.3.15 giro 10 (QF4 = A, D-F6): +1, l'until del ciclo della velocità di fine allerta, uguale negli 8 rami del ripristino dopo il Black-Out (un modello solo)
+    assert len(modelli) == 125, len(modelli)
     assert sum(f.sorgente.startswith("{{ ([0, ") for f in modelli) == 7
     adesso = T0.timestamp()
 

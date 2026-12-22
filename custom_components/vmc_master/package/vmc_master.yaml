@@ -231,7 +231,7 @@ command_line:
 ################### Inizio Creazione Sensori Principali della VMC  ########################################################################################################################################################
 sensor:
   - platform: tcp
-    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1842 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1477 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
+    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1842 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1478 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
     host: 999.999.999.999                        # INDIRIZZO IP DELLA VMC MASTER
     port: 5001                                 # PORTA 5001 DELLA VMC IMPOSTAZIONE DI DEFAULT
     timeout: 3
@@ -4024,7 +4024,7 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:history
-  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 7 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 8 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
+  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 8 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 8 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
     name: "Ultime Letture di Velocità della VMC"
     initial: ""
     max: 255
@@ -5474,39 +5474,39 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare CONGELAMENTO ############################
 
-  vmc_master_congelamento_verifica_soglia_valore_spia:                          # [CONFIGURAZIONE, 202 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 351 RICHIAMI] SENSORE TRACCIAMENTO CONGELAMENTO
+  vmc_master_congelamento_verifica_soglia_valore_spia:                          # [CONFIGURAZIONE, 204 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 351 RICHIAMI] SENSORE TRACCIAMENTO CONGELAMENTO
     name: "Spia VMC Congelamento ≤ -18 [°C] Temp. Esterna ?"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_0_congelamento:                                      # [CONFIGURAZIONE, 47 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_0_congelamento:                                      # [CONFIGURAZIONE, 48 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI CONGELAMENTO
     name: "Spia Velocità 0 Congelamento"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_1_congelamento:                                      # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 88 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_1_congelamento:                                      # [CONFIGURAZIONE, 47 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 88 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI CONGELAMENTO
     name: "Spia Velocità 1 Congelamento"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_2_congelamento:                                      # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_2_congelamento:                                      # [CONFIGURAZIONE, 47 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI CONGELAMENTO
     name: "Spia Velocità 2 Congelamento"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_3_congelamento:                                      # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_3_congelamento:                                      # [CONFIGURAZIONE, 47 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI CONGELAMENTO
     name: "Spia Velocità 3 Congelamento"
     icon: mdi:memory
     
-  vmc_master_spia_velocita_4_congelamento:                                      # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_4_congelamento:                                      # [CONFIGURAZIONE, 47 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI CONGELAMENTO
     name: "Spia Velocità 4 Congelamento"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_iperventilazione_congelamento:                       # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_iperventilazione_congelamento:                       # [CONFIGURAZIONE, 47 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI CONGELAMENTO
     name: "Spia Velocità Iperventilazione Congelamento"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_notturna_congelamento:                               # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_notturna_congelamento:                               # [CONFIGURAZIONE, 47 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI CONGELAMENTO
     name: "Spia Velocità Notturna Congelamento"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_congelamento:                            # [CONFIGURAZIONE, 46 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI CONGELAMENTO
+  vmc_master_spia_velocita_freecooling_congelamento:                            # [CONFIGURAZIONE, 47 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 86 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI CONGELAMENTO
     name: "Spia Velocità Free Cool./Heat. Congelamento"
     icon: mdi:memory        
 

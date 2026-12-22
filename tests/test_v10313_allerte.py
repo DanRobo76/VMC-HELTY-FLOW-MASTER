@@ -101,7 +101,8 @@ def test_b1n1_classe_dei_cicli_del_riavvio() -> None:
     automazione = yaml.load((PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8"), Loader=_Carica)  # noqa: S506
     cicli = _cicli_per_trigger(automazione["actions"])
     # audit B1-X4: +1, il ciclo della velocità tenuta alla fine delle allerte con un'attesa (non è del riavvio)
-    assert len(cicli) == 212
+    # 10.3.15 giro 10 (QF4 = A, D-F6): +8, il ciclo della velocità di fine allerta (non è del riavvio) negli 8 rami del ripristino dopo il Black-Out
+    assert len(cicli) == 220
     for tid, numero in TRIGGER_DEL_RIAVVIO.items():
         # il ramo dell'Umidità ha anche il ciclo che manda la Velocità 0 (escluso: con la Velocità 0 scelta la VMC è
         # già dove la porta il comando)

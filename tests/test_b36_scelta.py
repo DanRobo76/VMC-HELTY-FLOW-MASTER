@@ -87,7 +87,11 @@ def test_blocco_della_scelta_in_testa_agli_8_rami(memoria: str) -> None:
     assert spegni["action"] == "input_boolean.turn_off" and sorted(spegni["target"]["entity_id"]) == sorted(BLACK_OUT)
     assert stop == {"stop": STOP}
     assert passo == _passo("2")
-    assert "vel_prima_del_comando" in _ramo(RAMI[memoria])["sequence"][1]["variables"]
+    # 10.3.15 giro 10 (QF4 = A, D-F6): dopo il blocco della scelta vengono la velocità di fine allerta (variabili e
+    # passo «if»), poi la memoria della velocità prima del comando del ripristino di prima.
+    sequenza = _ramo(RAMI[memoria])["sequence"]
+    assert "comando_fine_allerta" in sequenza[1]["variables"]
+    assert "vel_prima_del_comando" in sequenza[3]["variables"]
     testo = str(passo)
     for parola in ("delay", "wait_template", "timeout", "'for'", "shell_command", "repeat"):
         assert parola not in testo, parola
