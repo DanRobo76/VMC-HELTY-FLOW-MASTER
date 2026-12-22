@@ -121,8 +121,11 @@ async def test_telecomando_o_scheda_con_la_vmc_gia_a_velocita_1(hass: HomeAssist
         ("utente", {LETTURA: "Velocità 3"}, True),
         ("utente", {"input_boolean.vmc_master_spia_velocita_1": "on"}, False),  # ripristino della Velocità 1
         ("utente", {"input_boolean.vmc_master_spia_velocita_3": "off"}, False),  # nessun ripristino in attesa
-        ("utente", {IP: "OFF-Line"}, False),
-        ("utente", {IP: "OFF-Line", GREZZA: "unavailable"}, False),  # VMC che non risponde
+        # 10.3.15 (giro 12, Classe F|C ...|card_u|1|120.5): il tasto della finestra Telecomando vale anche con la VMC
+        # OFF-Line per Home Assistant e non ancora letta (subito dopo il ritorno della corrente; prima non contava e il
+        # ripristino lo sovrascriveva), test_v10315_black_out_scelta_al_ritorno
+        ("utente", {IP: "OFF-Line"}, True),
+        ("utente", {IP: "OFF-Line", GREZZA: "unavailable"}, True),
         # VMC che risponde ma non ancora ON-Line (circa 9 Secondi): vale, come la tolleranza degli 8 rami
         ("utente", {IP: "OFF-Line", GREZZA: _grezza("00001")}, True),
         ("utente", {"input_boolean.vmc_master_spia_calendario_lunedi_1": "on"}, False),  # Fascia del Calendario
