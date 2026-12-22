@@ -418,7 +418,7 @@ sbagliato a giusto, 0 da giusto a sbagliato**. Non rivalutati (tempo): `g9-f-scr
   `F|S|CO2|s0|L0.5|D60|V1|9.1-16.3`, QF5 B) e 9 Umidita' `F|S|UMID|s0|L3.7|D60|V1|40.0-41.6` in cui fa A (sbagliati
   con B). Il codice segue tutte e due: solo C li tiene giusti tutti.
 - **QF8 = A** (A23 ultimo capoverso; g11-f par. 1): interruzione non rilevata nell'attesa della fine. Decide 612 grezzi
-  (152 id `F|S|UMID|s0|...|D10/D30|...|79.x`), tutti come A (il codice rimanda l'ultima velocita' letta): con B
+  (152 id `F|S|UMID|s0|L0.5/L3.7|D10/D30|V1|79.1-83.9`), tutti come A (il codice rimanda l'ultima velocita' letta): con B
   sarebbero 612 grezzi sbagliati. A e' la frase dell'interruzione non rilevata («SI RIMANDA L'ULTIMA VELOCITA' LETTA»),
   B passa da «VALE COME UN BLACK-OUT» a «STA FINENDO»: alla pari vince il codice. I «54 QF1 scelta A» di g11-f par.
   4a-bis sono gia' giusti dal giro 11 (QF4 A con l'allerta ferma).
@@ -428,7 +428,7 @@ sbagliato a giusto, 0 da giusto a sbagliato**. Non rivalutati (tempo): `g9-f-scr
   dall'App dopo l'arrivo del ripristino e prima della sua lettura. Decide 240 grezzi (60 id `F|C|NESSUNA|s2-s6|...|
   press|1|111.7-112.0, 114.9-115.0, 161.7-162.0, 164.9-165.0`), tutti come B (sbagliati con A).
 - **QC9 = B** (A21; g11-c par. 5): Velocita' 0 dall'App letta 4-5 s dopo la lettura della velocita' di prima. Decide
-  79 grezzi (19 id `C|UMID|s0|a6|L0.5|...|press|0|...`), tutti come B (sbagliati con A).
+  79 grezzi (19 id `C|UMID|s0|a6|...|press|0|...`, VMC 0,5 e 3,7 s), tutti come B (sbagliati con A).
 - **QC8 C -> A** (A27 N.B. «... NON VIENE CANCELLATA: QUANDO IL COMANDO E' ARRIVATO LA SCELTA VIENE RIMANDATA»;
   g11-mod par. 3): decide 300 grezzi del codice dei giri 10-11 (100 id), tutti giusti con A e con C: con A nessun caso
   del codice di oggi cambia. Diventano sbagliati i 101 grezzi del codice del giro 9 (`g9-c1-scratch/dopo1_g1b`, `tr2`),
