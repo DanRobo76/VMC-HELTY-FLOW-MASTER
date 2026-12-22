@@ -640,7 +640,9 @@ CLASSE_A = {
     # 10.3.15 giro 8 (g8-c2, QC6 proposta A e G3, Foglio E6 «CON LA VMC GIA' A VELOCITA' 1»): 72 -> 73, solo la copia
     # Velocità 1 ha la variabile ``qc6_velocita_1_cambiata`` e il ramo che memorizza la Velocità 1 scelta con gli
     # Inquinanti partiti da 0 e la VMC a un'altra velocità (velocità cambiata, mantenuta a fine allerta)
-    "[ramo d'azione] Spia Velocità X CO2/VOC": 73,
+    # 10.3.15 giro 18 (g18-c, QC5 proposta A, Foglio A27 N.B.): 73 -> 74, nella variabile ``qc6_velocita_1_cambiata``
+    # della sola copia Velocità 1 la riga nuova del comando d'avvio ripetuto (``avvio_ripetuto``)
+    "[ramo d'azione] Spia Velocità X CO2/VOC": 74,
     # 10.3.12 (A1-R1): +1 nel Congelamento e 1 nel Δ Temp., la scelta segnata per l'allerta dal Rimando della Scelta
     # («['0000<codice>', '<allerta>']») nei trigger di memoria: manca solo nella copia della velocità dell'allerta
     # (Velocità 0 nel Congelamento, Velocità 1 nel Δ, Foglio C6/D6), che l'allerta non memorizza come scelta
