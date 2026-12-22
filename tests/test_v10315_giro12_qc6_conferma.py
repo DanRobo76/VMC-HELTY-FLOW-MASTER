@@ -89,6 +89,21 @@ async def test_qc6_dopo_la_memoria_variabile(hass: HomeAssistant, caso: str) -> 
     assert _rendi(hass, passo["variables"]["tasto_mai_letto_inquinanti"], {}).strip() == atteso, caso
 
 
+async def test_qc6_dopo_la_memoria_controllo_nell_attesa(hass: HomeAssistant) -> None:
+    """Controllo (anche su cfce72d): tasto 1 premuto nell'attesa della fine (rientro 2 s prima): lo tiene già il passo
+    della velocità scelta nell'attesa, senza un comando (con il caso nuovo il ripristino la rimandava con la VMC già a
+    Velocità 1: comando ridondante)."""
+    adesso = time.time()
+    _metti(hass, PARTENZA, "on", adesso - 60)
+    for allerta in ("sensor.vmc_master_alert_monitoraggio_co2", "sensor.vmc_master_alert_monitoraggio_voc"):
+        _metti(hass, allerta, "Nessuna Allerta", adesso - 2.0)
+    tasto, prima, letture, comandi, _ = CASI_QC6["tasto_0_poi_1"]
+    for entita, stato in _stati_qc6(adesso, tasto, prima, letture, comandi).items():
+        _metti(hass, entita, stato)
+    passo = _passo("Tasto della finestra Telecomando premuto durante l'allerta Inquinanti")
+    assert _rendi(hass, passo["variables"]["tasto_mai_letto_inquinanti"], {}).strip() == ""
+
+
 async def test_qc6_dopo_la_memoria_fine_allerta(hass: HomeAssistant) -> None:
     """Rilievo: il tasto Velocità 1 diventa la memoria degli Inquinanti e a fine allerta non torna la Velocità 0 (su
     cfce72d: comando della Velocità 0, la ripresa a Velocità 0)."""

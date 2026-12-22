@@ -111,9 +111,11 @@ def test_b1n1_classe_dei_cicli_del_riavvio() -> None:
         assert all(SALVO_0 in c["until"][0]["value_template"] for c in del_ramo), tid
     assert [str(c["sequence"]).count("{{ comando_avvio }}") for t, c in cicli if t == ("umidita_velocita_0",)] == [1, 0]
     testo = (PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8")
-    assert sum(SALVO_0 in c["until"][0]["value_template"] for _, c in cicli) == 21 + 2
-    assert sum(SALVO_0 in t for _, t in _controlli("vmc_master_automazione.txt")) == 41 + 4
-    assert testo.count(SALVO_0) == 41 + 4
+    # 10.3.15 giro 12 (g12-c): i 2 cicli del Congelamento e del Δ Temp. con la Velocità 0 memorizzata escludono anche la
+    # velocità dell'allerta (forma «not in [...]», tests/test_v10315_giro12_qc6_conferma.py): - 2 until e - 4 controlli
+    assert sum(SALVO_0 in c["until"][0]["value_template"] for _, c in cicli) == 21
+    assert sum(SALVO_0 in t for _, t in _controlli("vmc_master_automazione.txt")) == 41
+    assert testo.count(SALVO_0) == 41
     assert SALVO_0 not in (PKG / "vmc_master.yaml").read_text(encoding="utf-8")
 
 
@@ -126,7 +128,7 @@ async def test_b1n1_la_velocita_0_scelta_non_ferma_il_riavvio(hass: HomeAssistan
     hass.states.async_set(LETTURA, "Velocità 0")
     hass.states.async_set(STATUS, "unavailable")
     controlli = [(r, t) for r, t in _controlli("vmc_master_automazione.txt") if SALVO_0 in t]
-    assert len(controlli) == 41 + 4
+    assert len(controlli) == 41   # 10.3.15 giro 12 (g12-c): - 4 (forma «not in [...]» nei cicli delle allerte)
     sbagliati = []
     for ruolo, testo in controlli:
         hass.states.async_set(SCELTE, f"00000|{ora + 3.0}|lettura")
@@ -148,7 +150,7 @@ async def test_b1n1_motore_nativo(hass: HomeAssistant) -> None:
 
     mappa = mappa_fase4().entita
     modelli = [f for f in _modelli_nativi_della_classe() if SALVO_0 in f.sorgente]
-    assert len(modelli) == 19
+    assert len(modelli) == 15   # 10.3.15 giro 12 (g12-c): - 4 (forma «not in [...]» nei cicli delle allerte)
     c = Contesto(hass)
     ora = 1_800_000_000.0
 

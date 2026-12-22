@@ -79,6 +79,17 @@ def _scelta_salvo(codice: str) -> str:
     return f"({SCELTA} and states('{SCELTE}').split('|')[0] != '{codice}')"
 
 
+def _scelta_salvo_allerta(codice: str, allerta: str) -> str:
+    """10.3.15 giro 12 (g12-c): nei 48 controlli dei cicli delle allerte la scelta non ferma il ciclo nemmeno quando è la
+    velocità dell'allerta (Velocità 0 del Congelamento e del Lim. Δ PdR, Velocità 1 del Δ Temp.) [Foglio Logiche C6, D6,
+    F6]."""
+    return f"({SCELTA} and states('{SCELTE}').split('|')[0] not in ['{codice}', '{allerta}'])"
+
+
+def _salvo_delle_allerte() -> list[str]:
+    return [_scelta_salvo_allerta(x, z) for x in CODICI for z in ("00000", "00001")]
+
+
 COMANDO = re.compile(r"^shell_command\.vmc_master_(velocita_[0-4]|notturna|freecooling|iperventilazione|\{\{.*\}\})$")
 CAMBIO = f"states('{LETTURA}') not in [vel_prima_del_comando, 'Non disponibile', 'unknown', 'unavailable', '']"
 # 10.3.13 (audit B1-X4): +1 memoria, +1 ciclo, +1 until e +1 controllo dopo il ciclo: il ciclo della velocità scelta
@@ -191,7 +202,7 @@ def test_ogni_controllo_del_ciclo_ha_la_scelta_e_la_lettura_dopo_il_comando() ->
             parti = _disgiunti(e)
             if _nodo(UTENTE) in parti:
                 # 10.3.12 (audit 10.3.12, A1-N1): nei cicli delle allerte SCELTA salvo la velocità memorizzata
-                salvo = parti[2] in [_nodo(_scelta_salvo(x)) for x in CODICI]
+                salvo = parti[2] in [_nodo(_scelta_salvo(x)) for x in CODICI] + [_nodo(s) for s in _salvo_delle_allerte()]
                 assert parti[1] == _nodo(UTENTE) and (parti[2] == _nodo(SCELTA) or salvo), testo[:300]
                 if salvo:
                     conti[f"salvo_{file}"] = conti.get(f"salvo_{file}", 0) + 1
@@ -228,7 +239,8 @@ def test_nessun_controllo_con_la_lettura_di_prima_del_comando() -> None:
         testo = (PKG / nome).read_text(encoding="utf-8")
         # 10.3.12 (audit 10.3.12, A1-N1): nei 48 controlli dei cicli delle allerte dopo UTENTE c'è SCELTA_SALVO;
         # 10.3.13 (audit B1-N1): + 40 dei cicli del riavvio degli Inquinanti (SCELTA salvo la Velocità 0)
-        salvo = sum(testo.count(f" and {FRESCA} or {UTENTE} or {_scelta_salvo(x)}") for x in CODICI)
+        salvo = sum(testo.count(f" and {FRESCA} or {UTENTE} or {_scelta_salvo(x)}") for x in CODICI) + sum(
+            testo.count(f" and {FRESCA} or {UTENTE} or {s}") for s in _salvo_delle_allerte())
         assert salvo == (88 if nome == "vmc_master_automazione.txt" else 0), (nome, salvo)
         zero = testo.count(DOPO_RAGGIUNTA_ZERO)
         assert zero == (37 if nome == "vmc_master_automazione.txt" else 0), (nome, zero)
@@ -274,7 +286,7 @@ async def test_a1r2_la_scelta_della_velocita_di_prima_ferma_ogni_ciclo(hass: Hom
     for nome in ("vmc_master_automazione.txt", "vmc_master.yaml"):
         for ruolo, testo in _controlli(nome):
             hass.states.async_set(SCELTE, f"00002|{ora + 3.0}|scheda")
-            if _scelta_salvo("00002") in testo:   # 10.3.12 (audit 10.3.12, A1-N1)
+            if _scelta_salvo("00002") in testo or any(s in testo for s in _salvo_delle_allerte() if "'00002'," in s):   # 10.3.12 (audit 10.3.12, A1-N1)
                 allerte += 1
                 if _esito(hass, ruolo, testo, _variabili("Velocità 2", ora)):
                     sbagliati.append(("scelta della velocità memorizzata ferma il ciclo dell'allerta", nome, testo[:120]))
@@ -437,7 +449,8 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
         # A1-R2: VMC di nuovo alla velocità di prima del comando, scelta dell'utente dopo il comando
         imposta({LETTURA: "Velocità 2", STATUS: "unavailable", SCELTE: f"00002|{ora + 3.0}|scheda"})
         # 10.3.12 (audit 10.3.12, A1-N1): il ciclo dell'allerta che ha memorizzato la Velocità 2 non si ferma
-        assert ferma(f, _variabili("Velocità 2", ora)) is not (_scelta_salvo("00002") in f.sorgente), f.__name__
+        salvo_2 = _scelta_salvo("00002") in f.sorgente or any(s in f.sorgente for s in _salvo_delle_allerte() if "'00002'," in s)
+        assert ferma(f, _variabili("Velocità 2", ora)) is not salvo_2, f.__name__
         imposta({SCELTE: f"00002|{ora}|lettura"})
         assert not ferma(f, _variabili("Velocità 2", ora)), f.__name__
         if UTENTE not in f.sorgente:

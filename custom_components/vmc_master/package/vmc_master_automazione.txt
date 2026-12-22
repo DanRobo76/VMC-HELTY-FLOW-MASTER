@@ -29751,7 +29751,8 @@ actions:
                 {%- set ru = namespace(t=0) -%}{%- for x in (r if r | length == 8 else []) -%}{%- if ts >= x | float(0) > ru.t -%}{%- set ru.t = x | float(0) -%}{%- endif -%}{%- endfor -%}
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
                 {%- set q6 = namespace(cambiata=false) -%}
-                {%- if ns.da_zero and s[0] == '00001' and r | length == 8 and r[1] | float(0) < ts
+                {%- set fine = [as_timestamp(states.sensor.vmc_master_alert_monitoraggio_co2.last_changed, 0), as_timestamp(states.sensor.vmc_master_alert_monitoraggio_voc.last_changed, 0)] | max -%}
+                {%- if ns.da_zero and s[0] == '00001' and r | length == 8 and r[1] | float(0) < ts and ts < [fine, fine | round(1)] | min
                       and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on') -%}
                   {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
                     {%- set x = e.split('@') -%}
@@ -29778,8 +29779,9 @@ actions:
               non la Velocità 1 o la Free Cool./Heat. con la Free Cool./Heat. sospesa o la Velocità 1 imposta da un
               altro ramo), e il tasto di ogni altra velocità, anche la Velocità 0 (decisione del proprietario del
               16-12-2026, punto 13: la stessa regola per tutte le allerte); con l'allerta partita da VMC ferma anche il
-              tasto della Velocità 1 premuto subito dopo il tasto di un'altra velocità (anche la Velocità 0), mai letti
-              tutti e due perché la VMC li esegue fra due letture (lo stesso controllo dei tasti in viaggio del Punto QC6,
+              tasto della Velocità 1 premuto durante l'allerta subito dopo il tasto di un'altra velocità (anche la
+              Velocità 0), mai letti tutti e due perché la VMC li esegue fra due letture (non nell'attesa della fine,
+              dove la Velocità 1 scelta resta già senza un comando, passo qui sotto; lo stesso controllo dei tasti in viaggio del Punto QC6,
               scelta A, variabile «qc6» del passo della Spia Velocità 1 Inquinanti: la Velocità 1 con la VMC a un'altra
               velocità è una velocità cambiata, memorizzata e mantenuta anche a fine allerta; con «qc6» = 'B' questo caso
               va tolto) [Foglio Logiche E6, E7 NOTA 1] (vuota: nessun tasto da tenere)
