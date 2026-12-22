@@ -184,8 +184,10 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
     # (g8-c2: memoria Inquinanti Velocità 1 di QC6 accesa e le altre memorie spente; g8-c3: memoria del Lim. Δ PdR della
     # scelta di prima accesa con la Velocità 0 durante il PdR (QC1) e le altre spente; g8-d2: ripresa in Free annullata
     # dalla Velocità 0 all'avvio degli Inquinanti con la Free sospesa); giro 9 (g9-c2, QC2 proposta A): +1 turn_on e
-    # +2 turn_off, i passi nuovi di QC2 che accendono la memoria della scelta fatta prima e spengono le altre
-    for servizio, quante in (("turn_on", 588), ("turn_off", 594), ("toggle", 0)):
+    # +2 turn_off, i passi nuovi di QC2 che accendono la memoria della scelta fatta prima e spengono le altre; giro 10
+    # (g10-f, D-F6 e QF4 = A): +8 turn_off, le spie del Black-Out spente dal passo della velocità di fine allerta negli 8
+    # rami del ripristino
+    for servizio, quante in (("turn_on", 588), ("turn_off", 602), ("toggle", 0)):
         assert motore_oggi.count(f"'input_boolean.{servizio}'") == quante
         assert motore.count(f"'nativa_prova.{servizio}'") == quante
 

@@ -107,8 +107,11 @@ from .traduci_jinja import NonTraducibile
 # 10.3.15 giro 9 (g9-c1): + 1 da m0412 (``arrivo_comando_gia_letto`` del Registro Comandi e Scelte, modello nuovo).
 # Unione del giro 9 (Registro, QC2, QC5, G4, Free con il comando dell'avviso in viaggio): i modelli nuovi spostano gli
 # indici (stessi 17 modelli instradati).
+# 10.3.15 giro 10 (g10-f, D-F6/QF4 e D-F2): + 9 modelli nuovi (5 del passo della velocità di fine allerta del
+# ripristino, 4 dell'attesa dalla scelta degli Inquinanti) prima di m0875: gli ultimi 4 indici salgono di 9 (stessi 17
+# modelli instradati).
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0413", "m0422", "m0426", "m0427", "m0432", "m0434", "m0436",
-              "m0457", "m0474", "m0875", "m1033", "m1037", "m1217"]
+              "m0457", "m0474", "m0884", "m1042", "m1046", "m1226"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
