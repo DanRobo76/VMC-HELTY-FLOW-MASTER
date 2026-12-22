@@ -70,7 +70,7 @@ Automazioni e script validati
    22710  states
     5511  is_state
     3751  now
-    2602  as_timestamp
+    2604  as_timestamp
      802  state_attr
      270  strptime
      129  namespace
@@ -82,11 +82,11 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 30755
+  totale: 30757
   per tipo di lettura:
      22308  states()
       5415  is_state()
-      2030  states.dominio.oggetto
+      2032  states.dominio.oggetto
        800  state_attr()
        182  expand()
         10  device_name()
@@ -94,7 +94,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      18640  condizione
      10383  trigger
-       935  variabili
+       937  variabili
        229  pausa
        206  bersaglio del servizio
        192  dati del servizio
@@ -103,7 +103,7 @@ Letture nei modelli (entity_id costante)
          9  nome del servizio
   per entità letta:
      15906  aiutanti: input_boolean
-      7208  altre entità del package: template sensor
+      7210  altre entità del package: template sensor
       2724  altre entità del package: sensor tcp
       2285  aiutanti: input_number
       1236  aiutanti: input_text
@@ -832,11 +832,11 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 2065  (context=11; last_changed=1317; last_reported=737)
+  usi: 2067  (context=11; last_changed=1319; last_reported=737)
        990  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
        715  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
        102  last_changed in variabili: s.last_changed
-        78  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
+        80  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
         28  last_changed in condizione: vel.last_changed
         21  last_changed in bersaglio del servizio: trigger.to_state.last_changed
         20  last_reported in pausa: states.<dominio>.<oggetto>.last_reported
@@ -890,8 +890,8 @@ Contesto e istanti
         29  last_changed: sensor.vmc_master_punto_di_rugiada_verifica_confronto
         25  last_changed: sensor.vmc_master_congelamento_verifica_soglia
         14  last_changed: input_boolean.vmc_master_spia_umidita_velocita_0
-        13  last_changed: sensor.vmc_master_alert_monitoraggio_co2
-        13  last_changed: sensor.vmc_master_alert_monitoraggio_voc
+        14  last_changed: sensor.vmc_master_alert_monitoraggio_co2
+        14  last_changed: sensor.vmc_master_alert_monitoraggio_voc
         11  context: (da trigger o da una variabile)
         11  last_changed: input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0
         10  last_changed: input_number.vmc_master_fase_riallineamento_al_riavvio
