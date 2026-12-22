@@ -223,7 +223,8 @@ def test_n1_forma_dei_cicli_delle_allerte() -> None:
             assert all(t.count(SCELTA_DOPO) == 1 + zero_free for t in testi), c["ids"]
         else:
             assert c["ids"][0].startswith("PdR Vel. 0 con Spia Free"), c["ids"]
-            assert all(f" or {SCELTA_DOPO} or " in t for t in testi), c["ids"]
+            # 10.3.15 giro 13 (g13-c): salvo la Velocità 0, la velocità dell'allerta [Foglio Logiche F6]
+            assert all(f" or {_scelta_salvo('00000')} or " in t for t in testi), c["ids"]
     assert conti == {"congelamento": 8, "delta": 8, "pdr": 10}
     assert sum(c["fine"].count(ZERO_FREE_SOSPESA) for c in allerte) == 1
     assert {f: sorted(_memorizzata(c) or "" for c in allerte if c["famiglia"] == f) for f in conti} == {

@@ -339,7 +339,8 @@ async def test_d1_motore_nativo_letta_dopo_il_comando(hass: HomeAssistant, freez
     # 10.3.15 giro 7 (D-G2, Foglio D6 e A29): +2, l'until e la condizione negata del ciclo dell'avvio del Δ Temp. dalla
     # Velocità 0, diventati distinti con l'uscita della Velocità 0 scelta con la Free Cool./Heat. sospesa
     # 10.3.15 giro 10 (QF4 = A, D-F6): +1, l'until del ciclo della velocità di fine allerta, uguale negli 8 rami del ripristino dopo il Black-Out (un modello solo)
-    assert len(modelli) == 125, len(modelli)
+    # 10.3.15 giro 13 (g13-c): +2, l'until e la condizione negata dei 2 cicli «PdR Vel. 0 con Spia Free» (testo nuovo)
+    assert len(modelli) == 127, len(modelli)
     assert sum(f.sorgente.startswith("{{ ([0, ") for f in modelli) == 7
     adesso = T0.timestamp()
 
