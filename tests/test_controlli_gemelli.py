@@ -660,7 +660,10 @@ CLASSE_A = {
     # velocità di avvio è quella della velocità scelta prima (``qc2_velocita_scelta_prima``) o la Velocità 0: lo stesso
     # testo nei 7 rami, ma nelle copie speciali (Velocità 1 con la sua opzione «Selettore == Velocità 1», Free Cooling con
     # il ramo «then») cade in posti diversi da quelli delle copie normali
-    "[ramo d'azione] Umidità ON Vel. X": 26,
+    # 10.3.15 giro 11 (g11-c, G5 al bordo dei 4 secondi, Foglio A21): 26 -> 29, il ramo «Umidità ON Vel. 0» ha una
+    # condizione in più nel passo del riavvio alla velocità di avvio (Velocità 0 scelta dopo un'altra velocità tenuta 4
+    # secondi la cui memoria non è scattata): regola della sola Velocità 0, senza gemelli nelle altre velocità
+    "[ramo d'azione] Umidità ON Vel. X": 29,
     "[opzioni annidate] automazione «inquinanti_co2_voc_on»: «Caso Velocità 0 con PdR su Velocità 1 o Spia Inquinanti "
     "su Velocità 1»": 5,
     # 10.3.15 (punto 1): l'opzione Velocità 0 ha una condizione in più (l'arrivo di un comando degli Inquinanti in
