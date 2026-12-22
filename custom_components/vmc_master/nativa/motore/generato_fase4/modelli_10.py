@@ -9,6 +9,27 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
+def m1015(c, V):
+    # {{ is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and (is_state('in...
+    _o = []
+    _o.append(J.testo((c.is_state(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), 'on') and (c.is_state(c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), 'on') or c.is_state(c.N('select.vmc_master_speed_umidita'), 'Velocità 0')))))
+    return ''.join(_o)
+
+
+def m1016(c, V):
+    # {{ not memoria_umidita_gia_uguale }}
+    _o = []
+    _o.append(J.testo((not V['memoria_umidita_gia_uguale'])))
+    return ''.join(_o)
+
+
+def m1017(c, V):
+    # {{ not (states('input_select.vmc_master_speed_umidita') == states('sensor.vmc_master_st...
+    _o = []
+    _o.append(J.testo((not (((((c.states(c.N('select.vmc_master_speed_umidita')) == c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))) and c.is_state(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), 'off')) and (c.states(c.N('sensor.vmc_master_alert_monitoraggio_umidita')) != 'Allerta')) and (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0')), 'last_changed'), 0) > (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia')), 'last_changed'), 0) + 1))) and (J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0')), 'last_changed'), 0) < (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia')), 'last_changed'), 0) + 1))))))
+    return ''.join(_o)
+
+
 def m1018(c, V):
     # {{ umidita_velocita_di_avvio != 'nulla' }}
     _o = []
