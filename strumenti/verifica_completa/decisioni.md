@@ -408,8 +408,10 @@ uguali con e senza la memoria).
 
 Regola delle domande nuove: vince la lettura piu' letterale; alla pari quella che il codice fa gia'; se Home Assistant
 non distingue due situazioni che il Foglio tratta in due modi, valgono le due (come QC7 e QC8 del giro 10).
-Conti sui grezzi dei giri 9-11 (72 file, 80.510 grezzi; prima = modello di cfce72d sui 61 file in comune, 76.935
-grezzi): giusti 69.800 -> 70.458, **658 grezzi = 163 id da sbagliato a giusto, 0 da giusto a sbagliato**.
+Conti sui grezzi dei giri 9-11 (72 file, 80.510 grezzi; prima = modello di cfce72d, dopo = questo, con QF9 = B e QC8 =
+C: le due lettere nuove non cambiano nessun esito, vedi sotto): giusti 73.038 -> 73.697, **659 grezzi = 163 id da
+sbagliato a giusto, 0 da giusto a sbagliato**. Non rivalutati (tempo): `g9-f-scratch/dopo`, `g9-f-scratch/prima`,
+`g11-f-scratch/prima_proxy`.
 - **QF7 = C** (A23; rapporto g11-f par. 2b): taglio con il comando d'avvio ancora in viaggio. A = situazione di QF4
   (come prima), B = avvio durante il Black-Out (QF5), C = tutte e due. Decide 694 grezzi (93 id): 84 Inquinanti
   `F|S|CO2|s0|...|18.0-21.6` in cui il codice fa B (sbagliati con A; con A non si correggono senza rompere i 73
