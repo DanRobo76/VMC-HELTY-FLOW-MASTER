@@ -22130,9 +22130,8 @@ actions:
                     action: input_boolean.turn_off
                   - alias: >-
                       Velocità 0 scelta, PdR Off su tutte le Velocità e Free Heating/Cooling non programmato: memoria
-                      degli Inquinanti come per la Velocità 0 scelta durante l'allerta (Velocità 1 con il ritorno a
-                      Velocità 0 alla fine dell'allerta), così l'avvio dell'allerta comanda la Velocità 1 senza
-                      spegnere il ritorno a Velocità 0 (come nei rami «Black-Out Off»)
+                      degli Inquinanti come per la Velocità 0 scelta durante l'allerta (ritorno a Velocità 0 alla fine
+                      dell'allerta), come allo scadere dell'attesa del ripristino
                     if:
                       - condition: template
                         value_template: >-

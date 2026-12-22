@@ -166,7 +166,8 @@ async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
     # un elenco)
     # Unione del giro 11 (g11-f): +1 is_state, la condizione nuova «Velocità scelta dall'utente prima del ripristino»
     # degli 8 rami del Black-Out (m0682, spie delle allerte prese da un elenco); già così su cfce72d (contato dal giro 12)
-    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 14}
+    # 10.3.15 giro 13 (g13-f2): is_state + 1 (m0684, la spia del Black-Out della velocità scelta con un nome calcolato)
+    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 15}
     assert "c.timer." not in modelli
 
     # nient'altro: tolte le differenze contate, il testo è lo stesso
