@@ -643,7 +643,7 @@ def m0379(c, V):
                 for v_t_2, v_loop_2 in J.LoopContext(V['letture'], J.Indefinito):
                     if ((J.attributo(v_loop_2, 'index0') != J.elemento(v_e_1, 0)) and (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) >= J.f_round(V['latenza'], 1))):
                         J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
-            if ((V['latenza'] < 0) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= 10)):
+            if ((V['latenza'] < 0) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= 8)):
                 for v_t_2, v_loop_2 in J.LoopContext(V['letture'], J.Indefinito):
                     if ((J.attributo(v_loop_2, 'index0') != J.elemento(v_e_1, 0)) and (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) > 0)):
                         J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)

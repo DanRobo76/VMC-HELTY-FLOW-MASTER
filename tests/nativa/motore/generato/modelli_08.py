@@ -961,7 +961,7 @@ def m0793(c, V):
     v_c = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultimi_comandi_automazione')), 'split'), '|')
     v_q6 = J.namespace(cambiata=False)
     v_fine = J.f_max([J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_alert_monitoraggio_co2')), 'last_changed'), 0), J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_alert_monitoraggio_voc')), 'last_changed'), 0)])
-    if (((((J.attributo(J.leggi(v_ns, 'ns'), 'da_zero') and (J.elemento(J.leggi(v_s, 's'), 0) == '00001')) and (J.f_length(J.leggi(v_r, 'r')) == 8)) and (J.f_float(J.elemento(J.leggi(v_r, 'r'), 1), 0) < J.leggi(v_ts, 'ts'))) and (J.leggi(v_ts, 'ts') < J.f_min([J.leggi(v_fine, 'fine'), J.f_round(J.leggi(v_fine, 'fine'), 1)]))) and c.is_state(c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), 'on')):
+    if (((((((V['qc6'] == 'A') and J.attributo(J.leggi(v_ns, 'ns'), 'da_zero')) and (J.elemento(J.leggi(v_s, 's'), 0) == '00001')) and (J.f_length(J.leggi(v_r, 'r')) == 8)) and (J.f_float(J.elemento(J.leggi(v_r, 'r'), 1), 0) < J.leggi(v_ts, 'ts'))) and (J.leggi(v_ts, 'ts') < J.f_min([J.leggi(v_fine, 'fine'), J.f_round(J.leggi(v_fine, 'fine'), 1)]))) and c.is_state(c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), 'on')):
         for v_e_1 in J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), slice(1, None, None)):
             v_x_1 = J.MANCANTE
             v_x_1 = J.chiama(J.attributo(v_e_1, 'split'), '@')

@@ -55,7 +55,7 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 5534 in tutto, 1312 testi distinti
+  modelli: 5534 in tutto, 1314 testi distinti
     2718  condizione
     1224  variabili
      603  pausa
@@ -67,7 +67,7 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22721  states
+   22725  states
     5512  is_state
     3753  now
     2609  as_timestamp
@@ -82,9 +82,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 30770
+  totale: 30774
   per tipo di lettura:
-     22319  states()
+     22323  states()
       5415  is_state()
       2033  states.dominio.oggetto
        801  state_attr()
@@ -92,7 +92,7 @@ Letture nei modelli (entity_id costante)
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     18643  condizione
+     18647  condizione
      10383  trigger
        947  variabili
        229  pausa
@@ -106,7 +106,7 @@ Letture nei modelli (entity_id costante)
       7212  altre entità del package: template sensor
       2727  altre entità del package: sensor tcp
       2285  aiutanti: input_number
-      1243  aiutanti: input_text
+      1247  aiutanti: input_text
        820  altre entità del package: template binary_sensor
        294  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -431,11 +431,11 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1234  (states()=1232; states.dominio.oggetto=2)
-      per posizione: azioni=209; condizione=964; trigger=61
+    letture: 1238  (states()=1236; states.dominio.oggetto=2)
+      per posizione: azioni=209; condizione=968; trigger=61
       states.dominio.oggetto: last_changed=2
       usi del valore letto:
-          1185  states() .split('|')
+          1189  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()

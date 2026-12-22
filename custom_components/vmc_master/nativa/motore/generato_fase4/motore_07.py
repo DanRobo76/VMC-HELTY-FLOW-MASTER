@@ -16,23 +16,36 @@ from .motore_01 import (
     k0081, k0199, k0200, k0206, k0207, k0209, k0210, k0212, k0213, k0215,
     k0216, k0220, k0221, k0226, k0227, k0232, k0233, k0234, k0240, k0244,
     k0247, k0250, k0253, k0264, k0277, k0618, k0619, k0620, k0624, k0626,
-    k0628, k0630, k0632, k0634, k0636, k0779, k0780, k0781, k0782, k0783,
-    k0787, k0788, k0792, k0793, k0797, k0798, k0802, k0803, k0807, k0808,
-    k0812, k0813, k0819, k0820, k0821, k0822, k0823, k0824, k0825, k0826,
-    k0827, k0828, k0829, k0830, k0831, k0832, k0833, k0834, k0835, k0836,
-    k0837, k0838, k0839, k0840, k0841, k0842, k0843, k0844, k0845, k0846,
-    k0847, k0848, k0849, k0850, k0851, k0852, k0853, k0854, k0855, k0856,
-    k0857, k0858, k0859, k0860, k0861, k0862, k0863, k0864, k0865, k0866,
-    k0867, k0868, k0869, k0870, k0871, k0872, k0873, k0874, k0875, k0876,
-    k0877, k0878, k0879, k0880, k0881, k0884, k0886, k0888, k0889, k0892,
-    k0894, k0897, k0900, k0903, k0906, k0909, k0923, k0924,
+    k0628, k0630, k0632, k0634, k0636, k0781, k0782, k0783, k0784, k0785,
+    k0789, k0790, k0794, k0795, k0799, k0800, k0804, k0805, k0809, k0810,
+    k0814, k0815, k0821, k0822, k0823, k0824, k0825, k0826, k0827, k0828,
+    k0829, k0830, k0831, k0832, k0833, k0834, k0835, k0836, k0837, k0838,
+    k0839, k0840, k0841, k0842, k0843, k0844, k0845, k0846, k0847, k0848,
+    k0849, k0850, k0851, k0852, k0853, k0854, k0855, k0856, k0857, k0858,
+    k0859, k0860, k0861, k0862, k0863, k0864, k0865, k0866, k0867, k0868,
+    k0869, k0870, k0871, k0872, k0873, k0874, k0875, k0876, k0877, k0878,
+    k0879, k0880, k0881, k0882, k0883, k0886, k0888, k0890, k0891, k0894,
+    k0896, k0899, k0902, k0905, k0908, k0911, k0925, k0926,
 )
 from .motore_08 import (
-    s1802, s1803, s1806, s1809, s1812, s1865, s1918, s1971, s2024, s2077,
+    s1801, s1803, s1806, s1809, s1812, s1865, s1918, s1971, s2024, s2077,
 )
 from .motore_09 import (
     s2305,
 )
+
+
+async def s1508(r):
+    # automazione Automazione VMC Master > 8 choose 196 > 2 choose 0 > 4 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
+async def s1509(r):
+    # automazione Automazione VMC Master > 8 choose 196 > 2 choose 0 > 5 then
+    c, V = r.c, r.V
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0561)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s1510(r):
@@ -51,16 +64,16 @@ async def s1512(r):
     # automazione Automazione VMC Master > 8 choose 196 > 2 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0780, )):
+    if r.prova((k0782, )):
         await r.sotto(s1513)
     r.verifica()
-    if r.prova((k0781, )):
+    if r.prova((k0783, )):
         await r.sotto(s1515)
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 1, e salvo la scelta della Velocità 1, la velocità dell'allerta, che non cambia la memoria, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche D6, A27]")
     r.verifica()
-    await r.ripeti_finche(s1516, (k0782, ))
+    await r.ripeti_finche(s1516, (k0784, ))
     r.verifica()
-    if r.prova((k0783, )):
+    if r.prova((k0785, )):
         await r.sotto(s1518)
     else:
         await r.sotto(s1519)
@@ -70,10 +83,10 @@ async def s1513(r):
     # automazione Automazione VMC Master > 8 choose 196 > 2 choose 1 > 0 then
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0779, )):
+    if r.prova((k0781, )):
         await r.sotto(s1514)
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m1031)})
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m1032)})
+    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m1033)})
+    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m1034)})
 
 
 async def s1514(r):
@@ -126,9 +139,9 @@ async def s1520(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore')]})
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 1, e salvo la scelta della Velocità 1, la velocità dell'allerta, che non cambia la memoria, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche D6, A27]")
     r.verifica()
-    await r.ripeti_finche(s1521, (k0787, ))
+    await r.ripeti_finche(s1521, (k0789, ))
     r.verifica()
-    if r.prova((k0788, )):
+    if r.prova((k0790, )):
         await r.sotto(s1523)
     else:
         await r.sotto(s1524)
@@ -171,9 +184,9 @@ async def s1525(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore')]})
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 1, e salvo la scelta della Velocità 1, la velocità dell'allerta, che non cambia la memoria, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche D6, A27]")
     r.verifica()
-    await r.ripeti_finche(s1526, (k0792, ))
+    await r.ripeti_finche(s1526, (k0794, ))
     r.verifica()
-    if r.prova((k0793, )):
+    if r.prova((k0795, )):
         await r.sotto(s1528)
     else:
         await r.sotto(s1529)
@@ -216,9 +229,9 @@ async def s1530(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore')]})
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 1, e salvo la scelta della Velocità 1, la velocità dell'allerta, che non cambia la memoria, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche D6, A27]")
     r.verifica()
-    await r.ripeti_finche(s1531, (k0797, ))
+    await r.ripeti_finche(s1531, (k0799, ))
     r.verifica()
-    if r.prova((k0798, )):
+    if r.prova((k0800, )):
         await r.sotto(s1533)
     else:
         await r.sotto(s1534)
@@ -261,9 +274,9 @@ async def s1535(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore')]})
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 1, e salvo la scelta della Velocità 1, la velocità dell'allerta, che non cambia la memoria, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche D6, A27]")
     r.verifica()
-    await r.ripeti_finche(s1536, (k0802, ))
+    await r.ripeti_finche(s1536, (k0804, ))
     r.verifica()
-    if r.prova((k0803, )):
+    if r.prova((k0805, )):
         await r.sotto(s1538)
     else:
         await r.sotto(s1539)
@@ -306,9 +319,9 @@ async def s1540(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore')]})
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 1, e salvo la scelta della Velocità 1, la velocità dell'allerta, che non cambia la memoria, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche D6, A27]")
     r.verifica()
-    await r.ripeti_finche(s1541, (k0807, ))
+    await r.ripeti_finche(s1541, (k0809, ))
     r.verifica()
-    if r.prova((k0808, )):
+    if r.prova((k0810, )):
         await r.sotto(s1543)
     else:
         await r.sotto(s1544)
@@ -351,9 +364,9 @@ async def s1545(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore')]})
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 1, e salvo la scelta della Velocità 1, la velocità dell'allerta, che non cambia la memoria, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche D6, A27]")
     r.verifica()
-    await r.ripeti_finche(s1546, (k0812, ))
+    await r.ripeti_finche(s1546, (k0814, ))
     r.verifica()
-    if r.prova((k0813, )):
+    if r.prova((k0815, )):
         await r.sotto(s1548)
     else:
         await r.sotto(s1549)
@@ -392,7 +405,7 @@ async def s1549(r):
 async def s1550(r):
     # automazione Automazione VMC Master > 8 choose 197
     c, V = r.c, r.V
-    r.variabili({'fasce_dentro_l_allerta': Modello(M.m1056)}, alias="Fasce del Calendario iniziate e finite durante il Δ Temp. (la Fascia non parte durante l'allerta, quindi la sua Spia è rimasta spenta): di oggi e, con l'allerta iniziata prima della mezzanotte, anche dei giorni prima (fino a 7 giorni, con gli orari validi del giorno: le Fasce non attraversano la mezzanotte), salvo con una Fascia di oggi in corso (decide la Fascia in corso)")
+    r.variabili({'fasce_dentro_l_allerta': Modello(M.m1058)}, alias="Fasce del Calendario iniziate e finite durante il Δ Temp. (la Fascia non parte durante l'allerta, quindi la sua Spia è rimasta spenta): di oggi e, con l'allerta iniziata prima della mezzanotte, anche dei giorni prima (fino a 7 giorni, con gli orari validi del giorno: le Fasce non attraversano la mezzanotte), salvo con una Fascia di oggi in corso (decide la Fascia in corso)")
     r.verifica()
     if r.prova((k0618, )):
         await r.sotto(s1551)
@@ -401,26 +414,26 @@ async def s1550(r):
         await r.sotto(s1552)
     else:
         await r.sotto(s1553)
-    r.variabili({'vel_fine_delta': Modello(M.m0001), 'memoria_inquinanti_fine_delta': Modello(M.m1057)}, alias='Velocità letta a fine allerta Δ Temp. e memoria Inquinanti della stessa velocità')
+    r.variabili({'vel_fine_delta': Modello(M.m0001), 'memoria_inquinanti_fine_delta': Modello(M.m1059)}, alias='Velocità letta a fine allerta Δ Temp. e memoria Inquinanti della stessa velocità')
     r.verifica()
-    if r.prova((k0821, )):
+    if r.prova((k0823, )):
         await r.sotto(s1555)
     r.verifica()
-    if r.prova((k0822, )):
+    if r.prova((k0824, )):
         await r.sotto(s1558)
-    elif r.prova((k0823, )):
-        await r.sotto(s1564)
-    elif r.prova((k0824, )):
-        await r.sotto(s1571)
     elif r.prova((k0825, )):
-        await r.sotto(s1578)
+        await r.sotto(s1564)
     elif r.prova((k0826, )):
-        await r.sotto(s1585)
+        await r.sotto(s1571)
     elif r.prova((k0827, )):
-        await r.sotto(s1592)
+        await r.sotto(s1578)
     elif r.prova((k0828, )):
-        await r.sotto(s1599)
+        await r.sotto(s1585)
     elif r.prova((k0829, )):
+        await r.sotto(s1592)
+    elif r.prova((k0830, )):
+        await r.sotto(s1599)
+    elif r.prova((k0831, )):
         await r.sotto(s1606)
 
 
@@ -461,10 +474,10 @@ async def s1555(r):
     # automazione Automazione VMC Master > 8 choose 197 > 4 then
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0819, )):
+    if r.prova((k0821, )):
         await r.sotto(s1556)
     r.verifica()
-    if r.prova((k0820, )):
+    if r.prova((k0822, )):
         await r.sotto(s1557)
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia'), c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore')]})
     r.verifica()
@@ -474,8 +487,8 @@ async def s1555(r):
 async def s1556(r):
     # automazione Automazione VMC Master > 8 choose 197 > 4 then > 0 then
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m1058)})
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m1059)})
+    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m1060)})
+    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m1061)})
 
 
 async def s1557(r):
@@ -989,12 +1002,12 @@ async def s1612(r):
 async def s1613(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_esterna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m1171)}, {'entity_id': [c.N('select.vmc_master_selected_temp_external_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m1173)}, {'entity_id': [c.N('select.vmc_master_selected_temp_external_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
-    if r.prova((k0834, )):
+    if r.prova((k0836, )):
         await r.sotto(s1614)
-    elif r.prova((k0833, )):
+    elif r.prova((k0835, )):
         await r.sotto(s1619)
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('select.vmc_master_selected_temp_external_entity'), c.N('input_text.vmc_master_last_temp_external_entity')]})
@@ -1004,20 +1017,20 @@ async def s1614(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_esterna > 2 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0830, )):
+    if r.prova((k0832, )):
         await r.sotto(s1615)
     r.verifica()
-    if r.prova((k0832, )):
+    if r.prova((k0834, )):
         await r.sotto(s1616)
     r.verifica()
-    if r.prova((k0833, )):
+    if r.prova((k0835, )):
         await r.sotto(s1618)
 
 
 async def s1615(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_esterna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m1172)}, {'entity_id': [c.N('select.vmc_master_selected_temp_external_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m1174)}, {'entity_id': [c.N('select.vmc_master_selected_temp_external_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_esterna')})
 
 
@@ -1026,38 +1039,38 @@ async def s1616(r):
     c, V = r.c, r.V
     await r.servizio('input_select.select_option', {'option': 'Aggiorna Elenco Entità Temperatura Esterna'}, {'entity_id': [c.N('select.vmc_master_selected_temp_external_entity')]})
     r.verifica()
-    if r.prova((k0831, )):
+    if r.prova((k0833, )):
         await r.sotto(s1617)
 
 
 async def s1617(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_esterna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_esterna'), 'title': Modello(M.m0933), 'message': "Aggiornare Manualmente l'Entità Temperatura Esterna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_esterna'), 'title': Modello(M.m0935), 'message': "Aggiornare Manualmente l'Entità Temperatura Esterna"})
 
 
 async def s1618(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_esterna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1176)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_external_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1178)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_external_entity')]})
 
 
 async def s1619(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_esterna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1176)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_external_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1178)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_external_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_esterna')})
 
 
 async def s1620(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m1179)}, {'entity_id': [c.N('select.vmc_master_selected_temp_internal_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m1181)}, {'entity_id': [c.N('select.vmc_master_selected_temp_internal_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
-    if r.prova((k0839, )):
+    if r.prova((k0841, )):
         await r.sotto(s1621)
-    elif r.prova((k0838, )):
+    elif r.prova((k0840, )):
         await r.sotto(s1626)
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('select.vmc_master_selected_temp_internal_entity'), c.N('input_text.vmc_master_last_temp_internal_entity')]})
@@ -1067,20 +1080,20 @@ async def s1621(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna > 2 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0835, )):
+    if r.prova((k0837, )):
         await r.sotto(s1622)
     r.verifica()
-    if r.prova((k0837, )):
+    if r.prova((k0839, )):
         await r.sotto(s1623)
     r.verifica()
-    if r.prova((k0838, )):
+    if r.prova((k0840, )):
         await r.sotto(s1625)
 
 
 async def s1622(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m1180)}, {'entity_id': [c.N('select.vmc_master_selected_temp_internal_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m1182)}, {'entity_id': [c.N('select.vmc_master_selected_temp_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_interna')})
 
 
@@ -1089,38 +1102,38 @@ async def s1623(r):
     c, V = r.c, r.V
     await r.servizio('input_select.select_option', {'option': 'Aggiorna Elenco Entità Temperatura Interna'}, {'entity_id': [c.N('select.vmc_master_selected_temp_internal_entity')]})
     r.verifica()
-    if r.prova((k0836, )):
+    if r.prova((k0838, )):
         await r.sotto(s1624)
 
 
 async def s1624(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_interna'), 'title': Modello(M.m0933), 'message': "Aggiornare Manualmente l'Entità Temperatura Interna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_interna'), 'title': Modello(M.m0935), 'message': "Aggiornare Manualmente l'Entità Temperatura Interna"})
 
 
 async def s1625(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1184)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1186)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_internal_entity')]})
 
 
 async def s1626(r):
     # script vmc_master_aggiorna_elenco_entita_temperatura_interna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1184)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1186)}, {'entity_id': [c.N('input_text.vmc_master_last_temp_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_temperatura_interna')})
 
 
 async def s1627(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m1187)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_external_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m1189)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_external_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
-    if r.prova((k0844, )):
+    if r.prova((k0846, )):
         await r.sotto(s1628)
-    elif r.prova((k0843, )):
+    elif r.prova((k0845, )):
         await r.sotto(s1633)
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('select.vmc_master_selected_humidity_external_entity'), c.N('input_text.vmc_master_last_humidity_external_entity')]})
@@ -1130,20 +1143,20 @@ async def s1628(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0840, )):
+    if r.prova((k0842, )):
         await r.sotto(s1629)
     r.verifica()
-    if r.prova((k0842, )):
+    if r.prova((k0844, )):
         await r.sotto(s1630)
     r.verifica()
-    if r.prova((k0843, )):
+    if r.prova((k0845, )):
         await r.sotto(s1632)
 
 
 async def s1629(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m1188)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_external_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m1190)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_external_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_esterna')})
 
 
@@ -1152,38 +1165,38 @@ async def s1630(r):
     c, V = r.c, r.V
     await r.servizio('input_select.select_option', {'option': 'Aggiorna Elenco Entità Umidità Esterna'}, {'entity_id': [c.N('select.vmc_master_selected_humidity_external_entity')]})
     r.verifica()
-    if r.prova((k0841, )):
+    if r.prova((k0843, )):
         await r.sotto(s1631)
 
 
 async def s1631(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_esterna'), 'title': Modello(M.m0933), 'message': "Aggiornare Manualmente l'Entità Umidità Esterna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_esterna'), 'title': Modello(M.m0935), 'message': "Aggiornare Manualmente l'Entità Umidità Esterna"})
 
 
 async def s1632(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1192)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_external_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1194)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_external_entity')]})
 
 
 async def s1633(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_esterna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1192)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_external_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1194)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_external_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_esterna')})
 
 
 async def s1634(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m1195)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_internal_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m1197)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_internal_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
-    if r.prova((k0849, )):
+    if r.prova((k0851, )):
         await r.sotto(s1635)
-    elif r.prova((k0848, )):
+    elif r.prova((k0850, )):
         await r.sotto(s1640)
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('select.vmc_master_selected_humidity_internal_entity'), c.N('input_text.vmc_master_last_humidity_internal_entity')]})
@@ -1193,20 +1206,20 @@ async def s1635(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0845, )):
+    if r.prova((k0847, )):
         await r.sotto(s1636)
     r.verifica()
-    if r.prova((k0847, )):
+    if r.prova((k0849, )):
         await r.sotto(s1637)
     r.verifica()
-    if r.prova((k0848, )):
+    if r.prova((k0850, )):
         await r.sotto(s1639)
 
 
 async def s1636(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m1196)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_internal_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m1198)}, {'entity_id': [c.N('select.vmc_master_selected_humidity_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_interna')})
 
 
@@ -1215,38 +1228,38 @@ async def s1637(r):
     c, V = r.c, r.V
     await r.servizio('input_select.select_option', {'option': 'Aggiorna Elenco Entità Umidità Interna'}, {'entity_id': [c.N('select.vmc_master_selected_humidity_internal_entity')]})
     r.verifica()
-    if r.prova((k0846, )):
+    if r.prova((k0848, )):
         await r.sotto(s1638)
 
 
 async def s1638(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_interna'), 'title': Modello(M.m0933), 'message': "Aggiornare Manualmente l'Entità Umidità Interna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_interna'), 'title': Modello(M.m0935), 'message': "Aggiornare Manualmente l'Entità Umidità Interna"})
 
 
 async def s1639(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1200)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1202)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_internal_entity')]})
 
 
 async def s1640(r):
     # script vmc_master_aggiorna_elenco_entita_umidita_interna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1200)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1202)}, {'entity_id': [c.N('input_text.vmc_master_last_humidity_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_umidita_interna')})
 
 
 async def s1641(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m1203)}, {'entity_id': [c.N('select.vmc_master_selected_co2_internal_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m1205)}, {'entity_id': [c.N('select.vmc_master_selected_co2_internal_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
-    if r.prova((k0854, )):
+    if r.prova((k0856, )):
         await r.sotto(s1642)
-    elif r.prova((k0853, )):
+    elif r.prova((k0855, )):
         await r.sotto(s1647)
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('select.vmc_master_selected_co2_internal_entity'), c.N('input_text.vmc_master_last_co2_internal_entity')]})
@@ -1256,20 +1269,20 @@ async def s1642(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0850, )):
+    if r.prova((k0852, )):
         await r.sotto(s1643)
     r.verifica()
-    if r.prova((k0852, )):
+    if r.prova((k0854, )):
         await r.sotto(s1644)
     r.verifica()
-    if r.prova((k0853, )):
+    if r.prova((k0855, )):
         await r.sotto(s1646)
 
 
 async def s1643(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m1204)}, {'entity_id': [c.N('select.vmc_master_selected_co2_internal_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m1206)}, {'entity_id': [c.N('select.vmc_master_selected_co2_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_co2_interna')})
 
 
@@ -1278,38 +1291,38 @@ async def s1644(r):
     c, V = r.c, r.V
     await r.servizio('input_select.select_option', {'option': 'Aggiorna Elenco Entità CO₂ Interna'}, {'entity_id': [c.N('select.vmc_master_selected_co2_internal_entity')]})
     r.verifica()
-    if r.prova((k0851, )):
+    if r.prova((k0853, )):
         await r.sotto(s1645)
 
 
 async def s1645(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_co2_interna'), 'title': Modello(M.m0933), 'message': "Aggiornare Manualmente l'Entità CO2 Interna"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_co2_interna'), 'title': Modello(M.m0935), 'message': "Aggiornare Manualmente l'Entità CO2 Interna"})
 
 
 async def s1646(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1208)}, {'entity_id': [c.N('input_text.vmc_master_last_co2_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1210)}, {'entity_id': [c.N('input_text.vmc_master_last_co2_internal_entity')]})
 
 
 async def s1647(r):
     # script vmc_master_aggiorna_elenco_entita_co2_interna > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1208)}, {'entity_id': [c.N('input_text.vmc_master_last_co2_internal_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1210)}, {'entity_id': [c.N('input_text.vmc_master_last_co2_internal_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_co2_interna')})
 
 
 async def s1648(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m1211)}, {'entity_id': [c.N('select.vmc_master_selected_notification_device')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m1213)}, {'entity_id': [c.N('select.vmc_master_selected_notification_device')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
-    if r.prova((k0860, )):
+    if r.prova((k0862, )):
         await r.sotto(s1649)
-    elif r.prova((k0859, )):
+    elif r.prova((k0861, )):
         await r.sotto(s1656)
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('select.vmc_master_selected_notification_device'), c.N('input_text.vmc_master_last_notification_device')]})
@@ -1319,20 +1332,20 @@ async def s1649(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0855, )):
+    if r.prova((k0857, )):
         await r.sotto(s1650)
     r.verifica()
-    if r.prova((k0858, )):
+    if r.prova((k0860, )):
         await r.sotto(s1651)
     r.verifica()
-    if r.prova((k0859, )):
+    if r.prova((k0861, )):
         await r.sotto(s1655)
 
 
 async def s1650(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m1212)}, {'entity_id': [c.N('select.vmc_master_selected_notification_device')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m1214)}, {'entity_id': [c.N('select.vmc_master_selected_notification_device')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica')})
 
 
@@ -1341,7 +1354,7 @@ async def s1651(r):
     c, V = r.c, r.V
     await r.servizio('input_select.select_option', {'option': 'Aggiorna Elenco Dispositivi per Invio Notifica'}, {'entity_id': [c.N('select.vmc_master_selected_notification_device')]})
     r.verifica()
-    if r.prova((k0857, )):
+    if r.prova((k0859, )):
         await r.sotto(s1652)
 
 
@@ -1349,7 +1362,7 @@ async def s1652(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0856, )):
+    if r.prova((k0858, )):
         await r.sotto(s1653)
     else:
         await r.sotto(s1654)
@@ -1358,37 +1371,37 @@ async def s1652(r):
 async def s1653(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 1 choose 0 > 1 then > 0 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica'), 'title': Modello(M.m0933), 'message': "Aggiornare Manualmente l'Entità Dispositivo di Notifica"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica'), 'title': Modello(M.m0935), 'message': "Aggiornare Manualmente l'Entità Dispositivo di Notifica"})
 
 
 async def s1654(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 1 choose 0 > 1 then > 0 else
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica'), 'title': Modello(M.m0933), 'message': "Nessun cellulare con l'app Home Assistant: installare l'app sul cellulare, accedere a Home Assistant e poi scegliere il cellulare nella finestra «Opzioni - Sensori da Selezionare», «Seleziona Dispositivo per Invio Notifica»"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica'), 'title': Modello(M.m0935), 'message': "Nessun cellulare con l'app Home Assistant: installare l'app sul cellulare, accedere a Home Assistant e poi scegliere il cellulare nella finestra «Opzioni - Sensori da Selezionare», «Seleziona Dispositivo per Invio Notifica»"})
 
 
 async def s1655(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1217)}, {'entity_id': [c.N('input_text.vmc_master_last_notification_device')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1219)}, {'entity_id': [c.N('input_text.vmc_master_last_notification_device')]})
 
 
 async def s1656(r):
     # script vmc_master_aggiorna_elenco_entita_notifica_dispositivo > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1217)}, {'entity_id': [c.N('input_text.vmc_master_last_notification_device')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1219)}, {'entity_id': [c.N('input_text.vmc_master_last_notification_device')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_dispositivo_notifica')})
 
 
 async def s1657(r):
     # script vmc_master_aggiorna_elenco_entita_media_player
     c, V = r.c, r.V
-    await r.servizio('input_select.set_options', {'options': Modello(M.m1220)}, {'entity_id': [c.N('select.vmc_master_selected_media_player_entity')]})
+    await r.servizio('input_select.set_options', {'options': Modello(M.m1222)}, {'entity_id': [c.N('select.vmc_master_selected_media_player_entity')]})
     await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
     r.verifica()
-    if r.prova((k0865, )):
+    if r.prova((k0867, )):
         await r.sotto(s1658)
-    elif r.prova((k0864, )):
+    elif r.prova((k0866, )):
         await r.sotto(s1665)
     await r.pausa(timedelta(days=0, seconds=3, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('select.vmc_master_selected_media_player_entity'), c.N('input_text.vmc_master_last_media_player_entity')]})
@@ -1398,20 +1411,20 @@ async def s1658(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0861, )):
+    if r.prova((k0863, )):
         await r.sotto(s1659)
     r.verifica()
-    if r.prova((k0863, )):
+    if r.prova((k0865, )):
         await r.sotto(s1660)
     r.verifica()
-    if r.prova((k0864, )):
+    if r.prova((k0866, )):
         await r.sotto(s1664)
 
 
 async def s1659(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('input_select.select_option', {'option': Modello(M.m1221)}, {'entity_id': [c.N('select.vmc_master_selected_media_player_entity')]})
+    await r.servizio('input_select.select_option', {'option': Modello(M.m1223)}, {'entity_id': [c.N('select.vmc_master_selected_media_player_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player')})
 
 
@@ -1420,7 +1433,7 @@ async def s1660(r):
     c, V = r.c, r.V
     await r.servizio('input_select.select_option', {'option': 'Aggiorna Elenco Media Player'}, {'entity_id': [c.N('select.vmc_master_selected_media_player_entity')]})
     r.verifica()
-    if r.prova((k0857, )):
+    if r.prova((k0859, )):
         await r.sotto(s1661)
 
 
@@ -1428,7 +1441,7 @@ async def s1661(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 1 choose 0 > 1 then
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0862, )):
+    if r.prova((k0864, )):
         await r.sotto(s1662)
     else:
         await r.sotto(s1663)
@@ -1437,25 +1450,25 @@ async def s1661(r):
 async def s1662(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 1 choose 0 > 1 then > 0 then
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player'), 'title': Modello(M.m0933), 'message': "Aggiornare Manualmente l'Entità Media Player"})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player'), 'title': Modello(M.m0935), 'message': "Aggiornare Manualmente l'Entità Media Player"})
 
 
 async def s1663(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 1 choose 0 > 1 then > 0 else
     c, V = r.c, r.V
-    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player'), 'title': Modello(M.m0933), 'message': 'Nessun media player in Home Assistant: aggiungere il media player (per esempio un altoparlante smart) a Home Assistant e poi sceglierlo nella finestra «Opzioni - Audio», «Seleziona Media Player»'})
+    await r.servizio('persistent_notification.create', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player'), 'title': Modello(M.m0935), 'message': 'Nessun media player in Home Assistant: aggiungere il media player (per esempio un altoparlante smart) a Home Assistant e poi sceglierlo nella finestra «Opzioni - Audio», «Seleziona Media Player»'})
 
 
 async def s1664(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1225)}, {'entity_id': [c.N('input_text.vmc_master_last_media_player_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1227)}, {'entity_id': [c.N('input_text.vmc_master_last_media_player_entity')]})
 
 
 async def s1665(r):
     # script vmc_master_aggiorna_elenco_entita_media_player > 2 choose 1
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m1225)}, {'entity_id': [c.N('input_text.vmc_master_last_media_player_entity')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m1227)}, {'entity_id': [c.N('input_text.vmc_master_last_media_player_entity')]})
     await r.servizio('persistent_notification.dismiss', {'notification_id': c.N('vmc_master_aggiorna_entita_media_player')})
 
 
@@ -1463,126 +1476,126 @@ async def s1666(r):
     # script vmc_master_notifica_errore_temp_esterna
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0866, )):
+    if r.prova((k0868, )):
         await r.sotto(s1667)
 
 
 async def s1667(r):
     # script vmc_master_notifica_errore_temp_esterna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1228), {'title': Modello(M.m1229), 'message': Modello(M.m1230)})
+    await r.servizio(Modello(M.m1230), {'title': Modello(M.m1231), 'message': Modello(M.m1232)})
 
 
 async def s1668(r):
     # script vmc_master_notifica_errore_temp_interna
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0866, )):
+    if r.prova((k0868, )):
         await r.sotto(s1669)
 
 
 async def s1669(r):
     # script vmc_master_notifica_errore_temp_interna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1228), {'title': Modello(M.m1229), 'message': Modello(M.m1232)})
+    await r.servizio(Modello(M.m1230), {'title': Modello(M.m1231), 'message': Modello(M.m1234)})
 
 
 async def s1670(r):
     # script vmc_master_notifica_errore_umidita_esterna
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0866, )):
+    if r.prova((k0868, )):
         await r.sotto(s1671)
 
 
 async def s1671(r):
     # script vmc_master_notifica_errore_umidita_esterna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1228), {'title': Modello(M.m1229), 'message': Modello(M.m1233)})
+    await r.servizio(Modello(M.m1230), {'title': Modello(M.m1231), 'message': Modello(M.m1235)})
 
 
 async def s1672(r):
     # script vmc_master_notifica_errore_umidita_interna
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0866, )):
+    if r.prova((k0868, )):
         await r.sotto(s1673)
 
 
 async def s1673(r):
     # script vmc_master_notifica_errore_umidita_interna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1228), {'title': Modello(M.m1229), 'message': Modello(M.m1234)})
+    await r.servizio(Modello(M.m1230), {'title': Modello(M.m1231), 'message': Modello(M.m1236)})
 
 
 async def s1674(r):
     # script vmc_master_notifica_errore_co2_interna
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0866, )):
+    if r.prova((k0868, )):
         await r.sotto(s1675)
 
 
 async def s1675(r):
     # script vmc_master_notifica_errore_co2_interna > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1228), {'title': Modello(M.m1229), 'message': Modello(M.m1235)})
+    await r.servizio(Modello(M.m1230), {'title': Modello(M.m1231), 'message': Modello(M.m1237)})
 
 
 async def s1676(r):
     # script vmc_master_notifica_cambio_filtro
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0866, )):
+    if r.prova((k0868, )):
         await r.sotto(s1677)
 
 
 async def s1677(r):
     # script vmc_master_notifica_cambio_filtro > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1228), {'title': Modello(M.m1229), 'message': Modello(M.m1236)})
+    await r.servizio(Modello(M.m1230), {'title': Modello(M.m1231), 'message': Modello(M.m1238)})
 
 
 async def s1678(r):
     # script vmc_master_notifica_velocita_0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0867, )):
+    if r.prova((k0869, )):
         await r.sotto(s1679)
 
 
 async def s1679(r):
     # script vmc_master_notifica_velocita_0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1228), {'title': Modello(M.m1229), 'message': Modello(M.m1237)})
+    await r.servizio(Modello(M.m1230), {'title': Modello(M.m1231), 'message': Modello(M.m1239)})
 
 
 async def s1680(r):
     # script vmc_master_notifica_velocita_diversa_da_0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0868, )):
+    if r.prova((k0870, )):
         await r.sotto(s1681)
 
 
 async def s1681(r):
     # script vmc_master_notifica_velocita_diversa_da_0 > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1228), {'title': Modello(M.m1229), 'message': Modello(M.m1237)})
+    await r.servizio(Modello(M.m1230), {'title': Modello(M.m1231), 'message': Modello(M.m1239)})
 
 
 async def s1682(r):
     # script vmc_master_notifica_errore_media_player
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0869, )):
+    if r.prova((k0871, )):
         await r.sotto(s1683)
 
 
 async def s1683(r):
     # script vmc_master_notifica_errore_media_player > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio(Modello(M.m1228), {'title': Modello(M.m1229), 'message': Modello(M.m1240)})
+    await r.servizio(Modello(M.m1230), {'title': Modello(M.m1231), 'message': Modello(M.m1242)})
 
 
 async def s1684(r):
@@ -1612,7 +1625,7 @@ async def s1687(r):
     # script vmc_master_azzera_booleans
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0870, )):
+    if r.prova((k0872, )):
         await r.sotto(s1688)
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_opzioni_accendi_spegni_avvisi_spia'), c.N('binary_sensor.vmc_master_spia_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1'), c.N('binary_sensor.vmc_master_spia_velocita_2'), c.N('binary_sensor.vmc_master_spia_velocita_3'), c.N('binary_sensor.vmc_master_spia_velocita_4'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling'), c.N('binary_sensor.vmc_master_spia_calendario_lunedi_1'), c.N('binary_sensor.vmc_master_spia_calendario_lunedi_2'), c.N('binary_sensor.vmc_master_spia_calendario_martedi_1'), c.N('binary_sensor.vmc_master_spia_calendario_martedi_2'), c.N('binary_sensor.vmc_master_spia_calendario_mercoledi_1'), c.N('binary_sensor.vmc_master_spia_calendario_mercoledi_2'), c.N('binary_sensor.vmc_master_spia_calendario_giovedi_1'), c.N('binary_sensor.vmc_master_spia_calendario_giovedi_2'), c.N('binary_sensor.vmc_master_spia_calendario_venerdi_1'), c.N('binary_sensor.vmc_master_spia_calendario_venerdi_2'), c.N('binary_sensor.vmc_master_spia_calendario_sabato_1'), c.N('binary_sensor.vmc_master_spia_calendario_sabato_2'), c.N('binary_sensor.vmc_master_spia_calendario_domenica_1'), c.N('binary_sensor.vmc_master_spia_calendario_domenica_2'), c.N('binary_sensor.vmc_master_spia_calendario_black_out'), c.N('binary_sensor.vmc_master_spia_calendario_comando_non_eseguito'), c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_congelamento_verifica_soglia_valore_spia'), c.N('binary_sensor.vmc_master_spia_velocita_0_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_1_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_2_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_3_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_4_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_congelamento'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_congelamento'), c.N('binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia'), c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_1'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_2'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_3'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_4'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_freecooling'), c.N('binary_sensor.vmc_master_avvio_home_assistant_in_corso_per_audio')]})
 
@@ -1773,21 +1786,21 @@ async def s1699(r):
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
     await r.servizio('motore_timer.start', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_panic_button')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_accendi_spegni_avvisi'), c.N('switch.vmc_master_notifica_status_vmc'), c.N('switch.vmc_master_notifica_audio'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc'), c.N('binary_sensor.vmc_master_avvio_home_assistant_in_corso_per_audio')]})
-    await r.attendi(M.m1243, timeout=timedelta(days=0, seconds=60, microseconds=0))
+    await r.attendi(M.m1245, timeout=timedelta(days=0, seconds=60, microseconds=0))
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]})
-    r.variabili({'delta_in_corso': Modello(M.m1244), 'congelamento_in_corso': Modello(M.m1245)})
+    r.variabili({'delta_in_corso': Modello(M.m1246), 'congelamento_in_corso': Modello(M.m1247)})
     await r.servizio(c.N('script.vmc_master_azzera_booleans'), {})
     r.verifica()
-    if r.prova((k0871, )):
+    if r.prova((k0873, )):
         await r.sotto(s1700)
     r.verifica()
-    if r.prova((k0872, )):
+    if r.prova((k0874, )):
         await r.sotto(s1701)
-    await r.attendi(M.m1248, timeout=timedelta(days=0, seconds=10, microseconds=0))
+    await r.attendi(M.m1250, timeout=timedelta(days=0, seconds=10, microseconds=0))
     r.verifica()
-    if r.prova((k0873, )):
+    if r.prova((k0875, )):
         await r.sotto(s1702)
     await r.servizio('motore_timer.cancel', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_panic_button')]})
 
@@ -1823,31 +1836,31 @@ async def s1704(r):
     await r.servizio('input_boolean.turn_off', None, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_comando_non_eseguito')]}, alias='Ogni avvio della Fascia decide di nuovo se il comando viene eseguito (Spia Comando non eseguito del Calendario OFF)')
     await r.pausa(timedelta(days=0, seconds=5, microseconds=0))
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
-    if not r.passo_condizione(k0874, 'Ritorno della VMC dopo un comando non eseguito: la Fascia riparte solo se la velocità della VMC non è cambiata nel frattempo (una velocità scelta, per esempio con il telecomando della VMC, si rispetta); controllo fatto dopo i 5 s, con le letture già aggiornate'):
+    if not r.passo_condizione(k0876, 'Ritorno della VMC dopo un comando non eseguito: la Fascia riparte solo se la velocità della VMC non è cambiata nel frattempo (una velocità scelta, per esempio con il telecomando della VMC, si rispetta); controllo fatto dopo i 5 s, con le letture già aggiornate'):
         return
-    r.variabili({'pdr_avviata': Modello(M.m1251), 'inquinanti_avviati': Modello(M.m1252), 'congelamento_o_delta_partiti_nell_attesa': Modello(M.m1253)}, alias="Allerte avviate (un'allerta conta per le altre logiche dal suo avvio, allo scadere del suo TIMING, non da quando il sensore supera la soglia): Lim. Δ PdR avviato (memoria del PdR accesa, oppure Punto di Rugiada sfavorevole con l'interruttore acceso da almeno 16 s, 12 s con gli Inquinanti in corso), Inquinanti avviati (CO₂ o VOC oltre soglia con l'allerta in corso, oppure da almeno 8 s con l'interruttore acceso), Congelamento (TIMING 0 s) o Δ Temp. (TIMING 4 s) partiti durante l'attesa di 5 s e non ancora gestiti dall'Automazione, che aspetta la fine dello script [Foglio Logiche C7, D7, E7, F6, F7]")
+    r.variabili({'pdr_avviata': Modello(M.m1253), 'inquinanti_avviati': Modello(M.m1254), 'congelamento_o_delta_partiti_nell_attesa': Modello(M.m1255)}, alias="Allerte avviate (un'allerta conta per le altre logiche dal suo avvio, allo scadere del suo TIMING, non da quando il sensore supera la soglia): Lim. Δ PdR avviato (memoria del PdR accesa, oppure Punto di Rugiada sfavorevole con l'interruttore acceso da almeno 16 s, 12 s con gli Inquinanti in corso), Inquinanti avviati (CO₂ o VOC oltre soglia con l'allerta in corso, oppure da almeno 8 s con l'interruttore acceso), Congelamento (TIMING 0 s) o Δ Temp. (TIMING 4 s) partiti durante l'attesa di 5 s e non ancora gestiti dall'Automazione, che aspetta la fine dello script [Foglio Logiche C7, D7, E7, F6, F7]")
     r.verifica()
-    if r.prova((k0875, )):
+    if r.prova((k0877, )):
         await r.sotto(s1705)
     r.verifica()
-    if r.prova((k0892, )):
+    if r.prova((k0894, )):
         await r.sotto(s1706)
-    elif r.prova((k0894, )):
+    elif r.prova((k0896, )):
         await r.sotto(s1759)
-    elif r.prova((k0897, )):
+    elif r.prova((k0899, )):
         await r.sotto(s1812)
-    elif r.prova((k0900, )):
+    elif r.prova((k0902, )):
         await r.sotto(s1865)
-    elif r.prova((k0903, )):
+    elif r.prova((k0905, )):
         await r.sotto(s1918)
-    elif r.prova((k0906, )):
+    elif r.prova((k0908, )):
         await r.sotto(s1971)
-    elif r.prova((k0909, )):
+    elif r.prova((k0911, )):
         await r.sotto(s2024)
-    elif r.prova((k0923, )):
+    elif r.prova((k0925, )):
         await r.sotto(s2077)
     r.verifica()
-    if r.prova((k0924, )):
+    if r.prova((k0926, )):
         await r.sotto(s2305)
 
 
@@ -1864,13 +1877,13 @@ async def s1706(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    if r.prova((k0884, )):
+    if r.prova((k0886, )):
         await r.sotto(s1707)
-    elif r.prova((k0886, )):
-        await r.sotto(s1720)
     elif r.prova((k0888, )):
+        await r.sotto(s1720)
+    elif r.prova((k0890, )):
         await r.sotto(s1733)
-    elif r.prova((k0889, )):
+    elif r.prova((k0891, )):
         await r.sotto(s1746)
 
 
@@ -1878,13 +1891,13 @@ async def s1707(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0877, )):
+    if r.prova((k0879, )):
         await r.sotto(s1708)
-    elif r.prova((k0879, )):
-        await r.sotto(s1711)
-    elif r.prova((k0880, )):
-        await r.sotto(s1714)
     elif r.prova((k0881, )):
+        await r.sotto(s1711)
+    elif r.prova((k0882, )):
+        await r.sotto(s1714)
+    elif r.prova((k0883, )):
         await r.sotto(s1717)
 
 
@@ -1893,7 +1906,7 @@ async def s1708(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1709, (k0876, ))
+    await r.ripeti_finche(s1709, (k0878, ))
 
 
 async def s1709(r):
@@ -1918,7 +1931,7 @@ async def s1711(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 0 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1712, (k0878, ))
+    await r.ripeti_finche(s1712, (k0880, ))
 
 
 async def s1712(r):
@@ -1944,7 +1957,7 @@ async def s1714(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1715, (k0876, ))
+    await r.ripeti_finche(s1715, (k0878, ))
 
 
 async def s1715(r):
@@ -1969,7 +1982,7 @@ async def s1717(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1718, (k0878, ))
+    await r.ripeti_finche(s1718, (k0880, ))
 
 
 async def s1718(r):
@@ -1994,13 +2007,13 @@ async def s1720(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0877, )):
+    if r.prova((k0879, )):
         await r.sotto(s1721)
-    elif r.prova((k0879, )):
-        await r.sotto(s1724)
-    elif r.prova((k0880, )):
-        await r.sotto(s1727)
     elif r.prova((k0881, )):
+        await r.sotto(s1724)
+    elif r.prova((k0882, )):
+        await r.sotto(s1727)
+    elif r.prova((k0883, )):
         await r.sotto(s1730)
 
 
@@ -2008,7 +2021,7 @@ async def s1721(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 1 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1722, (k0878, ))
+    await r.ripeti_finche(s1722, (k0880, ))
 
 
 async def s1722(r):
@@ -2033,7 +2046,7 @@ async def s1724(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 1 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1725, (k0878, ))
+    await r.ripeti_finche(s1725, (k0880, ))
 
 
 async def s1725(r):
@@ -2058,7 +2071,7 @@ async def s1727(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1728, (k0878, ))
+    await r.ripeti_finche(s1728, (k0880, ))
 
 
 async def s1728(r):
@@ -2083,7 +2096,7 @@ async def s1730(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1731, (k0878, ))
+    await r.ripeti_finche(s1731, (k0880, ))
 
 
 async def s1731(r):
@@ -2108,13 +2121,13 @@ async def s1733(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 2
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0877, )):
+    if r.prova((k0879, )):
         await r.sotto(s1734)
-    elif r.prova((k0879, )):
-        await r.sotto(s1737)
-    elif r.prova((k0880, )):
-        await r.sotto(s1740)
     elif r.prova((k0881, )):
+        await r.sotto(s1737)
+    elif r.prova((k0882, )):
+        await r.sotto(s1740)
+    elif r.prova((k0883, )):
         await r.sotto(s1743)
 
 
@@ -2123,7 +2136,7 @@ async def s1734(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1735, (k0876, ))
+    await r.ripeti_finche(s1735, (k0878, ))
 
 
 async def s1735(r):
@@ -2148,7 +2161,7 @@ async def s1737(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1738, (k0878, ))
+    await r.ripeti_finche(s1738, (k0880, ))
 
 
 async def s1738(r):
@@ -2174,7 +2187,7 @@ async def s1740(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1741, (k0876, ))
+    await r.ripeti_finche(s1741, (k0878, ))
 
 
 async def s1741(r):
@@ -2199,7 +2212,7 @@ async def s1743(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1744, (k0878, ))
+    await r.ripeti_finche(s1744, (k0880, ))
 
 
 async def s1744(r):
@@ -2224,13 +2237,13 @@ async def s1746(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 3
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0877, )):
+    if r.prova((k0879, )):
         await r.sotto(s1747)
-    elif r.prova((k0879, )):
-        await r.sotto(s1750)
-    elif r.prova((k0880, )):
-        await r.sotto(s1753)
     elif r.prova((k0881, )):
+        await r.sotto(s1750)
+    elif r.prova((k0882, )):
+        await r.sotto(s1753)
+    elif r.prova((k0883, )):
         await r.sotto(s1756)
 
 
@@ -2238,7 +2251,7 @@ async def s1747(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 3 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1748, (k0878, ))
+    await r.ripeti_finche(s1748, (k0880, ))
 
 
 async def s1748(r):
@@ -2263,7 +2276,7 @@ async def s1750(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 3 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1751, (k0878, ))
+    await r.ripeti_finche(s1751, (k0880, ))
 
 
 async def s1751(r):
@@ -2288,7 +2301,7 @@ async def s1753(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1754, (k0878, ))
+    await r.ripeti_finche(s1754, (k0880, ))
 
 
 async def s1754(r):
@@ -2313,7 +2326,7 @@ async def s1756(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1757, (k0878, ))
+    await r.ripeti_finche(s1757, (k0880, ))
 
 
 async def s1757(r):
@@ -2339,13 +2352,13 @@ async def s1759(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
-    if r.prova((k0884, )):
+    if r.prova((k0886, )):
         await r.sotto(s1760)
-    elif r.prova((k0886, )):
-        await r.sotto(s1773)
     elif r.prova((k0888, )):
+        await r.sotto(s1773)
+    elif r.prova((k0890, )):
         await r.sotto(s1786)
-    elif r.prova((k0889, )):
+    elif r.prova((k0891, )):
         await r.sotto(s1799)
 
 
@@ -2353,13 +2366,13 @@ async def s1760(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 1 > 1 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0877, )):
+    if r.prova((k0879, )):
         await r.sotto(s1761)
-    elif r.prova((k0879, )):
-        await r.sotto(s1764)
-    elif r.prova((k0880, )):
-        await r.sotto(s1767)
     elif r.prova((k0881, )):
+        await r.sotto(s1764)
+    elif r.prova((k0882, )):
+        await r.sotto(s1767)
+    elif r.prova((k0883, )):
         await r.sotto(s1770)
 
 
@@ -2368,7 +2381,7 @@ async def s1761(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1762, (k0876, ))
+    await r.ripeti_finche(s1762, (k0878, ))
 
 
 async def s1762(r):
@@ -2394,7 +2407,7 @@ async def s1764(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s1765, (k0878, ))
+    await r.ripeti_finche(s1765, (k0880, ))
 
 
 async def s1765(r):
@@ -2420,7 +2433,7 @@ async def s1767(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1768, (k0876, ))
+    await r.ripeti_finche(s1768, (k0878, ))
 
 
 async def s1768(r):
@@ -2445,7 +2458,7 @@ async def s1770(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 1 > 1 choose 0 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1771, (k0876, ))
+    await r.ripeti_finche(s1771, (k0878, ))
 
 
 async def s1771(r):
@@ -2470,13 +2483,13 @@ async def s1773(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 1 > 1 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0877, )):
+    if r.prova((k0879, )):
         await r.sotto(s1774)
-    elif r.prova((k0879, )):
-        await r.sotto(s1777)
-    elif r.prova((k0880, )):
-        await r.sotto(s1780)
     elif r.prova((k0881, )):
+        await r.sotto(s1777)
+    elif r.prova((k0882, )):
+        await r.sotto(s1780)
+    elif r.prova((k0883, )):
         await r.sotto(s1783)
 
 
@@ -2485,7 +2498,7 @@ async def s1774(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s1775, (k0878, ))
+    await r.ripeti_finche(s1775, (k0880, ))
 
 
 async def s1775(r):
@@ -2511,7 +2524,7 @@ async def s1777(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio')]})
     r.verifica()
-    await r.ripeti_finche(s1778, (k0878, ))
+    await r.ripeti_finche(s1778, (k0880, ))
 
 
 async def s1778(r):
@@ -2536,7 +2549,7 @@ async def s1780(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 1 > 1 choose 1 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1781, (k0876, ))
+    await r.ripeti_finche(s1781, (k0878, ))
 
 
 async def s1781(r):
@@ -2561,7 +2574,7 @@ async def s1783(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 1 > 1 choose 1 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1784, (k0876, ))
+    await r.ripeti_finche(s1784, (k0878, ))
 
 
 async def s1784(r):
@@ -2586,13 +2599,13 @@ async def s1786(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 1 > 1 choose 2
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0877, )):
+    if r.prova((k0879, )):
         await r.sotto(s1787)
-    elif r.prova((k0879, )):
-        await r.sotto(s1790)
-    elif r.prova((k0880, )):
-        await r.sotto(s1793)
     elif r.prova((k0881, )):
+        await r.sotto(s1790)
+    elif r.prova((k0882, )):
+        await r.sotto(s1793)
+    elif r.prova((k0883, )):
         await r.sotto(s1796)
 
 
@@ -2601,7 +2614,7 @@ async def s1787(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1788, (k0876, ))
+    await r.ripeti_finche(s1788, (k0878, ))
 
 
 async def s1788(r):
@@ -2626,7 +2639,7 @@ async def s1790(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 1 > 1 choose 2 > 0 choose 1
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1791, (k0876, ))
+    await r.ripeti_finche(s1791, (k0878, ))
 
 
 async def s1791(r):
@@ -2652,7 +2665,7 @@ async def s1793(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
     r.verifica()
-    await r.ripeti_finche(s1794, (k0876, ))
+    await r.ripeti_finche(s1794, (k0878, ))
 
 
 async def s1794(r):
@@ -2677,7 +2690,7 @@ async def s1796(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 1 > 1 choose 2 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1797, (k0876, ))
+    await r.ripeti_finche(s1797, (k0878, ))
 
 
 async def s1797(r):
@@ -2702,13 +2715,13 @@ async def s1799(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 1 > 1 choose 3
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0877, )):
+    if r.prova((k0879, )):
         await r.sotto(s1800)
-    elif r.prova((k0879, )):
-        await r.sotto(s1803)
-    elif r.prova((k0880, )):
-        await r.sotto(s1806)
     elif r.prova((k0881, )):
+        await r.sotto(s1803)
+    elif r.prova((k0882, )):
+        await r.sotto(s1806)
+    elif r.prova((k0883, )):
         await r.sotto(s1809)
 
 
@@ -2716,15 +2729,4 @@ async def s1800(r):
     # script vmc_master_calendario_fascia_1_on > 7 choose 1 > 1 choose 3 > 0 choose 0
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s1801, (k0876, ))
-
-
-async def s1801(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 1 > 1 choose 3 > 0 choose 0 > 0 repeat
-    c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0447), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
-    r.verifica()
-    if r.prova((k0081, )):
-        await r.sotto(s1802)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.ripeti_finche(s1801, (k0878, ))
