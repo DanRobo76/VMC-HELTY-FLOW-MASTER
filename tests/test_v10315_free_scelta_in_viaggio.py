@@ -92,6 +92,10 @@ def test_velocita_dell_allerta_dopo_la_ripresa_non_torna_alla_free() -> None:
 
 def test_memoria_free_accesa_all_avvio_e_umidita_partita_in_moto() -> None:
     testo = _testo()
-    i = testo.index("      umidita_velocita_di_avvio: >-")
+    # 10.3.15 giro 16 (g16-u): la regola «Umidità partita in moto» è passata nella variabile «umidita_partita_in_moto»
+    # (una scelta in un posto), che la velocità di avvio usa
+    i = testo.index("      umidita_partita_in_moto: >-")
     var = testo[i : testo.index("    alias: >-", i)]
-    assert "or (loop.index0 == 6 and (as_timestamp(m.last_changed, 0) - t0) | abs <= 1)) -%}" in var
+    assert "or (loop.index0 == 6 and (as_timestamp(m.last_changed, 0) - t0) | abs <= 1))) -%}" in var
+    j = testo.index("      umidita_velocita_di_avvio: >-")
+    assert "umidita_partita_in_moto" in testo[j : testo.index("    alias: >-", j)]

@@ -99,12 +99,24 @@ def _ora() -> float:
     return round(dt_util.utcnow().timestamp(), 1)
 
 
+def _umidita_partita_in_moto(hass: HomeAssistant, variabili: dict) -> object:
+    """La variabile «umidita_partita_in_moto» (10.3.15 giro 16) resa da Home Assistant come nel passo del package
+    (risultato letto come fa Home Assistant per le variabili: «True»/«False» diventano booleani)."""
+    from tests.test_v10313_osservazioni import _passo  # noqa: PLC0415 (import circolare)
+
+    testo = _passo("Umidità partita in moto")["variables"]["umidita_partita_in_moto"]
+    return Template(testo, hass).async_render(variabili)
+
+
 def _rendi(hass: HomeAssistant, testo: str, variabili: dict) -> str:
     """Il modello reso da Home Assistant e dal codice tradotto della modalità nativa (``generato_fase4``, la funzione
     con lo stesso testo): devono dare lo stesso risultato."""
     (funzione,) = [f for f in vars(modelli_nativi).values()
                    if (getattr(f, "sorgente", None) or "").strip() == testo.strip()]
     variabili = {**variabili_automazione(), **variabili}   # 10.3.15 giro 13: le variabili dell'automazione («qc6»)
+    # 10.3.15 giro 16 (g16-u): la variabile «umidita_partita_in_moto» del passo prima, resa con gli stessi stati
+    if "umidita_partita_in_moto" in testo and "umidita_partita_in_moto" not in variabili:
+        variabili = {**variabili, "umidita_partita_in_moto": _umidita_partita_in_moto(hass, variabili)}
     reso = Template(testo, hass).async_render(variabili, parse_result=False)
     # il contesto del motore con i suoi timer (``c.timer``: il codice tradotto legge da lì le entità con un nome
     # calcolato, che potrebbero essere timer del motore)
