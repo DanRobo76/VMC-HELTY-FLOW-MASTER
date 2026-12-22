@@ -24,7 +24,9 @@ Regole (cella accanto; R_* in REGOLE):
   VELOCITA' 0»).
 - D_PRIORITA (A3-A21, A25 «PRIORITA' 1-7»): Congelamento > Δ Temp. > Inquinanti > Lim. Δ PdR > Free > Umidita'.
 - D_SCELTA_FREE (A29 «SCEGLIENDO FREE COOL./HEAT. CON CONDIZIONI ANCORA SFAVOREVOLI LA VMC TORNA A VELOCITA' 0 - TIMING
-  24 SECONDI»): la Free scelta torna a decidere con le condizioni: velocita' finale come senza scelta.
+  24 SECONDI»): la Free scelta torna a decidere con le condizioni: velocita' finale come senza scelta. Giro 10
+  (g10-mod, QD8): Free rimandata dopo un comando in viaggio (A27 N.B.): con la lettura B i 24 s (20) contano dalla
+  lettura della Free rimandata e, se il ritorno a Velocita' 0 cade dopo la fine dello scenario, la Free resta finale.
 - D_SCELTA_ZERO (A29 «SE SI SCEGLIE VELOCITA' 0 NON CAMBIA NULLA (VMC GIA' FERMA) E QUANDO LE CONDIZIONI TORNANO
   FAVOREVOLI LA VMC RIPRENDE»; A29/A21 Umidita' «RESTA A VELOCITA' 0 FINO ALLA RIPRESA»; A29/D6/E6 «CON UN'ALLERTA Δ
   TEMP. O INQUINANTI IN CORSO ... LA VELOCITA' 0 SCELTA (ANCHE NELL'ATTESA DELLA FINE ...) ANNULLA LA RIPRESA E A FINE
@@ -106,6 +108,9 @@ DOMANDE = {
            '(resta 1) o E15/E19/E6 velocita\' degli Inquinanti (non cambia nulla)',
     'QD6': 'avviso della Free con l\'Umidita\' in corso e avvio su Velocita\' 0: B19 Velocita\' 1 [NOTA 3] o A21 '
            '«LA VMC RESTA FERMA»',
+    'QD8': 'Free scelta con condizioni sfavorevoli e rimandata dopo l\'arrivo di un comando dell\'automazione (A27 N.B. '
+           '«QUANDO IL COMANDO E\' ARRIVATO LA SCELTA VIENE RIMANDATA»): il TIMING di 24 s di A29 conta dalla scelta '
+           '(A) o da quando Home Assistant legge la Free rimandata nella VMC (B; giro 10, rapporto g9-d par. 5.1)',
 }
 TOL = M.TOL             # comando dell'allerta al TIMING esatto (registro al centesimo)
 TOLF = 1.2              # comando della Free (avviso, ripresa): la Free controlla le condizioni al secondo (+0,2 s)
@@ -313,6 +318,15 @@ def _finali(c, rd, cf, t, F):
 def finali(c, rd, cf, F):
     t, src = c['t_c'], c['src']
     out = list(_finali(c, rd, cf, t, F))
+    if c['c'] == 7:
+        # QD8 (giro 10, g10-mod; rapporto g9-d par. 5.1): Free scelta e rimandata dall'automazione dopo l'arrivo di un
+        # comando in viaggio (A27 N.B.); con la lettura B i 24 s di A29 (20 con gli Inquinanti) contano da quando Home
+        # Assistant legge la Free rimandata: se il ritorno a Velocita' 0 arriva dopo la fine dello scenario la Free resta
+        # la velocita' finale osservata (lettura B, etichetta 'QD8'; la lettura A e' la principale)
+        t_r = next((tt for tt, v, o in F.cmd if o == 'ha' and v == 7 and tt > t + M.EPS), None)
+        t_rl = F.lettura(t_r, 7) if t_r is not None else None
+        if t_rl is not None and t_rl + D.T_AVVISO_INQ + c['L'] - TOLF < c['end'] < t_rl + D.T_AVVISO + c['L'] + TOLF:
+            out.append((7, 'QD8', 'A29 dal rimando (QD8 B)'))
     # D_DECIMO: un tasto 0,1 s prima di un comando dell'allerta o della Free vale anche come premuto dopo
     ks = [c['t_a'], c['t_e']] if c['A'] != 'NESSUNA' else []
     ks += [hi for lo, hi, v in cf] + [lo for lo, hi, v in cf]
