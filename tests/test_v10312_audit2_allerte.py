@@ -78,6 +78,12 @@ def _scelta_salvo(codice: str) -> str:
     return f"({SCELTA_DOPO} and states('{SCELTA}').split('|')[0] != '{codice}')"
 
 
+def _scelta_salvo_allerta(codice: str, allerta: str) -> str:
+    """10.3.15 giro 12 (g12-c): salvo la velocità memorizzata e la velocità dell'allerta (Velocità 0 del Congelamento e
+    del Lim. Δ PdR, Velocità 1 del Δ Temp.), che non cambia nulla [Foglio Logiche C6, D6, F6]."""
+    return f"({SCELTA_DOPO} and states('{SCELTA}').split('|')[0] not in ['{codice}', '{allerta}'])"
+
+
 def _memorizzata(c: dict[str, Any]) -> str | None:
     """La velocità X che il ciclo dell'allerta ha memorizzato: dal ramo (Congelamento, Δ Temp.) o dalla spia accesa dal
     ciclo (Lim. Δ PdR); None per i 2 cicli del Lim. Δ PdR con la VMC già a Velocità 0."""
@@ -211,7 +217,9 @@ def test_n1_forma_dei_cicli_delle_allerte() -> None:
         zero_free = int(c["ids"] == ("delta_temp_ON", "spia_velocita_0_delta_temp") and _memorizzata(c) == "0")
         assert all(t.count(ZERO_FREE_SOSPESA) == zero_free for t in testi), c["ids"]
         if _memorizzata(c) is not None:
-            assert all(t.count(_scelta_salvo(CODICI[_memorizzata(c)])) == 1 for t in testi), c["ids"]
+            # 10.3.15 giro 12 (g12-c): salvo anche la velocità dell'allerta
+            allerta = "00001" if c["famiglia"] == "delta" else "00000"
+            assert all(t.count(_scelta_salvo_allerta(CODICI[_memorizzata(c)], allerta)) == 1 for t in testi), c["ids"]
             assert all(t.count(SCELTA_DOPO) == 1 + zero_free for t in testi), c["ids"]
         else:
             assert c["ids"][0].startswith("PdR Vel. 0 con Spia Free"), c["ids"]
