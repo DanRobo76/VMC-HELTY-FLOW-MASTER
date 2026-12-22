@@ -101,15 +101,20 @@ def test_rilettura_prima_della_guardia_per_tutte_le_attese() -> None:
     assert "qc5_ora_dello_scadere" in rilettura["then"][0]["variables"]
     passi = rilettura["then"][1:]
     assert passi[0]["action"] == "homeassistant.update_entity" and passi[0]["target"]["entity_id"] == GREZZA
-    ciclo = passi[1]["repeat"]
+    # 10.3.15 giro 12 (QC5 A): fra la rilettura immediata e il ciclo la «velocità allo scadere» (variabili)
+    assert "qc5_velocita_allo_scadere" in passi[1]["variables"]
+    ciclo = passi[2]["repeat"]
     attesa = ciclo["while"][0]["value_template"]
     for pezzo in ("repeat.index <= 6", "scelta[2] == 'scheda'", "< 12", SCELTA, COMANDI, LETTURE,
                   "('0000' ~ ns.i) != letta", "r[ns.i] < ns.ts"):
         assert pezzo in attesa, pezzo
     assert ciclo["sequence"][0]["delay"]["seconds"] == 2
     assert ciclo["sequence"][1]["action"] == "homeassistant.update_entity"
-    assert "sensor.vmc_master_status_ventola_memorizzata" in passi[2]["wait_template"]
-    assert passi[2]["timeout"]["seconds"] == 2 and passi[2]["continue_on_timeout"] is True
+    assert "sensor.vmc_master_status_ventola_memorizzata" in passi[3]["wait_template"]
+    assert passi[3]["timeout"]["seconds"] == 2 and passi[3]["continue_on_timeout"] is True
+    # 10.3.15 giro 12 (QC5 A): alla fine la velocità con cui decide l'avvio (vuota senza rilettura)
+    assert "qc5_lettura_dell_evento" in passi[4]["variables"]
+    assert rilettura["else"][0]["variables"] == {"qc5_lettura_dell_evento": ""}
     # ogni trigger template con «for» ha la sua copia nella guardia, che la rilettura precede
     con_for = [t for t in _automazione()["triggers"] if t.get("trigger") == "template" and "for" in t]
     # 10.3.15 giro 9 (g9-d, D_SCELTA_FREE): +4, i trigger gemelli dei 4 avvisi della Free (stesso id e stessa attesa:
@@ -270,7 +275,7 @@ async def test_rimando_comandi_in_viaggio(hass: HomeAssistant) -> None:
 async def test_rilettura_aspetta_solo_un_comando_in_viaggio(hass: HomeAssistant) -> None:
     """Si aspetta solo se l'ultimo comando (dell'automazione o un tasto della finestra Telecomando) è diverso dalla lettura, mandato da
     meno di 12 s e non ancora letto dopo l'invio; un comando già letto e poi cambiato dall'App non fa aspettare."""
-    attesa = Template(_automazione()["actions"][0]["then"][2]["repeat"]["while"][0]["value_template"], hass)
+    attesa = Template(_automazione()["actions"][0]["then"][3]["repeat"]["while"][0]["value_template"], hass)
     ora = dt_util.utcnow().timestamp()
 
     def aspetta(lettura: str, comandi: dict[int, float], letture: dict[int, float], scelta: str = "") -> bool:

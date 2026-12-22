@@ -231,7 +231,7 @@ command_line:
 ################### Inizio Creazione Sensori Principali della VMC  ########################################################################################################################################################
 sensor:
   - platform: tcp
-    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1842 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1478 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
+    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1842 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1481 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
     host: 999.999.999.999                        # INDIRIZZO IP DELLA VMC MASTER
     port: 5001                                 # PORTA 5001 DELLA VMC IMPOSTAZIONE DI DEFAULT
     timeout: 3
@@ -4014,17 +4014,17 @@ input_text:
     icon: mdi:timer-sand
 ################### Fine Creazione Testi per il Countdown in Scheda delle Attese dell'Automazione ###################
 ################### Inizio Creazione Registro dei Comandi e delle Scelte di Velocità (9.0.0b38) ###################
-  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 402 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 720 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
+  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 402 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 723 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
     name: "Ultima Scelta di Velocità dell'Utente"
     initial: ""
     max: 255
     icon: mdi:gesture-tap-button
-  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 20 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 29 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 20 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 30 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Ultimi Comandi di Velocità dell'Automazione"
     initial: ""
     max: 255
     icon: mdi:history
-  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 8 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 9 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
+  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 8 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 11 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
     name: "Ultime Letture di Velocità della VMC"
     initial: ""
     max: 255
@@ -4698,7 +4698,7 @@ input_select:
       - Dicembre
     icon: mdi:calendar-month-outline  
 
-  vmc_master_speed_umidita:                                                     # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 29 RICHIAMI] [AUTOMAZIONE, 94 RICHIAMI] SENSORE DI MEMORIZZAZIONE DELLA VELOCITA' CHE SI DESIDERA IMPOSTARE NELLA VMC
+  vmc_master_speed_umidita:                                                     # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 29 RICHIAMI] [AUTOMAZIONE, 95 RICHIAMI] SENSORE DI MEMORIZZAZIONE DELLA VELOCITA' CHE SI DESIDERA IMPOSTARE NELLA VMC
     name: "Set Velocità Umidità di Avvio"
     options:
       - Velocità 0
@@ -36995,7 +36995,7 @@ automation:
         or codice == '00000' and allerta_scelta == 'pdr'
         and not is_state('sensor.vmc_master_punto_di_rugiada_verifica_confronto', "Se ne sconsiglia l'impiego")
         or avvio_umidita) and trigger.to_state.state.split('|')[2] == 'scheda' }}
-      qc5_dopo_lo_scadere: >-                                                   # 10.3.15 GIRO 11 (QC5, PROPOSTA A): TASTO DELLA FINESTRA TELECOMANDO PREMUTO DOPO LO SCADERE DELL'ATTESA DELLA FINE (ANCHE NELLO STESSO DECIMO) CON LA VELOCITA' DELL'ALLERTA (Δ TEMP., LIM. Δ PDR SENZA INQUINANTI, UMIDITA' PARTITA DA VELOCITA' 0) O DOPO LO SCADERE DELL'ATTESA DELL'AVVIO DELL'UMIDITA' CON LA VELOCITA' 0 (NON DOPO UN'ALTRA VELOCITA' 0: L'UMIDITA' PARTE DA VELOCITA' 0, CHE FERMA IL SUO CICLO), PRIMA CHE L'EVENTO PARTA: LA RILETTURA NON LO ASPETTA, IL COMANDO DELL'EVENTO E' DECISO ALLO SCADERE (PRIMA DEL TASTO), E' IN VIAGGIO PRIMA DELLA SCELTA E IL TASTO SI RIMANDA ('' = NO; ALTRIMENTI L'EVENTO: delta, pdr, umidita_fine, umidita_avvio)
+      qc5_dopo_lo_scadere: >-                                                   # 10.3.15 GIRO 11 (QC5, PROPOSTA A): TASTO DELLA FINESTRA TELECOMANDO PREMUTO DOPO LO SCADERE DELL'ATTESA DELLA FINE (ANCHE NELLO STESSO DECIMO) CON LA VELOCITA' DELL'ALLERTA (Δ TEMP., LIM. Δ PDR SENZA INQUINANTI, UMIDITA' PARTITA DA VELOCITA' 0) O DOPO LO SCADERE DELL'ATTESA DELL'AVVIO DELL'UMIDITA' CON LA VELOCITA' 0 (NON DOPO UN'ALTRA VELOCITA' 0: L'UMIDITA' PARTE DA VELOCITA' 0, CHE FERMA IL SUO CICLO), PRIMA CHE L'EVENTO PARTA: LA RILETTURA NON LO ASPETTA, IL COMANDO DELL'EVENTO E' DECISO ALLO SCADERE (PRIMA DEL TASTO), E' IN VIAGGIO PRIMA DELLA SCELTA E IL TASTO SI RIMANDA ('' = NO; ALTRIMENTI L'EVENTO: delta, pdr, umidita_fine, umidita_avvio); 10.3.15 GIRO 12 (QC5 A): PER L'UMIDITA' ANCHE LA SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC LETTA DOPO LO SCADERE (NON NELLO STESSO DECIMO: LA RILETTURA ALLO SCADERE LA VEDE; ALL'AVVIO ANCHE LETTA NELLO STESSO ISTANTE IN CUI PARTE L'UMIDITA')
         {%- set dt = states.sensor.vmc_master_delta_temp_verifica_soglia -%}
         {%- set pr = states.sensor.vmc_master_punto_di_rugiada_verifica_confronto -%}
         {%- set um = states.sensor.vmc_master_alert_monitoraggio_umidita -%}
@@ -37003,18 +37003,20 @@ automation:
         {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
         {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
         {%- set ns = namespace(evento='', scadere=0, stesso_decimo=true) -%}
-        {%- if trigger.to_state.state.split('|')[2] == 'scheda' -%}
-          {%- if codice == '00001' and allerta_scelta == 'delta' and dt is not none and dt.state != 'Si' -%}
+        {%- set fonte = trigger.to_state.state.split('|')[2] -%}
+        {%- if fonte in ['scheda', 'lettura'] -%}
+          {%- if fonte == 'scheda' and codice == '00001' and allerta_scelta == 'delta' and dt is not none and dt.state != 'Si' -%}
             {%- set ns.evento = 'delta' -%}{%- set ns.scadere = as_timestamp(dt.last_changed, 0) + states('input_number.vmc_master_attesa_delta_fine') | int(4) -%}
-          {%- elif codice == '00000' and allerta_scelta == 'pdr' and pr is not none and pr.state != "Se ne sconsiglia l'impiego" and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off') -%}
+          {%- elif fonte == 'scheda' and codice == '00000' and allerta_scelta == 'pdr' and pr is not none and pr.state != "Se ne sconsiglia l'impiego" and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off') -%}
             {%- set ns.evento = 'pdr' -%}{%- set ns.scadere = as_timestamp(pr.last_changed, 0) + states('input_number.vmc_master_attesa_pdr_ripristino') | int(16) -%}
           {%- elif spia_umidita is not none and spia_umidita.state == 'on' and um is not none and um.state != 'Allerta'
               and nomi[indice] in (['Free Cooling', 'Velocità 1'] if avvio == 'Free Cool./Heat.' else [avvio])
               and (is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and not (is_state('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'on') and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(spia_umidita.last_changed, 0) + 1)
               or (as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(spia_umidita.last_changed, 0) + 1
               and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(spia_umidita.last_changed, 0) + 1)) -%}
-            {%- set ns.evento = 'umidita_fine' -%}{%- set ns.scadere = as_timestamp(um.last_changed, 0) + states('input_number.vmc_master_attesa_umidita_fine') | int(28) -%}
-          {%- elif codice == '00000' and allerta_scelta == '' and spia_umidita is not none and spia_umidita.state == 'off' and um is not none and um.state == 'Allerta'
+            {%- set ns.evento = 'umidita_fine' -%}{%- set ns.scadere = as_timestamp(um.last_changed, 0) + states('input_number.vmc_master_attesa_umidita_fine') | int(28) -%}{%- set ns.stesso_decimo = fonte == 'scheda' -%}
+          {%- elif codice == '00000' and allerta_scelta == '' and spia_umidita is not none and um is not none and um.state == 'Allerta'
+              and (spia_umidita.state == 'off' or fonte == 'lettura' and as_timestamp(spia_umidita.last_changed, 0) >= ts_scelta - 0.05)
               and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita', 'on')
               and ((trigger.from_state.state if trigger.from_state is not none else '').split('|') + [''])[0] != '00000' -%}
             {%- set ns.evento = 'umidita_avvio' -%}{%- set ns.scadere = as_timestamp(um.last_changed, 0) + states('input_number.vmc_master_attesa_umidita_avvio') | int(28) -%}{%- set ns.stesso_decimo = false -%}

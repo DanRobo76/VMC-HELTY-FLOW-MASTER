@@ -7610,6 +7610,35 @@ actions:
         target:
           entity_id: sensor.vmc_master_status_ventola
         continue_on_error: true
+      - variables:
+          qc5_velocita_allo_scadere: >-                                         # 10.3.15 GIRO 12 (QC5 A): VELOCITA' ALLO SCADERE DELL'ATTESA DELL'AVVIO (ULTIMO COMANDO O TASTO MANDATO FINO ALLO SCADERE E ANCORA IN VIAGGIO, ALTRIMENTI LA VELOCITA' LETTA): CON UNA SCELTA FATTA DOPO LO SCADERE L'EVENTO DECIDE CON QUESTA, NON CON LA LETTURA DOPO LA SCELTA ('' = ALTRI EVENTI O «qc5» = 'B')
+            {%- set evento = (trigger.id | string) if trigger.id is defined else '' -%}
+            {%- if qc5_ora_dello_scadere | float(0) > 0 and evento in ['delta_temp_ON', 'PdR Avvio -> Imposta Velocità 0', 'inquinanti_co2_voc_on', 'spia_umidita_on'] -%}
+              {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
+              {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+              {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+              {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+              {%- set r = (r if r | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+              {%- set ns = namespace(i=-1, ts=0) -%}
+              {%- for t in c -%}{%- if t > ns.ts -%}{%- set ns.i = loop.index0 -%}{%- set ns.ts = t -%}{%- endif -%}{%- endfor -%}
+              {%- set letta = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -%}
+              {%- set zero_all_avvio = evento in ['inquinanti_co2_voc_on', 'spia_umidita_on'] and scelta[2] == 'scheda' and scelta[0] == '00000'
+                    and letta in ['00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                    and (as_timestamp(now()) - as_timestamp(states.input_text.vmc_master_ultima_scelta_utente.last_changed, 0)) | abs < 0.05 -%}
+              {%- if scelta[2] == 'scheda' and not zero_all_avvio and scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                    and ((scelta[1] | float(0)) > ns.ts or (scelta[0] == '00000' and ((scelta[1] | float(0)) - ns.ts) | round(1) == 0)) -%}
+                {%- set ns.i = scelta[0] | int -%}{%- set ns.ts = scelta[1] | float(0) -%}
+              {%- endif -%}
+              {{ ('0000' ~ ns.i) if ns.i >= 0 and ('0000' ~ ns.i) != letta and r[ns.i] < ns.ts and (as_timestamp(now()) - ns.ts) < 12 else letta }}
+            {%- endif -%}
+          qc5_letta_allo_scadere: "{{ (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] }}"   # 10.3.15 GIRO 12 (QC5 A): VELOCITA' LETTA ALLO SCADERE
+        alias: >-
+          Punto QC5, scelta A (variabile «qc5» qui sopra): velocità allo scadere dell'attesa dell'avvio del Δ Temp., del Lim.
+          Δ Punto di Rugiada, degli Inquinanti o dell'Umidità: l'ultimo comando o tasto della finestra Telecomando mandato
+          fino allo scadere e non ancora letto (eseguito dalla VMC o ancora in viaggio, al massimo 12 s dall'invio),
+          altrimenti la velocità letta allo scadere. È la velocità in uso all'avvio: una velocità scelta dopo lo scadere
+          (dall'App o dal telecomando della VMC, o un tasto della finestra Telecomando) conta dopo l'avvio [Foglio Logiche
+          A27 N.B.]
       - alias: >-
           Ultimo comando mandato alla VMC (tasto della finestra Telecomando o comando dell'automazione; la Velocità 0 della
           finestra Telecomando conta come ultimo comando anche se scelta nello stesso decimo di secondo di un comando
@@ -7722,6 +7751,43 @@ actions:
           seconds: 2
           milliseconds: 0
         continue_on_timeout: true
+      - variables:
+          qc5_lettura_dell_evento: >-                                           # 10.3.15 GIRO 12 (QC5 A): PRIMA L'AVVIO DECIDEVA CON LA LETTURA FINALE DELLA RILETTURA ANCHE SE MOSTRAVA LA VELOCITA' DELL'ALLERTA SCELTA DOPO LO SCADERE (DALL'APP, O CON IL TASTO DI PRIMA MAI LETTO): L'ALLERTA MEMORIZZAVA QUELLA INVECE DELLA VELOCITA' ALLO SCADERE ('' = DECIDE LA LETTURA)
+            {%- set v = (qc5_velocita_allo_scadere | string) if qc5_velocita_allo_scadere is defined else '' -%}
+            {%- if v in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] -%}
+              {%- set evento = trigger.id | string -%}
+              {%- set ora_scadere = qc5_ora_dello_scadere | float(0) -%}
+              {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
+              {%- set letta = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -%}
+              {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
+              {%- set codici_avvio = ['00007', '00001'] if avvio == 'Free Cool./Heat.' else [{'Velocità 1': '00001', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006'}.get(avvio, '')] -%}
+              {%- set imposti = ['00001'] if evento == 'delta_temp_ON'
+                    else (['00000'] if evento == 'PdR Avvio -> Imposta Velocità 0'
+                    else (['00001'] if evento == 'inquinanti_co2_voc_on' and v == '00000'
+                    else (codici_avvio if evento == 'spia_umidita_on' and v == '00000' else []))) -%}
+              {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+              {%- set dopo_lo_scadere = ora_scadere > 0 and scelta[2] in ['scheda', 'lettura'] and (scelta[1] | float(0)) > ora_scadere
+                    and (scelta[0] in imposti or evento == 'spia_umidita_on' and scelta[0] == '00000' and v != '00000') -%}
+              {%- set mai_letto = ora_scadere > 0 and scelta[2] == 'scheda' and scelta[0] == v and 0 < (scelta[1] | float(0)) <= ora_scadere
+                    and r | length == 8 and (r[v | int] | float(0)) < (scelta[1] | float(0))
+                    and letta == (qc5_letta_allo_scadere | string) and letta in imposti -%}
+              {{ ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'][v | int] if (dopo_lo_scadere or mai_letto) and v != letta else '' }}
+            {%- endif -%}
+        alias: >-
+          Punto QC5, scelta A: velocità con cui decide l'avvio del Δ Temp., del Lim. Δ Punto di Rugiada, degli Inquinanti o
+          dell'Umidità quando l'ultima scelta è fatta dopo lo scadere dell'attesa (dall'App o dal telecomando della VMC,
+          letta dopo la rilettura allo scadere, o un tasto della finestra Telecomando) con la velocità che l'allerta impone
+          (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada, Velocità 1 degli Inquinanti e velocità di avvio
+          dell'Umidità con la VMC ferma allo scadere) o con la Velocità 0 all'avvio dell'Umidità con la VMC in moto: la
+          velocità allo scadere (qui sopra), non la lettura con la scelta; la scelta conta dopo l'avvio (la velocità
+          dell'allerta non cambia nulla, la Velocità 0 dell'Umidità si rimanda e si memorizza). Lo stesso se il tasto
+          mandato prima dello scadere non è mai stato letto in 12 secondi e la VMC è ancora alla velocità letta allo
+          scadere, che è quella dell'allerta: la VMC lo ha eseguito e una scelta fatta dopo con la velocità dell'allerta
+          (che Home Assistant non vede: la velocità letta non cambia) l'ha riportata indietro [Foglio Logiche A27 N.B.]
+    else:
+      - variables:
+          qc5_lettura_dell_evento: ''                                           # 10.3.15 GIRO 12 (QC5 A): SENZA RILETTURA DECIDE LA LETTURA
+        alias: Punto QC5, scelta A, senza rilettura allo scadere -> l'evento decide con la velocità letta
   - alias: >-
       Evento ancora valido [MODALITA' QUEUED: GLI EVENTI SI ESEGUONO UNO ALLA VOLTA, IN ORDINE; UN TRIGGER TEMPLATE
       SI ESEGUE SOLO SE LA SUA CONDIZIONE E' ANCORA VERA QUANDO ARRIVA IL SUO TURNO, COME SE FOSSE APPENA SCATTATO]
@@ -13126,7 +13192,7 @@ actions:
               - PdR Avvio -> Imposta Velocità 0
           - alias: Avvio dell'allerta (10.3.15, punto 1) con il ramo della velocità letta allo scadere dei 16 Secondi
             condition: template
-            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' }}"
+            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 1' }}"
         sequence:
           - alias: >-
               Velocità cambiata a mano durante l'Allerta PdR con la Ripresa Free in
@@ -13369,7 +13435,7 @@ actions:
               - PdR Avvio -> Imposta Velocità 0
           - alias: Avvio dell'allerta (10.3.15, punto 1) con il ramo della velocità letta allo scadere dei 16 Secondi
             condition: template
-            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 2' }}"
+            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 2' }}"
         sequence:
           - alias: >-
               Velocità cambiata a mano durante l'Allerta PdR con la Ripresa Free in
@@ -13495,7 +13561,7 @@ actions:
               - PdR Avvio -> Imposta Velocità 0
           - alias: Avvio dell'allerta (10.3.15, punto 1) con il ramo della velocità letta allo scadere dei 16 Secondi
             condition: template
-            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 3' }}"
+            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 3' }}"
         sequence:
           - alias: >-
               Velocità cambiata a mano durante l'Allerta PdR con la Ripresa Free in
@@ -13621,7 +13687,7 @@ actions:
               - PdR Avvio -> Imposta Velocità 0
           - alias: Avvio dell'allerta (10.3.15, punto 1) con il ramo della velocità letta allo scadere dei 16 Secondi
             condition: template
-            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 4' }}"
+            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 4' }}"
         sequence:
           - alias: >-
               Velocità cambiata a mano durante l'Allerta PdR con la Ripresa Free in
@@ -13747,7 +13813,7 @@ actions:
               - PdR Avvio -> Imposta Velocità 0
           - alias: Avvio dell'allerta (10.3.15, punto 1) con il ramo della velocità letta allo scadere dei 16 Secondi
             condition: template
-            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Notturna' }}"
+            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Notturna' }}"
         sequence:
           - alias: >-
               Velocità cambiata a mano durante l'Allerta PdR con la Ripresa Free in
@@ -13881,7 +13947,7 @@ actions:
               - PdR Avvio -> Imposta Velocità 0
           - alias: Avvio dell'allerta (10.3.15, punto 1) con il ramo della velocità letta allo scadere dei 16 Secondi
             condition: template
-            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Free Cooling' }}"
+            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Free Cooling' }}"
         sequence:
           - alias: >-
               Condizioni Sfavorevoli su Velocità Free Cool./Heat. -> Velocità 0,
@@ -13998,7 +14064,7 @@ actions:
               - PdR Avvio -> Imposta Velocità 0
           - alias: Avvio dell'allerta (10.3.15, punto 1) con il ramo della velocità letta allo scadere dei 16 Secondi
             condition: template
-            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Iperventilazione' }}"
+            value_template: "{{ trigger.id != 'PdR Avvio -> Imposta Velocità 0' or (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Iperventilazione' }}"
         sequence:
           - alias: >-
               Velocità cambiata a mano durante l'Allerta PdR con la Ripresa Free in
@@ -15554,7 +15620,7 @@ actions:
             id: PdR Avvio -> Imposta Velocità 0
           - alias: Avvio dell'allerta con la VMC ferma (Velocità 0 letta allo scadere dei 16 Secondi)
             condition: template
-            value_template: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 0' }}"
+            value_template: "{{ (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 0' }}"
         sequence:
           - action: input_boolean.turn_on
             metadata: {}
@@ -28010,7 +28076,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{ (
-                      (states('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio')=='on' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')=='Velocità 0')
+                      (states('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio')=='on' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))=='Velocità 0')
                       or
                       states('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')=='on')}}
                 sequence:
@@ -28081,7 +28147,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{
-                      (states('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio')=='on' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')=='Velocità 0')
+                      (states('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio')=='on' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))=='Velocità 0')
                       or
                       states('input_boolean.vmc_master_spia_velocita_2_co2_o_voc')=='on'
                       }}
@@ -28289,7 +28355,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{ (
-                      (states('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio')=='on' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')=='Velocità 0')
+                      (states('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio')=='on' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))=='Velocità 0')
                       or
                       states('input_boolean.vmc_master_spia_velocita_3_co2_o_voc')=='on')}}
                 sequence:
@@ -28496,7 +28562,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{ (
-                      (states('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio')=='on' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')=='Velocità 0')
+                      (states('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio')=='on' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))=='Velocità 0')
                       or
                       states('input_boolean.vmc_master_spia_velocita_4_co2_o_voc')=='on')}}
                 sequence:
@@ -28703,7 +28769,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{ (
-                      (states('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio')=='on' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')=='Velocità 0')
+                      (states('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio')=='on' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))=='Velocità 0')
                       or
                       states('input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc')=='on')}}
                 sequence:
@@ -28910,7 +28976,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{ (
-                      (states('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')=='on' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')=='Velocità 0')
+                      (states('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')=='on' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))=='Velocità 0')
                       or
                       states('input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc')=='on')}}
                 sequence:
@@ -29118,7 +29184,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{ (
-                      (states('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio')=='on' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') in ['Velocità 0', 'Free Cooling'])
+                      (states('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio')=='on' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) in ['Velocità 0', 'Free Cooling'])
                       or
                       states('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc')=='on')
                       and (
@@ -29196,7 +29262,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{ (
-                      (states('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio')=='on' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') in ['Velocità 0', 'Free Cooling'])
+                      (states('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio')=='on' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) in ['Velocità 0', 'Free Cooling'])
                       or
                       states('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc')=='on')
                       and (
@@ -29278,7 +29344,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{
-                      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')!='Velocità
+                      (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))!='Velocità
                       0' and 
                       states('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio')
                       == 'off' and
@@ -29317,7 +29383,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{
-                      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')!='Velocità
+                      (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))!='Velocità
                       0' and 
                       states('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio')
                       == 'off' and
@@ -29357,7 +29423,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{
-                      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
+                      (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
                       != 'Velocità 0' and
                       (states('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio')
                       == 'on' or
@@ -29397,7 +29463,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{
-                      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
+                      (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
                       != 'Velocità 0' and
                       (states('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio')
                       == 'on' or
@@ -29451,7 +29517,7 @@ actions:
                     enabled: true
                     value_template: >-
                       {{
-                      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')=='Velocità
+                      (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))=='Velocità
                       0' and 
                       states('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio')
                       == 'off' and
@@ -29574,7 +29640,7 @@ actions:
                     condition: template
                     value_template: >-
                       {{
-                      states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')=='Velocità
+                      (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))=='Velocità
                       0' and 
                       states('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio')
                       == 'off' and
@@ -41911,7 +41977,7 @@ actions:
               - condition: template
                 value_template: >-
                   {{
-                  states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
+                  (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
                   == 'Velocità 0'}}
             then:
               - choose:
@@ -42594,7 +42660,7 @@ actions:
                       - condition: template
                         value_template: >-
                           {{
-                          states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
+                          (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
                           == 'Velocità 1'}}
                     sequence:
                       - action: input_boolean.turn_on
@@ -42659,7 +42725,7 @@ actions:
                       - condition: template
                         value_template: >-
                           {{
-                          states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
+                          (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
                           == 'Velocità 2'}}
                     sequence:
                       - action: input_boolean.turn_on
@@ -42724,7 +42790,7 @@ actions:
                       - condition: template
                         value_template: >-
                           {{
-                          states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
+                          (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
                           == 'Velocità 3'}}
                     sequence:
                       - action: input_boolean.turn_on
@@ -42789,7 +42855,7 @@ actions:
                       - condition: template
                         value_template: >-
                           {{
-                          states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
+                          (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
                           == 'Velocità 4'}}
                     sequence:
                       - action: input_boolean.turn_on
@@ -42854,7 +42920,7 @@ actions:
                       - condition: template
                         value_template: >-
                           {{
-                          states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
+                          (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
                           == 'Notturna'}}
                     sequence:
                       - action: input_boolean.turn_on
@@ -42919,7 +42985,7 @@ actions:
                       - condition: template
                         value_template: >-
                           {{
-                          states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
+                          (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
                           == 'Free Cooling'}}
                     sequence:
                       - action: input_boolean.turn_on
@@ -42984,7 +43050,7 @@ actions:
                       - condition: template
                         value_template: >-
                           {{
-                          states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')
+                          (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
                           == 'Iperventilazione'}}
                     sequence:
                       - action: input_boolean.turn_on
@@ -45364,7 +45430,7 @@ actions:
                           - spia_velocita_0_delta_temp
                         alias: Velocità 0
                       - condition: template
-                        value_template: "{{ trigger.id == 'delta_temp_ON' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 0' }}"
+                        value_template: "{{ trigger.id == 'delta_temp_ON' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 0' }}"
                         enabled: true
                 sequence:
                   - alias: >-
@@ -45492,7 +45558,7 @@ actions:
                         condition: trigger
                         id: spia_velocita_1_delta_temp
                       - condition: template
-                        value_template: "{{ trigger.id == 'delta_temp_ON' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' }}"
+                        value_template: "{{ trigger.id == 'delta_temp_ON' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 1' }}"
                 sequence:
                   - alias: >-
                       Velocità 1 scelta dall'utente (tenuta il TIMING della memoria) subito dopo un'altra velocità scelta durante
@@ -45650,7 +45716,7 @@ actions:
                         id:
                           - spia_velocita_2_delta_temp
                       - condition: template
-                        value_template: "{{ trigger.id == 'delta_temp_ON' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 2' }}"
+                        value_template: "{{ trigger.id == 'delta_temp_ON' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 2' }}"
                 sequence:
                   - metadata: {}
                     data: {}
@@ -45744,7 +45810,7 @@ actions:
                         id:
                           - spia_velocita_3_delta_temp
                       - condition: template
-                        value_template: "{{ trigger.id == 'delta_temp_ON' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 3' }}"
+                        value_template: "{{ trigger.id == 'delta_temp_ON' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 3' }}"
                 sequence:
                   - metadata: {}
                     data: {}
@@ -45838,7 +45904,7 @@ actions:
                         id:
                           - spia_velocita_4_delta_temp
                       - condition: template
-                        value_template: "{{ trigger.id == 'delta_temp_ON' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 4' }}"
+                        value_template: "{{ trigger.id == 'delta_temp_ON' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 4' }}"
                 sequence:
                   - metadata: {}
                     data: {}
@@ -45932,7 +45998,7 @@ actions:
                         id:
                           - spia_velocita_iperventilazione_delta_temp
                       - condition: template
-                        value_template: "{{ trigger.id == 'delta_temp_ON' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Iperventilazione' }}"
+                        value_template: "{{ trigger.id == 'delta_temp_ON' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Iperventilazione' }}"
                 sequence:
                   - metadata: {}
                     data: {}
@@ -46026,7 +46092,7 @@ actions:
                         id:
                           - spia_velocita_notturna_delta_temp
                       - condition: template
-                        value_template: "{{ trigger.id == 'delta_temp_ON' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Notturna' }}"
+                        value_template: "{{ trigger.id == 'delta_temp_ON' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Notturna' }}"
                 sequence:
                   - metadata: {}
                     data: {}
@@ -46120,7 +46186,7 @@ actions:
                         id:
                           - spia_velocita_Free Cooling_delta_temp
                       - condition: template
-                        value_template: "{{ trigger.id == 'delta_temp_ON' and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Free Cooling' }}"
+                        value_template: "{{ trigger.id == 'delta_temp_ON' and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Free Cooling' }}"
                 sequence:
                   - metadata: {}
                     data: {}
