@@ -116,6 +116,14 @@ Regole (REGOLE_F, con la cella):
   vede gia' la VMC OFF-Line (_fine_dopo_offline, t_e > B.t_cf come _qf5_tempi): F|S|CO2|s6|L3.7|D30|V1|39.2 (fine a
   50,0, OFF-Line vista a 53,0) era «QF9 scelta A».
 
+- Giro 18 (g18-f, 22-12-2026): la Velocita' 1 scelta dall'App o dal telecomando della VMC prima della prima lettura dopo
+  il ritorno (prevedi, copia B1 dei fatti con v_pon = 1, A23 ultimo capoverso «UNA VELOCITA' 1 SCELTA DALL'APP O DAL
+  TELECOMANDO DELLA VMC MENTRE LA VELOCITA' NON SI LEGGEVA NON SI DISTINGUE DALLA RIPARTENZA») ricalcola anche i fatti
+  del giro 14 che dipendono da v_pon (ripartenza_letta, memoria; FattiBO.comandata): con la VMC ferma al ritorno la copia
+  restava «ripartenza non letta» e _con_ripristino non metteva il rimando dell'ultima velocita' letta prima
+  dell'interruzione. 60 F|C|CONG/PDR/NESSUNA|...|D10|V1|press|1|70.5 e 72.0 da sbagliato a giusto (giusti col modello
+  di a430692, sbagliati dal giro 14).
+
 Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE; proposte consigliate del rapporto g6-f, Vuby non ha ancora
 risposto): QF1 = B, QF2 = B, QF3 = A, QF4 = B. Giro 8 (g8-mod2, controllo completo dell'intera classe sul codice
 8f13875): QF1 = A, QF2 = A, QF3 = B, QF4 = A (il codice segue quella lettura nell'intera classe) e QF5 = B (nuova). L'etichetta QFn segna la lettura B, l'etichetta di lettura 'QFn=A' la
@@ -223,6 +231,10 @@ class FattiBO:
         comandata = bool(cmd) and cmd[-1][1] == 1 and not any(
             cmd[-1][0] < t <= self.t_bo + EPS and x == 1 for t, x in F.raw)
         self.ripartenza_letta = self.v_pon == 1 and self.v_leg == 1 and not comandata
+        # (giro 18, g18-f) prima lettura dopo il ritorno che e' la conferma di un comando dell'automazione: serve anche a
+        # prevedi per la Velocita' 1 scelta mentre la velocita' non si leggeva (copia B1 con v_pon = 1, A23 ultimo
+        # capoverso «NON SI DISTINGUE DALLA RIPARTENZA»)
+        self.comandata = comandata
         self.memoria = self.rilevato or (self.v_pon == 1 and self.v_letta != 1 and self.ripartenza_letta)
         # (giro 14) comandi dell'automazione eseguiti dalla VMC prima del taglio (nell'ordine del registro della VMC, anche
         # nello stesso istante del taglio): (istante, velocita'), per _sposta
@@ -1021,6 +1033,16 @@ def prevedi(caso, F, B):
         if indist and not persa and B.v_pon != 1:
             B1 = copy.copy(B)       # la Velocita' 1 scelta vale come la ripartenza a Velocita' 1 (A23)
             B1.v_pon = 1
+            # (giro 18, g18-f) anche i fatti che dipendono da v_pon (giro 14, FattiBO.ripartenza_letta e memoria): A23
+            # ultimo capoverso «VELOCITA' DI NUOVO LEGGIBILE A VELOCITA' 1 SENZA UN COMANDO MANDATO [...] UNA VELOCITA' 1
+            # SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC MENTRE LA VELOCITA' NON SI LEGGEVA NON SI DISTINGUE DALLA
+            # RIPARTENZA»: se la prima lettura dopo il ritorno e' la Velocita' 1 scelta (non la conferma di un comando)
+            # Home Assistant vede la ripartenza e rimanda l'ultima velocita' letta prima dell'interruzione. Prima la
+            # copia teneva ripartenza_letta = False (calcolata con la v_pon vera, VMC ferma al taglio e quindi al
+            # ritorno) e _con_ripristino prendeva il ramo «non vede la ripartenza» del giro 14: nessun rimando (60
+            # F|C|CONG/PDR/NESSUNA|...|D10|V1|press|1|70.5 e 72.0, giusti col modello di a430692)
+            B1.ripartenza_letta = B.v_leg == 1 and not B.comandata
+            B1.memoria = B.rilevato or (B.v_letta != 1 and B1.ripartenza_letta)
         for b in _con_ripristino(base, caso, F, B1, '+scelta_persa' if persa else '+ripartenza'):
             b.regola('R_A27_VIAGGIO' if persa else 'R_A23_V1')
             if B1 is not B:

@@ -499,3 +499,22 @@ base 027095c contro questo: **43 da sbagliato a giusto, 0 da giusto a sbagliato*
   del modello ammettono il ripristino seguito dalla scelta (A27 N.B.) e chiedono a fine Umidita' la velocita' scelta
   (A21 «LA NUOVA VELOCITA' VIENE MEMORIZZATA DOPO 4 SECONDI E MANTENUTA A FINE UMIDITA'»); il codice a fine Umidita'
   rimette la velocita' di prima (difetto del codice, rapporto g15-mce par. 1).
+
+## Giro 18 (22-12-2026, g18-f): Velocita' 1 dal telecomando della VMC non distinta dalla ripartenza, con la VMC ferma al ritorno
+
+Nessuna lettera di `SCELTE` cambia: e' una lettura del Foglio che il modello faceva male dal giro 14. A23 ultimo
+capoverso «UNA VELOCITA' 1 SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC MENTRE LA VELOCITA' NON SI LEGGEVA NON SI
+DISTINGUE DALLA RIPARTENZA» (e «VELOCITA' DI NUOVO LEGGIBILE A VELOCITA' 1 SENZA UN COMANDO MANDATO [...] SI RIMANDA
+L'ULTIMA VELOCITA' LETTA PRIMA DELL'INTERRUZIONE»).
+- `modello_f.prevedi` fa la copia dei fatti B1 con `v_pon = 1` (la scelta vale come la ripartenza), ma il giro 14
+  (d4a2378) ha aggiunto in `_con_ripristino` il ramo «ripartenza non letta» che guarda `FattiBO.ripartenza_letta`,
+  calcolata una volta sola con la velocita' vera della VMC al ritorno: con la VMC ferma al taglio (Congelamento, Lim.
+  Δ PdR, nessuna allerta con la Velocita' 0) la copia restava «ripartenza non letta» e il modello non metteva il
+  rimando. Ora la copia ricalcola `ripartenza_letta` (prima lettura dopo il ritorno = 1 e non conferma di un comando,
+  `FattiBO.comandata`) e `memoria`.
+- Conti: i 60 `F|C|CONG/PDR/NESSUNA|...|D10|V1|press|1|70.5` e `72.0` (giusti col modello di a430692, sbagliati da
+  d4a2378) da sbagliato a giusto, sui grezzi del codice a7df234 e dc0c389. Classe intera (Velocita' 1 «press» a
+  t_ret + 0,5/2/5/10/20 s, 6 allerte, s0-6, L0,5/3,7, D10/60 = 840 id, rifatti su dc0c389): modello della base 780
+  giusti / 60 sbagliati, questo 840 giusti. Altre scelte negli stessi istanti (1.160 id): 1.160 giusti con tutti e due.
+  Grezzi F|C dei giri 9-17 (54.375): 60 da sbagliato a giusto (gli stessi 60), 0 da giusto a sbagliato; grezzi F di
+  g14-fs (2.800, quelli che d4a2378 aveva corretto): nessun esito cambia.
