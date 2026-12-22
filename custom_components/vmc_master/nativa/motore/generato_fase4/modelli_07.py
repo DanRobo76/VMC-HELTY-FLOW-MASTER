@@ -97,6 +97,7 @@ def m0493(c, V):
     v_t0 = V.get('t0', J.MANCANTE)
     v_nomi_avvio = V.get('nomi_avvio', J.MANCANTE)
     v_nm = V.get('nm', J.MANCANTE)
+    v_nessuno_in_viaggio = V.get('nessuno_in_viaggio', J.MANCANTE)
     v_chiavi = v_nomi = v_codici = v_avvio = v_evento = v_lettura = v_s = v_ts = v_ripresa_free = v_r = v_c = v_ns = v_da_zero = v_tenuta = v_ru = J.MANCANTE
     _o = []
     v_chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling']
@@ -147,7 +148,8 @@ def m0493(c, V):
             for v_m_1, v_loop_1 in J.LoopContext(J.elemento(J.leggi(v_memorie, 'memorie'), slice(1, None, None)), J.Indefinito):
                 if (((not J.t_none(v_m_1)) and (J.as_timestamp(J.attributo(v_m_1, 'last_changed'), 0) >= (J.leggi(v_t0, 't0') - 1))) and ((((J.elemento(J.leggi(v_nomi_avvio, 'nomi_avvio'), J.attributo(v_loop_1, 'index0')) == J.leggi(v_avvio, 'avvio')) or ((J.f_length(J.leggi(v_r, 'r')) == 8) and (J.f_float(J.elemento(J.leggi(v_r, 'r'), J.attributo(v_loop_1, 'index')), 0) < J.leggi(v_t0, 't0')))) or ((J.f_length(J.leggi(v_c, 'c')) == 8) and (J.f_abs((J.f_float(J.elemento(J.leggi(v_c, 'c'), J.attributo(v_loop_1, 'index')), 0) - J.leggi(v_t0, 't0'))) <= 1))) or ((J.attributo(v_loop_1, 'index0') == 6) and (J.f_abs((J.as_timestamp(J.attributo(v_m_1, 'last_changed'), 0) - J.leggi(v_t0, 't0'))) <= 1)))):
                     J.imposta_ns(J.leggi(v_nm, 'nm'), 'moto', True)
-            if (not ((((J.leggi(v_lettura, 'lettura') == J.leggi(v_avvio, 'avvio')) and (J.attributo(J.leggi(v_ns, 'ns'), 'mem') > 0)) and (not J.attributo(J.leggi(v_nm, 'nm'), 'moto'))) and c.is_state(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), 'off'))):
+            v_nessuno_in_viaggio = (J.f_count(J.f_list(J.f_select(J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), slice(1, None, None)), c.test('ne'), ''))) == 0)
+            if (not ((((((J.leggi(v_lettura, 'lettura') == J.leggi(v_avvio, 'avvio')) and (J.attributo(J.leggi(v_ns, 'ns'), 'mem') > 0)) and (not J.attributo(J.leggi(v_nm, 'nm'), 'moto'))) and c.is_state(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), 'off')) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and J.leggi(v_nessuno_in_viaggio, 'nessuno_in_viaggio'))):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'i', J.attributo(J.leggi(v_ns, 'ns'), 'mem'))
         if ((((J.attributo(J.leggi(v_ns, 'ns'), 'i') >= 0) and (J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(J.leggi(v_ns, 'ns'), 'i')) not in J.leggi(v_allerta, 'allerta'))) and (J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(J.leggi(v_ns, 'ns'), 'i')) != 'Velocità 0')) and (not ((J.leggi(v_evento, 'evento') != 'spia_umidita_off') and c.is_state(J.concat(c.N('binary_sensor.vmc_master_spia_velocita_'), J.elemento(J.leggi(v_chiavi, 'chiavi'), J.attributo(J.leggi(v_ns, 'ns'), 'i')), '_un_solo_avvio'), 'on')))):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'nome', J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(J.leggi(v_ns, 'ns'), 'i')))
