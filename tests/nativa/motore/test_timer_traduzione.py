@@ -121,8 +121,11 @@ from .traduci_jinja import NonTraducibile
 # ritorno della Fascia del Calendario ha ora lo stesso testo degli 8 rami del Black-Out; stessi 18 modelli instradati).
 # 10.3.15 giro 13 (g13-c): + 2 dopo m0897 (until e controllo dopo il ciclo dei 2 cicli «PdR Vel. 0 con Spia Free»,
 # testo nuovo; stessi 18 modelli instradati).
+# 10.3.15 giro 13 (g13-f2, QF2 = A): + m0684, la condizione del ramo «Velocità scelta prima del Ripristino» legge la
+# spia del Black-Out della velocità scelta con un nome calcolato ('input_boolean.vmc_master_spia_velocita_' ~ ...);
+# + 1 da m0685 (la condizione della Velocità 0 per gli Inquinanti nello stesso ramo): 19 modelli instradati.
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0422", "m0431", "m0435", "m0436", "m0441", "m0443", "m0445",
-              "m0467", "m0484", "m0685", "m0897", "m1058", "m1062", "m1242"]
+              "m0467", "m0484", "m0684", "m0686", "m0898", "m1059", "m1063", "m1243"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
@@ -165,7 +168,8 @@ async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
     # un elenco)
     # Unione del giro 11 (g11-f): +1 is_state, la condizione nuova «Velocità scelta dall'utente prima del ripristino»
     # degli 8 rami del Black-Out (m0682, spie delle allerte prese da un elenco); già così su cfce72d (contato dal giro 12)
-    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 14}
+    # 10.3.15 giro 13 (g13-f2): is_state + 1 (m0684, la spia del Black-Out della velocità scelta con un nome calcolato)
+    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 15}
     assert "c.timer." not in modelli
 
     # nient'altro: tolte le differenze contate, il testo è lo stesso
