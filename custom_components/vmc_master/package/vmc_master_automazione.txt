@@ -33830,7 +33830,7 @@ actions:
               - spia_velocita_1_inquinanti_co2_voc
         sequence:
           - variables:
-              qc6_velocita_1_cambiata: >-                                       # 10.3.15 GIRO 8 (QC6 A, G3): PRIMA LA VELOCITA' 1 SCELTA CON LA VMC A UN'ALTRA VELOCITA' (O FERMA) TORNAVA ALLA MEMORIA DELL'AVVIO DA 0 E A FINE ALLERTA LA VMC SI FERMAVA; 10.3.15 GIRO 11 (QC6 TASTO DOPO TASTO): ANCHE UN TASTO PREMUTO PRIMA E MAI LETTO O UNA SCELTA CANCELLATA DAL COMANDO D'AVVIO IN VIAGGIO; 10.3.15 GIRO 13 (QC5 A CON QC6 A): LA VELOCITA' 0 LETTA NELLO STESSO DECIMO DEL COMANDO D'AVVIO DELLA VELOCITA' 1, O LETTA DOPO CON LA VELOCITA' 1 SCELTA E REGISTRATA NELLO STESSO DECIMO DELL'AVVIO (NESSUNA SCELTA DOPO L'AVVIO), E' LA VELOCITA' ALLO SCADERE (UN TASTO DELLA VELOCITA' 0 PREMUTO PRIMA DELLO SCADERE E LETTO DOPO), NON UN'ALTRA VELOCITA' SCELTA DURANTE L'ALLERTA: LA VELOCITA' 1 SCELTA DOPO LO SCADERE E' QUELLA DELL'ALLERTA E NON CAMBIA NULLA (PRIMA ERA UNA VELOCITA' CAMBIATA E A FINE ALLERTA RESTAVA LA VELOCITA' 1); LA VARIABILE «qc6» E' FRA LE VARIABILI DELL'AUTOMAZIONE
+              qc6_velocita_1_cambiata: >-                                       # 10.3.15 GIRO 8 (QC6 A, G3): PRIMA LA VELOCITA' 1 SCELTA CON LA VMC A UN'ALTRA VELOCITA' (O FERMA) TORNAVA ALLA MEMORIA DELL'AVVIO DA 0 E A FINE ALLERTA LA VMC SI FERMAVA; 10.3.15 GIRO 11 (QC6 TASTO DOPO TASTO): ANCHE UN TASTO PREMUTO PRIMA E MAI LETTO O UNA SCELTA CANCELLATA DAL COMANDO D'AVVIO IN VIAGGIO; 10.3.15 GIRO 13 (QC5 A CON QC6 A): LA VELOCITA' 0 LETTA NELLO STESSO DECIMO DEL COMANDO D'AVVIO DELLA VELOCITA' 1, O LETTA DOPO CON LA VELOCITA' 1 SCELTA E REGISTRATA NELLO STESSO DECIMO DELL'AVVIO (NESSUNA SCELTA DOPO L'AVVIO), E' LA VELOCITA' ALLO SCADERE (UN TASTO DELLA VELOCITA' 0 PREMUTO PRIMA DELLO SCADERE E LETTO DOPO), NON UN'ALTRA VELOCITA' SCELTA DURANTE L'ALLERTA: LA VELOCITA' 1 SCELTA DOPO LO SCADERE E' QUELLA DELL'ALLERTA E NON CAMBIA NULLA (PRIMA ERA UNA VELOCITA' CAMBIATA E A FINE ALLERTA RESTAVA LA VELOCITA' 1); LA VARIABILE «qc6» E' FRA LE VARIABILI DELL'AUTOMAZIONE; 10.3.15 GIRO 18 (QC5 A): ANCHE CON IL COMANDO D'AVVIO RIPETUTO DOPO (avvio_ripetuto: LA VELOCITA' 1 RIMANDATA DAL RIMANDO DELLA SCELTA DOPO L'ARRIVO DEL TASTO 0, DAL GIRO 14): IL COMANDO D'AVVIO DELLO STESSO DECIMO DELLA SCELTA E' L'ULTIMO PASSAGGIO PRIMA DELLA SCELTA
                 {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', ''] -%}
                 {%- set ts = s[1] | float(0) -%}
                 {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
@@ -33838,7 +33838,8 @@ actions:
                 {%- set inizio = as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0.last_changed, 0) | round(1) -%}
                 {%- set c1 = (c[1] | float(0)) if c | length == 8 else 0 -%}
                 {%- set d0 = ((r[0] | float(0)) - c1) | round(1) if r | length == 8 else -1 -%}
-                {%- set zero_allo_scadere = c1 > 0 and (c1 - inizio) | abs < 0.15 and d0 >= 0 and (d0 == 0 or (ts - inizio) | round(1) <= 0) -%}
+                {%- set avvio_ripetuto = c1 - inizio >= 0.15 and (ts - inizio) | round(1) <= 0 and r | length == 8 and ((r[0] | float(0)) - inizio) | round(1) >= 0 -%}
+                {%- set zero_allo_scadere = c1 > 0 and ((c1 - inizio) | abs < 0.15 and d0 >= 0 and (d0 == 0 or (ts - inizio) | round(1) <= 0) or avvio_ripetuto) -%}
                 {%- set ns = namespace(t=0, v=-1) -%}
                 {%- for x in (r if r | length == 8 else []) -%}
                   {%- if ns.t < x | float(0) < ts and not (loop.index0 == 0 and zero_allo_scadere) -%}{%- set ns.t = x | float(0) -%}{%- set ns.v = loop.index0 -%}{%- endif -%}
@@ -33846,6 +33847,7 @@ actions:
                 {%- for x in (c if c | length == 8 else []) -%}
                   {%- if ns.t <= x | float(0) <= ts -%}{%- set ns.t = x | float(0) -%}{%- set ns.v = loop.index0 -%}{%- endif -%}
                 {%- endfor -%}
+                {%- if avvio_ripetuto and ns.t <= inizio -%}{%- set ns.t = inizio -%}{%- set ns.v = 1 -%}{%- endif -%}
                 {%- set nd = namespace(dopo=false) -%}
                 {%- for x in (r if r | length == 8 and c | length == 8 else []) -%}
                   {%- if loop.index0 != 1 and ts < x | float(0) < r[1] | float(0) and not (0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13)
@@ -33880,7 +33882,9 @@ actions:
               Velocità 0 letta nello stesso istante del comando d'avvio, o letta dopo con la Velocità 1 scelta nello stesso
               istante dell'avvio, è la velocità allo scadere dell'attesa dell'avvio, per esempio un tasto premuto prima
               dello scadere ed eseguito da una VMC lenta, non un'altra velocità: una velocità scelta dopo lo scadere conta
-              dopo l'avvio [Foglio Logiche A27 N.B.]). Con «qc6» =
+              dopo l'avvio, e il comando d'avvio della Velocità 1 è l'ultimo passaggio prima della scelta anche se poi il
+              Registro segna una sua ripetizione, per esempio la Velocità 1 rimandata dal Rimando della Scelta dopo
+              l'arrivo del tasto [Foglio Logiche A27 N.B.]). Con «qc6» =
               'B' la Velocità 1 torna alla memoria dell'avvio da 0 (a fine allerta Velocità 0) [Foglio Logiche E6, E7 NOTA 1]
           - alias: 4 Casistiche
             choose:
