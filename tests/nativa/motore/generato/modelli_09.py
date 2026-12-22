@@ -1397,7 +1397,7 @@ def m0996(c, V):
         if (J.attributo(J.leggi(v_nc, 'nc'), 'i') > 0):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 't', J.attributo(J.leggi(v_nc, 'nc'), 't'))
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'i', J.attributo(J.leggi(v_nc, 'nc'), 'i'))
-    _o.append(J.testo((not (((((J.attributo(J.leggi(v_ns, 'ns'), 'i') > 0) and (J.attributo(J.leggi(v_ns, 'ns'), 'i') not in J.leggi(v_codici_avvio, 'codici_avvio'))) and (J.attributo(J.leggi(v_ns, 'ns'), 't') > J.leggi(v_t0, 't0'))) and (J.f_round((J.leggi(v_ts, 'ts') - J.attributo(J.leggi(v_ns, 'ns'), 't')), 1) >= J.f_int(c.states(c.N('input_number.vmc_master_attesa_umidita_memoria')), 4))) and (not (0 <= (J.attributo(J.leggi(v_ns, 'ns'), 't') - J.f_float(J.elemento(J.leggi(v_c, 'c'), J.attributo(J.leggi(v_ns, 'ns'), 'i')), 0)) <= 13))))))
+    _o.append(J.testo((not (((((J.attributo(J.leggi(v_ns, 'ns'), 'i') > 0) and (J.attributo(J.leggi(v_ns, 'ns'), 'i') not in J.leggi(v_codici_avvio, 'codici_avvio'))) and (J.attributo(J.leggi(v_ns, 'ns'), 't') > J.leggi(v_t0, 't0'))) and (J.f_round((J.leggi(v_ts, 'ts') - J.attributo(J.leggi(v_ns, 'ns'), 't')), 1) >= (J.f_int(c.states(c.N('input_number.vmc_master_attesa_umidita_memoria')), 4) + (0 if (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda') else 1)))) and (not (0 <= (J.attributo(J.leggi(v_ns, 'ns'), 't') - J.f_float(J.elemento(J.leggi(v_c, 'c'), J.attributo(J.leggi(v_ns, 'ns'), 'i')), 0)) <= 13))))))
     return ''.join(_o)
 
 
