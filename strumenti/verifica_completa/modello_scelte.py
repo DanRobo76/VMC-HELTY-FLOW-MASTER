@@ -221,7 +221,11 @@ SCELTE = {
                'dall\'App letta 4,0-4,05 s dopo la lettura della velocita\' scelta prima (es. C|UMID|s0|a6|L0.5|press|1|'
                '38.5|press|0|43.0): Home Assistant conosce solo le letture, non le scelte vere; le stesse letture vengono '
                'da una tenuta vera di 3,8 s (riavvio) o di 4,5 s (Velocita\' 0 memorizzata). B e\' la lettura piu\' '
-               'vicina al Foglio che il codice puo\' fare (come QC7 e QC8)',
+               'vicina al Foglio che il codice puo\' fare (come QC7 e il punto 6 del 16-12: Home Assistant non distingue '
+               'le due situazioni). Giro 15 (g15-mce): sui grezzi C dei giri 11-14 (29.037 grezzi unici) QC9 decide 19 '
+               'casi, tutti giusti con B e sbagliati con A. Fino al giro 14 qui era scritto «come QC7 e QC8»: QC8 e\' A '
+               'dal giro 12 (il codice fa A in tutti i suoi casi: sugli stessi grezzi decide 100 casi, tutti giusti con A '
+               'e con C), quindi non e\' piu\' un esempio di lettura larga',
         opzioni={'A': 'i 4 s di A21 si contano dalle scelte vere (anche dall\'App)',
                  'B': 'con la Velocita\' 0 dall\'App letta da 4 a 5 s dopo la lettura della velocita\' di prima valgono '
                       'tutte e due le risposte (memorizzata o riavvio alla velocita\' di avvio)'},
@@ -303,7 +307,14 @@ SCELTE = {
     'QE4': dict(
         scelta='A', stato=PROPOSTA, principale='A', etichette={'QE4': 'B'},
         motivo=GIRO8.format(n='8.564 (tutti con la scelta prima dell\'uscita dalla fascia o nello stesso istante: '
-                              'l\'uscita, A25 «LA VMC SI ARRESTA», e\' l\'ultimo evento)') + '; giro 7: C',
+                              'l\'uscita, A25 «LA VMC SI ARRESTA», e\' l\'ultimo evento)') + '; giro 7: C. Giro 14 '
+               '(g14-e): il codice di prima faceva B in altri 1.804 casi (Lim. Δ PdR F/M/T con la scelta dall\'App '
+               'nell\'ultimo secondo prima dell\'uscita, 1.584, e F AA con la VMC lenta, 220), giusti nel giro 7 con C '
+               'e non contati nel giro 8; dal giro 14 (variabile qe4_qe6 = A, passo nei 14 rami dell\'uscita dalla '
+               'fascia) il codice fa A in tutti i casi. Giro 15 (g15-mce, grezzi E dei giri 11-14): sui 3.863 grezzi del '
+               'codice corretto QE4 decide 1.097 casi, tutti A; sui 2.330 del codice di prima 555 (549 B/C, 6 A). La '
+               'scelta nello stesso decimo dell\'uscita vale con tutte e due le letture (modello_e._finali_scelta: 43 '
+               'grezzi B del codice di prima, scelta a f_off + 3 s, sono giusti dal giro 15)',
         opzioni={'A': 'fascia che finisce durante il Lim. Δ PdR: a fine PdR resta la Velocita\' 0 (anche con una velocita\' '
                       'scelta durante il PdR)',
                  'B': 'a fine PdR il ripristino (la velocita\' della fascia o quella scelta)',
@@ -313,7 +324,13 @@ SCELTE = {
               'ANCHE SE PRIMA DELL\'USCITA DALLA FASCIA SI E\' SCELTA UN\'ALTRA VELOCITA\'»'),
     'QE6': dict(
         scelta='A', stato=PROPOSTA, principale='A', etichette={'QE6': 'B'},
-        motivo=GIRO8.format(n='1.320 (tutti Δ Temp.); come QE8 = A') + '; giro 7: B',
+        motivo=GIRO8.format(n='1.320 (tutti Δ Temp.); come QE8 = A') + '; giro 7: B. Giro 14 (g14-e): il codice '
+               'di prima faceva B in altri 1.584 casi del Congelamento F/T/M (scelta dall\'App letta nello stesso istante '
+               'della fine o dopo, rimandata dal Rimando della Scelta dopo l\'uscita dalla fascia), giusti nel giro 7 con '
+               'B e non contati nel giro 8; dal giro 14 (variabile qe4_qe6 = A) il codice fa A in tutti i casi. Giro 15 '
+               '(g15-mce, grezzi E dei giri 11-14): sui 3.863 grezzi del codice corretto QE6 decide 87 casi, tutti A; sui '
+               '2.330 del codice di prima 1.584, tutti B. La lettura nello stesso istante della fine (1.440 di quei '
+               '1.584) vale per QE6 e per QE8 (modello_e._qe6)',
         opzioni={'A': 'scelta dall\'App negli ultimi istanti di un Congelamento / Δ Temp. con la fascia finita durante '
                       'l\'allerta, che Home Assistant legge dopo la fine: decide il Calendario (Velocita\' 0)',
                  'B': 'la velocita\' scelta (C6/D6 «A FINE ALLERTA VA ALLA VELOCITA\' SCELTA», A27 N.B.)'},
@@ -323,6 +340,10 @@ SCELTE = {
         scelta='A', stato='proposta g7-mod (parte di QE6 che Home Assistant conosce durante l\'allerta: nessun caso da '
                             'decidere, il codice fa A), Vuby non ha ancora risposto',
         principale='A', etichette={'QE8': 'B'},
+        motivo='giro 7 (g7-mod): parte di QE6 che Home Assistant conosce durante l\'allerta, il codice fa A. Giro 15 '
+               '(g15-mce, grezzi E dei giri 11-14): sui 3.863 grezzi del codice del giro 14 QE8 decide 348 casi, tutti A; '
+               'sui 2.330 del codice di prima 1.461 (21 A, 1.440 B: la scelta dall\'App letta nello stesso istante della '
+               'fine del Congelamento, che dal giro 15 vale per QE6 e per QE8, modello_e._qe6)',
         opzioni={'A': 'scelta conosciuta durante un Congelamento / Δ Temp. con la fascia finita durante l\'allerta (finestra '
                       'Telecomando, o App letta prima della fine): decide il Calendario (Velocita\' 0)',
                  'B': 'la velocita\' scelta (C6/D6 «A FINE ALLERTA VA ALLA VELOCITA\' SCELTA»)'},

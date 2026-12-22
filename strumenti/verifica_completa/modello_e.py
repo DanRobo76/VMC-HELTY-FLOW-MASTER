@@ -77,6 +77,12 @@ risposto): QE2 = A, QE3 = A (con la B, stessa regola di F6), QE4 = C (A senza sc
 il Lim. Δ PdR), QE6 = B, QE7 = A. Le letture hanno l'etichetta della loro lettera (QEn per l'alternativa, 'QEn=lettere'
 per la principale nella situazione della domanda): vale la lettera scelta, le altre danno «sbagliato» con il motivo
 della scelta. Cambiare una scelta = una lettera in modello_scelte.SCELTE.
+Giro 8 (g8-mod2): QE4 = A, QE6 = A. Giro 14 (g14-e): il codice fa A in tutti i casi di QE4 e QE6 (variabile `qe4_qe6`).
+Giro 15 (g15-mce, rapporto g14-e par. 6): (1) lettura della scelta dall'App nello stesso istante della fine di un
+Congelamento/Δ Temp. (stesso istante nel grezzo): QE6 e QE8 tutte e due (_qe6, _finali_varianti); (2) nel ramo del
+Lim. Δ PdR con la fascia finita durante l'allerta la tolleranza E_SCELTA «nello stesso istante dell'uscita (entro la
+latenza della VMC)» resta sostituita dall'etichetta di QE4 (voluto, motivo in _finali_scelta), salvo la scelta
+nello stesso decimo dell'uscita (decisioni 7 e 10): tutte e due.
 """
 from __future__ import annotations
 
@@ -435,15 +441,35 @@ def _una(c, comb, q2, q3, q4):
 def _qe6(c, F, t_e):
     """Domanda della scelta durante un Congelamento/Δ Temp. con la fascia finita durante l'allerta: QE6 se Home Assistant
     conosce la scelta solo dopo la fine dell'allerta (scelta dall'App negli ultimi istanti, letta dopo: la domanda del
-    rapporto g6-e), QE8 se la conosce durante l'allerta (finestra Telecomando, o App letta prima della fine)."""
+    rapporto g6-e), QE8 se la conosce durante l'allerta (finestra Telecomando, o App letta prima della fine).
+    Giro 15 (g15-mce, rapporto g14-e par. 6.3): lettura nello stesso istante della fine (stesso istante nel registro del
+    grezzo, al centesimo: es. Congelamento finito a 279,0 s e scelta letta a 279,0 s; nella traccia del simulatore la
+    lettura e' a 278,999999 s e l'allerta la vede) -> ('QE6', 'QE8'): dal grezzo non si sa se Home Assistant l'ha letta
+    prima o dopo la fine (decisioni 7 e 10: «stesso istante»), valgono tutte e due le domande (_finali_varianti: il caso
+    e' giusto se lo e' con una delle due). Prima del giro 15 lo stesso istante era solo QE6. Con QE6 = QE8 non cambia
+    nulla."""
     if c['src'] != 'press' or F is None:
         return 'QE8'
     r = F.lettura(c['t_c'], c['c'])
-    return 'QE6' if r is not None and r >= t_e - 1e-6 else 'QE8'
+    if r is None or r < t_e - 1e-6:
+        return 'QE8'
+    if r <= t_e + 1e-6:
+        return ('QE6', 'QE8')
+    return 'QE6'
 
 
-def _finali_scelta(c, base_finali, F=None):
-    """Velocita' finali ammesse con una scelta (E_SCELTA), con le etichette."""
+def _finali_varianti(c, base_finali, F=None):
+    """Velocita' finali ammesse con una scelta (_finali_scelta): una variante, due con la lettura nello stesso istante
+    della fine di un Congelamento/Δ Temp. con la fascia finita durante l'allerta (QE6 e QE8, _qe6)."""
+    t_e = _tempi(c)[3]
+    doppia = (c['A'] in ('CONG', 'DELTA') and t_e is not None and c.get('src') == 'press'
+              and isinstance(_qe6(c, F, t_e), tuple))
+    return [_finali_scelta(c, base_finali, F, 0)] + ([_finali_scelta(c, base_finali, F, 1)] if doppia else [])
+
+
+def _finali_scelta(c, base_finali, F=None, bordo=0):
+    """Velocita' finali ammesse con una scelta (E_SCELTA), con le etichette (bordo: quale domanda di _qe6 nello stesso
+    istante della fine, 0 = QE6, 1 = QE8)."""
     A, L, cc, t_c = c['A'], c['L'], c['c'], c['t_c']
     E_out = c['f_off'] + DE.T_USCITA
     t_on, t_a, t_off, t_e = _tempi(c)
@@ -458,6 +484,7 @@ def _finali_scelta(c, base_finali, F=None):
             ok.setdefault(cc, [])            # B6: la VMC resta alla velocita' scelta
         elif cd_uscita and durante:
             q = _qe6(c, F, t_e)
+            q = q[bordo] if isinstance(q, tuple) else q
             ok.setdefault(0, [])
             if cc != 0:
                 ok[0] = ok[0] + [S.lettura(q, 'A')]         # decide il Calendario: lettura A di QE6/QE8
@@ -470,6 +497,7 @@ def _finali_scelta(c, base_finali, F=None):
             ok.setdefault(0, [])             # C6/F6: Velocita' 0 «NON CAMBIA NULLA» (VMC ferma dopo l'uscita)
     elif cd_uscita and durante and not (c['src'] == 'card_u' and t_e - M.DEC - 1e-9 <= t_c):
         q = _qe6(c, F, t_e)
+        q = q[bordo] if isinstance(q, tuple) else q
         for f in ok:
             if f != cc:
                 ok[f] = ok[f] + [S.lettura(q, 'A')]         # decide il Calendario: lettura A di QE6/QE8
@@ -478,8 +506,15 @@ def _finali_scelta(c, base_finali, F=None):
         ok[cc] = []                          # decisione 7, conferma C1: tasto nello stesso decimo del ripristino
     elif pdr_uscita and durante and cc != 0:
         # QE4 con una velocita' scelta durante il Lim. Δ PdR: a fine PdR la velocita' scelta (letture B e C) o la
-        # Velocita' 0 della fascia finita (lettura A)
-        ok[cc] = [S.lettura('QE4', 'B', 'C')]
+        # Velocita' 0 della fascia finita (lettura A). Giro 15 (g15-mce, rapporto g14-e par. 6.2): qui la tolleranza
+        # E_SCELTA «entro la latenza della VMC» non vale (l'etichetta di QE4 la sostituisce, voluto): l'uscita non aspetta
+        # la fine del Lim. Δ PdR (A25 N.B.: solo Congelamento e Δ Temp.) e una scelta dall'App conta da quando e' fatta
+        # (QC4 A): fatta prima dell'uscita e' «PRIMA DELL'USCITA» (F6, QE4). Con la tolleranza intera i 501 grezzi del
+        # codice di prima del giro 14 con la lettura B (scelta nell'ultimo secondo prima dell'uscita, difetto corretto
+        # da g14-e) diventerebbero giusti. Vale solo lo stesso istante dell'uscita (stesso decimo, decisioni 7 e 10,
+        # conferma C1: ne' prima ne' dopo l'uscita): tutte e due le letture (43 di quei 501, scelta a f_off + 3 s)
+        if abs(t_c - E_out) >= M.DEC - 1e-9:
+            ok[cc] = [S.lettura('QE4', 'B', 'C')]
         if 0 in ok:
             ok[0] = ok[0] + [S.lettura('QE4', 'A')]
     if t_e is not None and abs(t_c - t_e) <= L + 1.0 and t_c > E_out - 1.0:
@@ -525,20 +560,21 @@ def valuta(c, grezzo):
         alts += [r for r in (_rilassa(a) for a in alts) if r is not None]
     fino = c['end'] if c.get('src') is None else c['t_c'] - 0.15
     prove = []
+    varianti = None if c.get('src') is None else _finali_varianti(c, {x.finale for x in alts}, F)
     for a in alts:
         diff = M.confronta(a, F, fino)
-        if c.get('src') is None:
-            fin_ok = F.finale == a.finale
-            amb = list(a.amb)
-        else:
-            fin = _finali_scelta(c, {x.finale for x in alts}, F)
-            fin_ok = F.finale in fin
-            amb = list(a.amb) + (fin.get(F.finale) or [])
-        # etichette -> scelte (modello_scelte.giudica): rimaste (domande senza scelta), respinte (letture non scelte)
-        rim, resp = S.giudica(amb)
-        prove.append((len(diff) + (0 if fin_ok else 1000), len(resp), len(rim), a, diff, fin_ok, rim, resp))
-        if not diff and fin_ok and not rim and not resp and not motivi:
-            return dict(esito='giusto', motivi=[], istanti_diversi=0)
+        for fin in (varianti or [None]):
+            if fin is None:
+                fin_ok = F.finale == a.finale
+                amb = list(a.amb)
+            else:
+                fin_ok = F.finale in fin
+                amb = list(a.amb) + (fin.get(F.finale) or [])
+            # etichette -> scelte (modello_scelte.giudica): rimaste (domande senza scelta), respinte (letture non scelte)
+            rim, resp = S.giudica(amb)
+            prove.append((len(diff) + (0 if fin_ok else 1000), len(resp), len(rim), a, diff, fin_ok, rim, resp))
+            if not diff and fin_ok and not rim and not resp and not motivi:
+                return dict(esito='giusto', motivi=[], istanti_diversi=0)
     if c['cal'] == 'OFF' and not motivi:
         for a in alts:
             r = M.rilassa(a)
