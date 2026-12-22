@@ -56,7 +56,9 @@ description: >-
 
   - Se un Black-Out arriva mentre un'allerta sta finendo, o l'allerta finisce
   durante il Black-Out, al ripristino la VMC va subito alla velocità di fine
-  allerta (Priorità 7); il ripristino parte 32
+  allerta (Priorità 7), anche con l'allerta partita proprio al mancare della
+  corrente (la velocità d'avvio che la VMC esegue dopo il ritorno della
+  corrente non conta come una scelta dell'utente); il ripristino parte 32
   Secondi dopo che la VMC è di nuovo ON-Line con la velocità leggibile; con un'allerta ancora in
   corso (per esempio il Lim. Δ PdR) resta alla velocità dell'allerta e la
   velocità memorizzata torna a fine allerta; ogni ciclo di conferma si ferma se
@@ -21980,7 +21982,11 @@ actions:
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
               Home Assistant vale solo un cambio successivo all'ultimo passo del riallineamento, perché all'avvio le
-              letture rinascono tutte insieme) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
+              letture rinascono tutte insieme; con un'allerta ancora attiva, non la velocità di un comando dell'automazione
+              mandato dopo l'ultima lettura riuscita prima dell'interruzione e arrivato alla VMC dopo la riaccensione,
+              perché è il comando ripetuto finché la VMC non lo esegue, non una scelta: il ripristino avviene e porta
+              la VMC alla velocità di fine allerta se l'allerta è finita; senza allerte attive il comando ripetuto
+              resta, come una velocità scelta, punto QF6 = B) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
               memorie del Black-Out come dopo un ripristino eseguito e le allerte in corso la trattano come una scelta
               fatta durante l'allerta (Congelamento e Δ Temp. impongono comunque la loro velocità) [Foglio Logiche A23 e
               A27]
@@ -21990,10 +21996,16 @@ actions:
                   {%- set vel = states.sensor.vmc_master_status_ventola_lettura_codice_interpretato -%}
                   {%- set rete = states.sensor.vmc_master_status_ip_interfaccia -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
+                  {%- set k = {'Velocità 0': 0, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Iperventilazione': 5, 'Notturna': 6, 'Free Cooling': 7}.get(states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'), -1) -%}
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set inizio = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+                  {%- set att = namespace(n=0) -%}
+                  {%- for e in ['input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_co2_o_voc', 'input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'] -%}{%- if is_state(e, 'on') -%}{%- set att.n = att.n + 1 -%}{%- endif -%}{%- endfor -%}
                   {{ vel is not none and rete is not none
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
-                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed)) }}
+                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
+                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -22067,6 +22079,10 @@ actions:
                 {%- set ns = namespace(attive=0, finite=0, k=-1, altro=false) -%}
                 {%- set mem = namespace(k=-1) -%}
                 {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_umidita_velocita_' ~ k, 'on') -%}{%- set mem.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- set nomi_bo = {'Velocità 0': 0, 'Velocità 1': 1, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Notturna': 5, 'Iperventilazione': 6, 'Free Cool./Heat.': 7} -%}
+                {%- set bo = namespace(k=-1) -%}
+                {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k, 'on') -%}{%- set bo.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- if mem.k < 0 and is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') and bo.k >= 0 and bo.k != nomi_bo.get(states('input_select.vmc_master_speed_umidita'), -1) -%}{%- set mem.k = bo.k -%}{%- endif -%}
                 {%- if is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') or mem.k >= 0 -%}
                   {%- set ns.attive = ns.attive + 1 -%}
                   {%- set s = states.sensor.vmc_master_alert_monitoraggio_umidita -%}
@@ -22121,7 +22137,9 @@ actions:
               punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità
               di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o
               Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita,
-              ripristino come sempre) [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
+              ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora
+              fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se
+              non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
               VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]
           - alias: >-
               Allerta finita durante il Black-Out o che stava finendo al taglio (QF4 = A, D-F6) -> il ripristino porta la
@@ -22916,7 +22934,11 @@ actions:
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
               Home Assistant vale solo un cambio successivo all'ultimo passo del riallineamento, perché all'avvio le
-              letture rinascono tutte insieme) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
+              letture rinascono tutte insieme; con un'allerta ancora attiva, non la velocità di un comando dell'automazione
+              mandato dopo l'ultima lettura riuscita prima dell'interruzione e arrivato alla VMC dopo la riaccensione,
+              perché è il comando ripetuto finché la VMC non lo esegue, non una scelta: il ripristino avviene e porta
+              la VMC alla velocità di fine allerta se l'allerta è finita; senza allerte attive il comando ripetuto
+              resta, come una velocità scelta, punto QF6 = B) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
               memorie del Black-Out come dopo un ripristino eseguito e le allerte in corso la trattano come una scelta
               fatta durante l'allerta (Congelamento e Δ Temp. impongono comunque la loro velocità) [Foglio Logiche A23 e
               A27]
@@ -22926,10 +22948,16 @@ actions:
                   {%- set vel = states.sensor.vmc_master_status_ventola_lettura_codice_interpretato -%}
                   {%- set rete = states.sensor.vmc_master_status_ip_interfaccia -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
+                  {%- set k = {'Velocità 0': 0, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Iperventilazione': 5, 'Notturna': 6, 'Free Cooling': 7}.get(states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'), -1) -%}
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set inizio = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+                  {%- set att = namespace(n=0) -%}
+                  {%- for e in ['input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_co2_o_voc', 'input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'] -%}{%- if is_state(e, 'on') -%}{%- set att.n = att.n + 1 -%}{%- endif -%}{%- endfor -%}
                   {{ vel is not none and rete is not none
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
-                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed)) }}
+                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
+                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -23003,6 +23031,10 @@ actions:
                 {%- set ns = namespace(attive=0, finite=0, k=-1, altro=false) -%}
                 {%- set mem = namespace(k=-1) -%}
                 {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_umidita_velocita_' ~ k, 'on') -%}{%- set mem.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- set nomi_bo = {'Velocità 0': 0, 'Velocità 1': 1, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Notturna': 5, 'Iperventilazione': 6, 'Free Cool./Heat.': 7} -%}
+                {%- set bo = namespace(k=-1) -%}
+                {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k, 'on') -%}{%- set bo.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- if mem.k < 0 and is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') and bo.k >= 0 and bo.k != nomi_bo.get(states('input_select.vmc_master_speed_umidita'), -1) -%}{%- set mem.k = bo.k -%}{%- endif -%}
                 {%- if is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') or mem.k >= 0 -%}
                   {%- set ns.attive = ns.attive + 1 -%}
                   {%- set s = states.sensor.vmc_master_alert_monitoraggio_umidita -%}
@@ -23057,7 +23089,9 @@ actions:
               punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità
               di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o
               Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita,
-              ripristino come sempre) [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
+              ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora
+              fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se
+              non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
               VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]
           - alias: >-
               Allerta finita durante il Black-Out o che stava finendo al taglio (QF4 = A, D-F6) -> il ripristino porta la
@@ -23220,7 +23254,11 @@ actions:
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
               Home Assistant vale solo un cambio successivo all'ultimo passo del riallineamento, perché all'avvio le
-              letture rinascono tutte insieme) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
+              letture rinascono tutte insieme; con un'allerta ancora attiva, non la velocità di un comando dell'automazione
+              mandato dopo l'ultima lettura riuscita prima dell'interruzione e arrivato alla VMC dopo la riaccensione,
+              perché è il comando ripetuto finché la VMC non lo esegue, non una scelta: il ripristino avviene e porta
+              la VMC alla velocità di fine allerta se l'allerta è finita; senza allerte attive il comando ripetuto
+              resta, come una velocità scelta, punto QF6 = B) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
               memorie del Black-Out come dopo un ripristino eseguito e le allerte in corso la trattano come una scelta
               fatta durante l'allerta (Congelamento e Δ Temp. impongono comunque la loro velocità) [Foglio Logiche A23 e
               A27]
@@ -23230,10 +23268,16 @@ actions:
                   {%- set vel = states.sensor.vmc_master_status_ventola_lettura_codice_interpretato -%}
                   {%- set rete = states.sensor.vmc_master_status_ip_interfaccia -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
+                  {%- set k = {'Velocità 0': 0, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Iperventilazione': 5, 'Notturna': 6, 'Free Cooling': 7}.get(states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'), -1) -%}
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set inizio = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+                  {%- set att = namespace(n=0) -%}
+                  {%- for e in ['input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_co2_o_voc', 'input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'] -%}{%- if is_state(e, 'on') -%}{%- set att.n = att.n + 1 -%}{%- endif -%}{%- endfor -%}
                   {{ vel is not none and rete is not none
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
-                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed)) }}
+                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
+                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -23307,6 +23351,10 @@ actions:
                 {%- set ns = namespace(attive=0, finite=0, k=-1, altro=false) -%}
                 {%- set mem = namespace(k=-1) -%}
                 {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_umidita_velocita_' ~ k, 'on') -%}{%- set mem.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- set nomi_bo = {'Velocità 0': 0, 'Velocità 1': 1, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Notturna': 5, 'Iperventilazione': 6, 'Free Cool./Heat.': 7} -%}
+                {%- set bo = namespace(k=-1) -%}
+                {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k, 'on') -%}{%- set bo.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- if mem.k < 0 and is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') and bo.k >= 0 and bo.k != nomi_bo.get(states('input_select.vmc_master_speed_umidita'), -1) -%}{%- set mem.k = bo.k -%}{%- endif -%}
                 {%- if is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') or mem.k >= 0 -%}
                   {%- set ns.attive = ns.attive + 1 -%}
                   {%- set s = states.sensor.vmc_master_alert_monitoraggio_umidita -%}
@@ -23361,7 +23409,9 @@ actions:
               punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità
               di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o
               Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita,
-              ripristino come sempre) [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
+              ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora
+              fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se
+              non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
               VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]
           - alias: >-
               Allerta finita durante il Black-Out o che stava finendo al taglio (QF4 = A, D-F6) -> il ripristino porta la
@@ -23524,7 +23574,11 @@ actions:
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
               Home Assistant vale solo un cambio successivo all'ultimo passo del riallineamento, perché all'avvio le
-              letture rinascono tutte insieme) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
+              letture rinascono tutte insieme; con un'allerta ancora attiva, non la velocità di un comando dell'automazione
+              mandato dopo l'ultima lettura riuscita prima dell'interruzione e arrivato alla VMC dopo la riaccensione,
+              perché è il comando ripetuto finché la VMC non lo esegue, non una scelta: il ripristino avviene e porta
+              la VMC alla velocità di fine allerta se l'allerta è finita; senza allerte attive il comando ripetuto
+              resta, come una velocità scelta, punto QF6 = B) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
               memorie del Black-Out come dopo un ripristino eseguito e le allerte in corso la trattano come una scelta
               fatta durante l'allerta (Congelamento e Δ Temp. impongono comunque la loro velocità) [Foglio Logiche A23 e
               A27]
@@ -23534,10 +23588,16 @@ actions:
                   {%- set vel = states.sensor.vmc_master_status_ventola_lettura_codice_interpretato -%}
                   {%- set rete = states.sensor.vmc_master_status_ip_interfaccia -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
+                  {%- set k = {'Velocità 0': 0, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Iperventilazione': 5, 'Notturna': 6, 'Free Cooling': 7}.get(states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'), -1) -%}
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set inizio = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+                  {%- set att = namespace(n=0) -%}
+                  {%- for e in ['input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_co2_o_voc', 'input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'] -%}{%- if is_state(e, 'on') -%}{%- set att.n = att.n + 1 -%}{%- endif -%}{%- endfor -%}
                   {{ vel is not none and rete is not none
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
-                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed)) }}
+                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
+                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -23611,6 +23671,10 @@ actions:
                 {%- set ns = namespace(attive=0, finite=0, k=-1, altro=false) -%}
                 {%- set mem = namespace(k=-1) -%}
                 {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_umidita_velocita_' ~ k, 'on') -%}{%- set mem.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- set nomi_bo = {'Velocità 0': 0, 'Velocità 1': 1, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Notturna': 5, 'Iperventilazione': 6, 'Free Cool./Heat.': 7} -%}
+                {%- set bo = namespace(k=-1) -%}
+                {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k, 'on') -%}{%- set bo.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- if mem.k < 0 and is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') and bo.k >= 0 and bo.k != nomi_bo.get(states('input_select.vmc_master_speed_umidita'), -1) -%}{%- set mem.k = bo.k -%}{%- endif -%}
                 {%- if is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') or mem.k >= 0 -%}
                   {%- set ns.attive = ns.attive + 1 -%}
                   {%- set s = states.sensor.vmc_master_alert_monitoraggio_umidita -%}
@@ -23665,7 +23729,9 @@ actions:
               punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità
               di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o
               Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita,
-              ripristino come sempre) [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
+              ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora
+              fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se
+              non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
               VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]
           - alias: >-
               Allerta finita durante il Black-Out o che stava finendo al taglio (QF4 = A, D-F6) -> il ripristino porta la
@@ -23828,7 +23894,11 @@ actions:
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
               Home Assistant vale solo un cambio successivo all'ultimo passo del riallineamento, perché all'avvio le
-              letture rinascono tutte insieme) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
+              letture rinascono tutte insieme; con un'allerta ancora attiva, non la velocità di un comando dell'automazione
+              mandato dopo l'ultima lettura riuscita prima dell'interruzione e arrivato alla VMC dopo la riaccensione,
+              perché è il comando ripetuto finché la VMC non lo esegue, non una scelta: il ripristino avviene e porta
+              la VMC alla velocità di fine allerta se l'allerta è finita; senza allerte attive il comando ripetuto
+              resta, come una velocità scelta, punto QF6 = B) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
               memorie del Black-Out come dopo un ripristino eseguito e le allerte in corso la trattano come una scelta
               fatta durante l'allerta (Congelamento e Δ Temp. impongono comunque la loro velocità) [Foglio Logiche A23 e
               A27]
@@ -23838,10 +23908,16 @@ actions:
                   {%- set vel = states.sensor.vmc_master_status_ventola_lettura_codice_interpretato -%}
                   {%- set rete = states.sensor.vmc_master_status_ip_interfaccia -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
+                  {%- set k = {'Velocità 0': 0, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Iperventilazione': 5, 'Notturna': 6, 'Free Cooling': 7}.get(states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'), -1) -%}
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set inizio = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+                  {%- set att = namespace(n=0) -%}
+                  {%- for e in ['input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_co2_o_voc', 'input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'] -%}{%- if is_state(e, 'on') -%}{%- set att.n = att.n + 1 -%}{%- endif -%}{%- endfor -%}
                   {{ vel is not none and rete is not none
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
-                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed)) }}
+                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
+                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -23915,6 +23991,10 @@ actions:
                 {%- set ns = namespace(attive=0, finite=0, k=-1, altro=false) -%}
                 {%- set mem = namespace(k=-1) -%}
                 {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_umidita_velocita_' ~ k, 'on') -%}{%- set mem.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- set nomi_bo = {'Velocità 0': 0, 'Velocità 1': 1, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Notturna': 5, 'Iperventilazione': 6, 'Free Cool./Heat.': 7} -%}
+                {%- set bo = namespace(k=-1) -%}
+                {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k, 'on') -%}{%- set bo.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- if mem.k < 0 and is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') and bo.k >= 0 and bo.k != nomi_bo.get(states('input_select.vmc_master_speed_umidita'), -1) -%}{%- set mem.k = bo.k -%}{%- endif -%}
                 {%- if is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') or mem.k >= 0 -%}
                   {%- set ns.attive = ns.attive + 1 -%}
                   {%- set s = states.sensor.vmc_master_alert_monitoraggio_umidita -%}
@@ -23969,7 +24049,9 @@ actions:
               punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità
               di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o
               Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita,
-              ripristino come sempre) [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
+              ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora
+              fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se
+              non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
               VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]
           - alias: >-
               Allerta finita durante il Black-Out o che stava finendo al taglio (QF4 = A, D-F6) -> il ripristino porta la
@@ -24132,7 +24214,11 @@ actions:
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
               Home Assistant vale solo un cambio successivo all'ultimo passo del riallineamento, perché all'avvio le
-              letture rinascono tutte insieme) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
+              letture rinascono tutte insieme; con un'allerta ancora attiva, non la velocità di un comando dell'automazione
+              mandato dopo l'ultima lettura riuscita prima dell'interruzione e arrivato alla VMC dopo la riaccensione,
+              perché è il comando ripetuto finché la VMC non lo esegue, non una scelta: il ripristino avviene e porta
+              la VMC alla velocità di fine allerta se l'allerta è finita; senza allerte attive il comando ripetuto
+              resta, come una velocità scelta, punto QF6 = B) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
               memorie del Black-Out come dopo un ripristino eseguito e le allerte in corso la trattano come una scelta
               fatta durante l'allerta (Congelamento e Δ Temp. impongono comunque la loro velocità) [Foglio Logiche A23 e
               A27]
@@ -24142,10 +24228,16 @@ actions:
                   {%- set vel = states.sensor.vmc_master_status_ventola_lettura_codice_interpretato -%}
                   {%- set rete = states.sensor.vmc_master_status_ip_interfaccia -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
+                  {%- set k = {'Velocità 0': 0, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Iperventilazione': 5, 'Notturna': 6, 'Free Cooling': 7}.get(states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'), -1) -%}
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set inizio = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+                  {%- set att = namespace(n=0) -%}
+                  {%- for e in ['input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_co2_o_voc', 'input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'] -%}{%- if is_state(e, 'on') -%}{%- set att.n = att.n + 1 -%}{%- endif -%}{%- endfor -%}
                   {{ vel is not none and rete is not none
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
-                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed)) }}
+                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
+                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -24219,6 +24311,10 @@ actions:
                 {%- set ns = namespace(attive=0, finite=0, k=-1, altro=false) -%}
                 {%- set mem = namespace(k=-1) -%}
                 {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_umidita_velocita_' ~ k, 'on') -%}{%- set mem.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- set nomi_bo = {'Velocità 0': 0, 'Velocità 1': 1, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Notturna': 5, 'Iperventilazione': 6, 'Free Cool./Heat.': 7} -%}
+                {%- set bo = namespace(k=-1) -%}
+                {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k, 'on') -%}{%- set bo.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- if mem.k < 0 and is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') and bo.k >= 0 and bo.k != nomi_bo.get(states('input_select.vmc_master_speed_umidita'), -1) -%}{%- set mem.k = bo.k -%}{%- endif -%}
                 {%- if is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') or mem.k >= 0 -%}
                   {%- set ns.attive = ns.attive + 1 -%}
                   {%- set s = states.sensor.vmc_master_alert_monitoraggio_umidita -%}
@@ -24273,7 +24369,9 @@ actions:
               punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità
               di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o
               Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita,
-              ripristino come sempre) [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
+              ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora
+              fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se
+              non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
               VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]
           - alias: >-
               Allerta finita durante il Black-Out o che stava finendo al taglio (QF4 = A, D-F6) -> il ripristino porta la
@@ -24436,7 +24534,11 @@ actions:
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
               Home Assistant vale solo un cambio successivo all'ultimo passo del riallineamento, perché all'avvio le
-              letture rinascono tutte insieme) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
+              letture rinascono tutte insieme; con un'allerta ancora attiva, non la velocità di un comando dell'automazione
+              mandato dopo l'ultima lettura riuscita prima dell'interruzione e arrivato alla VMC dopo la riaccensione,
+              perché è il comando ripetuto finché la VMC non lo esegue, non una scelta: il ripristino avviene e porta
+              la VMC alla velocità di fine allerta se l'allerta è finita; senza allerte attive il comando ripetuto
+              resta, come una velocità scelta, punto QF6 = B) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
               memorie del Black-Out come dopo un ripristino eseguito e le allerte in corso la trattano come una scelta
               fatta durante l'allerta (Congelamento e Δ Temp. impongono comunque la loro velocità) [Foglio Logiche A23 e
               A27]
@@ -24446,10 +24548,16 @@ actions:
                   {%- set vel = states.sensor.vmc_master_status_ventola_lettura_codice_interpretato -%}
                   {%- set rete = states.sensor.vmc_master_status_ip_interfaccia -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
+                  {%- set k = {'Velocità 0': 0, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Iperventilazione': 5, 'Notturna': 6, 'Free Cooling': 7}.get(states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'), -1) -%}
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set inizio = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+                  {%- set att = namespace(n=0) -%}
+                  {%- for e in ['input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_co2_o_voc', 'input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'] -%}{%- if is_state(e, 'on') -%}{%- set att.n = att.n + 1 -%}{%- endif -%}{%- endfor -%}
                   {{ vel is not none and rete is not none
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
-                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed)) }}
+                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
+                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -24523,6 +24631,10 @@ actions:
                 {%- set ns = namespace(attive=0, finite=0, k=-1, altro=false) -%}
                 {%- set mem = namespace(k=-1) -%}
                 {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_umidita_velocita_' ~ k, 'on') -%}{%- set mem.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- set nomi_bo = {'Velocità 0': 0, 'Velocità 1': 1, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Notturna': 5, 'Iperventilazione': 6, 'Free Cool./Heat.': 7} -%}
+                {%- set bo = namespace(k=-1) -%}
+                {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k, 'on') -%}{%- set bo.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- if mem.k < 0 and is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') and bo.k >= 0 and bo.k != nomi_bo.get(states('input_select.vmc_master_speed_umidita'), -1) -%}{%- set mem.k = bo.k -%}{%- endif -%}
                 {%- if is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') or mem.k >= 0 -%}
                   {%- set ns.attive = ns.attive + 1 -%}
                   {%- set s = states.sensor.vmc_master_alert_monitoraggio_umidita -%}
@@ -24577,7 +24689,9 @@ actions:
               punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità
               di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o
               Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita,
-              ripristino come sempre) [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
+              ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora
+              fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se
+              non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
               VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]
           - alias: >-
               Allerta finita durante il Black-Out o che stava finendo al taglio (QF4 = A, D-F6) -> il ripristino porta la
@@ -24739,7 +24853,11 @@ actions:
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
               Home Assistant vale solo un cambio successivo all'ultimo passo del riallineamento, perché all'avvio le
-              letture rinascono tutte insieme) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
+              letture rinascono tutte insieme; con un'allerta ancora attiva, non la velocità di un comando dell'automazione
+              mandato dopo l'ultima lettura riuscita prima dell'interruzione e arrivato alla VMC dopo la riaccensione,
+              perché è il comando ripetuto finché la VMC non lo esegue, non una scelta: il ripristino avviene e porta
+              la VMC alla velocità di fine allerta se l'allerta è finita; senza allerte attive il comando ripetuto
+              resta, come una velocità scelta, punto QF6 = B) -> la velocità scelta resta e il ripristino non avviene: si azzerano le
               memorie del Black-Out come dopo un ripristino eseguito e le allerte in corso la trattano come una scelta
               fatta durante l'allerta (Congelamento e Δ Temp. impongono comunque la loro velocità) [Foglio Logiche A23 e
               A27]
@@ -24749,10 +24867,16 @@ actions:
                   {%- set vel = states.sensor.vmc_master_status_ventola_lettura_codice_interpretato -%}
                   {%- set rete = states.sensor.vmc_master_status_ip_interfaccia -%}
                   {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
+                  {%- set k = {'Velocità 0': 0, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Iperventilazione': 5, 'Notturna': 6, 'Free Cooling': 7}.get(states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'), -1) -%}
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set inizio = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+                  {%- set att = namespace(n=0) -%}
+                  {%- for e in ['input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_co2_o_voc', 'input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'] -%}{%- if is_state(e, 'on') -%}{%- set att.n = att.n + 1 -%}{%- endif -%}{%- endfor -%}
                   {{ vel is not none and rete is not none
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
-                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed)) }}
+                     and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
+                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -24826,6 +24950,10 @@ actions:
                 {%- set ns = namespace(attive=0, finite=0, k=-1, altro=false) -%}
                 {%- set mem = namespace(k=-1) -%}
                 {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_umidita_velocita_' ~ k, 'on') -%}{%- set mem.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- set nomi_bo = {'Velocità 0': 0, 'Velocità 1': 1, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Notturna': 5, 'Iperventilazione': 6, 'Free Cool./Heat.': 7} -%}
+                {%- set bo = namespace(k=-1) -%}
+                {%- for k in chiavi -%}{%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k, 'on') -%}{%- set bo.k = loop.index0 -%}{%- endif -%}{%- endfor -%}
+                {%- if mem.k < 0 and is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') and bo.k >= 0 and bo.k != nomi_bo.get(states('input_select.vmc_master_speed_umidita'), -1) -%}{%- set mem.k = bo.k -%}{%- endif -%}
                 {%- if is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on') or mem.k >= 0 -%}
                   {%- set ns.attive = ns.attive + 1 -%}
                   {%- set s = states.sensor.vmc_master_alert_monitoraggio_umidita -%}
@@ -24880,7 +25008,9 @@ actions:
               punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità
               di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o
               Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita,
-              ripristino come sempre) [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
+              ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora
+              fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se
+              non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA
               VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]
           - alias: >-
               Allerta finita durante il Black-Out o che stava finendo al taglio (QF4 = A, D-F6) -> il ripristino porta la
