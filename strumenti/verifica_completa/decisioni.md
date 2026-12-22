@@ -330,3 +330,35 @@ ripetuto; 3 interruzione non rilevata presa per una scelta; 2 QF4; 1 ripristino 
 modello (comando d'avvio eseguito subito prima del taglio ma non letto: il codice lo ripete, il modello no). Controllo
 sui 3.101 grezzi F del giro 7: nessun giusto peggiorato, 156 sbagliati diventano giusti. Elenco degli id per classe nel
 rapporto di g9-mod.
+
+## Giro 10 (g10-mod, 22-12-2026): limiti del modello del giro 9, QF6, QC8, QD8
+
+**Classe F** (rapporti g9-f par. 4-5, g9-mod par. 6), in `modello_f.py`:
+- R_A27_RIP con il comando mandato a VMC spenta e perso (finestra K + n·4,05 + latenza): gia' coperto dal modello del
+  giro 9 (comando mandato durante il taglio: finestra dal ritorno al ripristino); nessun caso rimasto.
+- Comando eseguito dalla VMC prima del taglio ma non confermato da una lettura (l'ultima velocita' letta non e' la sua,
+  o il taglio arriva prima della lettura che segue l'esecuzione, RL = 1,15 s): per Home Assistant non e' eseguito e lo
+  ripete (A27 «RIPETUTO OGNI 4-5 SECONDI FINCHE' LA VMC NON LO ESEGUE»): finestra dal ritorno al ripristino. Se la
+  prima lettura dopo il ritorno non e' la Velocita' 1 la ripartenza non si vede: nessun rimando (limite del modello,
+  corretto). Se Home Assistant legge prima la Velocita' 1: domanda nuova **QF6** (A = rimando dell'ultima velocita'
+  letta, che e' quella di prima del comando; B = vale il comando ripetuto; proposta B, il codice).
+- `_ripristino`: se il ripristino o il rimando e' l'ultimo comando la velocita' finale e' la sua (prima restava quella
+  del modello senza Black-Out).
+- Avvio dell'Umidita' con la VMC OFF-Line (QF3 B, dal ritorno ON-Line o dalla velocita' leggibile): nessun caso dipende
+  dalla differenza (velocita' leggibile dopo l'ON-Line in 147 casi su 11.281 grezzi F; i non giusti fra questi sono
+  difetti noti); il modello non cambia, proposta di frase come il ripristino.
+
+**Classe C** (rapporto g9-c1 par. 4.1): domanda nuova **QC8** (`modello_c.qc8`, regola `RC_latenza`): scelta dall'App
+con in viaggio una copia di un comando dell'automazione (VMC gia' alla sua velocita') che arriva dopo, e prima una scelta
+dall'App uguale a un comando in viaggio letta prima del suo arrivo (Home Assistant misura un tempo di risposta piu'
+corto di quello vero). A = la scelta viene rimandata (A27 N.B.), B = l'arrivo della copia vale come scelta nuova (la
+scelta si perde), C = tutte e due (proposta; come QC7 e il punto 6).
+
+**Classe D** (rapporto g9-d par. 5.1): domanda nuova **QD8** (`modello_d.finali`): Free rimandata dopo un comando in
+viaggio: i 24 s (20) di A29 dalla scelta (A) o dalla lettura della Free rimandata (B, proposta: il codice; se lo 0 cade
+dopo la fine dello scenario la Free resta la velocita' finale osservata).
+
+Conti (grezzi esistenti dei giri 8 e 9, 121 file, piu' i 3.101 F del giro 7: 106.288 grezzi rivalutati, nessuna
+simulazione; prima = modello di e5f13d9, dopo = questo): **nessun giusto peggiorato** (88.556 giusti restano giusti);
+945 sbagliati diventano giusti = 276 id distinti: QC8 100 (569 grezzi), QD8 2 (15), QF6 10 (21), limiti del modello F
+164 (340: 156 comando non letto, 8 velocita' finale del ripristino).

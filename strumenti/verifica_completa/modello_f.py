@@ -63,6 +63,13 @@ Regole (REGOLE_F, con la cella):
   (4) QF3 B: se l'attesa d'avvio ripartita da ON-Line finirebbe dopo il rientro del sensore l'allerta non parte (come
   per QF5 «un sensore rientrato prima non la fa partire»; prima il modello la faceva partire dopo il rientro).
 
+- Giro 10 (g10-mod, 22-12-2026; rapporti g9-f par. 4-5 e g9-mod par. 6): (1) comando dell'allerta eseguito dalla VMC
+  prima del taglio ma non ancora confermato da una lettura (_sposta, R_A27_RIP «RIPETUTO FINCHE' LA VMC NON LO ESEGUE»):
+  ripetuto, arriva dopo il ritorno (al piu' tardi con il ripristino); se la prima lettura dopo il ritorno non e' la
+  Velocita' 1 Home Assistant non vede la ripartenza e non c'e' rimando (_con_ripristino); se la legge prima, QF6 (A =
+  rimando dell'ultima velocita' letta, B = vale il comando ripetuto); (2) _ripristino: se il ripristino o il rimando e'
+  l'ultimo comando la velocita' finale e' la sua (prima restava quella del modello senza Black-Out).
+
 Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE; proposte consigliate del rapporto g6-f, Vuby non ha ancora
 risposto): QF1 = B, QF2 = B, QF3 = A, QF4 = B. Giro 8 (g8-mod2, controllo completo dell'intera classe sul codice
 8f13875): QF1 = A, QF2 = A, QF3 = B, QF4 = A (il codice segue quella lettura nell'intera classe) e QF5 = B (nuova). L'etichetta QFn segna la lettura B, l'etichetta di lettura 'QFn=A' la
@@ -97,6 +104,13 @@ REGOLE_F = {
 }
 
 DOMANDE = {
+    'QF6': ('A27 «RIPETUTO OGNI 4-5 SECONDI FINCHE\' LA VMC NON LO ESEGUE» contro A23 ultimo capoverso «SI RIMANDA '
+            'L\'ULTIMA VELOCITA\' LETTA PRIMA DELL\'INTERRUZIONE»',
+            'comando dell\'automazione (es. la fine del Congelamento) eseguito dalla VMC subito prima di un\'interruzione '
+            'non rilevata ma non ancora letto da Home Assistant, ripetuto al ritorno dopo che Home Assistant ha letto la '
+            'Velocita\' 1 della ripartenza: A) si rimanda l\'ultima velocita\' letta prima dell\'interruzione (quella di '
+            'prima del comando); B) vale il comando ripetuto, nessun rimando (giro 10). Se il comando ripetuto arriva '
+            'prima che Home Assistant legga la Velocita\' 1 la ripartenza non si vede: vale il comando (R_A27_RIP)'),
     'QF5': ('A23 (nulla sulle allerte durante il Black-Out) contro C6-G6 (TIMING dal sensore) e A27 (comando ripetuto)',
             'avvio o fine di un\'allerta mentre la VMC e\' OFF-Line e la memoria del Black-Out e\' accesa fino al '
             'ripristino: A) partono e finiscono col loro TIMING dal sensore, il comando ripetuto arriva al ritorno; B) '
@@ -144,6 +158,8 @@ class FattiBO:
         prima = [x for t, x in F.raw if t <= self.t_bo + EPS]
         self.v_letta = prima[-1] if prima else F.v0
         self.v_pon = next((v for t, v, s in F.vel if s == 'power_on' and abs(t - self.t_ret) <= EPS), None)
+        # (giro 10) prima velocita' letta dopo il ritorno: se non e' la Velocita' 1 Home Assistant non vede la ripartenza
+        self.v_leg = next((x for t, x in F.raw if t >= self.t_ret - EPS), None)
         # QF5: da quando Home Assistant vede la VMC OFF-Line (senza OFF-Line: da quando non legge piu' la velocita') e se
         # la memoria del Black-Out resta accesa fino al ripristino (Black-Out rilevato, o ripartenza a Velocita' 1 non
         # rilevata)
@@ -219,19 +235,32 @@ def _sposta(a, caso, B):
         t_on, t_a, t_off, t_e = M.tempi(M_caso(caso))
         for K in (t_a, t_e):
             if B.t_bo - L - TOL - EPS <= K < B.t_ret - EPS:
-                rinvii.append((B.t_ret + 0.002, hi_post, stato(a, K + L + TOL, caso['s0']), K))
+                rinvii.append((B.t_ret + 0.002, hi_post, stato(a, K + L + TOL, caso['s0']), K, False))
             elif B.t_ret - EPS <= K < B.t_R:
-                rinvii.append((K + L - TOL, K + L + TOL, stato(a, K + L + TOL, caso['s0']), K))
+                rinvii.append((K + L - TOL, K + L + TOL, stato(a, K + L + TOL, caso['s0']), K, False))
+            elif K < B.t_bo - L - TOL - EPS and B.t_bo - K <= RIL_CONF + L:
+                # (giro 10, g10-mod) comando eseguito dalla VMC prima del taglio ma non ancora confermato da una lettura
+                # (l'ultima velocita' letta prima del taglio non e' quella del comando): per Home Assistant la VMC non lo
+                # ha eseguito e lo ripete ogni 4-5 s (A27 «RIPETUTO OGNI 4-5 SECONDI FINCHE' LA VMC NON LO ESEGUE»); la
+                # prima ripetizione che trova la VMC accesa arriva dopo il ritorno (K + n·4,05 + tempo della VMC), al
+                # piu' tardi con il ripristino
+                # Non confermato: l'ultima velocita' letta non e' quella del comando, oppure (comando senza cambio di
+                # velocita') il taglio arriva prima della lettura che segue l'esecuzione (al piu' 1,15 s dopo, A27 N.B.)
+                vs = stato(a, K + L + TOL, caso['s0'])
+                if B.v_letta not in vs or B.t_bo < K + L + M.RL:
+                    rinvii.append((B.t_ret + 0.002, hi_post, vs, K, True))
     for b in out:
         if B.v_pon is not None:
             b.add(B.t_ret, B.t_ret, B.v_pon, 'ritorno della corrente (fatto della VMC)')
-    for lo, hi, vs, K in rinvii:
+    for lo, hi, vs, K, non_letto in rinvii:
         nuovi = []
         for b in out:
             for v in sorted(vs):
-                b2 = b.copia(b.nome + f'+comando{K:.0f}')
+                b2 = b.copia(b.nome + f'+comando{K:.0f}' + ('_non_letto' if non_letto else ''))
                 M._ha(b2, lo, hi, v, f'comando dell\'allerta delle {K:.1f} (A27)', ciclo=True)
                 b2.regola('R_A27_RIP')
+                if non_letto:
+                    b2.non_letto = v
                 nuovi.append(b2)
         out += nuovi
     for b in out:
@@ -246,6 +275,7 @@ def M_caso(caso):
 
 
 GIRO = 4.05     # A27: ripetizione del comando ogni 4-5 s (giro di conferma misurato: 4,05 s)
+RIL_CONF = 7.0 + M.RL   # A27 N.B. «DOPO OGNI COMANDO DELL'AUTOMAZIONE LA VELOCITA' SI LEGGE OGNI SECONDO PER 7 SECONDI»
 
 
 def _ripristino(b, B, L, v, ref, dopo=None):
@@ -256,6 +286,11 @@ def _ripristino(b, B, L, v, ref, dopo=None):
     lo = B.t_R - TOL if dopo is None else max(B.t_R - TOL, dopo + 0.001)
     M._ha(b, lo, B.t_R + TOL + L, v, ref, ciclo=True)
     b.regola(ref)
+    b.finale_senza_rip = b.finale
+    if not any(x.lo > lo + EPS for x in b.tr):
+        # (giro 10, g10-mod) il ripristino (o il rimando) e' l'ultimo comando: la VMC finisce alla sua velocita' (prima la
+        # velocita' finale restava quella del modello senza Black-Out anche quando il rimando la cambiava)
+        b.finale = v
     for x in b.tr:
         if x.lo < x.hi and B.t_R - TOL <= x.lo <= B.t_R + GIRO + L + M.RL + TOL:
             x.ciclo = True
@@ -285,18 +320,27 @@ def _con_ripristino(alts_A, caso, F, B, nome='', dopo=None, bersaglio=None, fine
                     c = b.copia(b.nome + f'+rimando{v}')
                     _ripristino(c, B, L, v, 'R_A23_NR', dopo)
                     out.append(c)
+            elif B.v_pon == 1 and B.v_letta != 1 and getattr(b, 'non_letto', None) is not None and B.v_leg != 1:
+                # (giro 10, g10-mod) il comando eseguito e non letto prima del taglio, ripetuto (A27), arriva prima che
+                # Home Assistant legga la Velocita' 1: la ripartenza non si vede (A23 «SE LA VMC RIPARTE DA SOLA A
+                # VELOCITA' 1»: la prima lettura e' la velocita' del comando) e non c'e' nulla da rimandare
+                out.append(b)
             elif B.v_pon == 1 and B.v_letta != 1:
                 tv = set(bersaglio or stato(a, B.t_R, s0))
                 for v in sorted(tv | {B.v_letta}):
                     c = b.copia(b.nome + f'+rimando{v}')
                     _ripristino(c, B, L, v, 'R_A23_NR', dopo)
+                    # QF6 (giro 10): comando eseguito e non letto prima del taglio, ripetuto al ritorno (A27) dopo che
+                    # Home Assistant ha letto la Velocita' 1 della ripartenza: l'ultima velocita' letta e' quella di prima
+                    # del comando. Fuori da QF6: QF1 (l'allerta cambia la velocita' durante l'interruzione)
+                    q = 'QF6' if getattr(b, 'non_letto', None) is not None else 'QF1'
                     if tv != {B.v_letta}:
                         # QF1: B = la velocita' dell'allerta (come il ripristino), A = l'ultima velocita' letta; la
                         # velocita' che e' tutte e due vale con ogni scelta
                         if v not in tv:
-                            c.amb.append(S.lettura('QF1', 'A'))
+                            c.amb.append(S.lettura(q, 'A'))
                         elif v != B.v_letta:
-                            c.amb.append('QF1')
+                            c.amb.append(q)
                     out.append(c)
             else:
                 out.append(b)
@@ -353,6 +397,7 @@ def _rimando_dopo(b, B, L, a_scelta, s0):
     """Ripristino arrivato dopo la scelta (in viaggio o non ancora letta): la scelta viene rimandata (A27 N.B.)."""
     for v in sorted(stato(a_scelta, B.t_R + L + M.RL + M.RS, s0)):
         c = b.copia(b.nome + f'+rimando_scelta{v}')
+        c.finale = getattr(b, 'finale_senza_rip', c.finale)     # la scelta rimandata viene dopo il ripristino
         M._ha(c, B.t_R + L - TOL, B.t_R + L + M.RL + M.RS + L + TOL, v, 'R_A27_VIAGGIO', ciclo=True)
         c.regola('R_A27_VIAGGIO')
         yield c

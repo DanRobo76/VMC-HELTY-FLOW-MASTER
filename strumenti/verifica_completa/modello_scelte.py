@@ -35,6 +35,12 @@ QF3 = B (16.193 + 798), QG2 = B (3.466); ogni voce cambiata ha 'motivo' (perche'
 Giro 9 (agente g9-mod, 21-12-2026): nuova QC7 = C (modello_c._qc7: tasto della finestra Telecomando e scelta dall'App
 senza nessuna lettura di Home Assistant fra le due, l'ordine vero non e' visibile: valgono i due ordini). La QC4 resta
 A per la fase (avvio, rientro, fine) e per l'ordine visibile da una lettura in mezzo.
+
+Giro 10 (agente g10-mod, 22-12-2026): nuove QC8 = C (modello_c.qc8: scelta dall'App con in viaggio una copia di un
+comando dell'automazione, VMC gia' alla sua velocita': Home Assistant non distingue l'arrivo della copia da una scelta
+nuova), QD8 = B (modello_d.finali: Free rimandata dopo un comando in viaggio, i 24 s di A29 dal rimando) e QF6 = B
+(modello_f._con_ripristino: comando eseguito e non letto prima di un'interruzione non rilevata, ripetuto al ritorno dopo
+la lettura della ripartenza: vale il comando, nessun rimando).
 """
 from __future__ import annotations
 
@@ -172,6 +178,23 @@ SCELTE = {
               'TELECOMANDO DELLA VMC ARRIVANO A MENO DI 5 SECONDI L\'UNO DALL\'ALTRA, SENZA CHE HOME ASSISTANT LEGGA LA '
               'VELOCITA\' FRA I DUE, HOME ASSISTANT NON PUO\' SAPERE QUALE E\' STATO SCELTO PER ULTIMO: PUO\' RESTARE '
               'L\'UNO O L\'ALTRA»'),
+    'QC8': dict(
+        scelta='C', stato=PROPOSTA, principale='A', etichette={'QC8': 'C'},
+        motivo='giro 10 (domanda nuova, rapporto g9-c1 par. 4.1): 100 casi del Δ Temp. con la VMC lenta (es. scelta '
+               'dall\'App 1 alle 14,5 s tenuta, il Δ Temp. la ripete alle 19,0 s, scelta dall\'App 3 alle 19,1 s, la '
+               'copia arriva alle 22,7 s): Home Assistant vede le stesse letture di un caso in cui la Velocita\' 1 e\' '
+               'davvero una scelta (famiglia XAT, caso 1174): il codice non le puo\' distinguere senza il tempo di '
+               'risposta vero della VMC. C e\' la lettura piu\' vicina al Foglio che il codice puo\' fare (come QC7 e il '
+               'punto 6 del 16-12)',
+        opzioni={'A': 'la scelta dall\'App fatta con una copia di un comando dell\'automazione in viaggio viene sempre '
+                      'rimandata quando la copia arriva (A27 N.B.)',
+                 'B': 'l\'arrivo della copia, letto da Home Assistant, vale come una scelta nuova della stessa velocita\': '
+                      'la scelta dall\'App si perde',
+                 'C': 'valgono tutte e due: con le stesse letture Home Assistant non le distingue (il tempo di risposta '
+                      'della VMC e\' misurato da una lettura che puo\' essere una scelta dall\'App)'},
+        frase='A27 N.B. «CON UNA VMC LENTA, SE SI SCEGLIE UNA VELOCITA\' DALL\'APP AIR GUARD O DAL TELECOMANDO DELLA VMC '
+              'MENTRE L\'AUTOMAZIONE STA RIPETENDO LA VELOCITA\' CHE LA VMC HA GIA\', HOME ASSISTANT PUO\' SCAMBIARE '
+              'L\'ARRIVO DEL COMANDO RIPETUTO PER UNA SCELTA: LA VELOCITA\' SCELTA PUO\' ANDARE PERSA»'),
     # ------------------------------------------------------------------ Classe D (modello_d.py; rapporto g6-d, par. 5)
     'QD1': dict(
         scelta='B', stato=PROPOSTA, principale='A', etichette={'QD1': 'B'},
@@ -216,6 +239,18 @@ SCELTE = {
                  'B': 'non cambia nulla (1 e\' la velocita\' dell\'allerta [NOTA 3], E6)'},
         frase='A29 «UNA VELOCITA\' 1 SCELTA CON LA FREE SOSPESA NELL\'ATTESA DELL\'AVVIO DEGLI INQUINANTI O DELL\'UMIDITA\' '
               'E\' UN\'ALTRA VELOCITA\': ANNULLA LA RIPRESA E RESTA ANCHE A FINE ALLERTA»'),
+    'QD8': dict(
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QD8': 'B'},
+        motivo='giro 10 (domanda nuova, rapporto g9-d par. 5.1): 2 casi (Congelamento finito, Free scelta con la '
+               'finestra Telecomando 0,1 s prima del comando Velocita\' 0 dell\'avviso, VMC lenta): la Free arriva prima '
+               'dello 0, viene rimandata dopo e la VMC torna a Velocita\' 0 24 s dopo la lettura della Free rimandata; '
+               'B e\' quello che fa il codice e il Foglio non lo esclude (la Free e\' nella VMC solo dal rimando)',
+        opzioni={'A': 'Free scelta con condizioni sfavorevoli e rimandata dopo un comando in viaggio: i 24 s (20 con gli '
+                      'Inquinanti) contano dalla scelta',
+                 'B': 'i 24 s (20) contano da quando Home Assistant legge la Free rimandata nella VMC'},
+        frase='A29 «SCEGLIENDO FREE COOL./HEAT. CON CONDIZIONI ANCORA SFAVOREVOLI LA VMC TORNA A VELOCITA\' 0 - TIMING 24 '
+              'SECONDI DA QUANDO LA FREE E\' NELLA VMC (SE E\' RIMANDATA PERCHE\' SCELTA CON UN COMANDO IN VIAGGIO, DAL '
+              'RIMANDO)»'),
     # ------------------------------------------------------------------ Classe E (modello_e.py; rapporto g6-e, par. 3)
     'QE2': dict(
         scelta='A', stato=PROPOSTA, principale='A', etichette={'QE2': 'B'},
@@ -321,6 +356,18 @@ SCELTE = {
               'O FINISCONO CON IL LORO TIMING CONTATO DAL RIPRISTINO, SALVO UN\'ALLERTA CHE STAVA FINENDO QUANDO E\' '
               'ARRIVATO IL BLACK-OUT: AL RIPRISTINO LA VMC VA SUBITO ALLA VELOCITA\' DI FINE ALLERTA (UNA VELOCITA\' '
               'SCELTA PRIMA DEL RIPRISTINO VALE COME IL RIPRISTINO)»'),
+    'QF6': dict(
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QF6': 'B'},
+        motivo='giro 10 (domanda nuova, rapporti g9-f par. 4 e g9-mod par. 6): 11 casi (fine del Congelamento eseguita '
+               '0,2-0,3 s prima del taglio con la VMC lenta, non ancora letta): il codice ripete il comando al ritorno '
+               '(A27) e non rimanda la Velocita\' 0 del Congelamento gia\' finito. A alla lettera rimetterebbe la '
+               'velocita\' di un\'allerta finita; B e\' quello che fa il codice e che A27 chiede per ogni comando non '
+               'confermato',
+        opzioni={'A': 'comando eseguito e non letto prima di un\'interruzione non rilevata, ripetuto dopo che Home '
+                      'Assistant ha letto la Velocita\' 1: si rimanda l\'ultima velocita\' letta prima dell\'interruzione',
+                 'B': 'vale il comando ripetuto (A27): nessun rimando, la VMC resta alla velocita\' del comando'},
+        frase='A23 ultimo capoverso «... SI RIMANDA L\'ULTIMA VELOCITA\' LETTA PRIMA DELL\'INTERRUZIONE, SALVO UN COMANDO '
+              'DELL\'AUTOMAZIONE MANDATO PRIMA DELL\'INTERRUZIONE E NON ANCORA LETTO: VIENE RIPETUTO (A27) E VALE LUI»'),
     # ------------------------------------------------------------------ Classe G (modello_g.py; rapporto g6-g)
     'QG1': dict(
         scelta='B', stato=PROPOSTA, principale='A', etichette={'QG1': 'B'},

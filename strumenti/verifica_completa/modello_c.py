@@ -26,7 +26,9 @@ sbagliato altrimenti.
 
 Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE): QC1-QC6 = A (proposte consigliate del rapporto g6-c, Vuby non ha
 ancora risposto); giro 9 (21-12-2026, g9-mod): QC7 = C (ordine di un tasto della finestra Telecomando e di una scelta
-dall'App senza nessuna lettura di Home Assistant fra le due: valgono i due ordini). L'etichetta QCn segna la lettura B, l'etichetta di lettura 'QCn=A' la lettura A nella situazione della
+dall'App senza nessuna lettura di Home Assistant fra le due: valgono i due ordini); giro 10 (22-12-2026, g10-mod): QC8 = C
+(qc8: scelta dall'App con in viaggio una copia di un comando dell'automazione che arriva dopo; Home Assistant non
+distingue l'arrivo della copia da una scelta nuova: la scelta puo' essere rimandata o persa). L'etichetta QCn segna la lettura B, l'etichetta di lettura 'QCn=A' la lettura A nella situazione della
 domanda: un'alternativa della lettera scelta vale come principale (giusto), una della lettera non scelta non e' piu'
 accettata (sbagliato, con il motivo che nomina la scelta). Cambiare una scelta = una lettera in modello_scelte.SCELTE.
 """
@@ -81,6 +83,10 @@ REGOLE_C = {
                   'Home Assistant fra i due (meno di 5 s, nessuna lettura certa ne\' cambio letto in mezzo, App letta '
                   'dopo il tasto): l\'ordine vero non e\' visibile, la scelta dall\'App puo\' contare anche dall\'altra '
                   'parte del tasto (QC7 = C)'),
+    'RC_latenza': ('A27 N.B. «QUANDO IL COMANDO E\' ARRIVATO LA SCELTA VIENE RIMANDATA», domanda QC8', 'scelta dall\'App '
+                   'con in viaggio una copia di un comando dell\'automazione (VMC gia\' alla sua velocita\') che arriva '
+                   'dopo: Home Assistant, con la latenza misurata da una lettura che puo\' essere una scelta dall\'App, '
+                   'puo\' prendere l\'arrivo della copia per una scelta nuova (la scelta dall\'App si perde, QC8 = B/C)'),
     'RC_dur': ('C6, D6, F6, E6, A21', 'velocita\' della VMC durante l\'allerta a scelte finite: Congelamento e Lim. Δ PdR '
                '0, Δ Temp. 1, Inquinanti e Umidita\' la velocita\' in uso o scelta (riavvio dopo la Velocita\' 0)'),
 }
@@ -126,6 +132,14 @@ DOMANDE = {
             'fatta la scelta dall\'App). A) conta l\'ultimo tasto premuto davvero (ordine vero); B) conta l\'ordine in '
             'cui Home Assistant li vede (il tasto quando lo manda, l\'App quando la legge); C) valgono i due ordini '
             '(proposta: e\' quanto il codice puo\' fare, A27 N.B. ammette i limiti della lettura come per il punto 6)'),
+    'QC8': ('A27 N.B. «UNA VELOCITA\' SCELTA MENTRE UN COMANDO DELL\'AUTOMAZIONE E\' ANCORA IN VIAGGIO VERSO LA VMC NON '
+            'VIENE CANCELLATA: QUANDO IL COMANDO E\' ARRIVATO LA SCELTA VIENE RIMANDATA», A27 «HOME ASSISTANT LEGGE LA '
+            'VELOCITA\' OGNI 5 SECONDI»', 'scelta dall\'App mentre e\' in viaggio una copia di un comando '
+            'dell\'automazione con la velocita\' che la VMC ha gia\' (VMC lenta), copia che arriva dopo la scelta: '
+            'Home Assistant conosce il tempo di risposta della VMC solo da una lettura, che puo\' essere una scelta '
+            'dall\'App, e con le stesse letture non distingue l\'arrivo della copia da una scelta nuova. A) la scelta '
+            'viene sempre rimandata (A27 N.B.); B) l\'arrivo della copia vale come una scelta nuova: la scelta dall\'App '
+            'si perde; C) valgono tutte e due (proposta: come QC7 e il punto 6, A27 N.B. ammette i limiti della lettura)'),
 }
 
 
@@ -193,7 +207,43 @@ def letture_press(caso, F, t_c, c):
     if t_vis is not None and t_vis > t_c + 1e-6:
         # QC4: scelta dall'App letta in un momento successivo: puo' contare dall'istante della lettura
         out.append((True, 'RC_lettura', None, t_vis))
+    if not persa_ok and qc8(F, t_c, c, L):
+        # QC8 (giro 10): copia di un comando dell'automazione (VMC gia' alla sua velocita') in viaggio alla scelta e
+        # arrivata dopo: con la latenza misurata da una lettura che puo' essere una scelta dall'App Home Assistant puo'
+        # prendere l'arrivo della copia per una scelta nuova e la scelta dall'App si perde
+        out.append((False, 'RC_latenza', None, t_c))
     return out
+
+
+def qc8(F, t_c, c, L):
+    """QC8: la scelta dall'App c a t_c cambia la VMC mentre e' in viaggio una copia di un comando dell'automazione con
+    la velocita' che la VMC aveva gia' (es. il Δ Temp. che ripete la Velocita' 1 memorizzandola), e la copia arriva dopo
+    la scelta (la VMC torna alla velocita' del comando). A27 N.B. «QUANDO IL COMANDO E' ARRIVATO LA SCELTA VIENE
+    RIMANDATA» (A); Home Assistant, con la latenza della VMC misurata da una lettura che puo' essere una scelta dall'App,
+    non distingue l'arrivo della copia da una scelta nuova della stessa velocita' (B, rapporto g9-c1 par. 4.1)."""
+    pc = F.cambio_dopo_scelta(t_c, c)
+    if pc is None or pc[1] == c or c == F.prima_della_scelta(t_c, c):
+        return False
+    v = pc[1]
+    if F.prima_della_scelta(t_c, c) != v or pc[0] - t_c > L + EPS:
+        return False
+    # copia: la VMC aveva gia' la velocita' del comando quando e' partito (un comando che la cambia, con una scelta
+    # dall'App uguale letta prima del suo arrivo, e' il caso del Registro «arrivo del comando gia' letto», non QC8)
+    if not any(src == 'ha' and x == v and tt <= t_c + 1e-9 and abs(tt + L - pc[0]) <= M.TOL + EPS
+               and F.vel_a(tt) == v for tt, x, src in F.cmd):
+        return False
+    # latenza misurata male: prima, una scelta dall'App con la velocita' di un comando dell'automazione ancora in viaggio
+    # e' stata letta prima dell'arrivo del comando (Home Assistant la prende per l'esecuzione: tempo di risposta piu'
+    # corto di quello vero). Senza questa lettura Home Assistant non ha un tempo sbagliato: la scelta va rimandata (A)
+    for t0, v0, src in F.cmd:
+        if src != 'ha' or t0 >= t_c:
+            continue
+        for ta, va, _ in F.tasti:
+            if va == v0 and t0 < ta < min(t0 + L, t_c) - EPS:
+                tr = F.lettura(ta, v0)
+                if tr is not None and tr < t0 + L - EPS and tr < t_c:
+                    return True
+    return False
 
 
 def _non_confermati(F, t, L):
@@ -500,7 +550,8 @@ def prevedi(caso, F):
             fte = fasi(caso, te) if te == t else sorted(set(fasi(caso, te)) | set(fasi(caso, te - 0.05)))
             for ph in fte:
                 if te == t or ph not in fasi(caso, t) or any(t < o <= te + EPS for o in (caso['t_c'], caso['t_c2'])):
-                    alt.append((te, src, c, presa, reg, flag, ph, None))
+                    alt.append((te, src, c, presa, reg, flag, ph,
+                                S.lettura('QC8', 'B', 'C') if reg == 'RC_latenza' else None))
         if src == 'card_u' and M.T_ON[A] > 0 and abs(t - t_a) < 1e-6 and \
                 c in {M.imposta(A, x, caso['avvio']) for x in (caso['s0'], scelte[0][2])}:
             # A27 N.B. (decisione 9): tasto con la velocita' dell'allerta nello stesso istante in cui parte: velocita'
@@ -520,7 +571,8 @@ def prevedi(caso, F):
             alt += [(te7, src, c, True, 'RC_ordine', flag, ph, S.lettura('QC7', 'B', 'C') if dopo else
                      S.lettura('QC7', 'C')) for (presa, reg, flag, te) in let if te == t and presa
                     for ph in fasi(caso, t_k)]
-        situa.append((any(x[1] == 'RC_lettura' for x in let), any(x[7] == 'QC5' for x in alt)))
+        situa.append((any(x[1] == 'RC_lettura' for x in let), any(x[7] == 'QC5' for x in alt),
+                      any(x[1] == 'RC_latenza' for x in let)))
         opz.append(alt)
     out = []
     for combo in itertools.product(*opz):
@@ -528,11 +580,13 @@ def prevedi(caso, F):
         prese = sorted([x for x in combo if x[3]], key=lambda x: (x[0], x[4] == 'RC_lettura'))
         extra = sorted({x[7] for x in combo if x[7]} | ({'QC4'} if any(x[4] == 'RC_lettura' for x in combo) else set()))
         # lettura A (principale) nella situazione di QC4 / QC5: etichetta di lettura (modello_scelte.lettura)
-        for (q4, q5), x in zip(situa, combo):
+        for (q4, q5, q8), x in zip(situa, combo):
             if q4 and x[3] and x[4] != 'RC_lettura':
                 extra.append(S.lettura('QC4', 'A'))
             if q5 and x[7] != 'QC5':
                 extra.append(S.lettura('QC5', 'A'))
+            if q8 and x[3]:
+                extra.append(S.lettura('QC8', 'A', 'C'))       # QC8: la scelta presa e rimandata (A27 N.B.)
         if q7 is not None and combo[q7[0]][3] and combo[q7[0]][4] != 'RC_ordine':
             # QC7: ordine vero (A, anche C; tasto poi App: anche B) o, App poi tasto, App letta dopo il tasto (B/C)
             app_prima = scelte[q7[0]][0] < scelte[q7[1]][0]

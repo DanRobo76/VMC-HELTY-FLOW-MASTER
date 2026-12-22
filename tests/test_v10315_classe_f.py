@@ -154,7 +154,7 @@ def test_qf2_scelta_durante_congelamento_nell_attesa_del_ripristino():
 def test_regole_e_domande_con_la_cella():
     for nome, (cella, testo) in MF.REGOLE_F.items():
         assert cella and testo, nome
-    assert set(MF.DOMANDE) == {'QF1', 'QF2', 'QF3', 'QF4', 'QF5'}
+    assert set(MF.DOMANDE) == {'QF1', 'QF2', 'QF3', 'QF4', 'QF5', 'QF6'}
     for q, (celle, testo) in MF.DOMANDE.items():
         assert celle and 'A)' in testo and 'B)' in testo, q
     # regola del proprietario: nei testi della classe mai «la VMC riparte a Velocita' 1»

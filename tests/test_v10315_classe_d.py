@@ -201,4 +201,4 @@ def test_regole_hanno_cella():
     assert usate <= set(MD.REGOLE) | set(MD.DOMANDE)
     for nome, cella in MD.REGOLE.items():
         assert cella, nome
-    assert set(MD.DOMANDE) == {'QD1', 'QD2', 'QD3', 'QD4', 'QD6', 'QD7'}
+    assert set(MD.DOMANDE) == {'QD1', 'QD2', 'QD3', 'QD4', 'QD6', 'QD7', 'QD8'}
