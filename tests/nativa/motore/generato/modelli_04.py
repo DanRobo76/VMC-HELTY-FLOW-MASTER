@@ -894,9 +894,9 @@ def m0399(c, V):
 
 
 def m0400(c, V):
-    # {{ in_viaggio | length > 0 or tasto_prima_in_viaggio | int(-1) >= 0 }}
+    # {{ in_viaggio | length > 0 or tasto_prima_in_viaggio | int(-1) >= 0 or qc5_dopo_lo_scad...
     _o = []
-    _o.append(J.testo(((J.f_length(V['in_viaggio']) > 0) or (J.f_int(V['tasto_prima_in_viaggio'], (-1)) >= 0))))
+    _o.append(J.testo((((J.f_length(V['in_viaggio']) > 0) or (J.f_int(V['tasto_prima_in_viaggio'], (-1)) >= 0)) or (V['qc5_dopo_lo_scadere'] != ''))))
     return ''.join(_o)
 
 
@@ -921,7 +921,7 @@ def m0401(c, V):
         if (not J.t_none(v_m_1)):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'spenta', J.f_max([J.attributo(J.leggi(v_ns, 'ns'), 'spenta'), J.as_timestamp(J.attributo(v_m_1, 'last_changed'), 0)]))
     v_ripristino_nello_stesso_decimo = ((((J.f_length(J.leggi(v_memorie, 'memorie')) > 0) and (not J.attributo(J.leggi(v_ns, 'ns'), 'accesa'))) and (J.f_round((J.f_round(J.attributo(J.leggi(v_ns, 'ns'), 'spenta'), 1) - V['ts_scelta']), 1) == 0)) and (J.elemento(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), '|'), 2) == 'scheda'))
-    _o.append(J.testo((not ((((((V['allerta_scelta'] == 'delta') and (V['codice'] == '00001')) and (not c.is_state(c.N('sensor.vmc_master_delta_temp_verifica_soglia'), 'Si'))) or (((V['allerta_scelta'] == 'pdr') and (V['codice'] == '00000')) and (not c.is_state(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto'), "Se ne sconsiglia l'impiego")))) and (not J.leggi(v_ripristino_nello_stesso_decimo, 'ripristino_nello_stesso_decimo'))) or J.leggi(v_avvio_umidita, 'avvio_umidita')))))
+    _o.append(J.testo(((V['qc5_dopo_lo_scadere'] != '') or (not ((((((V['allerta_scelta'] == 'delta') and (V['codice'] == '00001')) and (not c.is_state(c.N('sensor.vmc_master_delta_temp_verifica_soglia'), 'Si'))) or (((V['allerta_scelta'] == 'pdr') and (V['codice'] == '00000')) and (not c.is_state(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto'), "Se ne sconsiglia l'impiego")))) and (not J.leggi(v_ripristino_nello_stesso_decimo, 'ripristino_nello_stesso_decimo'))) or J.leggi(v_avvio_umidita, 'avvio_umidita'))))))
     return ''.join(_o)
 
 

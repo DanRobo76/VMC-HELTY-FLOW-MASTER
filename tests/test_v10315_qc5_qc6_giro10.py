@@ -48,8 +48,9 @@ def test_qc5_in_un_posto() -> None:
     ("delta_avvio_zero", "delta_temp_ON", "6", "6", "0", "A", True),
     # memoria del Δ Temp.: tasto 1 dopo lo scadere, niente attesa
     ("delta_memoria_uno", "spia_velocita_notturna_delta_temp", "6", "6", "1", "A", False),
-    # attesa della fine del Δ Temp.: il tasto 1 dopo lo scadere si aspetta (il ripristino lo cancellerebbe)
-    ("delta_fine_uno", "delta_temp_OFF", "6", "6", "1", "A", True),
+    # attesa della fine del Δ Temp.: il tasto 1 dopo lo scadere non si aspetta (giro 11: il ripristino parte con la
+    # velocità letta e il Rimando della Scelta rimanda il tasto quando il ripristino è arrivato)
+    ("delta_fine_uno", "delta_temp_OFF", "6", "6", "1", "A", False),
     # avvio del Lim. Δ Punto di Rugiada: tasto 0 dopo lo scadere, niente attesa; tasto 3 si aspetta
     ("pdr_avvio_zero", "PdR Avvio -> Imposta Velocità 0", "6", "6", "0", "A", False),
     ("pdr_avvio_tre", "PdR Avvio -> Imposta Velocità 0", "6", "6", "3", "A", True),

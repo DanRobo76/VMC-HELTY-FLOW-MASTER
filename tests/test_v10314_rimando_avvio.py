@@ -78,8 +78,10 @@ def _rimanda(hass: HomeAssistant, *, avvio: str = "Velocità 1", codice: str = "
     _imposta(hass, AVVIO, avvio, adesso - 1000)
     _imposta(hass, DELTA, "No", adesso - 1000)
     _imposta(hass, CONFRONTO_PDR, "Se ne consiglia l'impiego", adesso - 1000)
+    # 10.3.15 giro 11 (QC5 A): «qc5_dopo_lo_scadere» vuota (tasto non premuto dopo lo scadere con l'evento non ancora
+    # partito: le prove di test_v10315_qc5_giro11 guardano l'altro caso)
     variabili = {"allerta_scelta": allerta_scelta, "codice": codice, "indice": int(codice),
-                 "ts_scelta": round(adesso + scelta, 1)}
+                 "ts_scelta": round(adesso + scelta, 1), "qc5_dopo_lo_scadere": ""}
     return _rendi(hass, _condizione(), variabili).strip().lower() == "true"
 
 

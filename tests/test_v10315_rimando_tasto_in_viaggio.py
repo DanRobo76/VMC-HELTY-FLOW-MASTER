@@ -130,7 +130,8 @@ async def test_rilievo_rimando_anche_con_il_solo_tasto_in_viaggio(hass: HomeAssi
         "Nessun comando dell'automazione con un'altra velocità in viaggio") and p.get("condition") == "template"
         and "in_viaggio | length > 0" in str(p.get("value_template"))]
     testo = condizione["value_template"]
-    valori = {"in_viaggio": [], "tasto_prima_in_viaggio": "3"}
+    # 10.3.15 giro 11 (QC5 A): «qc5_dopo_lo_scadere» vuota (nessun evento deciso allo scadere prima del tasto)
+    valori = {"in_viaggio": [], "tasto_prima_in_viaggio": "3", "qc5_dopo_lo_scadere": ""}
     assert Template(testo, hass).async_render(valori) is True
     assert Template(testo, hass).async_render({**valori, "tasto_prima_in_viaggio": "-1"}) is False
 
