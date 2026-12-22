@@ -50,6 +50,7 @@ from custom_components.vmc_master.nativa.motore.contesto import Contesto
 from custom_components.vmc_master.nativa.motore.generato_fase4 import modelli as modelli_nativi
 from custom_components.vmc_master.nativa.motore.timer import TimerDelMotore
 from custom_components.vmc_master.nativa.tabelle import DOMANI
+from tests.test_b35_allerte import variabili_automazione
 from tests.test_v10314_ripetizione_cadenza import registra_comando
 
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vmc_master" / "package"
@@ -103,6 +104,7 @@ def _rendi(hass: HomeAssistant, testo: str, variabili: dict) -> str:
     con lo stesso testo): devono dare lo stesso risultato."""
     (funzione,) = [f for f in vars(modelli_nativi).values()
                    if (getattr(f, "sorgente", None) or "").strip() == testo.strip()]
+    variabili = {**variabili_automazione(), **variabili}   # 10.3.15 giro 13: le variabili dell'automazione («qc6»)
     reso = Template(testo, hass).async_render(variabili, parse_result=False)
     # il contesto del motore con i suoi timer (``c.timer``: il codice tradotto legge da lì le entità con un nome
     # calcolato, che potrebbero essere timer del motore)

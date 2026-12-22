@@ -100,7 +100,9 @@ FISSATI = {"memorie_automazione": 222, "memorie_package": 2, "until_automazione"
            # 10.3.12 (audit 10.3.12, A1-N1): controlli (until e dopo il ciclo) dei 24 cicli delle allerte con SCELTA_SALVO;
            # 10.3.13 (audit B1-N1): + 40 controlli dei 20 cicli del riavvio degli Inquinanti e l'until del ciclo del
            # ritorno dell'Umidità alla velocità di avvio, con SCELTA salvo la Velocità 0 [Foglio Logiche A27]
-           "salvo_automazione": 89}
+           # 10.3.15 giro 13 (g13-c): + 4, until e controllo dopo il ciclo dei 2 cicli «PdR Vel. 0 con Spia Free» (la
+           # scelta della Velocità 0, la velocità dell'allerta, non li ferma) [Foglio Logiche F6]
+           "salvo_automazione": 93}
 
 _ENV = jinja2.Environment()
 _CACHE: dict[str, Any] = {}
@@ -241,7 +243,7 @@ def test_nessun_controllo_con_la_lettura_di_prima_del_comando() -> None:
         # 10.3.13 (audit B1-N1): + 40 dei cicli del riavvio degli Inquinanti (SCELTA salvo la Velocità 0)
         salvo = sum(testo.count(f" and {FRESCA} or {UTENTE} or {_scelta_salvo(x)}") for x in CODICI) + sum(
             testo.count(f" and {FRESCA} or {UTENTE} or {s}") for s in _salvo_delle_allerte())
-        assert salvo == (88 if nome == "vmc_master_automazione.txt" else 0), (nome, salvo)
+        assert salvo == (92 if nome == "vmc_master_automazione.txt" else 0), (nome, salvo)   # 10.3.15 giro 13: + 4 (cicli «PdR Vel. 0 con Spia Free»)
         zero = testo.count(DOPO_RAGGIUNTA_ZERO)
         assert zero == (37 if nome == "vmc_master_automazione.txt" else 0), (nome, zero)
         assert testo.count(UTENTE) == testo.count(DOPO_RAGGIUNTA) + zero + salvo > 300, nome
@@ -414,13 +416,14 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
     # negata del ciclo dell'avvio del Δ Temp. dalla Velocità 0, diventati distinti con l'uscita della Velocità 0 scelta
     # con la Free Cool./Heat. sospesa
     # 10.3.15 giro 10 (QF4 = A, D-F6): +1, l'until del ciclo della velocità di fine allerta, uguale negli 8 rami del ripristino dopo il Black-Out (un modello solo)
-    assert len(modelli) == 120, len(modelli)
+    # 10.3.15 giro 13 (g13-c): +2, l'until e la condizione negata dei 2 cicli «PdR Vel. 0 con Spia Free» (testo nuovo)
+    assert len(modelli) == 122, len(modelli)
     attese = [f for f in modelli if "| max | round(2)) if not (" in f.sorgente]
     assert len(attese) == 1, [f.__name__ for f in attese]
     modelli = [f for f in modelli if f not in attese]
     # 10.3.15 giro 7 (D-G2): +2, i 2 modelli qui sopra; giro 10 (QF4 = A, D-F6): +1, l'until del ciclo della velocità
     # di fine allerta al ripristino dopo il Black-Out (con l'uscita SCELTA)
-    assert sum(UTENTE in f.sorgente for f in modelli) == 118
+    assert sum(UTENTE in f.sorgente for f in modelli) == 120   # 10.3.15 giro 13 (g13-c): + 2 (cicli «PdR Vel. 0 con Spia Free»)
     # 10.3.12 (audit 10.3.12, A2-D1): ora del comando prima delle letture del test (la lettura leggibile è dopo)
     ora = round(dt_util.utcnow().timestamp() - 100, 1)
 
@@ -475,7 +478,8 @@ async def test_motore_nativo_ogni_controllo_della_classe(hass: HomeAssistant) ->
     # audit B1-X4: +2 del ciclo della velocità tenuta alla fine delle allerte con un'attesa; 10.3.14 (R2): +22 dei cicli
     # di avvio degli Inquinanti e dell'Umidità (Velocità 0 nello stesso decimo del comando); 10.3.15 giro 7 (D-G2): +2
     # del ciclo dell'avvio del Δ Temp. dalla Velocità 0 (Velocità 0 scelta con la Free Cool./Heat. sospesa)
-    assert controllati == 106, controllati
+    # 10.3.15 giro 13 (g13-c): +2 dei 2 cicli «PdR Vel. 0 con Spia Free» (salvo la Velocità 0 dell'allerta)
+    assert controllati == 108, controllati
     # 10.3.14 (C1-N2): il passo d'attesa del ritorno dell'Umidità, Velocità 0 scelta di nuovo dalla finestra Telecomando
     # 1 s dopo il comando: attende con la lettura ancora quella di prima del comando, 0 s con la lettura cambiata
     adesso = round(dt_util.utcnow().timestamp(), 1)

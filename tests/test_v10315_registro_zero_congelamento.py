@@ -13,7 +13,7 @@
    dall'App letta a 38,95 s: era presa per l'arrivo del comando 0 (ancora nella lista per 20 s) e la scelta si perdeva.
    Ora (variabile ``spiegata``) con la latenza non nota un comando non spiega la lettura della sua velocità arrivata
    almeno 10 secondi dopo l'invio se dopo l'invio è stata letta un'altra velocità (come «latenza + 10 secondi» con la
-   latenza 0).
+   latenza 0). Giro 13 (g13-c, App/App): 8 secondi, come il Rimando della Scelta.
 3. G1b «App, App» nello stesso decimo (4 casi C|CO2|s0|a2|L3.7|press|1|18.5|press|3 o 6|19.0 e
    C|UMID|s0|a6|L3.7|press|6|38.5|press|1 o 3|39.0): la prima scelta letta a 18,95 s (19,0 al decimo) e la seconda a
    19,0 s; la regola ``arrivo_comando_gia_letto`` del giro 9 chiedeva l'altra scelta annotata DOPO la lettura: ora anche
@@ -91,10 +91,10 @@ async def test_controllo_r2_come_prima(hass: HomeAssistant, freezer, nome: str, 
 PDR = [("lettura", 0.0, 3), ("comando", 26.0, 0), ("lettura", 27.0, 1)]
 
 
-@pytest.mark.parametrize("secondi", [36.0, 38.9, 45.0])
+@pytest.mark.parametrize("secondi", [34.3, 36.0, 38.9, 45.0])
 async def test_rilievo_comando_superato_con_latenza_non_nota(hass: HomeAssistant, freezer, secondi: float) -> None:
-    """La Velocità 0 dall'App letta almeno 10 s dopo il comando 0, dopo la lettura di un'altra velocità, è una scelta
-    (su e5f13d9 era presa per l'arrivo del comando 0 e si perdeva)."""
+    """La Velocità 0 dall'App letta almeno 8 s (giro 13; prima 10 s) dopo il comando 0, dopo la lettura di un'altra
+    velocità, è una scelta (su e5f13d9 era presa per l'arrivo del comando 0 e si perdeva)."""
     _congelamento(hass, "off", -100.0)
     dopo = _sequenza(hass, freezer, [*PDR, ("lettura", secondi, 0)])
     assert _scelta(dopo[-1][SCELTA]) == ("00000", "lettura")
@@ -102,8 +102,8 @@ async def test_rilievo_comando_superato_con_latenza_non_nota(hass: HomeAssistant
 
 
 @pytest.mark.parametrize(("nome", "eventi"), [
-    # meno di 10 s dall'invio: può essere l'arrivo del comando (come prima)
-    ("9,9 s dopo l'invio", [*PDR, ("lettura", 35.9, 0)]),
+    # meno di 8 s dall'invio (giro 13; prima 10 s): può essere l'arrivo del comando
+    ("7,9 s dopo l'invio", [*PDR, ("lettura", 33.9, 0)]),
     # nessuna lettura di un'altra velocità dopo l'invio: è l'arrivo del comando (VMC lenta), niente scelta
     ("nessuna lettura in mezzo", [("lettura", 0.0, 3), ("comando", 26.0, 0), ("lettura", 38.9, 0)]),
 ])

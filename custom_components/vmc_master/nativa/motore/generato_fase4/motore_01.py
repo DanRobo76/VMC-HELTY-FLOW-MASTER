@@ -2571,215 +2571,215 @@ def k0641(c, V):
 
 
 def k0642(c, V):
-    return C.trigger(V, ['PdR Vel. 0 con Spia FreeHeating On -> Imposta Velocità 0'])
-
-
-def k0643(c, V):
-    return C.trigger(V, ['PdR Vel. 0 con Spia FreeCooling On -> Imposta Velocità 0'])
-
-
-def k0644(c, V):
     return C.modello(c, M.m0923, V)
 
 
-def k0645(c, V):
+def k0643(c, V):
     return C.modello(c, M.m0924, V)
 
 
+def k0644(c, V):
+    return C.trigger(V, ['PdR Vel. 0 con Spia FreeHeating On -> Imposta Velocità 0'])
+
+
+def k0645(c, V):
+    return C.trigger(V, ['PdR Vel. 0 con Spia FreeCooling On -> Imposta Velocità 0'])
+
+
 def k0646(c, V):
-    return C.trigger(V, ['PdR Vel. 0 con Spia FreeHeating On e Inquinanti Vel. 1 ON  -> Imposta Velocità 1'])
-
-
-def k0647(c, V):
     return C.modello(c, M.m0925, V)
 
 
-def k0648(c, V):
+def k0647(c, V):
     return C.modello(c, M.m0926, V)
 
 
+def k0648(c, V):
+    return C.trigger(V, ['PdR Vel. 0 con Spia FreeHeating On e Inquinanti Vel. 1 ON  -> Imposta Velocità 1'])
+
+
 def k0649(c, V):
-    return C.trigger(V, ['PdR Vel. 0 con Spia FreeCooling On e Inquinanti Vel. 1 ON  -> Imposta Velocità 1'])
+    return C.modello(c, M.m0927, V)
 
 
 def k0650(c, V):
-    return C.trigger(V, [c.N('VMC Master Elenco Entità Temperatura e Umidità installate in H.A.'), c.N('VMC Master Elenco Entità con VMC di nuovo ON-Line'), c.N('VMC Master Elenco Entità con Invio Notifica acceso')])
+    return C.modello(c, M.m0928, V)
 
 
 def k0651(c, V):
-    return C.trigger(V, [c.N('VMC Master Save Selected Temperatura Esterna Entity')])
+    return C.trigger(V, ['PdR Vel. 0 con Spia FreeCooling On e Inquinanti Vel. 1 ON  -> Imposta Velocità 1'])
 
 
 def k0652(c, V):
-    return C.trigger(V, [c.N('VMC Master Save Selected Temperatura Interna Entity')])
+    return C.trigger(V, [c.N('VMC Master Elenco Entità Temperatura e Umidità installate in H.A.'), c.N('VMC Master Elenco Entità con VMC di nuovo ON-Line'), c.N('VMC Master Elenco Entità con Invio Notifica acceso')])
 
 
 def k0653(c, V):
-    return C.trigger(V, [c.N('VMC Master Save Selected Umidità Esterna Entity')])
+    return C.trigger(V, [c.N('VMC Master Save Selected Temperatura Esterna Entity')])
 
 
 def k0654(c, V):
-    return C.trigger(V, [c.N('VMC Master Save Selected Umidità Interna Entity')])
+    return C.trigger(V, [c.N('VMC Master Save Selected Temperatura Interna Entity')])
 
 
 def k0655(c, V):
-    return C.trigger(V, [c.N('VMC Master Save Selected CO2 Interna Entity')])
+    return C.trigger(V, [c.N('VMC Master Save Selected Umidità Esterna Entity')])
 
 
 def k0656(c, V):
-    return C.trigger(V, [c.N('VMC Master Save Selected Dispositivo Interna Entity')])
+    return C.trigger(V, [c.N('VMC Master Save Selected Umidità Interna Entity')])
 
 
 def k0657(c, V):
-    return C.trigger(V, [c.N('VMC Master Save Selected Media Player Interna Entity'), c.N('VMC Master Elenco Entità con Invio Notifica Audio acceso')])
+    return C.trigger(V, [c.N('VMC Master Save Selected CO2 Interna Entity')])
 
 
 def k0658(c, V):
-    return C.trigger(V, [c.N('VMC Master Elenco Entità con Invio Notifica Audio spento')])
+    return C.trigger(V, [c.N('VMC Master Save Selected Dispositivo Interna Entity')])
 
 
 def k0659(c, V):
-    return C.trigger(V, [c.N('VMC Master Elenco Entità con Invio Notifica spento')])
+    return C.trigger(V, [c.N('VMC Master Save Selected Media Player Interna Entity'), c.N('VMC Master Elenco Entità con Invio Notifica Audio acceso')])
 
 
 def k0660(c, V):
-    return C.trigger(V, ['Opzioni Sub Sensori Opzionati On'])
+    return C.trigger(V, [c.N('VMC Master Elenco Entità con Invio Notifica Audio spento')])
 
 
 def k0661(c, V):
-    return C.stato(c, V, [c.N('switch.vmc_master_opzioni_scelta_sensori')], ['on'])
+    return C.trigger(V, [c.N('VMC Master Elenco Entità con Invio Notifica spento')])
 
 
 def k0662(c, V):
-    return C.trigger(V, ['Opzioni Sub Sensori Opzionati Off'])
+    return C.trigger(V, ['Opzioni Sub Sensori Opzionati On'])
 
 
 def k0663(c, V):
-    return C.stato(c, V, [c.N('switch.vmc_master_opzioni_scelta_sensori')], ['off'])
+    return C.stato(c, V, [c.N('switch.vmc_master_opzioni_scelta_sensori')], ['on'])
 
 
 def k0664(c, V):
-    return C.trigger(V, ['Opzioni Sub Elementi Chimici On'])
+    return C.trigger(V, ['Opzioni Sub Sensori Opzionati Off'])
 
 
 def k0665(c, V):
-    return C.stato(c, V, [c.N('switch.vmc_master_opzioni_elementi_chimici')], ['on'])
+    return C.stato(c, V, [c.N('switch.vmc_master_opzioni_scelta_sensori')], ['off'])
 
 
 def k0666(c, V):
-    return C.trigger(V, ['Opzioni Sub Elementi Chimici Off'])
+    return C.trigger(V, ['Opzioni Sub Elementi Chimici On'])
 
 
 def k0667(c, V):
-    return C.stato(c, V, [c.N('switch.vmc_master_opzioni_elementi_chimici')], ['off'])
+    return C.stato(c, V, [c.N('switch.vmc_master_opzioni_elementi_chimici')], ['on'])
 
 
 def k0668(c, V):
-    return C.trigger(V, ['Opzioni Sub Elementi Audio On'])
+    return C.trigger(V, ['Opzioni Sub Elementi Chimici Off'])
 
 
 def k0669(c, V):
-    return C.stato(c, V, [c.N('switch.vmc_master_opzione_finestra_audio')], ['on'])
+    return C.stato(c, V, [c.N('switch.vmc_master_opzioni_elementi_chimici')], ['off'])
 
 
 def k0670(c, V):
-    return C.trigger(V, ['Opzioni Sub Elementi Audio Off'])
+    return C.trigger(V, ['Opzioni Sub Elementi Audio On'])
 
 
 def k0671(c, V):
-    return C.stato(c, V, [c.N('switch.vmc_master_opzione_finestra_audio')], ['off'])
+    return C.stato(c, V, [c.N('switch.vmc_master_opzione_finestra_audio')], ['on'])
 
 
 def k0672(c, V):
-    return C.trigger(V, ['Opzioni Sub Conferma Pulizia On'])
+    return C.trigger(V, ['Opzioni Sub Elementi Audio Off'])
 
 
 def k0673(c, V):
-    return C.stato(c, V, [c.N('switch.vmc_master_conferma_pulizia_cronologia')], ['on'])
+    return C.stato(c, V, [c.N('switch.vmc_master_opzione_finestra_audio')], ['off'])
 
 
 def k0674(c, V):
-    return C.trigger(V, ['Entità Temperatura Esterna Errore [Interfaccia]'])
+    return C.trigger(V, ['Opzioni Sub Conferma Pulizia On'])
 
 
 def k0675(c, V):
-    return C.trigger(V, ['Entità Temperatura Interna Errore [Interfaccia]'])
+    return C.stato(c, V, [c.N('switch.vmc_master_conferma_pulizia_cronologia')], ['on'])
 
 
 def k0676(c, V):
-    return C.trigger(V, ['Entità Umidità Esterna Errore [Interfaccia]'])
+    return C.trigger(V, ['Entità Temperatura Esterna Errore [Interfaccia]'])
 
 
 def k0677(c, V):
-    return C.trigger(V, ['Entità Umidità Interna Errore [Interfaccia]'])
+    return C.trigger(V, ['Entità Temperatura Interna Errore [Interfaccia]'])
 
 
 def k0678(c, V):
-    return C.trigger(V, ['Entità CO2 Interna Errore [Interfaccia]'])
+    return C.trigger(V, ['Entità Umidità Esterna Errore [Interfaccia]'])
 
 
 def k0679(c, V):
-    return C.trigger(V, ['Dispositivo Notifica Errore [Interfaccia]'])
+    return C.trigger(V, ['Entità Umidità Interna Errore [Interfaccia]'])
 
 
 def k0680(c, V):
-    return C.trigger(V, ['Avviso Cambio Filtro'])
+    return C.trigger(V, ['Entità CO2 Interna Errore [Interfaccia]'])
 
 
 def k0681(c, V):
-    return C.modello(c, M.m0941, V)
+    return C.trigger(V, ['Dispositivo Notifica Errore [Interfaccia]'])
 
 
 def k0682(c, V):
-    return C.trigger(V, ['Avviso Cambio Filtro [Mobile]'])
+    return C.trigger(V, ['Avviso Cambio Filtro'])
 
 
 def k0683(c, V):
-    return C.modello(c, M.m0942, V)
-
-
-def k0684(c, V):
-    return C.e(c, V, (k0682, k0683, ))
-
-
-def k0685(c, V):
-    return C.trigger(V, ['VMC Velocità 0 da Notificare'])
-
-
-def k0686(c, V):
-    return C.trigger(V, ['VMC Velocità in Funzione da Notificare'])
-
-
-def k0687(c, V):
-    return C.trigger(V, ['Entità Temperatura Esterno Errore [Mobile]'])
-
-
-def k0688(c, V):
-    return C.trigger(V, ['Entità Temperatura Interna Errore [Mobile]'])
-
-
-def k0689(c, V):
-    return C.trigger(V, ['Entità Umidità Esterna Errore [Mobile]'])
-
-
-def k0690(c, V):
-    return C.trigger(V, ['Entità Umidità Interna Errore [Mobile]'])
-
-
-def k0691(c, V):
-    return C.trigger(V, ['Entità CO2 Interna Errore [Mobile]'])
-
-
-def k0692(c, V):
-    return C.trigger(V, ['pannello_avvisi_problema'])
-
-
-def k0693(c, V):
     return C.modello(c, M.m0943, V)
 
 
-def k0694(c, V):
+def k0684(c, V):
+    return C.trigger(V, ['Avviso Cambio Filtro [Mobile]'])
+
+
+def k0685(c, V):
     return C.modello(c, M.m0944, V)
+
+
+def k0686(c, V):
+    return C.e(c, V, (k0684, k0685, ))
+
+
+def k0687(c, V):
+    return C.trigger(V, ['VMC Velocità 0 da Notificare'])
+
+
+def k0688(c, V):
+    return C.trigger(V, ['VMC Velocità in Funzione da Notificare'])
+
+
+def k0689(c, V):
+    return C.trigger(V, ['Entità Temperatura Esterno Errore [Mobile]'])
+
+
+def k0690(c, V):
+    return C.trigger(V, ['Entità Temperatura Interna Errore [Mobile]'])
+
+
+def k0691(c, V):
+    return C.trigger(V, ['Entità Umidità Esterna Errore [Mobile]'])
+
+
+def k0692(c, V):
+    return C.trigger(V, ['Entità Umidità Interna Errore [Mobile]'])
+
+
+def k0693(c, V):
+    return C.trigger(V, ['Entità CO2 Interna Errore [Mobile]'])
+
+
+def k0694(c, V):
+    return C.trigger(V, ['pannello_avvisi_problema'])
 
 
 def k0695(c, V):
@@ -2835,15 +2835,15 @@ def k0707(c, V):
 
 
 def k0708(c, V):
-    return C.modello(c, M.m0655, V)
-
-
-def k0709(c, V):
     return C.modello(c, M.m0958, V)
 
 
-def k0710(c, V):
+def k0709(c, V):
     return C.modello(c, M.m0959, V)
+
+
+def k0710(c, V):
+    return C.modello(c, M.m0655, V)
 
 
 def k0711(c, V):
@@ -2879,31 +2879,31 @@ def k0718(c, V):
 
 
 def k0719(c, V):
-    return C.trigger(V, ['spia_umidita_on'])
-
-
-def k0720(c, V):
     return C.modello(c, M.m0968, V)
 
 
-def k0721(c, V):
-    return C.trigger(V, ['umidita_off_con_inquinanti_partenza_velocita_0'])
-
-
-def k0722(c, V):
+def k0720(c, V):
     return C.modello(c, M.m0969, V)
 
 
-def k0723(c, V):
+def k0721(c, V):
+    return C.trigger(V, ['spia_umidita_on'])
+
+
+def k0722(c, V):
     return C.modello(c, M.m0970, V)
 
 
+def k0723(c, V):
+    return C.trigger(V, ['umidita_off_con_inquinanti_partenza_velocita_0'])
+
+
 def k0724(c, V):
-    return C.modello(c, M.m0972, V)
+    return C.modello(c, M.m0971, V)
 
 
 def k0725(c, V):
-    return C.modello(c, M.m0973, V)
+    return C.modello(c, M.m0972, V)
 
 
 def k0726(c, V):
@@ -2967,11 +2967,11 @@ def k0740(c, V):
 
 
 def k0741(c, V):
-    return C.modello(c, M.m0990, V)
+    return C.modello(c, M.m0989, V)
 
 
 def k0742(c, V):
-    return C.modello(c, M.m0991, V)
+    return C.modello(c, M.m0990, V)
 
 
 def k0743(c, V):
@@ -2995,15 +2995,15 @@ def k0747(c, V):
 
 
 def k0748(c, V):
-    return C.trigger(V, ['spia_umidita_off'])
-
-
-def k0749(c, V):
     return C.modello(c, M.m0997, V)
 
 
-def k0750(c, V):
+def k0749(c, V):
     return C.modello(c, M.m0998, V)
+
+
+def k0750(c, V):
+    return C.trigger(V, ['spia_umidita_off'])
 
 
 def k0751(c, V):
@@ -3011,11 +3011,11 @@ def k0751(c, V):
 
 
 def k0752(c, V):
-    return C.modello(c, M.m1003, V)
+    return C.modello(c, M.m1000, V)
 
 
 def k0753(c, V):
-    return C.modello(c, M.m1004, V)
+    return C.modello(c, M.m1001, V)
 
 
 def k0754(c, V):
@@ -3027,19 +3027,19 @@ def k0755(c, V):
 
 
 def k0756(c, V):
-    return C.modello(c, M.m1008, V)
+    return C.modello(c, M.m1007, V)
 
 
 def k0757(c, V):
-    return C.trigger(V, ['umidita_velocita_0'])
+    return C.modello(c, M.m1008, V)
 
 
 def k0758(c, V):
-    return C.modello(c, M.m1009, V)
+    return C.modello(c, M.m1010, V)
 
 
 def k0759(c, V):
-    return C.modello(c, M.m1010, V)
+    return C.trigger(V, ['umidita_velocita_0'])
 
 
 def k0760(c, V):
@@ -3047,43 +3047,43 @@ def k0760(c, V):
 
 
 def k0761(c, V):
-    return C.modello(c, M.m1013, V)
+    return C.modello(c, M.m1012, V)
 
 
 def k0762(c, V):
-    return C.modello(c, M.m1016, V)
+    return C.modello(c, M.m1013, V)
 
 
 def k0763(c, V):
-    return C.trigger(V, ['umidita_velocita_1'])
+    return C.modello(c, M.m1015, V)
 
 
 def k0764(c, V):
-    return C.trigger(V, ['umidita_velocita_2'])
+    return C.modello(c, M.m1018, V)
 
 
 def k0765(c, V):
-    return C.trigger(V, ['umidita_velocita_3'])
+    return C.trigger(V, ['umidita_velocita_1'])
 
 
 def k0766(c, V):
-    return C.trigger(V, ['umidita_velocita_4'])
+    return C.trigger(V, ['umidita_velocita_2'])
 
 
 def k0767(c, V):
-    return C.trigger(V, ['umidita_velocita_notturna'])
+    return C.trigger(V, ['umidita_velocita_3'])
 
 
 def k0768(c, V):
-    return C.trigger(V, ['umidita_velocita_iperventilazione'])
+    return C.trigger(V, ['umidita_velocita_4'])
 
 
 def k0769(c, V):
-    return C.modello(c, M.m1022, V)
+    return C.trigger(V, ['umidita_velocita_notturna'])
 
 
 def k0770(c, V):
-    return C.trigger(V, ['umidita_velocita_free_cooling'])
+    return C.trigger(V, ['umidita_velocita_iperventilazione'])
 
 
 def k0771(c, V):
@@ -3091,7 +3091,7 @@ def k0771(c, V):
 
 
 def k0772(c, V):
-    return C.modello(c, M.m1025, V)
+    return C.trigger(V, ['umidita_velocita_free_cooling'])
 
 
 def k0773(c, V):
@@ -3107,27 +3107,27 @@ def k0775(c, V):
 
 
 def k0776(c, V):
-    return C.trigger(V, ['spia_velocita_0_delta_temp'])
-
-
-def k0777(c, V):
     return C.modello(c, M.m1029, V)
 
 
-def k0778(c, V):
-    return C.o(c, V, (k0776, k0777, ))
-
-
-def k0779(c, V):
+def k0777(c, V):
     return C.modello(c, M.m1030, V)
 
 
+def k0778(c, V):
+    return C.trigger(V, ['spia_velocita_0_delta_temp'])
+
+
+def k0779(c, V):
+    return C.modello(c, M.m1031, V)
+
+
 def k0780(c, V):
-    return C.modello(c, M.m1033, V)
+    return C.o(c, V, (k0778, k0779, ))
 
 
 def k0781(c, V):
-    return C.modello(c, M.m1034, V)
+    return C.modello(c, M.m1032, V)
 
 
 def k0782(c, V):
@@ -3139,151 +3139,151 @@ def k0783(c, V):
 
 
 def k0784(c, V):
-    return C.trigger(V, ['spia_velocita_1_delta_temp'])
-
-
-def k0785(c, V):
     return C.modello(c, M.m1037, V)
 
 
-def k0786(c, V):
-    return C.o(c, V, (k0784, k0785, ))
-
-
-def k0787(c, V):
+def k0785(c, V):
     return C.modello(c, M.m1038, V)
 
 
-def k0788(c, V):
+def k0786(c, V):
+    return C.trigger(V, ['spia_velocita_1_delta_temp'])
+
+
+def k0787(c, V):
     return C.modello(c, M.m1039, V)
 
 
+def k0788(c, V):
+    return C.o(c, V, (k0786, k0787, ))
+
+
 def k0789(c, V):
-    return C.trigger(V, ['spia_velocita_2_delta_temp'])
-
-
-def k0790(c, V):
     return C.modello(c, M.m1040, V)
 
 
-def k0791(c, V):
-    return C.o(c, V, (k0789, k0790, ))
-
-
-def k0792(c, V):
+def k0790(c, V):
     return C.modello(c, M.m1041, V)
 
 
-def k0793(c, V):
+def k0791(c, V):
+    return C.trigger(V, ['spia_velocita_2_delta_temp'])
+
+
+def k0792(c, V):
     return C.modello(c, M.m1042, V)
 
 
+def k0793(c, V):
+    return C.o(c, V, (k0791, k0792, ))
+
+
 def k0794(c, V):
-    return C.trigger(V, ['spia_velocita_3_delta_temp'])
-
-
-def k0795(c, V):
     return C.modello(c, M.m1043, V)
 
 
-def k0796(c, V):
-    return C.o(c, V, (k0794, k0795, ))
-
-
-def k0797(c, V):
+def k0795(c, V):
     return C.modello(c, M.m1044, V)
 
 
-def k0798(c, V):
+def k0796(c, V):
+    return C.trigger(V, ['spia_velocita_3_delta_temp'])
+
+
+def k0797(c, V):
     return C.modello(c, M.m1045, V)
 
 
+def k0798(c, V):
+    return C.o(c, V, (k0796, k0797, ))
+
+
 def k0799(c, V):
-    return C.trigger(V, ['spia_velocita_4_delta_temp'])
-
-
-def k0800(c, V):
     return C.modello(c, M.m1046, V)
 
 
-def k0801(c, V):
-    return C.o(c, V, (k0799, k0800, ))
-
-
-def k0802(c, V):
+def k0800(c, V):
     return C.modello(c, M.m1047, V)
 
 
-def k0803(c, V):
+def k0801(c, V):
+    return C.trigger(V, ['spia_velocita_4_delta_temp'])
+
+
+def k0802(c, V):
     return C.modello(c, M.m1048, V)
 
 
+def k0803(c, V):
+    return C.o(c, V, (k0801, k0802, ))
+
+
 def k0804(c, V):
-    return C.trigger(V, ['spia_velocita_iperventilazione_delta_temp'])
-
-
-def k0805(c, V):
     return C.modello(c, M.m1049, V)
 
 
-def k0806(c, V):
-    return C.o(c, V, (k0804, k0805, ))
-
-
-def k0807(c, V):
+def k0805(c, V):
     return C.modello(c, M.m1050, V)
 
 
-def k0808(c, V):
+def k0806(c, V):
+    return C.trigger(V, ['spia_velocita_iperventilazione_delta_temp'])
+
+
+def k0807(c, V):
     return C.modello(c, M.m1051, V)
 
 
+def k0808(c, V):
+    return C.o(c, V, (k0806, k0807, ))
+
+
 def k0809(c, V):
-    return C.trigger(V, ['spia_velocita_notturna_delta_temp'])
-
-
-def k0810(c, V):
     return C.modello(c, M.m1052, V)
 
 
-def k0811(c, V):
-    return C.o(c, V, (k0809, k0810, ))
-
-
-def k0812(c, V):
+def k0810(c, V):
     return C.modello(c, M.m1053, V)
 
 
-def k0813(c, V):
+def k0811(c, V):
+    return C.trigger(V, ['spia_velocita_notturna_delta_temp'])
+
+
+def k0812(c, V):
     return C.modello(c, M.m1054, V)
 
 
+def k0813(c, V):
+    return C.o(c, V, (k0811, k0812, ))
+
+
 def k0814(c, V):
-    return C.trigger(V, ['spia_velocita_Free Cooling_delta_temp'])
-
-
-def k0815(c, V):
     return C.modello(c, M.m1055, V)
 
 
+def k0815(c, V):
+    return C.modello(c, M.m1056, V)
+
+
 def k0816(c, V):
-    return C.o(c, V, (k0814, k0815, ))
+    return C.trigger(V, ['spia_velocita_Free Cooling_delta_temp'])
 
 
 def k0817(c, V):
-    return C.trigger(V, ['delta_temp_ON'])
+    return C.modello(c, M.m1057, V)
 
 
 def k0818(c, V):
-    return C.o(c, V, (k0817, k0776, k0784, k0789, k0794, k0799, k0804, k0809, k0814, ))
+    return C.o(c, V, (k0816, k0817, ))
 
 
 def k0819(c, V):
-    return C.modello(c, M.m1060, V)
+    return C.trigger(V, ['delta_temp_ON'])
 
 
 def k0820(c, V):
-    return C.modello(c, M.m1061, V)
+    return C.o(c, V, (k0819, k0778, k0786, k0791, k0796, k0801, k0806, k0811, k0816, ))
 
 
 def k0821(c, V):
@@ -3323,11 +3323,11 @@ def k0829(c, V):
 
 
 def k0830(c, V):
-    return C.modello(c, M.m1173, V)
+    return C.modello(c, M.m1071, V)
 
 
 def k0831(c, V):
-    return C.modello(c, M.m1174, V)
+    return C.modello(c, M.m1072, V)
 
 
 def k0832(c, V):
@@ -3335,19 +3335,19 @@ def k0832(c, V):
 
 
 def k0833(c, V):
-    return C.modello(c, M.m1177, V)
+    return C.modello(c, M.m1176, V)
 
 
 def k0834(c, V):
-    return C.modello(c, M.m1178, V)
+    return C.modello(c, M.m1177, V)
 
 
 def k0835(c, V):
-    return C.modello(c, M.m1181, V)
+    return C.modello(c, M.m1179, V)
 
 
 def k0836(c, V):
-    return C.modello(c, M.m1182, V)
+    return C.modello(c, M.m1180, V)
 
 
 def k0837(c, V):
@@ -3355,19 +3355,19 @@ def k0837(c, V):
 
 
 def k0838(c, V):
-    return C.modello(c, M.m1185, V)
+    return C.modello(c, M.m1184, V)
 
 
 def k0839(c, V):
-    return C.modello(c, M.m1186, V)
+    return C.modello(c, M.m1185, V)
 
 
 def k0840(c, V):
-    return C.modello(c, M.m1189, V)
+    return C.modello(c, M.m1187, V)
 
 
 def k0841(c, V):
-    return C.modello(c, M.m1190, V)
+    return C.modello(c, M.m1188, V)
 
 
 def k0842(c, V):
@@ -3375,19 +3375,19 @@ def k0842(c, V):
 
 
 def k0843(c, V):
-    return C.modello(c, M.m1193, V)
+    return C.modello(c, M.m1192, V)
 
 
 def k0844(c, V):
-    return C.modello(c, M.m1194, V)
+    return C.modello(c, M.m1193, V)
 
 
 def k0845(c, V):
-    return C.modello(c, M.m1197, V)
+    return C.modello(c, M.m1195, V)
 
 
 def k0846(c, V):
-    return C.modello(c, M.m1198, V)
+    return C.modello(c, M.m1196, V)
 
 
 def k0847(c, V):
@@ -3395,19 +3395,19 @@ def k0847(c, V):
 
 
 def k0848(c, V):
-    return C.modello(c, M.m1201, V)
+    return C.modello(c, M.m1200, V)
 
 
 def k0849(c, V):
-    return C.modello(c, M.m1202, V)
+    return C.modello(c, M.m1201, V)
 
 
 def k0850(c, V):
-    return C.modello(c, M.m1205, V)
+    return C.modello(c, M.m1203, V)
 
 
 def k0851(c, V):
-    return C.modello(c, M.m1206, V)
+    return C.modello(c, M.m1204, V)
 
 
 def k0852(c, V):
@@ -3415,19 +3415,19 @@ def k0852(c, V):
 
 
 def k0853(c, V):
-    return C.modello(c, M.m1209, V)
+    return C.modello(c, M.m1208, V)
 
 
 def k0854(c, V):
-    return C.modello(c, M.m1210, V)
+    return C.modello(c, M.m1209, V)
 
 
 def k0855(c, V):
-    return C.modello(c, M.m1213, V)
+    return C.modello(c, M.m1211, V)
 
 
 def k0856(c, V):
-    return C.modello(c, M.m1214, V)
+    return C.modello(c, M.m1212, V)
 
 
 def k0857(c, V):
@@ -3439,19 +3439,19 @@ def k0858(c, V):
 
 
 def k0859(c, V):
-    return C.modello(c, M.m1218, V)
+    return C.modello(c, M.m1217, V)
 
 
 def k0860(c, V):
-    return C.modello(c, M.m1219, V)
+    return C.modello(c, M.m1218, V)
 
 
 def k0861(c, V):
-    return C.modello(c, M.m1222, V)
+    return C.modello(c, M.m1220, V)
 
 
 def k0862(c, V):
-    return C.modello(c, M.m1223, V)
+    return C.modello(c, M.m1221, V)
 
 
 def k0863(c, V):
@@ -3459,55 +3459,55 @@ def k0863(c, V):
 
 
 def k0864(c, V):
-    return C.modello(c, M.m1226, V)
+    return C.modello(c, M.m1225, V)
 
 
 def k0865(c, V):
-    return C.modello(c, M.m1227, V)
+    return C.modello(c, M.m1226, V)
 
 
 def k0866(c, V):
-    return C.modello(c, M.m1231, V)
+    return C.modello(c, M.m1228, V)
 
 
 def k0867(c, V):
-    return C.modello(c, M.m1238, V)
+    return C.modello(c, M.m1229, V)
 
 
 def k0868(c, V):
-    return C.modello(c, M.m1239, V)
+    return C.modello(c, M.m1233, V)
 
 
 def k0869(c, V):
-    return C.modello(c, M.m1241, V)
+    return C.modello(c, M.m1240, V)
 
 
 def k0870(c, V):
-    return C.modello(c, M.m1242, V)
+    return C.modello(c, M.m1241, V)
 
 
 def k0871(c, V):
-    return C.modello(c, M.m1246, V)
+    return C.modello(c, M.m1243, V)
 
 
 def k0872(c, V):
-    return C.modello(c, M.m1247, V)
+    return C.modello(c, M.m1244, V)
 
 
 def k0873(c, V):
-    return C.modello(c, M.m1249, V)
+    return C.modello(c, M.m1248, V)
 
 
 def k0874(c, V):
-    return C.modello(c, M.m1250, V)
+    return C.modello(c, M.m1249, V)
 
 
 def k0875(c, V):
-    return C.modello(c, M.m1254, V)
+    return C.modello(c, M.m1251, V)
 
 
 def k0876(c, V):
-    return C.modello(c, M.m1255, V)
+    return C.modello(c, M.m1252, V)
 
 
 def k0877(c, V):
@@ -3539,115 +3539,115 @@ def k0883(c, V):
 
 
 def k0884(c, V):
-    return C.e(c, V, (k0882, k0883, ))
-
-
-def k0885(c, V):
     return C.modello(c, M.m1263, V)
 
 
-def k0886(c, V):
-    return C.e(c, V, (k0882, k0885, ))
-
-
-def k0887(c, V):
+def k0885(c, V):
     return C.modello(c, M.m1264, V)
 
 
-def k0888(c, V):
-    return C.e(c, V, (k0887, k0883, ))
+def k0886(c, V):
+    return C.e(c, V, (k0884, k0885, ))
 
 
-def k0889(c, V):
-    return C.e(c, V, (k0887, k0885, ))
-
-
-def k0890(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 0'])
-
-
-def k0891(c, V):
+def k0887(c, V):
     return C.modello(c, M.m1265, V)
 
 
-def k0892(c, V):
-    return C.e(c, V, (k0890, k0891, ))
+def k0888(c, V):
+    return C.e(c, V, (k0884, k0887, ))
 
 
-def k0893(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 1'])
-
-
-def k0894(c, V):
-    return C.e(c, V, (k0893, k0891, ))
-
-
-def k0895(c, V):
+def k0889(c, V):
     return C.modello(c, M.m1266, V)
 
 
-def k0896(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 2'])
+def k0890(c, V):
+    return C.e(c, V, (k0889, k0885, ))
 
 
-def k0897(c, V):
-    return C.e(c, V, (k0896, k0891, ))
+def k0891(c, V):
+    return C.e(c, V, (k0889, k0887, ))
 
 
-def k0898(c, V):
+def k0892(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 0'])
+
+
+def k0893(c, V):
     return C.modello(c, M.m1267, V)
 
 
-def k0899(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 3'])
+def k0894(c, V):
+    return C.e(c, V, (k0892, k0893, ))
 
 
-def k0900(c, V):
-    return C.e(c, V, (k0899, k0891, ))
+def k0895(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 1'])
 
 
-def k0901(c, V):
+def k0896(c, V):
+    return C.e(c, V, (k0895, k0893, ))
+
+
+def k0897(c, V):
     return C.modello(c, M.m1268, V)
 
 
-def k0902(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 4'])
+def k0898(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 2'])
 
 
-def k0903(c, V):
-    return C.e(c, V, (k0902, k0891, ))
+def k0899(c, V):
+    return C.e(c, V, (k0898, k0893, ))
 
 
-def k0904(c, V):
+def k0900(c, V):
     return C.modello(c, M.m1269, V)
 
 
-def k0905(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Notturna'])
+def k0901(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 3'])
 
 
-def k0906(c, V):
-    return C.e(c, V, (k0905, k0891, ))
+def k0902(c, V):
+    return C.e(c, V, (k0901, k0893, ))
 
 
-def k0907(c, V):
+def k0903(c, V):
     return C.modello(c, M.m1270, V)
 
 
-def k0908(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Iperventilazione'])
+def k0904(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Velocità 4'])
 
 
-def k0909(c, V):
-    return C.e(c, V, (k0908, k0891, ))
+def k0905(c, V):
+    return C.e(c, V, (k0904, k0893, ))
 
 
-def k0910(c, V):
+def k0906(c, V):
     return C.modello(c, M.m1271, V)
 
 
-def k0911(c, V):
+def k0907(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Notturna'])
+
+
+def k0908(c, V):
+    return C.e(c, V, (k0907, k0893, ))
+
+
+def k0909(c, V):
     return C.modello(c, M.m1272, V)
+
+
+def k0910(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Iperventilazione'])
+
+
+def k0911(c, V):
+    return C.e(c, V, (k0910, k0893, ))
 
 
 def k0912(c, V):
@@ -3691,124 +3691,132 @@ def k0921(c, V):
 
 
 def k0922(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Free Cool./Heat.'])
-
-
-def k0923(c, V):
-    return C.e(c, V, (k0922, k0891, ))
-
-
-def k0924(c, V):
     return C.modello(c, M.m1283, V)
 
 
+def k0923(c, V):
+    return C.modello(c, M.m1284, V)
+
+
+def k0924(c, V):
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_1_fascia_calendario')], ['Free Cool./Heat.'])
+
+
 def k0925(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 0'])
+    return C.e(c, V, (k0924, k0893, ))
 
 
 def k0926(c, V):
-    return C.e(c, V, (k0925, k0891, ))
+    return C.modello(c, M.m1285, V)
 
 
 def k0927(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 1'])
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 0'])
 
 
 def k0928(c, V):
-    return C.e(c, V, (k0927, k0891, ))
+    return C.e(c, V, (k0927, k0893, ))
 
 
 def k0929(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 2'])
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 1'])
 
 
 def k0930(c, V):
-    return C.e(c, V, (k0929, k0891, ))
+    return C.e(c, V, (k0929, k0893, ))
 
 
 def k0931(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 3'])
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 2'])
 
 
 def k0932(c, V):
-    return C.e(c, V, (k0931, k0891, ))
+    return C.e(c, V, (k0931, k0893, ))
 
 
 def k0933(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 4'])
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 3'])
 
 
 def k0934(c, V):
-    return C.e(c, V, (k0933, k0891, ))
+    return C.e(c, V, (k0933, k0893, ))
 
 
 def k0935(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Notturna'])
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Velocità 4'])
 
 
 def k0936(c, V):
-    return C.e(c, V, (k0935, k0891, ))
+    return C.e(c, V, (k0935, k0893, ))
 
 
 def k0937(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Iperventilazione'])
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Notturna'])
 
 
 def k0938(c, V):
-    return C.e(c, V, (k0937, k0891, ))
+    return C.e(c, V, (k0937, k0893, ))
 
 
 def k0939(c, V):
-    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Free Cool./Heat.'])
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Iperventilazione'])
 
 
 def k0940(c, V):
-    return C.e(c, V, (k0939, k0891, ))
+    return C.e(c, V, (k0939, k0893, ))
 
 
 def k0941(c, V):
-    return C.modello(c, M.m1286, V)
+    return C.stato(c, V, [c.N('sensor.vmc_master_speed_2_fascia_calendario')], ['Free Cool./Heat.'])
 
 
 def k0942(c, V):
-    return C.modello(c, M.m1288, V)
+    return C.e(c, V, (k0941, k0893, ))
 
 
 def k0943(c, V):
-    return C.modello(c, M.m1290, V)
+    return C.modello(c, M.m1288, V)
 
 
 def k0944(c, V):
-    return C.modello(c, M.m1292, V)
+    return C.modello(c, M.m1290, V)
 
 
 def k0945(c, V):
-    return C.modello(c, M.m1294, V)
+    return C.modello(c, M.m1292, V)
 
 
 def k0946(c, V):
-    return C.modello(c, M.m1296, V)
+    return C.modello(c, M.m1294, V)
 
 
 def k0947(c, V):
-    return C.modello(c, M.m1299, V)
+    return C.modello(c, M.m1296, V)
 
 
 def k0948(c, V):
-    return C.modello(c, M.m1302, V)
+    return C.modello(c, M.m1298, V)
 
 
 def k0949(c, V):
-    return C.modello(c, M.m1305, V)
+    return C.modello(c, M.m1301, V)
 
 
 def k0950(c, V):
-    return C.modello(c, M.m1307, V)
+    return C.modello(c, M.m1304, V)
 
 
 def k0951(c, V):
-    return C.modello(c, M.m1310, V)
+    return C.modello(c, M.m1307, V)
 
 
 def k0952(c, V):
+    return C.modello(c, M.m1309, V)
+
+
+def k0953(c, V):
     return C.modello(c, M.m1312, V)
+
+
+def k0954(c, V):
+    return C.modello(c, M.m1314, V)
