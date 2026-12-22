@@ -135,7 +135,8 @@ def test_qc2_in_un_posto() -> None:
 
 
 @pytest.mark.parametrize(("nome", "scelta_dopo", "in_viaggio", "qc5", "atteso"), [
-    # tasto 6 premuto 1 s prima dello scadere e in viaggio, tasto 1 premuto 0,5 s dopo: si aspetta il 6 (A)
+    # tasto 6 premuto 1 s prima dello scadere dell'avvio del Δ Temp. e in viaggio, tasto 1 (velocità dell'allerta) premuto
+    # 0,5 s dopo: si aspetta il 6 (A; giro 10: solo con la velocità che l'allerta impone, vedi test_v10315_qc5_qc6_giro10)
     ("qc5_a", 0.5, "6@-1.0|1@0.5", "A", True),
     # con «qc5» = 'B' conta il tasto 1, con la VMC già letta a Velocità 1: niente attesa (come prima)
     ("qc5_b", 0.5, "6@-1.0|1@0.5", "B", False),
@@ -158,11 +159,11 @@ async def test_qc5_rilettura_allo_scadere(hass: HomeAssistant, nome: str, scelta
     passo = _passo("Rilettura della velocità allo scadere di un'attesa")
     (variabili,) = [p for p in passo["then"] if "qc5_ora_dello_scadere" in p.get("variables", {})]
     testo_ora = variabili["variables"]["qc5_ora_dello_scadere"]
-    assert "{%- set qc5 = 'B' -%}" in testo_ora  # QC5 lasciata B: con A un tasto premuto dopo l'avvio si perde
-    assert float(_rendi(hass, testo_ora, {}).strip()) == 0  # 'B': la rilettura aspetta anche il tasto premuto dopo
+    assert "{%- set qc5 = 'A' -%}" in testo_ora  # giro 10: QC5 = A (prima 'B')
+    assert float(_rendi(hass, testo_ora, {}).strip()) > 0  # 'A': ora dello scadere
     (ciclo,) = [p for p in passo["then"] if "repeat" in p]
     testo = ciclo["repeat"]["while"][0]["value_template"]
-    reso = _rendi(hass, testo, {"repeat": {"index": 1}, "trigger": {"id": "delta_temp_OFF"},
+    reso = _rendi(hass, testo, {"repeat": {"index": 1}, "trigger": {"id": "delta_temp_ON"},
                                 "qc5_ora_dello_scadere": ora if qc5 == "A" else 0})
     assert (reso.strip() == "True") is atteso, nome
 
