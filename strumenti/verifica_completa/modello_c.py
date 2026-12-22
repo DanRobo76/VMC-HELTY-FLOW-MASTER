@@ -229,8 +229,21 @@ def qc8(F, t_c, c, L):
         return False
     # copia: la VMC aveva gia' la velocita' del comando quando e' partito (un comando che la cambia, con una scelta
     # dall'App uguale letta prima del suo arrivo, e' il caso del Registro «arrivo del comando gia' letto», non QC8)
-    return any(src == 'ha' and x == v and tt <= t_c + 1e-9 and abs(tt + L - pc[0]) <= M.TOL + EPS
-               and F.vel_a(tt) == v for tt, x, src in F.cmd)
+    if not any(src == 'ha' and x == v and tt <= t_c + 1e-9 and abs(tt + L - pc[0]) <= M.TOL + EPS
+               and F.vel_a(tt) == v for tt, x, src in F.cmd):
+        return False
+    # latenza misurata male: prima, una scelta dall'App con la velocita' di un comando dell'automazione ancora in viaggio
+    # e' stata letta prima dell'arrivo del comando (Home Assistant la prende per l'esecuzione: tempo di risposta piu'
+    # corto di quello vero). Senza questa lettura Home Assistant non ha un tempo sbagliato: la scelta va rimandata (A)
+    for t0, v0, src in F.cmd:
+        if src != 'ha' or t0 >= t_c:
+            continue
+        for ta, va, _ in F.tasti:
+            if va == v0 and t0 < ta < min(t0 + L, t_c) - EPS:
+                tr = F.lettura(ta, v0)
+                if tr is not None and tr < t0 + L - EPS and tr < t_c:
+                    return True
+    return False
 
 
 def _non_confermati(F, t, L):

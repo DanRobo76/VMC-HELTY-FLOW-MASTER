@@ -167,6 +167,10 @@ def test_qc8(scelta):
     c = D.caso_da_id(g['id'])
     F = M.Fatti(g, c['s0'])
     assert MC.qc8(F, c['t_c2'], c['c2'], c['L']) and not MC.qc8(F, c['t_c'], c['c'], c['L'])
+    # senza la scelta dall'App 1 letta prima dell'arrivo del comando (tempo di risposta misurato giusto) non e' QC8: la
+    # scelta va rimandata (A27 N.B.)
+    g2 = dict(g, log=[e for e in g['log'] if e[0] != 14.5], raw=[[18.0, '00001']] + g['raw'][1:])
+    assert not MC.qc8(M.Fatti(g2, c['s0']), c['t_c2'], c['c2'], c['L'])
     assert _v(g)['esito'] == 'giusto'
     scelta('QC8', 'B')
     assert _v(g)['esito'] == 'giusto'
