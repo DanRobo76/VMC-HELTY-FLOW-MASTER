@@ -13,7 +13,12 @@ Uso (dalla radice del repository o da qualsiasi cartella, con il Python di Home 
 - Nel processo figlio, subito dopo lo scenario: valuta(caso, grezzo) del dominio. Il grezzo si salva solo per i
   casi non giusti (al massimo --max-grezzi, --max-grezzi-gruppo per gruppo di motivo).
 - Uscita (vedi comune.py): stato.json, fatti.tsv, esiti.jsonl (solo i non giusti), grezzi_non_giusti.jsonl.gz,
-  conti.json (conti esatti per classe e sottoclasse, tempi e velocità).
+  domande.tsv, conti.json (conti esatti per classe e sottoclasse, conti per domanda, tempi e velocità).
+- Conti per domanda (giro 12): nel processo figlio, dopo la valutazione, il caso (giusto o no) si rivaluta con ogni
+  lettera di ogni domanda di modello_scelte.SCELTE che il modello ha toccato (conta_domande.altre_lettere): la riga
+  compatta va in domande.tsv e le somme in conti.json («domande», «domande_casi», «domande_scelte», «domande_esempi»),
+  che è nell'archivio stampato nel registro del job (leggi_registro.py, conta_domande.py --controllo); alla fine del
+  lotto una riga «domande: ...» nel registro del lotto. --senza-domande li toglie.
 - Riprendibile: rilanciato con gli stessi argomenti salta i casi già fatti (fatti.tsv); se il dominio è cambiato
   (impronta diversa) si ferma, salvo --ricomincia.
 - Robusto: uno scenario o una valutazione che va in errore, un processo figlio che muore o che supera
@@ -72,6 +77,8 @@ def argomenti(argv=None):
     ap.add_argument('--ricomincia', action='store_true', help='cancella i risultati già nella cartella')
     ap.add_argument('--senza-simulatore', action='store_true',
                     help='solo enumerazione e conti (tutti i casi da fare restano mancanti)')
+    ap.add_argument('--senza-domande', action='store_true',
+                    help='senza i conti per domanda (rivalutazione del caso con ogni lettera delle domande toccate)')
     ap.add_argument('--silenzioso', action='store_true')
     return ap.parse_args(argv)
 
@@ -159,7 +166,7 @@ class Lotto:
         os.makedirs(self.uscita, exist_ok=True)
         self.p = {k: os.path.join(self.uscita, f) for k, f in (
             ('stato', 'stato.json'), ('fatti', 'fatti.tsv'), ('esiti', 'esiti.jsonl'),
-            ('grezzi', 'grezzi_non_giusti.jsonl.gz'), ('conti', 'conti.json'))}
+            ('grezzi', 'grezzi_non_giusti.jsonl.gz'), ('conti', 'conti.json'), ('domande', 'domande.tsv'))}
         if a.ricomincia:
             for f in self.p.values():
                 if os.path.exists(f):
@@ -202,12 +209,15 @@ class Lotto:
         fuori = [i for i in self.fatti if not self.da <= i < self.fino]
         if fuori:
             raise SystemExit(f'{self.p["fatti"]}: {len(fuori)} indici fuori dal lotto')
+        # conti per domanda dei casi gia' fatti (una riga senza la riga di fatti.tsv: caso interrotto, si rifa')
+        self.domande = {i: d for i, d in comune.leggi_domande(self.p['domande'], tronca=True).items()
+                        if i in self.fatti}
         self._pulisci()
         self.sessione = dict(inizio=time.strftime('%Y-%m-%dT%H:%M:%S'), commit=self.commit,
                              modifiche_non_salvate=self.sporco, processi=0, casi=0, secondi_casi=0.0,
                              configurazione_s=0.0, avvio_s=0.0, elenco_s=self.t_elenco, cpu=os.cpu_count(),
                              carico_inizio=list(os.getloadavg()), interrotta=None)
-        self.stat = dict(scen_s=0.0, scen_max=0.0, val_s=0.0, val_max=0.0, n=0)
+        self.stat = dict(scen_s=0.0, scen_max=0.0, val_s=0.0, val_max=0.0, dom_s=0.0, dom_max=0.0, n=0)
         self.ciclo_da = None
         self.scrivi_stato()
 
@@ -278,6 +288,11 @@ class Lotto:
                 self.gruppi_grezzi[gruppo] = self.gruppi_grezzi.get(gruppo, 0) + 1
         elif codice != 'g':
             self.grezzi_omessi += 1
+        dd = out.get('domande')
+        if dd is not None:
+            with open(self.p['domande'], 'a', encoding='ascii') as f:
+                f.write(f'{idx}\t{dd}\n')
+            self.domande[idx] = comune.leggi_domande_riga(dd)
         if codice != 'g':
             riga = dict(indice=idx, id=self.casi[k].get('id'), sottoclasse=self.sotto[k], esito=esito, motivi=motivi,
                         gruppo=gruppo, istanti_diversi=out.get('istanti_diversi'), secondi=out.get('ts'))
@@ -291,7 +306,7 @@ class Lotto:
         self.sessione['casi'] += 1
         st = self.stat
         st['n'] += 1
-        for chiave, campo in (('scen', 'ts'), ('val', 'tv')):
+        for chiave, campo in (('scen', 'ts'), ('val', 'tv'), ('dom', 'td')):
             v = out.get(campo) or 0.0
             st[chiave + '_s'] += v
             st[chiave + '_max'] = max(st[chiave + '_max'], v)
@@ -308,7 +323,8 @@ class Lotto:
         st = self.stat
         if st['n']:
             self.sessione.update(scenario_medio_s=round(st['scen_s'] / st['n'], 4), scenario_max_s=round(st['scen_max'], 3),
-                                 valuta_media_s=round(st['val_s'] / st['n'], 5), valuta_max_s=round(st['val_max'], 4))
+                                 valuta_media_s=round(st['val_s'] / st['n'], 5), valuta_max_s=round(st['val_max'], 4),
+                                 domande_media_s=round(st['dom_s'] / st['n'], 5), domande_max_s=round(st['dom_max'], 4))
         secondi = self.sessione['secondi_casi'] + (ora() - self.ciclo_da if self.ciclo_da else 0.0)
         if secondi > 0:
             self.sessione['casi_al_secondo'] = round(self.sessione['casi'] / secondi, 3)
@@ -316,6 +332,7 @@ class Lotto:
             self.sessione['cpu_per_caso_s'] = round(self.sessione['cpu_casi_s'] / self.sessione['casi'], 4)
         self.sessione['carico_fine'] = list(os.getloadavg())
         dati = dict(self.stato, conti=tot, sottoclassi=dict(sorted(per.items())), completo=tot['mancanti'] == 0,
+                    **self.conti_domande(),
                     finale=finale, anomalie=self.anomalie, commit=self.commit, modifiche_non_salvate=self.sporco,
                     grezzi_salvati=self.n_grezzi, grezzi_omessi=self.grezzi_omessi,
                     sessioni=self.sessioni + [self.sessione], descrizione_classe=str(self.dom.CLASSI[self.a.classe]),
@@ -323,6 +340,33 @@ class Lotto:
         comune.scrivi_json(self.p['conti'], dati)
         self.scrivi_stato()
         return dati
+
+    def conti_domande(self):
+        """Somme per domanda dei casi del lotto (domande.tsv): {domanda: {voce: casi}}, casi contati, lettere di
+        SCELTE con cui sono stati contati, primi id per voce (non «vista»)."""
+        somme, esempi = {}, {}
+        for k in range(len(self.casi)):
+            dd = self.domande.get(self.da + k)
+            if not dd:
+                continue
+            for d, sigla in dd.items():
+                v = somme.setdefault(d, {})
+                for voce in comune.voci_domanda(sigla):
+                    v[voce] = v.get(voce, 0) + 1
+                    if voce != 'vista':
+                        e = esempi.setdefault(f'{d}|{voce}', [])
+                        if len(e) < comune.MAX_ESEMPI_DOMANDA:
+                            e.append(self.casi[k].get('id'))
+        scelte = {}
+        if somme:
+            try:
+                import modello_scelte  # noqa: PLC0415  (solo se ci sono domande: il dominio l'ha gia' caricato)
+                scelte = {d: modello_scelte.SCELTE[d]['scelta'] for d in somme if d in modello_scelte.SCELTE}
+            except ImportError:
+                pass
+        return dict(domande=dict(sorted(somme.items(), key=lambda x: comune.ordina_domanda(x[0]))),
+                    domande_casi=sum(1 for k in range(len(self.casi)) if self.da + k in self.domande),
+                    domande_scelte=scelte, domande_esempi=esempi)
 
 
 # --- simulatore -------------------------------------------------------------------------------------------------
@@ -415,6 +459,8 @@ class Simulatore:
         sys.excepthook = sys.__excepthook__
         self.loop = loop
 
+    conta_domande = None        # modulo conta_domande se si fanno i conti per domanda (giro 12)
+
     def figlio(self, dom, caso, wfd):
         """Nel processo figlio: scenario, grezzo, valutazione; scrive il risultato compatto nel tubo ed esce."""
         signal.signal(signal.SIGINT, signal.SIG_DFL)
@@ -438,8 +484,13 @@ class Simulatore:
             res.pop('trz', None)
             grezzo = json.loads(json.dumps(res))
             ts = time.perf_counter() - t0
+            cd = self.conta_domande
             try:
-                v = dom.valuta(caso, grezzo)
+                if cd is not None:
+                    with cd._Registro() as reg:      # domande di SCELTE toccate dal modello (giro 12)
+                        v = dom.valuta(caso, grezzo)
+                else:
+                    v = dom.valuta(caso, grezzo)
                 v = dict(v) if v is not None else {}
             except Exception:  # noqa: BLE001
                 out = dict(esito='errore', motivi=errore_breve('valuta'), grezzo=grezzo, ts=ts)
@@ -448,6 +499,12 @@ class Simulatore:
             motivi = v.get('motivi')
             out = dict(esito=v.get('esito'), motivi=[motivi] if isinstance(motivi, str) else list(motivi or []),
                        istanti_diversi=v.get('istanti_diversi'), ts=round(ts, 4), tv=round(tv, 5))
+            if cd is not None:
+                try:
+                    out['domande'] = cd.compatta(cd.altre_lettere(dom, caso, grezzo, reg.viste, v.get('esito')))
+                except Exception:  # noqa: BLE001  (i conti per domanda non cambiano l'esito del caso)
+                    out['domande'] = None
+                out['td'] = round(time.perf_counter() - t0 - ts - tv, 5)
             if out['esito'] != 'giusto' or getattr(self, 'grezzi_tutti', False):
                 out['grezzo'] = grezzo
         except _Fatto:
@@ -629,6 +686,9 @@ def main(argv=None):
             orologio = getattr(dom, 'orologio', None)
             simulatore = Simulatore(sim, cfg, orologio(a.classe) if orologio else None)
             simulatore.grezzi_tutti = a.grezzi_tutti
+            if not a.senza_domande:
+                import conta_domande  # noqa: PLC0415
+                simulatore.conta_domande = conta_domande
             lotto.sessione['avvio_s'] = round(ora() - t, 2)
         except BaseException as e:  # noqa: BLE001
             traceback.print_exc()
@@ -657,6 +717,9 @@ def riassunto(dati, log):
         + f' su {c["casi"]}' + (f'; {s.get("casi", 0)} casi in {s.get("secondi_casi", 0):.0f} s '
                                 f'({s.get("casi_al_secondo", 0)} casi/s con {s.get("processi")} processi)'
                                 if s.get('casi') else ''))
+    if dati.get('domande_casi'):
+        log(f'domande (casi contati {dati["domande_casi"]}; decide/proposta/altra/nessuna/vista): '
+            + (comune.riga_domande(dati['domande']) or 'nessuna'))
     if s.get('interrotta'):
         log(f'interrotto: {s["interrotta"]}')
     return 0 if dati['completo'] else 3

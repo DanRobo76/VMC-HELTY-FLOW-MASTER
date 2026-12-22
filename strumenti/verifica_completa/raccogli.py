@@ -16,7 +16,8 @@ n e stesso dominio in tutti i lotti di una classe, totale uguale a conta() della
 quelli ricontati da fatti.tsv, una riga di esiti.jsonl per ogni caso non giusto.
 
 Scrive in --uscita: riepilogo.md (completo), riepilogo.json, non_giusti.jsonl (tutti i casi non giusti con classe e
-lotto). Con --riepilogo aggiunge il riepilogo breve a quel file (nel workflow: $GITHUB_STEP_SUMMARY, al massimo
+lotto). Conti per domanda (giro 12): somma per classe dei conti per domanda dei lotti (conti.json «domande», fatti da
+esegui.py in ogni caso) in riepilogo.json (classi.<classe>.domande) e nella tabella «Conti per domanda». Con --riepilogo aggiunge il riepilogo breve a quel file (nel workflow: $GITHUB_STEP_SUMMARY, al massimo
 1 MiB). Codice di uscita 0 solo se ogni caso di ogni classe è giusto (zero sbagliati, da decidere, errori, mancanti)
 e non ci sono anomalie; altrimenti 1 (2 per argomenti sbagliati).
 """
@@ -168,6 +169,16 @@ def somma(cartella, matrice=None, totali=None):
         if len(imp) > 1:
             anomalie.append(f'{cl}: commit diversi tra i lotti {sorted(map(str, imp))}')
         tot, per, righe, intervalli = comune.conti_vuoti(), {}, [], []
+        dom_cl, dom_es, dom_casi, dom_scelte = {}, {}, 0, {}
+        for c in trovati.values():          # conti per domanda dei lotti (giro 12)
+            comune.somma_domande(dom_cl, c.get('domande'))
+            comune.somma_esempi(dom_es, c.get('domande_esempi'))
+            dom_casi += c.get('domande_casi', 0)
+            for d, x in (c.get('domande_scelte') or {}).items():
+                dom_scelte.setdefault(d, set()).add(x)
+        diverse = {d: sorted(x) for d, x in dom_scelte.items() if len(x) > 1}
+        if diverse:
+            anomalie.append(f'{cl}: lettere di SCELTE diverse tra i lotti {diverse}')
         for i in range(N):
             c = trovati.get(i)
             if c is not None and c['lotti'] != N:
@@ -209,7 +220,10 @@ def somma(cartella, matrice=None, totali=None):
             anomalie.append(f'{cl}: i lotti coprono [0, {pos}) invece di [0, {n})')
         tot['casi'] = sum(tot[k] for k in VOCI)
         classi[cl] = dict(totale=n, lotti=N, conti=tot, sottoclassi=dict(sorted(per.items())), righe=righe,
-                          dominio=sorted(dom), commit=sorted(map(str, imp)))
+                          dominio=sorted(dom), commit=sorted(map(str, imp)),
+                          domande=dict(sorted(dom_cl.items(), key=lambda x: comune.ordina_domanda(x[0]))),
+                          domande_casi=dom_casi, domande_scelte={d: sorted(x) for d, x in dom_scelte.items()},
+                          domande_esempi=dom_es)
     return classi, lotti, anomalie
 
 
@@ -241,6 +255,33 @@ def tabella_conti(intest, righe):
     return out
 
 
+def tabella_domande(classi):
+    """Conti per domanda sommati sulle classi (giro 12): decide = come la proposta + come l'altra lettura + nessuna."""
+    tot, per_cl, es, scelte = {}, {}, {}, {}
+    casi = {cl: c.get('domande_casi', 0) for cl, c in classi.items()}
+    for cl, c in classi.items():
+        comune.somma_domande(tot, c.get('domande'))
+        for d, v in (c.get('domande') or {}).items():
+            per_cl.setdefault(d, []).append(f'{cl} {num(comune.decide(v))}')
+        comune.somma_esempi(es, c.get('domande_esempi'))
+        for d, x in (c.get('domande_scelte') or {}).items():
+            scelte.setdefault(d, set()).update(x)
+    if not tot:
+        return []
+    r = ['Casi contati: ' + ', '.join(f'{cl} {num(n)} di {num(classi[cl]["conti"].get("casi", 0))}'
+                                      for cl, n in casi.items()) + '.', '',
+         '| domanda | scelta | decide | come la proposta | come l\'altra lettura | nessuna | vista, non decide | '
+         'dettagli | per classe (decide) | esempi (altra lettura) |', '|---|---|---:|---:|---:|---:|---:|---|---|---|']
+    for d in sorted(tot, key=comune.ordina_domanda):
+        v = tot[d]
+        dett = ', '.join(f'{k} {num(n)}' for k, n in sorted(v.items()) if ':' in k)
+        esempi = ', '.join(f'`{i}`' for k in sorted(es) if k.startswith(d + '|altra:') for i in es[k][:1])
+        r.append(f'| {d} | {"/".join(sorted(scelte.get(d, [])))} | {num(comune.decide(v))} | {num(v.get("proposta", 0))} | '
+                 f'{num(v.get("altra", 0))} | {num(v.get("nessuna", 0))} | {num(v.get("vista", 0))} | {dett} | '
+                 f'{", ".join(per_cl.get(d, []))} | {esempi} |')
+    return r
+
+
 def riepilogo_md(classi, gr, anomalie, breve=False):
     tot = comune.conti_vuoti()
     for c in classi.values():
@@ -256,6 +297,9 @@ def riepilogo_md(classi, gr, anomalie, breve=False):
                  + ('' if classi else ', nessuna classe trovata') + '. Regola: zero casi non giusti.')
     r += ['', '## Conti per classe', '']
     r += tabella_conti('classe', [(f'{cl} ({c["lotti"]} lotti)', c['conti']) for cl, c in classi.items()])
+    td = tabella_domande(classi)
+    if td:
+        r += ['', '## Conti per domanda (ogni caso, giro 12)', ''] + td
     if anomalie:
         r += ['', f'## Anomalie ({len(anomalie)})', '']
         r += [f'- {a}' for a in (anomalie[:100] if breve else anomalie)]

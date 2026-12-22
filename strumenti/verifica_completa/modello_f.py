@@ -80,6 +80,16 @@ Regole (REGOLE_F, con la cella):
   rimando della ripartenza non rilevata) la velocita' di fine allerta (A23 «LA VELOCITA' MEMORIZZATA TORNA A FINE
   ALLERTA»); prima la lettura A di QF4 c'era solo con l'allerta non ferma (comandi ripetuti dopo il ritorno).
 
+- Giro 12 (g12-mod, 22-12-2026; rapporti g11-f par. 1, 2b, 3 e g11-mod par. 5): domande nuove di modello_scelte.SCELTE.
+  QF7 (_avvio_in_viaggio): taglio con il comando d'avvio dell'allerta ancora in viaggio (t_a <= t_bo < t_a + L, VMC
+  non ancora alla velocita' dell'allerta): A = situazione di QF4 (come prima), B = avvio durante il Black-Out (QF5,
+  _qf5 senza l'esclusione di QF4), C = tutte e due (Home Assistant vede le stesse cose del taglio subito prima
+  dell'avvio). QF8 (_finendo_al_taglio, _con_ripristino): interruzione non rilevata nell'attesa della fine; A = decide
+  QF1 (come prima), B = solo la velocita' di fine allerta. QF9 (prevedi): nella situazione di QF4 con la memoria accesa
+  la principale (fine prima del ripristino) vale con QF5 = A, o con la lettura B (larga) di QF9. QF10 (prevedi): scelta
+  dall'App della velocita' letta prima del ripristino, fatta dopo il suo arrivo e prima della sua lettura: con la
+  lettura B puo' andare persa (il ripristino non confermato si ripete, A23).
+
 Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE; proposte consigliate del rapporto g6-f, Vuby non ha ancora
 risposto): QF1 = B, QF2 = B, QF3 = A, QF4 = B. Giro 8 (g8-mod2, controllo completo dell'intera classe sul codice
 8f13875): QF1 = A, QF2 = A, QF3 = B, QF4 = A (il codice segue quella lettura nell'intera classe) e QF5 = B (nuova). L'etichetta QFn segna la lettura B, l'etichetta di lettura 'QFn=A' la
@@ -337,6 +347,7 @@ def _con_ripristino(alts_A, caso, F, B, nome='', dopo=None, bersaglio=None, fine
                 out.append(b)
             elif B.v_pon == 1 and B.v_letta != 1:
                 tv = set(bersaglio or stato(a, B.t_R, s0))
+                fc = _finendo_al_taglio(caso, B)
                 for v in sorted(tv | {B.v_letta}):
                     c = b.copia(b.nome + f'+rimando{v}')
                     _ripristino(c, B, L, v, 'R_A23_NR', dopo)
@@ -351,11 +362,48 @@ def _con_ripristino(alts_A, caso, F, B, nome='', dopo=None, bersaglio=None, fine
                             c.amb.append(S.lettura(q, 'A'))
                         elif v != B.v_letta:
                             c.amb.append(q)
+                        if fc and q == 'QF1':
+                            # (giro 12) QF8: taglio nell'attesa della fine (allerta che stava finendo): con la lettura
+                            # A decide QF1 (come prima), con la B solo la velocita' di fine allerta, senza QF1 (A23 «SE
+                            # IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA»)
+                            if v in tv and v != B.v_letta:
+                                c2 = c.copia(c.nome + '+QF8_B')
+                                c2.amb = [e for e in c2.amb if e != q] + [S.lettura('QF8', 'B')]
+                                out.append(c2)
+                            c.amb.append(S.lettura('QF8', 'A'))
                     out.append(c)
             else:
                 out.append(b)
     # QF1: se le due letture coincidono con una alternativa senza etichetta, quella vale
     return out
+
+
+def _finendo_al_taglio(caso, B):
+    """(giro 12) QF8: interruzione arrivata nell'attesa della fine dell'allerta (sensore gia' rientrato, t_off <= t_bo <
+    t_e): l'allerta stava finendo."""
+    if caso.get('A', 'NESSUNA') == 'NESSUNA':
+        return False
+    t_on, t_a, t_off, t_e = M.tempi(M_caso(caso))
+    return t_off - EPS <= B.t_bo < t_e - EPS
+
+
+def _avvio_in_viaggio(alts, caso, F, B):
+    """(giro 12) QF7: taglio nella situazione di QF4 (t_a <= t_bo) con il comando d'avvio dell'allerta ancora in viaggio:
+    mandato a t_a, la VMC lo eseguirebbe dopo la sua risposta (t_bo < t_a + L) e al taglio e' ancora alla velocita' di
+    prima, diversa da quella dell'allerta. Home Assistant vede le stesse cose del taglio subito prima dell'avvio (avvio
+    durante il Black-Out, QF5): il comando d'avvio parte e non arriva."""
+    if caso.get('A', 'NESSUNA') == 'NESSUNA':
+        return False
+    t_on, t_a, t_off, t_e = M.tempi(M_caso(caso))
+    L = caso['L']
+    if not (t_a - EPS <= B.t_bo < t_a + L - EPS):
+        return False
+    prima = [v for t, v, _ in F.vel if t <= t_a + EPS]
+    v0 = prima[-1] if prima else F.v0
+    allerta = set()
+    for a in alts:
+        allerta |= stato(a, t_a + L + 0.5, caso['s0'])
+    return v0 not in allerta
 
 
 def _qf4(alts_A, caso, F, B):
@@ -533,7 +581,7 @@ def _qf3(alts, caso, B):
     return out
 
 
-def _qf5_tempi(caso, B, t_gf):
+def _qf5_tempi(caso, B, t_gf, qf4=True):
     """QF5 lettura B: istanti nuovi del sensore (t_on, t_off) per l'avvio e la fine fermi fino a t_gf, oppure None
     (nessun evento fermo), oppure 'mai' (sensore rientrato prima che l'avvio possa partire: l'allerta non parte)."""
     A = caso['A']
@@ -552,8 +600,8 @@ def _qf5_tempi(caso, B, t_gf):
         out.append('finendo')
     if fine and t_off < B.t_bo - EPS:
         fine = False            # stava finendo: solo la lettura sopra
-    if fine and t_a - EPS <= B.t_bo < t_off - EPS and t_e < B.t_R + EPS:
-        fine = False            # situazione di QF4 (stessa condizione di _qf4): decide QF4
+    if qf4 and fine and t_a - EPS <= B.t_bo < t_off - EPS and t_e < B.t_R + EPS:
+        fine = False            # situazione di QF4 (stessa condizione di _qf4): decide QF4 (salvo QF7 B, giro 12)
     if avvio:
         if t_off < t_gf + M.T_ON[A] - EPS:
             return 'mai'
@@ -565,13 +613,13 @@ def _qf5_tempi(caso, B, t_gf):
     return out if len(out) > 1 or out[0] == 'finendo' else out[0]
 
 
-def _qf5(caso, F, B, ca_scelta=None, noto=None):
+def _qf5(caso, F, B, ca_scelta=None, noto=None, qf4=True):
     """QF5 lettura B (vedi il docstring): alternative con l'avvio o la fine fermi fino al ripristino (t_R), o fino alla
     scelta che annulla il ripristino (A23), con la loro attesa contata da li'. Etichetta 'QF5'."""
     t_gf = B.t_R + GIRO         # la memoria si spegne alla fine del giro di conferma del ripristino (A27)
     if noto is not None and noto < B.t_R - EPS:
         t_gf = max(noto, B.t_cf)
-    tt = _qf5_tempi(caso, B, t_gf)
+    tt = _qf5_tempi(caso, B, t_gf, qf4)
     if tt is None:
         return []
     if isinstance(tt, list):
@@ -673,9 +721,33 @@ def prevedi(caso, F, B):
                 _segna(princ, 'QF3')
         if q4:
             _segna(princ + q3r, 'QF4')
+            if B.memoria:
+                # (giro 12) QF9: nella situazione di QF4 con la memoria del Black-Out accesa la principale (fine
+                # dell'allerta col suo TIMING prima del ripristino, comandi ripetuti dopo il ritorno) e' la lettura A di
+                # QF5; con QF5 = B vale solo con la lettura B di QF9 (larga, quella del giro 11)
+                larga = []
+                for a in princ:
+                    if S.lettura('QF5', 'A') in a.amb:
+                        continue
+                    c = a.copia(a.nome)
+                    c.amb.append(S.lettura('QF5', 'A'))
+                    a.amb.append(S.lettura('QF9', 'B'))
+                    larga.append(c)
+                princ = princ + larga
         if q5:
             _segna(princ + q3r, 'QF5')
-        return princ + q3r + q4 + q4f + q5
+        tutte = princ + q3r + q4 + q4f + q5
+        if q4 and _avvio_in_viaggio(alts, caso, F, B):
+            # (giro 12) QF7: comando d'avvio ancora in viaggio al taglio. A = situazione di QF4 (come prima), B = avvio
+            # durante il Black-Out (QF5, come il taglio subito prima dell'avvio), C = tutte e due
+            q7 = _qf5(caso, F, B, qf4=False)
+            for a in tutte:
+                a.amb.append(S.lettura('QF7', 'A', 'C'))
+            for a in q7:
+                a.nome += '+QF7_B'
+                a.amb.append(S.lettura('QF7', 'B', 'C'))
+            tutte = tutte + q7
+        return tutte
     alts_scelta = M.prevedi(ca, F)
     cb = dict(ca, src=None, c=None, t_c=None)
     alts_base = M.prevedi(cb, F)
@@ -757,6 +829,25 @@ def prevedi(caso, F, B):
                 base.append(b)
             for b in _con_ripristino(base, caso, F, B, '+scelta_breve_persa', t_c, bers):
                 b.regola('R_A27_VIAGGIO')
+                out.append(b)
+    if src == 'press' and B.t_R + L - EPS < t_c <= B.t_R + L + M.RL + TOL:
+        # (giro 12) QF10, lettura B: scelta dall'App subito dopo l'arrivo del ripristino (o del rimando), prima che Home
+        # Assistant legga la sua velocita' (lettura ogni secondo dopo il comando, A27 N.B.), della velocita' che Home
+        # Assistant aveva letto prima: non si distingue dal ripristino non ancora eseguito, che viene ripetuto (A23 «IL
+        # COMANDO DI RIPRISTINO VIENE RIPETUTO FINCHE' LA VMC NON LO CONFERMA»): la scelta puo' andare persa
+        lette = [x for t, x in F.raw if t <= B.t_R + EPS]
+        if lette and c == lette[-1]:
+            bers = set()
+            for ab in alts_base:
+                bers |= stato(ab, B.t_R, s0)
+            for b in _con_ripristino(alts_base, caso, F, B, '+QF10_B', None, bers):
+                v = b.finale
+                b.add(t_c, t_c, c, NON_DISTINTA + ': scelta App prima della lettura del ripristino, A23)')
+                b.add(t_c, B.t_R + GIRO + L + M.RL + TOL, v, 'ripristino ripetuto (A23)')
+                b.finale = v
+                if hasattr(b, '_ord'):
+                    del b._ord
+                b.amb.append(S.lettura('QF10', 'B'))
                 out.append(b)
     if persa or indist:
         base = []

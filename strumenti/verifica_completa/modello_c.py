@@ -40,7 +40,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import modello as M  # noqa: E402
-import modello_scelte as S  # noqa: E402  (scelte QC1-QC6: modello_scelte.SCELTE)
+import modello_scelte as S  # noqa: E402  (scelte QC1-QC9: modello_scelte.SCELTE; QC9 giro 12: _qc9)
 
 T_MEM = {'CONG': 0.0, 'DELTA': 4.0, 'CO2': 8.0, 'PDR': 16.0, 'UMID': 4.0}
 T_RIAV = {'CO2': 8.0, 'UMID': 4.0}      # A27 (Inquinanti: riavvio a Velocita' 1 dopo 8 s), A21 (Umidita' da 0: 4 s)
@@ -310,9 +310,27 @@ def _mem_stati(s, t):
 def _durante(s, c, t, th, src, L):
     """Scelta c durante l'allerta (stato s, th = istante in cui Home Assistant la conosce); lista di stati."""
     out = []
-    for x in _mem_stati(s, t):
+    for x in _mem_stati(s, t) + _qc9(s, c, th, src):
         out += _durante1(x, c, t, th, src, L)
     return out
+
+
+def _qc9(s, c, th, src):
+    """(giro 12, rapporto g11-c par. 5) QC9: Umidita' partita da 0, velocita' X diversa da quella di avvio in attesa di
+    essere memorizzata, poi Velocita' 0 scelta dall'App letta da 4 a 5 s dopo la lettura di X. A21 «LA SI TIENE ALMENO
+    4 SECONDI» si conta dalle scelte vere (lettura A, quella del modello), ma Home Assistant conosce solo le letture
+    (fino a circa 1 s dopo la scelta dall'App): con la lettura B valgono le due risposte (Velocita' 0 memorizzata o
+    riavvio alla velocita' di avvio). Stati in piu' con l'etichetta di lettura 'QC9=B'."""
+    if s.A != 'UMID' or not s.da0 or c != 0 or src != 'press' or s.pend is None or s.pend[0] in (0, s.av):
+        return []
+    if not 4.0 - EPS <= th - s.pend[2] < 5.0 - EPS:
+        return []
+    si, no = s.copia(), s.copia()
+    si.mem, si.mem_scelta, si.pend = si.pend[0], True, None        # X memorizzata: la Velocita' 0 e' memorizzata
+    no.pend = (no.pend[0], 1e6, 1e6)                                # X non memorizzata: riavvio dopo 4 s
+    for x in (si, no):
+        x.amb.append(S.lettura('QC9', 'B'))
+    return [si, no]
 
 
 def _durante1(s, c, t, th, src, L):

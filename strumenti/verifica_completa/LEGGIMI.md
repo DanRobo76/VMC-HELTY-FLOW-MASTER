@@ -229,6 +229,16 @@ Gli artifact restano 30 giorni (il riepilogo 90). Permessi del workflow: solo `c
   (solo i non giusti), `grezzi_non_giusti.jsonl.gz` (il grezzo del simulatore dei non giusti: al massimo 2.000 per
   lotto e 50 per gruppo di motivo; `grezzi_omessi` in `conti.json`), `fatti.tsv` (un esito per caso),
   `stato.json`. Per rivedere un caso: `scenario(caso)` del dominio col banco degli scenari, o il suo grezzo.
+- conti per domanda (giro 12): nel processo figlio, dopo la valutazione, `esegui.py` rivaluta OGNI caso (giusto o no)
+  con ogni lettera delle domande di `modello_scelte.SCELTE` che il modello ha toccato (`conta_domande.altre_lettere`) e
+  scrive la riga compatta in `domande.tsv` (`indice<TAB>QC4=p QC5=a:B QB5=v`: `p` come la proposta, `p:X` giusto
+  anche con X, `a:X` come l'altra lettura X, `n` nessuna lettera giusta, `v` vista, stesso esito con ogni lettera) e le
+  somme in `conti.json` (`domande`, `domande_casi`, `domande_scelte`, `domande_esempi`), che è nell'archivio stampato
+  nel registro del job; a fine lotto una riga `domande: QC4 56/56/0/0/19, ...` (decide/proposta/altra/nessuna/vista)
+  nel registro del lotto. `raccogli.py` le somma per classe (`riepilogo.json`, tabella «Conti per domanda» del
+  riepilogo), `leggi_registro.py` stampa la somma dopo aver estratto l'archivio e
+  `python strumenti/verifica_completa/conta_domande.py --controllo <cartella>` dà la tabella intera (per classe, con
+  gli esempi). `--senza-domande` li toglie.
 
 ## Velocità e dimensionamento
 
