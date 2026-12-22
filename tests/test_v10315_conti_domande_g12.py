@@ -115,7 +115,7 @@ PDR_AVVIO_IN_VIAGGIO = {"id": "F|S|PDR|s2|L3.7|D10|V1|29.1",
 
 # --------------------------------------------------------------------------------------------- 2. domande nuove
 def test_domande_nuove_in_scelte():
-    attese = {'QF7': 'C', 'QF8': 'A', 'QF9': 'A', 'QF10': 'B', 'QC9': 'B', 'QC8': 'A'}
+    attese = {'QF7': 'C', 'QF8': 'C', 'QF9': 'A', 'QF10': 'B', 'QC9': 'B', 'QC8': 'A'}     # QF8 A -> C: giro 15
     for d, x in attese.items():
         s = S.SCELTE[d]
         assert s['scelta'] == x and x in s['opzioni'] and s['frase'] and s['motivo'], d
@@ -150,7 +150,8 @@ def test_qf8_interruzione_nell_attesa_della_fine(scelta):
     g = UMID_FINENDO_NON_RILEVATA
     assert _v(g) == 'giusto'            # il codice rimanda l'ultima velocita' letta (3): lettura A
     cat, esiti = _lettere(g, 'QF8')
-    assert cat == 'proposta' and esiti == {'A': 'giusto', 'B': 'sbagliato'}
+    # giro 15 (g15-mf): QF8 = C, la fine (86,0) non e' ripetuta e non arriva: con C vale A
+    assert cat == 'proposta' and esiti == {'A': 'giusto', 'B': 'sbagliato', 'C': 'giusto'}
 
 
 def test_qf10_app_dopo_l_arrivo_del_ripristino(scelta):
