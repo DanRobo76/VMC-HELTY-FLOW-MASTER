@@ -409,14 +409,21 @@ SCELTE = {
                'possono correggere senza rompere i 73 F|S|CO2|s0|L0.5|D60|V1|9.1-16.3, taglio prima dell\'avvio, QF5 B); '
                'nelle 9 Umidita\' F|S|UMID|s0|L3.7|D60|V1|40.0-41.6 fa A (sbagliate con B); i 55 Lim. Δ PdR '
                'F|S|PDR|s2-s6|L3.7|D10/D30|V1|28.5-29.6 sono giusti con ogni lettera. A e\' la lettura letterale (Black-Out arrivato dopo il comando d\'avvio) che il codice non puo\' fare; C e\' la piu\' vicina '
-               'al Foglio che il codice puo\' fare (come QC7 e QC8)',
-        opzioni={'A': 'comando d\'avvio in viaggio al taglio: l\'allerta e\' partita prima del Black-Out (situazione di QF4: '
+               'al Foglio che il codice puo\' fare (come QC7 e QC8). Giro 13 (g13-mod, QF7 allo specchio, rapporto '
+               'g12-f par. 4 «2 QF5 A»): anche il taglio PRIMA del comando d\'avvio che Home Assistant vede (VMC '
+               'OFF-Line dal ping) solo DOPO il comando: per Home Assistant l\'allerta e\' partita prima del Black-Out '
+               '(A = situazione di QF4), alla lettera durante il Black-Out (B = QF5). Il codice fa A con il Congelamento e il '
+               'Δ Temp. (es. F|S|CONG|s1|L3.7|D60|R|7.9, F|S|DELTA|s0|L3.7|D60|V1|12.7: 220 casi su 617 della prova '
+               'mirata, tutti sbagliati con B) e B con gli Inquinanti (i 73 sopra): con C valgono tutte e due',
+        opzioni={'A': 'comando d\'avvio in viaggio al taglio (o mandato dopo il taglio prima che Home Assistant veda '
+                      'la VMC OFF-Line, giro 13): l\'allerta e\' partita prima del Black-Out (situazione di QF4: '
                       'al ripristino la velocita\' di fine allerta se e\' finita)',
                  'B': 'l\'avvio mai eseguito vale come avvio durante il Black-Out (QF5: al ripristino la velocita\' '
                       'dell\'allerta, poi la fine con la sua attesa dal ripristino)',
                  'C': 'valgono tutte e due: Home Assistant non distingue il taglio subito dopo il comando d\'avvio da '
                       'quello subito prima'},
-        frase='A23 «SE LA CORRENTE MANCA MENTRE IL COMANDO D\'AVVIO DI UN\'ALLERTA E\' ANCORA IN VIAGGIO VERSO LA VMC, AL '
+        frase='A23 «SE LA CORRENTE MANCA MENTRE IL COMANDO D\'AVVIO DI UN\'ALLERTA E\' ANCORA IN VIAGGIO VERSO LA VMC (O '
+              'POCO PRIMA DEL COMANDO, QUANDO HOME ASSISTANT NON VEDE ANCORA LA VMC OFF-LINE), AL '
               'RIPRISTINO LA VMC PUO\' ANDARE ALLA VELOCITA\' DI FINE ALLERTA O ALLA VELOCITA\' DELL\'ALLERTA, CHE POI '
               'FINISCE CON LA SUA ATTESA»'),
     'QF8': dict(

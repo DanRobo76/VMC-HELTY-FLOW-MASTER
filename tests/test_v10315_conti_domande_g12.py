@@ -133,9 +133,10 @@ def test_qf7_avvio_in_viaggio_al_taglio(scelta):
 
 
 def test_qf7_non_tocca_il_taglio_prima_dell_avvio():
-    # taglio a 16,3, prima dell'avvio (QF5 B): QF7 non e' toccata
+    # taglio a 16,3, prima dell'avvio (QF5 B). Giro 13 (g13-mod, QF7 allo specchio): Home Assistant vede la VMC
+    # OFF-Line solo a 23,0, dopo il comando d'avvio (18,0): ora QF7 e' toccata e il codice fa B (giusto con B e C)
     assert _v(CO2_TAGLIO_PRIMA) == 'giusto'
-    assert _lettere(CO2_TAGLIO_PRIMA, 'QF7') is None
+    assert _lettere(CO2_TAGLIO_PRIMA, 'QF7') == ('proposta', {'A': 'sbagliato', 'B': 'giusto', 'C': 'giusto'})
 
 
 def test_qf7_pdr_avvio_perso_resta_giusto(scelta):
