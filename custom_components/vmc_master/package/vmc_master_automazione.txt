@@ -7583,19 +7583,22 @@ actions:
           and states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', ''] }}
     then:
       - variables:
-          qc5_ora_dello_scadere: >-                                             # 10.3.15 GIRO 9 (QC5): CON 'A' LA RILETTURA NON ASPETTA IL TASTO PREMUTO DOPO LO SCADERE; LASCIATA 'B' (COME PRIMA): CON 'A' UN TASTO PREMUTO DOPO L'AVVIO DI UN'ALLERTA CHE IMPONE LA VELOCITA' SI PERDE (IL SUO COMANDO PARTE DOPO IL TASTO)
-            {%- set qc5 = 'B' -%}
+          qc5_ora_dello_scadere: >-                                             # 10.3.15 GIRO 9 (QC5): CON 'A' LA RILETTURA NON ASPETTA IL TASTO PREMUTO DOPO LO SCADERE; 10.3.15 GIRO 10: 'A' (PRIMA 'B'); NON SI ASPETTA SOLO IL TASTO CON LA VELOCITA' CHE L'ALLERTA IMPONE (UN TASTO DI UN'ALTRA VELOCITA' SI PERDEVA: IL COMANDO DELL'ALLERTA PARTIVA DOPO IL TASTO)
+            {%- set qc5 = 'A' -%}
             {{ (as_timestamp(now()) | round(1)) if qc5 == 'A' else 0 }}
         alias: >-
           Punto QC5 (si sceglie QUI, variabile «qc5»): ora dello scadere dell'attesa (inizio della rilettura). Con «qc5» =
-          'A' (proposta) un tasto della finestra Telecomando premuto dopo lo scadere, mentre la rilettura aspetta che la
-          VMC esegua il comando o il tasto mandato prima, conta nella fase in cui è premuto (dopo l'avvio o dopo la fine
-          dell'allerta, dopo la memoria): la rilettura aspetta solo l'ultimo comando o tasto mandato fino allo scadere e
-          l'evento decide con quella velocità; il tasto premuto dopo resta una scelta della fase dopo [Foglio Logiche A27
-          N.B.: le attese hanno durata fissa]. Con 'B' (0, come prima; scelta lasciata finché con 'A' un tasto premuto
-          dopo l'avvio del Δ Temp., del Lim. Δ Punto di Rugiada, dell'Umidità o degli Inquinanti non va perso: l'allerta
-          manda il suo comando dopo il tasto e il tasto non si memorizza) la rilettura aspetta anche il tasto premuto dopo
-          lo scadere, che conta ancora nell'attesa
+          'A' (proposta) un tasto della finestra Telecomando premuto dopo lo scadere dell'attesa dell'avvio del Δ Temp.,
+          del Lim. Δ Punto di Rugiada, dell'Umidità o degli Inquinanti partiti da Velocità 0, o di una memoria del Δ Temp. o
+          del Lim. Δ Punto di Rugiada, mentre la rilettura aspetta che la VMC esegua il comando o il tasto mandato prima,
+          conta nella fase in cui è premuto (dopo l'avvio o dopo la memoria): se ha la velocità che l'allerta impone non
+          cambia nulla, la rilettura aspetta solo l'ultimo comando o tasto mandato fino allo scadere e l'evento decide con
+          quella velocità; un tasto di un'altra velocità si aspetta come prima (l'allerta manderebbe il suo comando dopo
+          il tasto e il tasto si perderebbe): l'evento decide con la velocità del tasto, che a fine allerta torna come una
+          velocità scelta durante l'allerta [Foglio Logiche A27 N.B.: le attese hanno durata fissa, «CONTA L'ULTIMO TASTO
+          PREMUTO»]. Con 'B' (0, come prima) la rilettura aspetta anche il tasto premuto dopo lo scadere, che conta ancora
+          nell'attesa. Nell'attesa della fine allerta il tasto premuto dopo lo scadere si aspetta ancora (il ripristino
+          di fine allerta partirebbe dopo il tasto e lo cancellerebbe)
       - alias: Rilettura immediata della velocità
         action: homeassistant.update_entity
         target:
@@ -7626,9 +7629,11 @@ actions:
           (per esempio quello d'avvio, eseguito nello stesso istante della scelta) se la velocità letta è la scelta
           dell'utente letta dopo il suo invio (la VMC lo aveva già eseguito o lo eseguirà comunque e la scelta si rimanda):
           l'Umidità memorizza la velocità tenuta 4 secondi e la Velocità 0 scelta dopo resta [Foglio Logiche A21, A27 N.B.];
-          con «qc5» = 'A' (punto QC5, oggi 'B') un tasto della finestra Telecomando premuto dopo lo scadere non si aspetta: si aspetta
-          l'ultimo comando o tasto mandato fino allo scadere e ancora in viaggio, e il tasto premuto dopo conta nella fase
-          dopo [Foglio Logiche A27 N.B.]
+          con «qc5» = 'A' (punto QC5) un tasto della finestra Telecomando premuto dopo lo scadere dell'attesa dell'avvio o
+          di una memoria con la velocità che l'allerta impone (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di
+          Rugiada, velocità di avvio dell'Umidità o Velocità 1 degli Inquinanti partiti da Velocità 0) non si aspetta: si
+          aspetta l'ultimo comando o tasto mandato fino allo scadere e ancora in viaggio, e il tasto premuto dopo conta
+          nella fase dopo, dove non cambia nulla [Foglio Logiche A27 N.B.]
         repeat:
           while:
             - condition: template
@@ -7657,7 +7662,13 @@ actions:
                       and (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] in ['00001', '00002', '00003', '00004', '00005', '00006', '00007']
                       and (as_timestamp(now()) - as_timestamp(states.input_text.vmc_master_ultima_scelta_utente.last_changed, 0)) | abs < 0.05 -%}
                 {%- set ora_scadere = qc5_ora_dello_scadere | float(0) if qc5_ora_dello_scadere is defined else 0 -%}
-                {%- set tasto_dopo_lo_scadere = ora_scadere > 0 and scelta[2] == 'scheda' and (scelta[1] | float(0)) > ora_scadere -%}
+                {%- set letta_prima = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -%}
+                {%- set codici_imposti = ['00001'] if evento in ['delta_temp_ON', 'spia_velocita_0_delta_temp', 'spia_velocita_1_delta_temp', 'spia_velocita_2_delta_temp', 'spia_velocita_3_delta_temp', 'spia_velocita_4_delta_temp', 'spia_velocita_notturna_delta_temp', 'spia_velocita_iperventilazione_delta_temp', 'spia_velocita_Free Cooling_delta_temp']
+                      else (['00000'] if evento in ['PdR Avvio -> Imposta Velocità 0', 'PdR Vel. 1-> Imposta Velocità 0', 'PdR Vel. 2-> Imposta Velocità 0', 'PdR Vel. 3-> Imposta Velocità 0', 'PdR Vel. 4-> Imposta Velocità 0', 'PdR Notturna -> Imposta Velocità 0', 'PdR Free-Cooling -> Imposta Velocità 0', 'PdR Iperventilazione -> Imposta Velocità 0']
+                      else (['00001'] if evento == 'inquinanti_co2_voc_on' and letta_prima == '00000'
+                      else ((['00007', '00001'] if avvio == 'Free Cool./Heat.' else [{'Velocità 1': '00001', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006'}.get(avvio, '')])
+                      if evento == 'spia_umidita_on' and letta_prima == '00000' else []))) -%}
+                {%- set tasto_dopo_lo_scadere = ora_scadere > 0 and scelta[2] == 'scheda' and (scelta[1] | float(0)) > ora_scadere and scelta[0] in codici_imposti -%}
                 {%- if tasto_dopo_lo_scadere -%}
                   {%- set ns.i = -1 -%}{%- set ns.ts = 0 -%}
                   {%- for t in c -%}{%- if ora_scadere >= t > ns.ts -%}{%- set ns.i = loop.index0 -%}{%- set ns.ts = t -%}{%- endif -%}{%- endfor -%}
@@ -31887,14 +31898,20 @@ actions:
                 {%- for x in (c if c | length == 8 else []) -%}
                   {%- if ns.t <= x | float(0) <= ts -%}{%- set ns.t = x | float(0) -%}{%- set ns.v = loop.index0 -%}{%- endif -%}
                 {%- endfor -%}
+                {%- set nd = namespace(dopo=false) -%}
+                {%- for x in (r if r | length == 8 and c | length == 8 else []) -%}
+                  {%- if loop.index0 != 1 and ts < x | float(0) < r[1] | float(0) and not (0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13) -%}{%- set nd.dopo = true -%}{%- endif -%}
+                {%- endfor -%}
                 {{ qc6 == 'A' and s[0] == '00001' and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')
                 and ts >= (as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0.last_changed, 0) | round(1))
-                and ns.v >= 0 and ns.v != 1 }}
+                and (ns.v >= 0 and ns.v != 1 or nd.dopo) }}
             alias: >-
               Punto QC6 (si sceglie QUI, variabile «qc6»; scelta A, proposta): Inquinanti partiti da Velocità 0, ultima
               scelta del Registro Comandi e Scelte = Velocità 1, fatta dopo l'avvio degli Inquinanti con la VMC a un'altra
               velocità o ferma (l'ultimo passaggio letto o l'ultimo comando dell'automazione prima della scelta non è la
-              Velocità 1: per esempio un'altra velocità scelta, memorizzata o no, o la Velocità 0 prima del riavvio) -> è
+              Velocità 1: per esempio un'altra velocità scelta, memorizzata o no, o la Velocità 0 prima del riavvio; o una
+              velocità scelta dall'utente letta fra la scelta della Velocità 1 e il suo passaggio, per esempio un tasto
+              premuto subito prima e ancora in viaggio, che la VMC esegue prima della Velocità 1) -> è
               una velocità cambiata: viene memorizzata e mantenuta anche a fine allerta; l'eccezione «non cambia nulla» vale
               solo con la VMC già a Velocità 1 (anche con il comando di avvio degli Inquinanti ancora in viaggio). Con «qc6» =
               'B' la Velocità 1 torna alla memoria dell'avvio da 0 (a fine allerta Velocità 0) [Foglio Logiche E6, E7 NOTA 1]
