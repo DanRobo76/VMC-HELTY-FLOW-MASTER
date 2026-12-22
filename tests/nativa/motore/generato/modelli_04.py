@@ -1,4 +1,4 @@
-"""Modelli Jinja del package, tradotti in Python (parte 4 di 11).
+"""Modelli Jinja del package, tradotti in Python (parte 4 di 12).
 
 Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare a mano.
 """

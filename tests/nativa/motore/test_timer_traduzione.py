@@ -125,8 +125,10 @@ from .traduci_jinja import NonTraducibile
 # spia del Black-Out della velocità scelta con un nome calcolato ('input_boolean.vmc_master_spia_velocita_' ~ ...);
 # + 1 da m0685 (la condizione della Velocità 0 per gli Inquinanti nello stesso ramo): 19 modelli instradati.
 # 10.3.15 giro 14 (g14-e): +2 dopo m0742, i due modelli nuovi m0743 e m0744 del passo «[QE4 = A, QE6 = A]»
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0422", "m0431", "m0435", "m0436", "m0441", "m0443", "m0445",
-              "m0467", "m0484", "m0684", "m0686", "m0900", "m1061", "m1065", "m1245"]
+# Unione del giro 14: + 1 da m0422 (g14-c, ``invio_tasto_di_prima`` del Rimando della Scelta) e + 1 da m0684 (g14-fc,
+# la variabile «lettura_ripartenza_black_out» in cima alle azioni); stessi 19 modelli instradati.
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0423", "m0432", "m0436", "m0437", "m0442", "m0444", "m0446",
+              "m0468", "m0485", "m0686", "m0688", "m0902", "m1063", "m1067", "m1247"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
