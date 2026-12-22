@@ -55,7 +55,7 @@ Automazioni e script validati
        6  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 5531 in tutto, 1309 testi distinti
+  modelli: 5531 in tutto, 1308 testi distinti
     2718  condizione
     1221  variabili
      603  pausa
@@ -67,13 +67,13 @@ Automazioni e script validati
        6  attesa
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   22708  states
-    5510  is_state
+   22710  states
+    5511  is_state
     3751  now
-    2602  as_timestamp
-     802  state_attr
+    2603  as_timestamp
+     803  state_attr
      270  strptime
-     128  namespace
+     129  namespace
       22  expand
       11  device_name
       11  entity_name
@@ -82,17 +82,17 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 30752
+  totale: 30755
   per tipo di lettura:
-     22306  states()
+     22308  states()
       5414  is_state()
       2030  states.dominio.oggetto
-       800  state_attr()
+       801  state_attr()
        182  expand()
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     18640  condizione
+     18643  condizione
      10383  trigger
        932  variabili
        229  pausa
@@ -103,10 +103,10 @@ Letture nei modelli (entity_id costante)
          9  nome del servizio
   per entità letta:
      15905  aiutanti: input_boolean
-      7208  altre entità del package: template sensor
+      7210  altre entità del package: template sensor
       2724  altre entità del package: sensor tcp
       2285  aiutanti: input_number
-      1234  aiutanti: input_text
+      1235  aiutanti: input_text
        820  altre entità del package: template binary_sensor
        293  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -153,9 +153,9 @@ Per tipo di oggi e dominio di domani
         4285  input_boolean.turn_off [(senza dati)]
          689  input_boolean.turn_on [(senza dati)]
           77  recorder.purge_entities [keep_days=<costante>]
-    id costante altrove: 294
+    id costante altrove: 306
          184  bersaglio del servizio: in una lista
-          96  condizione: in una lista
+         108  condizione: in una lista
            7  bersaglio del servizio: in un dizionario
            7  variabili: in un dizionario
     nomi composti che possono indicarle: 1452
@@ -431,11 +431,11 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1225  (states()=1224; states.dominio.oggetto=1)
-      per posizione: azioni=201; condizione=963; trigger=61
+    letture: 1226  (states()=1225; states.dominio.oggetto=1)
+      per posizione: azioni=201; condizione=964; trigger=61
       states.dominio.oggetto: last_changed=1
       usi del valore letto:
-          1177  states() .split('|')
+          1178  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()
@@ -446,7 +446,7 @@ Per tipo di oggi e dominio di domani
     trigger a modello che le leggono: 53
     attese che le leggono: 0
     condizioni di stato: 1  (state=reset=1)
-    condizioni a modello che le leggono: 760
+    condizioni a modello che le leggono: 761
     servizi chiamati: 82
           37  recorder.purge_entities [keep_days=<costante>]
           28  input_text.set_value [value=<modello>]
@@ -741,9 +741,9 @@ Entity_id e nomi di servizio dinamici
   «uso»: un nome non costante dove si legge o si scrive; «costruzione»: il testo
   composto che lo forma (gli stessi casi visti da dentro: non si sommano agli
   usi); «elenco»: entità trovate scorrendo gli stati.
-  uso: 638 occorrenze, 109 casi distinti
+  uso: 639 occorrenze, 109 casi distinti
        402  states() con entity_id non costante
-        96  is_state() con entity_id non costante
+        97  is_state() con entity_id non costante
         21  bersaglio di input_boolean.turn_off [(senza dati)]: nome letto dallo stato di un'altra entità
         20  bersaglio di input_boolean.turn_off [(senza dati)]: scelta fra entity_id costanti e un nome composto
         20  bersaglio di input_boolean.turn_on [(senza dati)]: nome composto (inizio costante + pezzo calcolato)
@@ -812,7 +812,7 @@ Entity_id e nomi di servizio dinamici
         20  trigger.from_state
         18  trigger.to_state
         13  repeat.index
-        10  trigger.platform
+        11  trigger.platform
          8  repeat.item
          7  trigger.from_state.attributes.options
          7  trigger.from_state.state.split
@@ -832,12 +832,12 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 2065  (context=11; last_changed=1317; last_reported=737)
+  usi: 2066  (context=11; last_changed=1318; last_reported=737)
        990  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
        715  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
        102  last_changed in variabili: s.last_changed
         78  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
-        28  last_changed in condizione: vel.last_changed
+        29  last_changed in condizione: vel.last_changed
         21  last_changed in bersaglio del servizio: trigger.to_state.last_changed
         20  last_reported in pausa: states.<dominio>.<oggetto>.last_reported
         10  last_changed in condizione: fase.last_changed
@@ -883,7 +883,7 @@ Contesto e istanti
        552  last_changed: sensor.vmc_master_status_ventola
        372  last_changed: sensor.vmc_master_status_ip_interfaccia
         64  last_changed: (da trigger o da una variabile)
-        54  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
+        55  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
         37  last_changed: sensor.vmc_master_delta_temp_verifica_soglia
         32  last_changed: input_boolean.vmc_master_umidita_verifica_soglia_valore_spia
         29  last_changed: sensor.vmc_master_alert_monitoraggio_umidita
