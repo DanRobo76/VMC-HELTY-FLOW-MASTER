@@ -118,6 +118,14 @@ RIGHE = [
     ('QG2', 'Umidita\' da 3 spenta a 38,3 s e riaccesa a 42,3 s, dentro il giro di conferma del comando d\'avvio (38 s): '
      'l\'arresto non parte e l\'allerta continua (lettura B) -> scelta B (giro 8): giusto', 'G|UMID|s3|a6|L0.5|-|38.3',
      [('ha', 38.0, 3), ('ha', 86.0, 3)], 'giusto'),
+    ('G_COMANDA', 'giro 14 (QG2 solo con l\'arresto ancora in attesa al riaccendere): Inquinanti spenti a 18,1 s, arresto '
+     'partito a 22,05 s alla fine del giro di conferma dell\'avvio (18 s), PRIMA del riaccendere (22,1 s): l\'interruttore '
+     'era spento, nessuna domanda; ripartenza a 30,1 s, fine a 0 -> giusto (registro vero del codice a430692)',
+     'G|CO2|s0|a2|L0.5|-|18.1', [('ha', 18.0, 1), ('ha', 22.05, 0), ('ha', 30.1, 1), ('ha', 39.1, 1), ('ha', 50.0, 0)],
+     'giusto'),
+    ('G_COMANDA', 'giro 14: Umidita\' (VMC lenta) con il tasto 6 a 44 s e il comando 6 a 46 s, spenta a 47,1 s: arresto '
+     'subito (47,1 s), 4 s prima del riaccendere (51,1 s): nessuna domanda -> giusto (registro vero del codice a430692)',
+     'G|UMID|s1|a0|L3.7|c6|47.1', [('ha', 38.0, 1), ('card', 44.0, 6), ('ha', 46.0, 6), ('ha', 47.1, 0)], 'giusto'),
     ('G_DECIMO', 'conferma C1 e decisioni 2 e 7: tasto 4 a 32,0 s e interruttore del PdR a 32,1 s (stesso decimo): il tasto '
      'conta come premuto dopo lo spegnimento (rimandato), riacceso a 36,1 s il PdR riparte da 4 (0 a 52,1 s, fine a 4)',
      'G|PDR|s1|a2|L0.5|c4|32.1', [('ha', 26.0, 0), ('card', 32.0, 4), ('ha', 32.1, 0), ('ha', 34.0, 4), ('ha', 52.1, 0),

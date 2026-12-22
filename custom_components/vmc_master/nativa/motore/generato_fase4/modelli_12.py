@@ -9,6 +9,32 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
+def m1324(c, V):
+    # {% set stati = ['OFF-Line'] %} {{ 'OFF-Line' if states('sensor.vmc_master_status_ip') i...
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['OFF-Line']
+    _o.extend((' ', J.testo(('OFF-Line' if (c.states(c.N('sensor.vmc_master_status_ip')) in J.leggi(v_stati, 'stati')) else 'ON-Line'))))
+    return ''.join(_o)
+
+
+def m1325(c, V):
+    # {% if states('sensor.vmc_master_status_ip') == 'OFF-Line' %} mdi:fan-alert {% else %} m...
+    _o = []
+    if (c.states(c.N('sensor.vmc_master_status_ip')) == 'OFF-Line'):
+        _o.append('\n  mdi:fan-alert\n')
+    else:
+        _o.append('\n  mdi:fan-chevron-down\n')
+    return ''.join(_o)
+
+
+def m1326(c, V):
+    # {{ states('sensor.vmc_master_status_ip') in ['ON-Line', 'OFF-Line'] }}
+    _o = []
+    _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_ip')) in ['ON-Line', 'OFF-Line'])))
+    return ''.join(_o)
+
+
 def m1327(c, V):
     # {#- Trigger «Black-Out a Velocità 0» -#} {%- set t1 = ( ( states('sensor.vmc_master_sta...
     v_t1 = v_t2 = v_t3 = v_t4 = v_t5 = v_t6 = v_t7 = v_t8 = v_t9 = v_t10 = v_t11 = J.MANCANTE

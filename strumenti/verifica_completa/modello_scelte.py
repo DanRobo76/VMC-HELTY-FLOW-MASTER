@@ -476,13 +476,17 @@ SCELTE = {
               'COME SPENTO PRIMA DEL COMANDO: ALL\'AVVIO L\'ALLERTA NON PARTE, ALLA FINE LA VMC VA A VELOCITA\' 0»'),
     'QG2': dict(
         scelta='B', stato=PROPOSTA, principale='A', etichette={'QG2': 'B'},
-        motivo=GIRO8.format(n='3.466 (tutti i casi della domanda)') + ' (A27 parla dell\'interruttore spento: '
-                              'riacceso prima che l\'arresto parta, l\'arresto non serve piu\'); giro 7: A',
+        motivo=GIRO8.format(n='3.466 (i non giusti del giro 7 con la domanda)') + ' (A27 parla dell\'interruttore '
+                              'spento: riacceso prima che l\'arresto parta, l\'arresto non serve piu\'); giro 7: A. Giro 14 '
+                              '(g14-g, g14-fs): la situazione c\'e\' solo con l\'arresto ancora in attesa al riaccendere '
+                              '(modello_g._qg2_situazione); i 4.900 «QG2 A» del run a7df234 erano arresti gia\' partiti',
         opzioni={'A': 'spento e riacceso entro il giro di conferma: l\'arresto vale comunque, poi l\'allerta riparte dal '
                       'riaccendere',
                  'B': 'l\'arresto che aspettava il giro di conferma non parte piu\': l\'allerta continua'},
-        frase='A27 «SE L\'INTERRUTTORE VIENE RIACCESO PRIMA DELLA FINE DEL GIRO DI CONFERMA DEL COMANDO GIA\' PARTITO, '
-              'L\'ARRESTO NON PARTE PIU\' E L\'ALLERTA CONTINUA»'),
+        frase='A27 «SE L\'INTERRUTTORE VIENE RIACCESO MENTRE IL COMANDO DI ARRESTO ASPETTA ANCORA LA FINE DEL GIRO DI '
+              'CONFERMA DEL COMANDO GIA\' PARTITO, L\'ARRESTO NON PARTE PIU\' E L\'ALLERTA CONTINUA; SE L\'ARRESTO E\' '
+              'GIA\' PARTITO LA VMC SI FERMA E, CON IL SENSORE ANCORA OLTRE SOGLIA, L\'ALLERTA RIPARTE DAL RIACCENDERE CON '
+              'IL SUO TIMING»'),
     'QG3': dict(
         scelta='A', stato=PROPOSTA, principale='A', etichette={'QG3': 'B'},
         opzioni={'A': '«SALVO INQUINANTI» con gli Inquinanti oltre soglia non ancora partiti: contano gli Inquinanti '

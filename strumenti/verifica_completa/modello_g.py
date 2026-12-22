@@ -55,7 +55,9 @@ Punti da decidere (esito «da_decidere»):
   CONFERMA DEL COMANDO GIA' PARTITO: PUO' PARTIRE FINO A CIRCA 5 SECONDI DOPO IL SUO TIMING»): A) l'arresto vale
   comunque (A27 «LA DISATTIVAZIONE ... PORTA LA VMC A VELOCITA' 0», lettura principale: G_COMANDA, poi G_RIACCESO);
   B) l'arresto che aspettava non parte piu' perche' l'interruttore e' di nuovo acceso: l'allerta continua come se
-  l'interruttore non fosse mai stato spento.
+  l'interruttore non fosse mai stato spento. Giro 14 (g14-g, applicato da g14-fs): la situazione c'e' solo se l'arresto
+  e' ancora in attesa al riaccendere (_qg2_situazione); un arresto partito prima del riaccendere vale (G_COMANDA, poi
+  G_RIACCESO) senza domanda.
 - QG4: interruttore spento mentre il tasto della finestra Telecomando premuto prima (scelta c) e' ancora in viaggio
   verso la VMC (piu' di 0,1 s dopo il tasto: nello stesso decimo vale G_DECIMO, decisioni 2 e 7, e la scelta conta come
   fatta dopo lo spegnimento): A) l'arresto vale (A27 «LA DISATTIVAZIONE ... PORTA LA VMC A VELOCITA' 0», le memorie
@@ -190,9 +192,7 @@ def _comanda(d, F, alts_base, t_cut):
     # QG2 lettura B: riacceso prima della fine del giro di conferma di un comando dell'automazione partito fino a t_sw
     # (non il comando dell'interruttore stesso: Velocita' 0 da t_sw in poi, o Velocita' 1 con «SALVO INQUINANTI», A27;
     # giro 8: con QG2 = B quel comando faceva respingere la lettura giusta)
-    proprio = (0, 1) if A.startswith('SI_') else (0,)
-    if any(s == 'ha' and tt <= t_sw + M.EPS and not (v in proprio and tt >= t_sw - M.EPS) and t_r <= tt + T_GIRO + M.EPS
-           for tt, v, s in F.cmd):
+    if _qg2_situazione(d, F):
         for b in out:
             b.amb = list(b.amb) + [S.lettura('QG2', 'A')]     # l'arresto vale (lettura A di QG2)
         for a in alts_base:
@@ -200,6 +200,22 @@ def _comanda(d, F, alts_base, t_cut):
             b.amb = list(b.amb) + ['QG2']
             out.append(b)
     return out
+
+
+def _qg2_situazione(d, F):
+    """Situazione di QG2: riacceso prima della fine del giro di conferma di un comando dell'automazione partito fino a
+    t_sw (non il comando dell'interruttore stesso: Velocita' 0 da t_sw in poi, o Velocita' 1 con «SALVO INQUINANTI»,
+    A27; giro 8) E il comando d'arresto ancora in attesa al riaccendere (giro 14, g14-g): se l'arresto (primo comando
+    dell'automazione dopo lo spegnimento con la velocita' dell'arresto) e' partito prima del riaccendere, l'interruttore
+    era ancora spento quando e' partito: vale G_COMANDA (+ G_RIACCESO), senza domanda (A27 «LA DISATTIVAZIONE ... PORTA
+    LA VMC A VELOCITA' 0»; la lettura B di QG2 parla dell'arresto «che aspettava» e non parte piu')."""
+    t_sw, t_r = d['t_sw'], d['t_r']
+    proprio = (0, 1) if d['A'].startswith('SI_') else (0,)
+    if not any(s == 'ha' and tt <= t_sw + M.EPS and not (v in proprio and tt >= t_sw - M.EPS) and t_r <= tt + T_GIRO + M.EPS
+               for tt, v, s in F.cmd):
+        return False
+    arr = [tt for tt, v, s in F.cmd if s == 'ha' and tt >= t_sw - M.EPS and v in proprio]
+    return not (arr and arr[0] < t_r - M.EPS)
 
 
 def _scelta_dopo(d, F):
@@ -288,11 +304,8 @@ def _solo_inq(d):
 
 def _qg2(d, F, alts_base):
     """QG2 lettura B (vedi _comanda)."""
-    t_sw, t_r = d['t_sw'], d['t_r']
     out = []
-    proprio = (0, 1) if d['A'].startswith('SI_') else (0,)       # come in _comanda (giro 8)
-    if any(s == 'ha' and tt <= t_sw + M.EPS and not (v in proprio and tt >= t_sw - M.EPS) and t_r <= tt + T_GIRO + M.EPS
-           for tt, v, s in F.cmd):
+    if _qg2_situazione(d, F):
         for a in alts_base:
             b = a.copia(a.nome + '|spento_perso')
             b.amb = list(b.amb) + ['QG2']
