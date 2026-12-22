@@ -22,10 +22,10 @@ from .motore_01 import (
     k0712, k0713, k0714, k0715, k0716, k0717, k0718, k0720, k0723, k0724,
     k0725, k0726, k0727, k0728, k0729, k0730, k0731, k0732, k0733, k0734,
     k0735, k0736, k0737, k0738, k0739, k0740, k0741, k0742, k0743, k0744,
-    k0745, k0746, k0747, k0750, k0751, k0752, k0753, k0754, k0755, k0757,
-    k0758, k0759, k0760, k0761, k0768, k0770, k0771, k0772, k0773, k0774,
-    k0777, k0778, k0779, k0780, k0781, k0782, k0785, k0786, k0787, k0790,
-    k0791, k0792, k0795, k0800, k0805, k0810, k0815,
+    k0745, k0746, k0747, k0750, k0751, k0752, k0753, k0754, k0755, k0756,
+    k0758, k0759, k0760, k0761, k0762, k0769, k0771, k0772, k0773, k0774,
+    k0775, k0778, k0779, k0780, k0781, k0782, k0783, k0786, k0787, k0788,
+    k0791, k0792, k0793, k0796, k0801, k0806, k0811, k0816,
 )
 from .motore_07 import (
     s1525, s1527, s1528, s1529, s1534, s1539, s1544,
@@ -1956,7 +1956,7 @@ async def s1449(r):
     if not r.passo_condizione(k0751, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]"):
         return
     r.verifica()
-    if r.prova((k0753, )):
+    if r.prova((k0753, k0754, )):
         await r.sotto(s1450)
     else:
         await r.sotto(s1453)
@@ -1993,13 +1993,13 @@ async def s1452(r):
 async def s1453(r):
     # automazione Automazione VMC Master > 8 choose 188 > 2 else
     c, V = r.c, r.V
-    if not r.passo_condizione(k0754, "Solo con uno stato precedente valido, cioè Velocità 0 scelta dall'utente - con la lettura appena tornata disponibile (stato precedente OFF-Line o Non disponibile) nessuna memoria cambiata (B4-4); vale anche a Umidità finita con la Spia Umidità ancora accesa, per esempio la Velocità 0 scelta dall'utente durante gli Inquinanti o il Δ Temp. e ripristinata alla loro fine (la Velocità 0 resta)"):
+    if not r.passo_condizione(k0755, "Solo con uno stato precedente valido, cioè Velocità 0 scelta dall'utente - con la lettura appena tornata disponibile (stato precedente OFF-Line o Non disponibile) nessuna memoria cambiata (B4-4); vale anche a Umidità finita con la Spia Umidità ancora accesa, per esempio la Velocità 0 scelta dall'utente durante gli Inquinanti o il Δ Temp. e ripristinata alla loro fine (la Velocità 0 resta)"):
         return
-    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m0997)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 0, nessuna memoria cambiata; anche con l'Umidità partita con la [Set Velocità Umidità di Avvio] su Velocità 0, dove la VMC resta ferma e la Velocità 0 è la stessa velocità di avvio, che non cambia nulla [Foglio Logiche A21])")
+    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m0998)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 0, nessuna memoria cambiata; anche con l'Umidità partita con la [Set Velocità Umidità di Avvio] su Velocità 0, dove la VMC resta ferma e la Velocità 0 è la stessa velocità di avvio, che non cambia nulla [Foglio Logiche A21])")
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_1'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_2'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_3'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_4'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_freecooling')]})
     r.verifica()
-    if r.prova((k0755, )):
+    if r.prova((k0756, )):
         await r.sotto(s1454)
 
 
@@ -2036,16 +2036,16 @@ async def s1457(r):
         return
     if not r.passo_condizione(k0751, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0757, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
+    if not r.passo_condizione(k0758, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0758, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
+    if not r.passo_condizione(k0759, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
         return
     r.verifica()
-    if r.prova((k0759, )):
+    if r.prova((k0760, )):
         await r.sotto(s1458)
-    elif r.prova((k0760, )):
-        await r.sotto(s1461)
     elif r.prova((k0761, )):
+        await r.sotto(s1461)
+    elif r.prova((k0762, )):
         await r.sotto(s1465)
 
 
@@ -2080,11 +2080,11 @@ async def s1460(r):
 async def s1461(r):
     # automazione Automazione VMC Master > 8 choose 189 > 4 choose 1
     c, V = r.c, r.V
-    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1002)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 1, nessuna memoria cambiata)")
+    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1003)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 1, nessuna memoria cambiata)")
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_1')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_2'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_3'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_4'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_freecooling')]})
     r.verifica()
-    if r.prova((k0755, )):
+    if r.prova((k0756, )):
         await r.sotto(s1462)
 
 
@@ -2117,8 +2117,8 @@ async def s1464(r):
 async def s1465(r):
     # automazione Automazione VMC Master > 8 choose 189 > 4 choose 2
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1004)})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1006)})
 
 
 async def s1466(r):
@@ -2128,12 +2128,12 @@ async def s1466(r):
         return
     if not r.passo_condizione(k0751, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0757, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
+    if not r.passo_condizione(k0758, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0758, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
+    if not r.passo_condizione(k0759, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
         return
     r.verifica()
-    if r.prova((k0760, )):
+    if r.prova((k0761, )):
         await r.sotto(s1467)
     else:
         await r.sotto(s1471)
@@ -2142,11 +2142,11 @@ async def s1466(r):
 async def s1467(r):
     # automazione Automazione VMC Master > 8 choose 190 > 4 then
     c, V = r.c, r.V
-    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1007)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 2, nessuna memoria cambiata)")
+    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1008)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 2, nessuna memoria cambiata)")
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_2')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_1'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_3'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_4'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_freecooling')]})
     r.verifica()
-    if r.prova((k0755, )):
+    if r.prova((k0756, )):
         await r.sotto(s1468)
 
 
@@ -2179,8 +2179,8 @@ async def s1470(r):
 async def s1471(r):
     # automazione Automazione VMC Master > 8 choose 190 > 4 else
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1004)})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1006)})
 
 
 async def s1472(r):
@@ -2190,12 +2190,12 @@ async def s1472(r):
         return
     if not r.passo_condizione(k0751, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0757, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
+    if not r.passo_condizione(k0758, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0758, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
+    if not r.passo_condizione(k0759, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
         return
     r.verifica()
-    if r.prova((k0760, )):
+    if r.prova((k0761, )):
         await r.sotto(s1473)
     else:
         await r.sotto(s1477)
@@ -2204,11 +2204,11 @@ async def s1472(r):
 async def s1473(r):
     # automazione Automazione VMC Master > 8 choose 191 > 4 then
     c, V = r.c, r.V
-    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1008)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 3, nessuna memoria cambiata)")
+    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1009)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 3, nessuna memoria cambiata)")
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_3')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_1'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_2'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_4'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_freecooling')]})
     r.verifica()
-    if r.prova((k0755, )):
+    if r.prova((k0756, )):
         await r.sotto(s1474)
 
 
@@ -2241,8 +2241,8 @@ async def s1476(r):
 async def s1477(r):
     # automazione Automazione VMC Master > 8 choose 191 > 4 else
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1004)})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1006)})
 
 
 async def s1478(r):
@@ -2252,12 +2252,12 @@ async def s1478(r):
         return
     if not r.passo_condizione(k0751, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0757, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
+    if not r.passo_condizione(k0758, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0758, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
+    if not r.passo_condizione(k0759, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
         return
     r.verifica()
-    if r.prova((k0760, )):
+    if r.prova((k0761, )):
         await r.sotto(s1479)
     else:
         await r.sotto(s1483)
@@ -2266,11 +2266,11 @@ async def s1478(r):
 async def s1479(r):
     # automazione Automazione VMC Master > 8 choose 192 > 4 then
     c, V = r.c, r.V
-    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1009)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 4, nessuna memoria cambiata)")
+    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1010)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 4, nessuna memoria cambiata)")
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_4')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_1'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_2'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_3'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_freecooling')]})
     r.verifica()
-    if r.prova((k0755, )):
+    if r.prova((k0756, )):
         await r.sotto(s1480)
 
 
@@ -2303,8 +2303,8 @@ async def s1482(r):
 async def s1483(r):
     # automazione Automazione VMC Master > 8 choose 192 > 4 else
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1004)})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1006)})
 
 
 async def s1484(r):
@@ -2314,12 +2314,12 @@ async def s1484(r):
         return
     if not r.passo_condizione(k0751, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0757, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
+    if not r.passo_condizione(k0758, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0758, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
+    if not r.passo_condizione(k0759, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
         return
     r.verifica()
-    if r.prova((k0760, )):
+    if r.prova((k0761, )):
         await r.sotto(s1485)
     else:
         await r.sotto(s1489)
@@ -2328,11 +2328,11 @@ async def s1484(r):
 async def s1485(r):
     # automazione Automazione VMC Master > 8 choose 193 > 4 then
     c, V = r.c, r.V
-    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1010)}, alias="Memoria dell'Umidità prima dell'evento (già Notturna, nessuna memoria cambiata)")
+    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1011)}, alias="Memoria dell'Umidità prima dell'evento (già Notturna, nessuna memoria cambiata)")
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_notturna')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_1'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_2'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_3'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_4'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_freecooling')]})
     r.verifica()
-    if r.prova((k0755, )):
+    if r.prova((k0756, )):
         await r.sotto(s1486)
 
 
@@ -2365,8 +2365,8 @@ async def s1488(r):
 async def s1489(r):
     # automazione Automazione VMC Master > 8 choose 193 > 4 else
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1004)})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1006)})
 
 
 async def s1490(r):
@@ -2376,12 +2376,12 @@ async def s1490(r):
         return
     if not r.passo_condizione(k0751, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0757, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
+    if not r.passo_condizione(k0758, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0758, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
+    if not r.passo_condizione(k0759, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
         return
     r.verifica()
-    if r.prova((k0760, )):
+    if r.prova((k0761, )):
         await r.sotto(s1491)
     else:
         await r.sotto(s1495)
@@ -2390,11 +2390,11 @@ async def s1490(r):
 async def s1491(r):
     # automazione Automazione VMC Master > 8 choose 194 > 4 then
     c, V = r.c, r.V
-    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1011)}, alias="Memoria dell'Umidità prima dell'evento (già Iperventilazione, nessuna memoria cambiata)")
+    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1012)}, alias="Memoria dell'Umidità prima dell'evento (già Iperventilazione, nessuna memoria cambiata)")
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_1'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_2'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_3'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_4'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_freecooling')]})
     r.verifica()
-    if r.prova((k0755, )):
+    if r.prova((k0756, )):
         await r.sotto(s1492)
 
 
@@ -2427,8 +2427,8 @@ async def s1494(r):
 async def s1495(r):
     # automazione Automazione VMC Master > 8 choose 194 > 4 else
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1004)})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1006)})
 
 
 async def s1496(r):
@@ -2438,10 +2438,10 @@ async def s1496(r):
         return
     if not r.passo_condizione(k0751, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]"):
         return
-    if not r.passo_condizione(k0758, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
+    if not r.passo_condizione(k0759, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
         return
     r.verifica()
-    if r.prova((k0768, )):
+    if r.prova((k0769, )):
         await r.sotto(s1497)
     else:
         await r.sotto(s1498)
@@ -2450,18 +2450,18 @@ async def s1496(r):
 async def s1497(r):
     # automazione Automazione VMC Master > 8 choose 195 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1004)})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1005)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1006)})
 
 
 async def s1498(r):
     # automazione Automazione VMC Master > 8 choose 195 > 3 else
     c, V = r.c, r.V
-    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1013)}, alias="Memoria dell'Umidità prima dell'evento (già Free Cooling, nessuna memoria cambiata)")
+    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1014)}, alias="Memoria dell'Umidità prima dell'evento (già Free Cooling, nessuna memoria cambiata)")
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_freecooling')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_1'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_2'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_3'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_4'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione')]})
     r.verifica()
-    if r.prova((k0755, )):
+    if r.prova((k0756, )):
         await r.sotto(s1499)
 
 
@@ -2495,25 +2495,25 @@ async def s1502(r):
     # automazione Automazione VMC Master > 8 choose 196
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0770, )):
+    if r.prova((k0771, )):
         await r.sotto(s1503)
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia')]}, alias='Attivazione Spia Δ Temp. > 23 [°C]')
     r.verifica()
-    if r.prova((k0777, )):
+    if r.prova((k0778, )):
         await r.sotto(s1504)
-    elif r.prova((k0785, )):
+    elif r.prova((k0786, )):
         await r.sotto(s1511)
-    elif r.prova((k0790, )):
+    elif r.prova((k0791, )):
         await r.sotto(s1519)
-    elif r.prova((k0795, )):
+    elif r.prova((k0796, )):
         await r.sotto(s1524)
-    elif r.prova((k0800, )):
+    elif r.prova((k0801, )):
         await r.sotto(s1529)
-    elif r.prova((k0805, )):
+    elif r.prova((k0806, )):
         await r.sotto(s1534)
-    elif r.prova((k0810, )):
+    elif r.prova((k0811, )):
         await r.sotto(s1539)
-    elif r.prova((k0815, )):
+    elif r.prova((k0816, )):
         await r.sotto(s1544)
 
 
@@ -2527,20 +2527,20 @@ async def s1504(r):
     # automazione Automazione VMC Master > 8 choose 196 > 2 choose 0
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0771, )):
+    if r.prova((k0772, )):
         await r.sotto(s1505)
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore')]})
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 1; con la Free Cool./Heat. sospesa anche la Velocità 0 scelta dall'utente dopo il comando o nello stesso decimo di secondo ferma il ciclo e la VMC resta a Velocità 0, che annulla la ripresa in Free Cool./Heat. quando l'allerta la memorizza, anche scelta nei primi secondi dell'allerta con la Velocità 1 ancora in viaggio o appena eseguita) [Foglio Logiche D6, A27, A29]")
     r.verifica()
-    await r.ripeti_finche(s1506, (k0772, ))
+    await r.ripeti_finche(s1506, (k0773, ))
     r.verifica()
-    if r.prova((k0773, )):
+    if r.prova((k0774, )):
         await r.sotto(s1508)
     else:
         await r.sotto(s1509)
     r.verifica()
-    if r.prova((k0774, )):
+    if r.prova((k0775, )):
         await r.sotto(s1510)
 
 
@@ -2590,16 +2590,16 @@ async def s1511(r):
     # automazione Automazione VMC Master > 8 choose 196 > 2 choose 1
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0779, )):
+    if r.prova((k0780, )):
         await r.sotto(s1512)
     r.verifica()
-    if r.prova((k0780, )):
+    if r.prova((k0781, )):
         await r.sotto(s1514)
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 1) [Foglio Logiche D6, A27]")
     r.verifica()
-    await r.ripeti_finche(s1515, (k0781, ))
+    await r.ripeti_finche(s1515, (k0782, ))
     r.verifica()
-    if r.prova((k0782, )):
+    if r.prova((k0783, )):
         await r.sotto(s1517)
     else:
         await r.sotto(s1518)
@@ -2609,10 +2609,10 @@ async def s1512(r):
     # automazione Automazione VMC Master > 8 choose 196 > 2 choose 1 > 0 then
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0778, )):
+    if r.prova((k0779, )):
         await r.sotto(s1513)
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m1021)})
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m1022)})
+    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m1022)})
+    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m1023)})
 
 
 async def s1513(r):
@@ -2665,9 +2665,9 @@ async def s1519(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore')]})
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 1) [Foglio Logiche D6, A27]")
     r.verifica()
-    await r.ripeti_finche(s1520, (k0786, ))
+    await r.ripeti_finche(s1520, (k0787, ))
     r.verifica()
-    if r.prova((k0787, )):
+    if r.prova((k0788, )):
         await r.sotto(s1522)
     else:
         await r.sotto(s1523)
@@ -2710,9 +2710,9 @@ async def s1524(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore')]})
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 1) [Foglio Logiche D6, A27]")
     r.verifica()
-    await r.ripeti_finche(s1525, (k0791, ))
+    await r.ripeti_finche(s1525, (k0792, ))
     r.verifica()
-    if r.prova((k0792, )):
+    if r.prova((k0793, )):
         await r.sotto(s1527)
     else:
         await r.sotto(s1528)

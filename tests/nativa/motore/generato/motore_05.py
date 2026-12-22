@@ -25,8 +25,22 @@ from .motore_01 import (
     k0635, k0637,
 )
 from .motore_06 import (
-    s1232, s1233, s1235, s1236, s1237, s1238, s1246, s1254, s1262, s1270,
+    s1231, s1232, s1233, s1235, s1236, s1237, s1238, s1246, s1254, s1262,
+    s1270,
 )
+
+
+async def s0998(r):
+    # automazione Automazione VMC Master > 8 choose 137 > 0 choose 2 > 0 else
+    c, V = r.c, r.V
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
+    r.verifica()
+    await r.ripeti_finche(s0999, (k0514, ))
+    r.verifica()
+    if r.prova((k0515, )):
+        await r.sotto(s1001)
+    else:
+        await r.sotto(s1002)
 
 
 async def s0999(r):
@@ -792,7 +806,7 @@ async def s1082(r):
 async def s1083(r):
     # automazione Automazione VMC Master > 8 choose 138
     c, V = r.c, r.V
-    r.variabili({'qc6_velocita_1_cambiata': Modello(M.m0850)}, alias="Punto QC6 (si sceglie QUI, variabile «qc6»; scelta A, proposta): Inquinanti partiti da Velocità 0, ultima scelta del Registro Comandi e Scelte = Velocità 1, fatta dopo l'avvio degli Inquinanti con la VMC a un'altra velocità o ferma (l'ultimo passaggio letto o l'ultimo comando dell'automazione prima della scelta non è la Velocità 1: per esempio un'altra velocità scelta, memorizzata o no, o la Velocità 0 prima del riavvio; o una velocità scelta dall'utente letta fra la scelta della Velocità 1 e il suo passaggio, per esempio un tasto premuto subito prima e ancora in viaggio, che la VMC esegue prima della Velocità 1) -> è una velocità cambiata: viene memorizzata e mantenuta anche a fine allerta; l'eccezione «non cambia nulla» vale solo con la VMC già a Velocità 1 (anche con il comando di avvio degli Inquinanti ancora in viaggio). Con «qc6» = 'B' la Velocità 1 torna alla memoria dell'avvio da 0 (a fine allerta Velocità 0) [Foglio Logiche E6, E7 NOTA 1]")
+    r.variabili({'qc6_velocita_1_cambiata': Modello(M.m0850)}, alias="Punto QC6 (si sceglie QUI, variabile «qc6»; scelta A, proposta): Inquinanti partiti da Velocità 0, ultima scelta del Registro Comandi e Scelte = Velocità 1, fatta dopo l'avvio degli Inquinanti con la VMC a un'altra velocità o ferma (l'ultimo passaggio letto o l'ultimo comando dell'automazione prima della scelta non è la Velocità 1: per esempio un'altra velocità scelta, memorizzata o no, o la Velocità 0 prima del riavvio; o una velocità scelta dall'utente letta fra la scelta della Velocità 1 e il suo passaggio, per esempio un tasto premuto subito prima e ancora in viaggio, che la VMC esegue prima della Velocità 1; o un tasto della finestra Telecomando di un'altra velocità premuto dopo l'ultimo passaggio letto e prima della Velocità 1 e mai letto, perché la VMC esegue i due tasti fra due letture; o una velocità scelta dall'utente e letta mentre il comando d'avvio della Velocità 1 era in viaggio, che l'ha cancellata prima della scelta della Velocità 1) -> è una velocità cambiata: viene memorizzata e mantenuta anche a fine allerta; l'eccezione «non cambia nulla» vale solo con la VMC già a Velocità 1 (anche con il comando di avvio degli Inquinanti ancora in viaggio). Con «qc6» = 'B' la Velocità 1 torna alla memoria dell'avvio da 0 (a fine allerta Velocità 0) [Foglio Logiche E6, E7 NOTA 1]")
     r.verifica()
     if r.prova((k0553, )):
         await r.sotto(s1084)
@@ -2187,10 +2201,3 @@ async def s1230(r):
     r.verifica()
     if r.prova((k0244, )):
         await r.sotto(s1237)
-
-
-async def s1231(r):
-    # automazione Automazione VMC Master > 8 choose 146 > 5 choose 2 > 0 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_2_co2_o_voc')]})
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_3_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_4_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr')]})

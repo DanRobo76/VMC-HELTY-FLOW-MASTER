@@ -31,9 +31,16 @@ from .motore_01 import (
     k0550,
 )
 from .motore_05 import (
-    s0999, s1001, s1002, s1003, s1008, s1013, s1018, s1023, s1028, s1033,
-    s1038, s1043, s1048, s1053, s1058, s1063, s1068, s1073, s1078,
+    s0998, s1003, s1008, s1013, s1018, s1023, s1028, s1033, s1038, s1043,
+    s1048, s1053, s1058, s1063, s1068, s1073, s1078,
 )
+
+
+async def s0648(r):
+    # automazione Automazione VMC Master > 8 choose 91
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_notturna')]})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0'), c.N('input_boolean.vmc_master_spia_velocita_1'), c.N('input_boolean.vmc_master_spia_velocita_2'), c.N('input_boolean.vmc_master_spia_velocita_3'), c.N('input_boolean.vmc_master_spia_velocita_4'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione'), c.N('input_boolean.vmc_master_spia_velocita_freecooling')]})
 
 
 async def s0649(r):
@@ -3265,16 +3272,3 @@ async def s0997(r):
     # automazione Automazione VMC Master > 8 choose 137 > 0 choose 2 > 0 then > 2 else
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
-
-
-async def s0998(r):
-    # automazione Automazione VMC Master > 8 choose 137 > 0 choose 2 > 0 else
-    c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
-    r.verifica()
-    await r.ripeti_finche(s0999, (k0514, ))
-    r.verifica()
-    if r.prova((k0515, )):
-        await r.sotto(s1001)
-    else:
-        await r.sotto(s1002)

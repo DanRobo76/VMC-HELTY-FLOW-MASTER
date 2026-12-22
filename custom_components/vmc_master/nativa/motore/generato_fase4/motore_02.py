@@ -53,8 +53,8 @@ from .motore_01 import (
     k0661, k0662, k0663, k0664, k0665, k0666, k0667, k0668, k0669, k0670,
     k0671, k0672, k0673, k0674, k0675, k0676, k0677, k0678, k0679, k0680,
     k0681, k0684, k0685, k0686, k0687, k0688, k0689, k0690, k0691, k0692,
-    k0719, k0721, k0722, k0748, k0749, k0756, k0762, k0763, k0764, k0765,
-    k0766, k0767, k0769, k0817,
+    k0719, k0721, k0722, k0748, k0749, k0757, k0763, k0764, k0765, k0766,
+    k0767, k0768, k0770, k0818,
 )
 from .motore_03 import (
     s0343, s0351, s0359, s0367, s0375, s0404, s0412, s0420, s0428, s0429,
@@ -1278,23 +1278,23 @@ async def s0095(r):
         await r.sotto(s1401)
     elif r.prova((k0748, k0749, )):
         await r.sotto(s1405)
-    elif r.prova((k0756, )):
+    elif r.prova((k0757, )):
         await r.sotto(s1449)
-    elif r.prova((k0762, )):
-        await r.sotto(s1457)
     elif r.prova((k0763, )):
-        await r.sotto(s1466)
+        await r.sotto(s1457)
     elif r.prova((k0764, )):
-        await r.sotto(s1472)
+        await r.sotto(s1466)
     elif r.prova((k0765, )):
-        await r.sotto(s1478)
+        await r.sotto(s1472)
     elif r.prova((k0766, )):
-        await r.sotto(s1484)
+        await r.sotto(s1478)
     elif r.prova((k0767, )):
+        await r.sotto(s1484)
+    elif r.prova((k0768, )):
         await r.sotto(s1490)
-    elif r.prova((k0769, )):
+    elif r.prova((k0770, )):
         await r.sotto(s1496)
-    elif r.prova((k0817, )):
+    elif r.prova((k0818, )):
         await r.sotto(s1502)
     elif r.prova((k0105, )):
         await r.sotto(s1549)
@@ -1351,7 +1351,7 @@ async def s0101(r):
 async def s0102(r):
     # automazione Automazione VMC Master > 5 then
     c, V = r.c, r.V
-    r.variabili({'velocita_tenuta': Modello(M.m0493), 'comando_tenuto': Modello(M.m0494)}, alias="Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine: l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata; se non c'è nemmeno quella, il tasto della finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità dell'allerta (per l'Umidità alla velocità che tiene: quella di avvio se è partita da Velocità 0, altrimenti la velocità memorizzata, anche la Velocità 0 memorizzata; il tasto della Velocità 0 solo con l'Umidità che non è partita da Velocità 0) (vuota: nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino). Con la Free Cool./Heat. ripresa durante l'Umidità (sospesa all'avvio, VMC in Free prima della scelta) la velocità scelta dopo la ripresa non è la velocità dell'allerta: non si torna alla Free e la velocità scelta resta, anche quella scelta nello stesso istante in cui parte il ripristino [Foglio Logiche A21 «SE L'UMIDITA' FINISCE PRIMA CHE SIA MEMORIZZATA, RESTA LA VELOCITA' SCELTA», A25, decisioni 7 e 11 del proprietario]")
+    r.variabili({'velocita_tenuta': Modello(M.m0493), 'comando_tenuto': Modello(M.m0494)}, alias="Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine: l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata (non se la VMC è alla velocità di avvio dell'Umidità partita da Velocità 0, la memoria non è dell'Umidità partita in moto e il ripristino qui sotto la rimanda comunque: prima partiva due volte, la seconda con la VMC già a quella velocità); se non c'è nemmeno quella, il tasto della finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità dell'allerta (per l'Umidità alla velocità che tiene: quella di avvio se è partita da Velocità 0, altrimenti la velocità memorizzata, anche la Velocità 0 memorizzata; il tasto della Velocità 0 solo con l'Umidità che non è partita da Velocità 0) (vuota: nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino). Con la Free Cool./Heat. ripresa durante l'Umidità (sospesa all'avvio, VMC in Free prima della scelta) la velocità scelta dopo la ripresa non è la velocità dell'allerta: non si torna alla Free e la velocità scelta resta, anche quella scelta nello stesso istante in cui parte il ripristino [Foglio Logiche A21 «SE L'UMIDITA' FINISCE PRIMA CHE SIA MEMORIZZATA, RESTA LA VELOCITA' SCELTA», A25, decisioni 7 e 11 del proprietario]")
     r.verifica()
     if r.prova((k0109, )):
         await r.sotto(s0103)
