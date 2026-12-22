@@ -152,7 +152,7 @@ def m0687(c, V):
         v_c = c.oggetto(c.N('sensor.vmc_master_alert_monitoraggio_co2'))
         v_v = c.oggetto(c.N('sensor.vmc_master_alert_monitoraggio_voc'))
         v_rientro = J.f_max([(J.as_timestamp(J.attributo(J.leggi(v_c, 'c'), 'last_changed'), 0) if (not J.t_none(J.leggi(v_c, 'c'))) else 0), (J.as_timestamp(J.attributo(J.leggi(v_v, 'v'), 'last_changed'), 0) if (not J.t_none(J.leggi(v_v, 'v'))) else 0)])
-        if (((((c.states(c.N('sensor.vmc_master_alert_monitoraggio_co2')) != 'Allerta') and (c.states(c.N('sensor.vmc_master_alert_monitoraggio_voc')) != 'Allerta')) and (J.leggi(v_rientro, 'rientro') > 0)) and ((J.leggi(v_ora, 'ora') - J.leggi(v_rientro, 'rientro')) >= J.f_float(c.states(c.N('input_number.vmc_master_attesa_inquinanti_fine')), 8))) and c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), 'off')):
+        if (((((c.states(c.N('sensor.vmc_master_alert_monitoraggio_co2')) != 'Allerta') and (c.states(c.N('sensor.vmc_master_alert_monitoraggio_voc')) != 'Allerta')) and (J.leggi(v_rientro, 'rientro') > 0)) and ((J.leggi(v_ora, 'ora') - J.leggi(v_rientro, 'rientro')) >= J.f_float(c.states(c.N('input_number.vmc_master_attesa_inquinanti_fine')), 8))) and (c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), 'off') or c.is_state(c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), 'on'))):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'finite', (J.attributo(J.leggi(v_ns, 'ns'), 'finite') + 1))
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'k', J.attributo(J.leggi(v_mem, 'mem'), 'k'))
     v_mem = J.namespace(k=(-1))
@@ -1188,11 +1188,4 @@ def m0822(c, V):
     # {{states('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio')=='off' and states('i...
     _o = []
     _o.append(J.testo(((((((((c.states(c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio')) == 'off') and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio')) == 'off'))))
-    return ''.join(_o)
-
-
-def m0823(c, V):
-    # {{ (states('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')== 'off' and states('in...
-    _o = []
-    _o.append(J.testo((((((((c.states(c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')) == 'off') and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')) == 'off'))))
     return ''.join(_o)
