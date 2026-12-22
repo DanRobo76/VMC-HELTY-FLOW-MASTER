@@ -349,7 +349,7 @@ def m0445(c, V):
         v_in_corso = ((c.states(c.N('sensor.vmc_master_delta_temp_verifica_soglia')) == 'Si') and (c.is_state(c.N('binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia'), 'on') or (J.chiama(J.attributo((c.now() - J.attributo(c.oggetto(c.N('sensor.vmc_master_delta_temp_verifica_soglia')), 'last_changed')), 'total_seconds')) >= J.f_int(c.states(c.N('input_number.vmc_master_attesa_delta_avvio')), 4))))
     else:
         v_in_corso = (((c.states(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto')) == "Se ne sconsiglia l'impiego") and c.is_state(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), 'on')) and c.is_state(c.N('binary_sensor.vmc_master_spia_co2_o_voc'), 'off'))
-    _o.append(J.testo((((V['allerta'] == '') or ((((not c.timer.is_state(V['memoria'], 'on')) and (not J.leggi(v_in_corso, 'in_corso'))) and ((V['allerta'] == 'congelamento') or (not J.leggi(v_congelamento, 'congelamento')))) and ((V['allerta'] != 'pdr') or (not J.leggi(v_delta, 'delta'))))) and (not V['interruttore_spento_dopo_la_scelta']))))
+    _o.append(J.testo(((((V['allerta'] == '') or ((((not c.timer.is_state(V['memoria'], 'on')) and (not J.leggi(v_in_corso, 'in_corso'))) and ((V['allerta'] == 'congelamento') or (not J.leggi(v_congelamento, 'congelamento')))) and ((V['allerta'] != 'pdr') or (not J.leggi(v_delta, 'delta'))))) and (not V['interruttore_spento_dopo_la_scelta'])) and (c.states(c.N('input_text.vmc_master_ultima_scelta_utente')) != J.concat(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), '|calendario')))))
     return ''.join(_o)
 
 

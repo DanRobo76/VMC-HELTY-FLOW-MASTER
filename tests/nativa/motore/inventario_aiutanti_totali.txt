@@ -37,16 +37,16 @@ Automazioni e script validati
        6  homeassistant
        2  time
        2  time_pattern
-  condizioni: 3217
-    2719  template
+  condizioni: 3231
+    2733  template
      237  trigger
      144  and
       98  state
       19  or
-  azioni: 7204
-    2993  action
+  azioni: 7232
+    3007  action
     1229  delay
-    1059  if
+    1073  if
      893  variables
      632  repeat until
      240  choose
@@ -55,12 +55,12 @@ Automazioni e script validati
       36  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 5565 in tutto, 1315 testi distinti
-    2719  condizione
+  modelli: 5593 in tutto, 1317 testi distinti
+    2733  condizione
     1224  variabili
      573  pausa
      437  trigger
-     273  dati del servizio
+     287  dati del servizio
      137  trigger (for)
      111  bersaglio del servizio
       36  attesa
@@ -68,7 +68,7 @@ Automazioni e script validati
       23  nome del servizio
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   23027  states
+   23056  states
     5705  is_state
     4053  now
     2642  as_timestamp
@@ -83,9 +83,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31209
+  totale: 31238
   per tipo di lettura:
-     22505  states()
+     22534  states()
       5606  is_state()
       2064  states.dominio.oggetto
        832  state_attr()
@@ -93,13 +93,13 @@ Letture nei modelli (entity_id costante)
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     18662  condizione
+     18677  condizione
      10383  trigger
        947  variabili
        444  attesa
        229  pausa
        206  bersaglio del servizio
-       192  dati del servizio
+       206  dati del servizio
        137  trigger (for)
          9  nome del servizio
   per entità letta:
@@ -107,7 +107,7 @@ Letture nei modelli (entity_id costante)
       7394  altre entità del package: template sensor
       2818  altre entità del package: sensor tcp
       2286  aiutanti: input_number
-      1278  aiutanti: input_text
+      1307  aiutanti: input_text
        850  altre entità del package: template binary_sensor
        294  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -432,25 +432,26 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1269  (states()=1267; states.dominio.oggetto=2)
-      per posizione: attesa=30; azioni=209; condizione=969; trigger=61
+    letture: 1298  (states()=1296; states.dominio.oggetto=2)
+      per posizione: attesa=30; azioni=223; condizione=984; trigger=61
       states.dominio.oggetto: last_changed=2
       usi del valore letto:
-          1220  states() .split('|')
+          1248  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()
              2  states() == <espressione>
              2  states.dominio.oggetto argomento di as_timestamp()
+             1  states() != <espressione>
              1  states() in <espressione>
     trigger di stato: 2  ((qualsiasi cambio)=1; to=reset=1)
     trigger a modello che le leggono: 53
     attese che le leggono: 30
     condizioni di stato: 1  (state=reset=1)
-    condizioni a modello che le leggono: 762
-    servizi chiamati: 82
+    condizioni a modello che le leggono: 777
+    servizi chiamati: 96
+          42  input_text.set_value [value=<modello>]
           37  recorder.purge_entities [keep_days=<costante>]
-          28  input_text.set_value [value=<modello>]
           14  homeassistant.update_entity [(senza dati)]
            3  input_text.set_value [value=<costante>]
     nomi composti che possono indicarle: 66
@@ -686,12 +687,12 @@ Per tipo di oggi e dominio di domani
 
 Servizi chiamati (tutte le chiamate, anche fuori dagli aiutanti)
 ----------------------------------------------------------------
-  chiamate: 2993
+  chiamate: 3007
      604  homeassistant.update_entity
      603  input_boolean.turn_off
      590  input_boolean.turn_on
      588  shell_command.<nome> (chiamata diretta)
-     309  input_text.set_value
+     323  input_text.set_value
       89  script.<nome> (chiamata diretta)
       41  input_number.set_value
       26  script.turn_on
@@ -713,7 +714,7 @@ Servizi chiamati (tutte le chiamate, anche fuori dagli aiutanti)
       4389  input_boolean.turn_off su input_boolean (target.entity_id)
        744  input_boolean.turn_on su input_boolean (target.entity_id)
        607  homeassistant.update_entity su sensor (target.entity_id)
-       301  input_text.set_value su input_text (target.entity_id)
+       315  input_text.set_value su input_text (target.entity_id)
        125  recorder.purge_entities su sensor (data.entity_id)
        115  recorder.purge_entities su input_boolean (data.entity_id)
         51  recorder.purge_entities su input_number (data.entity_id)
@@ -806,7 +807,7 @@ Entity_id e nomi di servizio dinamici
         31  nome
   catene da trigger/this/repeat/wait/context:
        240  trigger.id
-        30  trigger.to_state.state
+        31  trigger.to_state.state
         26  trigger.to_state.last_changed
         25  trigger.entity_id
         21  trigger.from_state
