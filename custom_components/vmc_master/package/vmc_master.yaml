@@ -370,7 +370,7 @@ template:
         to: unavailable
         id: lettura_fallita
     sensor:
-      - default_entity_id: sensor.vmc_master_status_ventola_memorizzata          # [CONFIGURAZIONE, 379 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 419 RICHIAMI] ULTIMA LETTURA VALIDA DELLO STATO VENTOLA (VMGH?)
+      - default_entity_id: sensor.vmc_master_status_ventola_memorizzata          # [CONFIGURAZIONE, 379 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 420 RICHIAMI] ULTIMA LETTURA VALIDA DELLO STATO VENTOLA (VMGH?)
         name: "Ultima Lettura Valida Stato Ventola"
         unique_id: vmc_master_status_ventola_memorizzata
         state: >
@@ -4024,7 +4024,7 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:history
-  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 8 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 11 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
+  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 8 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 12 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
     name: "Ultime Letture di Velocità della VMC"
     initial: ""
     max: 255
@@ -5251,35 +5251,35 @@ input_boolean:
     initial: false
     icon: mdi:human-handsup
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare la Velocità in caso di Black-Out e/o SUPERAMENTO DEL Set Lim. Δ Punto di Rugiada ##############################################################
-  vmc_master_spia_velocita_0:                                                   # [CONFIGURAZIONE, 221 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 400 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_0:                                                   # [CONFIGURAZIONE, 221 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 401 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI BLACK-OUT
     name: "Spia Velocità 0"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_1:                                                   # [CONFIGURAZIONE, 210 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 394 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_1:                                                   # [CONFIGURAZIONE, 210 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 395 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI BLACK-OUT
     name: "Spia Velocità 1"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_2:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 400 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_2:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 401 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI BLACK-OUT
     name: "Spia Velocità 2"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_3:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 400 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_3:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 401 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI BLACK-OUT
     name: "Spia Velocità 3"
     icon: mdi:memory
     
-  vmc_master_spia_velocita_4:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 400 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_4:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 401 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI BLACK-OUT
     name: "Spia Velocità 4"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_iperventilazione:                                    # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 400 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_iperventilazione:                                    # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 401 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI BLACK-OUT
     name: "Spia Velocità Iperventilazione"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_notturna:                                            # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 400 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_notturna:                                            # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 401 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI BLACK-OUT
     name: "Spia Velocità Notturna"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling:                                         # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 400 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_freecooling:                                         # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 401 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI BLACK-OUT
     name: "Spia Velocità Free Cool./Heat."
     icon: mdi:memory    
 

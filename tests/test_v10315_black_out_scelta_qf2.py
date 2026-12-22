@@ -145,8 +145,10 @@ async def test_rilievo_tasto_che_non_vale(hass: HomeAssistant, tid: str, servizi
     riallineamento al riavvio il tasto non è una scelta prima del ripristino."""
     _stati(hass, "1")
     assert _vale(hass, _evento(tid, servizio, None)) is False
+    # 10.3.15 giro 14 (tests/test_v10315_black_out_scelta_memoria.py): con la memoria della stessa velocità il tasto
+    # con un utente ora vale (prima no: il ripristino della stessa velocità)
     _stati(hass, spia)
-    assert _vale(hass, _evento(tid, servizio, "utente")) is False
+    assert _vale(hass, _evento(tid, servizio, "utente")) is True
     _stati(hass, None)
     assert _vale(hass, _evento(tid, servizio, "utente")) is False
     _stati(hass, "1", **{FASE: "1"})
@@ -166,8 +168,10 @@ async def test_rilievo_lettura_cambiata_vale_subito(hass: HomeAssistant, nuova: 
 
 
 async def test_regola_lettura_della_velocita_del_black_out_o_senza_black_out(hass: HomeAssistant) -> None:
+    # 10.3.15 giro 14: la lettura della velocità della memoria prima del ripristino ora vale (scelta dall'App della
+    # stessa velocità); il cambio della lettura del comando del ripristino arriva al ramo in coda, a spie spente (sotto)
     _stati(hass, "3")
-    assert _vale(hass, _lettura("Velocità 1", "Velocità 3")) is False      # ripristino della Velocità 3 eseguito
+    assert _vale(hass, _lettura("Velocità 1", "Velocità 3")) is True
     _stati(hass, None)
     assert _vale(hass, _lettura("Velocità 1", "Velocità 3")) is False      # nessun Black-Out
     _stati(hass, "1", **{GREZZA: "unavailable", IP: "OFF-Line"})
@@ -197,7 +201,10 @@ async def test_regola_velocita_1_come_prima(hass: HomeAssistant) -> None:
                           "to_state": State(GREZZA, "VMGO,00001" + ",00000" * 14)}}
     assert _vale(hass, cambio) is True
     _stati(hass, "1")
-    assert _vale(hass, _evento(TID_V1, "vmc_master_velocita_1", "utente")) is False
+    # 10.3.15 giro 14: il tasto Velocità 1 con un utente vale anche con la memoria della Velocità 1 (prima no); il
+    # cambio della lettura grezza a Velocità 1 con quella memoria resta com'era (no)
+    assert _vale(hass, _evento(TID_V1, "vmc_master_velocita_1", "utente")) is True
+    assert _vale(hass, cambio) is False
 
 
 def test_rilievo_inquinanti_velocita_0_come_nei_rami_black_out_off() -> None:
