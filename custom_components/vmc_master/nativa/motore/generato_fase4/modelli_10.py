@@ -9,6 +9,13 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
+def m1018(c, V):
+    # {{ umidita_velocita_di_avvio != 'nulla' }}
+    _o = []
+    _o.append(J.testo((V['umidita_velocita_di_avvio'] != 'nulla')))
+    return ''.join(_o)
+
+
 def m1019(c, V):
     # {{ (states('input_select.vmc_master_speed_umidita') == 'Free Cool./Heat.' and ( states(...
     _o = []
