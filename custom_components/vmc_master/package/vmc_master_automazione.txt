@@ -7647,7 +7647,10 @@ actions:
       Rilettura della velocità allo scadere di un'attesa [b38: la VMC si legge ogni 5 s e una VMC lenta può metterci circa
       6 s a eseguire un comando: allo scadere di un'attesa la velocità si rilegge e, se l'ultimo comando mandato alla VMC
       (tasto della finestra Telecomando o comando dell'automazione) non è ancora stato letto, si rilegge ogni 2 s finché
-      la VMC lo esegue, al massimo 12 s dall'invio; poi la guardia qui sotto rivaluta il trigger con la lettura nuova: se la
+      la VMC lo esegue, al massimo 12 s dall'invio (non un comando che la VMC ha eseguito senza cambiare la velocità
+      letta, perché era già a quella velocità, e che una scelta letta dopo ha cambiato: per esempio il ripristino del
+      Black-Out con la VMC già alla velocità ripristinata, né il comando del ripristino del Black-Out già
+      confermato dalla VMC); poi la guardia qui sotto rivaluta il trigger con la lettura nuova: se la
       velocità è cambiata l'evento non parte e decide il trigger della nuova velocità. I tempi delle attese non cambiano;
       niente rilettura per il trigger «Umidità finita con Inquinanti in corso» senza Inquinanti in corso: scade nello
       stesso istante di «Spia Umidità OFF», il suo ramo non parte e la fine Umidità è dell'altro trigger]
@@ -7684,7 +7687,7 @@ actions:
           entity_id: sensor.vmc_master_status_ventola
         continue_on_error: true
       - variables:
-          qc5_velocita_allo_scadere: >-                                         # 10.3.15 GIRO 12 (QC5 A): VELOCITA' ALLO SCADERE DELL'ATTESA DELL'AVVIO (ULTIMO COMANDO O TASTO MANDATO FINO ALLO SCADERE E ANCORA IN VIAGGIO, ALTRIMENTI LA VELOCITA' LETTA): CON UNA SCELTA FATTA DOPO LO SCADERE L'EVENTO DECIDE CON QUESTA, NON CON LA LETTURA DOPO LA SCELTA ('' = ALTRI EVENTI O «qc5» = 'B')
+          qc5_velocita_allo_scadere: >-                                         # 10.3.15 GIRO 17: UN COMANDO GIA' TOLTO DAL VIAGGIO DAL REGISTRO (ESEGUITO SENZA CAMBIARE LA VELOCITA' LETTA) CON LA SCELTA LETTA PRIMA DELLO SCADERE NON E' PIU' LA VELOCITA' ALLO SCADERE, COME IL COMANDO DEL RIPRISTINO DEL BLACK-OUT CONFERMATO DALLA VMC; 10.3.15 GIRO 12 (QC5 A): VELOCITA' ALLO SCADERE DELL'ATTESA DELL'AVVIO (ULTIMO COMANDO O TASTO MANDATO FINO ALLO SCADERE E ANCORA IN VIAGGIO, ALTRIMENTI LA VELOCITA' LETTA): CON UNA SCELTA FATTA DOPO LO SCADERE L'EVENTO DECIDE CON QUESTA, NON CON LA LETTURA DOPO LA SCELTA ('' = ALTRI EVENTI O «qc5» = 'B')
             {%- set evento = (trigger.id | string) if trigger.id is defined else '' -%}
             {%- if qc5_ora_dello_scadere | float(0) > 0 and evento in ['delta_temp_ON', 'PdR Avvio -> Imposta Velocità 0', 'inquinanti_co2_voc_on', 'spia_umidita_on'] -%}
               {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
@@ -7702,13 +7705,34 @@ actions:
                     and ((scelta[1] | float(0)) > ns.ts or (scelta[0] == '00000' and ((scelta[1] | float(0)) - ns.ts) | round(1) == 0)) -%}
                 {%- set ns.i = scelta[0] | int -%}{%- set ns.ts = scelta[1] | float(0) -%}
               {%- endif -%}
-              {{ ('0000' ~ ns.i) if ns.i >= 0 and ('0000' ~ ns.i) != letta and r[ns.i] < ns.ts and (as_timestamp(now()) - ns.ts) < 12 else letta }}
+              {%- set nv = namespace(in_viaggio=false) -%}
+              {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
+                {%- set x = e.split('@') -%}
+                {%- if x | length in [2, 3] and x[0] == (ns.i | string) and ((x[1] | float(0)) - ns.ts) | abs < 0.05 -%}{%- set nv.in_viaggio = true -%}{%- endif -%}
+              {%- endfor -%}
+              {%- set eseguito_senza_cambio = ns.i >= 0 and not nv.in_viaggio and letta in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                    and as_timestamp(states.input_text.vmc_master_comandi_in_viaggio.last_changed, 0) > ns.ts + 0.05
+                    and ns.ts < r[letta | int] < qc5_ora_dello_scadere | float(0) -%}
+              {%- set spente = [as_timestamp(states.input_boolean.vmc_master_spia_velocita_0.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_1.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_2.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_3.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_4.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_notturna.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_freecooling.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_iperventilazione.last_changed, 0)] | max -%}
+              {%- set nr = namespace(prima=0, altra=false) -%}
+              {%- for t in r -%}
+                {%- if t < ns.ts and t > nr.prima -%}{%- set nr.prima = t -%}{%- endif -%}
+                {%- if loop.index0 != ns.i and ns.ts < t <= spente + 0.05 -%}{%- set nr.altra = true -%}{%- endif -%}
+              {%- endfor -%}
+              {%- set ripristino_confermato = ns.i >= 0 and letta in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                    and is_state('input_boolean.vmc_master_spia_velocita_0', 'off') and is_state('input_boolean.vmc_master_spia_velocita_1', 'off') and is_state('input_boolean.vmc_master_spia_velocita_2', 'off') and is_state('input_boolean.vmc_master_spia_velocita_3', 'off') and is_state('input_boolean.vmc_master_spia_velocita_4', 'off') and is_state('input_boolean.vmc_master_spia_velocita_notturna', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling', 'off') and is_state('input_boolean.vmc_master_spia_velocita_iperventilazione', 'off')
+                    and -0.05 <= spente - ns.ts <= 4.15 and nr.prima > 0 and r[ns.i] == nr.prima and not nr.altra
+                    and spente + 0.05 < r[letta | int] < qc5_ora_dello_scadere | float(0) -%}
+              {{ ('0000' ~ ns.i) if ns.i >= 0 and ('0000' ~ ns.i) != letta and r[ns.i] < ns.ts and not eseguito_senza_cambio and not ripristino_confermato and (as_timestamp(now()) - ns.ts) < 12 else letta }}
             {%- endif -%}
           qc5_letta_allo_scadere: "{{ (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] }}"   # 10.3.15 GIRO 12 (QC5 A): VELOCITA' LETTA ALLO SCADERE
         alias: >-
           Punto QC5, scelta A (variabile «qc5» qui sopra): velocità allo scadere dell'attesa dell'avvio del Δ Temp., del Lim.
           Δ Punto di Rugiada, degli Inquinanti o dell'Umidità: l'ultimo comando o tasto della finestra Telecomando mandato
-          fino allo scadere e non ancora letto (eseguito dalla VMC o ancora in viaggio, al massimo 12 s dall'invio),
+          fino allo scadere e non ancora letto (eseguito dalla VMC o ancora in viaggio, al massimo 12 s dall'invio; non
+          quello che il Registro ha già tolto dal viaggio, eseguito con la VMC già alla sua velocità, se un'altra velocità
+          è stata letta dopo l'invio e prima dello scadere, né il comando del ripristino del Black-Out confermato dalla
+          VMC con la scelta letta dopo la conferma e prima dello scadere),
           altrimenti la velocità letta allo scadere. È la velocità in uso all'avvio: una velocità scelta dopo lo scadere
           (dall'App o dal telecomando della VMC, o un tasto della finestra Telecomando) conta dopo l'avvio [Foglio Logiche
           A27 N.B.]
@@ -7716,7 +7740,12 @@ actions:
           Ultimo comando mandato alla VMC (tasto della finestra Telecomando o comando dell'automazione; la Velocità 0 della
           finestra Telecomando conta come ultimo comando anche se scelta nello stesso decimo di secondo di un comando
           dell'automazione) diverso dalla velocità letta e non ancora letto dopo l'invio (in viaggio verso una VMC lenta):
-          rilettura ogni 2 s finché la VMC lo esegue, al massimo 12 s dall'invio; allo scadere dell'attesa della fine di
+          rilettura ogni 2 s finché la VMC lo esegue, al massimo 12 s dall'invio (non si aspetta un comando o un tasto che
+          il Registro ha già tolto dal viaggio perché eseguito con la VMC già alla sua velocità, se dopo l'invio è stata
+          letta un'altra velocità, per esempio il ripristino del Black-Out e poi una scelta dall'App: la VMC lo ha già
+          eseguito e aspettarlo fermava fino a 12 s gli eventi in coda; né il comando del ripristino del Black-Out che
+          la VMC ha confermato, quando la memoria del Black-Out si è spenta prima della scelta, anche con il tempo di
+          risposta della VMC non ancora noto) [Foglio Logiche A23, A27 N.B.]; allo scadere dell'attesa della fine di
           un'allerta (Δ Temp., Lim. Δ Punto di Rugiada, Umidità partita da Velocità 0) non conta il tasto della finestra
           Telecomando con la velocità dell'allerta (Velocità 1 del Δ Temp.; Velocità 0 del Lim. Δ Punto di Rugiada e, con
           gli Inquinanti in corso, anche la loro Velocità 1; velocità di avvio dell'Umidità) premuto nello stesso decimo di
@@ -7749,7 +7778,7 @@ actions:
         repeat:
           while:
             - condition: template
-              value_template: >-                                                # 10.3.15 (PUNTO 7): TASTO DELLA VELOCITA' DELL'ALLERTA NELLO STESSO DECIMO DELLA RILETTURA ALLO SCADERE DELL'ATTESA DELLA FINE ALLERTA: NON SI ASPETTA; 10.3.15 GIRO 2 (PUNTO 8): TASTO VELOCITA' 0 NELLO STESSO ISTANTE DELL'AVVIO DI INQUINANTI O UMIDITA' CON LA VMC IN MOTO: NON SI ASPETTA; 10.3.15 (GIRO 2, PUNTO 4): MEMORIA DELLA SCELTA DEL Δ TEMP. E DEL LIM. Δ PDR: IL COMANDO DELL'ALLERTA NON SI ASPETTA; 10.3.15 GIRO 8 (G5): MEMORIA DELL'UMIDITA' DI UNA VELOCITA' DIVERSA DA 0 SCELTA DALL'UTENTE E LETTA DOPO L'INVIO DEL COMANDO: IL COMANDO NON SI ASPETTA (PRIMA SI ASPETTAVA FINO A 12 SECONDI IL COMANDO D'AVVIO MAI LETTO E LA VELOCITA' 0 SCELTA INTANTO FACEVA CADERE L'EVENTO: LA SCELTA TENUTA 4 SECONDI NON SI MEMORIZZAVA E LA VMC RIPARTIVA)
+              value_template: >-                                                # 10.3.15 GIRO 17: UN COMANDO GIA' TOLTO DAL VIAGGIO DAL REGISTRO (ESEGUITO CON LA VMC GIA' A QUELLA VELOCITA', PER ESEMPIO IL RIPRISTINO DEL BLACK-OUT, POI UNA SCELTA DALL'APP) NON SI ASPETTA: PRIMA OGNI EVENTO CON UN'ATTESA ASPETTAVA FINO A 12 SECONDI DALL'INVIO E BLOCCAVA LA CODA; NEMMENO IL COMANDO DEL RIPRISTINO DEL BLACK-OUT CONFERMATO DALLA VMC (ANCHE CON IL TEMPO DI RISPOSTA DELLA VMC NON ANCORA NOTO); 10.3.15 (PUNTO 7): TASTO DELLA VELOCITA' DELL'ALLERTA NELLO STESSO DECIMO DELLA RILETTURA ALLO SCADERE DELL'ATTESA DELLA FINE ALLERTA: NON SI ASPETTA; 10.3.15 GIRO 2 (PUNTO 8): TASTO VELOCITA' 0 NELLO STESSO ISTANTE DELL'AVVIO DI INQUINANTI O UMIDITA' CON LA VMC IN MOTO: NON SI ASPETTA; 10.3.15 (GIRO 2, PUNTO 4): MEMORIA DELLA SCELTA DEL Δ TEMP. E DEL LIM. Δ PDR: IL COMANDO DELL'ALLERTA NON SI ASPETTA; 10.3.15 GIRO 8 (G5): MEMORIA DELL'UMIDITA' DI UNA VELOCITA' DIVERSA DA 0 SCELTA DALL'UTENTE E LETTA DOPO L'INVIO DEL COMANDO: IL COMANDO NON SI ASPETTA (PRIMA SI ASPETTAVA FINO A 12 SECONDI IL COMANDO D'AVVIO MAI LETTO E LA VELOCITA' 0 SCELTA INTANTO FACEVA CADERE L'EVENTO: LA SCELTA TENUTA 4 SECONDI NON SI MEMORIZZAVA E LA VMC RIPARTIVA)
                 {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
                 {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
@@ -7801,7 +7830,25 @@ actions:
                       or (letta != '00000' and evento in ['umidita_velocita_1', 'umidita_velocita_2', 'umidita_velocita_3', 'umidita_velocita_4', 'umidita_velocita_notturna', 'umidita_velocita_iperventilazione', 'umidita_velocita_free_cooling']) -%}
                 {%- set scelta_letta_dopo_il_comando = memoria_della_scelta and scelta[2] == 'lettura' and scelta[0] == letta
                       and (scelta[1] | float(0)) > ns.ts -%}
-                {{ repeat.index <= 6 and ns.i >= 0 and ('0000' ~ ns.i) != letta and r[ns.i] < ns.ts
+                {%- set nv = namespace(in_viaggio=false) -%}
+                {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
+                  {%- set x = e.split('@') -%}
+                  {%- if x | length in [2, 3] and x[0] == (ns.i | string) and ((x[1] | float(0)) - ns.ts) | abs < 0.05 -%}{%- set nv.in_viaggio = true -%}{%- endif -%}
+                {%- endfor -%}
+                {%- set eseguito_senza_cambio = ns.i >= 0 and not nv.in_viaggio and letta in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                      and as_timestamp(states.input_text.vmc_master_comandi_in_viaggio.last_changed, 0) > ns.ts + 0.05
+                      and ns.ts < r[letta | int] -%}
+                {%- set spente = [as_timestamp(states.input_boolean.vmc_master_spia_velocita_0.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_1.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_2.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_3.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_4.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_notturna.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_freecooling.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_iperventilazione.last_changed, 0)] | max -%}
+                {%- set nr = namespace(prima=0, altra=false) -%}
+                {%- for t in r -%}
+                  {%- if t < ns.ts and t > nr.prima -%}{%- set nr.prima = t -%}{%- endif -%}
+                  {%- if loop.index0 != ns.i and ns.ts < t <= spente + 0.05 -%}{%- set nr.altra = true -%}{%- endif -%}
+                {%- endfor -%}
+                {%- set ripristino_confermato = ns.i >= 0 and letta in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                      and is_state('input_boolean.vmc_master_spia_velocita_0', 'off') and is_state('input_boolean.vmc_master_spia_velocita_1', 'off') and is_state('input_boolean.vmc_master_spia_velocita_2', 'off') and is_state('input_boolean.vmc_master_spia_velocita_3', 'off') and is_state('input_boolean.vmc_master_spia_velocita_4', 'off') and is_state('input_boolean.vmc_master_spia_velocita_notturna', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling', 'off') and is_state('input_boolean.vmc_master_spia_velocita_iperventilazione', 'off')
+                      and -0.05 <= spente - ns.ts <= 4.15 and nr.prima > 0 and r[ns.i] == nr.prima and not nr.altra
+                      and spente + 0.05 < r[letta | int] -%}
+                {{ repeat.index <= 6 and ns.i >= 0 and ('0000' ~ ns.i) != letta and r[ns.i] < ns.ts and not eseguito_senza_cambio and not ripristino_confermato
                 and (as_timestamp(now()) - ns.ts) < 12 and not scelta_letta_dopo_il_comando
                 and states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line' }}
           sequence:

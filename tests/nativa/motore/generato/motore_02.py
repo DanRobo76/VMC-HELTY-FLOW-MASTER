@@ -57,18 +57,18 @@ from .motore_01 import (
     k0774, k0822,
 )
 from .motore_03 import (
-    s0327, s0331, s0332, s0333, s0334, s0342, s0344, s0352, s0360, s0368,
-    s0376, s0405, s0413, s0421, s0429, s0430, s0438, s0443, s0451, s0456,
-    s0463, s0470, s0477, s0484, s0494, s0504, s0514, s0524, s0532, s0539,
-    s0546, s0549, s0558, s0559, s0563, s0602, s0603, s0604, s0607, s0617,
-    s0618, s0628, s0629,
+    s0326, s0327, s0331, s0332, s0333, s0334, s0342, s0344, s0352, s0360,
+    s0368, s0376, s0405, s0413, s0421, s0429, s0430, s0438, s0443, s0451,
+    s0456, s0463, s0470, s0477, s0484, s0494, s0504, s0514, s0524, s0532,
+    s0539, s0546, s0549, s0558, s0559, s0563, s0602, s0603, s0604, s0607,
+    s0617, s0618, s0628,
 )
 from .motore_04 import (
-    s0639, s0640, s0650, s0651, s0661, s0662, s0672, s0673, s0700, s0701,
-    s0706, s0711, s0724, s0729, s0730, s0737, s0738, s0745, s0746, s0753,
-    s0754, s0761, s0762, s0769, s0770, s0777, s0778, s0785, s0786, s0793,
-    s0794, s0801, s0802, s0809, s0810, s0817, s0818, s0825, s0826, s0833,
-    s0834, s0841, s0842, s0843, s0844, s0845, s0846, s0921,
+    s0629, s0639, s0640, s0650, s0651, s0661, s0662, s0672, s0673, s0700,
+    s0701, s0706, s0711, s0724, s0729, s0730, s0737, s0738, s0745, s0746,
+    s0753, s0754, s0761, s0762, s0769, s0770, s0777, s0778, s0785, s0786,
+    s0793, s0794, s0801, s0802, s0809, s0810, s0817, s0818, s0825, s0826,
+    s0833, s0834, s0841, s0842, s0843, s0844, s0845, s0846, s0921,
 )
 from .motore_05 import (
     s0997, s1099, s1110, s1112, s1114, s1116, s1118, s1120, s1139,
@@ -1334,7 +1334,7 @@ async def s0096(r):
     c, V = r.c, r.V
     r.variabili({'qc5_ora_dello_scadere': Modello(M.m0490)}, alias="Punto QC5 (si sceglie QUI, variabile «qc5»): ora dello scadere dell'attesa (inizio della rilettura). Con «qc5» = 'A' (proposta) un tasto della finestra Telecomando premuto dopo lo scadere dell'attesa dell'avvio del Δ Temp., del Lim. Δ Punto di Rugiada, dell'Umidità o degli Inquinanti partiti da Velocità 0, o di una memoria del Δ Temp. o del Lim. Δ Punto di Rugiada, mentre la rilettura aspetta che la VMC esegua il comando o il tasto mandato prima, conta nella fase in cui è premuto (dopo l'avvio o dopo la memoria): se ha la velocità che l'allerta impone non cambia nulla, la rilettura aspetta solo l'ultimo comando o tasto mandato fino allo scadere e l'evento decide con quella velocità; un tasto di un'altra velocità si aspetta come prima (l'allerta manderebbe il suo comando dopo il tasto e il tasto si perderebbe): l'evento decide con la velocità del tasto, che a fine allerta torna come una velocità scelta durante l'allerta [Foglio Logiche A27 N.B.: le attese hanno durata fissa, «CONTA L'ULTIMO TASTO PREMUTO»]. Con 'B' (0, come prima) la rilettura aspetta anche il tasto premuto dopo lo scadere, che conta ancora nell'attesa. Allo scadere dell'attesa della fine allerta il tasto con la velocità dell'allerta premuto dopo lo scadere non si aspetta: il ripristino parte con la velocità letta senza il tasto e il Rimando della Scelta rimanda il tasto quando il ripristino è arrivato (conta dopo il ripristino); lo stesso per la Velocità 0 premuta dopo lo scadere dell'attesa dell'avvio dell'Umidità (conta dopo l'avvio)")
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, continua_se_errore=True, alias='Rilettura immediata della velocità')
-    r.variabili({'qc5_velocita_allo_scadere': Modello(M.m0491), 'qc5_letta_allo_scadere': Modello(M.m0492)}, alias="Punto QC5, scelta A (variabile «qc5» qui sopra): velocità allo scadere dell'attesa dell'avvio del Δ Temp., del Lim. Δ Punto di Rugiada, degli Inquinanti o dell'Umidità: l'ultimo comando o tasto della finestra Telecomando mandato fino allo scadere e non ancora letto (eseguito dalla VMC o ancora in viaggio, al massimo 12 s dall'invio), altrimenti la velocità letta allo scadere. È la velocità in uso all'avvio: una velocità scelta dopo lo scadere (dall'App o dal telecomando della VMC, o un tasto della finestra Telecomando) conta dopo l'avvio [Foglio Logiche A27 N.B.]")
+    r.variabili({'qc5_velocita_allo_scadere': Modello(M.m0491), 'qc5_letta_allo_scadere': Modello(M.m0492)}, alias="Punto QC5, scelta A (variabile «qc5» qui sopra): velocità allo scadere dell'attesa dell'avvio del Δ Temp., del Lim. Δ Punto di Rugiada, degli Inquinanti o dell'Umidità: l'ultimo comando o tasto della finestra Telecomando mandato fino allo scadere e non ancora letto (eseguito dalla VMC o ancora in viaggio, al massimo 12 s dall'invio; non quello che il Registro ha già tolto dal viaggio, eseguito con la VMC già alla sua velocità, se un'altra velocità è stata letta dopo l'invio e prima dello scadere, né il comando del ripristino del Black-Out confermato dalla VMC con la scelta letta dopo la conferma e prima dello scadere), altrimenti la velocità letta allo scadere. È la velocità in uso all'avvio: una velocità scelta dopo lo scadere (dall'App o dal telecomando della VMC, o un tasto della finestra Telecomando) conta dopo l'avvio [Foglio Logiche A27 N.B.]")
     r.verifica()
     await r.ripeti_mentre(s0097, (k0098, ))
     await r.attendi(M.m0427, timeout=timedelta(days=0, seconds=2, microseconds=0), alias="Lettura nuova arrivata all'Ultima Lettura Valida (da cui dipende lo Status Ventilazione)")
@@ -3352,11 +3352,3 @@ async def s0325(r):
     c, V = r.c, r.V
     r.verifica()
     raise Ferma("Velocità 1 dell'allerta Umidità con la Free sospesa mantenuta [Nota 3]: la ripresa Free resta in attesa")
-
-
-async def s0326(r):
-    # automazione Automazione VMC Master > 10 choose 49 > 3 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
-    r.verifica()
-    raise Ferma("Velocità scelta dall'utente durante l'allerta PdR mantenuta")
