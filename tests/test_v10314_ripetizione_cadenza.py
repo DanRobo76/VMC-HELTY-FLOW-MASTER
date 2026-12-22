@@ -75,6 +75,43 @@ ORA_INVIO_COMANDO = {"ora_invio_comando": ORA_INVIO, ESITO: {}}
 ATTESA_3 = {"delay": {"hours": 0, "minutes": 0, "seconds": _attesa_nuova(3), "milliseconds": 0}}
 ATTESA_4 = {"delay": {"hours": 0, "minutes": 0, "seconds": _attesa_nuova(4), "milliseconds": 0}}
 
+# 10.3.15 giro 13 (Foglio A23: il ripristino finisce quando la VMC lo conferma): nei 30 cicli «Ripristino dopo il
+# Black-Out: ripete il comando...» degli 8 rami l'ultimo passo del giro non è più la «delay» del tempo che manca a
+# 4,05 s ma un «wait_template» con la stessa condizione dell'until e come timeout lo stesso tempo che manca a 4,05 s
+# (continue_on_timeout): con la conferma letta (o la scelta dell'utente) il giro finisce subito e la memoria del
+# Black-Out si spegne; senza conferma il giro resta di 4,05 s, come prima. Forma nuova dell'ultimo passo accettata
+# qui sotto (_attesa_della_conferma) e contata (30 cicli nell'automazione, nessuno negli script).
+ALIAS_CONFERMA = "Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma"
+
+
+def _e_attesa_della_conferma(passo: Any) -> bool:
+    """L'ultimo passo dei 30 cicli del ripristino dopo il Black-Out (10.3.15 giro 13): ``wait_template`` con il
+    timeout del tempo che manca a 4,05 s dall'invio, che finisce appena vale la condizione dell'until."""
+    return (isinstance(passo, dict) and set(passo) == {"alias", "wait_template", "timeout", "continue_on_timeout"}
+            and str(passo["alias"]).startswith(ALIAS_CONFERMA) and passo["continue_on_timeout"] is True
+            and isinstance(passo["timeout"], dict))
+
+
+ALIAS_ATTESA_DELLA_CONFERMA = (ALIAS_CONFERMA + " il ripristino o l'utente sceglie un'altra velocità (la memoria del "
+                                              "Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+
+
+def attesa_della_conferma(ripeti: dict) -> dict:
+    """L'ultimo passo di un ciclo del ripristino dopo il Black-Out (10.3.15 giro 13), per i test che controllano i
+    cicli passo per passo: la condizione dell'until e il tempo che manca a 4,05 s."""
+    (fine,) = ripeti["until"]
+    return {"alias": ALIAS_ATTESA_DELLA_CONFERMA, "wait_template": fine["value_template"],
+            "timeout": dict(ATTESA_3["delay"]), "continue_on_timeout": True}
+
+
+def _attesa_del_giro(passo: Any) -> dict | None:
+    """I tempi dell'attesa finale del giro: la «delay» o il timeout dell'attesa della conferma (giro 13)."""
+    if isinstance(passo, dict) and "delay" in passo:
+        return passo["delay"]
+    if _e_attesa_della_conferma(passo):
+        return passo["timeout"]
+    return None
+
 
 def rilettura_se_arrivato(passo: Any) -> list[Any]:
     """Il passo della forma nuova con l'attesa di 1 s e la rilettura solo con il comando arrivato alla VMC: controlla
@@ -138,7 +175,7 @@ def _coda_vecchia(passi: list[Any]) -> bool:
 
 def _coda_nuova(passi: list[Any]) -> bool:
     """«se il comando è arrivato: 1 s → rilettura» → attesa (forma nuova)."""
-    if len(passi) < 3 or not isinstance(passi[-2], dict) or "if" not in passi[-2] or "delay" not in passi[-1]:
+    if len(passi) < 3 or not isinstance(passi[-2], dict) or "if" not in passi[-2] or _attesa_del_giro(passi[-1]) is None:
         return False
     dentro = passi[-2].get("then") or []
     return len(dentro) == 2 and _e_attesa_di(dentro[0], 1) and _e_rilettura(dentro[1])
@@ -164,7 +201,7 @@ def _cicli(nodo: Any):
 
 def _attesa_finale(ripeti: dict) -> int:
     """I secondi dell'attesa dopo la rilettura (3 o 4: quelli di prima o quelli del giro scritto nel modello)."""
-    secondi = _senza_aggiunti(ripeti["sequence"])[-1]["delay"]["seconds"]
+    secondi = _attesa_del_giro(_senza_aggiunti(ripeti["sequence"])[-1])["seconds"]
     if isinstance(secondi, int):
         return secondi
     return {"4.05": 3, "5.05": 4}[re.match(r"\{\{ \[0, (\d\.\d\d) - ", secondi).group(1)]
@@ -184,16 +221,18 @@ def _comandi(nodo: Any):
 
 # ------------------------------------------------------------------ forma dei cicli (package e motore nativo)
 # 10.3.15 giro 10 (QF4 = A, D-F6): +8, cicli e comandi: il ciclo della velocità di fine allerta (226 comandi in 220 cicli) negli 8 rami del ripristino dopo il Black-Out
-@pytest.mark.parametrize(("nome", "attese", "comandi"), [("vmc_master_automazione.txt", {3: 184, 4: 36}, 226),
-                                                         ("vmc_master.yaml", {3: 360}, 360)])
-def test_forma_di_tutti_i_cicli_del_package(nome: str, attese: dict[int, int], comandi: int) -> None:
+# 10.3.15 giro 13 (A23): 30 cicli del ripristino con l'attesa della conferma come ultimo passo (stessi cicli e comandi)
+@pytest.mark.parametrize(("nome", "attese", "comandi", "conferme"),
+                         [("vmc_master_automazione.txt", {3: 184, 4: 36}, 226, 30),
+                          ("vmc_master.yaml", {3: 360}, 360, 0)])
+def test_forma_di_tutti_i_cicli_del_package(nome: str, attese: dict[int, int], comandi: int, conferme: int) -> None:
     """Ogni ciclo memorizza l'ora d'inizio del giro e azzera l'esito del comando come primo passo, ogni comando del
     giro ne mette la risposta nell'esito, l'attesa di 1 s e la rilettura si fanno solo con il comando arrivato e
     l'attesa finale è solo il tempo che manca a 4,05 s (5,05 s); nient'altro cambia (comando, 1 s, rilettura,
     until). 218 comandi nei 212 cicli dell'automazione: in 5 cicli i comandi sono nei rami di un ``if``."""
     cicli = list(_cicli(_file(nome)))
     conta: dict[int, int] = {}
-    contati = 0
+    contati = attese_della_conferma = 0
     for ripeti in cicli:
         passi = _senza_aggiunti(ripeti["sequence"])
         assert _coda_nuova(passi), passi[-3:]
@@ -208,8 +247,16 @@ def test_forma_di_tutti_i_cicli_del_package(nome: str, attese: dict[int, int], c
         se = passi[-2]
         rilettura_se_arrivato(se)
         assert giro in se["alias"]
-        assert passi[-1] == {"delay": {"hours": 0, "minutes": 0, "seconds": _attesa_nuova(secondi),
-                                       "milliseconds": 0}} or passi[-1] == {"delay": {"seconds": _attesa_nuova(secondi)}}
+        if _e_attesa_della_conferma(passi[-1]):
+            # 10.3.15 giro 13: attesa della conferma (stessa condizione dell'until, stesso tempo che manca a 4,05 s)
+            assert secondi == 3 and [{"condition": "template", "value_template": passi[-1]["wait_template"]}] == \
+                ripeti["until"], passi[-1]
+            assert passi[-1]["timeout"] == {"hours": 0, "minutes": 0, "seconds": _attesa_nuova(secondi),
+                                            "milliseconds": 0}
+            attese_della_conferma += 1
+        else:
+            assert passi[-1] == {"delay": {"hours": 0, "minutes": 0, "seconds": _attesa_nuova(secondi),
+                                           "milliseconds": 0}} or passi[-1] == {"delay": {"seconds": _attesa_nuova(secondi)}}
         trovati = list(_comandi(passi[1:-2]))
         assert trovati and all(azione.get("response_variable") == ESITO for azione in trovati), trovati
         contati += len(trovati)
@@ -218,6 +265,7 @@ def test_forma_di_tutti_i_cicli_del_package(nome: str, attese: dict[int, int], c
         assert str(ripeti).count(ESITO) == 2 + len(trovati)
     assert conta == attese
     assert contati == comandi
+    assert attese_della_conferma == conferme
 
 
 def _corpi_nativi() -> tuple[dict[str, str], list[str]]:
@@ -253,7 +301,7 @@ def test_forma_dei_corpi_del_motore_nativo() -> None:
     variabile = (f"r.variabili({{'ora_invio_comando': Modello(M.{_modello(ORA_INVIO).__name__}), "
                  f"'{ESITO}': {{}}}}, alias=")
     conta: dict[int, int] = {}
-    risposte = rimando = 0
+    risposte = rimando = conferme = 0
     for nome in chiamati:
         corpo = corpi[nome]
         if "'ora_invio_comando'" not in corpo:
@@ -269,6 +317,15 @@ def test_forma_dei_corpi_del_motore_nativo() -> None:
             righe = righe[:-1]
         fine = re.fullmatch(r"await r\.pausa\(\{(?:'hours': 0, 'minutes': 0, )?'seconds': Modello\(M\.(m\d+)\)"
                             r"(?:, 'milliseconds': 0)?\}\)", righe[-1])
+        # 10.3.15 giro 13 (A23): nei 30 corpi del ripristino dopo il Black-Out l'attesa finale è l'attesa della conferma
+        # (``r.attendi`` con il modello dell'until e il timeout del tempo che manca a 4,05 s)
+        conferma = re.fullmatch(r"await r\.attendi\(M\.(m\d+), timeout=\{'hours': 0, 'minutes': 0, 'seconds': "
+                                r"Modello\(M\.(m\d+)\), 'milliseconds': 0\}, alias=\"(.*)\"\)", righe[-1])
+        if conferma is not None:
+            assert conferma.group(3).startswith(ALIAS_CONFERMA), (nome, righe[-1])
+            sorgente = getattr(getattr(modelli_nativi, conferma.group(1)), "sorgente", "")
+            assert "is_state('binary_sensor.vmc_master_black_out_rilevato', 'on')" in sorgente, (nome, sorgente)
+            fine, conferme = re.fullmatch(r".*'seconds': Modello\(M\.(m\d+)\).*", righe[-1]), conferme + 1
         assert fine is not None and fine.group(1) in nomi, (nome, righe[-1])
         prova, sotto = righe[-3], re.fullmatch(r"await r\.sotto\((s\d+)\)", righe[-2])
         assert sotto is not None and re.fullmatch(r"if r\.prova\(\((k\d+), \)\):", prova), (nome, righe[-3:])
@@ -296,6 +353,8 @@ def test_forma_dei_corpi_del_motore_nativo() -> None:
     # 10.3.15 giro 10 (QF4 = A, D-F6): +8, i corpi del ciclo della velocità di fine allerta (attesa finale fino a 4,05 s) negli 8 rami del ripristino dopo il Black-Out
     assert conta == {3: 544, 4: 36}
     assert rimando == 1
+    # 10.3.15 giro 13 (A23): i 30 corpi del ripristino con l'attesa della conferma
+    assert conferme == 30
     # ogni comando dei giri (anche nei rami di un if, in corpi a parte) dà la risposta all'esito
     tutti = "\n".join(_tutti_i_moduli())
     assert tutti.count(f"risposta='{ESITO}'") >= risposte > 0
