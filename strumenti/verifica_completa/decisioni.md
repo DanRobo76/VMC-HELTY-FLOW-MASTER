@@ -469,3 +469,9 @@ e F|QF3_A S/CONG/D30/prima: **533 da sbagliato a giusto, 0 da giusto a sbagliato
   per il ritardo della ripetizione (383 `F|S|CONG|...|D30|...|4.4-9.0`).
 - **_sposta, chiave arrotondata al millesimo**: 155,1 + 3,7 = 158,79999999999998 e la scelta a 158,8 sono pari (24
   `F|C|CONG|s0|L3.7|D60|V1|card_u|1|155.1-160.7` di g13-f2).
+- **Classe G, situazione di QG2 solo con l'arresto ancora in attesa al riaccendere** (proposta di g14-g,
+  `g14-g-scratch/proposta_modello_g.diff`, applicata qui: `modello_g._qg2_situazione`): se il comando d'arresto
+  (Velocita' 0, o 0/1 con «SALVO INQUINANTI») e' partito prima del riaccendere, l'interruttore era ancora spento quando
+  e' partito: vale G_COMANDA, senza domanda (A27; la lettura B di QG2 parla dell'arresto «che aspettava»). Grezzi
+  rivalutati: 199 del campione g13-mod (codice 6c7d9be) e 2.854 del campione di g14-g (codice a430692) da sbagliato a
+  giusto (tutti «QG2 scelta B»), 150 di g11-mod giusti e giusti, nessun giusto peggiorato.
