@@ -12059,7 +12059,7 @@ actions:
           or trigger.id == 'spia_umidita_off' }}
     then:
       - variables:
-          velocita_tenuta: >-
+          velocita_tenuta: >-                                                   # 10.3.15 GIRO 11 (XAT|967): PRIMA LA VELOCITA' MEMORIZZATA DELL'UMIDITA' SI MANDAVA QUI ANCHE QUANDO IL RIPRISTINO DI FINE UMIDITA' LA RIMANDA (COMANDO RIDONDANTE DOPO LA CONFERMA)
             {%- set chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
             {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
             {%- set codici = {'Velocità 0': '00000', 'Velocità 1': '00001', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006', 'Free Cooling': '00007'} -%}
@@ -12102,7 +12102,20 @@ actions:
                 {%- set x = e.split('@') -%}
                 {%- if x | length == 2 and x[0] in ['0', '1', '2', '3', '4', '5', '6', '7'] and nomi[x[0] | int] not in allerta and ts > x[1] | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = x[0] | int -%}{%- set ns.t = x[1] | float(0) -%}{%- endif -%}
               {%- endfor -%}
-              {%- if ns.i < 0 and evento == 'spia_umidita_off' and ts >= fine -%}{%- set ns.i = ns.mem -%}{%- endif -%}
+              {%- if ns.i < 0 and evento == 'spia_umidita_off' and ts >= fine -%}
+                {%- set t0 = as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) -%}
+                {%- set nomi_avvio = ['Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cool./Heat.'] -%}
+                {%- set nm = namespace(moto=false) -%}
+                {%- for m in memorie[1:] -%}
+                  {%- if m is not none and as_timestamp(m.last_changed, 0) >= t0 - 1
+                        and (nomi_avvio[loop.index0] == avvio or (r | length == 8 and r[loop.index] | float(0) < t0)
+                        or (c | length == 8 and (c[loop.index] | float(0) - t0) | abs <= 1)
+                        or (loop.index0 == 6 and (as_timestamp(m.last_changed, 0) - t0) | abs <= 1)) -%}
+                    {%- set nm.moto = true -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- if not (lettura == avvio and ns.mem > 0 and not nm.moto and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'off')) -%}{%- set ns.i = ns.mem -%}{%- endif -%}
+              {%- endif -%}
               {%- if ns.i >= 0 and nomi[ns.i] not in allerta and nomi[ns.i] != 'Velocità 0'
                     and not (evento != 'spia_umidita_off'
                     and is_state('input_boolean.vmc_master_spia_velocita_' ~ chiavi[ns.i] ~ '_un_solo_avvio', 'on')) -%}
@@ -12127,7 +12140,9 @@ actions:
           Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine:
           l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo
           ma prima che la VMC esegua la velocità dell'allerta), mandata dal Rimando dopo la fine o ancora in viaggio verso
-          la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata; se non c'è nemmeno quella, il tasto della
+          la VMC; per l'Umidità, se non ce n'è, la velocità memorizzata (non se la VMC è alla velocità di avvio dell'Umidità
+          partita da Velocità 0, la memoria non è dell'Umidità partita in moto e il ripristino qui sotto la rimanda comunque:
+          prima partiva due volte, la seconda con la VMC già a quella velocità); se non c'è nemmeno quella, il tasto della
           finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto (anche senza
           letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità dell'allerta (per l'Umidità alla velocità che tiene: quella di avvio se è partita da
           Velocità 0, altrimenti la velocità memorizzata, anche la Velocità 0 memorizzata; il tasto della Velocità 0 solo
@@ -33003,7 +33018,7 @@ actions:
               - spia_velocita_1_inquinanti_co2_voc
         sequence:
           - variables:
-              qc6_velocita_1_cambiata: >-                                       # 10.3.15 GIRO 8 (QC6 A, G3): PRIMA LA VELOCITA' 1 SCELTA CON LA VMC A UN'ALTRA VELOCITA' (O FERMA) TORNAVA ALLA MEMORIA DELL'AVVIO DA 0 E A FINE ALLERTA LA VMC SI FERMAVA
+              qc6_velocita_1_cambiata: >-                                       # 10.3.15 GIRO 8 (QC6 A, G3): PRIMA LA VELOCITA' 1 SCELTA CON LA VMC A UN'ALTRA VELOCITA' (O FERMA) TORNAVA ALLA MEMORIA DELL'AVVIO DA 0 E A FINE ALLERTA LA VMC SI FERMAVA; 10.3.15 GIRO 11 (QC6 TASTO DOPO TASTO): ANCHE UN TASTO PREMUTO PRIMA E MAI LETTO O UNA SCELTA CANCELLATA DAL COMANDO D'AVVIO IN VIAGGIO
                 {%- set qc6 = 'A' -%}
                 {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', ''] -%}
                 {%- set ts = s[1] | float(0) -%}
@@ -33020,8 +33035,18 @@ actions:
                 {%- for x in (r if r | length == 8 and c | length == 8 else []) -%}
                   {%- if loop.index0 != 1 and ts < x | float(0) < r[1] | float(0) and not (0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13) -%}{%- set nd.dopo = true -%}{%- endif -%}
                 {%- endfor -%}
+                {%- set inizio = as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0.last_changed, 0) | round(1) -%}
+                {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
+                  {%- set x = e.split('@') -%}
+                  {%- if x | length in [2, 3] and x[0] in ['0', '2', '3', '4', '5', '6', '7'] and [inizio, ns.t] | max < x[1] | float(0) < ts
+                        and not (c | length == 8 and (c[x[0] | int] | float(0) - x[1] | float(0)) | abs < 0.05) -%}{%- set nd.dopo = true -%}{%- endif -%}
+                {%- endfor -%}
+                {%- for x in (r if ns.v == 1 and r | length == 8 and c | length == 8 and 0 <= (r[1] | float(0) - c[1] | float(0)) <= 13 else []) -%}
+                  {%- if loop.index0 != 1 and inizio <= x | float(0) and c[1] | float(0) <= x | float(0) < r[1] | float(0)
+                        and not (0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13) -%}{%- set nd.dopo = true -%}{%- endif -%}
+                {%- endfor -%}
                 {{ qc6 == 'A' and s[0] == '00001' and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')
-                and ts >= (as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0.last_changed, 0) | round(1))
+                and ts >= inizio
                 and (ns.v >= 0 and ns.v != 1 or nd.dopo) }}
             alias: >-
               Punto QC6 (si sceglie QUI, variabile «qc6»; scelta A, proposta): Inquinanti partiti da Velocità 0, ultima
@@ -33029,7 +33054,10 @@ actions:
               velocità o ferma (l'ultimo passaggio letto o l'ultimo comando dell'automazione prima della scelta non è la
               Velocità 1: per esempio un'altra velocità scelta, memorizzata o no, o la Velocità 0 prima del riavvio; o una
               velocità scelta dall'utente letta fra la scelta della Velocità 1 e il suo passaggio, per esempio un tasto
-              premuto subito prima e ancora in viaggio, che la VMC esegue prima della Velocità 1) -> è
+              premuto subito prima e ancora in viaggio, che la VMC esegue prima della Velocità 1; o un tasto della finestra
+              Telecomando di un'altra velocità premuto dopo l'ultimo passaggio letto e prima della Velocità 1 e mai letto,
+              perché la VMC esegue i due tasti fra due letture; o una velocità scelta dall'utente e letta mentre il comando
+              d'avvio della Velocità 1 era in viaggio, che l'ha cancellata prima della scelta della Velocità 1) -> è
               una velocità cambiata: viene memorizzata e mantenuta anche a fine allerta; l'eccezione «non cambia nulla» vale
               solo con la VMC già a Velocità 1 (anche con il comando di avvio degli Inquinanti ancora in viaggio). Con «qc6» =
               'B' la Velocità 1 torna alla memoria dell'avvio da 0 (a fine allerta Velocità 0) [Foglio Logiche E6, E7 NOTA 1]
@@ -43869,6 +43897,42 @@ actions:
               - condition: template
                 value_template: "{{ is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and is_state('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'off') and states('input_select.vmc_master_speed_umidita') != 'Velocità 0' }}"
                 alias: Memoria «a fine allerta torna a 0» dell'avvio da Velocità 0 (non mantenuta) e velocità di avvio programmata diversa da 0
+              - condition: template
+                value_template: >-                                              # 10.3.15 GIRO 11 (G5, BORDO DEI 4 SECONDI): PRIMA LA VELOCITA' 0 SCELTA 4 SECONDI DOPO UN'ALTRA VELOCITA' LA CUI MEMORIA SCATTAVA NELLO STESSO DECIMO DEL TASTO 0 (MEMORIA SCARTATA) RIPORTAVA LA VMC ALLA VELOCITA' DI AVVIO E A FINE UMIDITA' LA VMC NON RESTAVA FERMA
+                  {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', ''] -%}
+                  {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
+                  {%- set codici_avvio = {'Velocità 1': [1], 'Velocità 2': [2], 'Velocità 3': [3], 'Velocità 4': [4], 'Iperventilazione': [5], 'Notturna': [6], 'Free Cool./Heat.': [1, 7]}.get(avvio, []) -%}
+                  {%- set t0 = as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) -%}
+                  {%- set ts = s[1] | float(0) -%}
+                  {%- set ns = namespace(t=0, i=-1) -%}
+                  {%- if s[0] == '00000' and r | length == 8 and c | length == 8 -%}
+                    {%- for x in r -%}
+                      {%- if loop.index0 != 0 and x | float(0) <= ts and (ns.t < x | float(0) or (ns.t == x | float(0) and ns.i in codici_avvio)) -%}{%- set ns.t = x | float(0) -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                  {%- if ns.i in codici_avvio and 0 <= (ns.t - c[ns.i] | float(0)) <= 13 -%}
+                    {%- set ca = c[ns.i] | float(0) -%}
+                    {%- set ta = ns.t -%}
+                    {%- set nc = namespace(t=0, i=-1) -%}
+                    {%- for x in r -%}
+                      {%- if loop.index0 != 0 and loop.index0 not in codici_avvio and ca <= x | float(0) < ta and x | float(0) > nc.t -%}{%- set nc.t = x | float(0) -%}{%- set nc.i = loop.index0 -%}{%- endif -%}
+                    {%- endfor -%}
+                    {%- if nc.i > 0 -%}{%- set ns.t = nc.t -%}{%- set ns.i = nc.i -%}{%- endif -%}
+                  {%- endif -%}
+                  {{ not (ns.i > 0 and ns.i not in codici_avvio and ns.t > t0
+                  and (ts - ns.t) | round(1) >= states('input_number.vmc_master_attesa_umidita_memoria') | int(4)
+                  and not (0 <= (ns.t - c[ns.i] | float(0)) <= 13)) }}
+                alias: >-
+                  Non se prima della Velocità 0 l'utente ha scelto durante l'Umidità un'altra velocità (diversa da quella di
+                  avvio, letta dopo l'avvio, non portata da un comando dell'automazione) e l'ha tenuta almeno il TIMING della
+                  memoria (dal suo passaggio letto alla scelta della Velocità 0), ma la sua memoria non è scattata (per
+                  esempio scattata nello stesso decimo del tasto 0 e scartata perché la velocità letta era già cambiata, o
+                  velocità letta mentre il comando di avvio dell'Umidità era ancora in viaggio e cancellata dal suo arrivo) ->
+                  la Velocità 0 viene memorizzata e la VMC resta ferma anche a fine Umidità [Foglio Logiche A21 «SE INVECE
+                  PRIMA SI SCEGLIE UNA VELOCITA' DIVERSA DA QUELLA DI AVVIO E LA SI TIENE ALMENO 4 SECONDI, LA VELOCITA' 0
+                  SCELTA DOPO VIENE MEMORIZZATA E LA VMC RESTA FERMA ANCHE A FINE UMIDITA'»]
             then:
               - action: input_boolean.turn_off
                 target:

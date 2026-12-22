@@ -110,8 +110,10 @@ from .traduci_jinja import NonTraducibile
 # 10.3.15 giro 10 (g10-c1): + 4 da m0413 (G2 nel Rimando della Scelta: variabile ``qc1_zero_all_inizio``, condizione e
 # due bersagli del passo nuovo; stessi 17 modelli instradati). Unione del giro 10 (g10-f: passo nuovo del ripristino
 # del Black-Out e D-F2): + 9 dopo m0478 (stessi 17 modelli instradati).
+# 10.3.15 giro 11 (g11-c): + 1 dopo m0888 (G5, bordo dei 4 secondi: condizione nuova del ramo «Umidità ON Vel. 0»;
+# stessi 17 modelli instradati).
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0417", "m0426", "m0430", "m0431", "m0436", "m0438", "m0440",
-              "m0461", "m0478", "m0888", "m1046", "m1050", "m1230"]
+              "m0461", "m0478", "m0888", "m1047", "m1051", "m1231"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
