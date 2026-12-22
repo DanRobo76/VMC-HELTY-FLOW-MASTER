@@ -3397,6 +3397,76 @@ triggers:
       service: vmc_master_velocita_1
     id: Black-Out Scelta Vel. 1
   - alias: >-
+      Velocità 0 scelta prima del Ripristino [comando Velocità 0 inviato dall'utente dalla finestra Telecomando: Home
+      Assistant sa chi lo ha premuto prima che la lettura cambi] (QF2 = A)
+    trigger: event
+    event_type: call_service
+    event_data:
+      domain: shell_command
+      service: vmc_master_velocita_0
+    id: Black-Out Scelta Vel. 0
+  - alias: >-
+      Velocità 2 scelta prima del Ripristino [comando Velocità 2 inviato dall'utente dalla finestra Telecomando: Home
+      Assistant sa chi lo ha premuto prima che la lettura cambi] (QF2 = A)
+    trigger: event
+    event_type: call_service
+    event_data:
+      domain: shell_command
+      service: vmc_master_velocita_2
+    id: Black-Out Scelta Vel. 2
+  - alias: >-
+      Velocità 3 scelta prima del Ripristino [comando Velocità 3 inviato dall'utente dalla finestra Telecomando: Home
+      Assistant sa chi lo ha premuto prima che la lettura cambi] (QF2 = A)
+    trigger: event
+    event_type: call_service
+    event_data:
+      domain: shell_command
+      service: vmc_master_velocita_3
+    id: Black-Out Scelta Vel. 3
+  - alias: >-
+      Velocità 4 scelta prima del Ripristino [comando Velocità 4 inviato dall'utente dalla finestra Telecomando: Home
+      Assistant sa chi lo ha premuto prima che la lettura cambi] (QF2 = A)
+    trigger: event
+    event_type: call_service
+    event_data:
+      domain: shell_command
+      service: vmc_master_velocita_4
+    id: Black-Out Scelta Vel. 4
+  - alias: >-
+      Iperventilazione scelta prima del Ripristino [comando Iperventilazione inviato dall'utente dalla finestra Telecomando: Home
+      Assistant sa chi lo ha premuto prima che la lettura cambi] (QF2 = A)
+    trigger: event
+    event_type: call_service
+    event_data:
+      domain: shell_command
+      service: vmc_master_iperventilazione
+    id: Black-Out Scelta Iperventilazione
+  - alias: >-
+      Notturna scelta prima del Ripristino [comando Notturna inviato dall'utente dalla finestra Telecomando: Home
+      Assistant sa chi lo ha premuto prima che la lettura cambi] (QF2 = A)
+    trigger: event
+    event_type: call_service
+    event_data:
+      domain: shell_command
+      service: vmc_master_notturna
+    id: Black-Out Scelta Notturna
+  - alias: >-
+      Velocità diversa dalla 1 scelta prima del Ripristino [velocità letta cambiata, anche alla prima lettura dopo la
+      riaccensione della VMC (la lettura interpretata conserva la velocità di prima del Black-Out): App o telecomando
+      della VMC] (QF2 = A)
+    trigger: state
+    entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato
+    not_from:
+      - unavailable
+      - unknown
+      - Non disponibile
+    not_to:
+      - unavailable
+      - unknown
+      - Non disponibile
+      - Velocità 1
+    id: Black-Out Scelta Lettura
+  - alias: >-
       Velocità 1 scelta prima del Ripristino [lettura della VMC passata a Velocità 1 da un'altra velocità letta
       (telecomando della VMC, finestra Telecomando o App), non dopo una lettura fallita]
     trigger: state
@@ -21953,35 +22023,70 @@ actions:
           CALENDARIO E' ON] 
       - conditions:
           - condition: trigger
-            id: Black-Out Scelta Vel. 1
+            id:
+              - Black-Out Scelta Vel. 0
+              - Black-Out Scelta Vel. 1
+              - Black-Out Scelta Vel. 2
+              - Black-Out Scelta Vel. 3
+              - Black-Out Scelta Vel. 4
+              - Black-Out Scelta Iperventilazione
+              - Black-Out Scelta Notturna
+              - Black-Out Scelta Lettura
         sequence:
           - alias: >-
-              Velocità 1 scelta dall'utente prima del ripristino: dalla finestra Telecomando (comando Velocità 1
-              inviato da un utente, subito, qualunque sia la velocità letta: Home Assistant vede subito il tasto, anche
-              se la lettura arriva dopo il ripristino) oppure lettura passata a Velocità 1 da un'altra velocità
-              letta (anche dall'App o dal telecomando della VMC; non dopo una lettura fallita), con la VMC ON-Line o già
-              letta prima che risulti ON-Line (come la tolleranza di 20 Secondi degli altri rami; il tasto della
-              finestra Telecomando vale anche prima, appena tornata la corrente, quando Home Assistant vede ancora la
-              VMC OFF-Line e non la legge ancora) e il ripristino di
-              un'altra velocità in attesa, o il ritorno della Fascia del Calendario in attesa (Spia Black-Out del
-              Calendario accesa) -> come per le altre velocità scelte prima del ripristino (rami «Black-Out Off» e
-              ritorno della Fascia): la velocità scelta resta, il ripristino non avviene e la Fascia non riparte, si
-              azzerano le memorie del Black-Out e le allerte in corso la trattano come una scelta fatta durante
-              l'allerta [Foglio Logiche A23]. Resta irriconoscibile solo la Velocità 1 scelta dall'App con la VMC già a
-              Velocità 1 (nessun comando da Home Assistant e nessun cambio di lettura)
+              Velocità scelta dall'utente prima del ripristino, riconosciuta subito (QF2 = A: con un'allerta in corso la
+              scelta è gestita subito dall'allerta, con il suo TIMING dalla scelta): dalla finestra Telecomando (comando
+              di una velocità inviato da un utente, subito, qualunque sia la velocità letta: Home Assistant vede subito
+              il tasto, anche se la lettura arriva dopo il ripristino; un tasto di una velocità diversa dalla 1 vale
+              solo con la VMC ON-Line o già letta dopo la riaccensione, perché premuto mentre la VMC è ancora senza
+              corrente il comando va perso: prima della lettura lo riconosce il cambio della velocità letta), oppure lettura passata a Velocità 1 da un'altra
+              velocità letta (anche dall'App o dal telecomando della VMC; non dopo una lettura fallita), oppure velocità
+              letta (interpretata, che conserva la velocità di prima del Black-Out) passata a una velocità diversa dalla
+              1, anche alla prima lettura dopo la riaccensione (non la velocità di un comando dell'automazione mandato
+              dopo l'ultima lettura riuscita prima dell'interruzione con un'allerta attiva: è il comando ripetuto
+              finché la VMC non lo esegue, punto QF6, come nei rami «Black-Out Off»; dopo un riavvio di Home Assistant
+              solo un cambio successivo all'ultimo passo del riallineamento), con la VMC ON-Line o già letta prima che
+              risulti ON-Line (come la tolleranza di 20 Secondi dei rami «Black-Out Off»; il tasto della finestra
+              Telecomando vale anche prima, appena tornata la corrente, quando Home Assistant vede ancora la VMC
+              OFF-Line e non la legge ancora) e il ripristino di un'altra velocità in attesa, o il ritorno della Fascia
+              del Calendario in attesa (Spia Black-Out del Calendario accesa) -> come per le velocità scelte prima del
+              ripristino riconosciute allo scadere (rami «Black-Out Off» e ritorno della Fascia): la velocità scelta
+              resta, il ripristino non avviene e la Fascia non riparte, si azzerano subito le memorie del Black-Out e
+              le allerte in corso, i cui trigger chiedono le spie del Black-Out spente, la trattano come una scelta
+              fatta durante l'allerta con il loro TIMING contato dalla scelta [Foglio Logiche A23, A27; punto QF2 = A].
+              Resta irriconoscibile solo la Velocità 1 scelta dall'App con la VMC già a Velocità 1 (nessun comando da
+              Home Assistant e nessun cambio di lettura)
             if:
               - condition: template
                 value_template: >-
                   {%- set da = trigger.from_state.state.split(',') if trigger.platform == 'state' and trigger.from_state is not none else [] -%}
                   {%- set a = trigger.to_state.state.split(',') if trigger.platform == 'state' and trigger.to_state is not none else [] -%}
-                  {{ ((trigger.platform == 'event' and trigger.event.context.user_id is not none)
-                      or (trigger.platform == 'state' and da | length > 1 and a | length > 1 and a[1] == '00001'
-                          and da[1] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007']))
+                  {%- set spie = {'00000': '0', '00001': '1', '00002': '2', '00003': '3', '00004': '4', '00005': 'iperventilazione', '00006': 'notturna', '00007': 'freecooling'} -%}
+                  {%- set codici_lettura = {'Velocità 0': '00000', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006', 'Free Cooling': '00007'} -%}
+                  {%- set codici_tasto = {'Black-Out Scelta Vel. 0': '00000', 'Black-Out Scelta Vel. 1': '00001', 'Black-Out Scelta Vel. 2': '00002', 'Black-Out Scelta Vel. 3': '00003', 'Black-Out Scelta Vel. 4': '00004', 'Black-Out Scelta Iperventilazione': '00005', 'Black-Out Scelta Notturna': '00006'} -%}
+                  {%- set x = codici_tasto.get(trigger.id, '') if trigger.platform == 'event' else (codici_lettura.get(trigger.to_state.state, '') if trigger.id == 'Black-Out Scelta Lettura' else ('00001' if a | length > 1 and a[1] == '00001' else '')) -%}
+                  {%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set inizio = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+                  {%- set k = (x | int(-1)) if x in spie and x != '00001' else -1 -%}
+                  {%- set att = namespace(n=0) -%}
+                  {%- for e in ['input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_co2_o_voc', 'input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'] -%}{%- if is_state(e, 'on') -%}{%- set att.n = att.n + 1 -%}{%- endif -%}{%- endfor -%}
+                  {{ x in spie
+                     and ((trigger.platform == 'event' and trigger.event.context.user_id is not none)
+                          or (trigger.id == 'Black-Out Scelta Vel. 1' and trigger.platform == 'state' and da | length > 1 and a | length > 1
+                              and da[1] in ['00000', '00002', '00003', '00004', '00005', '00006', '00007'])
+                          or (trigger.id == 'Black-Out Scelta Lettura' and trigger.platform == 'state' and trigger.from_state is not none
+                              and trigger.from_state.state != trigger.to_state.state
+                              and (fase is none or as_timestamp(trigger.to_state.last_changed) > as_timestamp(fase.last_changed))
+                              and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(trigger.to_state.last_changed) and att.n > 0)))
                      and (trigger.platform == 'event'
                           or is_state('sensor.vmc_master_status_ip_interfaccia', 'ON-Line')
                           or states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', ''])
-                     and ((is_state('input_boolean.vmc_master_spia_velocita_1', 'off')
-                           and (is_state('input_boolean.vmc_master_spia_velocita_0', 'on') or is_state('input_boolean.vmc_master_spia_velocita_2', 'on') or is_state('input_boolean.vmc_master_spia_velocita_3', 'on') or is_state('input_boolean.vmc_master_spia_velocita_4', 'on') or is_state('input_boolean.vmc_master_spia_velocita_notturna', 'on') or is_state('input_boolean.vmc_master_spia_velocita_iperventilazione', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling', 'on'))
+                     and (x == '00001' or trigger.platform != 'event'
+                          or is_state('sensor.vmc_master_status_ip_interfaccia', 'ON-Line')
+                          or states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', ''])
+                     and ((is_state('input_boolean.vmc_master_spia_velocita_' ~ spie[x], 'off')
+                           and (is_state('input_boolean.vmc_master_spia_velocita_0', 'on') or is_state('input_boolean.vmc_master_spia_velocita_1', 'on') or is_state('input_boolean.vmc_master_spia_velocita_2', 'on') or is_state('input_boolean.vmc_master_spia_velocita_3', 'on') or is_state('input_boolean.vmc_master_spia_velocita_4', 'on') or is_state('input_boolean.vmc_master_spia_velocita_notturna', 'on') or is_state('input_boolean.vmc_master_spia_velocita_iperventilazione', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling', 'on'))
                            and is_state('input_boolean.vmc_master_spia_calendario_lunedi_1', 'off')
                            and is_state('input_boolean.vmc_master_spia_calendario_lunedi_2', 'off')
                            and is_state('input_boolean.vmc_master_spia_calendario_martedi_1', 'off')
@@ -22025,6 +22130,32 @@ actions:
                         - input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc
                         - input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc
                     action: input_boolean.turn_off
+                  - alias: >-
+                      Velocità 0 scelta, PdR Off su tutte le Velocità e Free Heating/Cooling non programmato: memoria
+                      degli Inquinanti come per la Velocità 0 scelta durante l'allerta (ritorno a Velocità 0 alla fine
+                      dell'allerta), come allo scadere dell'attesa del ripristino
+                    if:
+                      - condition: template
+                        value_template: >-
+                          {{ (trigger.id == 'Black-Out Scelta Vel. 0' or (trigger.id == 'Black-Out Scelta Lettura' and trigger.to_state is not none and trigger.to_state.state == 'Velocità 0'))
+                             and is_state('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'off')
+                             and is_state('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'off')
+                             and is_state('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'off')
+                             and is_state('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'off')
+                             and is_state('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'off')
+                             and is_state('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'off')
+                             and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio', 'off')
+                             and is_state('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'off')
+                             and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'off')
+                             and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'off') }}
+                    then:
+                      - data: {}
+                        target:
+                          entity_id:
+                            - input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr
+                            - input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
+                            - input_boolean.vmc_master_spia_velocita_1_co2_o_voc
+                        action: input_boolean.turn_on
               - data: {}
                 target:
                   entity_id:
@@ -22038,10 +22169,10 @@ actions:
                     - input_boolean.vmc_master_spia_velocita_iperventilazione
                     - input_boolean.vmc_master_spia_calendario_black_out
                 action: input_boolean.turn_off
-              - stop: Velocità 1 scelta dall'utente mantenuta (nessun ripristino)
+              - stop: Velocità scelta dall'utente prima del ripristino mantenuta (nessun ripristino, QF2 = A)
         alias: >-
-          Velocità 1 scelta prima del Ripristino [finestra Telecomando, oppure lettura passata a Velocità 1 da un'altra
-          velocità]
+          Velocità scelta prima del Ripristino [finestra Telecomando, lettura passata a Velocità 1 da un'altra velocità,
+          oppure velocità letta cambiata in una diversa dalla 1] (QF2 = A)
       - conditions:
           - condition: trigger
             id: Black-Out Off Vel. 0
