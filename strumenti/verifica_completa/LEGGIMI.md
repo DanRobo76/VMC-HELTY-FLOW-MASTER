@@ -38,6 +38,7 @@ riepilogo» è rosso).
 | `esegui.py` | esegue un lotto di una classe e scrive i risultati del lotto |
 | `lancia_locale.py` | in locale, come il workflow: tutti i lotti uno dopo l'altro, poi la somma |
 | `raccogli.py` | somma i lotti (cartella locale o artifact di un run di GitHub) e scrive il riepilogo |
+| `conta_domande.py` | conti per domanda di `modello_scelte.SCELTE` (giro 11): per ogni caso rivaluta con ogni lettera delle domande che il caso tocca e conta i casi in cui la domanda decide, quanti il codice li fa come la proposta e quanti come l'altra lettura; da grezzi (`--grezzi`) o dai risultati di un controllo completo (`--controllo`, formato di `leggi_registro.py`: solo i non giusti, dai motivi «Qxx scelta ...») |
 | `matrice.py` | divide le classi in lotti (job «prepara» del workflow) |
 | `comune.py` | formato dei file e conti, comune agli altri |
 | `richiesta.json` | cosa lancia il workflow quando cambia (vedi sotto) |

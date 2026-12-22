@@ -362,3 +362,37 @@ Conti (grezzi esistenti dei giri 8 e 9, 121 file, piu' i 3.101 F del giro 7: 106
 simulazione; prima = modello di e5f13d9, dopo = questo): **nessun giusto peggiorato** (88.556 giusti restano giusti);
 945 sbagliati diventano giusti = 276 id distinti: QC8 100 (569 grezzi), QD8 2 (15), QF6 10 (21), limiti del modello F
 164 (340: 156 comando non letto, 8 velocita' finale del ripristino).
+
+## Giro 11 (g11-mod, 22-12-2026): QF3 B contro QF4 A / QF5 B, conti per domanda
+
+**Classe F** (rapporti g10-f par. 4 e g10-mod par. 7), in `modello_f.py`. Con la memoria del Black-Out accesa
+(Black-Out rilevato, o ripartenza a Velocita' 1 non rilevata) l'attesa ripartita dal ritorno ON-Line (QF3 B) scade
+sempre prima del ripristino: TIMING al piu' 28 s, ripristino 32 s dopo il ritorno ON-Line con la velocita' leggibile
+(A23 «TIMING 32 SECONDI DA QUANDO LA SUA VELOCITA' TORNA LEGGIBILE»). In quel momento per QF5 B (A23 «FINO AL
+RIPRISTINO LE ALLERTE RESTANO FERME: NON PARTONO E NON FINISCONO») l'allerta e' ancora ferma, e al ripristino decide
+QF4 (A = «AL RIPRISTINO LA VMC VA ALLA VELOCITA' DI FINE ALLERTA»). Prima il modello voleva la fine a «ritorno ON-Line +
+attesa», cioe' prima del ripristino: con QF3 = B, QF4 = A e QF5 = B le tre scelte si contraddicevano.
+- `_qf3`: con la memoria accesa le alternative QF3 B hanno anche l'etichetta di lettura 'QF5=A' (valgono solo con le
+  allerte non ferme); anche quelle dell'avvio che non parte (`prevedi`, 'mai').
+- `prevedi`: con la memoria accesa la principale vale con QF3 = A oppure con QF5 = B (due copie, una per lettura).
+- `_qf4_ferma` (nuova): nella situazione di QF4 (stessa condizione di `_qf4`) l'allerta ferma dal taglio al ripristino
+  (nessun comando di fine, la ripetizione facoltativa del solo comando d'avvio in viaggio o non letto al taglio) e al
+  ripristino, o al rimando della ripartenza non rilevata, la velocita' di fine allerta; etichette 'QF5' e 'QF4=A'. Prima
+  la lettura A di QF4 c'era solo con l'allerta non ferma (comandi dell'allerta ripetuti dopo il ritorno).
+Nessuna scelta cambiata in `modello_scelte.SCELTE`.
+
+Conti (grezzi F esistenti dei giri 9 e 10, 15 file, 31.770 grezzi; prima = modello di a7df234, dopo = questo; nessuna
+simulazione): giusti 27.376 -> 27.496; **121 grezzi da sbagliato a giusto = 64 id** (55 Lim. Δ PdR «QF4 B»:
+`F|S|PDR|s2..s6|L3.7|D10|V1|29.1..29.6` e `...|D30|V1|28.5..28.9`, avvio perso al taglio e allerta ferma; 9 «QF3 A»:
+`F|S|UMID|s0|L0.5|D60|R|39.0`, `...|R|49.0`, `...|V1|39.0`, `...|V1|49.0`, `F|S|UMID|s0|L3.7|D60|R|49.0`, `...|V1|49.0`,
+`F|S|CONG|s2|L0.5|D60|V1|15.0`, `F|S|DELTA|s2|L0.5|D60|V1|20.0`, `F|S|PDR|s2|L0.5|D60|V1|40.0`); **1 grezzo da giusto a
+sbagliato** (`F|S|UMID|s0|L3.7|D30|V1|41.9` sul codice
+f89cd5b del giro 8, `g9-mod-scratch/f5base`: la fine dell'Umidita' arriva 28 s dopo il ritorno ON-Line, 4 s prima del
+rimando, con la memoria accesa: lo vieta QF5 B, A23 «FINO AL RIPRISTINO LE ALLERTE ... NON FINISCONO»; sul codice di
+e5f13d9 e a7df234 lo stesso id e' sbagliato QF4 prima e dopo).
+
+**Conti per domanda** (`conta_domande.py`): per ogni caso, per ogni domanda che il caso tocca (etichette passate a
+`modello_scelte.giudica`), esiti con ogni lettera della domanda: decide / come la proposta / come l'altra lettura; dai
+grezzi (`--grezzi`) o dai motivi dei non giusti di un controllo completo (`--controllo`, formato di `leggi_registro.py`:
+i casi giusti non hanno grezzo e non si possono contare). Sul controllo completo del giro 7 (`giro7/run_tutte`) ridà i
+conti del giro 8 (QE4 8.564, QE6 1.320, QF1 625, QF2 5.712, QF3 16.991, QF4 9.781, QG2 3.466).
