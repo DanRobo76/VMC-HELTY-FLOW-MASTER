@@ -15,18 +15,39 @@ from . import modelli as M
 from .motore_01 import (
     k0081, k0199, k0200, k0206, k0207, k0209, k0210, k0212, k0213, k0215,
     k0216, k0220, k0221, k0226, k0227, k0232, k0233, k0234, k0240, k0242,
-    k0244, k0247, k0250, k0253, k0255, k0264, k0266, k0268, k0270, k0272,
-    k0274, k0276, k0277, k0278, k0279, k0280, k0281, k0282, k0284, k0286,
-    k0287, k0294, k0295, k0296, k0297, k0301, k0302, k0304, k0307, k0309,
-    k0311, k0312, k0313, k0314, k0315, k0318, k0322, k0323, k0324, k0326,
-    k0327, k0328, k0330, k0334, k0335, k0338, k0339, k0340, k0342, k0343,
-    k0344, k0345, k0346, k0347, k0348, k0349, k0350, k0351, k0352, k0353,
-    k0354, k0355, k0356, k0357, k0358, k0359, k0360, k0361, k0362, k0363,
-    k0364, k0365, k0366, k0370,
+    k0244, k0247, k0250, k0253, k0255, k0263, k0264, k0266, k0268, k0270,
+    k0272, k0274, k0276, k0277, k0278, k0279, k0280, k0281, k0282, k0284,
+    k0286, k0287, k0294, k0295, k0296, k0297, k0301, k0302, k0304, k0307,
+    k0309, k0311, k0312, k0313, k0314, k0315, k0318, k0322, k0323, k0324,
+    k0326, k0327, k0328, k0330, k0334, k0335, k0338, k0339, k0340, k0342,
+    k0343, k0344, k0345, k0346, k0347, k0348, k0349, k0350, k0351, k0352,
+    k0353, k0354, k0355, k0356, k0357, k0358, k0359, k0360, k0361, k0362,
+    k0363, k0364, k0365, k0366, k0370,
 )
 from .motore_04 import (
-    s0636, s0637,
+    s0635, s0636, s0637,
 )
+
+
+async def s0334(r):
+    # automazione Automazione VMC Master > 8 choose 50
+    c, V = r.c, r.V
+    r.verifica()
+    await r.ripeti_finche(s0335, (k0242, ))
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.verifica()
+    if r.prova((k0263, )):
+        await r.sotto(s0336)
+    r.verifica()
+    await r.ripeti_finche(s0337, (k0226, ))
+    r.verifica()
+    if r.prova((k0227, )):
+        await r.sotto(s0339)
+    else:
+        await r.sotto(s0340)
+    r.verifica()
+    if r.prova((k0264, )):
+        await r.sotto(s0341)
 
 
 async def s0335(r):
@@ -2733,10 +2754,3 @@ async def s0634(r):
     if r.prova((k0081, )):
         await r.sotto(s0635)
     await r.attendi(M.m0690, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
-
-
-async def s0635(r):
-    # automazione Automazione VMC Master > 8 choose 88 > 2 then > 1 repeat > 2 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
