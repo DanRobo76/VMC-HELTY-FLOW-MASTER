@@ -149,6 +149,11 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
         "input_boolean.vmc_master_spia_velocita_": (
             "binary_sensor.vmc_master_spia_velocita_"
         ),
+        # 10.3.15 giro 9 (QC2 proposta A): la memoria dell'Umidità accesa nei 7 rami «Umidità ON Vel. X» è
+        # la Velocità 0 o la velocità scelta prima e non ancora memorizzata
+        "input_boolean.vmc_master_spia_umidita_velocita_": (
+            "binary_sensor.vmc_master_spia_umidita_velocita_"
+        ),
     }
     for nome, testo, oggi in (
         ("modelli.py", modelli, modelli_oggi),
@@ -178,8 +183,9 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
     # Black-Out, Velocità 0 durante il Congelamento dopo un'altra scelta); unione del giro 8: +2 turn_on e +3 turn_off
     # (g8-c2: memoria Inquinanti Velocità 1 di QC6 accesa e le altre memorie spente; g8-c3: memoria del Lim. Δ PdR della
     # scelta di prima accesa con la Velocità 0 durante il PdR (QC1) e le altre spente; g8-d2: ripresa in Free annullata
-    # dalla Velocità 0 all'avvio degli Inquinanti con la Free sospesa)
-    for servizio, quante in (("turn_on", 587), ("turn_off", 592), ("toggle", 0)):
+    # dalla Velocità 0 all'avvio degli Inquinanti con la Free sospesa); giro 9 (g9-c2, QC2 proposta A): +1 turn_on e
+    # +2 turn_off, i passi nuovi di QC2 che accendono la memoria della scelta fatta prima e spengono le altre
+    for servizio, quante in (("turn_on", 588), ("turn_off", 594), ("toggle", 0)):
         assert motore_oggi.count(f"'input_boolean.{servizio}'") == quante
         assert motore.count(f"'nativa_prova.{servizio}'") == quante
 

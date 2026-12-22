@@ -575,7 +575,13 @@ class Banco:
             str(self.rng.choice(["0", "scheda", ""]))
             for _ in range(self.rng.randrange(3))
         ]
-        return separatore.join([*parti, str(valore), *coda])
+        testo = separatore.join([*parti, str(valore), *coda])
+        if len(testo) > 255:
+            # 10.3.15 giro 9: uno stato di Home Assistant ha al massimo 255 caratteri (e un
+            # input_text del package anche): con l'indice 7 (``ultime_letture_velocita``) sette
+            # testi del package presi a caso possono superarli; le parti prima diventano "0"
+            testo = separatore.join(["0"] * indice + [str(valore), *coda])
+        return testo
 
     def variabili(
         self, sorgente: str, forzato: tuple[P.Soggetto, Any] | None = None
@@ -980,7 +986,7 @@ async def test_modelli_come_home_assistant(
     # 10.3.15: +3 (punto 1 +2, punto 7 +1) e giro 1 del controllo completo +7 (Δ Temp. +5, Umidità +2): gli stessi testi
     # nuovi dell'inventario degli aiutanti
     # 10.3.15 giro 2: +15 (Lim. Δ PdR 14, Velocità 0 all'avvio 1), gli stessi testi nuovi dell'inventario degli aiutanti
-    assert len(sorgenti) == 1276  # 10.3.14: 1200; 10.3.15: + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9) + 2 (giro 5, QB11) + 4 (giro 7, fasce: 3 allerte avviate + QE7) + 19 (giro 7: interruttori 5, Free 5, Black-Out 4, due scelte 5) + 10 (giro 8: tasto_prima_in_viaggio 1, Free sospesa 2, QC1 del Lim. Δ PdR 3, memorie Umidità/Inquinanti 4) + 1 (giro 9: arrivo_comando_gia_letto del Registro)
+    assert len(sorgenti) == 1288  # 10.3.14: 1200; 10.3.15: + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9) + 2 (giro 5, QB11) + 4 (giro 7, fasce: 3 allerte avviate + QE7) + 19 (giro 7: interruttori 5, Free 5, Black-Out 4, due scelte 5) + 10 (giro 8: tasto_prima_in_viaggio 1, Free sospesa 2, QC1 del Lim. Δ PdR 3, memorie Umidità/Inquinanti 4) + 13 (giro 9: arrivo_comando_gia_letto del Registro 1, Free scelta con il comando dell'avviso in viaggio 4, QC2/QC5/G4 8)
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

@@ -194,10 +194,21 @@ def test_memoria_velocita_0_mantenuta_dell_umidita():
     automazione = hay.load_yaml(str(PKG / "vmc_master_automazione.txt"))
     sequenze: list = []
     _passi(automazione["actions"], sequenze)
-    accese = spente = 0
+    accese = spente = qc2 = 0
     for passi in sequenze:
         for k, passo in enumerate(passi):
-            if SPIA_U0 not in _entita(passo):
+            entita = _entita(passo)
+            if (passo.get("action") == "input_boolean.turn_on" and len(entita) == 1
+                    and "'input_boolean.vmc_master_spia_umidita_velocita_' ~" in entita[0]):
+                # 10.3.15 giro 9 (QC2 proposta A): nei 7 rami «Umidità ON Vel. X» con l'Umidità partita da 0 la memoria
+                # accesa è un modello (la Velocità 0, o la velocità scelta prima e non ancora memorizzata): anche qui il
+                # passo dopo spegne la Velocità 0 mantenuta (e la Velocità 0, se non è lei la memoria accesa)
+                seguente = passi[k + 1]
+                assert seguente["action"] == "input_boolean.turn_off", passo
+                assert all(nome in _entita(seguente)[0] for nome in (SPIA_U0_MANTENUTA, SPIA_U0)), passo
+                qc2 += 1
+                continue
+            if SPIA_U0 not in entita:
                 continue
             azione = passo["action"]
             if SPIA_U0_MANTENUTA in _entita(passo):
@@ -210,7 +221,8 @@ def test_memoria_velocita_0_mantenuta_dell_umidita():
             spente += 1
     # b33: +4 spente al cambio del mese con l'Umidità in corso (A3-7); b36: +1 interruttore Umidità con la VMC non disponibile (C4-5),
     # +3 Set 0 con la Free sospesa nei 2 rami TeVsTi e nella fine Inquinanti in Free (C4-4)
-    assert (accese, spente) == (1, 50)
+    # 10.3.15 giro 9 (QC2): 50 -> 43 + 7, i 7 passi con la memoria da un modello sono contati a parte
+    assert (accese, spente, qc2) == (1, 43, 7)
     testo = (PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8")
     ramo = testo[testo.index("              - umidita_velocita_0\n") :]
     ramo = ramo[: ramo.index("\n      - conditions:")]

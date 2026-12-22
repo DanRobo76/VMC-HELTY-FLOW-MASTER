@@ -133,18 +133,21 @@ def _ciclo_standard(precedente: dict[str, Any], passo: dict[str, Any], fascia: b
 
 
 def test_comandi_di_velocita_fuori_ciclo_solo_quelli_voluti() -> None:
-    """B1-2: nell'automazione nessun comando di velocita' resta fuori da un ciclo, tranne i 4 della Velocita' 1 nel
-    ramo «Spia Velocità 1 CO₂ e/o VOC»: il trigger chiede gia' la lettura «Velocità 1» da 8 s, il comando la
-    ribadisce soltanto (con un ciclo uscirebbe al primo giro)."""
+    """B1-2: nell'automazione nessun comando di velocita' resta fuori da un ciclo, tranne i 5 della Velocita' 1 nel
+    ramo «Spia Velocità 1 CO₂ e/o VOC» (4, + 1 del caso QC6 del 10.3.15): il trigger chiede gia' la lettura
+    «Velocità 1» da 8 s, il comando la ribadisce soltanto (con un ciclo uscirebbe al primo giro)."""
     dati = _automazione()
     tutti = list(_comandi(dati["actions"]))
     # b35 (C1-1): +1, Velocita' 0 di fine Fascia ripetuta nel ramo del ritorno della VMC; b36 (C1-5): +1, Velocita' 1
     # dello spegnimento del Calendario con gli Inquinanti ripetuta nel ramo del ritorno della VMC; b39: +1, ripetizione del
     # Comando non eseguito durante una Fascia (comando con template, nel ciclo standard); 10.3.13 (audit B1-X4): +1, la
-    # velocità tenuta alla fine delle allerte con un'attesa (comando con template, nel ciclo standard)
-    assert len(tutti) == 222
+    # velocità tenuta alla fine delle allerte con un'attesa (comando con template, nel ciclo standard); 10.3.15 giro 8
+    # (g8-c2, QC6 proposta A, Foglio E6): +1, la Velocità 1 del ramo nuovo «Spia Velocità 1 CO₂ e/o VOC» che memorizza la
+    # Velocità 1 scelta con gli Inquinanti partiti da 0 e la VMC a un'altra velocità: fuori dal ciclo come gli altri 4 del
+    # ramo, il trigger chiede già la lettura «Velocità 1» da 8 s)
+    assert len(tutti) == 223
     fuori = [azione for azione, dentro in tutti if not dentro]
-    assert fuori == ["shell_command.vmc_master_velocita_1"] * 4
+    assert fuori == ["shell_command.vmc_master_velocita_1"] * 5
     ramo = _rami(dati)["spia_velocita_1_inquinanti_co2_voc"]
     assert [a for a, dentro in _comandi(ramo) if not dentro] == fuori
     (trigger,) = [t for t in dati["triggers"] if t.get("id") == "spia_velocita_1_inquinanti_co2_voc"]

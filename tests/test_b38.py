@@ -84,7 +84,7 @@ def test_versioni_b38() -> None:
 
 # ------------------------------------------------------------------ A: rilettura prima della guardia (tutta la classe)
 def test_rilettura_prima_della_guardia_per_tutte_le_attese() -> None:
-    """La rilettura è la prima azione e vale per OGNI trigger template con «for» (132, di cui 122 sulla velocità):
+    """La rilettura è la prima azione e vale per OGNI trigger template con «for» (136, di cui 126 sulla velocità):
     la condizione non elenca trigger, quindi un'attesa nuova è coperta senza modifiche; subito dopo c'è la guardia."""
     azioni = _automazione()["actions"]
     rilettura, guardia = azioni[0], azioni[1]
@@ -112,8 +112,10 @@ def test_rilettura_prima_della_guardia_per_tutte_le_attese() -> None:
     assert passi[2]["timeout"]["seconds"] == 2 and passi[2]["continue_on_timeout"] is True
     # ogni trigger template con «for» ha la sua copia nella guardia, che la rilettura precede
     con_for = [t for t in _automazione()["triggers"] if t.get("trigger") == "template" and "for" in t]
-    assert len(con_for) == 132
-    assert sum("status_ventola_lettura_codice_interpretato" in t["value_template"] for t in con_for) == 122
+    # 10.3.15 giro 9 (g9-d, D_SCELTA_FREE): +4, i trigger gemelli dei 4 avvisi della Free (stesso id e stessa attesa:
+    # la Free scelta dalla finestra Telecomando con il comando dell'avviso in viaggio), coperti come gli altri
+    assert len(con_for) == 136
+    assert sum("status_ventola_lettura_codice_interpretato" in t["value_template"] for t in con_for) == 126
     for t in con_for:
         assert f"trigger.id == '{t['id']}'" in guardia["value_template"], t["id"]
 

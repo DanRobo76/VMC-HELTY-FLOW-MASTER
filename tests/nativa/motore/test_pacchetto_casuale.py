@@ -1880,9 +1880,16 @@ def _prova_finestre() -> Prova:
     accesa."""
     prova = Generatore(1).prova(0)
     prova.vmc.accesa = True
+    # 10.3.15 giro 8 (G4 e QC3 proposta A, Foglio A21): con la Spia accesa direttamente (il ramo
+    # d'avvio dell'Umidità non gira, nessuna memoria accesa) e la VMC già alla velocità di avvio
+    # (Notturna nel seme 1), quella velocità «non cambia nulla» e l'automazione non lavora; con la
+    # velocità di avvio su Velocità 2 la Notturna è una velocità cambiata: memorizzata e rimandata
+    # con il ciclo di conferma, l'esecuzione lunga di prima
     prova.ripristino = [
         State(s.entity_id, "on" if s.entity_id in (UMIDITA, SPIA_UMIDITA) else "off")
         if s.entity_id.startswith("input_boolean.")
+        else State(s.entity_id, "Velocità 2", s.attributes)
+        if s.entity_id == "input_select.vmc_master_speed_umidita"
         else s
         for s in prova.ripristino
     ]
