@@ -158,7 +158,9 @@ async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
     # nuovi instradati
     # 10.3.15 giro 7 (g7-g): +1 is_state, ``interruttori_alla_scelta`` del Rimando della Scelta (interruttore preso da
     # un elenco)
-    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 13}
+    # 10.3.15 giro 12 (g12-c): +1 is_state, la memoria della ripresa a Velocità 0 nel caso nuovo (QC6 dopo la memoria)
+    # di ``tasto_mai_letto_inquinanti`` (modello instradato: legge ``last_changed`` delle memorie prese da un elenco)
+    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 14}
     assert "c.timer." not in modelli
 
     # nient'altro: tolte le differenze contate, il testo è lo stesso
