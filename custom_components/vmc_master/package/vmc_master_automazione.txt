@@ -7640,6 +7640,7 @@ triggers:
       seconds: "{{ states('input_number.vmc_master_attesa_delta_memoria') | int(4) }}"
 variables:
   qc6: "A"                                                                     # 10.3.15 GIRO 13: PUNTO QC6 IN UN POSTO SOLO (PRIMA NEL PASSO DELLA SPIA VELOCITA' 1 INQUINANTI, CON UN CASO DELLA FINE DEGLI INQUINANTI DA TOGLIERE A MANO CON 'B')
+  qe4_qe6: "A"                                                                 # 10.3.15 GIRO 14: QE4 E QE6 (PROPOSTA A) IN UN POSTO SOLO: CON 'A' L'USCITA DALLA FASCIA DEL CALENDARIO ANNULLA LA SCELTA GIA' CONOSCIUTA E NON ANCORA CHIUSA (SEGNO «|calendario» NEI 14 RAMI DELL'USCITA: IL RIMANDO DELLA SCELTA NON LA RIMANDA E NESSUNA ALLERTA LA MEMORIZZA, A FINE LIM. Δ PDR, CONGELAMENTO O Δ TEMP. DECIDE IL CALENDARIO); CON 'B' LA SCELTA RESTA COME PRIMA DEL GIRO 14
 conditions: []
 actions:
   - alias: >-
@@ -26439,6 +26440,24 @@ actions:
               and states('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2') == "Lunedi"
               and now().strftime('%H:%M') >= strptime(states('input_datetime.vmc_master_accensione_lunedi_2'), '%H:%M:%S').strftime('%H:%M')
               and now().strftime('%H:%M') < strptime(states('input_datetime.vmc_master_spegnimento_lunedi_2'), '%H:%M:%S').strftime('%H:%M') ) }}
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -26555,6 +26574,24 @@ actions:
             alias: >-
               Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno
               della corrente): la spengono le spie azzerate a fine Fascia
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -26682,6 +26719,24 @@ actions:
               and states('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2') == "Martedi"
               and now().strftime('%H:%M') >= strptime(states('input_datetime.vmc_master_accensione_martedi_2'), '%H:%M:%S').strftime('%H:%M')
               and now().strftime('%H:%M') < strptime(states('input_datetime.vmc_master_spegnimento_martedi_2'), '%H:%M:%S').strftime('%H:%M') ) }}
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -26798,6 +26853,24 @@ actions:
             alias: >-
               Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno
               della corrente): la spengono le spie azzerate a fine Fascia
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -26924,6 +26997,24 @@ actions:
               and states('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2') == "Mercoledi"
               and now().strftime('%H:%M') >= strptime(states('input_datetime.vmc_master_accensione_mercoledi_2'), '%H:%M:%S').strftime('%H:%M')
               and now().strftime('%H:%M') < strptime(states('input_datetime.vmc_master_spegnimento_mercoledi_2'), '%H:%M:%S').strftime('%H:%M') ) }}
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -27040,6 +27131,24 @@ actions:
             alias: >-
               Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno
               della corrente): la spengono le spie azzerate a fine Fascia
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -27167,6 +27276,24 @@ actions:
               and states('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2') == "Giovedi"
               and now().strftime('%H:%M') >= strptime(states('input_datetime.vmc_master_accensione_giovedi_2'), '%H:%M:%S').strftime('%H:%M')
               and now().strftime('%H:%M') < strptime(states('input_datetime.vmc_master_spegnimento_giovedi_2'), '%H:%M:%S').strftime('%H:%M') ) }}
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -27284,6 +27411,24 @@ actions:
             alias: >-
               Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno
               della corrente): la spengono le spie azzerate a fine Fascia
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -27410,6 +27555,24 @@ actions:
               and states('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2') == "Venerdi"
               and now().strftime('%H:%M') >= strptime(states('input_datetime.vmc_master_accensione_venerdi_2'), '%H:%M:%S').strftime('%H:%M')
               and now().strftime('%H:%M') < strptime(states('input_datetime.vmc_master_spegnimento_venerdi_2'), '%H:%M:%S').strftime('%H:%M') ) }}
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -27526,6 +27689,24 @@ actions:
             alias: >-
               Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno
               della corrente): la spengono le spie azzerate a fine Fascia
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -27652,6 +27833,24 @@ actions:
               and states('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2') == "Sabato"
               and now().strftime('%H:%M') >= strptime(states('input_datetime.vmc_master_accensione_sabato_2'), '%H:%M:%S').strftime('%H:%M')
               and now().strftime('%H:%M') < strptime(states('input_datetime.vmc_master_spegnimento_sabato_2'), '%H:%M:%S').strftime('%H:%M') ) }}
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -27768,6 +27967,24 @@ actions:
             alias: >-
               Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno
               della corrente): la spengono le spie azzerate a fine Fascia
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -27894,6 +28111,24 @@ actions:
               and states('sensor.vmc_master_status_spegnimento_vmc_tramite_calendario_2') == "Domenica"
               and now().strftime('%H:%M') >= strptime(states('input_datetime.vmc_master_accensione_domenica_2'), '%H:%M:%S').strftime('%H:%M')
               and now().strftime('%H:%M') < strptime(states('input_datetime.vmc_master_spegnimento_domenica_2'), '%H:%M:%S').strftime('%H:%M') ) }}
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"
@@ -28011,6 +28246,24 @@ actions:
             alias: >-
               Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno
               della corrente): la spengono le spie azzerate a fine Fascia
+          - alias: >-
+              [QE4 = A, QE6 = A] Scelta dell'utente già conosciuta all'uscita dalla Fascia (letta o premuta prima del comando
+              Velocità 0 di fine Fascia, anche letta proprio all'uscita) e non ancora chiusa (il Rimando della Scelta la
+              può ancora rimandare, o è segnata per un'allerta che non l'ha ancora memorizzata) -> la fine della Fascia la
+              annulla: segnata «|calendario», il Rimando della Scelta non la rimanda e nessuna allerta la memorizza, così a
+              fine Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (Velocità 0) [Foglio Logiche A25
+              «ALL'USCITA DEL PERIODO PROGRAMMATO DEL CALENDARIO LA VMC SI ARRESTA», C6, D6, F6]
+            if:
+              - condition: template
+                value_template: >-                                                # 10.3.15 GIRO 14 (QE4 = A, QE6 = A; VARIABILE qe4_qe6)
+                  {%- set p = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                  {{ qe4_qe6 == 'A' and (p | length == 3 or (p | length == 4 and p[3] in ['congelamento', 'delta', 'pdr'])) }}
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: input_text.vmc_master_ultima_scelta_utente
+                data:
+                  value: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|')[0:3] | join('|')) ~ '|calendario' }}"
           - variables:
               vel_prima_del_comando: "{{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') }}"
               ora_prima_del_comando: "{{ as_timestamp(now()) | round(1) }}"

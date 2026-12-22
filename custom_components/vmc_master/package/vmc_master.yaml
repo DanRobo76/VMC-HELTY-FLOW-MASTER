@@ -4014,7 +4014,7 @@ input_text:
     icon: mdi:timer-sand
 ################### Fine Creazione Testi per il Countdown in Scheda delle Attese dell'Automazione ###################
 ################### Inizio Creazione Registro dei Comandi e delle Scelte di Velocità (9.0.0b38) ###################
-  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 402 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 757 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»
+  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 402 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 757 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»; L'USCITA DALLA FASCIA DEL CALENDARIO AGGIUNGE «|calendario» A UNA SCELTA NON ANCORA CHIUSA (QE4 = A, QE6 = A: IL RIMANDO NON LA RIMANDA, NESSUNA ALLERTA LA MEMORIZZA)
     name: "Ultima Scelta di Velocità dell'Utente"
     initial: ""
     max: 255
@@ -36936,6 +36936,10 @@ automation:
       scelta, anche segnata per il Lim. Δ Punto di Rugiada o con il tasto della finestra Telecomando ancora in viaggio
       verso la VMC; un tasto premuto nello stesso decimo di secondo dello spegnimento vale come premuto dopo e si
       rimanda.
+      Non rimanda nemmeno una scelta già conosciuta quando finisce la Fascia del Calendario (letta o premuta prima del
+      comando della Velocità 0 di fine Fascia, anche letta proprio all'uscita, o segnata per un'allerta che non l'ha
+      ancora memorizzata): l'uscita dalla Fascia la annulla («CODICE|ORA|FONTE|calendario»), la VMC si arresta e a fine
+      Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (QE4 = A, QE6 = A).
       I tempi dell'automazione non cambiano.
     mode: restart
     triggers:
@@ -37732,9 +37736,10 @@ automation:
           -> la scelta si rimanda; scelta memorizzata dall'allerta, allerta ancora in corso o Congelamento in corso (Δ Temp.
           in corso, con il Lim. Δ PdR segnato) -> niente da rimandare; allerta finita perché è stato spento il suo
           interruttore (o quello della funzione che comandava la VMC alla scelta) -> niente da rimandare: la disattivazione
-          azzera le memorie, compresa la scelta [Foglio Logiche A27]
+          azzera le memorie, compresa la scelta [Foglio Logiche A27]; scelta annullata dalla fine della Fascia del
+          Calendario («|calendario», QE4 = A, QE6 = A) -> niente da rimandare [Foglio Logiche A25, C6, D6, F6]
         condition: template
-        value_template: >-                                                      # 10.3.15 GIRO 7 (D-G2): NON DOPO LO SPEGNIMENTO DELL'INTERRUTTORE
+        value_template: >-                                                      # 10.3.15 GIRO 7 (D-G2): NON DOPO LO SPEGNIMENTO DELL'INTERRUTTORE; 10.3.15 GIRO 14 (QE4 = A, QE6 = A): NON UNA SCELTA ANNULLATA DALLA FINE DELLA FASCIA DEL CALENDARIO
           {%- set congelamento = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
             or states('sensor.vmc_master_temp_esterna_status_senza_offset') | float(0) <= -18 -%}
           {%- set delta = states('sensor.vmc_master_delta_temp_verifica_soglia') == 'Si'
@@ -37755,7 +37760,8 @@ automation:
               and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off') -%}
           {%- endif -%}
           {{ (allerta == '' or (not is_state(memoria, 'on') and not in_corso and (allerta == 'congelamento' or not congelamento)
-          and (allerta != 'pdr' or not delta))) and not interruttore_spento_dopo_la_scelta }}
+          and (allerta != 'pdr' or not delta))) and not interruttore_spento_dopo_la_scelta
+          and states('input_text.vmc_master_ultima_scelta_utente') != trigger.to_state.state ~ '|calendario' }}
       - variables:
           inizio: "{{ as_timestamp(now()) | round(1) }}"
           contemporanei: "{{ [] }}"
