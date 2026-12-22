@@ -55,7 +55,9 @@ Punti da decidere (esito «da_decidere»):
   CONFERMA DEL COMANDO GIA' PARTITO: PUO' PARTIRE FINO A CIRCA 5 SECONDI DOPO IL SUO TIMING»): A) l'arresto vale
   comunque (A27 «LA DISATTIVAZIONE ... PORTA LA VMC A VELOCITA' 0», lettura principale: G_COMANDA, poi G_RIACCESO);
   B) l'arresto che aspettava non parte piu' perche' l'interruttore e' di nuovo acceso: l'allerta continua come se
-  l'interruttore non fosse mai stato spento.
+  l'interruttore non fosse mai stato spento. Giro 14 (g14-g, applicato da g14-fs): la situazione c'e' solo se l'arresto
+  e' ancora in attesa al riaccendere (_qg2_situazione); un arresto partito prima del riaccendere vale (G_COMANDA, poi
+  G_RIACCESO) senza domanda.
 - QG4: interruttore spento mentre il tasto della finestra Telecomando premuto prima (scelta c) e' ancora in viaggio
   verso la VMC (piu' di 0,1 s dopo il tasto: nello stesso decimo vale G_DECIMO, decisioni 2 e 7, e la scelta conta come
   fatta dopo lo spegnimento): A) l'arresto vale (A27 «LA DISATTIVAZIONE ... PORTA LA VMC A VELOCITA' 0», le memorie
