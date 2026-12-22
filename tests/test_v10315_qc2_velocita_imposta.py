@@ -203,7 +203,9 @@ def test_rilievo_prova_del_comando_in_tutti_i_punti() -> None:
     copia della prova di prima («0 <= lettura - comando <= 13»)."""
     testo = str(_automazione()["actions"])
     assert testo.count("c[loop.index0] | float(0) > 0 and (t | float(0) - c[loop.index0] | float(0)) <= 13") == 1
-    assert testo.count("and not (c | length == 8 and c[loop.index0] | float(0) > t | float(0))") == 2
+    # giro 20 (g20-v): le due fini guardano il comando mandato dopo la lettura o dopo la scelta
+    # (tests/test_v10315_comando_dopo_la_scelta.py)
+    assert testo.count("and not (c | length == 8 and c[loop.index0] | float(0) > [t | float(0), ts] | min)") == 2
     assert testo.count("not (c[loop.index0] | float(0) > 0 and (x | float(0) - c[loop.index0] | float(0)) <= 13)") == 2
     assert testo.count("not (c[ns.i] | float(0) > 0 and (ns.t - c[ns.i] | float(0)) <= 13)") == 1
     assert "0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13" not in testo
