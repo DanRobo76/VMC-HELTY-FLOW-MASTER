@@ -417,7 +417,9 @@ sbagliato a giusto, 0 da giusto a sbagliato**. Non rivalutati (tempo): `g9-f-scr
   `F|S|CO2|s0|...|18.0-21.6` in cui il codice fa B (sbagliati con A; con A non si correggono senza rompere i 73
   `F|S|CO2|s0|L0.5|D60|V1|9.1-16.3`, QF5 B) e 9 Umidita' `F|S|UMID|s0|L3.7|D60|V1|40.0-41.6` in cui fa A (sbagliati
   con B). Il codice segue tutte e due: solo C li tiene giusti tutti.
-- **QF8 = A** (A23 ultimo capoverso; g11-f par. 1): interruzione non rilevata nell'attesa della fine. Decide 612 grezzi
+- **QF8 = A** (giro 12; dal giro 15 la proposta e' **C**, vedi `SCELTE['QF8']` e il rapporto di g15-mf: il codice fa B
+  quando una ripetizione della fine arriva alla VMC dopo il ritorno, A quando vanno perse tutte; testo del giro 12 qui
+  sotto) (A23 ultimo capoverso; g11-f par. 1): interruzione non rilevata nell'attesa della fine. Decide 612 grezzi
   (152 id `F|S|UMID|s0|L0.5/L3.7|D10/D30|V1|79.1-83.9`), tutti come A (il codice rimanda l'ultima velocita' letta): con B
   sarebbero 612 grezzi sbagliati. A e' la frase dell'interruzione non rilevata («SI RIMANDA L'ULTIMA VELOCITA' LETTA»),
   B passa da «VALE COME UN BLACK-OUT» a «STA FINENDO»: alla pari vince il codice. I «54 QF1 scelta A» di g11-f par.
