@@ -58,6 +58,14 @@ MEMORIE_DELTA = [f"input_boolean.vmc_master_spia_velocita_{s}_delta_temp_verific
 MEMORIE_PDR = [f"input_boolean.vmc_master_spia_velocita_{s}_un_solo_avvio" for s in SUFFISSI]
 BLACK_OUT = [f"input_boolean.vmc_master_spia_velocita_{s}" for s in SUFFISSI]
 SPIA_BO_CALENDARIO = "input_boolean.vmc_master_spia_calendario_black_out"
+
+
+@lru_cache(maxsize=1)
+def variabili_automazione() -> dict[str, Any]:
+    """Le variabili dell'Automazione VMC Master (10.3.15 giro 13: «qc6», la scelta del Punto QC6 in un posto solo):
+    Home Assistant le rende prima delle azioni e i modelli dei passi le leggono; le prove che eseguono o rendono i
+    passi da soli le aggiungono alle variabili della corsa (sulle basi senza variabili è vuoto)."""
+    return dict(hay.load_yaml(str(PKG / "vmc_master_automazione.txt")).get("variables") or {})
 COMANDI = ("velocita_0", "velocita_1", "velocita_2", "velocita_3", "velocita_4", "notturna", "iperventilazione",
            "freecooling")
 
@@ -181,7 +189,7 @@ async def _esegui(hass: HomeAssistant, sequenza: list[dict[str, Any]], stati: di
         registra_comando(hass, f"vmc_master_{nome}", _comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     _imposta(hass, stati)
     script = Script(hass, cv.SCRIPT_SCHEMA(sequenza), "Prova b35", "test_b35_allerte")
-    corsa = hass.async_create_task(script.async_run(context=Context()))
+    corsa = hass.async_create_task(script.async_run(run_variables=variabili_automazione(), context=Context()))
     finite, _ = await asyncio.wait({corsa}, timeout=attesa)
     if not finite:
         await script.async_stop()

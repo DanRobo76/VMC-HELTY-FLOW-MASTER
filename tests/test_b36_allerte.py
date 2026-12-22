@@ -29,6 +29,7 @@ from homeassistant.core import Context, HomeAssistant, ServiceCall
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.script import Script
 
+from tests.test_b35_allerte import variabili_automazione
 from tests.test_b35_allerte import (
     BLACK_OUT,
     COMANDI,
@@ -123,7 +124,8 @@ async def _esegui(hass: HomeAssistant, sequenza: list[dict[str, Any]], stati: di
         registra_comando(hass, f"vmc_master_{nome}", _comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     _imposta(hass, stati)
     script = Script(hass, cv.SCRIPT_SCHEMA(sequenza), "Prova b36", "test_b36_allerte")
-    corsa = hass.async_create_task(script.async_run(run_variables=variabili, context=Context()))
+    corsa = hass.async_create_task(script.async_run(run_variables={**variabili_automazione(), **(variabili or {})},
+                                                    context=Context()))
     finite, _ = await asyncio.wait({corsa}, timeout=attesa)
     if not finite:
         await script.async_stop()

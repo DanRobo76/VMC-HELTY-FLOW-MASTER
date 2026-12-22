@@ -113,9 +113,12 @@ def test_b1n1_classe_dei_cicli_del_riavvio() -> None:
     testo = (PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8")
     # 10.3.15 giro 12 (g12-c): i 2 cicli del Congelamento e del Δ Temp. con la Velocità 0 memorizzata escludono anche la
     # velocità dell'allerta (forma «not in [...]», tests/test_v10315_giro12_qc6_conferma.py): - 2 until e - 4 controlli
-    assert sum(SALVO_0 in c["until"][0]["value_template"] for _, c in cicli) == 21
-    assert sum(SALVO_0 in t for _, t in _controlli("vmc_master_automazione.txt")) == 41
-    assert testo.count(SALVO_0) == 41
+    # 10.3.15 giro 13 (g13-c): i 2 cicli «PdR Vel. 0 con Spia Free» (Lim. Δ PdR, nessuna velocità memorizzata) non si
+    # fermano con la scelta della Velocità 0, la velocità dell'allerta (tests/test_v10315_giro13_qc6_registro.py): + 2
+    # until e + 4 controlli
+    assert sum(SALVO_0 in c["until"][0]["value_template"] for _, c in cicli) == 23
+    assert sum(SALVO_0 in t for _, t in _controlli("vmc_master_automazione.txt")) == 45
+    assert testo.count(SALVO_0) == 45
     assert SALVO_0 not in (PKG / "vmc_master.yaml").read_text(encoding="utf-8")
 
 
@@ -128,7 +131,7 @@ async def test_b1n1_la_velocita_0_scelta_non_ferma_il_riavvio(hass: HomeAssistan
     hass.states.async_set(LETTURA, "Velocità 0")
     hass.states.async_set(STATUS, "unavailable")
     controlli = [(r, t) for r, t in _controlli("vmc_master_automazione.txt") if SALVO_0 in t]
-    assert len(controlli) == 41   # 10.3.15 giro 12 (g12-c): - 4 (forma «not in [...]» nei cicli delle allerte)
+    assert len(controlli) == 45   # 10.3.15 giro 12 (g12-c): - 4 (forma «not in [...]» nei cicli delle allerte); giro 13 (g13-c): + 4 (cicli «PdR Vel. 0 con Spia Free»)
     sbagliati = []
     for ruolo, testo in controlli:
         hass.states.async_set(SCELTE, f"00000|{ora + 3.0}|lettura")
@@ -150,7 +153,7 @@ async def test_b1n1_motore_nativo(hass: HomeAssistant) -> None:
 
     mappa = mappa_fase4().entita
     modelli = [f for f in _modelli_nativi_della_classe() if SALVO_0 in f.sorgente]
-    assert len(modelli) == 15   # 10.3.15 giro 12 (g12-c): - 4 (forma «not in [...]» nei cicli delle allerte)
+    assert len(modelli) == 17   # 10.3.15 giro 12 (g12-c): - 4 (forma «not in [...]» nei cicli delle allerte); giro 13 (g13-c): + 2 (until e controllo dei cicli «PdR Vel. 0 con Spia Free», stesso testo nei 2 cicli)
     c = Contesto(hass)
     ora = 1_800_000_000.0
 
