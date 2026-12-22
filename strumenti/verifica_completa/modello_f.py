@@ -70,6 +70,16 @@ Regole (REGOLE_F, con la cella):
   rimando dell'ultima velocita' letta, B = vale il comando ripetuto); (2) _ripristino: se il ripristino o il rimando e'
   l'ultimo comando la velocita' finale e' la sua (prima restava quella del modello senza Black-Out).
 
+- Giro 11 (g11-mod, 22-12-2026; rapporti g10-f par. 4 e g10-mod par. 7): QF3 B contro QF4 A / QF5 B. Con la memoria del
+  Black-Out accesa l'attesa ripartita dal ritorno ON-Line (QF3 B) scade sempre prima del ripristino (TIMING al piu' 28
+  s, ripristino 32 s dopo il ritorno ON-Line con la velocita' leggibile, A23), quando per QF5 B (A23 «FINO AL RIPRISTINO
+  LE ALLERTE RESTANO FERME: NON PARTONO E NON FINISCONO») l'allerta e' ancora ferma: (1) le alternative QF3 B con la
+  memoria accesa hanno anche l'etichetta di lettura 'QF5=A' (_qf3; anche quelle dell'avvio che non parte); (2) la
+  principale, con la memoria accesa, vale con QF3 = A oppure con QF5 = B (due copie, prevedi); (3) situazione di QF4
+  con la lettura B di QF5 e la A di QF4 (_qf4_ferma): allerta ferma dal taglio al ripristino, al ripristino (o al
+  rimando della ripartenza non rilevata) la velocita' di fine allerta (A23 «LA VELOCITA' MEMORIZZATA TORNA A FINE
+  ALLERTA»); prima la lettura A di QF4 c'era solo con l'allerta non ferma (comandi ripetuti dopo il ritorno).
+
 Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE; proposte consigliate del rapporto g6-f, Vuby non ha ancora
 risposto): QF1 = B, QF2 = B, QF3 = A, QF4 = B. Giro 8 (g8-mod2, controllo completo dell'intera classe sul codice
 8f13875): QF1 = A, QF2 = A, QF3 = B, QF4 = A (il codice segue quella lettura nell'intera classe) e QF5 = B (nuova). L'etichetta QFn segna la lettura B, l'etichetta di lettura 'QFn=A' la
@@ -383,6 +393,40 @@ def _qf4(alts_A, caso, F, B):
     return out
 
 
+def _qf4_ferma(alts_A, caso, F, B):
+    """(giro 11, g11-mod) Situazione di QF4 (stessa condizione di _qf4) con la lettura B di QF5 e la lettura A di QF4:
+    A23 «FINO AL RIPRISTINO LE ALLERTE RESTANO FERME: NON PARTONO E NON FINISCONO» (QF5 = B, la memoria del Black-Out
+    e' accesa per costruzione: Black-Out rilevato o ripartenza a Velocita' 1 non rilevata) e «SE L'ALLERTA E' FINITA
+    DURANTE IL BLACK-OUT, AL RIPRISTINO LA VMC VA ALLA VELOCITA' DI FINE ALLERTA» (QF4 = A, «LA VELOCITA' MEMORIZZATA
+    TORNA A FINE ALLERTA»): nessun comando di fine prima del ripristino (e nessuna ripetizione dell'avvio dopo il ritorno,
+    salvo quella del comando ancora in viaggio al taglio, facoltativa come in _sposta), al ripristino (o al rimando della
+    ripartenza non rilevata, senza la domanda QF1: l'allerta e' finita) la velocita' di fine allerta. Prima il modello
+    aveva per la lettura A di QF4 solo l'allerta non ferma (comandi ripetuti dopo il ritorno, lettura A di QF5) e, con
+    QF3 = B, la fine ripartita dal ritorno ON-Line PRIMA del ripristino (55 F|S|PDR, 6 F|S|UMID|...|R|39.0, Congelamento
+    e Δ Temp. con l'attesa che scade con la VMC OFF-Line: rapporto g10-f par. 4). Etichette 'QF5' (lettura B) e 'QF4=A'."""
+    A = caso['A']
+    if A == 'NESSUNA' or not B.memoria:
+        return []
+    t_on, t_a, t_off, t_e = M.tempi(M_caso(caso))
+    if not (t_a - EPS <= B.t_bo < t_off - EPS and t_e < B.t_R + EPS):
+        return []
+    out = []
+    for a in alts_A:
+        fine = stato(a, B.t_R, caso['s0'])
+        b = a.copia(a.nome + '+QF4_A_ferma')
+        b.tr = [x for x in b.tr if not (str(x.ref).startswith('fine ') or
+                                         (str(x.ref).startswith('avvio ') and x.lo > B.t_bo + EPS))]
+        if hasattr(b, '_ord'):
+            del b._ord
+        # t_off lontano: nessuna ripetizione del comando di fine (l'allerta non finisce prima del ripristino); resta
+        # quella, facoltativa, del comando d'avvio in viaggio o eseguito e non letto al taglio (R_A27_RIP, _sposta)
+        for z in _con_ripristino([b], dict(caso, t_off=1e6), F, B, '', bersaglio=fine, finendo=True):
+            z.amb += ['QF5', S.lettura('QF4', 'A')]
+            z.regola('QF5')
+            out.append(z)
+    return out
+
+
 def _senza_ripristino(alts_A, caso, B, nome=''):
     out = []
     for a in alts_A:
@@ -439,7 +483,15 @@ def _qf3(alts, caso, B):
     sensore) che scade mentre la VMC e' OFF-Line, o con il sensore cambiato mentre la VMC era OFF-Line. Lettura A
     (modello): l'attesa conta dal sensore e il comando, ripetuto (A27), arriva dopo il ritorno. Lettura B: l'attesa
     riparte da quando Home Assistant vede la VMC di nuovo ON-Line (come per un'allerta iniziata o finita a Home
-    Assistant spento, A27 «RIPARTE O SI CHIUDE CON LA PROPRIA ATTESA»)."""
+    Assistant spento, A27 «RIPARTE O SI CHIUDE CON LA PROPRIA ATTESA»).
+    Giro 11 (g11-mod; rapporti g10-f par. 4 e g10-mod par. 7): con la memoria del Black-Out accesa (Black-Out rilevato,
+    o ripartenza a Velocita' 1 non rilevata: B.memoria) l'attesa ripartita dal ritorno ON-Line scade SEMPRE prima del
+    ripristino (TIMING al piu' 28 s, ripristino 32 s dopo il ritorno ON-Line con la velocita' leggibile: A23 «TIMING 32
+    SECONDI DA QUANDO LA SUA VELOCITA' TORNA LEGGIBILE»), cioe' quando per la lettura B di QF5 (A23 «FINO AL RIPRISTINO
+    LE ALLERTE RESTANO FERME: NON PARTONO E NON FINISCONO») l'allerta e' ancora ferma: la lettura B di QF3 con la memoria
+    accesa vale solo insieme alla lettura A di QF5 (etichetta di lettura 'QF5=A'). Con QF5 = B la QF3 non si pone: al
+    ripristino decide QF4 (A23 «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA», QF4 = A: la velocita' di fine allerta,
+    _qf4_ferma) o QF5 stessa (_qf5)."""
     A = caso['A']
     if A == 'NESSUNA' or B.t_ipon is None:
         return []
@@ -472,6 +524,10 @@ def _qf3(alts, caso, B):
             if hasattr(b, '_ord'):
                 del b._ord
             b.amb.append('QF3')
+            if B.memoria:
+                # (giro 11) fine o avvio ripartiti dal ritorno ON-Line prima del ripristino: solo con le allerte non
+                # ferme durante il Black-Out (QF5 = A)
+                b.amb.append(S.lettura('QF5', 'A'))
             b.regola('QF3')
             out.append(b)
     return out
@@ -596,18 +652,30 @@ def prevedi(caso, F, B):
             for b in _con_ripristino(M.prevedi(dict(ca, A='NESSUNA', t_on=10.0, t_off=10.0), F), cn, F, B,
                                      '+QF3_B_avvio_mai'):
                 b.amb.append('QF3')
+                if B.memoria:
+                    b.amb.append(S.lettura('QF5', 'A'))     # (giro 11) come in _qf3
                 b.regola('QF3')
                 q3r.append(b)
         q5 = _qf5(caso, F, B)
+        q4f = _qf4_ferma(alts, caso, F, B) if q4 else []
         # letture A di QF3, QF4 e QF5 nella situazione della domanda (modello_scelte.SCELTE['QF3'], ['QF4'], ['QF5']):
         # l'attesa che riparte dal ritorno ON-Line (QF3 B) con la memoria del Black-Out accesa e' la lettura A di QF5
         if q3 or mai:
-            _segna(princ, 'QF3')
+            if B.memoria:
+                # (giro 11) con la memoria accesa la principale vale con QF3 = A oppure con QF5 = B (allerte ferme fino al
+                # ripristino: la QF3 non si pone): due copie, una per lettura
+                altra = [a.copia(a.nome) for a in princ]
+                _segna(princ, 'QF3')
+                for a in altra:
+                    a.amb.append(S.lettura('QF5', 'B'))
+                princ = princ + altra
+            else:
+                _segna(princ, 'QF3')
         if q4:
             _segna(princ + q3r, 'QF4')
         if q5:
             _segna(princ + q3r, 'QF5')
-        return princ + q3r + q4 + q5
+        return princ + q3r + q4 + q4f + q5
     alts_scelta = M.prevedi(ca, F)
     cb = dict(ca, src=None, c=None, t_c=None)
     alts_base = M.prevedi(cb, F)

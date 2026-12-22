@@ -41,6 +41,11 @@ comando dell'automazione, VMC gia' alla sua velocita': Home Assistant non distin
 nuova), QD8 = B (modello_d.finali: Free rimandata dopo un comando in viaggio, i 24 s di A29 dal rimando) e QF6 = B
 (modello_f._con_ripristino: comando eseguito e non letto prima di un'interruzione non rilevata, ripetuto al ritorno dopo
 la lettura della ripartenza: vale il comando, nessun rimando).
+
+Giro 11 (agente g11-mod, 22-12-2026): nessuna scelta cambiata. QF3 = B, QF4 = A e QF5 = B insieme (modello_f): con la
+memoria del Black-Out accesa la lettura B di QF3 vale solo con QF5 = A (l'attesa ripartita dal ritorno ON-Line scade
+prima del ripristino, quando per QF5 B le allerte sono ferme); con QF5 = B al ripristino decide QF4. Conti per domanda
+(casi in cui la domanda decide, codice come la proposta o come l'altra lettura): conta_domande.py.
 """
 from __future__ import annotations
 
