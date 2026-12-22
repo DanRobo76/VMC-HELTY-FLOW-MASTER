@@ -29,14 +29,22 @@ RAMI = {"0": "Black-Out Off Vel. 0", "1": "Black-Out Off Vel. 1", "2": "Black-Ou
 COMANDO = {"0": "vmc_master_velocita_0", "1": "vmc_master_velocita_1", "2": "vmc_master_velocita_2",
            "3": "vmc_master_velocita_3", "4": "vmc_master_velocita_4", "notturna": "vmc_master_notturna",
            "iperventilazione": "vmc_master_iperventilazione", "freecooling": "vmc_master_freecooling"}
+# 10.3.15 giro 11 (g11-f, QF4 = A): con un'allerta attiva il comando dell'automazione mandato dopo l'ultima lettura
+# riuscita prima dell'interruzione e arrivato dopo la riaccensione non conta come velocità scelta dall'utente
 CONDIZIONE = (
-    "{%- set vel = states.sensor.vmc_master_status_ventola_lettura_codice_interpretato -%}\n"
-    "{%- set rete = states.sensor.vmc_master_status_ip_interfaccia -%}\n"
-    "{%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}\n"
-    "{{ vel is not none and rete is not none\n"
+    '{%- set vel = states.sensor.vmc_master_status_ventola_lettura_codice_interpretato -%}\n'
+    '{%- set rete = states.sensor.vmc_master_status_ip_interfaccia -%}\n'
+    '{%- set fase = states.input_number.vmc_master_fase_riallineamento_al_riavvio -%}\n'
+    "{%- set k = {'Velocità 0': 0, 'Velocità 2': 2, 'Velocità 3': 3, 'Velocità 4': 4, 'Iperventilazione': 5, 'Notturna': 6, 'Free Cooling': 7}.get(states('sensor.vmc_master_status_ventola_lettura_codice_interpretato'), -1) -%}\n"
+    "{%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}\n"
+    "{%- set inizio = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}\n"
+    '{%- set att = namespace(n=0) -%}\n'
+    "{%- for e in ['input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_co2_o_voc', 'input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'] -%}{%- if is_state(e, 'on') -%}{%- set att.n = att.n + 1 -%}{%- endif -%}{%- endfor -%}\n"
+    '{{ vel is not none and rete is not none\n'
     "   and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']\n"
-    "   and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20\n"
-    "   and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed)) }}"
+    '   and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20\n'
+    '   and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))\n'
+    '   and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}'
 )
 CONDIZIONE_INQ = (
     "{{ is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')\n"

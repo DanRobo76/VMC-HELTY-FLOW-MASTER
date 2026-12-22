@@ -112,8 +112,12 @@ from .traduci_jinja import NonTraducibile
 # del Black-Out e D-F2): + 9 dopo m0478 (stessi 17 modelli instradati).
 # 10.3.15 giro 11 (g11-c5): + 6 modelli (QC5 nel Rimando della Scelta: variabile ``qc5_dopo_lo_scadere`` e le 5
 # variabili del passo nuovo nell'attesa del comando in viaggio): gli indici si spostano (stessi 17 modelli instradati).
+# Unione del giro 11: + 1 (g11-c, G5: condizione nuova del ramo «Umidità ON Vel. 0») e + 1 da m0682 (g11-f, condizione
+# «Velocità scelta dall'utente prima del ripristino» degli 8 rami del Black-Out, testo nuovo: legge con ``is_state`` le
+# spie delle allerte prese da un elenco, che potrebbero essere timer: va ai timer del motore; il vecchio testo resta nel
+# ritorno della Fascia del Calendario): 18 modelli instradati.
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0422", "m0431", "m0435", "m0436", "m0441", "m0443", "m0445",
-              "m0467", "m0484", "m0894", "m1052", "m1056", "m1236"]
+              "m0467", "m0484", "m0682", "m0895", "m1054", "m1058", "m1238"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
