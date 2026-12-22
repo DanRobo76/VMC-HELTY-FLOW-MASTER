@@ -43922,12 +43922,14 @@ actions:
                     {%- if nc.i > 0 -%}{%- set ns.t = nc.t -%}{%- set ns.i = nc.i -%}{%- endif -%}
                   {%- endif -%}
                   {{ not (ns.i > 0 and ns.i not in codici_avvio and ns.t > t0
-                  and (ts - ns.t) | round(1) >= states('input_number.vmc_master_attesa_umidita_memoria') | int(4)
+                  and (ts - ns.t) | round(1) >= states('input_number.vmc_master_attesa_umidita_memoria') | int(4) + (0 if s[2] == 'scheda' else 1)
                   and not (0 <= (ns.t - c[ns.i] | float(0)) <= 13)) }}
                 alias: >-
                   Non se prima della Velocità 0 l'utente ha scelto durante l'Umidità un'altra velocità (diversa da quella di
                   avvio, letta dopo l'avvio, non portata da un comando dell'automazione) e l'ha tenuta almeno il TIMING della
-                  memoria (dal suo passaggio letto alla scelta della Velocità 0), ma la sua memoria non è scattata (per
+                  memoria (dal suo passaggio letto alla scelta della Velocità 0; con la Velocità 0 scelta dall'App o dal
+                  telecomando della VMC, di cui Home Assistant conosce solo l'ora della lettura, almeno il TIMING più 1
+                  secondo, l'intervallo fra due letture), ma la sua memoria non è scattata (per
                   esempio scattata nello stesso decimo del tasto 0 e scartata perché la velocità letta era già cambiata, o
                   velocità letta mentre il comando di avvio dell'Umidità era ancora in viaggio e cancellata dal suo arrivo) ->
                   la Velocità 0 viene memorizzata e la VMC resta ferma anche a fine Umidità [Foglio Logiche A21 «SE INVECE

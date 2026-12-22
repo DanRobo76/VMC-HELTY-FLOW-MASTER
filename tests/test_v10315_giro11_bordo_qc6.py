@@ -73,8 +73,11 @@ def test_g5_condizione_in_un_posto() -> None:
     # rilievo: Velocità 1 letta a 1,0 s (Notturna del comando di avvio letta nello stesso decimo), tasto 0 a 5,0 s ->
     # la Velocità 0 si memorizza (la condizione del riavvio è falsa)
     ("tasto_al_bordo", 5.0, "scheda", {"v1": 1.0, "v6": 1.0}, {"v6": 0.0}, False),
-    # rilievo: stessa cosa con la Velocità 0 scelta dall'App (ora della scelta = lettura)
-    ("app_al_bordo", 5.0, "lettura", {"v0": 5.0, "v1": 1.0, "v6": 1.0}, {"v6": 0.0}, False),
+    # rilievo: Velocità 0 scelta dall'App (ora della scelta = lettura) 5,0 s dopo la lettura della Velocità 1
+    ("app_5_secondi", 6.0, "lettura", {"v0": 6.0, "v1": 1.0, "v6": 1.0}, {"v6": 0.0}, False),
+    # controllo: Velocità 0 dall'App letta 4,0 s dopo la Velocità 1: Home Assistant non sa se è stata scelta prima dei
+    # 4 secondi (la lettura arriva fino a 1 secondo dopo la scelta): la VMC riparte alla velocità di avvio (come prima)
+    ("app_al_bordo", 5.0, "lettura", {"v0": 5.0, "v1": 1.0, "v6": 1.0}, {"v6": 0.0}, True),
     # rilievo: VMC lenta, Velocità 1 dall'App letta a 1,0 s, comando di avvio (0,0 s) letto a 4,0 s, tasto 0 a 7,8 s
     ("cancellata_dal_comando", 7.8, "lettura", {"v0": 7.8, "v1": 1.0, "v6": 4.0}, {"v6": 0.0}, False),
     # controllo: Velocità 1 tenuta 3,9 s -> la VMC riparte alla velocità di avvio (come prima)
