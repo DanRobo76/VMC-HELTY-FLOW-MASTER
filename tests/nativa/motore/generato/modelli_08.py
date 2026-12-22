@@ -946,7 +946,7 @@ def m0790(c, V):
 
 def m0791(c, V):
     # {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0']...
-    v_s = v_ts = v_r = v_chiavi = v_nomi = v_free = v_ns = v_ru = J.MANCANTE
+    v_s = v_ts = v_r = v_chiavi = v_nomi = v_free = v_ns = v_ru = v_c = v_q6 = J.MANCANTE
     _o = []
     v_s = (J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0'])
     v_ts = J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)
@@ -969,7 +969,15 @@ def m0791(c, V):
     for v_x_1 in (J.leggi(v_r, 'r') if (J.f_length(J.leggi(v_r, 'r')) == 8) else []):
         if (J.leggi(v_ts, 'ts') >= J.f_float(v_x_1, 0) > J.attributo(J.leggi(v_ru, 'ru'), 't')):
             J.imposta_ns(J.leggi(v_ru, 'ru'), 't', J.f_float(v_x_1, 0))
-    _o.append(J.testo((J.elemento(J.leggi(v_chiavi, 'chiavi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) if (((((((((J.attributo(J.leggi(v_ns, 'ns'), 'da') > 0) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.elemento(J.leggi(v_s, 's'), 0) in (['00002', '00003', '00004', '00005', '00006', '00007'] if J.attributo(J.leggi(v_ns, 'ns'), 'da_zero') else ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']))) and (J.elemento(J.leggi(v_nomi, 'nomi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) != J.attributo(J.leggi(v_ns, 'ns'), 'tenuta'))) and (J.leggi(v_ts, 'ts') > J.attributo(J.leggi(v_ns, 'ns'), 'da'))) and ((J.f_length(J.leggi(v_r, 'r')) != 8) or ((J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) < J.leggi(v_ts, 'ts')) and (not (0 < J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) == J.attributo(J.leggi(v_ru, 'ru'), 't')))))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == J.attributo(J.leggi(v_ns, 'ns'), 'tenuta'))) and c.is_state(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia'), 'off')) and c.is_state(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia'), 'off')) else '')))
+    v_c = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultimi_comandi_automazione')), 'split'), '|')
+    v_q6 = J.namespace(cambiata=False)
+    if ((((J.attributo(J.leggi(v_ns, 'ns'), 'da_zero') and (J.elemento(J.leggi(v_s, 's'), 0) == '00001')) and (J.f_length(J.leggi(v_r, 'r')) == 8)) and (J.f_float(J.elemento(J.leggi(v_r, 'r'), 1), 0) < J.leggi(v_ts, 'ts'))) and c.is_state(c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), 'on')):
+        for v_e_1 in J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), slice(1, None, None)):
+            v_x_1 = J.MANCANTE
+            v_x_1 = J.chiama(J.attributo(v_e_1, 'split'), '@')
+            if (((((J.f_length(J.leggi(v_x_1, 'x')) in [2, 3]) and (J.elemento(J.leggi(v_x_1, 'x'), 0) in ['0', '2', '3', '4', '5', '6', '7'])) and (J.f_max([J.attributo(J.leggi(v_ns, 'ns'), 'da'), J.attributo(J.leggi(v_ru, 'ru'), 't')]) < J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0) < J.leggi(v_ts, 'ts'))) and (J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_x_1, 'x'), 0))), 0) < J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0))) and (not ((J.f_length(J.leggi(v_c, 'c')) == 8) and (J.f_abs((J.f_float(J.elemento(J.leggi(v_c, 'c'), J.f_int(J.elemento(J.leggi(v_x_1, 'x'), 0))), 0) - J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0))) < 0.05)))):
+                J.imposta_ns(J.leggi(v_q6, 'q6'), 'cambiata', True)
+    _o.append(J.testo((J.elemento(J.leggi(v_chiavi, 'chiavi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) if (((((((J.attributo(J.leggi(v_ns, 'ns'), 'da') > 0) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.attributo(J.leggi(v_q6, 'q6'), 'cambiata') or (((J.elemento(J.leggi(v_s, 's'), 0) in (['00002', '00003', '00004', '00005', '00006', '00007'] if J.attributo(J.leggi(v_ns, 'ns'), 'da_zero') else ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) and (J.elemento(J.leggi(v_nomi, 'nomi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) != J.attributo(J.leggi(v_ns, 'ns'), 'tenuta'))) and ((J.f_length(J.leggi(v_r, 'r')) != 8) or ((J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) < J.leggi(v_ts, 'ts')) and (not (0 < J.f_float(J.elemento(J.leggi(v_r, 'r'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), 0) == J.attributo(J.leggi(v_ru, 'ru'), 't')))))))) and (J.leggi(v_ts, 'ts') > J.attributo(J.leggi(v_ns, 'ns'), 'da'))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == J.attributo(J.leggi(v_ns, 'ns'), 'tenuta'))) and c.is_state(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia'), 'off')) and c.is_state(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia'), 'off')) else '')))
     return ''.join(_o)
 
 
@@ -1206,25 +1214,4 @@ def m0824(c, V):
     # {{( states('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')== 'off' and states('in...
     _o = []
     _o.append(J.testo((((((((((c.states(c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')) == 'off') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2_co2_o_voc')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3_co2_o_voc')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4_co2_o_voc')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc')) == 'off')) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 0')) and (((c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')) == 'on') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')) == 'off')) or ((c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')) == 'off') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')) == 'on'))))))
-    return ''.join(_o)
-
-
-def m0825(c, V):
-    # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')=='Velocità 0'...
-    _o = []
-    _o.append(J.testo(((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 0') and ((c.states(c.N('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio')) == 'on') and ((c.states(c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')) == 'on') or (((((((c.states(c.N('input_boolean.vmc_master_spia_velocita_0_co2_o_voc')) == 'off') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2_co2_o_voc')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_3_co2_o_voc')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_4_co2_o_voc')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc')) == 'off')) and (c.states(c.N('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc')) == 'off')))))))
-    return ''.join(_o)
-
-
-def m0826(c, V):
-    # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')=='Velocità 0'...
-    _o = []
-    _o.append(J.testo(((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 0') and ((c.states(c.N('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio')) == 'off') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')) == 'on')))))
-    return ''.join(_o)
-
-
-def m0827(c, V):
-    # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')=='Velocità 0'...
-    _o = []
-    _o.append(J.testo(((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 0') and ((c.states(c.N('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio')) == 'on') and (c.states(c.N('input_boolean.vmc_master_spia_velocita_2_co2_o_voc')) == 'on')))))
     return ''.join(_o)
