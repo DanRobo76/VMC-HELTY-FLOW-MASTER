@@ -15,26 +15,59 @@ from . import modelli as M
 from .motore_01 import (
     k0081, k0199, k0200, k0206, k0207, k0209, k0210, k0212, k0213, k0215,
     k0216, k0226, k0227, k0232, k0233, k0234, k0240, k0244, k0247, k0250,
-    k0253, k0258, k0261, k0264, k0286, k0287, k0322, k0323, k0324, k0326,
-    k0327, k0328, k0338, k0341, k0342, k0343, k0344, k0345, k0349, k0355,
-    k0357, k0359, k0361, k0383, k0384, k0385, k0386, k0387, k0390, k0391,
-    k0392, k0393, k0395, k0398, k0399, k0400, k0401, k0402, k0403, k0404,
-    k0406, k0407, k0408, k0411, k0412, k0417, k0422, k0427, k0432, k0437,
-    k0442, k0452, k0453, k0454, k0455, k0456, k0457, k0458, k0459, k0460,
-    k0461, k0462, k0463, k0464, k0465, k0466, k0467, k0468, k0469, k0470,
-    k0471, k0472, k0473, k0474, k0475, k0476, k0477, k0478, k0479, k0480,
-    k0481, k0482, k0483, k0484, k0485, k0486, k0487, k0488, k0489, k0490,
-    k0491, k0492, k0493, k0495, k0496, k0497, k0498, k0499, k0500, k0501,
-    k0502, k0503, k0504, k0505, k0506, k0507, k0508, k0509, k0510, k0511,
-    k0512, k0514, k0515, k0518, k0521, k0523, k0524, k0525, k0526, k0527,
-    k0530, k0531, k0534, k0535, k0538, k0539, k0542, k0543, k0546, k0547,
-    k0550,
+    k0253, k0261, k0264, k0286, k0287, k0322, k0323, k0324, k0326, k0327,
+    k0328, k0338, k0341, k0342, k0343, k0344, k0345, k0349, k0355, k0357,
+    k0359, k0361, k0383, k0384, k0385, k0386, k0387, k0390, k0391, k0392,
+    k0393, k0395, k0398, k0399, k0400, k0401, k0402, k0403, k0404, k0406,
+    k0407, k0408, k0411, k0412, k0417, k0422, k0427, k0432, k0437, k0442,
+    k0452, k0453, k0454, k0455, k0456, k0457, k0458, k0459, k0460, k0461,
+    k0462, k0463, k0464, k0465, k0466, k0467, k0468, k0469, k0470, k0471,
+    k0472, k0473, k0474, k0475, k0476, k0477, k0478, k0479, k0480, k0481,
+    k0482, k0483, k0484, k0485, k0486, k0487, k0488, k0489, k0490, k0491,
+    k0492, k0493, k0495, k0496, k0497, k0498, k0499, k0500, k0501, k0502,
+    k0503, k0504, k0505, k0506, k0507, k0508, k0510, k0511, k0512,
 )
 from .motore_05 import (
-    s0984, s0986, s0987, s0988, s0993, s1004, s1009, s1014, s1019, s1024,
-    s1029, s1034, s1039, s1044, s1049, s1054, s1059, s1064, s1069, s1074,
-    s1079,
+    s0972, s0978, s0979, s0980, s0981,
 )
+
+
+async def s0634(r):
+    # automazione Automazione VMC Master > 8 choose 88 > 2 then > 1 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
+async def s0635(r):
+    # automazione Automazione VMC Master > 8 choose 88 > 2 then > 2 then
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0'), c.N('input_boolean.vmc_master_spia_velocita_1'), c.N('input_boolean.vmc_master_spia_velocita_2'), c.N('input_boolean.vmc_master_spia_velocita_3'), c.N('input_boolean.vmc_master_spia_velocita_4'), c.N('input_boolean.vmc_master_spia_velocita_notturna'), c.N('input_boolean.vmc_master_spia_velocita_freecooling'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione')]})
+
+
+async def s0636(r):
+    # automazione Automazione VMC Master > 8 choose 88 > 4 repeat
+    c, V = r.c, r.V
+    r.variabili({'ora_invio_comando': Modello(M.m0447), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
+    r.verifica()
+    if r.prova((k0081, )):
+        await r.sotto(s0637)
+    await r.attendi(M.m0699, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+
+
+async def s0637(r):
+    # automazione Automazione VMC Master > 8 choose 88 > 4 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
+async def s0638(r):
+    # automazione Automazione VMC Master > 8 choose 89
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_4')]})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0'), c.N('input_boolean.vmc_master_spia_velocita_1'), c.N('input_boolean.vmc_master_spia_velocita_2'), c.N('input_boolean.vmc_master_spia_velocita_3'), c.N('input_boolean.vmc_master_spia_velocita_notturna'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione'), c.N('input_boolean.vmc_master_spia_velocita_freecooling')]})
 
 
 async def s0639(r):
@@ -102,7 +135,7 @@ async def s0644(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0645)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0689, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0645(r):
@@ -126,7 +159,7 @@ async def s0647(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0648)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0701, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0648(r):
@@ -208,7 +241,7 @@ async def s0655(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0656)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0689, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0656(r):
@@ -232,7 +265,7 @@ async def s0658(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0659)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0703, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0659(r):
@@ -314,7 +347,7 @@ async def s0666(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0667)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0689, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0667(r):
@@ -338,7 +371,7 @@ async def s0669(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0670)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0707, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0670(r):
@@ -430,7 +463,7 @@ async def s0677(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0678)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0689, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0678(r):
@@ -462,7 +495,7 @@ async def s0681(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0682)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0705, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0682(r):
@@ -488,7 +521,7 @@ async def s0684(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0685)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0705, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0685(r):
@@ -514,7 +547,7 @@ async def s0687(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0688)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0705, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0688(r):
@@ -540,7 +573,7 @@ async def s0690(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0691)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0695, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0691(r):
@@ -576,7 +609,7 @@ async def s0694(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0695)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0695, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0695(r):
@@ -602,7 +635,7 @@ async def s0697(r):
     r.verifica()
     if r.prova((k0081, )):
         await r.sotto(s0698)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
+    await r.attendi(M.m0705, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0698(r):
@@ -3104,136 +3137,3 @@ async def s0971(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', None, {'entity_id': [c.N('input_boolean.vmc_master_spia_umidita_velocita_0')]})
     await r.servizio('input_boolean.turn_off', None, {'entity_id': [c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_velocita_1'), c.N('input_boolean.vmc_master_spia_umidita_velocita_2'), c.N('input_boolean.vmc_master_spia_umidita_velocita_3'), c.N('input_boolean.vmc_master_spia_umidita_velocita_4'), c.N('input_boolean.vmc_master_spia_umidita_velocita_notturna'), c.N('input_boolean.vmc_master_spia_umidita_velocita_iperventilazione'), c.N('input_boolean.vmc_master_spia_umidita_velocita_freecooling')]})
-
-
-async def s0972(r):
-    # automazione Automazione VMC Master > 8 choose 136 > 5 choose 7 > 0 choose 0 > 2 repeat
-    c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0447), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')]})
-    r.verifica()
-    if r.prova((k0258, )):
-        await r.sotto(s0973)
-    else:
-        await r.sotto(s0976)
-    r.verifica()
-    if r.prova((k0081, )):
-        await r.sotto(s0977)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0454), 'milliseconds': 0})
-
-
-async def s0973(r):
-    # automazione Automazione VMC Master > 8 choose 136 > 5 choose 7 > 0 choose 0 > 2 repeat > 2 then
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0509, )):
-        await r.sotto(s0974)
-    else:
-        await r.sotto(s0975)
-
-
-async def s0974(r):
-    # automazione Automazione VMC Master > 8 choose 136 > 5 choose 7 > 0 choose 0 > 2 repeat > 2 then > 0 then
-    c, V = r.c, r.V
-    await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
-
-
-async def s0975(r):
-    # automazione Automazione VMC Master > 8 choose 136 > 5 choose 7 > 0 choose 0 > 2 repeat > 2 then > 0 else
-    c, V = r.c, r.V
-    await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
-
-
-async def s0976(r):
-    # automazione Automazione VMC Master > 8 choose 136 > 5 choose 7 > 0 choose 0 > 2 repeat > 2 else
-    c, V = r.c, r.V
-    await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
-
-
-async def s0977(r):
-    # automazione Automazione VMC Master > 8 choose 136 > 5 choose 7 > 0 choose 0 > 2 repeat > 3 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-
-
-async def s0978(r):
-    # automazione Automazione VMC Master > 8 choose 136 > 5 choose 7 > 0 choose 0 > 3 then
-    c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0813)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
-
-
-async def s0979(r):
-    # automazione Automazione VMC Master > 8 choose 136 > 5 choose 7 > 0 choose 0 > 3 else
-    c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
-
-
-async def s0980(r):
-    # automazione Automazione VMC Master > 8 choose 136 > 5 choose 7 > 0 choose 0 > 5 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m0615)})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0616)})
-
-
-async def s0981(r):
-    # automazione Automazione VMC Master > 8 choose 136 > 5 choose 7 > 0 choose 1
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')]})
-
-
-async def s0982(r):
-    # automazione Automazione VMC Master > 8 choose 137
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0518, )):
-        await r.sotto(s0983)
-    elif r.prova((k0521, )):
-        await r.sotto(s0988)
-    elif r.prova((k0523, )):
-        await r.sotto(s0993)
-    elif r.prova((k0524, )):
-        await r.sotto(s1004)
-    elif r.prova((k0525, )):
-        await r.sotto(s1009)
-    elif r.prova((k0526, )):
-        await r.sotto(s1014)
-    elif r.prova((k0527, )):
-        await r.sotto(s1019)
-    elif r.prova((k0530, )):
-        await r.sotto(s1024)
-    elif r.prova((k0531, )):
-        await r.sotto(s1029)
-    elif r.prova((k0534, )):
-        await r.sotto(s1034)
-    elif r.prova((k0535, )):
-        await r.sotto(s1039)
-    elif r.prova((k0538, )):
-        await r.sotto(s1044)
-    elif r.prova((k0539, )):
-        await r.sotto(s1049)
-    elif r.prova((k0542, )):
-        await r.sotto(s1054)
-    elif r.prova((k0543, )):
-        await r.sotto(s1059)
-    elif r.prova((k0546, )):
-        await r.sotto(s1064)
-    elif r.prova((k0547, )):
-        await r.sotto(s1069)
-    elif r.prova((k0550, )):
-        await r.sotto(s1074)
-    else:
-        await r.sotto(s1079)
-
-
-async def s0983(r):
-    # automazione Automazione VMC Master > 8 choose 137 > 0 choose 0
-    c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui gli Inquinanti ancora presenti riavviano comunque la VMC) [Foglio Logiche A27]")
-    r.verifica()
-    await r.ripeti_finche(s0984, (k0514, ))
-    r.verifica()
-    if r.prova((k0515, )):
-        await r.sotto(s0986)
-    else:
-        await r.sotto(s0987)
