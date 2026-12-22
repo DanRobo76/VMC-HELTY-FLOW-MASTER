@@ -36582,12 +36582,12 @@ automation:
       (la VMC può averli già eseguiti prima della scelta); un comando o un tasto in dubbio non spiega più la lettura della
       sua velocità se dopo il suo invio è arrivata, almeno quel tempo dopo l'invio, la lettura di un'altra velocità (la
       VMC lo aveva già eseguito), quando la sua velocità è letta almeno quel tempo più 1 secondo dopo l'invio (prima
-      è il suo arrivo). Annota come scelta dell'utente (App
+      è il suo arrivo); con quel tempo non ancora noto, un comando o un tasto non spiega la lettura della sua velocità arrivata almeno 10 secondi dopo l'invio se dopo l'invio è stata letta un'altra velocità (la VMC lo aveva già eseguito). Annota come scelta dell'utente (App
       Air Guard o telecomando della VMC) una velocità letta che cambia senza un comando o un tasto in viaggio con quella
       velocità, salvo quando l'ultima scelta è un tasto della finestra Telecomando ancora in viaggio e mandato da meno
       del tempo impiegato dalla VMC per l'ultimo comando eseguito (la VMC non può ancora averlo eseguito: la velocità
-      letta è stata scelta prima del tasto e l'ultima scelta resta il tasto), salvo la velocità di un comando
-      dell'automazione mandato da non più di 6 secondi e già letta dopo quel comando, prima di un'altra scelta (è
+      letta è stata scelta prima del tasto e l'ultima scelta resta il tasto; non con il tasto della Velocità 0 premuto durante il Congelamento, che non cambia nulla: la velocità letta è la scelta), salvo la velocità di un comando
+      dell'automazione mandato da non più di 6 secondi e già letta dopo quel comando, prima di un'altra scelta o nello stesso decimo di secondo (è
       l'arrivo del comando ancora in viaggio: la lettura di prima era una scelta dall'App Air Guard o dal telecomando
       della VMC uguale al comando, che va persa, e l'ultima scelta resta l'altra), anche quando
       è la prima velocità letta dopo letture fallite e diversa dall'ultima letta prima (anche dopo un avvio di Home
@@ -36689,32 +36689,37 @@ automation:
         {%- set ns = namespace(l=[]) -%}
         {%- for e in in_viaggio -%}{%- if a | length > 1 and (a[1] | int(-1)) == e[0] and (comandi[e[0]] - e[1]) | abs < 0.05 and latenza >= 0 and (ora - e[1]) | round(1) < (latenza - 1) | round(1) -%}{%- set ns.l = ns.l + [e] -%}{%- endif -%}{%- endfor -%}
         {{ ns.l }}
-      spiegata: >-                                                              # 10.3.13: POSIZIONE DEL PRIMO COMANDO O TASTO IN VIAGGIO CON LA VELOCITA' LETTA (-1 = NESSUNO: LA VELOCITA' NON E' STATA MANDATA); 10.3.14 (CORREZIONE R1, CLASSE R3): UN COMANDO O TASTO IN DUBBIO NON SPIEGA LA LETTURA SE DOPO IL SUO INVIO E' ARRIVATA, ALMENO LA LATENZA DOPO L'INVIO, LA LETTURA DI UN'ALTRA VELOCITA' (ERA GIA' ESEGUITO: LA VELOCITA' 1 SCELTA DAL TELECOMANDO DELLA VMC NELL'ATTESA DELLA RIPRESA DEGLI INQUINANTI NON E' PIU' PRESA PER LA COPIA DEL COMANDO 1, XAT|1174); W-5 (RZD|1866): SOLO SE LA SUA VELOCITA' E' LETTA ALMENO LA LATENZA PIU' 1 SECONDO DOPO L'INVIO (PRIMA E' IL SUO ARRIVO)
+      spiegata: >-                                                              # 10.3.13: POSIZIONE DEL PRIMO COMANDO O TASTO IN VIAGGIO CON LA VELOCITA' LETTA (-1 = NESSUNO: LA VELOCITA' NON E' STATA MANDATA); 10.3.14 (CORREZIONE R1, CLASSE R3): UN COMANDO O TASTO IN DUBBIO NON SPIEGA LA LETTURA SE DOPO IL SUO INVIO E' ARRIVATA, ALMENO LA LATENZA DOPO L'INVIO, LA LETTURA DI UN'ALTRA VELOCITA' (ERA GIA' ESEGUITO: LA VELOCITA' 1 SCELTA DAL TELECOMANDO DELLA VMC NELL'ATTESA DELLA RIPRESA DEGLI INQUINANTI NON E' PIU' PRESA PER LA COPIA DEL COMANDO 1, XAT|1174); W-5 (RZD|1866): SOLO SE LA SUA VELOCITA' E' LETTA ALMENO LA LATENZA PIU' 1 SECONDO DOPO L'INVIO (PRIMA E' IL SUO ARRIVO); 10.3.15 GIRO 10 (PDR DEL PUNTO 3): CON LA LATENZA NON NOTA UN COMANDO O TASTO NON SPIEGA LA LETTURA DELLA SUA VELOCITA' ARRIVATA ALMENO 10 SECONDI DOPO L'INVIO SE DOPO L'INVIO E' STATA LETTA UN'ALTRA VELOCITA' (COME LATENZA + 10 SECONDI CON LA LATENZA 0: LA VMC LO AVEVA GIA' ESEGUITO; LA VELOCITA' 0 SCELTA DALL'APP 12 SECONDI DOPO IL COMANDO 0 D'AVVIO DEL LIM. Δ PDR, ARRIVATO SENZA ESSERE LETTO, NON E' PIU' PRESA PER IL SUO ARRIVO E PERSA)
         {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
         {%- set ns = namespace(i=-1, eseguito=false) -%}
         {%- for e in in_viaggio -%}{%- if ns.i < 0 and a | length > 1 and (a[1] | int(-1)) == e[0] -%}
           {%- set ns.eseguito = e in troppo_presto -%}
           {%- if e[2] and latenza >= 0 and (ora - e[1]) | round(1) >= (latenza + 1) | round(1) -%}{%- for t in letture -%}{%- if loop.index0 != e[0] and (t - e[1]) | round(1) >= latenza | round(1) -%}{%- set ns.eseguito = true -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+          {%- if latenza < 0 and (ora - e[1]) | round(1) >= 10 -%}{%- for t in letture -%}{%- if loop.index0 != e[0] and (t - e[1]) | round(1) > 0 -%}{%- set ns.eseguito = true -%}{%- endif -%}{%- endfor -%}{%- endif -%}
           {%- if not ns.eseguito -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
         {%- endif -%}{%- endfor -%}
         {{ ns.i }}
-      tasto_non_eseguito: >-                                                    # 10.3.14 (CORREZIONE R1, CLASSE R2): ULTIMA SCELTA = TASTO DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO E MANDATO DA MENO DELLA LATENZA (LA VMC NON PUO' ANCORA AVERLO ESEGUITO: UNA VELOCITA' LETTA ORA E' STATA SCELTA PRIMA DEL TASTO E NON LO SOSTITUISCE COME ULTIMA SCELTA, XAT|300); 10.3.15 GIRO 8 (G1b): NON SE DOPO L'INVIO DEL TASTO E' ARRIVATA UNA LETTURA DELLA VELOCITA' DI PRIMA (LA VELOCITA' LETTA ORA E' STATA SCELTA DOPO IL TASTO: E' UNA SCELTA, CHE IL RIMANDO DELLA SCELTA RIMANDA QUANDO IL TASTO E' ARRIVATO)
+      tasto_non_eseguito: >-                                                    # 10.3.14 (CORREZIONE R1, CLASSE R2): ULTIMA SCELTA = TASTO DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO E MANDATO DA MENO DELLA LATENZA (LA VMC NON PUO' ANCORA AVERLO ESEGUITO: UNA VELOCITA' LETTA ORA E' STATA SCELTA PRIMA DEL TASTO E NON LO SOSTITUISCE COME ULTIMA SCELTA, XAT|300); 10.3.15 GIRO 8 (G1b): NON SE DOPO L'INVIO DEL TASTO E' ARRIVATA UNA LETTURA DELLA VELOCITA' DI PRIMA (LA VELOCITA' LETTA ORA E' STATA SCELTA DOPO IL TASTO: E' UNA SCELTA, CHE IL RIMANDO DELLA SCELTA RIMANDA QUANDO IL TASTO E' ARRIVATO); 10.3.15 GIRO 10 (QC1 A CON R2): NON CON IL TASTO DELLA VELOCITA' 0 PREMUTO DURANTE IL CONGELAMENTO (INIZIATO PRIMA DEL TASTO O NELLO STESSO DECIMO, FINITO DOPO): LA VELOCITA' 0 NON CAMBIA NULLA E LA VELOCITA' LETTA E' LA SCELTA IN TUTTI E DUE GLI ORDINI (PRIMA SI PERDEVA E A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DELL'ALLERTA)
         {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
         {%- set ns = namespace(t=false) -%}
         {%- set riportata_dopo = trigger.id == 'lettura' and trigger.from_state is not none and s | length > 2
               and (as_timestamp(trigger.from_state.last_reported, 0) - (s[1] | float(0))) | round(2) >= 0.05 -%}
-        {%- if s | length > 2 and s[2] == 'scheda' and latenza >= 0 and not riportata_dopo -%}
+        {%- set cong = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
+        {%- set t_cong = (as_timestamp(cong.last_changed, 0) | round(1)) if cong is not none else 0 -%}
+        {%- set zero_nel_congelamento = s | length > 2 and s[0] == '00000' and cong is not none
+              and (cong.state == 'on' and t_cong <= (s[1] | float(0)) or cong.state == 'off' and t_cong > (s[1] | float(0))) -%}
+        {%- if s | length > 2 and s[2] == 'scheda' and latenza >= 0 and not riportata_dopo and not zero_nel_congelamento -%}
           {%- for e in in_viaggio -%}{%- if ('0000' ~ e[0]) == s[0] and (e[1] - (s[1] | float(0))) | abs < 0.05 and (ora - e[1]) | round(1) < latenza | round(1) -%}{%- set ns.t = true -%}{%- endif -%}{%- endfor -%}
         {%- endif -%}
         {{ ns.t }}
-      arrivo_comando_gia_letto: >-                                              # 10.3.15 GIRO 9 (G1b «APP, APP»): VELOCITA' LETTA DI NUOVO (SENZA UN COMANDO O UN TASTO IN VIAGGIO CON QUELLA VELOCITA') ENTRO 6 SECONDI DA UN COMANDO DELL'AUTOMAZIONE CON QUELLA VELOCITA', DOPO UNA LETTURA DELLA STESSA VELOCITA' ARRIVATA DOPO IL COMANDO (PRESA PER LA SUA ESECUZIONE) E DOPO UN'ALTRA SCELTA ANNOTATA DOPO QUELLA LETTURA CON IL COMANDO NELLA SUA FINESTRA DEL RIMANDO (13 SECONDI): E' L'ARRIVO DEL COMANDO ANCORA IN VIAGGIO (LA PRIMA LETTURA ERA UNA SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC UGUALE AL COMANDO, PERSA, A27 N.B. E DECISIONE 3), NON UNA SCELTA: L'ULTIMA SCELTA RESTA QUELLA DI PRIMA E IL RIMANDO LA RIMANDA; PRIMA DIVENTAVA UNA SCELTA NUOVA E LA SCELTA DI PRIMA SI PERDEVA
+      arrivo_comando_gia_letto: >-                                              # 10.3.15 GIRO 9 (G1b «APP, APP»): VELOCITA' LETTA DI NUOVO (SENZA UN COMANDO O UN TASTO IN VIAGGIO CON QUELLA VELOCITA') ENTRO 6 SECONDI DA UN COMANDO DELL'AUTOMAZIONE CON QUELLA VELOCITA', DOPO UNA LETTURA DELLA STESSA VELOCITA' ARRIVATA DOPO IL COMANDO (PRESA PER LA SUA ESECUZIONE) E DOPO UN'ALTRA SCELTA ANNOTATA DOPO QUELLA LETTURA (O NELLO STESSO DECIMO: GIRO 10, LA SECONDA LETTURA VIENE DALLO STATO DELLA PRIMA, RILETTURA ALLO SCADERE DI UN'ATTESA) CON IL COMANDO NELLA SUA FINESTRA DEL RIMANDO (13 SECONDI): E' L'ARRIVO DEL COMANDO ANCORA IN VIAGGIO (LA PRIMA LETTURA ERA UNA SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC UGUALE AL COMANDO, PERSA, A27 N.B. E DECISIONE 3), NON UNA SCELTA: L'ULTIMA SCELTA RESTA QUELLA DI PRIMA E IL RIMANDO LA RIMANDA; PRIMA DIVENTAVA UNA SCELTA NUOVA E LA SCELTA DI PRIMA SI PERDEVA
         {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to_state is not none else [] -%}
         {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
         {%- if a | length > 1 and a[1] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] and s | length > 2 and s[0] != a[1] -%}
           {%- set i = a[1] | int -%}
           {%- set t = comandi[i] -%}
           {%- set ts = s[1] | float(0) -%}
-          {{ t > 0 and 0 < (ora - t) | round(1) <= 6 and (letture[i] - t) | round(2) >= 0.05 and ts > letture[i] and (ts - t) | round(1) <= 13 }}
+          {{ t > 0 and 0 < (ora - t) | round(1) <= 6 and (letture[i] - t) | round(2) >= 0.05 and ts >= letture[i] and (ts - t) | round(1) <= 13 }}
         {%- else -%}
           {{ false }}
         {%- endif -%}
@@ -36724,7 +36729,7 @@ automation:
           letta) -> ora annotata per quella velocità; il primo comando o tasto in viaggio con quella velocità e quelli
           mandati prima sono eseguiti (non uno in dubbio se dopo il suo invio è arrivata, almeno il tempo impiegato dalla
           VMC per l'ultimo comando eseguito dopo l'invio, la lettura di un'altra velocità e la sua velocità è letta almeno
-          quel tempo più 1 secondo dopo l'invio: era già eseguito; non un comando dell'automazione letto prima di quel
+          quel tempo più 1 secondo dopo l'invio: era già eseguito; con quel tempo non ancora noto, non uno mandato da almeno 10 secondi se dopo il suo invio è arrivata la lettura di un'altra velocità; non un comando dell'automazione letto prima di quel
           tempo meno 1 secondo dall'invio: la VMC non può ancora averlo eseguito e resta in viaggio; se nessuno
           ha quella velocità, quelli in testa con la velocità letta prima e mandati da almeno il tempo impiegato dalla VMC
           per l'ultimo comando eseguito, se noto, più 1 secondo; quelli
@@ -36794,12 +36799,12 @@ automation:
               prima, salvo la Velocità 1 letta senza un comando dopo le letture fallite (la gestisce la Ripartenza
               della VMC: non è una scelta), salvo la velocità letta con l'ultima scelta che è un tasto della finestra
               Telecomando ancora in viaggio e mandato da meno del tempo impiegato dalla VMC per l'ultimo comando eseguito (la
-              VMC non può ancora averlo eseguito: la velocità letta è stata scelta prima del tasto, che resta l'ultima
+              VMC non può ancora averlo eseguito: la velocità letta è stata scelta prima del tasto, che resta l'ultima scelta; non con il tasto della Velocità 0 premuto durante il Congelamento, che non cambia nulla: la velocità letta è la
               scelta), salvo la velocità di un comando dell'automazione ancora in viaggio e mandato da meno del tempo
               impiegato dalla VMC per l'ultimo comando eseguito meno 1 secondo (la VMC non può ancora averlo eseguito: è
               una scelta uguale al comando in viaggio, che va persa, e il comando resta in viaggio), salvo la velocità
               di un comando dell'automazione mandato da non più di 6 secondi e già letta dopo quel comando, prima di
-              un'altra scelta (è l'arrivo del comando ancora in viaggio: l'ultima scelta resta l'altra, che il Rimando
+              un'altra scelta o nello stesso decimo di secondo (è l'arrivo del comando ancora in viaggio: l'ultima scelta resta l'altra, che il Rimando
               della Scelta rimanda) e salvo le
               letture fallite iniziate prima della fine del riallineamento delle allerte dopo un avvio di Home Assistant (la
               prima lettura dopo l'avvio non è una scelta) [Foglio Logiche A23 e A27]
@@ -36895,7 +36900,7 @@ automation:
       Δ PdR) la segna per la nuova allerta. Smette di rimandare la scelta anche se inizia il Congelamento o il Δ Temp.
       La Velocità 0 scelta durante il Congelamento o durante il Lim. Δ Punto di Rugiada (anche nell'attesa della sua
       fine, senza Inquinanti in corso) dopo un'altra scelta che l'allerta non ha ancora memorizzato non cambia nulla: la
-      scelta di prima diventa subito la velocità memorizzata e a fine allerta la VMC va a quella velocità.
+      scelta di prima diventa subito la velocità memorizzata e a fine allerta la VMC va a quella velocità; vale anche per il tasto della Velocità 0 premuto nello stesso decimo di secondo in cui inizia il Congelamento, dopo un tasto premuto prima dell'inizio e mai letto, che diventa la velocità memorizzata.
       Il Δ Temp. vale iniziato già dopo l'attesa del suo avvio. Nell'attesa della fine del Δ Temp. o del Lim. Δ Punto di
       Rugiada (condizione rientrata, ripristino non ancora partito) una velocità scelta già memorizzata dall'allerta non
       si rimanda: la manda il ripristino di fine allerta, dopo la sua attesa; una scelta segnata per il Δ Temp. e non
@@ -37091,6 +37096,48 @@ automation:
               minutes: 0
               seconds: 1
               milliseconds: 0
+      - variables:
+          qc1_zero_all_inizio: >-                                           # 10.3.15 GIRO 10 (G2; QC1, PROPOSTA A): VELOCITA' 0 PREMUTA CON IL TASTO DELLA FINESTRA TELECOMANDO NELLO STESSO DECIMO DELL'INIZIO DEL CONGELAMENTO (VALE COME SCELTA DURANTE L'ALLERTA) MA CON IL RIMANDO PARTITO PRIMA DELL'INIZIO: qc1_scelta_prima_dello_zero NON VEDEVA ANCORA L'ALLERTA E IL TASTO PREMUTO PRIMA (MAI LETTO, LA VELOCITA' IN USO) SI PERDEVA (A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DEI DUE TASTI); STESSO SECONDO RAMO DI qc1_scelta_prima_dello_zero, VISTO DOPO 1 SECONDO: CON UN'ALTRA LETTURA DI QC1 SI CAMBIA ANCHE QUI
+            {%- set p = (trigger.from_state.state if trigger.from_state is not none else '').split('|') + ['', '0', ''] -%}
+            {%- set chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
+            {%- set inizio = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
+            {%- set t_inizio = as_timestamp(inizio.last_changed, 0) if inizio is not none else 0 -%}
+            {%- set ora = p[1] | float(0) -%}
+            {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+            {%- set ns = namespace(memoria='', letta=false) -%}
+            {%- for k in chiavi -%}
+              {%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k ~ '_congelamento', 'on') -%}{%- set ns.memoria = k -%}{%- endif -%}
+            {%- endfor -%}
+            {%- for x in (r if r | length == 8 else []) -%}
+              {%- if ora <= x | float(0) < t_inizio -%}{%- set ns.letta = true -%}{%- endif -%}
+            {%- endfor -%}
+            {%- if qc1_scelta_prima_dello_zero == '' and codice == '00000' and allerta_scelta == '' and trigger.to_state.state.split('|')[2] == 'scheda'
+                and inizio is not none and inizio.state == 'on' and ns.memoria != '' and ts_scelta >= t_inizio | round(1) and t_inizio - ts_scelta <= 1
+                and p[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] and chiavi[p[0] | int] != ns.memoria
+                and p[2] == 'scheda' and (p[0] != '00000' or ora < t_inizio | round(1)) and 0 < ora <= t_inizio and t_inizio - ora <= 12 and not ns.letta -%}
+              {{ chiavi[p[0] | int] }}
+            {%- endif -%}
+        alias: >-
+          Velocità 0 scelta con il tasto della finestra Telecomando nello stesso decimo di secondo in cui inizia il
+          Congelamento (vale come scelta durante l'allerta), con il Rimando partito subito prima dell'inizio: la regola
+          della Velocità 0 scelta durante il Congelamento vista 1 secondo dopo, per il tasto premuto prima (nei 12 secondi
+          prima dell'inizio e mai letto prima dell'inizio: è la velocità in uso, anche la Velocità 0)
+      - alias: >-
+          Velocità 0 scelta nello stesso decimo di secondo dell'inizio del Congelamento dopo un tasto della finestra
+          Telecomando premuto prima e mai letto -> la Velocità 0 non cambia nulla: il tasto di prima diventa la velocità
+          memorizzata, che il ripristino di fine allerta rimette (la memoria nuova si accende prima di spegnere le altre)
+          [Foglio Logiche C6 «SE SI SCEGLIE VELOCITA' 0 NON CAMBIA NULLA», «A FINE ALLERTA: RIPRISTINO DELLA VELOCITA' IN
+          USO»]
+        if:
+          - condition: template
+            value_template: "{{ qc1_zero_all_inizio != '' }}"
+        then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: "{{ 'input_boolean.vmc_master_spia_velocita_' ~ qc1_zero_all_inizio ~ '_congelamento' }}"
+          - action: input_boolean.turn_off
+            target:
+              entity_id: "{{ ['input_boolean.vmc_master_spia_velocita_0_congelamento', 'input_boolean.vmc_master_spia_velocita_1_congelamento', 'input_boolean.vmc_master_spia_velocita_2_congelamento', 'input_boolean.vmc_master_spia_velocita_3_congelamento', 'input_boolean.vmc_master_spia_velocita_4_congelamento', 'input_boolean.vmc_master_spia_velocita_iperventilazione_congelamento', 'input_boolean.vmc_master_spia_velocita_notturna_congelamento', 'input_boolean.vmc_master_spia_velocita_freecooling_congelamento'] | reject('eq', 'input_boolean.vmc_master_spia_velocita_' ~ qc1_zero_all_inizio ~ '_congelamento') | join(',') }}"
       - alias: >-
           Comandi in viaggio al momento della scelta (calcolati di nuovo dopo l'attesa se all'avvio non ce n'erano); la
           Velocità 0 che è la velocità in uso all'avvio degli Inquinanti o dell'Umidità partiti da Velocità 0 (letta
