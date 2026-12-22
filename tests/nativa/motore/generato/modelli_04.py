@@ -885,7 +885,7 @@ def m0399(c, V):
     v_c = v_ns = J.MANCANTE
     _o = []
     v_c = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultimi_comandi_automazione')), 'split'), '|')
-    v_ns = J.namespace(ultimo=(J.f_float(J.elemento((J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'from_state'), 'state'), 'split'), '|') + ['', '0']), 1), 0) if (J.f_int(V['tasto_prima_in_viaggio'], (-1)) >= 0) else 0))
+    v_ns = J.namespace(ultimo=0)
     for v_t_1, v_loop_1 in J.LoopContext((J.leggi(v_c, 'c') if (J.f_length(J.leggi(v_c, 'c')) == 8) else []), J.Indefinito):
         if (J.attributo(v_loop_1, 'index0') in V['in_viaggio']):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'ultimo', J.f_max([J.attributo(J.leggi(v_ns, 'ns'), 'ultimo'), J.f_float(v_t_1, 0)]))
@@ -894,13 +894,20 @@ def m0399(c, V):
 
 
 def m0400(c, V):
+    # {{ (trigger.from_state.state.split('|') + ['', '0'])[1] | float(0) if tasto_prima_in_vi...
+    _o = []
+    _o.append(J.testo((J.f_float(J.elemento((J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'from_state'), 'state'), 'split'), '|') + ['', '0']), 1), 0) if (J.f_int(V['tasto_prima_in_viaggio'], (-1)) >= 0) else 0)))
+    return ''.join(_o)
+
+
+def m0401(c, V):
     # {{ in_viaggio | length > 0 or tasto_prima_in_viaggio | int(-1) >= 0 or qc5_dopo_lo_scad...
     _o = []
     _o.append(J.testo((((J.f_length(V['in_viaggio']) > 0) or (J.f_int(V['tasto_prima_in_viaggio'], (-1)) >= 0)) or (V['qc5_dopo_lo_scadere'] != ''))))
     return ''.join(_o)
 
 
-def m0401(c, V):
+def m0402(c, V):
     # {%- set avvio = states('input_select.vmc_master_speed_umidita') -%} {%- set nomi = ['Ve...
     v_memorie = V.get('memorie', J.MANCANTE)
     v_avvio = v_nomi = v_avvio_umidita = v_ns = v_ripristino_nello_stesso_decimo = J.MANCANTE
@@ -925,7 +932,7 @@ def m0401(c, V):
     return ''.join(_o)
 
 
-def m0402(c, V):
+def m0403(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = v_ns = J.MANCANTE
     _o = []
@@ -938,15 +945,8 @@ def m0402(c, V):
     return ''.join(_o)
 
 
-def m0403(c, V):
+def m0404(c, V):
     # {{ zero_vista and not (((as_timestamp(states.input_boolean.vmc_master_congelamento_veri...
     _o = []
     _o.append(J.testo((V['zero_vista'] and (not ((J.f_abs(J.f_round((J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia')), 'last_changed'), 0) - V['ts_scelta']), 1)) <= 0.1) or (J.f_abs(J.f_round((J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia')), 'last_changed'), 0) - V['ts_scelta']), 1)) <= 0.1))))))
-    return ''.join(_o)
-
-
-def m0404(c, V):
-    # {{ in_viaggio + ([] if zero_vista or zero_in_uso_all_avvio else nello_stesso_istante) }}
-    _o = []
-    _o.append(J.testo((V['in_viaggio'] + ([] if (V['zero_vista'] or V['zero_in_uso_all_avvio']) else V['nello_stesso_istante']))))
     return ''.join(_o)

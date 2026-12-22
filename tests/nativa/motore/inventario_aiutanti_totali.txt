@@ -55,9 +55,9 @@ Automazioni e script validati
       36  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 5565 in tutto, 1315 testi distinti
+  modelli: 5566 in tutto, 1316 testi distinti
     2719  condizione
-    1224  variabili
+    1225  variabili
      573  pausa
      437  trigger
      273  dati del servizio
