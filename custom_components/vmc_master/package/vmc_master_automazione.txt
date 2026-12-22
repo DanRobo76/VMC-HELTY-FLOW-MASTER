@@ -12092,6 +12092,32 @@ actions:
       della prima scelta si annulla (a fine allerta la velocità di prima dell'allerta, come prima). La usano la fine del
       Δ Temp. e la fine dell'Umidità qui sotto e la variabile «qc2_velocita_scelta_prima» (eventi della memoria della
       velocità dell'allerta)
+  - variables:
+      lettura_ripartenza_black_out: >-                                          # 10.3.15 GIRO 14 (F|C UMIDITA', QF2 = A): PRIMA LA PRIMA LETTURA DOPO IL RITORNO DELLA CORRENTE (LA VMC CHE RIPARTE DA SOLA) ERA PRESA PER UNA VELOCITA' SCELTA DALL'UTENTE PRIMA DELLA VELOCITA' 0 O DELLA VELOCITA' DI AVVIO (VELOCITA' 0 MANTENUTA, O MEMORIA DI QUELLA VELOCITA' A FINE UMIDITA')
+        {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+        {%- set t1 = (r[1] | float(0)) if r | length == 8 else 0 -%}
+        {%- set inizio = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
+        {%- set ns = namespace(accesa=false, fine=0) -%}
+        {%- for e in [states.input_boolean.vmc_master_spia_velocita_0, states.input_boolean.vmc_master_spia_velocita_1,
+              states.input_boolean.vmc_master_spia_velocita_2, states.input_boolean.vmc_master_spia_velocita_3,
+              states.input_boolean.vmc_master_spia_velocita_4, states.input_boolean.vmc_master_spia_velocita_notturna,
+              states.input_boolean.vmc_master_spia_velocita_iperventilazione, states.input_boolean.vmc_master_spia_velocita_freecooling] -%}
+          {%- if e is not none -%}
+            {%- if e.state == 'on' -%}{%- set ns.accesa = true -%}{%- endif -%}
+            {%- set ns.fine = [ns.fine, as_timestamp(e.last_changed, 0)] | max -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {{ t1 if t1 > 0 and inizio > 0 and t1 > inizio and (ns.accesa or (ns.fine - t1) | round(1) >= 0.2) else 0 }}
+    alias: >-
+      Lettura della ripartenza dopo il Black-Out (rilevato o no): l'ora annotata nel Registro per la velocità della
+      ripartenza, se la lettura è arrivata dopo l'ultima lettura riuscita prima delle letture fallite, con la memoria
+      del Black-Out accesa o spenta dopo quella lettura (dal ripristino o da una scelta riconosciuta più tardi) -> è la
+      VMC che riparte da sola (una scelta dall'App fatta mentre la velocità non si leggeva non si distingue dalla
+      ripartenza), non una velocità scelta dall'utente: l'Umidità non la prende per la velocità in uso prima della Velocità 0 o della velocità di
+      avvio scelte dall'utente (Velocità 0 non mantenuta: l'Umidità partita da Velocità 0 riporta la VMC alla velocità
+      di avvio; la velocità di avvio scelta non cambia nulla e a fine Umidità torna la Velocità 0); 0 = nessuna
+      [Foglio Logiche A21, A23 «UNA VELOCITA' SCELTA PRIMA DEL RIPRISTINO RESTA E IL RIPRISTINO NON AVVIENE; CON
+      UN'ALLERTA IN CORSO LA SCELTA E' GESTITA SUBITO DALL'ALLERTA, CON IL SUO TIMING DALLA SCELTA», punto QF2 = A]
   - alias: >-
       Fine dell'allerta Δ Temp. con la Velocità 1 (la velocità dell'allerta) scelta dall'utente nell'attesa della fine
       dopo una velocità scelta durante l'allerta, o nell'attesa, e non ancora memorizzata (anche non ancora letta: tasto
@@ -12243,7 +12269,7 @@ actions:
               {%- if m is not none and m.state == 'on' -%}{%- set ns.da = [ns.da, as_timestamp(m.last_changed, 0)] | max -%}{%- set ns.mem = loop.index0 -%}{%- endif -%}
             {%- endfor -%}
             {%- if lettura in allerta and s[0] == codici.get(lettura, '') and (ts >= fine or (qc2 == 'A' and evento == 'spia_umidita_off' and ts > ns.da > 0)) and r | length == 8 -%}
-              {%- for t in r -%}{%- if nomi[loop.index0] not in allerta and (ts >= t | float(0) or t | float(0) < r[codici[lettura] | int] | float(0)) and t | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}{%- endfor -%}
+              {%- for t in r -%}{%- if nomi[loop.index0] not in allerta and (ts >= t | float(0) or t | float(0) < r[codici[lettura] | int] | float(0)) and t | float(0) > [ns.t, ns.da] | max and not (loop.index0 == 1 and lettura_ripartenza_black_out | float(0) > 0 and (t | float(0) - lettura_ripartenza_black_out | float(0)) | abs < 0.05) -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}{%- endfor -%}
               {%- for t in (c if c | length == 8 else []) -%}
                 {%- if nomi[loop.index0] not in allerta and ts > t | float(0) >= fine and t | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}
               {%- endfor -%}
@@ -12464,7 +12490,8 @@ actions:
           {%- if s[0] == '0000' ~ va and s[1] | float(0) > ns.da and r | length == 8 -%}
             {%- for t in r -%}
               {%- if loop.index0 != va and t | float(0) > [ns.da, ns.t] | max and t | float(0) <= r[va] | float(0)
-                    and not (c | length == 8 and 0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13) -%}
+                    and not (c | length == 8 and 0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13)
+                    and not (loop.index0 == 1 and lettura_ripartenza_black_out | float(0) > 0 and (t | float(0) - lettura_ripartenza_black_out | float(0)) | abs < 0.05) -%}
                 {%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}
               {%- endif -%}
             {%- endfor -%}
@@ -22049,7 +22076,10 @@ actions:
               solo un cambio successivo all'ultimo passo del riallineamento), con la VMC ON-Line o già letta prima che
               risulti ON-Line (come la tolleranza di 20 Secondi dei rami «Black-Out Off»; il tasto della finestra
               Telecomando vale anche prima, appena tornata la corrente, quando Home Assistant vede ancora la VMC
-              OFF-Line e non la legge ancora) e il ripristino di un'altra velocità in attesa, o il ritorno della Fascia
+              OFF-Line e non la legge ancora) e il ripristino di un'altra velocità in attesa (con il tasto della
+              finestra Telecomando o la velocità letta cambiata anche il ripristino della stessa velocità: il ripristino
+              non è ancora partito e la scelta è dell'utente, per esempio la Velocità 0 scelta con gli Inquinanti
+              partiti da Velocità 0), o il ritorno della Fascia
               del Calendario in attesa (Spia Black-Out del Calendario accesa) -> come per le velocità scelte prima del
               ripristino riconosciute allo scadere (rami «Black-Out Off» e ritorno della Fascia): la velocità scelta
               resta, il ripristino non avviene e la Fascia non riparte, si azzerano subito le memorie del Black-Out e
@@ -22086,7 +22116,9 @@ actions:
                      and (x == '00001' or trigger.platform != 'event'
                           or is_state('sensor.vmc_master_status_ip_interfaccia', 'ON-Line')
                           or states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', ''])
-                     and ((is_state('input_boolean.vmc_master_spia_velocita_' ~ spie[x], 'off')
+                     and (((is_state('input_boolean.vmc_master_spia_velocita_' ~ spie[x], 'off')
+                            or (trigger.platform == 'event' and trigger.event.context.user_id is not none)
+                            or trigger.id == 'Black-Out Scelta Lettura')
                            and (is_state('input_boolean.vmc_master_spia_velocita_0', 'on') or is_state('input_boolean.vmc_master_spia_velocita_1', 'on') or is_state('input_boolean.vmc_master_spia_velocita_2', 'on') or is_state('input_boolean.vmc_master_spia_velocita_3', 'on') or is_state('input_boolean.vmc_master_spia_velocita_4', 'on') or is_state('input_boolean.vmc_master_spia_velocita_notturna', 'on') or is_state('input_boolean.vmc_master_spia_velocita_iperventilazione', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling', 'on'))
                            and is_state('input_boolean.vmc_master_spia_calendario_lunedi_1', 'off')
                            and is_state('input_boolean.vmc_master_spia_calendario_lunedi_2', 'off')
@@ -22179,8 +22211,9 @@ actions:
             id: Black-Out Off Vel. 0
         sequence:
           - alias: >-
-              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo la Velocità 1 (la
-              riconosce il ramo «Velocità 1 scelta prima del Ripristino»); la velocità letta è cambiata dopo la
+              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo le scelte che il ramo «Velocità scelta prima del Ripristino» riconosce
+              subito (tasto della finestra Telecomando, velocità letta cambiata; QF2 = A): qui restano le scelte che quel
+              ramo non vede, lette solo allo scadere; la velocità letta è cambiata dopo la
               riaccensione della VMC (meno di 20 s prima del ritorno ON-Line o dopo: l'ultima lettura prima del
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
@@ -23164,8 +23197,9 @@ actions:
             id: Black-Out Off Vel. 1
         sequence:
           - alias: >-
-              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo la Velocità 1 (la
-              riconosce il ramo «Velocità 1 scelta prima del Ripristino»); la velocità letta è cambiata dopo la
+              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo le scelte che il ramo «Velocità scelta prima del Ripristino» riconosce
+              subito (tasto della finestra Telecomando, velocità letta cambiata; QF2 = A): qui restano le scelte che quel
+              ramo non vede, lette solo allo scadere; la velocità letta è cambiata dopo la
               riaccensione della VMC (meno di 20 s prima del ritorno ON-Line o dopo: l'ultima lettura prima del
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
@@ -23490,8 +23524,9 @@ actions:
             id: Black-Out Off Vel. 2
         sequence:
           - alias: >-
-              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo la Velocità 1 (la
-              riconosce il ramo «Velocità 1 scelta prima del Ripristino»); la velocità letta è cambiata dopo la
+              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo le scelte che il ramo «Velocità scelta prima del Ripristino» riconosce
+              subito (tasto della finestra Telecomando, velocità letta cambiata; QF2 = A): qui restano le scelte che quel
+              ramo non vede, lette solo allo scadere; la velocità letta è cambiata dopo la
               riaccensione della VMC (meno di 20 s prima del ritorno ON-Line o dopo: l'ultima lettura prima del
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
@@ -23816,8 +23851,9 @@ actions:
             id: Black-Out Off Vel. 3
         sequence:
           - alias: >-
-              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo la Velocità 1 (la
-              riconosce il ramo «Velocità 1 scelta prima del Ripristino»); la velocità letta è cambiata dopo la
+              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo le scelte che il ramo «Velocità scelta prima del Ripristino» riconosce
+              subito (tasto della finestra Telecomando, velocità letta cambiata; QF2 = A): qui restano le scelte che quel
+              ramo non vede, lette solo allo scadere; la velocità letta è cambiata dopo la
               riaccensione della VMC (meno di 20 s prima del ritorno ON-Line o dopo: l'ultima lettura prima del
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
@@ -24142,8 +24178,9 @@ actions:
             id: Black-Out Off Vel. 4
         sequence:
           - alias: >-
-              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo la Velocità 1 (la
-              riconosce il ramo «Velocità 1 scelta prima del Ripristino»); la velocità letta è cambiata dopo la
+              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo le scelte che il ramo «Velocità scelta prima del Ripristino» riconosce
+              subito (tasto della finestra Telecomando, velocità letta cambiata; QF2 = A): qui restano le scelte che quel
+              ramo non vede, lette solo allo scadere; la velocità letta è cambiata dopo la
               riaccensione della VMC (meno di 20 s prima del ritorno ON-Line o dopo: l'ultima lettura prima del
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
@@ -24468,8 +24505,9 @@ actions:
             id: Black-Out Off Notturna
         sequence:
           - alias: >-
-              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo la Velocità 1 (la
-              riconosce il ramo «Velocità 1 scelta prima del Ripristino»); la velocità letta è cambiata dopo la
+              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo le scelte che il ramo «Velocità scelta prima del Ripristino» riconosce
+              subito (tasto della finestra Telecomando, velocità letta cambiata; QF2 = A): qui restano le scelte che quel
+              ramo non vede, lette solo allo scadere; la velocità letta è cambiata dopo la
               riaccensione della VMC (meno di 20 s prima del ritorno ON-Line o dopo: l'ultima lettura prima del
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
@@ -24794,8 +24832,9 @@ actions:
             id: Black-Out Off Iperventilazione
         sequence:
           - alias: >-
-              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo la Velocità 1 (la
-              riconosce il ramo «Velocità 1 scelta prima del Ripristino»); la velocità letta è cambiata dopo la
+              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo le scelte che il ramo «Velocità scelta prima del Ripristino» riconosce
+              subito (tasto della finestra Telecomando, velocità letta cambiata; QF2 = A): qui restano le scelte che quel
+              ramo non vede, lette solo allo scadere; la velocità letta è cambiata dopo la
               riaccensione della VMC (meno di 20 s prima del ritorno ON-Line o dopo: l'ultima lettura prima del
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
@@ -25119,8 +25158,9 @@ actions:
             id: Black-Out Off Free Cool./Heat.
         sequence:
           - alias: >-
-              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo la Velocità 1 (la
-              riconosce il ramo «Velocità 1 scelta prima del Ripristino»); la velocità letta è cambiata dopo la
+              Velocità scelta dall'utente prima del ripristino (telecomando della VMC, finestra Telecomando o App), salvo le scelte che il ramo «Velocità scelta prima del Ripristino» riconosce
+              subito (tasto della finestra Telecomando, velocità letta cambiata; QF2 = A): qui restano le scelte che quel
+              ramo non vede, lette solo allo scadere; la velocità letta è cambiata dopo la
               riaccensione della VMC (meno di 20 s prima del ritorno ON-Line o dopo: l'ultima lettura prima del
               Black-Out è di almeno 32 s prima del ritorno ON-Line, la prima lettura dopo la riaccensione al più circa
               15 s prima; la velocità di prima, che la VMC riprende da sola, non cambia la lettura; dopo un riavvio di
@@ -25743,8 +25783,9 @@ actions:
               and states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line'
               and states('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia') != 'Non disponibile' }}
           - alias: >-
-              Velocità scelta dall'utente prima del ritorno della Fascia (telecomando della VMC, finestra Telecomando o App), salvo la Velocità
-              1 (la riconosce il ramo «Velocità 1 scelta prima del Ripristino»); la velocità letta è cambiata dopo la
+              Velocità scelta dall'utente prima del ritorno della Fascia (telecomando della VMC, finestra Telecomando o App), salvo le scelte che il ramo «Velocità scelta prima del Ripristino» riconosce
+              subito (tasto della finestra Telecomando, velocità letta cambiata; QF2 = A): qui restano le scelte che quel
+              ramo non vede, lette solo allo scadere; la velocità letta è cambiata dopo la
               riaccensione della VMC (meno di 20 s prima del ritorno ON-Line o dopo, come nei rami «Black-Out Off») ->
               la velocità scelta resta e la Fascia non riparte, come il ripristino dopo un Black-Out fuori dalle Fasce
               [Foglio Logiche A23]. Dopo un riavvio di Home Assistant vale solo un cambio successivo all'ultimo passo
@@ -44633,7 +44674,7 @@ actions:
                   {%- set ns = namespace(t=0, i=-1) -%}
                   {%- if s[0] == '00000' and r | length == 8 and c | length == 8 -%}
                     {%- for x in r -%}
-                      {%- if loop.index0 != 0 and x | float(0) <= ts and (ns.t < x | float(0) or (ns.t == x | float(0) and ns.i in codici_avvio)) -%}{%- set ns.t = x | float(0) -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
+                      {%- if loop.index0 != 0 and x | float(0) <= ts and (ns.t < x | float(0) or (ns.t == x | float(0) and ns.i in codici_avvio)) and not (loop.index0 == 1 and lettura_ripartenza_black_out | float(0) > 0 and (x | float(0) - lettura_ripartenza_black_out | float(0)) | abs < 0.05) -%}{%- set ns.t = x | float(0) -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
                     {%- endfor -%}
                   {%- endif -%}
                   {%- if ns.i in codici_avvio and 0 <= (ns.t - c[ns.i] | float(0)) <= 13 -%}

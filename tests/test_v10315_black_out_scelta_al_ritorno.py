@@ -86,14 +86,15 @@ async def test_rilievo_tasto_velocita_1_prima_del_ritorno_della_fascia(hass: Hom
 
 @pytest.mark.parametrize(("utente", "altri"), [
     (None, {}),                                                            # comando dell'automazione: non è un tasto
-    ("utente", {"input_boolean.vmc_master_spia_velocita_1": "on"}),        # ripristino della Velocità 1
+    # 10.3.15 giro 14 (g14-fc, QF2 = A): con la memoria della Velocità 1 il tasto con un utente ora vale (prima no:
+    # ripristino della Velocità 1), tests/test_v10315_black_out_scelta_memoria.py e test_b36_scelta_v1
     ("utente", {"input_boolean.vmc_master_spia_calendario_lunedi_1": "on"}),  # Fascia in corso senza Black-Out
     ("utente", {FASE: "1"}),                                               # riallineamento al riavvio
 ])
 async def test_regola_tasto_che_non_vale_come_prima(hass: HomeAssistant, utente: str | None,
                                                      altri: dict[str, str]) -> None:
-    """Fuori dal caso del punto 1 nulla cambia: senza utente, con il ripristino della Velocità 1, durante una Fascia
-    senza Black-Out o nel riallineamento al riavvio il tasto non è una scelta prima del ripristino."""
+    """Fuori dal caso del punto 1 nulla cambia: senza utente, durante una Fascia senza Black-Out o nel riallineamento
+    al riavvio il tasto non è una scelta prima del ripristino."""
     _stati_v1(hass, "3", **altri)
     assert _render(hass, _condizione_v1(), _evento(utente)) is False
 
