@@ -6,7 +6,7 @@
    raccogli.py e conta_domande.py --controllo le sommano.
 2. Domande nuove (modello_scelte.SCELTE, rapporti g11-f par. 1, 2b, 3, g11-c par. 5, g11-mod par. 5):
    QF7 (comando d'avvio in viaggio al taglio, C), QF8 (interruzione non rilevata nell'attesa della fine, A), QF9
-   (principale nella situazione di QF4 con QF5 B), QF10 (scelta dall'App subito dopo l'arrivo del ripristino, B), QC9
+   (principale nella situazione di QF4 con QF5 B, A), QC8 C -> A, QF10 (scelta dall'App subito dopo l'arrivo del ripristino, B), QC9
    (Velocita' 0 dall'App al bordo dei 4 s di A21, B).
 I grezzi sono quelli veri del simulatore (codice delle basi dei giri 10-11), ridotti alle voci che il modello legge.
 """
@@ -115,7 +115,7 @@ PDR_AVVIO_IN_VIAGGIO = {"id": "F|S|PDR|s2|L3.7|D10|V1|29.1",
 
 # --------------------------------------------------------------------------------------------- 2. domande nuove
 def test_domande_nuove_in_scelte():
-    attese = {'QF7': 'C', 'QF8': 'A', 'QF9': 'B', 'QF10': 'B', 'QC9': 'B'}
+    attese = {'QF7': 'C', 'QF8': 'A', 'QF9': 'A', 'QF10': 'B', 'QC9': 'B', 'QC8': 'A'}
     for d, x in attese.items():
         s = S.SCELTE[d]
         assert s['scelta'] == x and x in s['opzioni'] and s['frase'] and s['motivo'], d

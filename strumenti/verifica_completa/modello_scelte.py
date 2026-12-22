@@ -50,10 +50,11 @@ prima del ripristino, quando per QF5 B le allerte sono ferme); con QF5 = B al ri
 Giro 12 (agente g12-mod, 22-12-2026): domande nuove dove Home Assistant non distingue due situazioni che il Foglio
 tratta in due modi, o dove due frasi del Foglio danno due risposte (regola: vince la lettura piu' letterale; alla pari
 quella che il codice fa gia'): QF7 = C (modello_f._avvio_in_viaggio: comando d'avvio in viaggio al taglio), QF8 = A
-(modello_f._finendo_al_taglio: interruzione non rilevata nell'attesa della fine), QF9 = B (modello_f.prevedi: principale
-nella situazione di QF4 con QF5 B), QF10 = B (modello_f.prevedi: scelta dall'App subito dopo l'arrivo del ripristino),
-QC9 = B (modello_c._qc9: Velocita' 0 dall'App al bordo dei 4 s di A21). I conti per domanda di ogni caso del controllo
-completo li fa esegui.py (conti.json «domande»).
+(modello_f._finendo_al_taglio: interruzione non rilevata nell'attesa della fine), QF9 (modello_f.prevedi: principale
+nella situazione di QF4 con QF5 B, A), QF10 = B (modello_f.prevedi: scelta dall'App subito dopo l'arrivo del ripristino),
+QC9 = B (modello_c._qc9: Velocita' 0 dall'App al bordo dei 4 s di A21); QC8 C -> A (il codice dei giri 10-11 fa A in
+tutti i casi della domanda). QF9 = A: nessun caso cambia sui grezzi dei giri 9-11. I conti per domanda di ogni caso del
+controllo completo li fa esegui.py (conti.json «domande»).
 """
 from __future__ import annotations
 
@@ -192,8 +193,14 @@ SCELTE = {
               'VELOCITA\' FRA I DUE, HOME ASSISTANT NON PUO\' SAPERE QUALE E\' STATO SCELTO PER ULTIMO: PUO\' RESTARE '
               'L\'UNO O L\'ALTRA»'),
     'QC8': dict(
-        scelta='C', stato=PROPOSTA, principale='A', etichette={'QC8': 'C'},
-        motivo='giro 10 (domanda nuova, rapporto g9-c1 par. 4.1): 100 casi del Δ Temp. con la VMC lenta (es. scelta '
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QC8': 'C'},
+        motivo='giro 12 (g12-mod, rapporto g11-mod par. 3): C -> A. Sui grezzi del codice dei giri 10 e 11 (300 grezzi, '
+               'i 100 casi della domanda in g11-c-scratch/base_g1b, mio_g1b e g11-mod-scratch/sim_qc8) il codice fa A in '
+               'tutti (giusti con A e con C, sbagliati con B): con A non cambia nessun caso del codice di oggi; A e\' il '
+               'Foglio alla lettera (A27 N.B. «UNA VELOCITA\' SCELTA MENTRE UN COMANDO DELL\'AUTOMAZIONE E\' ANCORA IN '
+               'VIAGGIO VERSO LA VMC NON VIENE CANCELLATA: QUANDO IL COMANDO E\' ARRIVATO LA SCELTA VIENE RIMANDATA»). '
+               'Diventano sbagliati solo i 101 grezzi del codice del giro 9 (g9-c1-scratch/dopo1_g1b, tr2), che faceva B. '
+               'Giro 10 (domanda nuova, rapporto g9-c1 par. 4.1): 100 casi del Δ Temp. con la VMC lenta (es. scelta '
                'dall\'App 1 alle 14,5 s tenuta, il Δ Temp. la ripete alle 19,0 s, scelta dall\'App 3 alle 19,1 s, la '
                'copia arriva alle 22,7 s): Home Assistant vede le stesse letture di un caso in cui la Velocita\' 1 e\' '
                'davvero una scelta (famiglia XAT, caso 1174): il codice non le puo\' distinguere senza il tempo di '
@@ -205,9 +212,9 @@ SCELTE = {
                       'la scelta dall\'App si perde',
                  'C': 'valgono tutte e due: con le stesse letture Home Assistant non le distingue (il tempo di risposta '
                       'della VMC e\' misurato da una lettura che puo\' essere una scelta dall\'App)'},
-        frase='A27 N.B. «CON UNA VMC LENTA, SE SI SCEGLIE UNA VELOCITA\' DALL\'APP AIR GUARD O DAL TELECOMANDO DELLA VMC '
-              'MENTRE L\'AUTOMAZIONE STA RIPETENDO LA VELOCITA\' CHE LA VMC HA GIA\', HOME ASSISTANT PUO\' SCAMBIARE '
-              'L\'ARRIVO DEL COMANDO RIPETUTO PER UNA SCELTA: LA VELOCITA\' SCELTA PUO\' ANDARE PERSA»'),
+        frase='A27 N.B. «UNA VELOCITA\' SCELTA MENTRE UN COMANDO DELL\'AUTOMAZIONE E\' ANCORA IN VIAGGIO VERSO LA VMC NON '
+              'VIENE CANCELLATA: QUANDO IL COMANDO E\' ARRIVATO LA SCELTA VIENE RIMANDATA» (gia\' nel Foglio: con A non serve '
+              'la frase della lettura C «... LA VELOCITA\' SCELTA PUO\' ANDARE PERSA»)'),
     'QC9': dict(
         scelta='B', stato=PROPOSTA, principale='A', etichette={'QC9': 'B'},
         motivo='giro 12 (domanda nuova, rapporto g11-c par. 5): 8 casi dell\'Umidita\' partita da 0 con la Velocita\' 0 '
@@ -400,8 +407,8 @@ SCELTE = {
                'viaggio (la VMC non l\'ha eseguito). Home Assistant vede le stesse cose del taglio subito prima dell\'avvio '
                '(QF5): negli 84 Inquinanti F|S|CO2|s0|...|18.0-21.6 il codice fa B (con A sono sbagliati e non si '
                'possono correggere senza rompere i 73 F|S|CO2|s0|L0.5|D60|V1|9.1-16.3, taglio prima dell\'avvio, QF5 B); '
-               'i 55 Lim. Δ PdR F|S|PDR|s2-s6|L3.7|D10/D30|V1|28.5-29.6 sono giusti con ogni lettera. A e\' la lettura '
-               'letterale (Black-Out arrivato dopo il comando d\'avvio) che il codice non puo\' fare; C e\' la piu\' vicina '
+               'nelle 9 Umidita\' F|S|UMID|s0|L3.7|D60|V1|40.0-41.6 fa A (sbagliate con B); i 55 Lim. Δ PdR '
+               'F|S|PDR|s2-s6|L3.7|D10/D30|V1|28.5-29.6 sono giusti con ogni lettera. A e\' la lettura letterale (Black-Out arrivato dopo il comando d\'avvio) che il codice non puo\' fare; C e\' la piu\' vicina '
                'al Foglio che il codice puo\' fare (come QC7 e QC8)',
         opzioni={'A': 'comando d\'avvio in viaggio al taglio: l\'allerta e\' partita prima del Black-Out (situazione di QF4: '
                       'al ripristino la velocita\' di fine allerta se e\' finita)',
@@ -426,10 +433,11 @@ SCELTE = {
         frase='A23 «... VALE COME UN BLACK-OUT: SI RIMANDA L\'ULTIMA VELOCITA\' LETTA PRIMA DELL\'INTERRUZIONE, ANCHE CON '
               'UN\'ALLERTA CHE STAVA FINENDO»'),
     'QF9': dict(
-        scelta='B', stato=PROPOSTA, principale='B', etichette={'QF9': 'B'},
+        scelta='A', stato=PROPOSTA, principale='B', etichette={'QF9': 'B'},
         motivo='giro 12 (domanda nuova, rapporto g11-mod par. 5): situazione di QF4 con la memoria del Black-Out accesa e '
                'QF5 = B. B e\' il modello del giro 11 (la principale, con la fine dell\'allerta prima del ripristino e i '
-               'comandi ripetuti dopo il ritorno, resta accettata), A e\' QF5 B alla lettera',
+               'comandi ripetuti dopo il ritorno, resta accettata), A e\' QF5 B alla lettera: vince la piu\' letterale. '
+               'Sui grezzi dei giri 9-11 QF9 non decide nessun caso (toccata e con lo stesso esito con le due lettere)',
         opzioni={'A': 'stretta: con QF5 = B l\'allerta finita durante il Black-Out non manda la fine prima del ripristino '
                       '(solo la velocita\' di fine allerta al ripristino, QF4 A)',
                  'B': 'larga: e\' accettata anche la fine col suo TIMING prima del ripristino (comandi ripetuti dopo il '

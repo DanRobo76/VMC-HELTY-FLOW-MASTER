@@ -251,6 +251,11 @@ Misure del 16-12-2026 sulla macchina degli agenti (4 CPU Xeon 2,3 GHz condivise 
 | `dominio_prova` RZD (6.000, una allerta e una scelta) | 93 s in media | 0,155-0,165 s | 3,2-3,8 con 1 processo, 2,7 con 2 (carico 11-13) |
 | Classe A del dominio (400 casi in 8 punti della classe) | 49-133 s | 0,132 s in media (0,05-0,19) | 2,5 con 1 processo (carico 12-15) |
 
+Conti per domanda (giro 12, misure del 22-12-2026, 60 casi per lotto con 1 processo, carico 9-14): `domande_media_s`
+in `conti.json` = tempo della rivalutazione con le altre lettere per caso: Classe F 0,0014 s (con la memoria delle
+alternative di `modello_f.valuta`; senza era 0,072 s, +12-15 % del lotto), Classe D 0,025 s (circa +5 %), Classe C
+0,00003 s; la CPU per caso con e senza i conti resta nel rumore del carico (F 0,360 s con, 0,398 s senza).
+
 Più l'avvio di ogni lotto: configurazione 2-4 s, avvio e riscaldamento di Home Assistant 5-9 s (su GitHub anche
 l'installazione dei pacchetti, 1-3 minuti con la cache di pip).
 

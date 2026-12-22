@@ -875,21 +875,43 @@ def prevedi(caso, F, B):
     return out
 
 
+# (giro 12) Le alternative e il loro confronto con il grezzo non dipendono dalle lettere di modello_scelte.SCELTE (solo
+# le etichette): per lo stesso oggetto grezzo (conti per domanda: il caso rivalutato con ogni lettera, esegui.py e
+# conta_domande.py) si calcolano una volta sola. Un solo caso in memoria; chiave = l'oggetto grezzo stesso.
+_GIA = {}
+
+
+def _calcolo(caso, grezzo):
+    c = _GIA.get('c')
+    if c is not None and c[0] is grezzo and c[1] == caso.get('id'):
+        return c[2]
+    F = M.Fatti(grezzo, caso['s0'])
+    B = FattiBO(caso, grezzo, F)
+    alts = prevedi(caso, F, B)
+    out = dict(F=F, B=B, alts=alts, conf={}, rilassate={})
+    _GIA['c'] = (grezzo, caso.get('id'), out)
+    return out
+
+
 def valuta(caso, grezzo):
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)
-    F = M.Fatti(grezzo, caso['s0'])
+    calc = _calcolo(caso, grezzo)
+    F, B, alts = calc['F'], calc['B'], calc['alts']
     motivi = []
     if F.v0 != caso['s0']:
         motivi.append(f'PREP: VMC a {F.v0} all\'inizio invece di {caso["s0"]}')
-    B = FattiBO(caso, grezzo, F)
-    alts = prevedi(caso, F, B)
     prove = []
 
     def prova(alt):
-        diff = M.confronta(alt, F, caso['end'])
-        fin_ok = F.finale == alt.finale
+        x = calc['conf'].get(id(alt))
+        if x is None or x[0] is not alt:
+            diff = M.confronta(alt, F, caso['end'])
+            fin_ok = F.finale == alt.finale
+            x = (alt, diff, fin_ok)
+            calc['conf'][id(alt)] = x
+        _, diff, fin_ok = x
         punti = len(diff) + (0 if fin_ok else 1000) + (500 if alt.flag else 0)
         rim, resp = S.giudica(alt.amb)
         prove.append((punti, len(rim) + 10 * len(resp), alt, diff, fin_ok))
@@ -897,7 +919,9 @@ def valuta(caso, grezzo):
     ok = [a for a in alts if prova(a)]
     if not any(S.accettata(a.amb)[0] for a in ok):
         for a in alts:
-            r = M.rilassa(a)
+            if id(a) not in calc['rilassate'] or calc['rilassate'][id(a)][0] is not a:
+                calc['rilassate'][id(a)] = (a, M.rilassa(a))
+            r = calc['rilassate'][id(a)][1]
             if r is not None and prova(r):
                 ok.append(r)
     info = (f'BO {B.t_bo:.1f}-{B.t_ret:.1f} rilevato={B.rilevato} t_R={B.t_R:.2f} letta={B.v_letta} '
