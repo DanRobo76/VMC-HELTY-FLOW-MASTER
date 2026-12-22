@@ -339,7 +339,10 @@ SCELTE = {
     # ------------------------------------------------------------------ Classe F (modello_f.py; rapporto g6-f, par. 5)
     'QF1': dict(
         scelta='A', stato=PROPOSTA, principale='A', etichette={'QF1': 'B'},
-        motivo=GIRO8.format(n='625') + ' (ed e\' anche la lettura letterale di A23, ultimo capoverso); giro 7: B',
+        motivo=GIRO8.format(n='625') + ' (ed e\' anche la lettura letterale di A23, ultimo capoverso); giro 7: B. '
+               'Giro 15 (g15-mf): il comando di fine ancora in viaggio al taglio (14 F|S|UMID|s0|L3.7|D10/D30|V1|'
+               '86.0-89.6 del giro 14, il codice fa B) passa a QF8 (lettura C); sui 19.038 grezzi F dei giri 11-14 QF1 '
+               'decide 333 grezzi e sui 216 rifatti sul codice 027095c decide 216: tutti A',
         opzioni={'A': 'interruzione non rilevata con un\'allerta che ha cambiato la velocita\': si rimanda l\'ultima '
                       'velocita\' letta prima dell\'interruzione',
                  'B': 'come il ripristino del Black-Out: la velocita\' dell\'allerta in corso (o di fine allerta)'},
@@ -409,7 +412,8 @@ SCELTE = {
                'possono correggere senza rompere i 73 F|S|CO2|s0|L0.5|D60|V1|9.1-16.3, taglio prima dell\'avvio, QF5 B); '
                'nelle 9 Umidita\' F|S|UMID|s0|L3.7|D60|V1|40.0-41.6 fa A (sbagliate con B); i 55 Lim. Δ PdR '
                'F|S|PDR|s2-s6|L3.7|D10/D30|V1|28.5-29.6 sono giusti con ogni lettera. A e\' la lettura letterale (Black-Out arrivato dopo il comando d\'avvio) che il codice non puo\' fare; C e\' la piu\' vicina '
-               'al Foglio che il codice puo\' fare (come QC7 e QC8). Giro 13 (g13-mod, QF7 allo specchio, rapporto '
+               'al Foglio che il codice puo\' fare (come QC7 = C; giro 15: QC8, citata qui nel giro 12, e\' A dal giro 12 '
+               'perche\' li\' il codice fa A in tutti i casi). Giro 13 (g13-mod, QF7 allo specchio, rapporto '
                'g12-f par. 4 «2 QF5 A»): anche il taglio PRIMA del comando d\'avvio che Home Assistant vede (VMC '
                'OFF-Line dal ping) solo DOPO il comando: per Home Assistant l\'allerta e\' partita prima del Black-Out '
                '(A = situazione di QF4), alla lettera durante il Black-Out (B = QF5). Il codice fa A con il Congelamento e il '
@@ -427,24 +431,41 @@ SCELTE = {
               'RIPRISTINO LA VMC PUO\' ANDARE ALLA VELOCITA\' DI FINE ALLERTA O ALLA VELOCITA\' DELL\'ALLERTA, CHE POI '
               'FINISCE CON LA SUA ATTESA»'),
     'QF8': dict(
-        scelta='A', stato=PROPOSTA, principale='A', etichette={'QF8': 'B'},
+        scelta='C', stato=PROPOSTA, principale='A', etichette={'QF8': 'B'},
         motivo='giro 12 (domanda nuova, rapporto g11-f par. 1): interruzione non rilevata arrivata nell\'attesa della '
                'fine dell\'allerta (sensore rientrato, comando di fine mandato e perso con la VMC senza corrente). A e\' '
                'la frase di A23 per l\'interruzione non rilevata («SI RIMANDA L\'ULTIMA VELOCITA\' LETTA PRIMA '
-               'DELL\'INTERRUZIONE») ed e\' quello che il codice fa (216 F|S|UMID ...|D10/D30|...); B usa la frase del '
-               'Black-Out «SE IL BLACK-OUT ARRIVA MENTRE UN\'ALLERTA STA FINENDO» attraverso «VALE COME UN BLACK-OUT». '
-               'Alla pari di letteralita\' vince quella che il codice fa gia\'',
+               'DELL\'INTERRUZIONE»); B usa la frase del Black-Out «SE IL BLACK-OUT ARRIVA MENTRE UN\'ALLERTA STA '
+               'FINENDO» attraverso «VALE COME UN BLACK-OUT». Giro 15 (g15-mf, rapporto g14-fs par. 3c e 6): anche '
+               'con il comando di fine ancora in viaggio al taglio (modello_f._finendo_al_taglio; prima QF1). Il codice '
+               'fa B quando una ripetizione del comando di fine (A27) arriva alla VMC dopo il ritorno (Home Assistant legge '
+               'la fine prima del rimando: 62 F|S|UMID|s0|L3.7|D10/D30|V1|79.1-85.9 e 14 ...|86.0-89.6, grezzi del giro '
+               '14 rifatti sul codice 027095c, g15-mf-scratch/sim_b76) e A quando tutte le ripetizioni vanno perse (216 '
+               'F|S|UMID|s0|L0.5/L3.7|D10/D30|V1|79.1-89.6 rifatti sul codice 027095c, g15-mf-scratch/sim_vecchi_A; '
+               'gli stessi id nei grezzi dei giri 11-13). Con A sono '
+               'sbagliati i primi 76, con B i secondi 216: C (B se la fine ripetuta arriva, A se va persa, '
+               'modello_f._fine_confermata) e\' la sola lettura che non peggiora nessun caso. Giro 12: A',
         opzioni={'A': 'si rimanda l\'ultima velocita\' letta prima dell\'interruzione (decide QF1, come per l\'allerta in '
                       'corso)',
-                 'B': 'come il Black-Out con l\'allerta che sta finendo: si rimanda la velocita\' di fine allerta'},
-        frase='A23 «... VALE COME UN BLACK-OUT: SI RIMANDA L\'ULTIMA VELOCITA\' LETTA PRIMA DELL\'INTERRUZIONE, ANCHE CON '
-              'UN\'ALLERTA CHE STAVA FINENDO»'),
+                 'B': 'come il Black-Out con l\'allerta che sta finendo: si rimanda la velocita\' di fine allerta',
+                 'C': 'B se il comando di fine, ripetuto (A27), arriva alla VMC dopo il ritorno (Home Assistant ne legge '
+                      'la velocita\' prima del rimando); A se tutte le ripetizioni vanno perse (la VMC resta alla '
+                      'Velocita\' 1 della ripartenza)'},
+        frase='A23 «... VALE COME UN BLACK-OUT: SI RIMANDA L\'ULTIMA VELOCITA\' LETTA PRIMA DELL\'INTERRUZIONE; SE '
+              'L\'INTERRUZIONE ARRIVA MENTRE UN\'ALLERTA STA FINENDO E IL SUO COMANDO DI FINE, RIPETUTO, ARRIVA ALLA VMC '
+              'DOPO IL RITORNO, VALE LA VELOCITA\' DI FINE ALLERTA»'),
     'QF9': dict(
         scelta='A', stato=PROPOSTA, principale='B', etichette={'QF9': 'B'},
         motivo='giro 12 (domanda nuova, rapporto g11-mod par. 5): situazione di QF4 con la memoria del Black-Out accesa e '
                'QF5 = B. B e\' il modello del giro 11 (la principale, con la fine dell\'allerta prima del ripristino e i '
                'comandi ripetuti dopo il ritorno, resta accettata), A e\' QF5 B alla lettera: vince la piu\' letterale. '
-               'Sui grezzi dei giri 9-11 QF9 non decide nessun caso (toccata e con lo stesso esito con le due lettere)',
+               'Giro 15 (g15-mf, conti esatti; il giro 12 diceva «non decide nessun caso» sui grezzi dei giri 9-11): col '
+               'modello di 027095c, sui 19.038 grezzi F unici dei giri 11-14 QF9 e\' toccata in 3.629 e decide 1 '
+               '(F|S|CO2|s6|L3.7|D30|V1|39.2, il codice fa B) e sui 500 F|S|CO2|s2-s6|L0.5/L3.7|D30|V1|37.0-41.9 rifatti '
+               'sul codice 027095c decide 60 (s2-s6, L3.7, 39.1-40.2, tutti B). Erano tutti una fine mandata prima che '
+               'Home Assistant veda la VMC OFF-Line (fuori dalla lettura B di QF5, _qf5_tempi): ora fuori da QF9 '
+               '(modello_f._fine_dopo_offline), giusti con ogni lettera. Col modello del giro 15 QF9 e\' toccata in '
+               '3.615 + 210 di quei grezzi e non decide nessun caso',
         opzioni={'A': 'stretta: con QF5 = B l\'allerta finita durante il Black-Out non manda la fine prima del ripristino '
                       '(solo la velocita\' di fine allerta al ripristino, QF4 A)',
                  'B': 'larga: e\' accettata anche la fine col suo TIMING prima del ripristino (comandi ripetuti dopo il '
@@ -457,7 +478,10 @@ SCELTE = {
                'Assistant legga la velocita\' del ripristino; Home Assistant legge 1 come prima del ripristino e non '
                'distingue la scelta dal ripristino non ancora eseguito: il codice ripete il ripristino (A23) e la scelta '
                'si perde. A alla lettera (A27 N.B. «VA PERSA SOLO SE DURA MENO DI UN SECONDO») il codice non la puo\' '
-               'fare; B e\' la lettura piu\' vicina al Foglio che il codice puo\' fare (come QC8)',
+               'fare; B e\' la lettura piu\' vicina al Foglio che il codice puo\' fare (come QC7 = C e QF7 = C: Home '
+               'Assistant non distingue le due situazioni; giro 15: il giro 12 diceva «come QC8», ma QC8 e\' A dal giro 12). '
+               'Giro 15 (g15-mf, grezzi dei giri 11-14): QF10 toccata in 86 grezzi, decide in 60 (i 60 sopra, tutti '
+               'giusti con B e sbagliati con A, anche sul codice a430692 e sui rami del giro 14)',
         opzioni={'A': 'la scelta dall\'App fatta dopo l\'arrivo del ripristino resta (e\' rimandata se il ripristino la '
                       'copre)',
                  'B': 'valgono tutte e due: la scelta della velocita\' che Home Assistant leggeva prima del ripristino, fatta '

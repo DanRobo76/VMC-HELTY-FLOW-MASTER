@@ -17,7 +17,8 @@ comando eseguito al taglio e QF3 B con l'avvio ripetuto (rapporto g13-mod par. 1
    comando passava davanti alla scelta; F|C|CONG|s0|L3.7|D60|V1|card_u|1|155.1, uno dei 24 di g13-f2).
 I grezzi sono quelli veri del simulatore (codice a430692), ridotti alle voci che il modello legge. Sul modello della base
 a430692 i casi 1-4 sono «sbagliato»; F|S|UMID|s0|L3.7|D30|V1|80.0 (Home Assistant legge la Velocita' 1 mentre il
-comando di fine dell'Umidita' e' in viaggio: la ripartenza si vede) resta «sbagliato» per QF8/QF1 A (codice).
+comando di fine dell'Umidita' e' in viaggio: la ripartenza si vede) era «sbagliato» per QF8/QF1 A; giusto con QF8 = C
+(giro 15).
 """
 from __future__ import annotations
 
@@ -104,11 +105,12 @@ def test_rilievo_ripartenza_non_letta():
 
 def test_regola_ripartenza_letta_con_un_altro_comando_in_viaggio():
     """Lettura 1 a 112,3 con il comando Velocita' 0 dell'Umidita' ancora in viaggio (arriva a 114,95): la VMC e' a 1 da
-    sola, Home Assistant la vede (memoria accesa come prima); il caso resta sbagliato per QF8/QF1 A (codice)."""
+    sola, Home Assistant la vede (memoria accesa come prima). Giro 15 (g15-mf): QF8 = C, la fine ripetuta arriva e Home
+    Assistant la legge prima del rimando (lettura B): giusto (era sbagliato per QF8 A, test_v10315_modello_g15)."""
     B = _fatti(UMID_80_0)
     assert B.ripartenza_letta and B.memoria
     v = _v(UMID_80_0)
-    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QF8 scelta A')
+    assert v['esito'] == 'giusto', v['motivi']
 
 
 def test_rilievo_comando_eseguito_al_taglio():

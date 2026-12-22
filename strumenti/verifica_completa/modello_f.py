@@ -107,6 +107,15 @@ Regole (REGOLE_F, con la cella):
   ritorno ON-Line aspetta la conferma dell'avvio (A27 N.B.), al piu' fino al ripristino (_qf3). (4) _sposta: chiave
   arrotondata al millesimo (pareggio di 155,1 + 3,7 con una scelta a 158,8).
 
+- Giro 15 (g15-mf, 22-12-2026; rapporti g14-fs par. 3c e 6, g14-fc par. 4b): (1) QF8 comprende anche il taglio con il
+  comando di fine gia' mandato e ancora in viaggio (_finendo_al_taglio: t_off <= t_bo < t_e + L; prima era QF1 «dopo»):
+  per Home Assistant e' la stessa fine non confermata, ripetuta (A27), dell'attesa della fine. (2) QF8 lettura C
+  (_fine_confermata): B se una ripetizione della fine arriva alla VMC dopo il ritorno (Home Assistant legge la velocita'
+  di fine allerta prima del rimando), A se vanno perse tutte; il codice fa cosi' (76 B e 216 A, rifatti su 027095c).
+  (3) QF9 e la copia «QF5=A» della principale nella situazione di QF4 solo per una fine mandata quando Home Assistant
+  vede gia' la VMC OFF-Line (_fine_dopo_offline, t_e > B.t_cf come _qf5_tempi): F|S|CO2|s6|L3.7|D30|V1|39.2 (fine a
+  50,0, OFF-Line vista a 53,0) era «QF9 scelta A».
+
 Scelte (giro 7, 17-12-2026, modello_scelte.SCELTE; proposte consigliate del rapporto g6-f, Vuby non ha ancora
 risposto): QF1 = B, QF2 = B, QF3 = A, QF4 = B. Giro 8 (g8-mod2, controllo completo dell'intera classe sul codice
 8f13875): QF1 = A, QF2 = A, QF3 = B, QF4 = A (il codice segue quella lettura nell'intera classe) e QF5 = B (nuova). L'etichetta QFn segna la lettura B, l'etichetta di lettura 'QFn=A' la
@@ -430,12 +439,18 @@ def _con_ripristino(alts_A, caso, F, B, nome='', dopo=None, bersaglio=None, fine
                         if fc and q == 'QF1':
                             # (giro 12) QF8: taglio nell'attesa della fine (allerta che stava finendo): con la lettura
                             # A decide QF1 (come prima), con la B solo la velocita' di fine allerta, senza QF1 (A23 «SE
-                            # IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA»)
+                            # IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA»).
+                            # (giro 15, g15-mf) lettura C: B se il comando di fine ripetuto (A27 «RIPETUTO OGNI 4-5
+                            # SECONDI FINCHE' LA VMC NON LO ESEGUE») arriva alla VMC dopo il ritorno e Home Assistant ne
+                            # legge la velocita' prima del rimando (vale lui), A se tutte le ripetizioni vanno perse
+                            # (la VMC resta alla Velocita' 1 della ripartenza: A23 ultimo capoverso)
+                            ca = _fine_confermata(F, B, tv)
                             if v in tv and v != B.v_letta:
                                 c2 = c.copia(c.nome + '+QF8_B')
-                                c2.amb = [e for e in c2.amb if e != q] + [S.lettura('QF8', 'B')]
+                                c2.amb = [e for e in c2.amb if e != q] + [S.lettura('QF8', 'B', 'C') if ca else
+                                                                          S.lettura('QF8', 'B')]
                                 out.append(c2)
-                            c.amb.append(S.lettura('QF8', 'A'))
+                            c.amb.append(S.lettura('QF8', 'A') if ca else S.lettura('QF8', 'A', 'C'))
                     out.append(c)
             else:
                 out.append(b)
@@ -445,11 +460,42 @@ def _con_ripristino(alts_A, caso, F, B, nome='', dopo=None, bersaglio=None, fine
 
 def _finendo_al_taglio(caso, B):
     """(giro 12) QF8: interruzione arrivata nell'attesa della fine dell'allerta (sensore gia' rientrato, t_off <= t_bo <
-    t_e): l'allerta stava finendo."""
+    t_e): l'allerta stava finendo.
+    (giro 15, g15-mf; rapporto g14-fs par. 3c) anche con il comando di fine gia' mandato e ancora in viaggio al taglio
+    (t_e <= t_bo < t_e + L, la VMC non l'ha eseguito): A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO» e,
+    per Home Assistant, il comando di fine non ancora confermato e' ripetuto come nell'attesa della fine (A27). Il
+    comando di fine eseguito dalla VMC prima del taglio e non letto resta QF6 (_sposta, _con_ripristino). Es.
+    F|S|UMID|s0|L3.7|D30|V1|87.0: fine dell'Umidita' mandata a 86,0, taglio a 87,0, ultima ripetizione a 116,3 persa,
+    ritorno a 117,0, lettura 1 a 118,95, rimando della Velocita' 3 a 151,05 (A); F|S|UMID|s0|L3.7|D30|V1|86.3:
+    ripetizione a 116,3 nell'istante del ritorno, arrivata (lettura 0 a 123,95: B). Prima tutti e due erano QF1."""
     if caso.get('A', 'NESSUNA') == 'NESSUNA':
         return False
     t_on, t_a, t_off, t_e = M.tempi(M_caso(caso))
-    return t_off - EPS <= B.t_bo < t_e - EPS
+    return t_off - EPS <= B.t_bo < t_e + caso['L'] - EPS
+
+
+def _fine_confermata(F, B, tv):
+    """(giro 15, g15-mf; rapporto g14-fs par. 3c) QF8 lettura C: dopo la prima lettura del ritorno (la Velocita' 1 della
+    ripartenza) e prima del rimando Home Assistant legge la velocita' di fine allerta: una ripetizione del comando di
+    fine e' arrivata alla VMC dopo il ritorno (A27). Es. F|S|UMID|s0|L3.7|D30|V1|80.0: ritorno a 110,0, ripetizione a
+    111,25 (arriva a 114,95), lettura 1 a 112,3 e 0 a 118,95: vale la fine (B). F|S|UMID|s0|L3.7|D30|V1|81.3: ultima
+    ripetizione a 111,25 persa (ritorno a 111,3), lettura 1 a 113,95 e poi niente fino al rimando della Velocita' 3 (A)."""
+    if B.t_leg is None:
+        return False
+    return any(B.t_leg + EPS < t < B.t_R - TOL - EPS and x in tv for t, x in F.raw)
+
+
+def _fine_dopo_offline(caso, B):
+    """(giro 15, g15-mf; rapporti g13-f2 par. 4 e g14-fc par. 4b) QF9 e QF5 B valgono solo per una fine che Home Assistant
+    manda quando vede gia' la VMC OFF-Line (t_e > B.t_cf, la stessa condizione di _qf5_tempi): una fine mandata prima
+    (VMC ancora ON-Line per il ping, letture fallite o no) segue il suo TIMING e il comando, perso, e' ripetuto (A27
+    «RIPETUTO OGNI 4-5 SECONDI FINCHE' LA VMC NON LO ESEGUE»): la principale, senza la domanda. Es.
+    F|S|CO2|s6|L3.7|D30|V1|39.2: taglio a 39,2, fine degli Inquinanti mandata a 50,0, VMC OFF-Line vista a 53,0, la
+    ripetizione arriva dopo il ritorno (73,95): prima «QF9 scelta A: il codice segue la lettura B»."""
+    if caso.get('A', 'NESSUNA') == 'NESSUNA':
+        return False
+    t_e = M.tempi(M_caso(caso))[3]
+    return t_e > B.t_cf + EPS
 
 
 def _avvio_in_viaggio(alts, caso, F, B):
@@ -822,7 +868,8 @@ def prevedi(caso, F, B):
                 _segna(princ, 'QF3')
         if q4:
             _segna(princ + q3r, 'QF4')
-            if B.memoria:
+            if B.memoria and _fine_dopo_offline(caso, B):
+                # (giro 15) solo per una fine mandata quando Home Assistant vede gia' la VMC OFF-Line (_fine_dopo_offline)
                 # (giro 12) QF9: nella situazione di QF4 con la memoria del Black-Out accesa la principale (fine
                 # dell'allerta col suo TIMING prima del ripristino, comandi ripetuti dopo il ritorno) e' la lettura A di
                 # QF5; con QF5 = B vale solo con la lettura B di QF9 (larga, quella del giro 11)
