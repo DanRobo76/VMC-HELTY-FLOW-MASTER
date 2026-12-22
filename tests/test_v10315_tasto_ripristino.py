@@ -133,8 +133,10 @@ def _rimanda(hass: HomeAssistant, *, allerta: str, codice: str, memoria: str = "
     _alle(hass, DELTA, "No", adesso - 10)
     _alle(hass, CONFRONTO_PDR, "Se ne consiglia l'impiego", adesso - 10)
     _alle(hass, "input_boolean.vmc_master_umidita_verifica_soglia_valore_spia", "off", adesso - 1000)
+    # 10.3.15 giro 11 (QC5 A): «qc5_dopo_lo_scadere» vuota = tasto non premuto dopo lo scadere con l'evento non ancora
+    # partito (le prove di test_v10315_qc5_giro11 guardano l'altro caso)
     variabili = {"allerta_scelta": allerta, "codice": codice, "indice": int(codice), "ts_scelta": ts,
-                 "trigger": {"to_state": _NuovaScelta(codice, ts, fonte)}}
+                 "trigger": {"to_state": _NuovaScelta(codice, ts, fonte)}, "qc5_dopo_lo_scadere": ""}
     return _rendi(hass, _condizione_attesa(), variabili).strip().lower() == "true"
 
 
