@@ -4019,7 +4019,7 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:gesture-tap-button
-  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 20 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 29 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 20 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 30 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Ultimi Comandi di Velocità dell'Automazione"
     initial: ""
     max: 255
@@ -4029,7 +4029,7 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:clipboard-text-clock
-  vmc_master_comandi_in_viaggio:                                 # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 6 RICHIAMI] 10.3.13: COMANDI E TASTI DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO VERSO LA VMC, NELL'ORDINE DI INVIO (LA VMC LI ESEGUE IN ORDINE): «LATENZA|VELOCITA'@ORA|...» (LATENZA = SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO; «@» IN FONDO = COPIA IN DUBBIO, IN VIAGGIO SOLO FINO A LATENZA + 10 SECONDI), SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_comandi_in_viaggio:                                 # [CONFIGURAZIONE, 6 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 7 RICHIAMI] 10.3.13: COMANDI E TASTI DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO VERSO LA VMC, NELL'ORDINE DI INVIO (LA VMC LI ESEGUE IN ORDINE): «LATENZA|VELOCITA'@ORA|...» (LATENZA = SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO; «@» IN FONDO = COPIA IN DUBBIO, IN VIAGGIO SOLO FINO A LATENZA + 10 SECONDI), SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Comandi di Velocità in Viaggio verso la VMC"
     initial: ""
     max: 255
@@ -5429,7 +5429,7 @@ input_boolean:
     name: "Spia Inquinanti CO₂ e/o VOC"
     icon: mdi:memory
 
-  vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0:                        # [CONFIGURAZIONE, 78 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 271 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC PARTENZA DA VELOCITA' 0 E RITORNO A VELOCITA' 0
+  vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0:                        # [CONFIGURAZIONE, 78 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 272 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC PARTENZA DA VELOCITA' 0 E RITORNO A VELOCITA' 0
     name: "Spia di Richiamo Vel. 0 CO₂ e/o VOC"
     icon: mdi:memory
 
