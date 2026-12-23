@@ -28,7 +28,7 @@ from .motore_01 import (
     k0757, k0758, k0759, k0760, k0762, k0763, k0764, k0765, k0766,
 )
 from .motore_07 import (
-    s1497, s1499,
+    s1496, s1499,
 )
 
 
@@ -2617,11 +2617,3 @@ async def s1495(r):
     r.verifica()
     if r.prova((k0760, )):
         await r.sotto(s1496)
-
-
-async def s1496(r):
-    # automazione Automazione VMC Master > 10 choose 192 > 4 then > 3 then
-    c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
-    r.verifica()
-    await r.ripeti_finche(s1497, (k0356, ))

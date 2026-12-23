@@ -15,27 +15,35 @@ from . import modelli as M
 from .motore_01 import (
     k0081, k0199, k0200, k0206, k0207, k0209, k0210, k0212, k0213, k0215,
     k0216, k0220, k0221, k0226, k0227, k0232, k0233, k0234, k0240, k0244,
-    k0247, k0250, k0253, k0264, k0277, k0358, k0360, k0362, k0620, k0621,
-    k0622, k0626, k0628, k0630, k0632, k0634, k0636, k0638, k0754, k0755,
-    k0760, k0762, k0763, k0765, k0773, k0775, k0776, k0777, k0778, k0779,
-    k0782, k0783, k0784, k0785, k0786, k0787, k0790, k0791, k0792, k0795,
-    k0796, k0797, k0800, k0801, k0802, k0805, k0806, k0807, k0810, k0811,
-    k0812, k0815, k0816, k0817, k0820, k0823, k0824, k0825, k0826, k0827,
-    k0828, k0829, k0830, k0831, k0832, k0833, k0834, k0835, k0836, k0837,
-    k0838, k0839, k0840, k0841, k0842, k0843, k0844, k0845, k0846, k0847,
-    k0848, k0849, k0850, k0851, k0852, k0853, k0854, k0855, k0856, k0857,
-    k0858, k0859, k0860, k0861, k0862, k0863, k0864, k0865, k0866, k0867,
-    k0868, k0869, k0870, k0871, k0872, k0873, k0874, k0875, k0876, k0877,
-    k0878, k0879, k0880, k0881, k0882, k0883, k0884, k0885, k0888, k0890,
-    k0892, k0893, k0896, k0898, k0901, k0904, k0907, k0910, k0913, k0927,
-    k0928,
+    k0247, k0250, k0253, k0264, k0277, k0356, k0358, k0360, k0362, k0620,
+    k0621, k0622, k0626, k0628, k0630, k0632, k0634, k0636, k0638, k0754,
+    k0755, k0760, k0762, k0763, k0765, k0773, k0775, k0776, k0777, k0778,
+    k0779, k0782, k0783, k0784, k0785, k0786, k0787, k0790, k0791, k0792,
+    k0795, k0796, k0797, k0800, k0801, k0802, k0805, k0806, k0807, k0810,
+    k0811, k0812, k0815, k0816, k0817, k0820, k0823, k0824, k0825, k0826,
+    k0827, k0828, k0829, k0830, k0831, k0832, k0833, k0834, k0835, k0836,
+    k0837, k0838, k0839, k0840, k0841, k0842, k0843, k0844, k0845, k0846,
+    k0847, k0848, k0849, k0850, k0851, k0852, k0853, k0854, k0855, k0856,
+    k0857, k0858, k0859, k0860, k0861, k0862, k0863, k0864, k0865, k0866,
+    k0867, k0868, k0869, k0870, k0871, k0872, k0873, k0874, k0875, k0876,
+    k0877, k0878, k0879, k0880, k0881, k0882, k0883, k0884, k0885, k0888,
+    k0890, k0892, k0893, k0896, k0898, k0901, k0904, k0907, k0910, k0913,
+    k0927, k0928,
 )
 from .motore_08 import (
-    s1773, s1774, s1827, s1880, s1933, s1986, s2039, s2092,
+    s1772, s1774, s1827, s1880, s1933, s1986, s2039, s2092,
 )
 from .motore_09 import (
     s2320,
 )
+
+
+async def s1496(r):
+    # automazione Automazione VMC Master > 10 choose 192 > 4 then > 3 then
+    c, V = r.c, r.V
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.verifica()
+    await r.ripeti_finche(s1497, (k0356, ))
 
 
 async def s1497(r):
@@ -2609,14 +2617,3 @@ async def s1771(r):
     c, V = r.c, r.V
     r.verifica()
     await r.ripeti_finche(s1772, (k0882, ))
-
-
-async def s1772(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 3 > 0 choose 3 > 0 repeat
-    c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0448), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
-    r.verifica()
-    if r.prova((k0081, )):
-        await r.sotto(s1773)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0455), 'milliseconds': 0})
