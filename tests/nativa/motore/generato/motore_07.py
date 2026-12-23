@@ -1,4 +1,4 @@
-"""Automazioni e script del package, tradotti in Python (parte 7 di 10).
+"""Automazioni e script del package, tradotti in Python (parte 7 di 11).
 
 Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare a mano.
 """
@@ -31,11 +31,29 @@ from .motore_01 import (
     k0928, k0929,
 )
 from .motore_08 import (
-    s1770, s1772, s1775, s1778, s1831, s1884, s1937, s1990, s2043, s2096,
+    s1765, s1778, s1831, s1884, s1937, s1990, s2043, s2096,
 )
 from .motore_09 import (
     s2324,
 )
+
+
+async def s1498(r):
+    # automazione Automazione VMC Master > 10 choose 192
+    c, V = r.c, r.V
+    if not r.passo_condizione(k0755, "Velocità letta portata da un comando dell'automazione ancora in viaggio quando l'utente ha scelto un'altra velocità (l'ultima scelta del Registro Comandi e Scelte, letta prima che la VMC tornasse alla velocità del comando) -> non è una velocità cambiata: la memoria dell'Umidità resta e non parte nessun comando; la scelta la rimanda il Rimando della Scelta quando il comando è arrivato. Con una VMC lenta questa memoria scatta nello stesso istante del Rimando e il suo comando, eseguito dopo quello del Rimando, riportava la VMC alla velocità del comando per circa 4 secondi [Foglio Logiche A21, A27 N.B.]"):
+        return
+    if not r.passo_condizione(k0756, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]"):
+        return
+    if not r.passo_condizione(k0763, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
+        return
+    if not r.passo_condizione(k0764, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
+        return
+    r.verifica()
+    if r.prova((k0766, )):
+        await r.sotto(s1499)
+    else:
+        await r.sotto(s1503)
 
 
 async def s1499(r):
@@ -2532,49 +2550,3 @@ async def s1764(r):
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-
-
-async def s1765(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 3
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0882, )):
-        await r.sotto(s1766)
-    elif r.prova((k0884, )):
-        await r.sotto(s1769)
-    elif r.prova((k0885, )):
-        await r.sotto(s1772)
-    elif r.prova((k0886, )):
-        await r.sotto(s1775)
-
-
-async def s1766(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 3 > 0 choose 0
-    c, V = r.c, r.V
-    r.verifica()
-    await r.ripeti_finche(s1767, (k0883, ))
-
-
-async def s1767(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 3 > 0 choose 0 > 0 repeat
-    c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0448), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
-    r.verifica()
-    if r.prova((k0081, )):
-        await r.sotto(s1768)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0455), 'milliseconds': 0})
-
-
-async def s1768(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 3 > 0 choose 0 > 0 repeat > 2 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-
-
-async def s1769(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 3 > 0 choose 1
-    c, V = r.c, r.V
-    r.verifica()
-    await r.ripeti_finche(s1770, (k0883, ))

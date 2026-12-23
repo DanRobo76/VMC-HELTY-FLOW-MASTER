@@ -9,6 +9,145 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
+def m1322(c, V):
+    # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
+    v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
+    _o = []
+    v_mp = c.states(c.N('select.vmc_master_selected_media_player_entity'))
+    _o.append(' ')
+    v_invalid = ['Aggiorna Elenco Media Player', '', 'sconosciuto', 'unknown', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    v_audio_interruttore = c.states(c.N('switch.vmc_master_notifica_audio'))
+    _o.append(' ')
+    v_now_time = J.chiama(J.attributo(c.now(), 'time'))
+    _o.extend(('\n', ' '))
+    v_start_raw = J.elemento(c.states(c.N('time.vmc_master_audio_start_time')), slice(None, 5, None))
+    _o.append(' ')
+    v_end_raw = J.elemento(c.states(c.N('time.vmc_master_audio_end_time')), slice(None, 5, None))
+    _o.append('\n')
+    v_start_time = (J.chiama(J.attributo(J.strptime(J.leggi(v_start_raw, 'start_raw'), '%H:%M'), 'time')) if J.t_match(J.leggi(v_start_raw, 'start_raw'), '^[0-9]{2}:[0-9]{2}$') else None)
+    _o.append(' ')
+    v_end_time = (J.chiama(J.attributo(J.strptime(J.leggi(v_end_raw, 'end_raw'), '%H:%M'), 'time')) if J.t_match(J.leggi(v_end_raw, 'end_raw'), '^[0-9]{2}:[0-9]{2}$') else None)
+    _o.append('\n')
+    if (J.leggi(v_start_time, 'start_time') and J.leggi(v_end_time, 'end_time')):
+        _o.append('\n  ')
+        if (J.leggi(v_start_time, 'start_time') <= J.leggi(v_end_time, 'end_time')):
+            _o.extend(('\n    ', J.testo((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line') and (J.leggi(v_mp, 'mp') not in J.leggi(v_invalid, 'invalid'))) and (J.leggi(v_audio_interruttore, 'audio_interruttore') == 'on')) and (J.leggi(v_start_time, 'start_time') <= J.leggi(v_now_time, 'now_time') <= J.leggi(v_end_time, 'end_time'))) and (c.states(c.N('switch.vmc_master_notifica_allerta_black_out')) == 'on'))), '\n  '))
+        else:
+            _o.extend(('\n    ', J.testo((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line') and (J.leggi(v_mp, 'mp') not in J.leggi(v_invalid, 'invalid'))) and (J.leggi(v_audio_interruttore, 'audio_interruttore') == 'on')) and ((J.leggi(v_now_time, 'now_time') >= J.leggi(v_start_time, 'start_time')) or (J.leggi(v_now_time, 'now_time') <= J.leggi(v_end_time, 'end_time')))) and (c.states(c.N('switch.vmc_master_notifica_allerta_black_out')) == 'on'))), '\n  '))
+        _o.append('\n')
+    else:
+        _o.append('\n  false\n')
+    return ''.join(_o)
+
+
+def m1324(c, V):
+    # "{{ states('input_text.vmc_master_nome_da_inserire') | replace('"', '') | replace('\\',...
+    _o = []
+    _o.extend(('"', J.testo(J.f_replace(J.f_replace(c.states(c.N('text.vmc_master_nome_da_inserire')), '"', ''), '\\', '')), '"'))
+    return ''.join(_o)
+
+
+def m1325(c, V):
+    # {% set entity_id = states('input_select.vmc_master_selected_temp_external_entity') %} {...
+    v_temp = V.get('temp', J.MANCANTE)
+    v_entity_id = J.MANCANTE
+    _o = []
+    v_entity_id = c.states(c.N('select.vmc_master_selected_temp_external_entity'))
+    _o.append(' ')
+    if J.chiama(J.attributo(J.leggi(v_entity_id, 'entity_id'), 'startswith'), 'sensor.'):
+        _o.append('\n  ')
+        if J.f_is_number(c.timer.states(J.leggi(v_entity_id, 'entity_id'))):
+            _o.extend(('\n    ', J.testo(c.timer.states(J.leggi(v_entity_id, 'entity_id'))), '\n  '))
+        else:
+            _o.append('\n    -100\n  ')
+        _o.append('\n')
+    elif J.chiama(J.attributo(J.leggi(v_entity_id, 'entity_id'), 'startswith'), 'weather.'):
+        _o.append('\n  ')
+        v_temp = c.timer.state_attr(J.leggi(v_entity_id, 'entity_id'), 'temperature')
+        _o.append('\n  ')
+        if (not J.t_none(J.leggi(v_temp, 'temp'))):
+            _o.extend(('\n    ', J.testo(J.leggi(v_temp, 'temp')), '\n  '))
+        else:
+            _o.append('\n    -100\n  ')
+        _o.append('\n')
+    else:
+        _o.append('\n  -100\n')
+    return ''.join(_o)
+
+
+def m1326(c, V):
+    # {% set entity_id = states('input_select.vmc_master_selected_temp_internal_entity') %} {...
+    v_entity_id = J.MANCANTE
+    _o = []
+    v_entity_id = c.states(c.N('select.vmc_master_selected_temp_internal_entity'))
+    _o.append(' ')
+    if (J.leggi(v_entity_id, 'entity_id') and J.f_is_number(c.timer.states(J.leggi(v_entity_id, 'entity_id')))):
+        _o.extend(('\n  ', J.testo(c.timer.states(J.leggi(v_entity_id, 'entity_id'))), '\n'))
+    else:
+        _o.append('\n  -100\n')
+    return ''.join(_o)
+
+
+def m1327(c, V):
+    # {% set entity_id = states('input_select.vmc_master_selected_humidity_external_entity') ...
+    v_hum = V.get('hum', J.MANCANTE)
+    v_entity_id = J.MANCANTE
+    _o = []
+    v_entity_id = c.states(c.N('select.vmc_master_selected_humidity_external_entity'))
+    _o.append(' ')
+    if J.chiama(J.attributo(J.leggi(v_entity_id, 'entity_id'), 'startswith'), 'sensor.'):
+        _o.append('\n  ')
+        if J.f_is_number(c.timer.states(J.leggi(v_entity_id, 'entity_id'))):
+            _o.extend(('\n    ', J.testo(c.timer.states(J.leggi(v_entity_id, 'entity_id'))), '\n  '))
+        else:
+            _o.append('\n    -100\n  ')
+        _o.append('\n')
+    elif J.chiama(J.attributo(J.leggi(v_entity_id, 'entity_id'), 'startswith'), 'weather.'):
+        _o.append('\n  ')
+        v_hum = c.timer.state_attr(J.leggi(v_entity_id, 'entity_id'), 'humidity')
+        _o.append('\n  ')
+        if (not J.t_none(J.leggi(v_hum, 'hum'))):
+            _o.extend(('\n    ', J.testo(J.leggi(v_hum, 'hum')), '\n  '))
+        else:
+            _o.append('\n    -100\n  ')
+        _o.append('\n')
+    else:
+        _o.append('\n  -100\n')
+    return ''.join(_o)
+
+
+def m1328(c, V):
+    # {% set entity_id = states('input_select.vmc_master_selected_humidity_internal_entity') ...
+    v_entity_id = J.MANCANTE
+    _o = []
+    v_entity_id = c.states(c.N('select.vmc_master_selected_humidity_internal_entity'))
+    _o.append(' ')
+    if (J.leggi(v_entity_id, 'entity_id') and J.f_is_number(c.timer.states(J.leggi(v_entity_id, 'entity_id')))):
+        _o.extend(('\n  ', J.testo(c.timer.states(J.leggi(v_entity_id, 'entity_id'))), '\n'))
+    else:
+        _o.append('\n  -100\n')
+    return ''.join(_o)
+
+
+def m1329(c, V):
+    # {% set entity_id = states('input_select.vmc_master_selected_co2_internal_entity') %} {%...
+    v_entity_id = J.MANCANTE
+    _o = []
+    v_entity_id = c.states(c.N('select.vmc_master_selected_co2_internal_entity'))
+    _o.append(' ')
+    if (J.leggi(v_entity_id, 'entity_id') and (c.timer.states(J.leggi(v_entity_id, 'entity_id')) not in ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile'])):
+        _o.append('\n  ')
+        if (c.timer.states(J.leggi(v_entity_id, 'entity_id')) == '-'):
+            _o.append('\n    0\n  ')
+        else:
+            _o.extend(('\n    ', J.testo((J.f_float(c.timer.states(J.leggi(v_entity_id, 'entity_id'))) if J.f_is_number(c.timer.states(J.leggi(v_entity_id, 'entity_id'))) else (-100))), '\n  '))
+        _o.append('\n')
+    else:
+        _o.append('\n  -100\n')
+    return ''.join(_o)
+
+
 def m1331(c, V):
     # {% set stati = ['OFF-Line'] %} {{ 'OFF-Line' if states('sensor.vmc_master_status_ip') i...
     v_stati = J.MANCANTE
@@ -2594,38 +2733,5 @@ def m1453(c, V):
             _o.append('\n    Presenti\n  ')
         elif ((J.leggi(v_monitoraggio, 'monitoraggio') == 'Allerta') and (J.leggi(v_spia_avvisi, 'spia_avvisi') == 'off')):
             _o.append('\n    Presenti ma Disabilitati\n  ')
-        _o.append('\n')
-    return ''.join(_o)
-
-
-def m1454(c, V):
-    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
-    v_weekday = V.get('weekday', J.MANCANTE)
-    v_stati = J.MANCANTE
-    _o = []
-    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
-    _o.append(' ')
-    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
-        _o.append('\n  Non disponibile\n')
-    else:
-        _o.append('        \n  ')
-        v_weekday = J.chiama(J.attributo(c.now(), 'weekday'))
-        _o.append('\n  ')
-        if ((((((((((((J.leggi(v_weekday, 'weekday') == 0) and (c.states(c.N('time.vmc_master_accensione_lunedi')) < c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) != c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) < c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) != c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) < c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) < c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) != c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) != c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) != c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) > c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
-            _o.extend(('\n    Lunedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_lunedi')), slice(0, 5, None))), '\n  '))
-        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 1) and (c.states(c.N('time.vmc_master_accensione_martedi')) < c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) != c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) < c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) != c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) < c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) < c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) != c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) != c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) != c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) > c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
-            _o.extend(('\n    Martedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_martedi')), slice(0, 5, None))), '\n  '))
-        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 2) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) < c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) != c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) != c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) > c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
-            _o.extend(('\n    Mercoledi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_mercoledi')), slice(0, 5, None))), '\n  '))
-        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 3) and (c.states(c.N('time.vmc_master_accensione_giovedi')) < c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) != c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) < c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) != c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) < c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) < c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) != c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) != c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) != c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) > c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
-            _o.extend(('\n    Giovedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_giovedi')), slice(0, 5, None))), '\n  '))
-        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 4) and (c.states(c.N('time.vmc_master_accensione_venerdi')) < c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) != c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) < c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) != c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) < c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) < c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) != c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) != c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) != c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) > c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
-            _o.extend(('\n    Venerdi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_venerdi')), slice(0, 5, None))), '\n  '))
-        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 5) and (c.states(c.N('time.vmc_master_accensione_sabato')) < c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) != c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) < c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) != c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) < c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) < c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) != c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) != c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) != c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) > c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
-            _o.extend(('\n    Sabato, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_sabato')), slice(0, 5, None))), '\n  '))
-        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 6) and (c.states(c.N('time.vmc_master_accensione_domenica')) < c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) != c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) < c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) != c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) < c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) < c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) != c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) != c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) != c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) > c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
-            _o.extend(('\n    Domenica, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_domenica')), slice(0, 5, None))), '\n    '))
-        else:
-            _o.append('\n      Disabilitata\n    ')
         _o.append('\n')
     return ''.join(_o)
