@@ -72,6 +72,12 @@ Giro 24 (agente g24-m, 23-12-2026): finestra continua della Classe Q, domanda nu
 Velocita' 1 dalla finestra Telecomando nello stesso istante del comando del Congelamento con la VMC ancora a 1: velocita'
 in uso, a fine Inquinanti 0; B: scelta durante il Congelamento, QQ2): proposta (il codice fa A in tutti i casi in cui la
 domanda decide), Vuby non ha ancora risposto.
+
+Giro 26 (agente g26-d, 23-12-2026): domanda nuova QQ6 = C (Classe Q: scelta dall'App o dal telecomando della VMC nello
+stesso istante dello scadere dell'attesa dell'avvio dell'allerta sopra, letta per la prima volta da Home Assistant in
+quello stesso istante: Home Assistant vede le stesse letture, lo stesso Registro e le stesse ore di una scelta fatta poco
+prima dello scadere e letta dalla rilettura allo scadere; valgono tutte e due le letture, «durante» e «velocita' in
+uso», come QC7 C, QC9 B, QF7 C, QF10 B): proposta.
 """
 from __future__ import annotations
 
@@ -605,6 +611,28 @@ SCELTE = {
                  'B': 'e\' una scelta durante il Congelamento (lo stesso istante conta come dopo): vale QQ2'},
         frase='C6 «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO NELLO STESSO ISTANTE IN CUI PARTE IL CONGELAMENTO, CON LA '
               'VMC ANCORA ALLA VELOCITA\' DEL TASTO, NON CAMBIA NULLA: A FINE ALLERTA TORNA LA VELOCITA\' DI PRIMA»'),
+    # giro 26 (g26-d): scelta dall'App letta per la prima volta nello stesso istante dello scadere dell'attesa
+    'QQ6': dict(
+        scelta='C', stato=PROPOSTA, principale='A', etichette={'QQ6': 'B'},
+        motivo='giro 26 (domanda nuova, rapporto g26-d par. 1): Q|UMID|DELTA|s{0,3}|a6|L{0.5,3.7}|press|1|44.0|delta44e '
+               '(Velocita\' 1 dall\'App nello stesso istante dello scadere dell\'attesa dell\'avvio del Δ Temp., letta '
+               'dalla lettura ravvicinata dopo il comando dell\'Umidita\' nello stesso istante, subito dopo la '
+               'rilettura allo scadere): stato, last_changed, last_updated, last_reported della velocita\' letta, '
+               'Registro (ultima scelta «00001|<ora dello scadere>|lettura», ultime letture) e variabili del punto QC5 '
+               'uguali a quelli di Q|UMID|DELTA|s{0,3}|a6|L0.5|press|1|47.7 e …|L3.7|press|1|47.1/47.3/47.4 (scelta '
+               'fatta prima dello scadere e letta per la prima volta dalla rilettura allo scadere): solo l\'ordine di due '
+               'letture nello stesso istante e\' diverso e non lascia traccia. Il codice fa B (finale 1) in tutti; A '
+               'chiede al codice un dato che non ha. C e\' la lettura piu\' vicina al Foglio che il codice puo\' fare',
+        opzioni={'A': 'la scelta nello stesso istante dello scadere e\' una scelta durante l\'allerta (decisioni 2 e 7): '
+                      'con la velocita\' dell\'allerta non cambia nulla, a fine allerta torna la velocita\' di prima',
+                 'B': 'e\' la velocita\' in uso all\'avvio (come una scelta fatta nell\'attesa e letta dalla rilettura '
+                      'allo scadere): a fine allerta la VMC ci torna',
+                 'C': 'valgono tutte e due: Home Assistant la legge per la prima volta nello stesso istante dello '
+                      'scadere e non sa se e\' stata fatta prima o nello stesso istante'},
+        frase='A27 N.B. «UNA VELOCITA\' SCELTA DALL\'APP AIR GUARD O DAL TELECOMANDO DELLA VMC NELLO STESSO ISTANTE IN CUI '
+              'SCADE L\'ATTESA DELL\'AVVIO DI UN\'ALLERTA, E LETTA DA HOME ASSISTANT PER LA PRIMA VOLTA IN QUELLO STESSO '
+              'ISTANTE, PUO\' VALERE COME VELOCITA\' IN USO (SCELTA NELL\'ATTESA) O COME VELOCITA\' SCELTA DURANTE '
+              'L\'ALLERTA: HOME ASSISTANT NON PUO\' SAPERE SE E\' STATA SCELTA PRIMA O DOPO LO SCADERE»'),
 }
 
 # etichetta -> (domanda, lettere accettate)

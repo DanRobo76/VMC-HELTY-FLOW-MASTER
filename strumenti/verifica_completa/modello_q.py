@@ -59,8 +59,15 @@ Giro 24 (finestra continua della scelta, dominio_q.py): nessuna regola nuova per
 domanda nuova, QQ5 (Inquinanti partiti da 0, Velocita' 1 della finestra Telecomando nello stesso istante del comando
 del Congelamento, con la VMC ancora a 1: QQ2 o «non cambia nulla»).
 
-Domande nuove (DOMANDE, scelte in modello_scelte.SCELTE): QQ1, QQ2, QQ3, QQ4, QQ5. L'etichetta QQn segna la lettura B,
-'QQn=A' la lettura A nella situazione della domanda (come i modelli C-G).
+Giro 26 (g26-d): domanda nuova QQ6 (scelta dall'App o dal telecomando della VMC nello stesso istante dello scadere
+dell'attesa dell'avvio di A2, letta per la prima volta da Home Assistant in quello stesso istante: Home Assistant vede le
+stesse letture di una scelta fatta prima dello scadere e letta dalla rilettura allo scadere, quindi valgono la fase
+«durante» (decisioni 2 e 7, conferma C1) e la fase «attesa dell'avvio» (velocita' in uso, RQ_uso): proposta C, valgono
+tutte e due).
+
+Domande nuove (DOMANDE, scelte in modello_scelte.SCELTE): QQ1, QQ2, QQ3, QQ4, QQ5, QQ6. L'etichetta QQn segna la lettura
+B, 'QQn=A' la lettura A nella situazione della domanda (come i modelli C-G); per QQ6 l'etichetta 'QQ6=B/C' segna la
+lettura B (attesa dell'avvio) e 'QQ6=A/C' la lettura A (durante), tutte e due ammesse con la scelta C.
 """
 from __future__ import annotations
 
@@ -133,6 +140,12 @@ REGOLE_Q = {
                'punto 6, domanda QQ5 (giro 24)', 'lettura A di QQ5: la Velocita\' 1 della finestra Telecomando nello '
                'stesso istante del comando del Congelamento, con la VMC ancora a 1 (Inquinanti partiti da 0), e\' la '
                'velocita\' in uso: a fine Congelamento torna la Velocita\' 1 e a fine Inquinanti Velocita\' 0'),
+    'RQ_qq6': ('A27 N.B. «UNA VELOCITA\' SCELTA NEGLI ULTIMI SECONDI DI UN\'ATTESA VALE ANCHE SE NON E\' ANCORA STATA '
+               'LETTA», C6/D6 «RIPRISTINO DELLA VELOCITA\' IN USO», decisioni 2 e 7, conferma C1, domanda QQ6 (giro 26)',
+               'scelta dall\'App o dal telecomando della VMC nello stesso istante dello scadere dell\'attesa dell\'avvio di A2 '
+               '(TIMING > 0) e letta per la prima volta in quello stesso istante: Home Assistant la vede come una scelta '
+               'fatta prima dello scadere e letta dalla rilettura allo scadere; vale come velocita\' in uso (attesa '
+               'dell\'avvio) e come scelta durante A2'),
     'RQ_qq4': ('A21 N.B., domanda QQ4', 'lettura B di QQ4: il tasto con la velocita\' dell\'allerta sopra vale come '
                'scelta dell\'Umidita\' sotto'),
     'RQ_persa': ('A27 N.B., decisioni 3 e 6, conferma C3', 'una scelta dall\'App va persa solo se dura meno di 1 s, se e\' '
@@ -186,6 +199,20 @@ DOMANDE = {
             'VMC e\' a 1 quando si sceglie, fuori dalla premessa di QQ2 «VMC a 0»); B) e\' una scelta durante il '
             'Congelamento (lo stesso istante conta come dopo): vale QQ2 (con QQ2 A a fine Inquinanti resta la '
             'Velocita\' 1)'),
+    'QQ6': ('decisioni 2 e 7 e conferma C1 (lo stesso istante conta come dopo: la scelta e\' durante l\'allerta; D6 '
+            '«SCEGLIERE VELOCITA\' 1 NON CAMBIA LA MEMORIA», F6 «SE SI SCEGLIE VELOCITA\' 0 NON CAMBIA NULLA») contro A27 '
+            'N.B. «UNA VELOCITA\' SCELTA NEGLI ULTIMI SECONDI DI UN\'ATTESA VALE ANCHE SE NON E\' ANCORA STATA LETTA», '
+            'C6/D6 «A FINE ALLERTA: RIPRISTINO DELLA VELOCITA\' IN USO» (scelta fatta prima dello scadere e letta dalla '
+            'rilettura allo scadere: velocita\' in uso), A27 N.B. «HOME ASSISTANT LEGGE LA VELOCITA\'» (limiti della '
+            'lettura, punto 6 del 16-12)',
+            'Scelta dall\'App o dal telecomando della VMC fatta nello stesso istante in cui scade l\'attesa dell\'avvio '
+            'di un\'allerta con TIMING (Δ Temp., Lim. Δ PdR, Inquinanti) sopra un\'altra allerta in corso, e letta da Home '
+            'Assistant per la prima volta in quello stesso istante (per esempio da una lettura ravvicinata dopo un comando '
+            'dell\'allerta sotto, subito dopo la rilettura allo scadere): Home Assistant vede le stesse letture, lo stesso '
+            'Registro e le stesse ore di una scelta fatta poco prima dello scadere e letta per la prima volta dalla '
+            'rilettura allo scadere. A) e\' una scelta durante l\'allerta (decisioni 2 e 7: con la velocita\' '
+            'dell\'allerta non cambia nulla); B) e\' la velocita\' in uso all\'avvio (come una scelta nell\'attesa); C) '
+            'valgono tutte e due (proposta: Home Assistant non le distingue, come QC7 C, QC9 B, QF7 C, QF10 B)'),
 }
 
 
@@ -347,8 +374,22 @@ def prevedi(caso, F):
     if (src == 'card_u' and M.T_ON[A1] > 0 and abs(t_c - tempi(caso)[0]) < 1e-6 and c != s0
             and not (c == 0 and A1 in ('CO2', 'VOC', 'UMID'))):
         uso1 = 'punto9' if c == M.imposta(A1, s0, av) else 'Q11'
+    # giro 26 (g26-d, QQ6): scelta dall'App o dal telecomando della VMC nello stesso istante dello scadere dell'attesa
+    # dell'avvio di A2 (TIMING > 0) e letta per la prima volta da Home Assistant in quello stesso istante (stesso decimo,
+    # prima che l'evento decida): le stesse letture, lo stesso Registro e le stesse ore di una scelta fatta prima dello
+    # scadere e letta dalla rilettura allo scadere (rapporto g26-d par. 1): valgono la fase «durante» (lettura A,
+    # decisioni 2 e 7) e la fase «attesa dell'avvio» (lettura B, velocita' in uso)
+    t_let = F.lettura(t_c, c) if src == 'press' else None
+    qq6 = (src == 'press' and M.T_ON[A2] > 0 and abs(t_c - t2a) < 1e-6 and t_let is not None
+           and t_let < t_c + M.DEC / 2 - EPS and F.vel_a(t_c, prima=True) != c)
     for presa, reg, flag, _ in let:
-        for ph in fasi2(caso, t_c, src, c):
+        fasi = fasi2(caso, t_c, src, c)
+        if qq6 and presa and 'attesa_avvio' not in fasi:
+            fasi = ['attesa_avvio'] + fasi
+        for ph in fasi:
+            et6 = []
+            if qq6 and presa:
+                et6 = [S.lettura('QQ6', 'B', 'C')] if ph == 'attesa_avvio' else [S.lettura('QQ6', 'A', 'C')]
             if presa:
                 reazioni = reazione2(caso, ph, c)
             else:
@@ -393,9 +434,9 @@ def prevedi(caso, F):
                     t_v1 = max(th, t2e) + L + GIRO + MARG + max(T_RIAV.get(caso['A'], 0.0), 4.0) + 4.0
                     if t_v1 >= t1_off - 0.05:
                         v1 = None
-                    out.append(dict(finale=fin, v1=v1, v2=v2, amb=sorted(set(amb2 + amb1)),
+                    out.append(dict(finale=fin, v1=v1, v2=v2, amb=sorted(set(amb2 + amb1 + et6)),
                                     flag=[flag] if flag else [],
-                                    regole=list(dict.fromkeys(['RQ_pri', reg, reg2, reg1])),
+                                    regole=list(dict.fromkeys(['RQ_pri', reg, reg2, reg1] + (['RQ_qq6'] if et6 else []))),
                                     nome=f"{ph}:{'presa' if presa else 'persa'}:r{r}"))
     if uso1 is not None:
         uso = _uso_a1(caso, c, th, [] if uso1 == 'punto9' else ['Q11'], f'avvio1:uso:{uso1}')
