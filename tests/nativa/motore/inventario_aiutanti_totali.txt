@@ -37,16 +37,16 @@ Automazioni e script validati
        6  homeassistant
        2  time
        2  time_pattern
-  condizioni: 3231
-    2733  template
+  condizioni: 3235
+    2737  template
      237  trigger
      144  and
       98  state
       19  or
-  azioni: 7234
+  azioni: 7238
     3007  action
     1229  delay
-    1073  if
+    1077  if
      895  variables
      632  repeat until
      240  choose
@@ -55,9 +55,9 @@ Automazioni e script validati
       36  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 5596 in tutto, 1320 testi distinti
-    2733  condizione
-    1227  variabili
+  modelli: 5601 in tutto, 1322 testi distinti
+    2737  condizione
+    1228  variabili
      573  pausa
      437  trigger
      287  dati del servizio
@@ -68,8 +68,8 @@ Automazioni e script validati
       23  nome del servizio
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   23060  states
-    5731  is_state
+   23061  states
+    5733  is_state
     4053  now
     2663  as_timestamp
      835  state_attr
@@ -83,10 +83,10 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31297
+  totale: 31300
   per tipo di lettura:
-     22538  states()
-      5631  is_state()
+     22539  states()
+      5633  is_state()
       2093  states.dominio.oggetto
        833  state_attr()
        182  expand()
@@ -95,7 +95,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      18700  condizione
      10383  trigger
-       983  variabili
+       986  variabili
        444  attesa
        229  pausa
        206  bersaglio del servizio
@@ -103,8 +103,8 @@ Letture nei modelli (entity_id costante)
        137  trigger (for)
          9  nome del servizio
   per entità letta:
-     16057  aiutanti: input_boolean
-      7396  altre entità del package: template sensor
+     16059  aiutanti: input_boolean
+      7397  altre entità del package: template sensor
       2818  altre entità del package: sensor tcp
       2286  aiutanti: input_number
       1312  aiutanti: input_text
@@ -129,10 +129,10 @@ Per tipo di oggi e dominio di domani
           56  id costante altrove
           67  indicabili da un nome composto
            0  mai toccate
-    letture: 15157  (expand()=9; is_state()=2713; states()=12225; states.dominio.oggetto=210)
-      per posizione: attesa=64; azioni=416; condizione=7282; trigger=7395
+    letture: 15159  (expand()=9; is_state()=2715; states()=12225; states.dominio.oggetto=210)
+      per posizione: attesa=64; azioni=418; condizione=7282; trigger=7395
       states.dominio.oggetto: (oggetto)=110; last_changed=100
-      valori di is_state: 'off'=448; 'on'=2265
+      valori di is_state: 'off'=448; 'on'=2267
       usi del valore letto:
           9856  states() == 'off'
           2355  states() == 'on'

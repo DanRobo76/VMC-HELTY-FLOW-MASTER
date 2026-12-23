@@ -46,14 +46,14 @@ from .motore_01 import (
     k0398, k0400, k0406, k0410, k0411, k0415, k0416, k0417, k0418, k0420,
     k0421, k0422, k0423, k0425, k0426, k0427, k0428, k0430, k0431, k0432,
     k0433, k0435, k0436, k0437, k0438, k0440, k0441, k0442, k0443, k0445,
-    k0446, k0447, k0448, k0449, k0450, k0451, k0452, k0453, k0496, k0515,
-    k0553, k0562, k0564, k0566, k0568, k0570, k0572, k0575, k0619, k0640,
-    k0643, k0646, k0647, k0650, k0653, k0654, k0655, k0656, k0657, k0658,
-    k0659, k0660, k0661, k0662, k0663, k0664, k0665, k0666, k0667, k0668,
-    k0669, k0670, k0671, k0672, k0673, k0674, k0675, k0676, k0677, k0678,
-    k0679, k0680, k0681, k0682, k0683, k0684, k0685, k0688, k0689, k0690,
-    k0691, k0692, k0693, k0694, k0695, k0696, k0723, k0725, k0726, k0752,
-    k0753, k0761, k0767, k0768, k0769, k0770, k0771, k0772, k0774, k0822,
+    k0446, k0447, k0448, k0449, k0450, k0451, k0452, k0453, k0497, k0516,
+    k0554, k0563, k0565, k0567, k0569, k0571, k0573, k0576, k0620, k0641,
+    k0644, k0647, k0648, k0651, k0654, k0655, k0656, k0657, k0658, k0659,
+    k0660, k0661, k0662, k0663, k0664, k0665, k0666, k0667, k0668, k0669,
+    k0670, k0671, k0672, k0673, k0674, k0675, k0676, k0677, k0678, k0679,
+    k0680, k0681, k0682, k0683, k0684, k0685, k0686, k0689, k0690, k0691,
+    k0692, k0693, k0694, k0695, k0696, k0697, k0724, k0726, k0727, k0753,
+    k0754, k0762, k0768, k0769, k0770, k0771, k0772, k0773, k0775, k0823,
 )
 from .motore_03 import (
     s0326, s0327, s0331, s0332, s0333, s0334, s0342, s0344, s0352, s0360,
@@ -67,20 +67,20 @@ from .motore_04 import (
     s0701, s0706, s0711, s0724, s0729, s0730, s0737, s0738, s0745, s0746,
     s0753, s0754, s0761, s0762, s0769, s0770, s0777, s0778, s0785, s0786,
     s0793, s0794, s0801, s0802, s0809, s0810, s0817, s0818, s0825, s0826,
-    s0833, s0834, s0841, s0842, s0843, s0844, s0845, s0846, s0921,
+    s0833, s0834, s0841, s0842, s0843, s0844, s0845, s0846, s0925,
 )
 from .motore_05 import (
-    s0997, s1099, s1110, s1112, s1114, s1116, s1118, s1120, s1139,
+    s1001, s1103, s1114, s1116, s1118, s1120, s1122, s1124, s1143,
 )
 from .motore_06 import (
-    s1225, s1294, s1297, s1302, s1307, s1318, s1329, s1330, s1331, s1332,
-    s1333, s1334, s1335, s1336, s1337, s1338, s1340, s1341, s1342, s1343,
-    s1344, s1345, s1346, s1347, s1348, s1349, s1350, s1351, s1352, s1353,
-    s1354, s1355, s1356, s1357, s1358, s1359, s1360, s1361, s1362, s1363,
-    s1417, s1421, s1465, s1473, s1482, s1488, s1494,
+    s1229, s1298, s1301, s1306, s1311, s1322, s1333, s1334, s1335, s1336,
+    s1337, s1338, s1339, s1340, s1341, s1342, s1344, s1345, s1346, s1347,
+    s1348, s1349, s1350, s1351, s1352, s1353, s1354, s1355, s1356, s1357,
+    s1358, s1359, s1360, s1361, s1362, s1363, s1364, s1365, s1366, s1367,
+    s1421, s1425, s1469, s1477, s1486, s1492, s1498,
 )
 from .motore_07 import (
-    s1500, s1506, s1512, s1518, s1565,
+    s1504, s1510, s1516, s1522, s1569,
 )
 
 
@@ -1177,132 +1177,132 @@ async def s0095(r):
         await r.sotto(s0844)
     elif r.prova((k0453, )):
         await r.sotto(s0845)
-    elif r.prova((k0496, )):
+    elif r.prova((k0497, )):
         await r.sotto(s0846)
-    elif r.prova((k0515, )):
-        await r.sotto(s0921)
-    elif r.prova((k0553, )):
-        await r.sotto(s0997)
-    elif r.prova((k0562, )):
-        await r.sotto(s1099)
-    elif r.prova((k0564, )):
-        await r.sotto(s1110)
-    elif r.prova((k0566, )):
-        await r.sotto(s1112)
-    elif r.prova((k0568, )):
+    elif r.prova((k0516, )):
+        await r.sotto(s0925)
+    elif r.prova((k0554, )):
+        await r.sotto(s1001)
+    elif r.prova((k0563, )):
+        await r.sotto(s1103)
+    elif r.prova((k0565, )):
         await r.sotto(s1114)
-    elif r.prova((k0570, )):
+    elif r.prova((k0567, )):
         await r.sotto(s1116)
-    elif r.prova((k0572, )):
+    elif r.prova((k0569, )):
         await r.sotto(s1118)
-    elif r.prova((k0575, )):
+    elif r.prova((k0571, )):
         await r.sotto(s1120)
-    elif r.prova((k0619, )):
-        await r.sotto(s1139)
-    elif r.prova((k0640, )):
-        await r.sotto(s1225)
-    elif r.prova((k0643, )):
-        await r.sotto(s1294)
-    elif r.prova((k0646, )):
-        await r.sotto(s1297)
+    elif r.prova((k0573, )):
+        await r.sotto(s1122)
+    elif r.prova((k0576, )):
+        await r.sotto(s1124)
+    elif r.prova((k0620, )):
+        await r.sotto(s1143)
+    elif r.prova((k0641, )):
+        await r.sotto(s1229)
+    elif r.prova((k0644, )):
+        await r.sotto(s1298)
     elif r.prova((k0647, )):
-        await r.sotto(s1302)
-    elif r.prova((k0650, )):
-        await r.sotto(s1307)
-    elif r.prova((k0653, )):
-        await r.sotto(s1318)
+        await r.sotto(s1301)
+    elif r.prova((k0648, )):
+        await r.sotto(s1306)
+    elif r.prova((k0651, )):
+        await r.sotto(s1311)
     elif r.prova((k0654, )):
-        await r.sotto(s1329)
+        await r.sotto(s1322)
     elif r.prova((k0655, )):
-        await r.sotto(s1330)
-    elif r.prova((k0656, )):
-        await r.sotto(s1331)
-    elif r.prova((k0657, )):
-        await r.sotto(s1332)
-    elif r.prova((k0658, )):
         await r.sotto(s1333)
-    elif r.prova((k0659, )):
+    elif r.prova((k0656, )):
         await r.sotto(s1334)
-    elif r.prova((k0660, )):
+    elif r.prova((k0657, )):
         await r.sotto(s1335)
-    elif r.prova((k0661, )):
+    elif r.prova((k0658, )):
         await r.sotto(s1336)
-    elif r.prova((k0662, )):
+    elif r.prova((k0659, )):
         await r.sotto(s1337)
-    elif r.prova((k0663, )):
+    elif r.prova((k0660, )):
         await r.sotto(s1338)
-    elif r.prova((k0664, k0665, )):
+    elif r.prova((k0661, )):
+        await r.sotto(s1339)
+    elif r.prova((k0662, )):
         await r.sotto(s1340)
-    elif r.prova((k0666, k0667, )):
+    elif r.prova((k0663, )):
         await r.sotto(s1341)
-    elif r.prova((k0668, k0669, )):
+    elif r.prova((k0664, )):
         await r.sotto(s1342)
-    elif r.prova((k0670, k0671, )):
-        await r.sotto(s1343)
-    elif r.prova((k0672, k0673, )):
+    elif r.prova((k0665, k0666, )):
         await r.sotto(s1344)
-    elif r.prova((k0674, k0675, )):
+    elif r.prova((k0667, k0668, )):
         await r.sotto(s1345)
-    elif r.prova((k0676, k0677, )):
+    elif r.prova((k0669, k0670, )):
         await r.sotto(s1346)
-    elif r.prova((k0678, )):
+    elif r.prova((k0671, k0672, )):
         await r.sotto(s1347)
-    elif r.prova((k0679, )):
+    elif r.prova((k0673, k0674, )):
         await r.sotto(s1348)
-    elif r.prova((k0680, )):
+    elif r.prova((k0675, k0676, )):
         await r.sotto(s1349)
-    elif r.prova((k0681, )):
+    elif r.prova((k0677, k0678, )):
         await r.sotto(s1350)
-    elif r.prova((k0682, )):
+    elif r.prova((k0679, )):
         await r.sotto(s1351)
-    elif r.prova((k0683, )):
+    elif r.prova((k0680, )):
         await r.sotto(s1352)
-    elif r.prova((k0684, k0685, )):
+    elif r.prova((k0681, )):
         await r.sotto(s1353)
-    elif r.prova((k0688, )):
+    elif r.prova((k0682, )):
         await r.sotto(s1354)
-    elif r.prova((k0689, )):
+    elif r.prova((k0683, )):
         await r.sotto(s1355)
-    elif r.prova((k0690, )):
+    elif r.prova((k0684, )):
         await r.sotto(s1356)
-    elif r.prova((k0691, )):
+    elif r.prova((k0685, k0686, )):
         await r.sotto(s1357)
-    elif r.prova((k0692, )):
+    elif r.prova((k0689, )):
         await r.sotto(s1358)
-    elif r.prova((k0693, )):
+    elif r.prova((k0690, )):
         await r.sotto(s1359)
-    elif r.prova((k0694, )):
+    elif r.prova((k0691, )):
         await r.sotto(s1360)
-    elif r.prova((k0695, )):
+    elif r.prova((k0692, )):
         await r.sotto(s1361)
-    elif r.prova((k0696, )):
+    elif r.prova((k0693, )):
         await r.sotto(s1362)
-    elif r.prova((k0723, )):
+    elif r.prova((k0694, )):
         await r.sotto(s1363)
-    elif r.prova((k0725, k0726, )):
-        await r.sotto(s1417)
-    elif r.prova((k0752, k0753, )):
+    elif r.prova((k0695, )):
+        await r.sotto(s1364)
+    elif r.prova((k0696, )):
+        await r.sotto(s1365)
+    elif r.prova((k0697, )):
+        await r.sotto(s1366)
+    elif r.prova((k0724, )):
+        await r.sotto(s1367)
+    elif r.prova((k0726, k0727, )):
         await r.sotto(s1421)
-    elif r.prova((k0761, )):
-        await r.sotto(s1465)
-    elif r.prova((k0767, )):
-        await r.sotto(s1473)
+    elif r.prova((k0753, k0754, )):
+        await r.sotto(s1425)
+    elif r.prova((k0762, )):
+        await r.sotto(s1469)
     elif r.prova((k0768, )):
-        await r.sotto(s1482)
+        await r.sotto(s1477)
     elif r.prova((k0769, )):
-        await r.sotto(s1488)
+        await r.sotto(s1486)
     elif r.prova((k0770, )):
-        await r.sotto(s1494)
+        await r.sotto(s1492)
     elif r.prova((k0771, )):
-        await r.sotto(s1500)
+        await r.sotto(s1498)
     elif r.prova((k0772, )):
-        await r.sotto(s1506)
-    elif r.prova((k0774, )):
-        await r.sotto(s1512)
-    elif r.prova((k0822, )):
-        await r.sotto(s1518)
+        await r.sotto(s1504)
+    elif r.prova((k0773, )):
+        await r.sotto(s1510)
+    elif r.prova((k0775, )):
+        await r.sotto(s1516)
+    elif r.prova((k0823, )):
+        await r.sotto(s1522)
     elif r.prova((k0105, )):
-        await r.sotto(s1565)
+        await r.sotto(s1569)
 
 
 async def s0096(r):
