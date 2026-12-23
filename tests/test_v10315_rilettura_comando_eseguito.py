@@ -253,7 +253,9 @@ def test_rilievo_forma_nel_package() -> None:
     velocità allo scadere), con la stessa forma; nessun'altra copia."""
     testo = (PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8")
     assert testo.count("{%- set eseguito_senza_cambio = ns.i >= 0 and not nv.in_viaggio") == 2
-    assert testo.count("and r[ns.i] < ns.ts and not eseguito_senza_cambio") == 2
+    # 10.3.15 giro 21 (g21-r2): «non ancora letto» anche con il comando ancora in viaggio (non in dubbio) e la sua
+    # velocità letta dopo l'invio per l'arrivo di un comando uguale di prima, nei due modelli
+    assert testo.count("and (r[ns.i] < ns.ts or nv.non_in_dubbio) and not eseguito_senza_cambio") == 2
     assert testo.count("as_timestamp(states.input_text.vmc_master_comandi_in_viaggio.last_changed, 0) > ns.ts + 0.05") == 2
     assert "and ns.ts < r[letta | int] < qc5_ora_dello_scadere | float(0) -%}" in _variabile("qc5_velocita_allo_scadere")
     assert "and ns.ts < r[letta | int] -%}" in _rilettura()
