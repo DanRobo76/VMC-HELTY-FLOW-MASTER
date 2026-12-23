@@ -148,6 +148,10 @@ REGOLE_Q = {
                    'la Velocita\' 0, senza rimando ne\' riavvio): A1 parte da quella velocita\' (da 0 la avvia, in moto la '
                    'tiene), A2 la tiene o impone la sua e alla sua fine ripristina la velocita\' in uso, A1 finisce come '
                    'un\'allerta partita da quella velocita\'; una scelta dall\'App persa (A27 N.B.) non cambia nulla'),
+    'RQ_attesa1_decimo': ('conferma C1, decisioni 2 e 7 (Classe A: R_C1_decimo) (giro 26)', 'tasto della finestra '
+                          'Telecomando 0,1 s prima del comando d\'avvio di A1 (stesso decimo), con una velocita\' diversa '
+                          'da quella di A1: vale anche come premuto nello stesso istante, cioe\' come scelta subito dopo '
+                          'l\'avvio di A1 (le letture dei casi con la scelta al comando d\'avvio di A1)'),
     'RQ_qq4': ('A21 N.B., domanda QQ4', 'lettura B di QQ4: il tasto con la velocita\' dell\'allerta sopra vale come '
                'scelta dell\'Umidita\' sotto'),
     'RQ_persa': ('A27 N.B., decisioni 3 e 6, conferma C3', 'una scelta dall\'App va persa solo se dura meno di 1 s, se e\' '
@@ -375,8 +379,26 @@ def prevedi(caso, F):
     """Letture ammesse: lista di dict(finale, v1, v2, amb, flag, regole, nome)."""
     A2, L, src, c, t_c = caso['A2'], caso['L'], caso['src'], caso['c'], caso['t_c']
     _, t2a, t2_off, t2e, t1_off, _ = tempi(caso)
-    if t_c < tempi(caso)[0] - EPS:
-        return _attesa1(caso, F)    # giro 26: scelta nell'attesa dell'avvio di A1 (RQ_attesa1)
+    t1a = tempi(caso)[0]
+    if t_c < t1a - EPS:
+        out = _attesa1(caso, F)    # giro 26: scelta nell'attesa dell'avvio di A1 (RQ_attesa1)
+        if (src == 'card_u' and t1a - M.DEC - EPS <= t_c
+                and c != M.imposta(caso['A'], caso['s0'], caso['avvio'])):
+            # conferma C1 (decisioni 2 e 7, come la Classe A: modello.R_C1_decimo): un tasto 0,1 s prima del comando
+            # d'avvio di A1 puo' essere nel suo stesso decimo e valere anche come premuto subito dopo l'avvio di A1
+            # (letture di una scelta durante A1, prima di A2); non per la velocita' di A1, che nello stesso istante
+            # vale come velocita' in uso (punto 9), gia' la lettura di RQ_attesa1
+            out += [dict(a, nome=a['nome'] + '+stesso_decimo_avvio1', regole=a['regole'] + ['RQ_attesa1_decimo'])
+                    for a in _prevedi_scelta(caso, F)]
+        return out
+    return _prevedi_scelta(caso, F)
+
+
+def _prevedi_scelta(caso, F):
+    """Letture della scelta dal comando d'avvio di A1 in poi (prima / attesa dell'avvio / durante / attesa della fine /
+    dopo rispetto ad A2)."""
+    A2, L, src, c, t_c = caso['A2'], caso['L'], caso['src'], caso['c'], caso['t_c']
+    _, t2a, t2_off, t2e, t1_off, _ = tempi(caso)
     p2 = _pseudo2(caso)
     if src == 'press':
         let = [x for x in MC.letture_press(p2, F, t_c, c) if x[3] == t_c and x[1] != 'RC_latenza']
