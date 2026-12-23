@@ -162,9 +162,9 @@ def test_rilievo_testo_del_passo() -> None:
     assert "«UNA VELOCITA' SCELTA MENTRE UN COMANDO DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO LA VMC NON VIENE " \
            "CANCELLATA»" in testo
     ciclo = _rilettura()
-    assert "(r[ns.i] < ns.ts or nv.non_in_dubbio)" in ciclo
+    assert "(r[ns.i] < ns.ts or nv.non_in_dubbio and r[ns.i] - ns.ts >= 0.05)" in ciclo
     assert "{%- set nv.non_in_dubbio = nv.non_in_dubbio or x | length == 2 -%}" in ciclo
     # gemella: la velocità allo scadere dell'attesa dell'avvio (QC5 A) ha la stessa prova
     allo_scadere = _variabile("qc5_velocita_allo_scadere")
-    assert "(r[ns.i] < ns.ts or nv.non_in_dubbio)" in allo_scadere
+    assert "(r[ns.i] < ns.ts or nv.non_in_dubbio and r[ns.i] - ns.ts >= 0.05)" in allo_scadere
     assert "{%- set nv.non_in_dubbio = nv.non_in_dubbio or x | length == 2 -%}" in allo_scadere

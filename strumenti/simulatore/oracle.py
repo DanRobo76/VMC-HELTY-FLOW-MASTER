@@ -11,6 +11,8 @@ class State:
     def __init__(s, s0):
         s.B = s0; s.umid_no_restart = False; s.umid_from0 = False; s.disabled = set(); s.panic = False
         s.inq_keep = False; s.pdr_before_inq = False; s.amb_final = set(); s.umid_amb = False
+        s.umid_attesa = False; s.umid_avvio_scelta = False
+        s.umid_sotto = False   # 10.3.15 giro 22 (g22-r): Umidita' salita con il Δ Temp. o il Congelamento in corso (A21 N.B.: non scatta)
 
 def eff(st, active):
     e = {a for a in active if SW_GROUP.get(a) not in st.disabled}
@@ -57,6 +59,7 @@ def on_alert(st, a, active):
         st.pdr_before_inq = 'PDR' in eff(st, active)
     if a in UMID:
         st.umid_from0 = (st.B == 0)
+        st.umid_sotto = any(x in active for x in ('DELTA', 'CONG'))   # 10.3.15 giro 22 (g22-r): A21 N.B. «E' GIA' IN CORSO UN'ALTRA ALLERTA, E POI SALE L'UMIDITA', L'ALLERTA UMIDITA' NON SCATTA»
         st.umid_no_restart = False; st.umid_amb = False
 
 def off_alert(st, a, active):
@@ -68,13 +71,13 @@ def apply_press(st, active, p):
     if a in ('CONG','PDR','FREEU'):
         if p != 0: st.B = p
     elif a == 'DELTA':
-        st.B = p
+        if p != 1: st.B = p          # 10.3.15 giro 20 (g20-v), nel repository dal giro 22: D6 «SCEGLIERE VELOCITA' 1 NON CAMBIA LA MEMORIA»
     elif a in INQ:
         st.B = p
         st.inq_keep = (p != 0)
     elif a in UMID:
         if st.umid_from0:
-            if p != 0: st.B = p
+            if p not in (0, UMID_SPEED): st.B = p   # 10.3.15 giro 20 (g20-v), nel repository dal giro 22: A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»
         else:
             st.B = p
     else:
@@ -84,6 +87,9 @@ def apply_press(st, active, p):
     if p != 0: st.umid_amb = False
     if p != 0 and umid_on and st.umid_from0 and a not in UMID:
         st.amb_final.add(0)   # scelta fatta durante un'allerta superiore mentre l'Umidita' (partita da V0) e' in corso
+    if p == UMID_SPEED and (umid_on or st.umid_attesa) and st.umid_from0 and not st.umid_sotto and a in ('DELTA', 'CONG'):
+        st.umid_avvio_scelta = True   # 10.3.15 giro 20 (g20-v), nel repository dal giro 22: velocita' di avvio scelta durante Δ Temp./Congelamento con l'Umidita' da 0 in
+                                      # corso o finita durante l'allerta (decisione 14: finisce dopo, con la sua attesa)
 
 # --- b36, C3-2 (decisione del proprietario 21-11-2026 «la velocita' scelta negli 8 s di attesa resta, come il PdR»;
 # Foglio 21-11-2026 A28 NOTA 1: «N.B. UNA VELOCITA' SCELTA DURANTE L'ATTESA DELLA RIPRESA (8 SECONDI) RESTA E LA

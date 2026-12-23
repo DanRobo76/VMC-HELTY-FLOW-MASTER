@@ -9,6 +9,13 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
+def m0823(c, V):
+    # {{ ([0, (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'])[1...
+    _o = []
+    _o.append(J.testo((J.f_round(J.f_max([0, (((J.f_float(J.elemento((J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0']), 1), 0) + 0.05) + J.f_int(c.states(c.N('input_number.vmc_master_attesa_inquinanti_memoria')), 8)) - J.as_timestamp(c.now()))]), 2) if (((not ((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 1') and ((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) != V['vel_prima_del_comando']) or ((J.f_round(J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ventola')), 'last_reported'), 0), 1) if (not c.is_state(c.N('sensor.vmc_master_status_ventola'), 'unavailable')) else J.f_float(c.state_attr(c.N('sensor.vmc_master_status_ventola_memorizzata'), 'ora_ultima_lettura_riuscita'), 0)) > J.f_float(V['ora_prima_del_comando'], 0))))) and (J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|'), 0) == '00000')) and ((J.f_float(J.elemento((J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0']), 1), 0) > J.f_float(V['ora_prima_del_comando'], 0)) or ((J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|'), 0) == '00000') and (J.f_round((J.f_float(J.elemento((J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0']), 1), 0) - J.f_float(V['ora_prima_del_comando'], 0)), 1) == 0)))) else 0)))
+    return ''.join(_o)
+
+
 def m0824(c, V):
     # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità ...
     _o = []
@@ -305,7 +312,7 @@ def m0865(c, V):
     v_r = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultime_letture_velocita')), 'split'), '|')
     v_c = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultimi_comandi_automazione')), 'split'), '|')
     v_inizio = J.f_round(J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')), 'last_changed'), 0), 1)
-    v_c1 = (J.f_float(J.elemento(J.leggi(v_c, 'c'), 1), 0) if (J.f_length(J.leggi(v_c, 'c')) == 8) else 0)
+    v_c1 = (J.f_float(J.elemento(J.leggi(v_c, 'c'), 1), 0) if (J.f_length(J.leggi(v_c, 'c')) >= 8) else 0)
     v_d0 = (J.f_round((J.f_float(J.elemento(J.leggi(v_r, 'r'), 0), 0) - J.leggi(v_c1, 'c1')), 1) if (J.f_length(J.leggi(v_r, 'r')) == 8) else (-1))
     v_avvio_ripetuto = (((((J.leggi(v_c1, 'c1') - J.leggi(v_inizio, 'inizio')) >= 0.15) and (J.f_round((J.leggi(v_ts, 'ts') - J.leggi(v_inizio, 'inizio')), 1) <= 0)) and (J.f_length(J.leggi(v_r, 'r')) == 8)) and (J.f_round((J.f_float(J.elemento(J.leggi(v_r, 'r'), 0), 0) - J.leggi(v_inizio, 'inizio')), 1) >= 0))
     v_zero_allo_scadere = ((J.leggi(v_c1, 'c1') > 0) and ((((J.f_abs((J.leggi(v_c1, 'c1') - J.leggi(v_inizio, 'inizio'))) < 0.15) and (J.leggi(v_d0, 'd0') >= 0)) and ((J.leggi(v_d0, 'd0') == 0) or (J.f_round((J.leggi(v_ts, 'ts') - J.leggi(v_inizio, 'inizio')), 1) <= 0))) or J.leggi(v_avvio_ripetuto, 'avvio_ripetuto')))
@@ -314,7 +321,7 @@ def m0865(c, V):
         if ((J.attributo(J.leggi(v_ns, 'ns'), 't') < J.f_float(v_x_1, 0) < J.leggi(v_ts, 'ts')) and (not ((J.attributo(v_loop_1, 'index0') == 0) and J.leggi(v_zero_allo_scadere, 'zero_allo_scadere')))):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 't', J.f_float(v_x_1, 0))
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'v', J.attributo(v_loop_1, 'index0'))
-    for v_x_1, v_loop_1 in J.LoopContext((J.leggi(v_c, 'c') if (J.f_length(J.leggi(v_c, 'c')) == 8) else []), J.Indefinito):
+    for v_x_1, v_loop_1 in J.LoopContext((J.elemento(J.leggi(v_c, 'c'), slice(None, 8, None)) if (J.f_length(J.leggi(v_c, 'c')) >= 8) else []), J.Indefinito):
         if (J.attributo(J.leggi(v_ns, 'ns'), 't') <= J.f_float(v_x_1, 0) <= J.leggi(v_ts, 'ts')):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 't', J.f_float(v_x_1, 0))
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'v', J.attributo(v_loop_1, 'index0'))
@@ -322,15 +329,15 @@ def m0865(c, V):
         J.imposta_ns(J.leggi(v_ns, 'ns'), 't', J.leggi(v_inizio, 'inizio'))
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'v', 1)
     v_nd = J.namespace(dopo=False)
-    for v_x_1, v_loop_1 in J.LoopContext((J.leggi(v_r, 'r') if ((J.f_length(J.leggi(v_r, 'r')) == 8) and (J.f_length(J.leggi(v_c, 'c')) == 8)) else []), J.Indefinito):
+    for v_x_1, v_loop_1 in J.LoopContext((J.leggi(v_r, 'r') if ((J.f_length(J.leggi(v_r, 'r')) == 8) and (J.f_length(J.leggi(v_c, 'c')) >= 8)) else []), J.Indefinito):
         if ((((J.attributo(v_loop_1, 'index0') != 1) and (J.leggi(v_ts, 'ts') < J.f_float(v_x_1, 0) < J.f_float(J.elemento(J.leggi(v_r, 'r'), 1), 0))) and (not ((J.f_float(J.elemento(J.leggi(v_c, 'c'), J.attributo(v_loop_1, 'index0')), 0) > 0) and ((J.f_float(v_x_1, 0) - J.f_float(J.elemento(J.leggi(v_c, 'c'), J.attributo(v_loop_1, 'index0')), 0)) <= 13)))) and (not ((J.attributo(v_loop_1, 'index0') == 0) and J.leggi(v_zero_allo_scadere, 'zero_allo_scadere')))):
             J.imposta_ns(J.leggi(v_nd, 'nd'), 'dopo', True)
     for v_e_1 in J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), slice(1, None, None)):
         v_x_1 = J.MANCANTE
         v_x_1 = J.chiama(J.attributo(v_e_1, 'split'), '@')
-        if ((((J.f_length(J.leggi(v_x_1, 'x')) in [2, 3]) and (J.elemento(J.leggi(v_x_1, 'x'), 0) in ['0', '2', '3', '4', '5', '6', '7'])) and (J.f_max([J.leggi(v_inizio, 'inizio'), J.attributo(J.leggi(v_ns, 'ns'), 't')]) < J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0) < J.leggi(v_ts, 'ts'))) and (not ((J.f_length(J.leggi(v_c, 'c')) == 8) and (J.f_abs((J.f_float(J.elemento(J.leggi(v_c, 'c'), J.f_int(J.elemento(J.leggi(v_x_1, 'x'), 0))), 0) - J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0))) < 0.05)))):
+        if ((((J.f_length(J.leggi(v_x_1, 'x')) in [2, 3]) and (J.elemento(J.leggi(v_x_1, 'x'), 0) in ['0', '2', '3', '4', '5', '6', '7'])) and (J.f_max([J.leggi(v_inizio, 'inizio'), J.attributo(J.leggi(v_ns, 'ns'), 't')]) < J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0) < J.leggi(v_ts, 'ts'))) and (not ((J.f_length(J.leggi(v_c, 'c')) >= 8) and (J.f_abs((J.f_float(J.elemento(J.leggi(v_c, 'c'), J.f_int(J.elemento(J.leggi(v_x_1, 'x'), 0))), 0) - J.f_float(J.elemento(J.leggi(v_x_1, 'x'), 1), 0))) < 0.05)))):
             J.imposta_ns(J.leggi(v_nd, 'nd'), 'dopo', True)
-    for v_x_1, v_loop_1 in J.LoopContext((J.leggi(v_r, 'r') if ((((J.attributo(J.leggi(v_ns, 'ns'), 'v') == 1) and (J.f_length(J.leggi(v_r, 'r')) == 8)) and (J.f_length(J.leggi(v_c, 'c')) == 8)) and (0 <= (J.f_float(J.elemento(J.leggi(v_r, 'r'), 1), 0) - J.f_float(J.elemento(J.leggi(v_c, 'c'), 1), 0)) <= 13)) else []), J.Indefinito):
+    for v_x_1, v_loop_1 in J.LoopContext((J.leggi(v_r, 'r') if ((((J.attributo(J.leggi(v_ns, 'ns'), 'v') == 1) and (J.f_length(J.leggi(v_r, 'r')) == 8)) and (J.f_length(J.leggi(v_c, 'c')) >= 8)) and (0 <= (J.f_float(J.elemento(J.leggi(v_r, 'r'), 1), 0) - J.f_float(J.elemento(J.leggi(v_c, 'c'), 1), 0)) <= 13)) else []), J.Indefinito):
         if (((((J.attributo(v_loop_1, 'index0') != 1) and (J.leggi(v_inizio, 'inizio') <= J.f_float(v_x_1, 0))) and (J.f_float(J.elemento(J.leggi(v_c, 'c'), 1), 0) <= J.f_float(v_x_1, 0) < J.f_float(J.elemento(J.leggi(v_r, 'r'), 1), 0))) and (not ((J.f_float(J.elemento(J.leggi(v_c, 'c'), J.attributo(v_loop_1, 'index0')), 0) > 0) and ((J.f_float(v_x_1, 0) - J.f_float(J.elemento(J.leggi(v_c, 'c'), J.attributo(v_loop_1, 'index0')), 0)) <= 13)))) and (not ((J.attributo(v_loop_1, 'index0') == 0) and J.leggi(v_zero_allo_scadere, 'zero_allo_scadere')))):
             J.imposta_ns(J.leggi(v_nd, 'nd'), 'dopo', True)
     _o.append(J.testo((((((V['qc6'] == 'A') and (J.elemento(J.leggi(v_s, 's'), 0) == '00001')) and c.is_state(c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), 'on')) and (J.leggi(v_ts, 'ts') >= J.leggi(v_inizio, 'inizio'))) and (((J.attributo(J.leggi(v_ns, 'ns'), 'v') >= 0) and (J.attributo(J.leggi(v_ns, 'ns'), 'v') != 1)) or J.attributo(J.leggi(v_nd, 'nd'), 'dopo')))))
@@ -1424,7 +1431,7 @@ def m1006(c, V):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'i', J.attributo(v_loop_1, 'index0'))
     v_ts = J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)
     v_finestra = (8 if (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda') else 13)
-    _o.append(J.testo((not (((((((J.attributo(J.leggi(v_ns, 'ns'), 'i') >= 0) and (J.f_length(J.leggi(v_c, 'c')) == 8)) and (J.elemento(J.leggi(v_s, 's'), 0) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) and (J.f_int(J.elemento(J.leggi(v_s, 's'), 0), (-1)) != J.attributo(J.leggi(v_ns, 'ns'), 'i'))) and (0 <= J.f_round((J.leggi(v_ts, 'ts') - J.f_float(J.elemento(J.leggi(v_c, 'c'), J.attributo(J.leggi(v_ns, 'ns'), 'i')), 0)), 1) <= J.leggi(v_finestra, 'finestra'))) and (not J.t_none(c.oggetto(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))))) and (J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')), 'last_changed'), 0) >= J.leggi(v_ts, 'ts'))))))
+    _o.append(J.testo((not (((((((J.attributo(J.leggi(v_ns, 'ns'), 'i') >= 0) and (J.f_length(J.leggi(v_c, 'c')) >= 8)) and (J.elemento(J.leggi(v_s, 's'), 0) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) and (J.f_int(J.elemento(J.leggi(v_s, 's'), 0), (-1)) != J.attributo(J.leggi(v_ns, 'ns'), 'i'))) and (0 <= J.f_round((J.leggi(v_ts, 'ts') - J.f_float(J.elemento(J.leggi(v_c, 'c'), J.attributo(J.leggi(v_ns, 'ns'), 'i')), 0)), 1) <= J.leggi(v_finestra, 'finestra'))) and (not J.t_none(c.oggetto(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))))) and (J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')), 'last_changed'), 0) >= J.leggi(v_ts, 'ts'))))))
     return ''.join(_o)
 
 

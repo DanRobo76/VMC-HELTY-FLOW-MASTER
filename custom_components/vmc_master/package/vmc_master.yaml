@@ -4014,12 +4014,12 @@ input_text:
     icon: mdi:timer-sand
 ################### Fine Creazione Testi per il Countdown in Scheda delle Attese dell'Automazione ###################
 ################### Inizio Creazione Registro dei Comandi e delle Scelte di Velocità (9.0.0b38) ###################
-  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 403 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 799 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»; L'USCITA DALLA FASCIA DEL CALENDARIO AGGIUNGE «|calendario» A UNA SCELTA NON ANCORA CHIUSA (QE4 = A, QE6 = A: IL RIMANDO NON LA RIMANDA, NESSUNA ALLERTA LA MEMORIZZA)
+  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 404 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 799 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»; L'USCITA DALLA FASCIA DEL CALENDARIO AGGIUNGE «|calendario» A UNA SCELTA NON ANCORA CHIUSA (QE4 = A, QE6 = A: IL RIMANDO NON LA RIMANDA, NESSUNA ALLERTA LA MEMORIZZA)
     name: "Ultima Scelta di Velocità dell'Utente"
     initial: ""
     max: 255
     icon: mdi:gesture-tap-button
-  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 20 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 33 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 21 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 33 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, POI (10.3.15 GIRO 22) L'ORA DELL'ULTIMA DECISIONE DELL'AUTOMAZIONE DI OGNI VELOCITA' (COMANDO DI UNA VELOCITA' DIVERSA DALL'ULTIMA SCELTA DELL'UTENTE; 0 SE L'ULTIMO COMANDO DI QUELLA VELOCITA' RIPETE L'ULTIMA SCELTA), SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Ultimi Comandi di Velocità dell'Automazione"
     initial: ""
     max: 255
@@ -36571,7 +36571,7 @@ automation:
       Annota i comandi di velocità mandati alla VMC. Un comando partito da un tasto della finestra Telecomando
       (Home Assistant sa che lo ha premuto un utente) è una scelta dell'utente; un comando senza utente
       (Automazione VMC Master, Calendario, Rimando della Scelta) è un comando dell'automazione e ne annota l'ora per
-      ogni velocità. Annota l'ora in cui la lettura passa a ogni velocità e tiene in ordine, per 20 secondi, i comandi e
+      ogni velocità (se la sua velocità è diversa dall'ultima scelta dell'utente, anche come decisione dell'automazione). Annota l'ora in cui la lettura passa a ogni velocità e tiene in ordine, per 20 secondi, i comandi e
       i tasti ancora in viaggio verso la VMC, che li esegue nell'ordine in cui arrivano: quando la lettura passa alla
       velocità di uno di loro, il primo con quella velocità e quelli mandati prima sono eseguiti (non con una lettura
       nello stesso decimo di secondo dell'invio, che può essere di prima); dopo una velocità letta senza un comando o un
@@ -36666,7 +36666,7 @@ automation:
       ora: "{{ as_timestamp(now()) | round(1) }}"
       comandi: >-
         {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-        {{ (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list }}
+        {{ (c[:8] if c | length >= 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list }}
       letture: >-
         {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
         {{ (r if r | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list }}
@@ -36777,7 +36777,10 @@ automation:
                   entity_id: input_text.vmc_master_ultima_scelta_utente
                 data:
                   value: "0000{{ codici[trigger.event.data.service] }}|{{ ora }}|scheda"
-          - alias: Comando senza utente -> comando dell'automazione (ora annotata per la sua velocità)
+          - alias: >-
+              Comando senza utente -> comando dell'automazione (ora annotata per la sua velocità; per una velocità diversa
+              dall'ultima scelta dell'utente l'ora è annotata anche come decisione dell'automazione, per la velocità
+              dell'ultima scelta, che il comando ripete, la decisione si azzera)
             conditions:
               - condition: template
                 value_template: "{{ trigger.id == 'comando' }}"
@@ -36786,10 +36789,15 @@ automation:
                 target:
                   entity_id: input_text.vmc_master_ultimi_comandi_automazione
                 data:
-                  value: >-
+                  value: >-                                                    # 10.3.15 GIRO 22 (G21-R2 §3.1): DOPO LE 8 ORE DEGLI ULTIMI COMANDI, LE 8 ORE DELLE DECISIONI DELL'AUTOMAZIONE (COMANDO DI UNA VELOCITA' DIVERSA DALL'ULTIMA SCELTA DELL'UTENTE; 0 = L'ULTIMO COMANDO DI QUELLA VELOCITA' RIPETE L'ULTIMA SCELTA: RIMANDO DELLA SCELTA, TASTO RIPETUTO, VELOCITA' SCELTA RIMANDATA DA UN'ALLERTA): PRIMA L'ORA DI UN COMANDO NON DICEVA SE ERA UNA DECISIONE DELL'AUTOMAZIONE O LA RIPETIZIONE DI UNA SCELTA, COSI' LA VELOCITA' 1 DEL Δ TEMP. MANDATA PRIMA DELLA SCELTA E LETTA DOPO ERA PRESA PER UNA VELOCITA' SCELTA PRIMA
                     {%- set i = codici[trigger.event.data.service] -%}
+                    {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                    {%- set d = (c[8:] if c | length == 16 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                    {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                    {%- set ripete_la_scelta = s | length > 1 and s[0] == '0000' ~ i -%}
                     {%- set ns = namespace(l=[]) -%}
                     {%- for t in comandi -%}{%- set ns.l = ns.l + [(ora if loop.index0 == i else t) | string] -%}{%- endfor -%}
+                    {%- for t in d -%}{%- set ns.l = ns.l + [((0 if ripete_la_scelta else ora) if loop.index0 == i else t) | string] -%}{%- endfor -%}
                     {{ ns.l | join('|') }}
           - alias: >-
               Velocità letta cambiata senza un comando dell'automazione o un tasto della finestra Telecomando in viaggio con
@@ -36964,7 +36972,7 @@ automation:
         {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
         {%- set finestra = 8 if trigger.to_state.state.split('|')[2] == 'scheda' else 13 -%}
         {%- set ns = namespace(l=[]) -%}
-        {%- for t in (c if c | length == 8 else []) -%}
+        {%- for t in (c[:8] if c | length >= 8 else []) -%}
           {%- if loop.index0 != indice and 0 <= (ts_scelta - (t | float(0))) | round(1) <= finestra -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
         {%- endfor -%}
         {{ ns.l }}
@@ -37209,12 +37217,12 @@ automation:
             {%- set finestra = 8 if trigger.to_state.state.split('|')[2] == 'scheda' else 13 -%}
             {%- set ns = namespace(l=[], senza=[]) -%}
             {%- if in_viaggio | length > 0 -%}{%- set ns.l = in_viaggio -%}{%- else -%}
-            {%- for t in (c if c | length == 8 else []) -%}
+            {%- for t in (c[:8] if c | length >= 8 else []) -%}
               {%- if loop.index0 != indice and 0 <= (ts_scelta - (t | float(0))) | round(1) <= finestra -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {%- endif -%}
             {%- for i in ns.l -%}
-              {%- if not (zero_in_uso_all_avvio and c | length == 8 and ((c[i | int] | float(0)) - ts_scelta) | round(1) == 0) and not (zero_vista_dalla_ripresa_free and i | int == 7 and c | length == 8 and 0 <= ((c[i | int] | float(0)) - ts_scelta) | round(1) <= 0.1) -%}{%- set ns.senza = ns.senza + [i] -%}{%- endif -%}
+              {%- if not (zero_in_uso_all_avvio and c | length >= 8 and ((c[i | int] | float(0)) - ts_scelta) | round(1) == 0) and not (zero_vista_dalla_ripresa_free and i | int == 7 and c | length >= 8 and 0 <= ((c[i | int] | float(0)) - ts_scelta) | round(1) <= 0.1) -%}{%- set ns.senza = ns.senza + [i] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.senza }}
           zero_vista: >-                                                      # 10.3.14 (R2, PUNTO 2; W-2): VELOCITA' 0 SCELTA CON GLI INQUINANTI O CON L'UMIDITA' PARTITA DA VELOCITA' 0 IN CORSO: I LORO CICLI LA VEDONO ANCHE NELLO STESSO DECIMO DEL COMANDO; NON CON IL CONGELAMENTO O IL Δ TEMP. IN CORSO O INIZIATO/FINITO NELLO STESSO DECIMO (IL LORO COMANDO NON LA VEDE)
@@ -37225,14 +37233,14 @@ automation:
           pari_alla_scelta: >-
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
             {%- set ns = namespace(l=[]) -%}
-            {%- for t in (c if c | length == 8 and not zero_vista else []) -%}
+            {%- for t in (c[:8] if c | length >= 8 and not zero_vista else []) -%}
               {%- if loop.index0 in in_viaggio and (t | float(0)) >= ts_scelta -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
           invio_in_viaggio: >-                                                      # 10.3.14 (AUDIT C1-N9): ULTIMO INVIO DEI COMANDI IN VIAGGIO ALLA SCELTA (L'ATTESA DEL LORO ARRIVO PARTE DA QUI; LE CONFERME MANDATE DOPO CON LA VMC GIA' ALLA LORO VELOCITA' NON LA ALLUNGANO); 10.3.15 GIRO 8 (G1a, G1b): ANCHE IL TASTO DI PRIMA ANCORA IN VIAGGIO; 10.3.15 GIRO 14 (COMB, DUR): IL TASTO DI PRIMA E' IN invio_tasto_di_prima
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
             {%- set ns = namespace(ultimo=0) -%}
-            {%- for t in (c if c | length == 8 else []) -%}
+            {%- for t in (c[:8] if c | length >= 8 else []) -%}
               {%- if loop.index0 in in_viaggio -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.ultimo }}
@@ -37327,7 +37335,7 @@ automation:
                 nello_stesso_istante: >-                                          # 10.3.14 (AUDIT C1-N7 RZD|2108): COMANDI DELLO STESSO DECIMO DELLA SCELTA ANNOTATI DOPO L'AVVIO DEL RIMANDO
                   {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
                   {%- set ns = namespace(l=[]) -%}
-                  {%- for t in (c if c | length == 8 and repeat.index == 1 else []) -%}
+                  {%- for t in (c[:8] if c | length >= 8 and repeat.index == 1 else []) -%}
                     {%- if loop.index0 != indice and loop.index0 not in in_viaggio and ((t | float(0)) - ts_scelta) | round(1) == 0 -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
                   {%- endfor -%}
                   {{ ns.l }}
@@ -37364,7 +37372,7 @@ automation:
                 qc5_comandi_dell_evento: >-                                       # 10.3.15 GIRO 11 (QC5 A): COMANDI MANDATI DOPO LA SCELTA FINO ALL'AVVIO DELL'EVENTO DECISO ALLO SCADERE
                   {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
                   {%- set ns = namespace(l=[]) -%}
-                  {%- for t in (c if c | length == 8 and qc5_dopo_lo_scadere != '' else []) -%}
+                  {%- for t in (c[:8] if c | length >= 8 and qc5_dopo_lo_scadere != '' else []) -%}
                     {%- if loop.index0 != indice and loop.index0 not in in_viaggio and (t | float(0)) > ts_scelta - 0.05
                         and (qc5_ora_dell_evento | float(0) == 0 or (t | float(0)) <= (qc5_ora_dell_evento | float(0)) + 0.15) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
                   {%- endfor -%}
@@ -37381,7 +37389,7 @@ automation:
                 {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
                 {%- set tasto_arrivato = tasto_prima_in_viaggio | int(-1) >= 0 and lettura == nomi[tasto_prima_in_viaggio | int] and letta_dalle > ts_scelta + 0.5 -%}
                 {%- set ns = namespace(ultimo=[invio_in_viaggio | float(0), 0 if tasto_arrivato else invio_tasto_di_prima | float(0)] | max, nuovo=false) -%}
-                {%- for t in (c if c | length == 8 else []) -%}
+                {%- for t in (c[:8] if c | length >= 8 else []) -%}
                   {%- if loop.index0 in in_viaggio and not (lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05) -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
                   {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and ((t | float(0)) - ts_scelta) | round(1) > (1 if loop.index0 in in_viaggio else 0) and not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05) -%}{%- set ns.nuovo = true -%}{%- endif -%}
                 {%- endfor -%}
@@ -37396,7 +37404,7 @@ automation:
             {%- set lettura = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
             {%- set letta_dalle = as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) if states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none else 0 -%}
             {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
-            {%- for t in (c if c | length == 8 else []) -%}
+            {%- for t in (c[:8] if c | length >= 8 else []) -%}
               {%- if loop.index0 in in_viaggio and loop.index0 not in pari_alla_scelta and ((t | float(0)) - ts_scelta) | round(1) > 1 and not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
@@ -37413,7 +37421,7 @@ automation:
                 {%- set lettura = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
                 {%- set letta_dalle = as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) if states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none else 0 -%}
                 {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
-                {%- for t in (c if c | length == 8 else []) -%}
+                {%- for t in (c[:8] if c | length >= 8 else []) -%}
                   {%- if loop.index0 != indice and (loop.index0 in in_viaggio or (t | float(0)) > ts_scelta) -%}
                     {%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}
                     {%- if loop.index0 not in pari_alla_scelta and ((t | float(0)) - ts_scelta) | round(1) > (1 if loop.index0 in in_viaggio else 0) and (loop.index0 in nuovi_in_viaggio or not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05)) -%}{%- set ns.nuovo = true -%}{%- endif -%}
@@ -37433,7 +37441,7 @@ automation:
             {%- set lettura = states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') -%}
             {%- set letta_dalle = as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) if states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none else 0 -%}
             {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
-            {%- for t in (c if c | length == 8 else []) -%}
+            {%- for t in (c[:8] if c | length >= 8 else []) -%}
               {%- if loop.index0 != indice and loop.index0 not in pari_alla_scelta and ((t | float(0)) - ts_scelta) | round(1) > (1 if loop.index0 in in_viaggio else 0) and (loop.index0 in nuovi_in_viaggio or not (loop.index0 in in_viaggio and lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05)) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.l }}
@@ -37446,7 +37454,7 @@ automation:
             {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
             {%- set tasto_arrivato = tasto_prima_in_viaggio | int(-1) >= 0 and lettura == nomi[tasto_prima_in_viaggio | int] and letta_dalle > ts_scelta + 0.5 -%}
             {%- set ns = namespace(ultimo=[invio_in_viaggio | float(0), 0 if tasto_arrivato else invio_tasto_di_prima | float(0)] | max) -%}
-            {%- for t in (c if c | length == 8 else []) -%}
+            {%- for t in (c[:8] if c | length >= 8 else []) -%}
               {%- if loop.index0 in nuovi or (loop.index0 in in_viaggio and not (lettura == nomi[loop.index0] and letta_dalle <= (t | float(0)) + 0.05)) -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
             {%- endfor -%}
             {{ ns.ultimo }}
@@ -37809,7 +37817,7 @@ automation:
                 contemporanei: >-
                   {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
                   {%- set ns = namespace(l=contemporanei) -%}
-                  {%- for t in (c if c | length == 8 and comandi_alla_decisione | length == 8 and allerta_scelta != '' and repeat.index == 1 else []) -%}
+                  {%- for t in (c[:8] if c | length >= 8 and comandi_alla_decisione | length >= 8 and allerta_scelta != '' and repeat.index == 1 else []) -%}
                     {%- if loop.index0 != indice and loop.index0 not in ns.l and (t | float(0)) > (comandi_alla_decisione[loop.index0] | float(0))
                     and ((t | float(0)) - inizio) | round(1) <= 1 -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
                   {%- endfor -%}
@@ -37835,7 +37843,7 @@ automation:
                         value_template: >-
                           {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
                           {%- set ns = namespace(ultimo=0) -%}
-                          {%- for t in (c if c | length == 8 else []) -%}
+                          {%- for t in (c[:8] if c | length >= 8 else []) -%}
                             {%- if loop.index0 in contemporanei -%}{%- set ns.ultimo = [ns.ultimo, t | float(0)] | max -%}{%- endif -%}
                           {%- endfor -%}
                           {{ as_timestamp(now()) - ns.ultimo >= 8 or repeat.index >= 30 }}
@@ -37863,7 +37871,7 @@ automation:
               value_template: >-
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
                 {%- set ns = namespace(nuovo=false) -%}
-                {%- for t in (c if c | length == 8 else []) -%}
+                {%- for t in (c[:8] if c | length >= 8 else []) -%}
                   {%- if loop.index0 != indice and loop.index0 not in contemporanei and (t | float(0)) > inizio -%}{%- set ns.nuovo = true -%}{%- endif -%}
                 {%- endfor -%}
                 {%- set congelamento = states('sensor.vmc_master_temp_esterna_status') | float(0) <= -18
@@ -38001,7 +38009,7 @@ automation:
       prima_dalle: "{{ prima[1] | float(0) if prima | length == 2 else 0 }}"
       comandi: >-
         {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-        {{ (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list }}
+        {{ (c[:8] if c | length >= 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list }}
       scelta: "{{ (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] }}"
     conditions:
       - alias: >-

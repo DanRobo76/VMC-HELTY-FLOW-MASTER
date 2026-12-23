@@ -68,13 +68,13 @@ Automazioni e script validati
       23  nome del servizio
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   23060  states
+   23062  states
     5731  is_state
     4053  now
     2663  as_timestamp
      835  state_attr
      270  strptime
-     137  namespace
+     141  namespace
       22  expand
       11  device_name
       11  entity_name
@@ -83,9 +83,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31297
+  totale: 31299
   per tipo di lettura:
-     22538  states()
+     22540  states()
       5631  is_state()
       2093  states.dominio.oggetto
        833  state_attr()
@@ -98,8 +98,8 @@ Letture nei modelli (entity_id costante)
        983  variabili
        444  attesa
        229  pausa
+       208  dati del servizio
        206  bersaglio del servizio
-       206  dati del servizio
        137  trigger (for)
          9  nome del servizio
   per entità letta:
@@ -107,7 +107,7 @@ Letture nei modelli (entity_id costante)
       7396  altre entità del package: template sensor
       2818  altre entità del package: sensor tcp
       2286  aiutanti: input_number
-      1312  aiutanti: input_text
+      1314  aiutanti: input_text
        850  altre entità del package: template binary_sensor
        295  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -432,11 +432,11 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1303  (states()=1299; states.dominio.oggetto=4)
-      per posizione: attesa=30; azioni=226; condizione=986; trigger=61
+    letture: 1305  (states()=1301; states.dominio.oggetto=4)
+      per posizione: attesa=30; azioni=228; condizione=986; trigger=61
       states.dominio.oggetto: last_changed=4
       usi del valore letto:
-          1251  states() .split('|')
+          1253  states() .split('|')
             20  states() scritto {{ }}
             16  states() assegnato a una variabile
              8  states() .split()

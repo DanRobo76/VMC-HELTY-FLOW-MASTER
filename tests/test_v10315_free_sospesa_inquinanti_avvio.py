@@ -79,6 +79,6 @@ def test_rimando_velocita_0_vista_dalla_ripresa_free() -> None:
     assert "fh.state == 'off' and fc.state == 'off'" in var
     assert "_un_solo_avvio_per_programmazione_freeheating" in var and "_un_solo_avvio_per_programmazione_freecooling" in var
     # il comando della Free (indice 7) dello stesso decimo della lettura non e' in viaggio
-    assert ("and not (zero_vista_dalla_ripresa_free and i | int == 7 and c | length == 8 and 0 <= ((c[i | int] | "
+    assert ("and not (zero_vista_dalla_ripresa_free and i | int == 7 and c | length >= 8 and 0 <= ((c[i | int] | "
             "float(0)) - ts_scelta) | round(1) <= 0.1)") in r
     assert "letta allo scadere dell'attesa della ripresa" in r and "[Foglio Logiche A29]" in r

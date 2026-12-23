@@ -7687,12 +7687,12 @@ actions:
           entity_id: sensor.vmc_master_status_ventola
         continue_on_error: true
       - variables:
-          qc5_velocita_allo_scadere: >-                                         # 10.3.15 GIRO 17: UN COMANDO GIA' TOLTO DAL VIAGGIO DAL REGISTRO (ESEGUITO SENZA CAMBIARE LA VELOCITA' LETTA) CON LA SCELTA LETTA PRIMA DELLO SCADERE NON E' PIU' LA VELOCITA' ALLO SCADERE, COME IL COMANDO DEL RIPRISTINO DEL BLACK-OUT CONFERMATO DALLA VMC; 10.3.15 GIRO 12 (QC5 A): VELOCITA' ALLO SCADERE DELL'ATTESA DELL'AVVIO (ULTIMO COMANDO O TASTO MANDATO FINO ALLO SCADERE E ANCORA IN VIAGGIO, ALTRIMENTI LA VELOCITA' LETTA): CON UNA SCELTA FATTA DOPO LO SCADERE L'EVENTO DECIDE CON QUESTA, NON CON LA LETTURA DOPO LA SCELTA ('' = ALTRI EVENTI O «qc5» = 'B'); 10.3.15 GIRO 21 (R2 DI G20-V, GEMELLA DEL CICLO QUI SOTTO): ANCHE L'ULTIMO COMANDO CHE IL REGISTRO TIENE ANCORA IN VIAGGIO (NON IN DUBBIO) CON LA SUA VELOCITA' GIA' LETTA DOPO L'INVIO PER L'ARRIVO DI UN COMANDO UGUALE MANDATO PRIMA E' LA VELOCITA' ALLO SCADERE
+          qc5_velocita_allo_scadere: >-                                         # 10.3.15 GIRO 17: UN COMANDO GIA' TOLTO DAL VIAGGIO DAL REGISTRO (ESEGUITO SENZA CAMBIARE LA VELOCITA' LETTA) CON LA SCELTA LETTA PRIMA DELLO SCADERE NON E' PIU' LA VELOCITA' ALLO SCADERE, COME IL COMANDO DEL RIPRISTINO DEL BLACK-OUT CONFERMATO DALLA VMC; 10.3.15 GIRO 12 (QC5 A): VELOCITA' ALLO SCADERE DELL'ATTESA DELL'AVVIO (ULTIMO COMANDO O TASTO MANDATO FINO ALLO SCADERE E ANCORA IN VIAGGIO, ALTRIMENTI LA VELOCITA' LETTA): CON UNA SCELTA FATTA DOPO LO SCADERE L'EVENTO DECIDE CON QUESTA, NON CON LA LETTURA DOPO LA SCELTA ('' = ALTRI EVENTI O «qc5» = 'B'); 10.3.15 GIRO 22 (G21-R2 §6 PUNTO 2, STRADA A, COME IL CICLO QUI SOTTO): SOLO CON LA VELOCITA' LETTA ALMENO UN DECIMO DI SECONDO DOPO L'INVIO; 10.3.15 GIRO 21 (R2 DI G20-V, GEMELLA DEL CICLO QUI SOTTO): ANCHE L'ULTIMO COMANDO CHE IL REGISTRO TIENE ANCORA IN VIAGGIO (NON IN DUBBIO) CON LA SUA VELOCITA' GIA' LETTA DOPO L'INVIO PER L'ARRIVO DI UN COMANDO UGUALE MANDATO PRIMA E' LA VELOCITA' ALLO SCADERE
             {%- set evento = (trigger.id | string) if trigger.id is defined else '' -%}
             {%- if qc5_ora_dello_scadere | float(0) > 0 and evento in ['delta_temp_ON', 'PdR Avvio -> Imposta Velocità 0', 'inquinanti_co2_voc_on', 'spia_umidita_on'] -%}
               {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
               {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-              {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+              {%- set c = (c[:8] if c | length >= 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
               {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
               {%- set r = (r if r | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
               {%- set ns = namespace(i=-1, ts=0) -%}
@@ -7723,7 +7723,7 @@ actions:
                     and is_state('input_boolean.vmc_master_spia_velocita_0', 'off') and is_state('input_boolean.vmc_master_spia_velocita_1', 'off') and is_state('input_boolean.vmc_master_spia_velocita_2', 'off') and is_state('input_boolean.vmc_master_spia_velocita_3', 'off') and is_state('input_boolean.vmc_master_spia_velocita_4', 'off') and is_state('input_boolean.vmc_master_spia_velocita_notturna', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling', 'off') and is_state('input_boolean.vmc_master_spia_velocita_iperventilazione', 'off')
                     and -0.05 <= spente - ns.ts <= 4.15 and nr.prima > 0 and r[ns.i] == nr.prima and not nr.altra
                     and spente + 0.05 < r[letta | int] < qc5_ora_dello_scadere | float(0) -%}
-              {{ ('0000' ~ ns.i) if ns.i >= 0 and ('0000' ~ ns.i) != letta and (r[ns.i] < ns.ts or nv.non_in_dubbio) and not eseguito_senza_cambio and not ripristino_confermato and (as_timestamp(now()) - ns.ts) < 12 else letta }}
+              {{ ('0000' ~ ns.i) if ns.i >= 0 and ('0000' ~ ns.i) != letta and (r[ns.i] < ns.ts or nv.non_in_dubbio and r[ns.i] - ns.ts >= 0.05) and not eseguito_senza_cambio and not ripristino_confermato and (as_timestamp(now()) - ns.ts) < 12 else letta }}
             {%- endif -%}
           qc5_letta_allo_scadere: "{{ (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] }}"   # 10.3.15 GIRO 12 (QC5 A): VELOCITA' LETTA ALLO SCADERE
         alias: >-
@@ -7731,7 +7731,7 @@ actions:
           Δ Punto di Rugiada, degli Inquinanti o dell'Umidità: l'ultimo comando o tasto della finestra Telecomando mandato
           fino allo scadere e non ancora letto (eseguito dalla VMC o ancora in viaggio, al massimo 12 s dall'invio, anche
           con la sua velocità già letta dopo l'invio se quella lettura è l'arrivo di un comando uguale mandato prima e il
-          Registro lo tiene ancora in viaggio; non
+          Registro lo tiene ancora in viaggio, purché letta almeno un decimo di secondo dopo l'invio; non
           quello che il Registro ha già tolto dal viaggio, eseguito con la VMC già alla sua velocità, se un'altra velocità
           è stata letta dopo l'invio e prima dello scadere, né il comando del ripristino del Black-Out confermato dalla
           VMC con la scelta letta dopo la conferma e prima dello scadere),
@@ -7743,7 +7743,9 @@ actions:
           finestra Telecomando conta come ultimo comando anche se scelta nello stesso decimo di secondo di un comando
           dell'automazione) diverso dalla velocità letta e non ancora letto dopo l'invio (in viaggio verso una VMC lenta;
           anche con la sua velocità già letta dopo l'invio, se quella lettura è l'arrivo di un comando uguale mandato prima
-          e il Registro lo tiene ancora in viaggio, per esempio la ripetizione del ciclo di conferma: alla fine di
+          e il Registro lo tiene ancora in viaggio, per esempio la ripetizione del ciclo di conferma, purché letta almeno
+          un decimo di secondo dopo l'invio (una lettura nello stesso decimo dell'invio può essere di prima: un comando
+          mandato con la VMC già alla sua velocità, per esempio dopo un avvio di Home Assistant, non si aspetta): alla fine di
           un'allerta la velocità scelta già letta torna alla VMC dopo il suo arrivo, perché la VMC esegue i comandi
           nell'ordine in cui arrivano [Foglio Logiche A27 N.B. «SE L'ULTIMO COMANDO MANDATO ALLA VMC NON E' ANCORA STATO
           ESEGUITO, SI ASPETTA CHE LA VMC LO ESEGUA (MAX 12 SECONDI)», «UNA VELOCITA' SCELTA MENTRE UN COMANDO
@@ -7786,10 +7788,10 @@ actions:
         repeat:
           while:
             - condition: template
-              value_template: >-                                                # 10.3.15 GIRO 17: UN COMANDO GIA' TOLTO DAL VIAGGIO DAL REGISTRO (ESEGUITO CON LA VMC GIA' A QUELLA VELOCITA', PER ESEMPIO IL RIPRISTINO DEL BLACK-OUT, POI UNA SCELTA DALL'APP) NON SI ASPETTA: PRIMA OGNI EVENTO CON UN'ATTESA ASPETTAVA FINO A 12 SECONDI DALL'INVIO E BLOCCAVA LA CODA; NEMMENO IL COMANDO DEL RIPRISTINO DEL BLACK-OUT CONFERMATO DALLA VMC (ANCHE CON IL TEMPO DI RISPOSTA DELLA VMC NON ANCORA NOTO); 10.3.15 (PUNTO 7): TASTO DELLA VELOCITA' DELL'ALLERTA NELLO STESSO DECIMO DELLA RILETTURA ALLO SCADERE DELL'ATTESA DELLA FINE ALLERTA: NON SI ASPETTA; 10.3.15 GIRO 2 (PUNTO 8): TASTO VELOCITA' 0 NELLO STESSO ISTANTE DELL'AVVIO DI INQUINANTI O UMIDITA' CON LA VMC IN MOTO: NON SI ASPETTA; 10.3.15 (GIRO 2, PUNTO 4): MEMORIA DELLA SCELTA DEL Δ TEMP. E DEL LIM. Δ PDR: IL COMANDO DELL'ALLERTA NON SI ASPETTA; 10.3.15 GIRO 8 (G5): MEMORIA DELL'UMIDITA' DI UNA VELOCITA' DIVERSA DA 0 SCELTA DALL'UTENTE E LETTA DOPO L'INVIO DEL COMANDO: IL COMANDO NON SI ASPETTA (PRIMA SI ASPETTAVA FINO A 12 SECONDI IL COMANDO D'AVVIO MAI LETTO E LA VELOCITA' 0 SCELTA INTANTO FACEVA CADERE L'EVENTO: LA SCELTA TENUTA 4 SECONDI NON SI MEMORIZZAVA E LA VMC RIPARTIVA); 10.3.15 GIRO 21 (R2 DI G20-V): SI ASPETTA ANCHE L'ULTIMO COMANDO CHE IL REGISTRO TIENE ANCORA IN VIAGGIO (NON IN DUBBIO) SE LA SUA VELOCITA' E' GIA' STATA LETTA DOPO IL SUO INVIO PER L'ARRIVO DI UN COMANDO UGUALE MANDATO PRIMA (LA RIPETIZIONE DEL CICLO DI CONFERMA CON UNA VMC LENTA): PRIMA LA FINE DEL Δ TEMP. CON LA VELOCITA' SCELTA GIA' LETTA NON MANDAVA NULLA, LA RIPETIZIONE DELLA VELOCITA' 1 ARRIVAVA DOPO E NESSUNO RIMANDAVA LA VELOCITA' SCELTA (R2|UMIDA|N|L|card|116.5|119)
+              value_template: >-                                                # 10.3.15 GIRO 17: UN COMANDO GIA' TOLTO DAL VIAGGIO DAL REGISTRO (ESEGUITO CON LA VMC GIA' A QUELLA VELOCITA', PER ESEMPIO IL RIPRISTINO DEL BLACK-OUT, POI UNA SCELTA DALL'APP) NON SI ASPETTA: PRIMA OGNI EVENTO CON UN'ATTESA ASPETTAVA FINO A 12 SECONDI DALL'INVIO E BLOCCAVA LA CODA; NEMMENO IL COMANDO DEL RIPRISTINO DEL BLACK-OUT CONFERMATO DALLA VMC (ANCHE CON IL TEMPO DI RISPOSTA DELLA VMC NON ANCORA NOTO); 10.3.15 (PUNTO 7): TASTO DELLA VELOCITA' DELL'ALLERTA NELLO STESSO DECIMO DELLA RILETTURA ALLO SCADERE DELL'ATTESA DELLA FINE ALLERTA: NON SI ASPETTA; 10.3.15 GIRO 2 (PUNTO 8): TASTO VELOCITA' 0 NELLO STESSO ISTANTE DELL'AVVIO DI INQUINANTI O UMIDITA' CON LA VMC IN MOTO: NON SI ASPETTA; 10.3.15 (GIRO 2, PUNTO 4): MEMORIA DELLA SCELTA DEL Δ TEMP. E DEL LIM. Δ PDR: IL COMANDO DELL'ALLERTA NON SI ASPETTA; 10.3.15 GIRO 8 (G5): MEMORIA DELL'UMIDITA' DI UNA VELOCITA' DIVERSA DA 0 SCELTA DALL'UTENTE E LETTA DOPO L'INVIO DEL COMANDO: IL COMANDO NON SI ASPETTA (PRIMA SI ASPETTAVA FINO A 12 SECONDI IL COMANDO D'AVVIO MAI LETTO E LA VELOCITA' 0 SCELTA INTANTO FACEVA CADERE L'EVENTO: LA SCELTA TENUTA 4 SECONDI NON SI MEMORIZZAVA E LA VMC RIPARTIVA); 10.3.15 GIRO 21 (R2 DI G20-V): SI ASPETTA ANCHE L'ULTIMO COMANDO CHE IL REGISTRO TIENE ANCORA IN VIAGGIO (NON IN DUBBIO) SE LA SUA VELOCITA' E' GIA' STATA LETTA DOPO IL SUO INVIO PER L'ARRIVO DI UN COMANDO UGUALE MANDATO PRIMA (LA RIPETIZIONE DEL CICLO DI CONFERMA CON UNA VMC LENTA): PRIMA LA FINE DEL Δ TEMP. CON LA VELOCITA' SCELTA GIA' LETTA NON MANDAVA NULLA, LA RIPETIZIONE DELLA VELOCITA' 1 ARRIVAVA DOPO E NESSUNO RIMANDAVA LA VELOCITA' SCELTA (R2|UMIDA|N|L|card|116.5|119); 10.3.15 GIRO 22 (G21-R2 §6 PUNTO 2, STRADA A): SOLO CON LA SUA VELOCITA' LETTA ALMENO UN DECIMO DI SECONDO DOPO L'INVIO (UNA LETTURA NELLO STESSO DECIMO DELL'INVIO PUO' ESSERE DI PRIMA, COME PER IL REGISTRO): PRIMA UN COMANDO MANDATO CON LA VMC GIA' A QUELLA VELOCITA' DOPO UN AVVIO DI HOME ASSISTANT (TEMPO DI RISPOSTA DELLA VMC NON ANCORA NOTO, IL REGISTRO NON LO TOGLIE DAL VIAGGIO) SI ASPETTAVA FINO A 12 SECONDI DALL'INVIO (C|UMID|s0|a6|L0.5|press|1|37.0|press|0|39.5)
                 {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set c = (c[:8] if c | length >= 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
                 {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
                 {%- set r = (r if r | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
                 {%- set ns = namespace(i=-1, ts=0) -%}
@@ -7856,7 +7858,7 @@ actions:
                       and is_state('input_boolean.vmc_master_spia_velocita_0', 'off') and is_state('input_boolean.vmc_master_spia_velocita_1', 'off') and is_state('input_boolean.vmc_master_spia_velocita_2', 'off') and is_state('input_boolean.vmc_master_spia_velocita_3', 'off') and is_state('input_boolean.vmc_master_spia_velocita_4', 'off') and is_state('input_boolean.vmc_master_spia_velocita_notturna', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling', 'off') and is_state('input_boolean.vmc_master_spia_velocita_iperventilazione', 'off')
                       and -0.05 <= spente - ns.ts <= 4.15 and nr.prima > 0 and r[ns.i] == nr.prima and not nr.altra
                       and spente + 0.05 < r[letta | int] -%}
-                {{ repeat.index <= 6 and ns.i >= 0 and ('0000' ~ ns.i) != letta and (r[ns.i] < ns.ts or nv.non_in_dubbio) and not eseguito_senza_cambio and not ripristino_confermato
+                {{ repeat.index <= 6 and ns.i >= 0 and ('0000' ~ ns.i) != letta and (r[ns.i] < ns.ts or nv.non_in_dubbio and r[ns.i] - ns.ts >= 0.05) and not eseguito_senza_cambio and not ripristino_confermato
                 and (as_timestamp(now()) - ns.ts) < 12 and not scelta_letta_dopo_il_comando
                 and states('sensor.vmc_master_status_ip_interfaccia') == 'ON-Line' }}
           sequence:
@@ -12191,7 +12193,7 @@ actions:
             {%- if m is not none and (m.state == 'on' and (as_timestamp(m.last_changed, 0) - t0) | abs <= 1
                   or as_timestamp(m.last_changed, 0) >= t0 - 1
                   and (nomi[loop.index0] == avvio or (r | length == 8 and r[loop.index] | float(0) < t0)
-                  or (c | length == 8 and (c[loop.index] | float(0) - t0) | abs <= 1)
+                  or (c | length >= 8 and (c[loop.index] | float(0) - t0) | abs <= 1)
                   or (loop.index0 == 6 and (as_timestamp(m.last_changed, 0) - t0) | abs <= 1))) -%}
               {%- set ns.moto = true -%}
             {%- endif -%}
@@ -12227,14 +12229,17 @@ actions:
       quel comando e non è una velocità scelta prima; lo stesso per una velocità letta dopo la scelta con un comando
       dell'automazione della stessa velocità mandato dopo la scelta, anche se il comando non si ripete dopo la lettura
       (per esempio la velocità di un'altra allerta che la impone di nuovo dopo la scelta e finisce prima della sua
-      memoria) [Foglio Logiche A27 «FANNO ECCEZIONE CONGELAMENTO E Δ TEMP., CHE IMPONGONO COMUNQUE LA LORO VELOCITA'»]
+      memoria); lo stesso per una velocità letta dopo la scelta come primo cambio di velocità
+      dopo un comando dell'automazione di quella velocità mandato prima della scelta, al massimo 20 secondi prima della
+      lettura, che non ripete l'ultima scelta dell'utente: è l'arrivo di quel comando (per esempio la Velocità 1 del
+      Δ Temp. ancora in viaggio verso una VMC lenta quando si sceglie la velocità di avvio dell'Umidità) [Foglio Logiche A27 «FANNO ECCEZIONE CONGELAMENTO E Δ TEMP., CHE IMPONGONO COMUNQUE LA LORO VELOCITA'»]
     if:
       - condition: trigger
         id:
           - delta_temp_OFF
     then:
       - variables:
-          scelta_prima_della_velocita_1: >-                                             # 10.3.15 GIRO 19 (S1): UNA VELOCITA' LETTA PRIMA DI UN COMANDO DELL'AUTOMAZIONE DELLA STESSA VELOCITA' MANDATO DOPO (RIPETIZIONE DEL COMANDO O MEMORIA DELL'ALLERTA, CHE RISCRIVONO L'ORA DEL COMANDO CHE L'HA PORTATA) E' PORTATA DA UN COMANDO, NON SCELTA: PRIMA UNA VELOCITA' PORTATA DA UN COMANDO DELL'AUTOMAZIONE RIPETUTO DOPO LA LETTURA ERA PRESA PER LA VELOCITA' SCELTA PRIMA DELLA VELOCITA' 1; 10.3.15 GIRO 20 (G19-S1 §6 PUNTO 1): ANCHE UNA VELOCITA' LETTA DOPO LA SCELTA CON UN COMANDO DELL'AUTOMAZIONE DELLA STESSA VELOCITA' MANDATO DOPO LA SCELTA (UNA DECISIONE DELL'AUTOMAZIONE: IL RIMANDO DELLA SCELTA RIPARTE A OGNI SCELTA E NON RIPETE DOPO UNA SCELTA QUELLE DI PRIMA) E' PORTATA DA QUEL COMANDO ANCHE SE IL COMANDO NON SI RIPETE DOPO LA LETTURA (ALLERTA CHE FINISCE PRIMA DELLA SUA MEMORIA); UN TASTO DELLA FINESTRA TELECOMANDO RIPETUTO DALL'AUTOMAZIONE PRIMA DELLA SCELTA RESTA UNA SCELTA
+          scelta_prima_della_velocita_1: >-                                             # 10.3.15 GIRO 22 (G21-R2 §3.1): NON E' SCELTA NEMMENO UNA VELOCITA' LETTA DOPO LA SCELTA COME PRIMO CAMBIO DI VELOCITA' DOPO UNA DECISIONE DELL'AUTOMAZIONE DI QUELLA VELOCITA' (COMANDO CHE NON RIPETE L'ULTIMA SCELTA, ORE 8-15 DEL REGISTRO) MANDATA PRIMA DELLA SCELTA, AL MASSIMO 20 SECONDI PRIMA (E' L'ARRIVO DI QUEL COMANDO): PRIMA LA VELOCITA' 1 DEL Δ TEMP. RIPETUTA DAL CICLO DI CONFERMA PRIMA DEL TASTO DELLA VELOCITA' DI AVVIO E LETTA DOPO ERA PRESA PER UNA VELOCITA' SCELTA PRIMA E TORNAVA A FINE UMIDITA' (R2X|DU|L|card_u|118.5|118); 10.3.15 GIRO 19 (S1): UNA VELOCITA' LETTA PRIMA DI UN COMANDO DELL'AUTOMAZIONE DELLA STESSA VELOCITA' MANDATO DOPO (RIPETIZIONE DEL COMANDO O MEMORIA DELL'ALLERTA, CHE RISCRIVONO L'ORA DEL COMANDO CHE L'HA PORTATA) E' PORTATA DA UN COMANDO, NON SCELTA: PRIMA UNA VELOCITA' PORTATA DA UN COMANDO DELL'AUTOMAZIONE RIPETUTO DOPO LA LETTURA ERA PRESA PER LA VELOCITA' SCELTA PRIMA DELLA VELOCITA' 1; 10.3.15 GIRO 20 (G19-S1 §6 PUNTO 1): ANCHE UNA VELOCITA' LETTA DOPO LA SCELTA CON UN COMANDO DELL'AUTOMAZIONE DELLA STESSA VELOCITA' MANDATO DOPO LA SCELTA (UNA DECISIONE DELL'AUTOMAZIONE: IL RIMANDO DELLA SCELTA RIPARTE A OGNI SCELTA E NON RIPETE DOPO UNA SCELTA QUELLE DI PRIMA) E' PORTATA DA QUEL COMANDO ANCHE SE IL COMANDO NON SI RIPETE DOPO LA LETTURA (ALLERTA CHE FINISCE PRIMA DELLA SUA MEMORIA); UN TASTO DELLA FINESTRA TELECOMANDO RIPETUTO DALL'AUTOMAZIONE PRIMA DELLA SCELTA RESTA UNA SCELTA
             {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
             {%- set ts = s[1] | float(0) -%}
             {%- set fine = as_timestamp(states.sensor.vmc_master_delta_temp_verifica_soglia.last_changed, 0) -%}
@@ -12245,9 +12250,16 @@ actions:
               {%- if m is not none and m.state == 'on' -%}{%- set ns.da = [ns.da, as_timestamp(m.last_changed, 0)] | max -%}{%- endif -%}
             {%- endfor -%}
             {%- if states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità 1' and s[0] == '00001' and (ts >= fine or (qc2 == 'A' and ts > ns.da)) and r | length == 8 -%}
+              {%- set arrivi = namespace(l=[]) -%}
+              {%- for t in (r if c | length == 16 else []) -%}
+                {%- set k = loop.index0 -%}{%- set d = c[8 + k] | float(0) -%}
+                {%- set na = namespace(altra=false) -%}
+                {%- for x in r -%}{%- if loop.index0 != k and d < x | float(0) < t | float(0) -%}{%- set na.altra = true -%}{%- endif -%}{%- endfor -%}
+                {%- if (t | float(0) - ts) | round(2) >= 0.05 and 0 < d <= ts and (t | float(0) - d) | round(1) <= 20 and not na.altra -%}{%- set arrivi.l = arrivi.l + [k] -%}{%- endif -%}
+              {%- endfor -%}
               {%- for t in r -%}{%- if loop.index0 != 1 and (ts >= t | float(0) or t | float(0) < r[1] | float(0)) and t | float(0) > [ns.t, ns.da] | max
-                    and not (c | length == 8 and c[loop.index0] | float(0) > [t | float(0), ts] | min) -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}{%- endfor -%}
-              {%- for t in (c if c | length == 8 else []) -%}
+                    and not (c | length >= 8 and c[loop.index0] | float(0) > [t | float(0), ts] | min) and loop.index0 not in arrivi.l -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}{%- endfor -%}
+              {%- for t in (c[:8] if c | length >= 8 else []) -%}
                 {%- if loop.index0 != 1 and ts > t | float(0) >= fine and t | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}
               {%- endfor -%}
               {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
@@ -12331,7 +12343,10 @@ actions:
       comando e non è una velocità scelta prima; lo stesso per una velocità letta dopo la scelta con un comando
       dell'automazione della stessa velocità mandato dopo la scelta, anche se il comando non si ripete dopo la lettura
       (per esempio la Velocità 1 imposta di nuovo dal Δ Temp. dopo la velocità di avvio scelta dall'App, con il Δ Temp.
-      finito prima della memoria della Velocità 1) [Foglio Logiche A27 «FANNO ECCEZIONE CONGELAMENTO E Δ TEMP., CHE
+      finito prima della memoria della Velocità 1); lo stesso per una velocità letta dopo la scelta come primo cambio di velocità
+      dopo un comando dell'automazione di quella velocità mandato prima della scelta, al massimo 20 secondi prima della
+      lettura, che non ripete l'ultima scelta dell'utente: è l'arrivo di quel comando (per esempio la Velocità 1 del
+      Δ Temp. ancora in viaggio verso una VMC lenta quando si sceglie la velocità di avvio dell'Umidità) [Foglio Logiche A27 «FANNO ECCEZIONE CONGELAMENTO E Δ TEMP., CHE
       IMPONGONO COMUNQUE LA LORO VELOCITA'»]
     if:
       - condition: template
@@ -12340,7 +12355,7 @@ actions:
           or trigger.id == 'spia_umidita_off' }}
     then:
       - variables:
-          velocita_tenuta: >-                                                   # 10.3.15 GIRO 11 (XAT|967): PRIMA LA VELOCITA' MEMORIZZATA DELL'UMIDITA' SI MANDAVA QUI ANCHE QUANDO IL RIPRISTINO DI FINE UMIDITA' LA RIMANDA (COMANDO RIDONDANTE DOPO LA CONFERMA); 10.3.15 GIRO 19 (S1): UNA VELOCITA' LETTA PRIMA DI UN COMANDO DELL'AUTOMAZIONE DELLA STESSA VELOCITA' MANDATO DOPO (RIPETIZIONE DEL COMANDO O MEMORIA DELL'ALLERTA, CHE RISCRIVONO L'ORA DEL COMANDO CHE L'HA PORTATA) E' PORTATA DA UN COMANDO, NON SCELTA: PRIMA LA VELOCITA' 1 IMPOSTA DAL Δ TEMP. DURANTE L'UMIDITA' PARTITA DA 0 ERA PRESA PER LA VELOCITA' SCELTA PRIMA DELLA VELOCITA' DI AVVIO E TORNAVA A FINE UMIDITA' (P|UMIDA+DELTA|O|0|F|A2); 10.3.15 GIRO 20 (G19-S1 §6 PUNTO 1): ANCHE UNA VELOCITA' LETTA DOPO LA SCELTA CON UN COMANDO DELL'AUTOMAZIONE DELLA STESSA VELOCITA' MANDATO DOPO LA SCELTA (UNA DECISIONE DELL'AUTOMAZIONE: IL RIMANDO DELLA SCELTA RIPARTE A OGNI SCELTA E NON RIPETE DOPO UNA SCELTA QUELLE DI PRIMA) E' PORTATA DA QUEL COMANDO ANCHE SE IL COMANDO NON SI RIPETE DOPO LA LETTURA: PRIMA LA VELOCITA' 1 IMPOSTA DI NUOVO DAL Δ TEMP. DOPO LA VELOCITA' DI AVVIO SCELTA DALL'APP, CON IL Δ TEMP. FINITO PRIMA DELLA MEMORIA DELLA VELOCITA' 1, TORNAVA A FINE UMIDITA' (R1|UMIDA|N|F|press|158.0); UN TASTO DELLA FINESTRA TELECOMANDO RIPETUTO DALL'AUTOMAZIONE PRIMA DELLA SCELTA RESTA UNA SCELTA (C|UMID|s0|a6|L3.7|card_u|3|44.0|card_u|6|50.0)
+          velocita_tenuta: >-                                                   # 10.3.15 GIRO 22 (G21-R2 §3.1): NON E' SCELTA NEMMENO UNA VELOCITA' LETTA DOPO LA SCELTA COME PRIMO CAMBIO DI VELOCITA' DOPO UNA DECISIONE DELL'AUTOMAZIONE DI QUELLA VELOCITA' (COMANDO CHE NON RIPETE L'ULTIMA SCELTA, ORE 8-15 DEL REGISTRO) MANDATA PRIMA DELLA SCELTA, AL MASSIMO 20 SECONDI PRIMA (E' L'ARRIVO DI QUEL COMANDO): PRIMA LA VELOCITA' 1 DEL Δ TEMP. RIPETUTA DAL CICLO DI CONFERMA PRIMA DEL TASTO DELLA VELOCITA' DI AVVIO E LETTA DOPO ERA PRESA PER UNA VELOCITA' SCELTA PRIMA E TORNAVA A FINE UMIDITA' (R2X|DU|L|card_u|118.5|118); 10.3.15 GIRO 11 (XAT|967): PRIMA LA VELOCITA' MEMORIZZATA DELL'UMIDITA' SI MANDAVA QUI ANCHE QUANDO IL RIPRISTINO DI FINE UMIDITA' LA RIMANDA (COMANDO RIDONDANTE DOPO LA CONFERMA); 10.3.15 GIRO 19 (S1): UNA VELOCITA' LETTA PRIMA DI UN COMANDO DELL'AUTOMAZIONE DELLA STESSA VELOCITA' MANDATO DOPO (RIPETIZIONE DEL COMANDO O MEMORIA DELL'ALLERTA, CHE RISCRIVONO L'ORA DEL COMANDO CHE L'HA PORTATA) E' PORTATA DA UN COMANDO, NON SCELTA: PRIMA LA VELOCITA' 1 IMPOSTA DAL Δ TEMP. DURANTE L'UMIDITA' PARTITA DA 0 ERA PRESA PER LA VELOCITA' SCELTA PRIMA DELLA VELOCITA' DI AVVIO E TORNAVA A FINE UMIDITA' (P|UMIDA+DELTA|O|0|F|A2); 10.3.15 GIRO 20 (G19-S1 §6 PUNTO 1): ANCHE UNA VELOCITA' LETTA DOPO LA SCELTA CON UN COMANDO DELL'AUTOMAZIONE DELLA STESSA VELOCITA' MANDATO DOPO LA SCELTA (UNA DECISIONE DELL'AUTOMAZIONE: IL RIMANDO DELLA SCELTA RIPARTE A OGNI SCELTA E NON RIPETE DOPO UNA SCELTA QUELLE DI PRIMA) E' PORTATA DA QUEL COMANDO ANCHE SE IL COMANDO NON SI RIPETE DOPO LA LETTURA: PRIMA LA VELOCITA' 1 IMPOSTA DI NUOVO DAL Δ TEMP. DOPO LA VELOCITA' DI AVVIO SCELTA DALL'APP, CON IL Δ TEMP. FINITO PRIMA DELLA MEMORIA DELLA VELOCITA' 1, TORNAVA A FINE UMIDITA' (R1|UMIDA|N|F|press|158.0); UN TASTO DELLA FINESTRA TELECOMANDO RIPETUTO DALL'AUTOMAZIONE PRIMA DELLA SCELTA RESTA UNA SCELTA (C|UMID|s0|a6|L3.7|card_u|3|44.0|card_u|6|50.0)
             {%- set chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
             {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
             {%- set codici = {'Velocità 0': '00000', 'Velocità 1': '00001', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006', 'Free Cooling': '00007'} -%}
@@ -12375,9 +12390,16 @@ actions:
               {%- if m is not none and m.state == 'on' -%}{%- set ns.da = [ns.da, as_timestamp(m.last_changed, 0)] | max -%}{%- set ns.mem = loop.index0 -%}{%- endif -%}
             {%- endfor -%}
             {%- if lettura in allerta and s[0] == codici.get(lettura, '') and (ts >= fine or (qc2 == 'A' and evento == 'spia_umidita_off' and ts > ns.da > 0)) and r | length == 8 -%}
+              {%- set arrivi = namespace(l=[]) -%}
+              {%- for t in (r if c | length == 16 else []) -%}
+                {%- set k = loop.index0 -%}{%- set d = c[8 + k] | float(0) -%}
+                {%- set na = namespace(altra=false) -%}
+                {%- for x in r -%}{%- if loop.index0 != k and d < x | float(0) < t | float(0) -%}{%- set na.altra = true -%}{%- endif -%}{%- endfor -%}
+                {%- if (t | float(0) - ts) | round(2) >= 0.05 and 0 < d <= ts and (t | float(0) - d) | round(1) <= 20 and not na.altra -%}{%- set arrivi.l = arrivi.l + [k] -%}{%- endif -%}
+              {%- endfor -%}
               {%- for t in r -%}{%- if nomi[loop.index0] not in allerta and (ts >= t | float(0) or t | float(0) < r[codici[lettura] | int] | float(0)) and t | float(0) > [ns.t, ns.da] | max and not (loop.index0 == 1 and lettura_ripartenza_black_out | float(0) > 0 and (t | float(0) - lettura_ripartenza_black_out | float(0)) | abs < 0.05)
-                    and not (c | length == 8 and c[loop.index0] | float(0) > [t | float(0), ts] | min) -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}{%- endfor -%}
-              {%- for t in (c if c | length == 8 else []) -%}
+                    and not (c | length >= 8 and c[loop.index0] | float(0) > [t | float(0), ts] | min) and loop.index0 not in arrivi.l -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}{%- endfor -%}
+              {%- for t in (c[:8] if c | length >= 8 else []) -%}
                 {%- if nomi[loop.index0] not in allerta and ts > t | float(0) >= fine and t | float(0) > [ns.t, ns.da] | max -%}{%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}{%- endif -%}
               {%- endfor -%}
               {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
@@ -12568,7 +12590,7 @@ actions:
           {%- if s[0] == '0000' ~ va and s[1] | float(0) > ns.da and r | length == 8 -%}
             {%- for t in r -%}
               {%- if loop.index0 != va and t | float(0) > [ns.da, ns.t] | max and t | float(0) <= r[va] | float(0)
-                    and not (c | length == 8 and c[loop.index0] | float(0) > 0 and (t | float(0) - c[loop.index0] | float(0)) <= 13)
+                    and not (c | length >= 8 and c[loop.index0] | float(0) > 0 and (t | float(0) - c[loop.index0] | float(0)) <= 13)
                     and not (loop.index0 == 1 and lettura_ripartenza_black_out | float(0) > 0 and (t | float(0) - lettura_ripartenza_black_out | float(0)) | abs < 0.05) -%}
                 {%- set ns.i = loop.index0 -%}{%- set ns.t = t | float(0) -%}
               {%- endif -%}
@@ -17346,7 +17368,7 @@ actions:
               qp_zero_per_gli_inquinanti: >-                                  # 10.3.15 GIRO 5 (QP, PROPOSTA A): VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE, ANCORA L'ULTIMO COMANDO (NESSUN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' DOPO LA SCELTA): VALE PER GLI INQUINANTI, IL RIPRISTINO DI FINE LIM. Δ PDR NON RIPORTA LA VELOCITA' DI PRIMA; CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEL RIMANDO DELLA SCELTA)
                 {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set c = (c[:8] if c | length >= 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
                 {%- set ts = scelta[1] | float(0) -%}
                 {%- set ultimo = c[1:] | max -%}
                 {{ scelta[0] == '00000' and ts > 0 and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
@@ -17530,7 +17552,7 @@ actions:
               qp_zero_per_gli_inquinanti: >-                                  # 10.3.15 GIRO 5 (QP, PROPOSTA A): VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE, ANCORA L'ULTIMO COMANDO (NESSUN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' DOPO LA SCELTA): VALE PER GLI INQUINANTI, IL RIPRISTINO DI FINE LIM. Δ PDR NON RIPORTA LA VELOCITA' DI PRIMA; CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEL RIMANDO DELLA SCELTA)
                 {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set c = (c[:8] if c | length >= 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
                 {%- set ts = scelta[1] | float(0) -%}
                 {%- set ultimo = c[1:] | max -%}
                 {{ scelta[0] == '00000' and ts > 0 and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
@@ -17714,7 +17736,7 @@ actions:
               qp_zero_per_gli_inquinanti: >-                                  # 10.3.15 GIRO 5 (QP, PROPOSTA A): VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE, ANCORA L'ULTIMO COMANDO (NESSUN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' DOPO LA SCELTA): VALE PER GLI INQUINANTI, IL RIPRISTINO DI FINE LIM. Δ PDR NON RIPORTA LA VELOCITA' DI PRIMA; CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEL RIMANDO DELLA SCELTA)
                 {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set c = (c[:8] if c | length >= 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
                 {%- set ts = scelta[1] | float(0) -%}
                 {%- set ultimo = c[1:] | max -%}
                 {{ scelta[0] == '00000' and ts > 0 and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
@@ -17898,7 +17920,7 @@ actions:
               qp_zero_per_gli_inquinanti: >-                                  # 10.3.15 GIRO 5 (QP, PROPOSTA A): VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE, ANCORA L'ULTIMO COMANDO (NESSUN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' DOPO LA SCELTA): VALE PER GLI INQUINANTI, IL RIPRISTINO DI FINE LIM. Δ PDR NON RIPORTA LA VELOCITA' DI PRIMA; CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEL RIMANDO DELLA SCELTA)
                 {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set c = (c[:8] if c | length >= 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
                 {%- set ts = scelta[1] | float(0) -%}
                 {%- set ultimo = c[1:] | max -%}
                 {{ scelta[0] == '00000' and ts > 0 and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
@@ -18082,7 +18104,7 @@ actions:
               qp_zero_per_gli_inquinanti: >-                                  # 10.3.15 GIRO 5 (QP, PROPOSTA A): VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE, ANCORA L'ULTIMO COMANDO (NESSUN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' DOPO LA SCELTA): VALE PER GLI INQUINANTI, IL RIPRISTINO DI FINE LIM. Δ PDR NON RIPORTA LA VELOCITA' DI PRIMA; CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEL RIMANDO DELLA SCELTA)
                 {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set c = (c[:8] if c | length >= 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
                 {%- set ts = scelta[1] | float(0) -%}
                 {%- set ultimo = c[1:] | max -%}
                 {{ scelta[0] == '00000' and ts > 0 and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
@@ -18766,7 +18788,7 @@ actions:
               qp_zero_per_gli_inquinanti: >-                                  # 10.3.15 GIRO 5 (QP, PROPOSTA A): VELOCITA' 0 SCELTA CON GLI INQUINANTI IN CORSO DURANTE IL LIM. Δ PDR O NELLA SUA ATTESA DELLA FINE, ANCORA L'ULTIMO COMANDO (NESSUN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' DOPO LA SCELTA): VALE PER GLI INQUINANTI, IL RIPRISTINO DI FINE LIM. Δ PDR NON RIPORTA LA VELOCITA' DI PRIMA; CON UN'ALTRA LETTURA DI QP SI CAMBIA SOLO QUI (E NEL RIMANDO DELLA SCELTA)
                 {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-                {%- set c = (c if c | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                {%- set c = (c[:8] if c | length >= 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
                 {%- set ts = scelta[1] | float(0) -%}
                 {%- set ultimo = c[1:] | max -%}
                 {{ scelta[0] == '00000' and ts > 0 and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
@@ -22190,7 +22212,7 @@ actions:
                           or (trigger.id == 'Black-Out Scelta Lettura' and trigger.platform == 'state' and trigger.from_state is not none
                               and trigger.from_state.state != trigger.to_state.state
                               and (fase is none or as_timestamp(trigger.to_state.last_changed) > as_timestamp(fase.last_changed))
-                              and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(trigger.to_state.last_changed) and att.n > 0)))
+                              and not (k >= 0 and c | length >= 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(trigger.to_state.last_changed) and att.n > 0)))
                      and (trigger.platform == 'event'
                           or is_state('sensor.vmc_master_status_ip_interfaccia', 'ON-Line')
                           or states('sensor.vmc_master_status_ventola') not in ['unavailable', 'unknown', ''])
@@ -22322,7 +22344,7 @@ actions:
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
                      and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
-                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
+                     and not (k >= 0 and c | length >= 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -23308,7 +23330,7 @@ actions:
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
                      and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
-                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
+                     and not (k >= 0 and c | length >= 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -23635,7 +23657,7 @@ actions:
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
                      and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
-                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
+                     and not (k >= 0 and c | length >= 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -23962,7 +23984,7 @@ actions:
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
                      and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
-                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
+                     and not (k >= 0 and c | length >= 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -24289,7 +24311,7 @@ actions:
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
                      and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
-                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
+                     and not (k >= 0 and c | length >= 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -24616,7 +24638,7 @@ actions:
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
                      and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
-                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
+                     and not (k >= 0 and c | length >= 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -24943,7 +24965,7 @@ actions:
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
                      and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
-                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
+                     and not (k >= 0 and c | length >= 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -25269,7 +25291,7 @@ actions:
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
                      and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
-                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
+                     and not (k >= 0 and c | length >= 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - alias: >-
                   Inquinanti in corso: si azzerano le memorie della velocità degli Inquinanti, così all'avvio
@@ -25890,7 +25912,7 @@ actions:
                      and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']
                      and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20
                      and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))
-                     and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
+                     and not (k >= 0 and c | length >= 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}
             then:
               - stop: Velocità scelta dall'utente dopo il ritorno della corrente mantenuta (la Fascia non riparte)
           - alias: >-
@@ -30450,7 +30472,7 @@ actions:
                     {%- set x = e.split('@') -%}
                     {%- if x | length in [2, 3] and x[0] in ['0', '2', '3', '4', '5', '6', '7'] and [ns.da, ru.t] | max < x[1] | float(0) < ts
                           and r[x[0] | int] | float(0) < x[1] | float(0)
-                          and not (c | length == 8 and (c[x[0] | int] | float(0) - x[1] | float(0)) | abs < 0.05) -%}{%- set q6.cambiata = true -%}{%- endif -%}
+                          and not (c | length >= 8 and (c[x[0] | int] | float(0) - x[1] | float(0)) | abs < 0.05) -%}{%- set q6.cambiata = true -%}{%- endif -%}
                   {%- endfor -%}
                 {%- endif -%}
                 {{ chiavi[s[0] | int] if ns.da > 0 and s[2] == 'scheda'
@@ -33877,7 +33899,7 @@ actions:
                 {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
                 {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
                 {%- set inizio = as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0.last_changed, 0) | round(1) -%}
-                {%- set c1 = (c[1] | float(0)) if c | length == 8 else 0 -%}
+                {%- set c1 = (c[1] | float(0)) if c | length >= 8 else 0 -%}
                 {%- set d0 = ((r[0] | float(0)) - c1) | round(1) if r | length == 8 else -1 -%}
                 {%- set avvio_ripetuto = c1 - inizio >= 0.15 and (ts - inizio) | round(1) <= 0 and r | length == 8 and ((r[0] | float(0)) - inizio) | round(1) >= 0 -%}
                 {%- set zero_allo_scadere = c1 > 0 and ((c1 - inizio) | abs < 0.15 and d0 >= 0 and (d0 == 0 or (ts - inizio) | round(1) <= 0) or avvio_ripetuto) -%}
@@ -33885,21 +33907,21 @@ actions:
                 {%- for x in (r if r | length == 8 else []) -%}
                   {%- if ns.t < x | float(0) < ts and not (loop.index0 == 0 and zero_allo_scadere) -%}{%- set ns.t = x | float(0) -%}{%- set ns.v = loop.index0 -%}{%- endif -%}
                 {%- endfor -%}
-                {%- for x in (c if c | length == 8 else []) -%}
+                {%- for x in (c[:8] if c | length >= 8 else []) -%}
                   {%- if ns.t <= x | float(0) <= ts -%}{%- set ns.t = x | float(0) -%}{%- set ns.v = loop.index0 -%}{%- endif -%}
                 {%- endfor -%}
                 {%- if avvio_ripetuto and ns.t <= inizio -%}{%- set ns.t = inizio -%}{%- set ns.v = 1 -%}{%- endif -%}
                 {%- set nd = namespace(dopo=false) -%}
-                {%- for x in (r if r | length == 8 and c | length == 8 else []) -%}
+                {%- for x in (r if r | length == 8 and c | length >= 8 else []) -%}
                   {%- if loop.index0 != 1 and ts < x | float(0) < r[1] | float(0) and not (c[loop.index0] | float(0) > 0 and (x | float(0) - c[loop.index0] | float(0)) <= 13)
                         and not (loop.index0 == 0 and zero_allo_scadere) -%}{%- set nd.dopo = true -%}{%- endif -%}
                 {%- endfor -%}
                 {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
                   {%- set x = e.split('@') -%}
                   {%- if x | length in [2, 3] and x[0] in ['0', '2', '3', '4', '5', '6', '7'] and [inizio, ns.t] | max < x[1] | float(0) < ts
-                        and not (c | length == 8 and (c[x[0] | int] | float(0) - x[1] | float(0)) | abs < 0.05) -%}{%- set nd.dopo = true -%}{%- endif -%}
+                        and not (c | length >= 8 and (c[x[0] | int] | float(0) - x[1] | float(0)) | abs < 0.05) -%}{%- set nd.dopo = true -%}{%- endif -%}
                 {%- endfor -%}
-                {%- for x in (r if ns.v == 1 and r | length == 8 and c | length == 8 and 0 <= (r[1] | float(0) - c[1] | float(0)) <= 13 else []) -%}
+                {%- for x in (r if ns.v == 1 and r | length == 8 and c | length >= 8 and 0 <= (r[1] | float(0) - c[1] | float(0)) <= 13 else []) -%}
                   {%- if loop.index0 != 1 and inizio <= x | float(0) and c[1] | float(0) <= x | float(0) < r[1] | float(0)
                         and not (c[loop.index0] | float(0) > 0 and (x | float(0) - c[loop.index0] | float(0)) <= 13)
                         and not (loop.index0 == 0 and zero_allo_scadere) -%}{%- set nd.dopo = true -%}{%- endif -%}
@@ -44743,7 +44765,7 @@ actions:
               {%- endfor -%}
               {%- set ts = s[1] | float(0) -%}
               {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
-              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              {{ not (ns.i >= 0 and c | length >= 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
               and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
               and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
               and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
@@ -44774,7 +44796,7 @@ actions:
                   {%- set t0 = as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) -%}
                   {%- set ts = s[1] | float(0) -%}
                   {%- set ns = namespace(t=0, i=-1) -%}
-                  {%- if s[0] == '00000' and r | length == 8 and c | length == 8 -%}
+                  {%- if s[0] == '00000' and r | length == 8 and c | length >= 8 -%}
                     {%- for x in r -%}
                       {%- if loop.index0 != 0 and x | float(0) <= ts and (ns.t < x | float(0) or (ns.t == x | float(0) and ns.i in codici_avvio)) and not (loop.index0 == 1 and lettura_ripartenza_black_out | float(0) > 0 and (x | float(0) - lettura_ripartenza_black_out | float(0)) | abs < 0.05) -%}{%- set ns.t = x | float(0) -%}{%- set ns.i = loop.index0 -%}{%- endif -%}
                     {%- endfor -%}
@@ -44939,7 +44961,7 @@ actions:
               {%- endfor -%}
               {%- set ts = s[1] | float(0) -%}
               {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
-              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              {{ not (ns.i >= 0 and c | length >= 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
               and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
               and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
               and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
@@ -45193,7 +45215,7 @@ actions:
               {%- endfor -%}
               {%- set ts = s[1] | float(0) -%}
               {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
-              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              {{ not (ns.i >= 0 and c | length >= 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
               and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
               and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
               and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
@@ -45335,7 +45357,7 @@ actions:
               {%- endfor -%}
               {%- set ts = s[1] | float(0) -%}
               {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
-              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              {{ not (ns.i >= 0 and c | length >= 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
               and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
               and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
               and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
@@ -45477,7 +45499,7 @@ actions:
               {%- endfor -%}
               {%- set ts = s[1] | float(0) -%}
               {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
-              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              {{ not (ns.i >= 0 and c | length >= 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
               and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
               and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
               and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
@@ -45619,7 +45641,7 @@ actions:
               {%- endfor -%}
               {%- set ts = s[1] | float(0) -%}
               {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
-              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              {{ not (ns.i >= 0 and c | length >= 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
               and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
               and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
               and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
@@ -45761,7 +45783,7 @@ actions:
               {%- endfor -%}
               {%- set ts = s[1] | float(0) -%}
               {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
-              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              {{ not (ns.i >= 0 and c | length >= 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
               and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
               and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
               and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}
@@ -45903,7 +45925,7 @@ actions:
               {%- endfor -%}
               {%- set ts = s[1] | float(0) -%}
               {%- set finestra = 8 if s[2] == 'scheda' else 13 -%}
-              {{ not (ns.i >= 0 and c | length == 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              {{ not (ns.i >= 0 and c | length >= 8 and s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
               and s[0] | int(-1) != ns.i and 0 <= (ts - (c[ns.i] | float(0))) | round(1) <= finestra
               and states.sensor.vmc_master_status_ventola_lettura_codice_interpretato is not none
               and as_timestamp(states.sensor.vmc_master_status_ventola_lettura_codice_interpretato.last_changed, 0) >= ts) }}

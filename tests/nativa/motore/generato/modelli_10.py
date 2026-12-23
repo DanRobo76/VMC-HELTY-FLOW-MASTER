@@ -38,7 +38,7 @@ def m1013(c, V):
     v_t0 = J.as_timestamp(J.attributo(c.oggetto(c.N('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia')), 'last_changed'), 0)
     v_ts = J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)
     v_ns = J.namespace(t=0, i=(-1))
-    if (((J.elemento(J.leggi(v_s, 's'), 0) == '00000') and (J.f_length(J.leggi(v_r, 'r')) == 8)) and (J.f_length(J.leggi(v_c, 'c')) == 8)):
+    if (((J.elemento(J.leggi(v_s, 's'), 0) == '00000') and (J.f_length(J.leggi(v_r, 'r')) == 8)) and (J.f_length(J.leggi(v_c, 'c')) >= 8)):
         for v_x_1, v_loop_1 in J.LoopContext(J.leggi(v_r, 'r'), J.Indefinito):
             if ((((J.attributo(v_loop_1, 'index0') != 0) and (J.f_float(v_x_1, 0) <= J.leggi(v_ts, 'ts'))) and ((J.attributo(J.leggi(v_ns, 'ns'), 't') < J.f_float(v_x_1, 0)) or ((J.attributo(J.leggi(v_ns, 'ns'), 't') == J.f_float(v_x_1, 0)) and (J.attributo(J.leggi(v_ns, 'ns'), 'i') in J.leggi(v_codici_avvio, 'codici_avvio'))))) and (not (((J.attributo(v_loop_1, 'index0') == 1) and (J.f_float(V['lettura_ripartenza_black_out'], 0) > 0)) and (J.f_abs((J.f_float(v_x_1, 0) - J.f_float(V['lettura_ripartenza_black_out'], 0))) < 0.05)))):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 't', J.f_float(v_x_1, 0))
