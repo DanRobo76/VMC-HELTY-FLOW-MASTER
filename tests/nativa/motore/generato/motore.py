@@ -31,7 +31,10 @@ from .motore_09 import (
 )
 from .motore_10 import (
     s2927, s2929, s2931, s2933, s2935, s2937, s2939, s2941, s2943, s2945,
-    s2947, s2949, s2951, s2953, s2955, s2957, s2959,
+    s2947, s2949, s2951, s2953, s2955, s2957,
+)
+from .motore_11 import (
+    s2959,
 )
 
 

@@ -1,4 +1,4 @@
-"""Automazioni e script del package, tradotti in Python (parte 2 di 10).
+"""Automazioni e script del package, tradotti in Python (parte 2 di 11).
 
 Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare a mano.
 """
@@ -78,10 +78,10 @@ from .motore_06 import (
     s1337, s1338, s1339, s1340, s1341, s1342, s1344, s1345, s1346, s1347,
     s1348, s1349, s1350, s1351, s1352, s1353, s1354, s1355, s1356, s1357,
     s1358, s1359, s1360, s1361, s1362, s1363, s1364, s1365, s1366, s1367,
-    s1421, s1425, s1469, s1477, s1486, s1492, s1498,
+    s1421, s1425, s1469, s1477, s1486, s1492,
 )
 from .motore_07 import (
-    s1504, s1510, s1516, s1522, s1569,
+    s1498, s1504, s1510, s1516, s1522, s1569,
 )
 
 

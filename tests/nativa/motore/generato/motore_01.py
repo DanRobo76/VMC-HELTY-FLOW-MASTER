@@ -1,4 +1,4 @@
-"""Automazioni e script del package, tradotti in Python (parte 1 di 10).
+"""Automazioni e script del package, tradotti in Python (parte 1 di 11).
 
 Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare a mano.
 """

@@ -1,4 +1,4 @@
-"""Automazioni e script del package, tradotti in Python (parte 6 di 10).
+"""Automazioni e script del package, tradotti in Python (parte 6 di 11).
 
 Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare a mano.
 """
@@ -13,23 +13,41 @@ from custom_components.vmc_master.nativa.motore.definizioni import Automazione, 
 from custom_components.vmc_master.nativa.motore.esecuzione import Annulla, Ferma, Modello
 from . import modelli as M
 from .motore_01 import (
-    k0081, k0199, k0200, k0206, k0207, k0209, k0210, k0212, k0213, k0215,
-    k0216, k0220, k0221, k0226, k0227, k0232, k0233, k0234, k0240, k0244,
-    k0247, k0250, k0253, k0258, k0264, k0277, k0347, k0350, k0352, k0354,
-    k0356, k0358, k0362, k0590, k0592, k0594, k0595, k0621, k0622, k0623,
-    k0624, k0625, k0626, k0627, k0628, k0629, k0630, k0631, k0632, k0633,
-    k0634, k0635, k0636, k0637, k0638, k0639, k0640, k0642, k0643, k0645,
-    k0646, k0649, k0650, k0652, k0653, k0698, k0699, k0700, k0701, k0702,
-    k0703, k0704, k0705, k0706, k0707, k0708, k0709, k0710, k0711, k0712,
-    k0713, k0714, k0715, k0716, k0717, k0718, k0719, k0720, k0721, k0722,
-    k0723, k0725, k0728, k0729, k0730, k0731, k0732, k0733, k0734, k0735,
-    k0736, k0737, k0738, k0739, k0740, k0741, k0742, k0743, k0744, k0745,
-    k0746, k0747, k0748, k0749, k0750, k0751, k0752, k0755, k0756, k0757,
-    k0758, k0759, k0760, k0761, k0763, k0764, k0765, k0766, k0767,
+    k0081, k0190, k0191, k0199, k0200, k0206, k0207, k0209, k0210, k0212,
+    k0213, k0215, k0216, k0220, k0221, k0226, k0227, k0232, k0233, k0234,
+    k0240, k0244, k0247, k0250, k0253, k0258, k0264, k0277, k0347, k0350,
+    k0352, k0354, k0356, k0358, k0362, k0590, k0592, k0594, k0595, k0596,
+    k0597, k0621, k0622, k0623, k0624, k0625, k0626, k0627, k0628, k0629,
+    k0630, k0631, k0632, k0633, k0634, k0635, k0636, k0637, k0638, k0639,
+    k0640, k0642, k0643, k0645, k0646, k0649, k0650, k0652, k0653, k0698,
+    k0699, k0700, k0701, k0702, k0703, k0704, k0705, k0706, k0707, k0708,
+    k0709, k0710, k0711, k0712, k0713, k0714, k0715, k0716, k0717, k0718,
+    k0719, k0720, k0721, k0722, k0723, k0725, k0728, k0729, k0730, k0731,
+    k0732, k0733, k0734, k0735, k0736, k0737, k0738, k0739, k0740, k0741,
+    k0742, k0743, k0744, k0745, k0746, k0747, k0748, k0749, k0750, k0751,
+    k0752, k0755, k0756, k0757, k0758, k0759, k0760, k0761, k0763, k0764,
+    k0765, k0766, k0767,
 )
-from .motore_07 import (
-    s1499, s1503,
-)
+
+
+async def s1214(r):
+    # automazione Automazione VMC Master > 10 choose 145 > 4 choose 7
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_freecooling_congelamento')]})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_1_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_2_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_3_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_4_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_notturna_congelamento')]})
+    r.verifica()
+    if r.prova((k0596, )):
+        await r.sotto(s1215)
+    elif r.prova((k0597, )):
+        await r.sotto(s1220)
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della velocità che l'allerta ha appena memorizzato, con cui la VMC torna comunque a Velocità 0, e salvo la scelta della Velocità 0, la velocità dell'allerta, che non cambia nulla, e la VMC deve arrivarci anche se una scelta dall'App Air Guard o dal telecomando della VMC fatta subito dopo la riporta, prima di una lettura, alla velocità letta prima) [Foglio Logiche C6, A27]")
+    r.verifica()
+    await r.ripeti_finche(s1225, (k0190, ))
+    r.verifica()
+    if r.prova((k0191, )):
+        await r.sotto(s1227)
+    else:
+        await r.sotto(s1228)
 
 
 async def s1215(r):
@@ -2602,21 +2620,3 @@ async def s1497(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1024)})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1025)})
-
-
-async def s1498(r):
-    # automazione Automazione VMC Master > 10 choose 192
-    c, V = r.c, r.V
-    if not r.passo_condizione(k0755, "Velocità letta portata da un comando dell'automazione ancora in viaggio quando l'utente ha scelto un'altra velocità (l'ultima scelta del Registro Comandi e Scelte, letta prima che la VMC tornasse alla velocità del comando) -> non è una velocità cambiata: la memoria dell'Umidità resta e non parte nessun comando; la scelta la rimanda il Rimando della Scelta quando il comando è arrivato. Con una VMC lenta questa memoria scatta nello stesso istante del Rimando e il suo comando, eseguito dopo quello del Rimando, riportava la VMC alla velocità del comando per circa 4 secondi [Foglio Logiche A21, A27 N.B.]"):
-        return
-    if not r.passo_condizione(k0756, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]"):
-        return
-    if not r.passo_condizione(k0763, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]"):
-        return
-    if not r.passo_condizione(k0764, "Velocità di avvio dell'Umidità partita da Velocità 0 scelta con un'altra velocità già memorizzata (punto QC3, scelta A, variabile «qc3» in cima alle azioni) -> non cambia nulla: resta la memoria e a fine Umidità torna la velocità memorizzata [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]"):
-        return
-    r.verifica()
-    if r.prova((k0766, )):
-        await r.sotto(s1499)
-    else:
-        await r.sotto(s1503)
