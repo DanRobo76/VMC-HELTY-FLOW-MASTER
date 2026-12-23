@@ -518,3 +518,36 @@ L'ULTIMA VELOCITA' LETTA PRIMA DELL'INTERRUZIONE»).
   giusti / 60 sbagliati, questo 840 giusti. Altre scelte negli stessi istanti (1.160 id): 1.160 giusti con tutti e due.
   Grezzi F|C dei giri 9-17 (54.375): 60 da sbagliato a giusto (gli stessi 60), 0 da giusto a sbagliato; grezzi F di
   g14-fs (2.800, quelli che d4a2378 aveva corretto): nessun esito cambia.
+
+## Giro 20 (22-12-2026, g20-q): Classe Q (due allerte e una scelta durante la seconda), domande QQ1-QQ4
+
+Classe nuova (`dominio_q.py`, `modello_q.py`, proposta di g19-s1 par. 5): la situazione di S1 della simulazione
+completa (Umidita' partita da 0, Δ Temp. sopra, velocita' di avvio scelta durante il Δ Temp.) non era nel controllo
+completo. 6 coppie (Umidita' sotto Congelamento, Δ Temp., Inquinanti CO₂, Lim. Δ PdR; Inquinanti CO₂ sotto Congelamento
+e Δ Temp.), s0 0/3, VMC 0,5/3,7 s, App o finestra Telecomando, Velocita' 0/1/3/6, 21 istanti di 0,1 s intorno a ogni
+punto della seconda allerta (avvio, durante, memorizzazione, rientro, fine): 17.472 casi. Nessuna lettera di decisioni
+gia' prese cambia; quattro domande nuove in `SCELTE`, tutte «proposta consigliata, Vuby non ha ancora risposto»:
+- **QQ1 = A**: Umidita' partita da 0, Velocita' 0 scelta durante (o subito prima di) un'allerta sopra e riportata alla
+  sua fine: vale come la Velocita' 0 scelta durante l'Umidita' (A21: riavvio alla velocita' di avvio dopo 4 s, a fine
+  Umidita' 0). B: la VMC resta ferma fino a fine Umidita'. A e' la lettura letterale di A21 (la scelta e' una scelta
+  dell'utente anche se la riporta l'altra allerta).
+- **QQ2 = A**: Inquinanti partiti da 0, Velocita' 1 scelta durante il Congelamento (o col suo ripristino non ancora
+  letto): C6 «VA ALLA VELOCITA' SCELTA» e la logica Inquinanti riparte da li': a fine Inquinanti resta 1. B: Q4 / punto
+  6 («NON CAMBIA NULLA»), a fine Inquinanti 0.
+- **QQ3 = A**: Umidita' da 0 e Inquinanti sopra, Velocita' 0 scelta durante gli Inquinanti: A27 «RIAVVIANO A VELOCITA'
+  1 (TIMING 8 SECONDI) LA VMC FERMATA A VELOCITA' 0». B: riavvio alla velocita' di avvio dell'Umidita' (A21).
+- **QQ4 = A**: Umidita' sotto Congelamento / Δ Temp. / Lim. Δ PdR, tasto con la velocita' dell'allerta sopra (0, 1,
+  0): non cambia nulla nemmeno per l'Umidita' (C6, D6, F6). B: vale come scelta dell'Umidita' (A21 N.B.), a fine
+  Umidita' la velocita' del tasto. Alla pari: A e' quello che il codice fa con l'allerta da sola (Classe A).
+Limiti del modello corretti durante la costruzione (nessun effetto su altre classi): dopo una scelta durante il Δ
+Temp. o il Lim. Δ PdR la VMC torna alla velocita' dell'allerta alla memorizzazione (Q6, punto 4: `M.T_RIT`), non
+subito (77 casi UMID+PDR del campione da sbagliato a giusto); un tasto con la velocita' dell'allerta nello stesso
+istante del suo avvio vale anche come velocita' in uso (punto 9, come nella Classe C).
+Conti sul codice ad45ef2 (campione stratificato, seme 2020, 120 casi per sottoclasse x 26 + 36: 3.156 casi): 3.142
+giusti, 14 sbagliati, 0 da decidere; i 14 sono difetti del codice (rapporto g20-q: DQ1 11, DQ2 1, DQ3 2). Per domanda
+(`conta_domande.py`): QQ1 decide 144 casi, QQ2 23, QQ3 28, QQ4 117, tutti come la proposta. Casi mirati intorno
+all'avvio della seconda allerta (756): 689 giusti, 67 sbagliati (DQ1 49, DQ2 6, DQ3 11, DQ4 1); QQ4 decide 56 casi, 52
+come la proposta, 4 come la B (DQ3: con la B giusti perche' la velocita' prima del rientro non si controlla).
+Prova prima/dopo di S1 (Umidita' da 0 sotto Δ Temp. e Congelamento, Velocita' Notturna = velocita' di avvio scelta in
+tutte le finestre, 672 casi): sul codice 2f1c081 (prima del giro 19) 320 giusti e 352 sbagliati (tutti Umidita' + Δ
+Temp., velocita' finale 1 invece di 0), su ad45ef2 672 giusti.

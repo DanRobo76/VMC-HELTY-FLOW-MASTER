@@ -1,0 +1,234 @@
+"""Classe Q del controllo completo: due allerte e UNA scelta durante la seconda (giro 20, agente g20-q, 22-12-2026).
+
+Proposta del giro 19 (rapporto g19-s1 par. 5): la situazione di S1 della simulazione completa (Umidita' partita da 0,
+Δ Temp. sopra, velocita' di avvio scelta dall'App durante il Δ Temp.: a fine Umidita' la VMC andava alla Velocita' 1
+del Δ Temp. invece che a 0) non c'era nel controllo completo: la Classe B ha due allerte senza scelte, le Classi A e C
+una allerta con una o due scelte. Qui una allerta A1 (sotto) e' in corso, una allerta A2 piu' importante (sopra: impone
+la sua velocita' o la tiene e memorizza la scelta) parte e finisce mentre A1 e' ancora in corso, e una scelta cade
+intorno ai comandi di A2; a fine A2 la velocita' riportata va ad A1, che la tratta con le sue regole fino alla sua fine.
+
+Dominio (esaustivo sulle dimensioni scelte, sulla forma delle Classi B e C):
+- coppie (A1 sotto, A2 sopra) di allerte con sensori indipendenti nel simulatore (dominio.GRUPPI_B) in cui A2 ha la
+  priorita' su A1 (tabella delle priorita', A3, A4, A21) e gestisce la scelta con la sua cella:
+    Umidita' + Congelamento, Umidita' + Δ Temp., Umidita' + Inquinanti CO₂, Umidita' + Lim. Δ PdR,
+    Inquinanti CO₂ + Congelamento, Inquinanti CO₂ + Δ Temp.   (6 coppie)
+  Fuori: Lim. Δ PdR sotto il Congelamento o il Δ Temp. (stesso sensore della temperatura esterna nel simulatore: la
+  Classe B non le ha), Inquinanti VOC (stessa cella E6 di CO₂), Lim. Δ PdR + Inquinanti sopra (F6 «MANTIENE LA
+  VELOCITA' IN USO», A28 N.B. e decisione 12 decidono loro la velocita' prima della scelta e la domanda QB8 e' ancora
+  aperta: rapporto g20-q, punti che restano);
+- tempi (secondi della timeline, istanti al decimo): A1 oltre soglia a 10,0 s, comando d'avvio t1a = 10 + TIMING(A1)
+  (Umidita' 28, Inquinanti 8); A2 oltre soglia a t2_on = t1a + 6 (A1 gia' ferma alla sua velocita'), comando d'avvio
+  t2a = t2_on + TIMING(A2) (Congelamento 0, Δ Temp. 4, Inquinanti 8, Lim. Δ PdR 16); rientro di A2 a
+  t2_off = t2a + 30 + MEM(A2) (MEM = memorizzazione della velocita' scelta: Congelamento 0, Δ Temp. 4, Inquinanti 8,
+  Lim. Δ PdR 16: C6, D6, E6, F6), comando di fine t2e = t2_off + TIMING(A2); rientro di A1 a t1_off = t2e + 32 (la
+  velocita' riportata da A2 e' memorizzata da A1 e ferma: A21 4 s, E6 8 s, riavvii 4/8 s, giro di conferma, lettura
+  dall'App), comando di fine t1e = t1_off + TIMING(A1); fine dell'osservazione t1e + 12 + 25 s;
+- velocita' di partenza s0 in {0, 3} (VMC ferma: Umidita' e Inquinanti la avviano, G7 e E7 [NOTA 1]; VMC in moto:
+  righe 8-13), Umidita' con [Set Velocita' Umidita' di Avvio] = Notturna (6, come la Classe C); VMC 0,5/3,7 s;
+- una scelta: finestra Telecomando (card_u) o App/telecomando della VMC (press), velocita' in {0, 1, 3, 6} (0 =
+  velocita' del Congelamento e del Lim. Δ PdR, 1 = del Δ Temp. e degli Inquinanti partiti da 0, 3 = velocita' in uso
+  con s0 = 3, 6 = velocita' di avvio dell'Umidita'), a ogni istante di 0,1 s nelle finestre di ±1 s intorno ai punti
+  di A2 (PUNTI): avvio2 (comando d'avvio di A2: ultimo secondo dell'attesa e comando in viaggio), durante2 (6 s dopo
+  l'avvio: la scelta si memorizza prima del rientro), memoria2 (rientro - MEM: la memorizzazione cade sul rientro;
+  non per il Congelamento), rientro2 (rientro del sensore: attesa della fine, decisione 11; non per il Congelamento),
+  fine2 (comando di fine di A2: decisione 7, ripristino in viaggio; dopo, la scelta e' solo di A1).
+
+Conto: istanti per coppia = 21 x numero dei punti (Congelamento 3, gli altri 5): 63 + 105 + 105 + 105 + 63 + 105 = 546;
+casi = 546 x 2 (s0) x 2 (VMC) x 2 (fonti) x 4 (velocita') = 17.472.
+
+id: Q|<A1>|<A2>|s<s0>|a<avvio>|L<L>|<fonte>|<velocita'>|<istante> (es. Q|UMID|DELTA|s0|a6|L3.7|press|6|82.0);
+sottoclasse: Q/<A1>+<A2>/<punto>. Il modello e' in modello_q.py (le regole cella per cella, le domande QQ1...).
+"""
+from __future__ import annotations
+
+import bisect
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import modello as M  # noqa: E402
+
+COPPIE = [('UMID', 'CONG'), ('UMID', 'DELTA'), ('UMID', 'CO2'), ('UMID', 'PDR'), ('CO2', 'CONG'), ('CO2', 'DELTA')]
+S0 = [0, 3]
+AVVIO_UMID = 6
+AVVIO_ALTRE = 2
+LAT = [0.5, 3.7]
+FONTI = ['card_u', 'press']
+VEL = [0, 1, 3, 6]
+T_ON_EV = 10.0
+T_MEM = {'CONG': 0.0, 'DELTA': 4.0, 'CO2': 8.0, 'PDR': 16.0, 'UMID': 4.0}   # C6 subito, D6 4, E6 8, F6 16, A21 4
+DOPO_A2 = 30.0          # dal comando d'avvio di A2 al rientro - MEM(A2)
+DOPO_FINE2 = 32.0       # dal comando di fine di A2 al rientro di A1
+DOPO = 12.0
+CODA = 25.0
+PASSO = 0.1
+FIN_LARGA = 10          # finestra di ±1,0 s a passo 0,1 s: 21 istanti
+PUNTI = ['avvio2', 'durante2', 'memoria2', 'rientro2', 'fine2']
+
+ON = {'CONG': {'te': -19.0}, 'DELTA': {'te': -5.0}, 'PDR': {'ue': 99.0, 'te': 19.5}, 'CO2': {'co2': 1500.0},
+      'UMID': {'ui': 80.0}}
+OFF = {'CONG': {'te': 10.0}, 'DELTA': {'te': 10.0}, 'PDR': {'ue': 30.0, 'te': 10.0}, 'CO2': {'co2': 500.0},
+       'UMID': {'ui': 50.0}}
+PREP = {'CONG': [['env', {'ti': 3.0}]]}
+OPT = {0: 'Velocità 0', 1: 'Velocità 1', 2: 'Velocità 2', 3: 'Velocità 3', 4: 'Velocità 4', 5: 'Iperventilazione',
+       6: 'Notturna'}
+FERMA = ['ferma', 'aggiorna_aria_scambiata_e_gestisci_countdown']
+S_UMID = 'input_select.vmc_master_speed_umidita'
+
+DESCRIZIONE = (
+    "Due allerte e una scelta durante la seconda (dominio_q.py, modello_q.py; giro 20): coppie (A1 sotto, A2 sopra) "
+    "Umidità + {Congelamento, Δ Temp., Inquinanti CO₂, Lim. Δ PdR} e Inquinanti CO₂ + {Congelamento, Δ Temp.}; A1 "
+    "oltre soglia a 10 s, A2 oltre soglia 6 s dopo l'avvio di A1 e rientrata 30 s + memorizzazione dopo il suo avvio, "
+    "A1 rientrata 32 s dopo la fine di A2; s0 in {0, 3}; Umidità con avvio Notturna; VMC 0,5/3,7 s; una scelta "
+    "(finestra Telecomando / App) con velocità in {0, 1, 3, Notturna} a ogni istante di 0,1 s nelle finestre di ±1 s "
+    "intorno all'avvio di A2, 6 s dopo, alla memorizzazione sul rientro, al rientro e al comando di fine di A2. "
+    "Copre S1 della simulazione completa (velocità scelta durante la seconda allerta, riportata alla sua fine e "
+    "trattata dalla prima: A21, C6, D6, E6, F6, A27). 17.472 casi.")
+
+
+def tempi(A1, A2):
+    """Istanti del caso: t1_on, t1a, t2_on, t2a, t2_off, t2e, t1_off, t1e."""
+    t1_on = T_ON_EV
+    t1a = t1_on + M.T_ON[A1]
+    t2_on = t1a + 6.0
+    t2a = t2_on + M.T_ON[A2]
+    t2_off = t2a + DOPO_A2 + T_MEM[A2]
+    t2e = t2_off + M.T_OFF[A2]
+    t1_off = t2e + DOPO_FINE2
+    t1e = t1_off + M.T_OFF[A1]
+    return tuple(round(x, 1) for x in (t1_on, t1a, t2_on, t2a, t2_off, t2e, t1_off, t1e))
+
+
+def punti(A1, A2):
+    """Punti (nome, istante K) intorno ai quali cade la scelta (finestra K - 1,0 .. K + 1,0 a passo 0,1 s)."""
+    _, _, _, t2a, t2_off, t2e, _, _ = tempi(A1, A2)
+    out = [('avvio2', t2a), ('durante2', t2a + 6.0)]
+    if T_MEM[A2] > 0:
+        out.append(('memoria2', t2_off - T_MEM[A2]))
+    if M.T_OFF[A2] > 0:
+        out.append(('rientro2', t2_off))
+    out.append(('fine2', t2e))
+    return [(p, round(k, 1)) for p, k in out]
+
+
+def _istanti(A1, A2):
+    out = []
+    for p, k in punti(A1, A2):
+        out += [(p, round(k + j * PASSO, 1)) for j in range(-FIN_LARGA, FIN_LARGA + 1)]
+    return out
+
+
+def _avvio(A1, A2):
+    return AVVIO_UMID if 'UMID' in (A1, A2) else AVVIO_ALTRE
+
+
+def _blocchi():
+    """Blocchi (A1, A2, s0, L, fonte, velocita') in ordine fisso; ognuno ha un caso per istante (_istanti)."""
+    out = []
+    for A1, A2 in COPPIE:
+        for s0 in S0:
+            for L in LAT:
+                for f in FONTI:
+                    for c in VEL:
+                        out.append((A1, A2, s0, L, f, c))
+    return out
+
+
+_BLOCCHI = _blocchi()
+_IST = {k: _istanti(*k) for k in COPPIE}
+_INI = []
+_acc = 0
+for _b in _BLOCCHI:
+    _INI.append(_acc)
+    _acc += len(_IST[(_b[0], _b[1])])
+_TOT = _acc
+_PER_CHIAVE = {b: i for i, b in enumerate(_BLOCCHI)}
+
+
+def conta():
+    return _TOT
+
+
+def _id(A1, A2, s0, L, f, c, t):
+    return f'Q|{A1}|{A2}|s{s0}|a{_avvio(A1, A2)}|L{L}|{f}|{c}|{t:.1f}'
+
+
+def caso(i):
+    if not 0 <= i < _TOT:
+        raise IndexError(i)
+    b = bisect.bisect_right(_INI, i) - 1
+    A1, A2, s0, L, f, c = _BLOCCHI[b]
+    p, t_c = _IST[(A1, A2)][i - _INI[b]]
+    t1_on, t1a, t2_on, t2a, t2_off, t2e, t1_off, t1e = tempi(A1, A2)
+    x = dict(classe='Q', A=A1, A2=A2, s0=s0, avvio=_avvio(A1, A2), L=L, punto=p, t_on=t1_on, t_off=t1_off,
+             t2_on=t2_on, t2_off=t2_off, src=f, c=c, t_c=t_c)
+    x['id'] = _id(A1, A2, s0, L, f, c, t_c)
+    x['end'] = round(t1e + DOPO + CODA, 1)
+    x['n'] = i
+    return x
+
+
+def indice(id_caso):
+    p = id_caso.split('|')
+    if len(p) != 9 or p[0] != 'Q':
+        raise KeyError(id_caso)
+    A1, A2, s0, L, f, c, t = p[1], p[2], int(p[3][1:]), float(p[5][1:]), p[6], int(p[7]), round(float(p[8]), 1)
+    b = _PER_CHIAVE.get((A1, A2, s0, L, f, c))
+    if b is None or int(p[4][1:]) != _avvio(A1, A2):
+        raise KeyError(id_caso)
+    ist = [x[1] for x in _IST[(A1, A2)]]
+    try:
+        k = ist.index(t)
+    except ValueError:
+        raise KeyError(id_caso) from None
+    return _INI[b] + k
+
+
+def caso_da_id(id_caso):
+    x = caso(indice(id_caso))
+    if x['id'] != id_caso:
+        raise KeyError(id_caso)
+    return x
+
+
+def elenca(da=0, a=None):
+    a = _TOT if a is None else min(a, _TOT)
+    for i in range(max(0, da), a):
+        yield caso(i)
+
+
+def sottoclasse(x):
+    return f"Q/{x['A']}+{x['A2']}/{x['punto']}"
+
+
+def scenario(x):
+    """Scenario per il banco lean: setup della Classe B (due allerte), la scelta nella timeline, gli snap dei sensori
+    della Classe B (modello_b.sensori: il sensore di una allerta non fa partire o finire l'altra)."""
+    import dominio_b as DB
+    A1, A2, s0, L = x['A'], x['A2'], x['s0'], x['L']
+    setup = [list(FERMA), ['latency', L]]
+    for A in (A1, A2):
+        setup += [list(y) for y in PREP.get(A, [])]
+    if 'UMID' in (A1, A2):
+        setup.append(['select', S_UMID, OPT[x['avvio']]])
+    setup.append(['press', s0])
+    tl = []
+
+    def env(t, kv):
+        tl.append([t, ['env', dict(kv)]])
+    env(x['t_on'], ON[A1])
+    env(x['t_off'], OFF[A1])
+    env(x['t2_on'], ON[A2])
+    env(x['t2_off'], OFF[A2])
+    tl.append([x['t_c'], [x['src'], x['c']]])
+    tl.sort(key=lambda y: y[0])     # ordinamento stabile: a parita' di istante le allerte prima della scelta
+    checks = sorted(([t, n] for n, t in DB.istanti_snap(x).items()), key=lambda y: y[0])
+    meta = {k: x[k] for k in ('classe', 'A', 'A2', 's0', 'avvio', 'L', 'punto', 'src', 'c', 't_c', 't_on', 't_off',
+                              't2_on', 't2_off', 'n')}
+    meta['fam'] = 'VC-Q'
+    return dict(id=x['id'], setup=setup, settle=10, timeline=tl, checks=checks, end=x['end'], meta=meta)
+
+
+def valuta(x, grezzo):
+    import modello_q
+    return modello_q.valuta(x, grezzo)

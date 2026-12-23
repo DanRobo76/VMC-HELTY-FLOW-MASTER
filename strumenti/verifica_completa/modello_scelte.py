@@ -55,6 +55,18 @@ nella situazione di QF4 con QF5 B, A), QF10 = B (modello_f.prevedi: scelta dall'
 QC9 = B (modello_c._qc9: Velocita' 0 dall'App al bordo dei 4 s di A21); QC8 C -> A (il codice dei giri 10-11 fa A in
 tutti i casi della domanda). QF9 = A: nessun caso cambia sui grezzi dei giri 9-11. I conti per domanda di ogni caso del
 controllo completo li fa esegui.py (conti.json «domande»).
+
+Giro 20 (agente g20-q, 22-12-2026): Classe Q (modello_q.py, due allerte e una scelta durante la seconda), domande nuove
+QQ1 = A (Umidita' partita da 0, Velocita' 0 scelta durante un'allerta sopra e riportata alla sua fine: riavvio alla
+velocita' di avvio dopo 4 s, A21), QQ2 = A (Inquinanti partiti da 0, Velocita' 1 scelta durante il Congelamento o col
+suo ripristino non ancora letto: resta a fine Inquinanti, C6 «VA ALLA VELOCITA' SCELTA ... LA LOGICA INQUINANTI RIPARTE
+DALLA VELOCITA' SCELTA»), QQ3 = A (Umidita' da 0 e Inquinanti sopra, Velocita' 0 scelta: riavvio a Velocita' 1 dopo 8 s,
+A27), QQ4 = A (Umidita' sotto Congelamento / Δ Temp. / Lim. Δ PdR, tasto con la velocita' dell'allerta sopra: non
+cambia nulla nemmeno per l'Umidita', C6/D6/F6 contro A21 N.B.): proposte (la lettura piu' letterale; QQ4 alla pari:
+quella che il codice fa con l'allerta da sola), Vuby non ha ancora risposto. Sul campione del giro 20 (3.156 casi, codice
+ad45ef2) il codice segue la proposta in tutti i casi in cui la domanda decide (QQ1 144, QQ2 23, QQ3 28, QQ4 117); sui
+756 casi mirati intorno all'avvio della seconda allerta QQ4 decide 56 casi, 52 come la proposta e 4 come la B (con la VMC
+lenta e il comando del Congelamento in volo, difetto DQ3 del rapporto g20-q).
 """
 from __future__ import annotations
 
@@ -546,6 +558,39 @@ SCELTE = {
                  'B': 'la scelta in viaggio sovrascritta dall\'arresto viene rimandata (A27 N.B.)'},
         frase='A27 «LO SPEGNIMENTO VALE ANCHE PER UNA VELOCITA\' SCELTA POCO PRIMA E ANCORA IN VIAGGIO VERSO LA VMC: NON '
               'VIENE RIMANDATA»'),
+    # ------------------------------------------------------------------ Classe Q (modello_q.py; giro 20, g20-q)
+    'QQ1': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QQ1': 'B'},
+        opzioni={'A': 'Umidita\' partita da 0, Velocita\' 0 scelta durante (o subito prima di) un\'allerta sopra e '
+                      'riportata alla sua fine: vale come la Velocita\' 0 scelta durante l\'Umidita\': la VMC riparte '
+                      'alla velocita\' di avvio dopo 4 s e a fine Umidita\' torna a 0',
+                 'B': 'la VMC resta ferma fino a fine Umidita\' (la Velocita\' 0 e\' quella riportata dall\'altra '
+                      'allerta)'},
+        frase='A21 «SE L\'UMIDITA\' HA AVVIATO LA VMC DA VELOCITA\' 0 E SI SCEGLIE VELOCITA\' 0 (ANCHE DURANTE UN\'ALTRA '
+              'ALLERTA CHE LA RIPORTA ALLA SUA FINE), LA VMC RIPARTE ALLA [Set Velocità Umidità di Avvio] - TIMING 4 '
+              'SECONDI»'),
+    'QQ2': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QQ2': 'B'},
+        opzioni={'A': 'Inquinanti partiti da 0, Velocita\' 1 scelta durante il Congelamento: a fine Congelamento la VMC '
+                      'va a 1 e la logica Inquinanti riparte da li\': a fine Inquinanti resta la Velocita\' 1',
+                 'B': 'e\' la velocita\' degli Inquinanti partiti da 0: a fine Inquinanti Velocita\' 0'},
+        frase='C6 «CON INQUINANTI IN CORSO, SE DURANTE L\'ALLERTA SI SCEGLIE UNA VELOCITA\' (ANCHE LA VELOCITA\' 1), A '
+              'FINE ALLERTA LA LOGICA INQUINANTI RIPARTE DALLA VELOCITA\' SCELTA, CHE RESTA ANCHE A FINE INQUINANTI»'),
+    'QQ3': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QQ3': 'B'},
+        opzioni={'A': 'Umidita\' partita da 0 e Inquinanti sopra, Velocita\' 0 scelta durante gli Inquinanti: la VMC '
+                      'riparte a Velocita\' 1 dopo 8 s (gli Inquinanti hanno la priorita\')',
+                 'B': 'la VMC riparte alla velocita\' di avvio dell\'Umidita\' dopo 4 s (A21)'},
+        frase='A27 «GLI INQUINANTI ANCORA PRESENTI, CHE RIAVVIANO A VELOCITA\' 1 (TIMING 8 SECONDI) LA VMC FERMATA A '
+              'VELOCITA\' 0, ANCHE CON UN\'ALLERTA UMIDITA\' IN CORSO»'),
+    'QQ4': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QQ4': 'B'},
+        opzioni={'A': 'Umidita\' sotto il Congelamento / Δ Temp. / Lim. Δ PdR: il tasto della finestra Telecomando con la '
+                      'velocita\' dell\'allerta sopra (0, 1, 0) non cambia nulla nemmeno per l\'Umidita\'',
+                 'B': 'il tasto vale come scelta dell\'Umidita\' (A21 N.B.): a fine Umidita\' la velocita\' del tasto'},
+        frase='C6 «SE SI SCEGLIE VELOCITA\' 0 NON CAMBIA NULLA (VMC GIA\' FERMA), NEMMENO PER UN\'ALLERTA UMIDITA\' IN '
+              'CORSO (ANCHE CON IL COMANDO DEL CONGELAMENTO ANCORA IN VIAGGIO)», e lo stesso in D6 per la Velocita\' 1 e in '
+              'F6 per la Velocita\' 0'),
 }
 
 # etichetta -> (domanda, lettere accettate)
