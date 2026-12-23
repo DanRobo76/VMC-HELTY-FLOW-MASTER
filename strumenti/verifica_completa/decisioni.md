@@ -672,3 +672,45 @@ rientro e fine di A2 (tra_durante2_fine2 12.864, tra_durante2_memoria2 27.264, t
 0 da decidere, 0 errori**. Per domanda (conta_domande.py): QQ1 decide 2.203 (come la proposta 2.203, come l'altra lettura 0); QQ2 decide 639 (come la proposta 639, come l'altra lettura 0); QQ3 decide 441 (come la proposta 441, come l'altra lettura 0); QQ4 decide 2.340 (come la proposta 2.340, come l'altra lettura 0); viste senza decidere: QQ1 29, QQ3 623, QQ4 1.384.
 Nessuna regola nuova e nessuna domanda nuova: con i 41.952 casi del giro 24 (codice 9252a04) tutti i 95.648 casi nuovi
 della finestra continua sono stati rifatti in locale.
+
+## Giro 26 (23-12-2026, g26-d): scelta dall'App nello stesso istante dello scadere dell'attesa dell'avvio, domanda QQ6
+
+Rapporto `g26-d-scratch/rapporto.md` par. 1 (casi aperti di g25-d par. 2:
+`Q|UMID|DELTA|s{0,3}|a6|L{0.5,3.7}|press|1|44.0|delta44e`, codice 1, modello 3 o 0).
+
+Sonda con i tempi pieni del simulatore. A 44,0 s l'ordine è:
+1. la «Rilettura immediata» allo scadere (passo s0097) legge ancora la velocità vecchia;
+2. arriva la Velocità 1 dall'App;
+3. la lettura ravvicinata dopo il comando dell'Umidità delle 38,0 s (passo s0086) legge 1.
+
+Il punto QC5 vede le stesse cose della scelta fatta poco prima dello scadere e letta per la prima volta dalla rilettura
+(`…|press|1|47.x`, scadere 48,0 s):
+- lo stato 1 con le ore 0,0;
+- `ultima_scelta_utente` `00001|−0.05|lettura`;
+- le stesse `ultime_letture_velocita`;
+- la stessa `qc5_velocita_allo_scadere` / `qc5_letta_allo_scadere`;
+- l'ora dello scadere a −0,05.
+
+L'ordine delle due letture dello stesso istante non lascia traccia, quindi il codice non può distinguere (anche le tre
+correzioni di g25-d avevano regressioni proprio nei gemelli).
+
+- **QQ6 = C** (proposta, valgono tutte e due, come QC7 C, QC9 B, QF7 C, QF10 B). La classe: scelta `press` fatta
+  esattamente allo scadere dell'attesa dell'avvio di A2 con TIMING > 0, letta per la prima volta nello stesso istante
+  (`F.lettura < t_c + 0,05`), VMC non già a quella velocità. Le due letture:
+  - fase «durante», `QQ6=A/C` (decisioni 2 e 7);
+  - fase «attesa dell'avvio», `QQ6=B/C` (A27 N.B. «UNA VELOCITA' SCELTA NEGLI ULTIMI SECONDI DI UN'ATTESA VALE ANCHE SE
+    NON E' ANCORA STATA LETTA», C6/D6 velocità in uso).
+
+  Il codice fa B e non cambia: diff del package vuoto.
+
+Conti, su grezzi del codice 1561b0d:
+- Dominio Q (132.512): QQ6 può toccare solo i 112 casi con la scelta `press` allo scadere di A2 con TIMING > 0. Sono
+  rifatti: 112 giusti col modello della base e del ramo; QQ6 ne tocca 3 e ne decide 0
+  (`Q|CO2|DELTA|s0|a2|L3.7|press|{0,3,6}|36.0|prima2`, stessa fine).
+- Campione della finestra continua (5.952): 5.952 giusti con tutti e due i modelli; QQ6 0.
+- I 18 casi di g24-u: 18 giusti.
+- F1 di g25-d (5.184): 5.100 giusti e 84 sbagliati col modello della base, 5.104 giusti e 80 sbagliati col modello del ramo. Cambiano solo i 4 casi a 44,0 s, da sbagliato a giusto, e nessuno passa da giusto a sbagliato. QQ6 tocca 18 casi e ne decide 4, tutti come la proposta: il codice fa B. Gli 80 sbagliati sono quelli di g25-d, con la scelta prima del comando dell'Umidità (37,x s), fuori dal dominio Q.
+- F1V (VOC + DELTA, 2.592, nuova): 2.592 giusti con tutti e due i modelli; QQ6 tocca 6 e decide 0.
+- La PDR + DELTA non si può costruire: il Δ Temp. vuole l'esterna ≤ −2 °C, e il Lim. Δ PdR vuole allora un'umidità
+  interna così bassa (~10 %) che il PdR parte già nella preparazione. È la stessa ragione per cui il dominio Q e la Classe B
+  escludono la coppia (`dominio.GRUPPI_B`).
