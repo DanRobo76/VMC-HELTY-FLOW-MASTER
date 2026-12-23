@@ -105,7 +105,7 @@ REGOLE_Q = {
                      'velocita\' memorizzata e mantenuta, anche 0'),
     'RQ_inq_a1': ('E6, E7 [NOTA 1], A27, decisione 1, QC6', 'Inquinanti sotto: Velocita\' 0 -> riavvio a 1 dopo 8 s, '
                   'fine 0; un\'altra velocita\' memorizzata e mantenuta; partiti da 0, Velocita\' 1 con la VMC gia\' a 1 '
-                  'non cambia nulla'),
+                  '(o con il comando d\'avvio degli Inquinanti in viaggio o non ancora letto, giro 23) non cambia nulla'),
     'RQ_qq4': ('A21 N.B., domanda QQ4', 'lettura B di QQ4: il tasto con la velocita\' dell\'allerta sopra vale come '
                'scelta dell\'Umidita\' sotto'),
     'RQ_persa': ('A27 N.B., decisioni 3 e 6, conferma C3', 'una scelta dall\'App va persa solo se dura meno di 1 s, se e\' '
@@ -265,6 +265,16 @@ def fine_a1(caso, F, r, scelta, fase, t_c, da_a2):
             return [(1, 1, [S.lettura('QQ2', 'A')], 'RQ_inq_a1'), (1, 0, ['QQ2'], 'RQ_inq_a1')]
         if F.vel_a(t_c, prima=True) == 1:
             return [(1, 0, [], 'RQ_inq_a1')]          # VMC gia' a 1: non cambia nulla (decisioni.md Q4, punto 6)
+        if fase in ('prima', 'attesa_avvio') and t_c > tempi(caso)[0] + EPS:
+            # giro 23 (g23-c, DQ6): scelta dopo il comando d'avvio degli Inquinanti partiti da 0 e prima dei comandi di
+            # A2, con la VMC non ancora a 1 (comando d'avvio in viaggio o eseguito e non ancora letto): come la Classe A
+            # (modello._durante, R_P6_vel1, anche con il comando dell'allerta in viaggio) e la Classe C (QC6 solo con la
+            # VMC a un'altra velocita' per una scelta o un riavvio): E6 + decisione Q4 (punto 6) «SCEGLIERE VELOCITA' 1
+            # CON LA VMC GIA' A VELOCITA' 1 (ALLERTA PARTITA DA VELOCITA' 0) NON CAMBIA NULLA», A27 N.B. «UNA VELOCITA'
+            # SCELTA MENTRE UN COMANDO DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO LA VMC NON VIENE CANCELLATA: QUANDO IL
+            # COMANDO E' ARRIVATO LA SCELTA VIENE RIMANDATA» (la Velocita' 1 rimandata e' quella che la VMC ha gia'),
+            # C6/D6 «A FINE ALLERTA: RIPRISTINO DELLA VELOCITA' IN USO»: a fine A2 e a fine Inquinanti come senza A2
+            return [(1, 0, [], 'RQ_inq_a1')]
         # QC6: Velocita' 1 con gli Inquinanti partiti da 0 e la VMC a un'altra velocita' (ripristino in viaggio)
         return [(1, 1, [S.lettura('QC6', 'A')], 'RQ_inq_a1'), (1, 0, ['QC6'], 'RQ_inq_a1')]
     return [(r, r, [], 'RQ_inq_a1')]
