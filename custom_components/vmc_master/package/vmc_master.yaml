@@ -5522,39 +5522,39 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare DIFFERENZA DI TEMPERATURA ############################
 
-  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 231 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 399 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 233 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 399 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia VMC Sensori Int. Δ Temp. > 23 [°C] ?"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 32 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 54 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 33 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 54 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 0 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 31 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 55 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 32 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 55 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 1 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 31 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 53 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 32 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 53 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 2 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 31 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 53 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 32 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 53 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 3 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
     
-  vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 31 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 53 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore:                 # [CONFIGURAZIONE, 32 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 53 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità 4 Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore:  # [CONFIGURAZIONE, 31 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 53 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore:  # [CONFIGURAZIONE, 32 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 53 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità Iperventilazione Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore:          # [CONFIGURAZIONE, 31 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 53 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore:          # [CONFIGURAZIONE, 32 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 53 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità Notturna Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore:       # [CONFIGURAZIONE, 31 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 53 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore:       # [CONFIGURAZIONE, 32 RICHIAMI] [INTERFACCIA, 12 RICHIAMI] [AUTOMAZIONE, 53 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia Velocità Free Cool./Heat. Diff. Temp. Int-Est > 23 [°C]"
     icon: mdi:memory        
 
@@ -36907,6 +36907,10 @@ automation:
       cancellata prima che l'allerta la vedesse) il Rimando la segna per l'allerta, che la memorizza come una velocità
       scelta, dopo la sua attesa, senza mandarla alla VMC; se intanto inizia il Congelamento (o il Δ Temp. dopo il Lim.
       Δ PdR) la segna per la nuova allerta. Smette di rimandare la scelta anche se inizia il Congelamento o il Δ Temp.
+      La Velocità 1 scelta prima dell'inizio del Δ Temp. (anche nell'attesa del suo avvio) e cancellata da un comando in
+      viaggio è la velocità in uso all'inizio dell'allerta: diventa subito la memoria del Δ Temp., anche con la VMC non
+      ancora alla Velocità 1, e a fine allerta la VMC torna alla Velocità 1; scelta nello stesso decimo di secondo
+      dell'inizio o dopo non cambia la memoria.
       La Velocità 0 scelta durante il Congelamento, anche nello stesso decimo di secondo in cui inizia, non si segna per
       l'allerta e non si rimanda a fine allerta: non cambia nulla, anche quando la VMC lenta non l'ha ancora eseguita
       alla fine dell'attesa del comando di prima.
@@ -37548,7 +37552,7 @@ automation:
           and states('input_text.vmc_master_ultima_scelta_utente') == trigger.to_state.state
           and not interruttore_spento_dopo_la_scelta }}
       - variables:
-          allerta: >-
+          allerta: >-                                                        # 10.3.15 GIRO 25 (G25-D): Δ TEMP. ANCHE CON LA VELOCITA' 1 SCELTA PRIMA DELL'INIZIO DEL Δ TEMP. E LA VMC NON ANCORA ALLA VELOCITA' 1 (COMANDO DEL Δ TEMP. IN VIAGGIO): PRIMA SI RIMANDAVA COME UNA SCELTA NORMALE E A FINE ALLERTA TORNAVA LA VELOCITA' PORTATA DAL COMANDO IN VIAGGIO ALLA SCELTA
             {%- set letta = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -%}
             {%- set fase = states('input_number.vmc_master_fase_riallineamento_al_riavvio') | float(0) -%}
             {%- set te = states('sensor.vmc_master_temp_esterna_status') | float(0) -%}
@@ -37568,7 +37572,10 @@ automation:
                   or (now() - states.sensor.vmc_master_delta_temp_verifica_soglia.last_changed).total_seconds()
                   >= states('input_number.vmc_master_attesa_delta_avvio') | int(4)) and not ns.congelamento
                   and comune and (fase == 0 or fase >= 2) -%}
-              {{ 'delta' if letta == '00001' or (letta == '00000' and allerta_scelta == 'pdr') else '' }}
+              {%- set inizio_delta = states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia -%}
+              {{ 'delta' if letta == '00001' or (letta == '00000' and allerta_scelta == 'pdr')
+              or (indice == 1 and inizio_delta is not none and inizio_delta.state == 'on'
+              and ((as_timestamp(inizio_delta.last_changed, 0) | round(1)) - ts_scelta) | round(1) > 0) else '' }}
             {%- elif states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia l'impiego"
                   and is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', 'on')
                   and is_state('input_boolean.vmc_master_spia_co2_o_voc', 'off')
@@ -37581,6 +37588,38 @@ automation:
             {{ {'congelamento': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_congelamento',
             'delta': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_delta_temp_verifica_soglia_valore',
             'pdr': 'input_boolean.vmc_master_spia_velocita_' ~ chiave ~ '_un_solo_avvio'}.get(allerta, '') }}
+      - alias: >-
+          Velocità 1 (la velocità del Δ Temp.) scelta prima dell'inizio del Δ Temp. (anche nell'attesa del suo avvio) e
+          cancellata da un comando dell'automazione ancora in viaggio verso la VMC, con il Δ Temp. in corso e un'altra
+          velocità memorizzata (la velocità letta all'inizio, portata dal comando in viaggio) -> la Velocità 1 è la
+          velocità in uso all'inizio dell'allerta: diventa subito la memoria del Δ Temp. (nessun trigger di memoria del Δ
+          Temp. prende la Velocità 1, che scelta durante l'allerta non cambia la memoria) e il ripristino di fine allerta
+          la rimanda alla VMC; niente da rimandare ora, la VMC va comunque alla Velocità 1 del Δ Temp. (la memoria nuova
+          si accende prima di spegnere le altre). Non la Velocità 1 scelta nello stesso decimo di secondo dell'inizio o
+          dopo: vale come scelta durante l'allerta e non cambia la memoria [Foglio Logiche D6 «A FINE ALLERTA:
+          RIPRISTINO DELLA VELOCITA' IN USO», «SCEGLIERE VELOCITA' 1 NON CAMBIA LA MEMORIA», A27 N.B. «UNA VELOCITA'
+          SCELTA MENTRE UN COMANDO DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO LA VMC NON VIENE CANCELLATA: QUANDO IL
+          COMANDO E' ARRIVATO LA SCELTA VIENE RIMANDATA»]
+        if:
+          - condition: template
+            value_template: >-                                                  # 10.3.15 GIRO 25 (G25-D): PRIMA LA VELOCITA' 1 SCELTA PRIMA DELL'INIZIO DEL Δ TEMP. E CANCELLATA DAL COMANDO IN VIAGGIO NON DIVENTAVA MAI LA MEMORIA DEL Δ TEMP. (A FINE ALLERTA TORNAVA LA VELOCITA' PORTATA DAL COMANDO)
+              {%- set inizio_delta = states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia -%}
+              {{ allerta == 'delta' and indice == 1 and not is_state(memoria, 'on') and inizio_delta is not none and inizio_delta.state == 'on'
+              and ((as_timestamp(inizio_delta.last_changed, 0) | round(1)) - ts_scelta) | round(1) > 0 }}
+        then:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore
+          - action: input_boolean.turn_off
+            target:
+              entity_id:
+                - input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore
+                - input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore
+                - input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore
+                - input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore
+                - input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore
+                - input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore
+                - input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore
       - alias: >-
           Congelamento in corso, o Δ Temp. o Lim. Δ Punto di Rugiada in corso con la VMC alla loro velocità (le condizioni
           dei loro trigger di memoria della velocità scelta, lettura esclusa; il Δ Temp. anche con la VMC ancora alla
