@@ -95,6 +95,12 @@ REGOLE_Q = {
                  '[Set Velocità Umidità di Avvio] - TIMING 4 SECONDI ... E A FINE UMIDITA\' TORNA A VELOCITA\' 0»',
                  'Umidita\' partita da 0: velocita\' di avvio -> fine 0; Velocita\' 0 -> riavvio, fine 0; un\'altra '
                  'velocita\' memorizzata e mantenuta'),
+    'RQ_umid0_prima': ('A21 «SE L\'UMIDITA\' HA AVVIATO LA VMC DA VELOCITA\' 0 E SI SCEGLIE VELOCITA\' 0, LA VMC RIPARTE '
+                       'ALLA [Set Velocità Umidità di Avvio] - TIMING 4 SECONDI ... E A FINE UMIDITA\' TORNA A VELOCITA\' '
+                       '0», C6/D6 «A FINE ALLERTA: RIPRISTINO DELLA VELOCITA\' IN USO», F6, E6 (giro 22, punto prima2)',
+                       'Umidita\' partita da 0, Velocita\' 0 scelta durante l\'Umidita\' e riavvio alla velocita\' di avvio '
+                       'gia\' mandato prima del comando d\'avvio di A2: A2 trova e ripristina la velocita\' di avvio (non la '
+                       'Velocita\' 0, QQ1 non si pone); a fine Umidita\' Velocita\' 0'),
     'RQ_umid_moto': ('A21, G7 «SE LA VMC ERA GIA\' IN MOTO: VELOCITA\' 0 MEMORIZZATA»', 'Umidita\' gia\' in moto: ogni '
                      'velocita\' memorizzata e mantenuta, anche 0'),
     'RQ_inq_a1': ('E6, E7 [NOTA 1], A27, decisione 1, QC6', 'Inquinanti sotto: Velocita\' 0 -> riavvio a 1 dopo 8 s, '
@@ -307,6 +313,17 @@ def prevedi(caso, F):
                     r = u1
                 else:
                     fa1 = fine_a1(caso, F, r, scelta, ph, t_c, da_a2)
+                    if (presa and caso['A'] == 'UMID' and caso['s0'] == 0 and c == 0 and ph in ('prima', 'attesa_avvio')):
+                        # giro 22 (punto prima2): riavvio dell'Umidita' (A21, 4 s dalla lettura della Velocita' 0) gia'
+                        # mandato e arrivato prima del comando d'avvio di A2: A2 ripristina la velocita' di avvio in uso
+                        # (C6/D6 «RIPRISTINO DELLA VELOCITA' IN USO»), QQ1 non si pone; riavvio dopo il comando di A2:
+                        # come prima (Velocita' 0 riportata da A2, QQ1); in mezzo valgono le due
+                        t_riav = th + T_RIAV['UMID']
+                        fatto = [(caso['avvio'], 0, [], 'RQ_umid0_prima')]
+                        if t_riav + L + MARG + 1.0 < t2a - EPS:
+                            fa1 = fatto
+                        elif t_riav <= t2a + EPS:
+                            fa1 = fatto + fa1
                 for v1, fin, amb1, reg1 in fa1:
                     t_v1 = max(th, t2e) + L + GIRO + MARG + max(T_RIAV.get(caso['A'], 0.0), 4.0) + 4.0
                     if t_v1 >= t1_off - 0.05:

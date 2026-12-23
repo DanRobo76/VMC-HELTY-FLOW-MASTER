@@ -551,3 +551,29 @@ come la proposta, 4 come la B (DQ3: con la B giusti perche' la velocita' prima d
 Prova prima/dopo di S1 (Umidita' da 0 sotto Δ Temp. e Congelamento, Velocita' Notturna = velocita' di avvio scelta in
 tutte le finestre, 672 casi): sul codice 2f1c081 (prima del giro 19) 320 giusti e 352 sbagliati (tutti Umidita' + Δ
 Temp., velocita' finale 1 invece di 0), su ad45ef2 672 giusti.
+
+## Giro 22 (23-12-2026, g22-d): punto prima2 della Classe Q (DQ5), nessuna domanda nuova
+
+Punto nuovo `prima2` (`dominio_q.py`, proposta di g21-q, rapporto par. 6 punto 1): scelta durante A1 da 12 a 8 s prima
+del comando d'avvio di A2 (41 istanti a passo 0,1 s), con A2 che parte almeno 18 s dopo il comando d'avvio di A1
+(`T2A_PRIMA2`): la Velocita' 0 scelta durante gli Inquinanti fa ripartire la VMC a Velocita' 1 dopo 8 s (A27) prima
+dell'avvio di A2, che parte prima della memoria degli 8 s. 7.872 casi (6 coppie x 32 x 41), 25.344 in tutto; i 17.472
+casi di prima e i loro scenari non cambiano. Nessuna lettera di decisioni gia' prese cambia e nessuna scelta nuova del
+Foglio: i casi prima2 si giudicano con le regole e le domande che c'erano (fase «prima» rispetto ad A2).
+Limite del modello corretto (regola `RQ_umid0_prima`, nessun effetto sui casi di prima: campione di g21-q 4.066 casi e
+756 casi mirati di g20-q con gli stessi esiti): Umidita' partita da 0 e Velocita' 0 scelta prima dell'allerta sopra, con
+il riavvio dell'Umidita' (A21, 4 s dalla lettura) gia' eseguito prima del comando d'avvio dell'allerta sopra: la
+Velocita' 0 non e' riportata dall'allerta sopra e la fine di A1 e' quella della sola Umidita' (A21 «RIAVVIO ALLA
+VELOCITA' DI AVVIO», a fine Umidita' la velocita' in uso prima, C6/D6 «RIPRISTINO DELLA VELOCITA' IN USO», F6, E6);
+QQ1 decide solo se il riavvio cade a ridosso dell'avvio dell'allerta sopra (sui 7.872 casi prima2 QQ1 decide 78 casi
+invece di 644, tutti come la proposta; 274 casi la toccano senza decidere).
+Conti sul codice b0b7e38 (tutti i 7.872 casi prima2): 7.805 giusti, 67 sbagliati, 0 da decidere; i 67 sono il difetto
+DQ5 (Inquinanti CO₂ partiti dalla Velocita' 3, Velocita' 0 dalla finestra Telecomando o dall'App, Δ Temp. sopra: a fine
+Inquinanti 1 invece di 0, A27 e decisione 1): VMC 0,5 s finestra Telecomando 21 (24,0-26,0 s), App 21 (24,0-26,0 s);
+VMC 3,7 s finestra Telecomando 4 (24,0-24,3 s), App 21 (24,0-26,0 s). Sul ramo v10315/g22-d (correzione di DQ5): 7.872 giusti; i grezzi cambiano solo nei 67 casi.
+La classe del difetto va oltre la finestra di prima2: famiglia costruita per DQ5 (g22-d-scratch/fam/dq5e, fuori dal
+dominio: CO₂ + Δ Temp., tempi di prima2, scelta da 18,1 a 23,9 s, Velocita' 0 a passo 0,1 s e 1/3/6 a passo 0,5 s,
+736 casi valutati con questo modello): sulla base 512 giusti e 224 sbagliati (223 DQ5, Inquinanti dalla Velocita' 3),
+sul ramo 735 giusti; resta 1 caso di un difetto diverso (DQ6: Inquinanti partiti da 0, Velocita' 1 dalla finestra
+Telecomando subito dopo il comando d'avvio, Δ Temp. sopra: a fine Inquinanti 1 invece di 0; rapporto di g22-d, punto
+aperto 1). Per contare la classe intera nel controllo completo la finestra di prima2 andrebbe allargata a 18,0-28,0 s.

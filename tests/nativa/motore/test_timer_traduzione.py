@@ -129,8 +129,11 @@ from .traduci_jinja import NonTraducibile
 # la variabile «lettura_ripartenza_black_out» in cima alle azioni); stessi 19 modelli instradati.
 # 10.3.15 giro 16 (g16-u): + 1 da m0499 (la variabile «umidita_partita_in_moto» in cima alle azioni): gli
 # instradati da m0686 si spostano di 1; stessi 19 modelli instradati (stessi testi, verificato con la traduzione).
+# 10.3.15 giro 22 (g22-d, DQ5): + 1 da m0757 (la variabile «ritorno_a_0_da_tenere» della ripresa degli Inquinanti) e
+# + 1 da m0791 (la condizione «not ritorno_a_0_da_tenere» dei 4 rami «Velocità diversa da 0»): gli instradati da
+# m0903 si spostano di 2; stessi 19 modelli instradati (stessi testi, verificato con la traduzione).
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0423", "m0432", "m0436", "m0437", "m0442", "m0444", "m0446",
-              "m0468", "m0485", "m0687", "m0689", "m0903", "m1064", "m1068", "m1248"]
+              "m0468", "m0485", "m0687", "m0689", "m0905", "m1066", "m1070", "m1250"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

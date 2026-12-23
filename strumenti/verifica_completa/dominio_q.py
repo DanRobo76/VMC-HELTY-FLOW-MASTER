@@ -36,7 +36,20 @@ Dominio (esaustivo sulle dimensioni scelte, sulla forma delle Classi B e C):
 Conto: istanti per coppia = 21 x numero dei punti (Congelamento 3, gli altri 5): 63 + 105 + 105 + 105 + 63 + 105 = 546;
 casi = 546 x 2 (s0) x 2 (VMC) x 2 (fonti) x 4 (velocita') = 17.472.
 
-id: Q|<A1>|<A2>|s<s0>|a<avvio>|L<L>|<fonte>|<velocita'>|<istante> (es. Q|UMID|DELTA|s0|a6|L3.7|press|6|82.0);
+Punto prima2 (giro 22, agente g22-d; proposta di g21-q, rapporto par. 6 punto 1, difetto DQ5): la scelta cade durante A1,
+da 12 a 8 s prima del comando d'avvio di A2 (finestra di ±2,0 s a passo 0,1 s intorno a t2a - 10: 41 istanti), cosi'
+una Velocita' 0 scelta con gli Inquinanti in corso fa ripartire la VMC a Velocita' 1 dopo 8 s (A27; l'Umidita' partita da
+0 alla velocita' di avvio dopo 4 s, A21) prima dell'avvio di A2 e A2 parte prima che la memoria degli 8 s (o dei 4 s)
+registri la Velocita' 1 del riavvio. Con i tempi qui sopra la finestra cadrebbe in parte o tutta prima del comando
+d'avvio di A1 (Congelamento 12-16 s, Δ Temp. 16-20 s con gli Inquinanti sotto avviati a 18 s): per contare la classe
+(scelta con A1 gia' ferma alla sua velocita', finestra Telecomando che Home Assistant legge fino a 5 s dopo, VMC lenta)
+nei casi prima2 A2 parte piu' tardi, con il comando d'avvio almeno T2A_PRIMA2 = 18 s dopo quello di A1 (t2_on = max(t1a
++ 6, t1a + 18 - TIMING(A2)); la finestra comincia cosi' almeno 6 s dopo l'avvio di A1, come t2_on nei casi di sopra) e
+tutti gli altri istanti (rientri e fini) seguono come sopra. Casi prima2: 41 x 6 coppie x 32 = 7.872 (id con «|prima2»
+in fondo, indici dopo i 17.472 di sopra). Totale 25.344.
+
+id: Q|<A1>|<A2>|s<s0>|a<avvio>|L<L>|<fonte>|<velocita'>|<istante> (es. Q|UMID|DELTA|s0|a6|L3.7|press|6|82.0); casi
+prima2: Q|<A1>|<A2>|s<s0>|a<avvio>|L<L>|<fonte>|<velocita'>|<istante>|prima2 (es. Q|CO2|DELTA|s3|a2|L0.5|press|0|26.0|prima2);
 sottoclasse: Q/<A1>+<A2>/<punto>. Il modello e' in modello_q.py (le regole cella per cella, le domande QQ1...).
 """
 from __future__ import annotations
@@ -64,6 +77,9 @@ CODA = 25.0
 PASSO = 0.1
 FIN_LARGA = 10          # finestra di ±1,0 s a passo 0,1 s: 21 istanti
 PUNTI = ['avvio2', 'durante2', 'memoria2', 'rientro2', 'fine2']
+PUNTI_TARDI = ['prima2']   # giro 22 (DQ5): A2 piu' tardi (T2A_PRIMA2), scelta 12-8 s prima del suo comando d'avvio
+T2A_PRIMA2 = 18.0          # comando d'avvio di A2 almeno 18 s dopo quello di A1 nei casi prima2
+FIN_PRIMA2 = 20            # finestra di ±2,0 s a passo 0,1 s: 41 istanti
 
 ON = {'CONG': {'te': -19.0}, 'DELTA': {'te': -5.0}, 'PDR': {'ue': 99.0, 'te': 19.5}, 'CO2': {'co2': 1500.0},
       'UMID': {'ui': 80.0}}
@@ -83,14 +99,20 @@ DESCRIZIONE = (
     "(finestra Telecomando / App) con velocità in {0, 1, 3, Notturna} a ogni istante di 0,1 s nelle finestre di ±1 s "
     "intorno all'avvio di A2, 6 s dopo, alla memorizzazione sul rientro, al rientro e al comando di fine di A2. "
     "Copre S1 della simulazione completa (velocità scelta durante la seconda allerta, riportata alla sua fine e "
-    "trattata dalla prima: A21, C6, D6, E6, F6, A27). 17.472 casi.")
+    "trattata dalla prima: A21, C6, D6, E6, F6, A27). 17.472 casi. Punto prima2 (giro 22, DQ5): scelta durante A1, "
+    "da 12 a 8 s prima del comando d'avvio di A2, con A2 che parte almeno 18 s dopo l'avvio di A1 (Velocità 0 e riavvio "
+    "degli Inquinanti a Velocità 1 o dell'Umidità alla velocità di avvio prima dell'avvio di A2, A27, A21): 7.872 casi. "
+    "25.344 casi.")
 
 
-def tempi(A1, A2):
-    """Istanti del caso: t1_on, t1a, t2_on, t2a, t2_off, t2e, t1_off, t1e."""
+def tempi(A1, A2, tardi=False):
+    """Istanti del caso: t1_on, t1a, t2_on, t2a, t2_off, t2e, t1_off, t1e. tardi: casi prima2 (A2 con il comando
+    d'avvio almeno T2A_PRIMA2 dopo quello di A1)."""
     t1_on = T_ON_EV
     t1a = t1_on + M.T_ON[A1]
     t2_on = t1a + 6.0
+    if tardi:
+        t2_on = max(t2_on, t1a + T2A_PRIMA2 - M.T_ON[A2])
     t2a = t2_on + M.T_ON[A2]
     t2_off = t2a + DOPO_A2 + T_MEM[A2]
     t2e = t2_off + M.T_OFF[A2]
@@ -111,10 +133,23 @@ def punti(A1, A2):
     return [(p, round(k, 1)) for p, k in out]
 
 
+def punti_tardi(A1, A2):
+    """Punti dei casi prima2 (A2 piu' tardi): prima2 = 10 s prima del comando d'avvio di A2 (finestra ±2,0 s)."""
+    t2a = tempi(A1, A2, tardi=True)[3]
+    return [('prima2', round(t2a - 10.0, 1))]
+
+
 def _istanti(A1, A2):
     out = []
     for p, k in punti(A1, A2):
         out += [(p, round(k + j * PASSO, 1)) for j in range(-FIN_LARGA, FIN_LARGA + 1)]
+    return out
+
+
+def _istanti_tardi(A1, A2):
+    out = []
+    for p, k in punti_tardi(A1, A2):
+        out += [(p, round(k + j * PASSO, 1)) for j in range(-FIN_PRIMA2, FIN_PRIMA2 + 1)]
     return out
 
 
@@ -136,11 +171,17 @@ def _blocchi():
 
 _BLOCCHI = _blocchi()
 _IST = {k: _istanti(*k) for k in COPPIE}
+_IST2 = {k: _istanti_tardi(*k) for k in COPPIE}     # casi prima2 (giro 22), dopo i 17.472
 _INI = []
 _acc = 0
 for _b in _BLOCCHI:
     _INI.append(_acc)
     _acc += len(_IST[(_b[0], _b[1])])
+_TOT1 = _acc
+_INI2 = []
+for _b in _BLOCCHI:
+    _INI2.append(_acc)
+    _acc += len(_IST2[(_b[0], _b[1])])
 _TOT = _acc
 _PER_CHIAVE = {b: i for i, b in enumerate(_BLOCCHI)}
 
@@ -149,20 +190,22 @@ def conta():
     return _TOT
 
 
-def _id(A1, A2, s0, L, f, c, t):
-    return f'Q|{A1}|{A2}|s{s0}|a{_avvio(A1, A2)}|L{L}|{f}|{c}|{t:.1f}'
+def _id(A1, A2, s0, L, f, c, t, tardi=False):
+    return f'Q|{A1}|{A2}|s{s0}|a{_avvio(A1, A2)}|L{L}|{f}|{c}|{t:.1f}' + ('|prima2' if tardi else '')
 
 
 def caso(i):
     if not 0 <= i < _TOT:
         raise IndexError(i)
-    b = bisect.bisect_right(_INI, i) - 1
+    tardi = i >= _TOT1
+    ini, ist = (_INI2, _IST2) if tardi else (_INI, _IST)
+    b = bisect.bisect_right(ini, i) - 1
     A1, A2, s0, L, f, c = _BLOCCHI[b]
-    p, t_c = _IST[(A1, A2)][i - _INI[b]]
-    t1_on, t1a, t2_on, t2a, t2_off, t2e, t1_off, t1e = tempi(A1, A2)
+    p, t_c = ist[(A1, A2)][i - ini[b]]
+    t1_on, t1a, t2_on, t2a, t2_off, t2e, t1_off, t1e = tempi(A1, A2, tardi)
     x = dict(classe='Q', A=A1, A2=A2, s0=s0, avvio=_avvio(A1, A2), L=L, punto=p, t_on=t1_on, t_off=t1_off,
              t2_on=t2_on, t2_off=t2_off, src=f, c=c, t_c=t_c)
-    x['id'] = _id(A1, A2, s0, L, f, c, t_c)
+    x['id'] = _id(A1, A2, s0, L, f, c, t_c, tardi)
     x['end'] = round(t1e + DOPO + CODA, 1)
     x['n'] = i
     return x
@@ -170,18 +213,20 @@ def caso(i):
 
 def indice(id_caso):
     p = id_caso.split('|')
-    if len(p) != 9 or p[0] != 'Q':
+    tardi = len(p) == 10 and p[9] == 'prima2'
+    if not (len(p) == 9 or tardi) or p[0] != 'Q':
         raise KeyError(id_caso)
     A1, A2, s0, L, f, c, t = p[1], p[2], int(p[3][1:]), float(p[5][1:]), p[6], int(p[7]), round(float(p[8]), 1)
     b = _PER_CHIAVE.get((A1, A2, s0, L, f, c))
     if b is None or int(p[4][1:]) != _avvio(A1, A2):
         raise KeyError(id_caso)
-    ist = [x[1] for x in _IST[(A1, A2)]]
+    ini, ist = (_INI2, _IST2) if tardi else (_INI, _IST)
+    ist = [x[1] for x in ist[(A1, A2)]]
     try:
         k = ist.index(t)
     except ValueError:
         raise KeyError(id_caso) from None
-    return _INI[b] + k
+    return ini[b] + k
 
 
 def caso_da_id(id_caso):

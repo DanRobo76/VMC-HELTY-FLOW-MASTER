@@ -23,12 +23,12 @@ from .motore_01 import (
     k0459, k0460, k0461, k0462, k0463, k0464, k0465, k0466, k0467, k0468,
     k0469, k0470, k0471, k0472, k0473, k0474, k0475, k0476, k0477, k0478,
     k0479, k0480, k0481, k0482, k0483, k0484, k0485, k0486, k0487, k0488,
-    k0489, k0490, k0491, k0492, k0493, k0494, k0495, k0497, k0498, k0499,
+    k0489, k0490, k0491, k0492, k0493, k0494, k0495, k0496, k0498, k0499,
     k0500, k0501, k0502, k0503, k0504, k0505, k0506, k0507, k0508, k0509,
-    k0514,
+    k0510, k0515,
 )
 from .motore_05 import (
-    s0966, s0967, s0968, s0976, s0984,
+    s0967, s0968, s0969, s0970, s0971, s0972, s0980, s0988,
 )
 
 
@@ -2054,7 +2054,7 @@ async def s0845(r):
 async def s0846(r):
     # automazione Automazione VMC Master > 10 choose 135
     c, V = r.c, r.V
-    r.variabili({'attesa_dalla_scelta': Modello(M.m0756)}, alias="Velocità 0 scelta dall'utente dopo il ritorno della VMC ON-Line o lo spegnimento delle spie del Black-Out (l'evento da cui la logica Inquinanti in corso riparte dopo 8 Secondi) e meno di 8 Secondi fa: secondi che mancano agli 8 Secondi contati dalla scelta (0: nessuna attesa) [Foglio Logiche A23 «CON UN'ALLERTA IN CORSO LA SCELTA E' GESTITA SUBITO DALL'ALLERTA, CON IL SUO TIMING DALLA SCELTA», E6]")
+    r.variabili({'attesa_dalla_scelta': Modello(M.m0756), 'ritorno_a_0_da_tenere': Modello(M.m0757)}, alias="Velocità 0 scelta dall'utente dopo il ritorno della VMC ON-Line o lo spegnimento delle spie del Black-Out (l'evento da cui la logica Inquinanti in corso riparte dopo 8 Secondi) e meno di 8 Secondi fa: secondi che mancano agli 8 Secondi contati dalla scelta (0: nessuna attesa) [Foglio Logiche A23 «CON UN'ALLERTA IN CORSO LA SCELTA E' GESTITA SUBITO DALL'ALLERTA, CON IL SUO TIMING DALLA SCELTA», E6]; Inquinanti già in corso con «Partenza e Ritorno a Velocità 0» accesa e la VMC a Velocità 1 (la velocità degli Inquinanti, ripristinata dall'allerta finita o letta al ritorno della VMC ON-Line): la ripresa non è una partenza con la VMC in moto e il ritorno a Velocità 0 resta [Foglio Logiche A27 «GLI INQUINANTI ANCORA PRESENTI, CHE RIAVVIANO A VELOCITA' 1 (TIMING 8 SECONDI) LA VMC FERMATA A VELOCITA' 0», C6/D6 «A FINE ALLERTA: RIPRISTINO DELLA VELOCITA' IN USO», E7 NOTA 1; decisione del proprietario 1]")
     r.verifica()
     if r.prova((k0455, )):
         await r.sotto(s0847)
@@ -2082,24 +2082,24 @@ async def s0846(r):
         await r.sotto(s0895)
     elif r.prova((k0486, )):
         await r.sotto(s0900)
-    elif r.prova((k0487, )):
-        await r.sotto(s0905)
     elif r.prova((k0488, )):
-        await r.sotto(s0906)
+        await r.sotto(s0905)
     elif r.prova((k0489, )):
         await r.sotto(s0907)
-    elif r.prova((k0491, )):
-        await r.sotto(s0908)
-    elif r.prova((k0492, k0493, )):
-        await r.sotto(s0910)
-    elif r.prova((k0495, k0493, )):
-        await r.sotto(s0915)
+    elif r.prova((k0490, )):
+        await r.sotto(s0909)
+    elif r.prova((k0492, )):
+        await r.sotto(s0911)
+    elif r.prova((k0493, k0494, )):
+        await r.sotto(s0914)
+    elif r.prova((k0496, k0494, )):
+        await r.sotto(s0919)
 
 
 async def s0847(r):
     # automazione Automazione VMC Master > 10 choose 135 > 1 then
     c, V = r.c, r.V
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0757), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0758), 'milliseconds': 0})
     if not r.passo_condizione(k0454, 'template'):
         return
 
@@ -2593,50 +2593,82 @@ async def s0904(r):
 async def s0905(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 8
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')]})
+    r.verifica()
+    if r.prova((k0487, )):
+        await r.sotto(s0906)
 
 
 async def s0906(r):
-    # automazione Automazione VMC Master > 10 choose 135 > 5 choose 9
+    # automazione Automazione VMC Master > 10 choose 135 > 5 choose 8 > 0 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')]})
 
 
 async def s0907(r):
-    # automazione Automazione VMC Master > 10 choose 135 > 5 choose 10
+    # automazione Automazione VMC Master > 10 choose 135 > 5 choose 9
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')]})
+    r.verifica()
+    if r.prova((k0487, )):
+        await r.sotto(s0908)
 
 
 async def s0908(r):
-    # automazione Automazione VMC Master > 10 choose 135 > 5 choose 11
+    # automazione Automazione VMC Master > 10 choose 135 > 5 choose 9 > 0 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')]})
-    r.verifica()
-    if r.prova((k0490, )):
-        await r.sotto(s0909)
 
 
 async def s0909(r):
+    # automazione Automazione VMC Master > 10 choose 135 > 5 choose 10
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0487, )):
+        await r.sotto(s0910)
+
+
+async def s0910(r):
+    # automazione Automazione VMC Master > 10 choose 135 > 5 choose 10 > 0 then
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')]})
+
+
+async def s0911(r):
+    # automazione Automazione VMC Master > 10 choose 135 > 5 choose 11
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0487, )):
+        await r.sotto(s0912)
+    r.verifica()
+    if r.prova((k0491, )):
+        await r.sotto(s0913)
+
+
+async def s0912(r):
+    # automazione Automazione VMC Master > 10 choose 135 > 5 choose 11 > 0 then
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0')]})
+
+
+async def s0913(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 11 > 1 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
 
 
-async def s0910(r):
+async def s0914(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 12
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma; la Velocità 0 anche se scelta nello stesso decimo di secondo del comando, poi la VMC resta a Velocità 0 e valgono le regole della Velocità 0 scelta durante l'allerta) [Foglio Logiche A21, A27]")
     r.verifica()
-    await r.ripeti_finche(s0911, (k0458, ))
+    await r.ripeti_finche(s0915, (k0458, ))
     r.verifica()
     if r.prova((k0459, )):
-        await r.sotto(s0913)
+        await r.sotto(s0917)
     else:
-        await r.sotto(s0914)
+        await r.sotto(s0918)
 
 
-async def s0911(r):
+async def s0915(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 12 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0448), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
@@ -2644,46 +2676,46 @@ async def s0911(r):
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0081, )):
-        await r.sotto(s0912)
+        await r.sotto(s0916)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0455), 'milliseconds': 0})
 
 
-async def s0912(r):
+async def s0916(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 12 > 1 repeat > 3 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s0913(r):
+async def s0917(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 12 > 2 then
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': Modello(M.m0564)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
-async def s0914(r):
+async def s0918(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 12 > 2 else
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
 
 
-async def s0915(r):
+async def s0919(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 13
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma; la Velocità 0 anche se scelta nello stesso decimo di secondo del comando, poi la VMC resta a Velocità 0 e valgono le regole della Velocità 0 scelta durante l'allerta) [Foglio Logiche A21, A27]")
     r.verifica()
-    await r.ripeti_finche(s0916, (k0458, ))
+    await r.ripeti_finche(s0920, (k0458, ))
     r.verifica()
     if r.prova((k0459, )):
-        await r.sotto(s0918)
+        await r.sotto(s0922)
     else:
-        await r.sotto(s0919)
+        await r.sotto(s0923)
     r.verifica()
-    if r.prova((k0494, )):
-        await r.sotto(s0920)
+    if r.prova((k0495, )):
+        await r.sotto(s0924)
 
 
-async def s0916(r):
+async def s0920(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 13 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0448), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
@@ -2692,126 +2724,126 @@ async def s0916(r):
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0081, )):
-        await r.sotto(s0917)
+        await r.sotto(s0921)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0455), 'milliseconds': 0})
 
 
-async def s0917(r):
+async def s0921(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 13 > 1 repeat > 4 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s0918(r):
+async def s0922(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 13 > 2 then
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': Modello(M.m0564)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
-async def s0919(r):
+async def s0923(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 13 > 2 else
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
 
 
-async def s0920(r):
+async def s0924(r):
     # automazione Automazione VMC Master > 10 choose 135 > 5 choose 13 > 3 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', None, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
 
 
-async def s0921(r):
+async def s0925(r):
     # automazione Automazione VMC Master > 10 choose 136
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc')]})
-    r.variabili({'tasto_mai_letto_inquinanti': Modello(M.m0799)}, alias="Tasto della finestra Telecomando premuto durante l'allerta Inquinanti, dopo la memoria dell'allerta, o nell'attesa della fine, e mai letto dopo l'invio (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità che l'allerta tiene (riportata lì dal telecomando della VMC prima della lettura: Home Assistant non lo vede): con l'allerta partita da VMC ferma (memoria della ripresa a Velocità 0) la Velocità 1, e il tasto di una velocità diversa da 0 e 1; altrimenti la velocità memorizzata (quella in uso all'avvio o una velocità scelta e memorizzata; non la Velocità 1 o la Free Cool./Heat. con la Free Cool./Heat. sospesa o la Velocità 1 imposta da un altro ramo), e il tasto di ogni altra velocità, anche la Velocità 0 (decisione del proprietario del 16-12-2026, punto 13: la stessa regola per tutte le allerte); con l'allerta partita da VMC ferma anche il tasto della Velocità 1 premuto durante l'allerta subito dopo il tasto di un'altra velocità (anche la Velocità 0), mai letti tutti e due perché la VMC li esegue fra due letture (non nell'attesa della fine, dove la Velocità 1 scelta resta già senza un comando, passo qui sotto; lo stesso controllo dei tasti in viaggio del Punto QC6, scelta A, variabile «qc6» delle variabili dell'automazione: la Velocità 1 con la VMC a un'altra velocità è una velocità cambiata, memorizzata e mantenuta anche a fine allerta; con «qc6» = 'B' questo caso non c'è) [Foglio Logiche E6, E7 NOTA 1] (vuota: nessun tasto da tenere)")
+    r.variabili({'tasto_mai_letto_inquinanti': Modello(M.m0801)}, alias="Tasto della finestra Telecomando premuto durante l'allerta Inquinanti, dopo la memoria dell'allerta, o nell'attesa della fine, e mai letto dopo l'invio (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità che l'allerta tiene (riportata lì dal telecomando della VMC prima della lettura: Home Assistant non lo vede): con l'allerta partita da VMC ferma (memoria della ripresa a Velocità 0) la Velocità 1, e il tasto di una velocità diversa da 0 e 1; altrimenti la velocità memorizzata (quella in uso all'avvio o una velocità scelta e memorizzata; non la Velocità 1 o la Free Cool./Heat. con la Free Cool./Heat. sospesa o la Velocità 1 imposta da un altro ramo), e il tasto di ogni altra velocità, anche la Velocità 0 (decisione del proprietario del 16-12-2026, punto 13: la stessa regola per tutte le allerte); con l'allerta partita da VMC ferma anche il tasto della Velocità 1 premuto durante l'allerta subito dopo il tasto di un'altra velocità (anche la Velocità 0), mai letti tutti e due perché la VMC li esegue fra due letture (non nell'attesa della fine, dove la Velocità 1 scelta resta già senza un comando, passo qui sotto; lo stesso controllo dei tasti in viaggio del Punto QC6, scelta A, variabile «qc6» delle variabili dell'automazione: la Velocità 1 con la VMC a un'altra velocità è una velocità cambiata, memorizzata e mantenuta anche a fine allerta; con «qc6» = 'B' questo caso non c'è) [Foglio Logiche E6, E7 NOTA 1] (vuota: nessun tasto da tenere)")
     r.verifica()
-    if r.prova((k0497, )):
-        await r.sotto(s0922)
-    r.variabili({'vel_fine_inquinanti': Modello(M.m0001), 'velocita_1_scelta_nell_attesa': Modello(M.m0803), 'vel_ripristino_inquinanti': Modello(M.m0804), 'scelta_nell_attesa': Modello(M.m0805)}, alias="Velocità letta a fine allerta Inquinanti e velocità che il ripristino qui sotto rimanderebbe (stesso ordine delle opzioni; Free Cooling per la Free Cool./Heat. memorizzata con le spie «per programmazione» spente; vuota per la Free Cool./Heat. sospesa da un'allerta, che ha la sua ripresa, e quando nessuna opzione vale)")
-    r.verifica()
-    if r.prova((k0500, )):
-        await r.sotto(s0923)
-    r.verifica()
-    if r.prova((k0503, )):
+    if r.prova((k0498, )):
         await r.sotto(s0926)
-    elif r.prova((k0504, )):
-        await r.sotto(s0936)
+    r.variabili({'vel_fine_inquinanti': Modello(M.m0001), 'velocita_1_scelta_nell_attesa': Modello(M.m0805), 'vel_ripristino_inquinanti': Modello(M.m0806), 'scelta_nell_attesa': Modello(M.m0807)}, alias="Velocità letta a fine allerta Inquinanti e velocità che il ripristino qui sotto rimanderebbe (stesso ordine delle opzioni; Free Cooling per la Free Cool./Heat. memorizzata con le spie «per programmazione» spente; vuota per la Free Cool./Heat. sospesa da un'allerta, che ha la sua ripresa, e quando nessuna opzione vale)")
+    r.verifica()
+    if r.prova((k0501, )):
+        await r.sotto(s0927)
+    r.verifica()
+    if r.prova((k0504, )):
+        await r.sotto(s0930)
     elif r.prova((k0505, )):
-        await r.sotto(s0944)
+        await r.sotto(s0940)
     elif r.prova((k0506, )):
-        await r.sotto(s0952)
+        await r.sotto(s0948)
     elif r.prova((k0507, )):
-        await r.sotto(s0960)
+        await r.sotto(s0956)
     elif r.prova((k0508, )):
-        await r.sotto(s0968)
+        await r.sotto(s0964)
     elif r.prova((k0509, )):
-        await r.sotto(s0976)
-    elif r.prova((k0514, )):
-        await r.sotto(s0984)
+        await r.sotto(s0972)
+    elif r.prova((k0510, )):
+        await r.sotto(s0980)
+    elif r.prova((k0515, )):
+        await r.sotto(s0988)
 
 
-async def s0922(r):
+async def s0926(r):
     # automazione Automazione VMC Master > 10 choose 136 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m0800)})
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0801)})
+    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m0802)})
+    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0803)})
 
 
-async def s0923(r):
+async def s0927(r):
     # automazione Automazione VMC Master > 10 choose 136 > 4 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
-    if r.prova((k0498, )):
-        await r.sotto(s0924)
-    r.verifica()
     if r.prova((k0499, )):
-        await r.sotto(s0925)
+        await r.sotto(s0928)
+    r.verifica()
+    if r.prova((k0500, )):
+        await r.sotto(s0929)
     r.verifica()
     raise Ferma("Velocità scelta dall'utente durante l'attesa della fine dell'allerta Inquinanti mantenuta")
 
 
-async def s0924(r):
+async def s0928(r):
     # automazione Automazione VMC Master > 10 choose 136 > 4 then > 1 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
 
 
-async def s0925(r):
+async def s0929(r):
     # automazione Automazione VMC Master > 10 choose 136 > 4 then > 2 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
 
 
-async def s0926(r):
+async def s0930(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 0
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0286, )):
-        await r.sotto(s0927)
+        await r.sotto(s0931)
     elif r.prova((k0287, )):
-        await r.sotto(s0933)
+        await r.sotto(s0937)
 
 
-async def s0927(r):
+async def s0931(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 0 > 0 choose 0
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0928, (k0232, ))
+    await r.ripeti_finche(s0932, (k0232, ))
     r.verifica()
     if r.prova((k0233, )):
-        await r.sotto(s0930)
+        await r.sotto(s0934)
     else:
-        await r.sotto(s0931)
+        await r.sotto(s0935)
     r.verifica()
     if r.prova((k0234, )):
-        await r.sotto(s0932)
+        await r.sotto(s0936)
 
 
-async def s0928(r):
+async def s0932(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 0 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0448), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
@@ -2820,89 +2852,89 @@ async def s0928(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]})
     r.verifica()
     if r.prova((k0081, )):
-        await r.sotto(s0929)
+        await r.sotto(s0933)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0455), 'milliseconds': 0})
 
 
-async def s0929(r):
+async def s0933(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 0 > 0 choose 0 > 1 repeat > 4 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s0930(r):
+async def s0934(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 0 > 0 choose 0 > 2 then
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': Modello(M.m0536)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
-async def s0931(r):
+async def s0935(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 0 > 0 choose 0 > 2 else
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
 
 
-async def s0932(r):
+async def s0936(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 0 > 0 choose 0 > 3 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1'), c.N('binary_sensor.vmc_master_spia_velocita_2'), c.N('binary_sensor.vmc_master_spia_velocita_3'), c.N('binary_sensor.vmc_master_spia_velocita_4'), c.N('binary_sensor.vmc_master_spia_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling')]})
 
 
-async def s0933(r):
+async def s0937(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 0 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
     r.verifica()
-    if r.prova((k0501, )):
-        await r.sotto(s0934)
-    r.verifica()
     if r.prova((k0502, )):
-        await r.sotto(s0935)
+        await r.sotto(s0938)
+    r.verifica()
+    if r.prova((k0503, )):
+        await r.sotto(s0939)
 
 
-async def s0934(r):
+async def s0938(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 0 > 0 choose 1 > 1 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore')]})
 
 
-async def s0935(r):
+async def s0939(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 0 > 0 choose 1 > 2 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_congelamento')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_congelamento')]})
 
 
-async def s0936(r):
+async def s0940(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 1
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0286, )):
-        await r.sotto(s0937)
+        await r.sotto(s0941)
     elif r.prova((k0287, )):
-        await r.sotto(s0943)
+        await r.sotto(s0947)
 
 
-async def s0937(r):
+async def s0941(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 1 > 0 choose 0
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0938, (k0199, ))
+    await r.ripeti_finche(s0942, (k0199, ))
     r.verifica()
     if r.prova((k0200, )):
-        await r.sotto(s0940)
+        await r.sotto(s0944)
     else:
-        await r.sotto(s0941)
+        await r.sotto(s0945)
     r.verifica()
     if r.prova((k0240, )):
-        await r.sotto(s0942)
+        await r.sotto(s0946)
 
 
-async def s0938(r):
+async def s0942(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 1 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0448), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
@@ -2910,69 +2942,69 @@ async def s0938(r):
     await r.servizio(c.N('shell_command.vmc_master_velocita_1'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0081, )):
-        await r.sotto(s0939)
+        await r.sotto(s0943)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0455), 'milliseconds': 0})
 
 
-async def s0939(r):
+async def s0943(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 1 > 0 choose 0 > 1 repeat > 3 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s0940(r):
+async def s0944(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 1 > 0 choose 0 > 2 then
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': Modello(M.m0564)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
-async def s0941(r):
+async def s0945(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 1 > 0 choose 0 > 2 else
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
 
 
-async def s0942(r):
+async def s0946(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 1 > 0 choose 0 > 3 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_2'), c.N('binary_sensor.vmc_master_spia_velocita_3'), c.N('binary_sensor.vmc_master_spia_velocita_4'), c.N('binary_sensor.vmc_master_spia_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling')]})
 
 
-async def s0943(r):
+async def s0947(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 1 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
 
 
-async def s0944(r):
+async def s0948(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 2
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0286, )):
-        await r.sotto(s0945)
+        await r.sotto(s0949)
     elif r.prova((k0287, )):
-        await r.sotto(s0951)
+        await r.sotto(s0955)
 
 
-async def s0945(r):
+async def s0949(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 2 > 0 choose 0
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0946, (k0206, ))
+    await r.ripeti_finche(s0950, (k0206, ))
     r.verifica()
     if r.prova((k0207, )):
-        await r.sotto(s0948)
+        await r.sotto(s0952)
     else:
-        await r.sotto(s0949)
+        await r.sotto(s0953)
     r.verifica()
     if r.prova((k0244, )):
-        await r.sotto(s0950)
+        await r.sotto(s0954)
 
 
-async def s0946(r):
+async def s0950(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 2 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0448), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
@@ -2980,69 +3012,69 @@ async def s0946(r):
     await r.servizio(c.N('shell_command.vmc_master_velocita_2'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0081, )):
-        await r.sotto(s0947)
+        await r.sotto(s0951)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0455), 'milliseconds': 0})
 
 
-async def s0947(r):
+async def s0951(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 2 > 0 choose 0 > 1 repeat > 3 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s0948(r):
+async def s0952(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 2 > 0 choose 0 > 2 then
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': Modello(M.m0571)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
-async def s0949(r):
+async def s0953(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 2 > 0 choose 0 > 2 else
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
 
 
-async def s0950(r):
+async def s0954(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 2 > 0 choose 0 > 3 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_2')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1'), c.N('binary_sensor.vmc_master_spia_velocita_3'), c.N('binary_sensor.vmc_master_spia_velocita_4'), c.N('binary_sensor.vmc_master_spia_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling')]})
 
 
-async def s0951(r):
+async def s0955(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 2 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc')]})
 
 
-async def s0952(r):
+async def s0956(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 3
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0286, )):
-        await r.sotto(s0953)
+        await r.sotto(s0957)
     elif r.prova((k0287, )):
-        await r.sotto(s0959)
+        await r.sotto(s0963)
 
 
-async def s0953(r):
+async def s0957(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 3 > 0 choose 0
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0954, (k0209, ))
+    await r.ripeti_finche(s0958, (k0209, ))
     r.verifica()
     if r.prova((k0210, )):
-        await r.sotto(s0956)
+        await r.sotto(s0960)
     else:
-        await r.sotto(s0957)
+        await r.sotto(s0961)
     r.verifica()
     if r.prova((k0247, )):
-        await r.sotto(s0958)
+        await r.sotto(s0962)
 
 
-async def s0954(r):
+async def s0958(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 3 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0448), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
@@ -3050,69 +3082,69 @@ async def s0954(r):
     await r.servizio(c.N('shell_command.vmc_master_velocita_3'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0081, )):
-        await r.sotto(s0955)
+        await r.sotto(s0959)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0455), 'milliseconds': 0})
 
 
-async def s0955(r):
+async def s0959(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 3 > 0 choose 0 > 1 repeat > 3 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s0956(r):
+async def s0960(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 3 > 0 choose 0 > 2 then
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': Modello(M.m0574)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
-async def s0957(r):
+async def s0961(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 3 > 0 choose 0 > 2 else
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
 
 
-async def s0958(r):
+async def s0962(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 3 > 0 choose 0 > 3 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_3')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1'), c.N('binary_sensor.vmc_master_spia_velocita_2'), c.N('binary_sensor.vmc_master_spia_velocita_4'), c.N('binary_sensor.vmc_master_spia_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling')]})
 
 
-async def s0959(r):
+async def s0963(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 3 > 0 choose 1
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc')]})
 
 
-async def s0960(r):
+async def s0964(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 4
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0286, )):
-        await r.sotto(s0961)
+        await r.sotto(s0965)
     elif r.prova((k0287, )):
-        await r.sotto(s0967)
+        await r.sotto(s0971)
 
 
-async def s0961(r):
+async def s0965(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 4 > 0 choose 0
     c, V = r.c, r.V
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0372)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     r.verifica()
-    await r.ripeti_finche(s0962, (k0212, ))
+    await r.ripeti_finche(s0966, (k0212, ))
     r.verifica()
     if r.prova((k0213, )):
-        await r.sotto(s0964)
+        await r.sotto(s0968)
     else:
-        await r.sotto(s0965)
+        await r.sotto(s0969)
     r.verifica()
     if r.prova((k0250, )):
-        await r.sotto(s0966)
+        await r.sotto(s0970)
 
 
-async def s0962(r):
+async def s0966(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 4 > 0 choose 0 > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0448), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
@@ -3120,24 +3152,5 @@ async def s0962(r):
     await r.servizio(c.N('shell_command.vmc_master_velocita_4'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0081, )):
-        await r.sotto(s0963)
+        await r.sotto(s0967)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0455), 'milliseconds': 0})
-
-
-async def s0963(r):
-    # automazione Automazione VMC Master > 10 choose 136 > 5 choose 4 > 0 choose 0 > 1 repeat > 3 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-
-
-async def s0964(r):
-    # automazione Automazione VMC Master > 10 choose 136 > 5 choose 4 > 0 choose 0 > 2 then
-    c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0577)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
-
-
-async def s0965(r):
-    # automazione Automazione VMC Master > 10 choose 136 > 5 choose 4 > 0 choose 0 > 2 else
-    c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
