@@ -1046,7 +1046,7 @@ template:
         icon: mdi:code-array
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato # [CONFIGURAZIONE, 1267 RICHIAMI] [INTERFACCIA, 55 RICHIAMI] [AUTOMAZIONE, 1852 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA", PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
+      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato # [CONFIGURAZIONE, 1267 RICHIAMI] [INTERFACCIA, 55 RICHIAMI] [AUTOMAZIONE, 1853 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA", PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
         name: "Status Ventilazione"
         unique_id: vmc_master_status_ventola_lettura_codice_interpretato
         state: >
@@ -5425,7 +5425,7 @@ input_boolean:
 ################### Fine Creazione Switch Booleani impiegati nell'Automazione, per valutare la Velocità in caso di Black-Out e/o SUPERAMENTO DEL Set Lim. Δ Punto di Rugiada ##############################################
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare gli inquinanti CO2 e VOC ##############################################
 
-  vmc_master_spia_co2_o_voc:                                                    # [CONFIGURAZIONE, 162 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 345 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC
+  vmc_master_spia_co2_o_voc:                                                    # [CONFIGURAZIONE, 162 RICHIAMI] [INTERFACCIA, 20 RICHIAMI] [AUTOMAZIONE, 346 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER LA VERIFICA DI INQUINANTI CO2 E VOC
     name: "Spia Inquinanti CO₂ e/o VOC"
     icon: mdi:memory
 
@@ -5474,7 +5474,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare CONGELAMENTO ############################
 
-  vmc_master_congelamento_verifica_soglia_valore_spia:                          # [CONFIGURAZIONE, 204 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 391 RICHIAMI] SENSORE TRACCIAMENTO CONGELAMENTO
+  vmc_master_congelamento_verifica_soglia_valore_spia:                          # [CONFIGURAZIONE, 205 RICHIAMI] [INTERFACCIA, 15 RICHIAMI] [AUTOMAZIONE, 392 RICHIAMI] SENSORE TRACCIAMENTO CONGELAMENTO
     name: "Spia VMC Congelamento ≤ -18 [°C] Temp. Esterna ?"
     icon: mdi:memory
 
@@ -5522,7 +5522,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare DIFFERENZA DI TEMPERATURA ############################
 
-  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 231 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 398 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
+  vmc_master_delta_temp_verifica_soglia_valore_spia:                            # [CONFIGURAZIONE, 231 RICHIAMI] [INTERFACCIA, 14 RICHIAMI] [AUTOMAZIONE, 399 RICHIAMI] SENSORE TRACCIAMENTO DIFFERENZA DI TEMPERATURA > 23 °C
     name: "Spia VMC Sensori Int. Δ Temp. > 23 [°C] ?"
     icon: mdi:memory
 
@@ -36899,6 +36899,9 @@ automation:
       cancellata prima che l'allerta la vedesse) il Rimando la segna per l'allerta, che la memorizza come una velocità
       scelta, dopo la sua attesa, senza mandarla alla VMC; se intanto inizia il Congelamento (o il Δ Temp. dopo il Lim.
       Δ PdR) la segna per la nuova allerta. Smette di rimandare la scelta anche se inizia il Congelamento o il Δ Temp.
+      La Velocità 0 scelta durante il Congelamento, anche nello stesso decimo di secondo in cui inizia, non si segna per
+      l'allerta e non si rimanda a fine allerta: non cambia nulla, anche quando la VMC lenta non l'ha ancora eseguita
+      alla fine dell'attesa del comando di prima.
       La Velocità 0 scelta durante il Congelamento o durante il Lim. Δ Punto di Rugiada (anche nell'attesa della sua
       fine, senza Inquinanti in corso) dopo un'altra scelta che l'allerta non ha ancora memorizzato non cambia nulla: la
       scelta di prima diventa subito la velocità memorizzata e a fine allerta la VMC va a quella velocità; vale anche per il tasto della Velocità 0 premuto nello stesso decimo di secondo in cui inizia il Congelamento, dopo un tasto premuto prima dell'inizio e mai letto, che diventa la velocità memorizzata.
@@ -37043,7 +37046,7 @@ automation:
       pdr_acceso_alla_scelta: "{{ is_state('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', 'on') }}"  # 10.3.15 GIRO 7 (D-G2): PER LA SCELTA SEGNATA PER IL LIM. Δ PDR INIZIATO DOPO LA SCELTA
     actions:
       - variables:
-          qc1_scelta_prima_dello_zero: >-                                   # 10.3.15 GIRO 7 (G2; QC1, PROPOSTA A): VELOCITA' 0 SCELTA DURANTE IL CONGELAMENTO DOPO UN'ALTRA SCELTA NON MEMORIZZATA (TASTO PREMUTO PRIMA = VELOCITA' IN USO, O SCELTA DURANTE L'ALLERTA): NON CAMBIA NULLA, LA SCELTA DI PRIMA DIVENTA LA MEMORIA (PRIMA LO 0 LA CANCELLAVA E A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DELL'ALLERTA); GIRO 8 (QC1 A ANCHE PER IL LIM. Δ PDR): VELOCITA' 0 SCELTA DURANTE IL LIM. Δ PDR (O NELLA SUA ATTESA DELLA FINE) DOPO UNA SCELTA NON ANCORA MEMORIZZATA (16 SECONDI) O SEGNATA PER IL LIM. Δ PDR: LA SCELTA DI PRIMA DIVENTA SUBITO LA MEMORIA (PRIMA LO 0 FERMAVA L'ATTESA DEI 16 SECONDI E A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DELL'ALLERTA); CON UN'ALTRA LETTURA DI QC1 SI CAMBIA SOLO QUI, PER TUTTE E DUE LE ALLERTE
+          qc1_scelta_prima_dello_zero: >-                                   # 10.3.15 GIRO 7 (G2; QC1, PROPOSTA A): VELOCITA' 0 SCELTA DURANTE IL CONGELAMENTO DOPO UN'ALTRA SCELTA NON MEMORIZZATA (TASTO PREMUTO PRIMA = VELOCITA' IN USO, O SCELTA DURANTE L'ALLERTA): NON CAMBIA NULLA, LA SCELTA DI PRIMA DIVENTA LA MEMORIA (PRIMA LO 0 LA CANCELLAVA E A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DELL'ALLERTA); GIRO 8 (QC1 A ANCHE PER IL LIM. Δ PDR): VELOCITA' 0 SCELTA DURANTE IL LIM. Δ PDR (O NELLA SUA ATTESA DELLA FINE) DOPO UNA SCELTA NON ANCORA MEMORIZZATA (16 SECONDI) O SEGNATA PER IL LIM. Δ PDR: LA SCELTA DI PRIMA DIVENTA SUBITO LA MEMORIA (PRIMA LO 0 FERMAVA L'ATTESA DEI 16 SECONDI E A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DELL'ALLERTA); CON UN'ALTRA LETTURA DI QC1 SI CAMBIA SOLO QUI, PER TUTTE E DUE LE ALLERTE; 10.3.15 GIRO 21 (DQ4): UNA LETTURA NELLO STESSO ISTANTE DELL'INIZIO (MENO DI 0,05 SECONDI PRIMA) NON E' UNA LETTURA PRIMA DELL'INIZIO
             {%- set p = (trigger.from_state.state if trigger.from_state is not none else '').split('|') + ['', '0', ''] -%}
             {%- set chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
             {%- set inizio = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
@@ -37059,7 +37062,7 @@ automation:
               {%- if m is not none and m.state == 'on' -%}{%- set ns.memoria_pdr = chiavi[loop.index0] -%}{%- set ns.t_memoria_pdr = as_timestamp(m.last_changed, 0) -%}{%- endif -%}
             {%- endfor -%}
             {%- for x in (r if r | length == 8 else []) -%}
-              {%- if ora <= x | float(0) < t_inizio -%}{%- set ns.letta = true -%}{%- endif -%}
+              {%- if ora <= x | float(0) < t_inizio and t_inizio - x | float(0) >= 0.05 -%}{%- set ns.letta = true -%}{%- endif -%}
             {%- endfor -%}
             {%- if codice == '00000' and allerta_scelta == 'congelamento' and inizio is not none and inizio.state == 'on'
                 and ns.memoria != '' and ts_scelta >= t_inizio | round(1)
@@ -37135,7 +37138,7 @@ automation:
               seconds: 1
               milliseconds: 0
       - variables:
-          qc1_zero_all_inizio: >-                                           # 10.3.15 GIRO 10 (G2; QC1, PROPOSTA A): VELOCITA' 0 PREMUTA CON IL TASTO DELLA FINESTRA TELECOMANDO NELLO STESSO DECIMO DELL'INIZIO DEL CONGELAMENTO (VALE COME SCELTA DURANTE L'ALLERTA) MA CON IL RIMANDO PARTITO PRIMA DELL'INIZIO: qc1_scelta_prima_dello_zero NON VEDEVA ANCORA L'ALLERTA E IL TASTO PREMUTO PRIMA (MAI LETTO, LA VELOCITA' IN USO) SI PERDEVA (A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DEI DUE TASTI); STESSO SECONDO RAMO DI qc1_scelta_prima_dello_zero, VISTO DOPO 1 SECONDO: CON UN'ALTRA LETTURA DI QC1 SI CAMBIA ANCHE QUI
+          qc1_zero_all_inizio: >-                                           # 10.3.15 GIRO 10 (G2; QC1, PROPOSTA A): VELOCITA' 0 PREMUTA CON IL TASTO DELLA FINESTRA TELECOMANDO NELLO STESSO DECIMO DELL'INIZIO DEL CONGELAMENTO (VALE COME SCELTA DURANTE L'ALLERTA) MA CON IL RIMANDO PARTITO PRIMA DELL'INIZIO: qc1_scelta_prima_dello_zero NON VEDEVA ANCORA L'ALLERTA E IL TASTO PREMUTO PRIMA (MAI LETTO, LA VELOCITA' IN USO) SI PERDEVA (A FINE ALLERTA TORNAVA LA VELOCITA' DI PRIMA DEI DUE TASTI); STESSO SECONDO RAMO DI qc1_scelta_prima_dello_zero, VISTO DOPO 1 SECONDO: CON UN'ALTRA LETTURA DI QC1 SI CAMBIA ANCHE QUI; 10.3.15 GIRO 21 (DQ4): UNA LETTURA NELLO STESSO ISTANTE DELL'INIZIO (MENO DI 0,05 SECONDI PRIMA) NON E' UNA LETTURA PRIMA DELL'INIZIO
             {%- set p = (trigger.from_state.state if trigger.from_state is not none else '').split('|') + ['', '0', ''] -%}
             {%- set chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
             {%- set inizio = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
@@ -37147,7 +37150,7 @@ automation:
               {%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k ~ '_congelamento', 'on') -%}{%- set ns.memoria = k -%}{%- endif -%}
             {%- endfor -%}
             {%- for x in (r if r | length == 8 else []) -%}
-              {%- if ora <= x | float(0) < t_inizio -%}{%- set ns.letta = true -%}{%- endif -%}
+              {%- if ora <= x | float(0) < t_inizio and t_inizio - x | float(0) >= 0.05 -%}{%- set ns.letta = true -%}{%- endif -%}
             {%- endfor -%}
             {%- if qc1_scelta_prima_dello_zero == '' and codice == '00000' and allerta_scelta == '' and trigger.to_state.state.split('|')[2] == 'scheda'
                 and inizio is not none and inizio.state == 'on' and ns.memoria != '' and ts_scelta >= t_inizio | round(1) and t_inizio - ts_scelta <= 1
@@ -37573,13 +37576,18 @@ automation:
       - alias: >-
           Congelamento in corso, o Δ Temp. o Lim. Δ Punto di Rugiada in corso con la VMC alla loro velocità (le condizioni
           dei loro trigger di memoria della velocità scelta, lettura esclusa; il Δ Temp. anche con la VMC ancora alla
-          Velocità 0 del Lim. Δ PdR in corso alla scelta), e velocità scelta non ancora memorizzata dall'allerta ->
+          Velocità 0 del Lim. Δ PdR in corso alla scelta), e velocità scelta non ancora memorizzata dall'allerta (non la
+          Velocità 0 scelta durante il Congelamento, anche nello stesso decimo del suo inizio: non cambia nulla) ->
           la scelta non si manda alla VMC: si segna per l'allerta («CODICE|ORA|FONTE|ALLERTA») e il trigger dell'allerta
           per quella velocità la memorizza come una velocità scelta, dopo la sua attesa (Δ Temp. 4 secondi, Lim. Δ PdR 16
           secondi); a fine allerta la VMC va alla velocità scelta [Foglio Logiche C6, D6, F6, A27]
         if:
           - condition: template
-            value_template: "{{ allerta != '' and not is_state(memoria, 'on') }}"
+            value_template: >-                                                  # 10.3.15 GIRO 21 (DQ2, DQ3): NON LA VELOCITA' 0 SCELTA DURANTE IL CONGELAMENTO (ANCHE NELLO STESSO DECIMO DEL SUO INIZIO): PRIMA, CON LA VMC LENTA E IL COMANDO DI AVVIO DEGLI INQUINANTI O DELL'UMIDITA' DEGLI 8 SECONDI PRIMA GIA' ARRIVATO, SI SEGNAVA PER IL CONGELAMENTO E A FINE ALLERTA SI RIMANDAVA INSIEME AL RIPRISTINO
+              {%- set cong = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
+              {{ allerta != '' and not is_state(memoria, 'on')
+              and not (allerta == 'congelamento' and indice == 0 and cong is not none and cong.state == 'on'
+              and ts_scelta >= as_timestamp(cong.last_changed, 0) | round(1)) }}
         then:
           - action: input_text.set_value
             target:

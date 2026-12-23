@@ -338,9 +338,11 @@ def m0443(c, V):
 
 
 def m0444(c, V):
-    # {{ allerta != '' and not is_state(memoria, 'on') }}
+    # {%- set cong = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia...
+    v_cong = J.MANCANTE
     _o = []
-    _o.append(J.testo(((V['allerta'] != '') and (not c.timer.is_state(V['memoria'], 'on')))))
+    v_cong = c.oggetto(c.N('binary_sensor.vmc_master_congelamento_verifica_soglia_valore_spia'))
+    _o.append(J.testo((((V['allerta'] != '') and (not c.timer.is_state(V['memoria'], 'on'))) and (not (((((V['allerta'] == 'congelamento') and (V['indice'] == 0)) and (not J.t_none(J.leggi(v_cong, 'cong')))) and (J.attributo(J.leggi(v_cong, 'cong'), 'state') == 'on')) and (V['ts_scelta'] >= J.f_round(J.as_timestamp(J.attributo(J.leggi(v_cong, 'cong'), 'last_changed'), 0), 1)))))))
     return ''.join(_o)
 
 

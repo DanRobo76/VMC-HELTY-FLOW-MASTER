@@ -994,13 +994,15 @@ def test_fine_congelamento_e_fine_delta_gemelli() -> None:
     10.3.15 (giro 1 del controllo completo, D1): lo stesso passo A6 tiene anche il tasto della finestra Telecomando premuto
     poco prima dell'inizio del Congelamento e mai letto prima dell'inizio (registro delle letture): A6 C=1 23 -> 30,
     C=2 1 -> 2 e C=3 1 pezzo nuovo, tutti nel passo. Giro 2 (punto 7, proposta A): nello stesso passo vale anche la
-    Velocità 0 premuta prima, salvo nello stesso decimo dell'inizio («or ora < t_inizio|round(1)»): A6 C=1 30 -> 31."""
+    Velocità 0 premuta prima, salvo nello stesso decimo dell'inizio («or ora < t_inizio|round(1)»): A6 C=1 30 -> 31.
+    Giro 21 (g21-q, DQ4): nello stesso passo una lettura nello stesso istante dell'inizio non è una lettura prima
+    dell'inizio; il testo del passo ha una riga in più: A6 C=1 31 -> 32."""
     gelo, delta = _membri_fine_allerta()
     gruppi = raggruppa(confronta([gelo, delta], ALLERTA))
     misurati = {tuple(sorted(g["conti"].items())): len(g["voci"]) for g in gruppi if g["tipo"] == "riga"}
     assert all(g["tipo"] == "riga" for g in gruppi)
     assert misurati == {(("C", 1), ("D", 2)): 9, (("C", 8), ("D", 0)): 20, (("C", 0), ("D", 1)): 21,
-                        (("C", 0), ("D", 8)): 10, (("C", 0), ("D", 2)): 2, (("C", 1), ("D", 0)): 31,
+                        (("C", 0), ("D", 8)): 10, (("C", 0), ("D", 2)): 2, (("C", 1), ("D", 0)): 32,
                         (("C", 2), ("D", 0)): 2, (("C", 3), ("D", 0)): 1}, misurati
     passo = _righe_del_passo_c3_1(delta)
     (a3,) = [g for g in gruppi if g["conti"] == {"C": 0, "D": 1}]
