@@ -19,8 +19,19 @@ from .motore_01 import (
     k0942, k0944,
 )
 from .motore_10 import (
-    s2563, s2566, s2569, s2572, s2575, s2588, s2641, s2694, s2922,
+    s2561, s2562, s2575, s2588, s2641, s2694, s2922,
 )
+
+
+async def s2166(r):
+    # script vmc_master_calendario_fascia_1_on > 7 choose 7 > 1 choose 0 > 0 choose 1 > 0 choose 1 > 0 choose 1 > 1 repeat
+    c, V = r.c, r.V
+    r.variabili({'ora_invio_comando': Modello(M.m0448), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
+    r.verifica()
+    if r.prova((k0081, )):
+        await r.sotto(s2167)
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0455), 'milliseconds': 0})
 
 
 async def s2167(r):
@@ -3589,24 +3600,3 @@ async def s2560(r):
     if r.prova((k0081, )):
         await r.sotto(s2561)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0455), 'milliseconds': 0})
-
-
-async def s2561(r):
-    # script vmc_master_calendario_fascia_2_on > 7 choose 4 > 1 choose 1 > 0 choose 3 > 0 repeat > 2 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-
-
-async def s2562(r):
-    # script vmc_master_calendario_fascia_2_on > 7 choose 4 > 1 choose 2
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0881, )):
-        await r.sotto(s2563)
-    elif r.prova((k0883, )):
-        await r.sotto(s2566)
-    elif r.prova((k0884, )):
-        await r.sotto(s2569)
-    elif r.prova((k0885, )):
-        await r.sotto(s2572)

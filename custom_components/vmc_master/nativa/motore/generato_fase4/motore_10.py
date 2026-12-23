@@ -20,6 +20,27 @@ from .motore_01 import (
 )
 
 
+async def s2561(r):
+    # script vmc_master_calendario_fascia_2_on > 7 choose 4 > 1 choose 1 > 0 choose 3 > 0 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
+async def s2562(r):
+    # script vmc_master_calendario_fascia_2_on > 7 choose 4 > 1 choose 2
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0881, )):
+        await r.sotto(s2563)
+    elif r.prova((k0883, )):
+        await r.sotto(s2566)
+    elif r.prova((k0884, )):
+        await r.sotto(s2569)
+    elif r.prova((k0885, )):
+        await r.sotto(s2572)
+
+
 async def s2563(r):
     # script vmc_master_calendario_fascia_2_on > 7 choose 4 > 1 choose 2 > 0 choose 0
     c, V = r.c, r.V
