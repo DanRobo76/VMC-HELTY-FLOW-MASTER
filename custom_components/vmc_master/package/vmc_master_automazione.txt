@@ -28556,11 +28556,20 @@ actions:
                 {%- set resto = scelta[1] | float(0) + attesa - ora -%}
                 {{ (resto | round(2)) if scelta[0] == '00000' and scelta[1] | float(0) >= spente > 0 and ora - spente <= attesa + 1
                    and is_state('sensor.vmc_master_status_ventola_lettura_codice_interpretato', 'Velocità 0') and resto > 0 else 0 }}
+              ritorno_a_0_da_tenere: >-                                         # 10.3.15 GIRO 22 (DQ5): PRIMA LA RIPRESA DEGLI INQUINANTI DOPO LA FINE DEL Δ TEMP. (O DEL CONGELAMENTO, O IL RITORNO ON-LINE) CON LA VMC ALLA VELOCITA' 1 DEL RIAVVIO DOPO LA VELOCITA' 0, RIPRISTINATA DALL'ALLERTA, LA PRENDEVA PER UNA VMC IN MOTO E SPEGNEVA «PARTENZA E RITORNO A VELOCITA' 0»: LA MEMORIA DEGLI 8 SECONDI REGISTRAVA LA VELOCITA' 1 E A FINE INQUINANTI LA VMC RESTAVA A 1 INVECE DI 0
+                {{ is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
+                   and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')
+                   and (qc5_lettura_dell_evento or states('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 1' }}
             alias: >-
               Velocità 0 scelta dall'utente dopo il ritorno della VMC ON-Line o lo spegnimento delle spie del Black-Out
               (l'evento da cui la logica Inquinanti in corso riparte dopo 8 Secondi) e meno di 8 Secondi fa: secondi che
               mancano agli 8 Secondi contati dalla scelta (0: nessuna attesa) [Foglio Logiche A23 «CON UN'ALLERTA IN CORSO
-              LA SCELTA E' GESTITA SUBITO DALL'ALLERTA, CON IL SUO TIMING DALLA SCELTA», E6]
+              LA SCELTA E' GESTITA SUBITO DALL'ALLERTA, CON IL SUO TIMING DALLA SCELTA», E6]; Inquinanti già in corso con
+              «Partenza e Ritorno a Velocità 0» accesa e la VMC a Velocità 1 (la velocità degli Inquinanti, ripristinata
+              dall'allerta finita o letta al ritorno della VMC ON-Line): la ripresa non è una partenza con la VMC in moto e
+              il ritorno a Velocità 0 resta [Foglio Logiche A27 «GLI INQUINANTI ANCORA PRESENTI, CHE RIAVVIANO A VELOCITA' 1
+              (TIMING 8 SECONDI) LA VMC FERMATA A VELOCITA' 0», C6/D6 «A FINE ALLERTA: RIPRISTINO DELLA VELOCITA' IN USO»,
+              E7 NOTA 1; decisione del proprietario 1]
           - alias: >-
               Velocità 0 scelta dopo il ritorno ON-Line o lo spegnimento delle spie del Black-Out (D-F2) -> la ripresa
               degli Inquinanti aspetta gli 8 Secondi contati dalla scelta (non dall'evento); poi, se gli Inquinanti sono
@@ -29992,12 +30001,22 @@ actions:
                       and
                       states('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')=='off'}}
                 sequence:
-                  - data: {}
-                    target:
-                      entity_id: >-
-                        input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
-                    enabled: true
-                    action: input_boolean.turn_off
+                  - alias: >-
+                      VMC in moto -> «Partenza e Ritorno a Velocità 0» spenta, salvo con gli Inquinanti già in corso e la
+                      VMC alla loro Velocità 1 (riavvio dopo la Velocità 0 o partenza da Velocità 0, ripristinata a fine
+                      Congelamento o Δ Temp. o letta al ritorno della VMC ON-Line): la ripresa non è una partenza in moto
+                      e a fine Inquinanti torna la Velocità 0 [Foglio Logiche A27, C6/D6, E7 NOTA 1; decisione del
+                      proprietario 1]
+                    if:
+                      - condition: template
+                        value_template: "{{ not ritorno_a_0_da_tenere }}"   # 10.3.15 GIRO 22 (DQ5)
+                    then:
+                      - data: {}
+                        target:
+                          entity_id: >-
+                            input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
+                        enabled: true
+                        action: input_boolean.turn_off
                 alias: >-
                   Velocità diversa da 0 e con PdR Off su tutte le Velocità e
                   (FreeHeating Programmato Off e FreeCooling Programmato Off)
@@ -30032,11 +30051,21 @@ actions:
                       states('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')=='on')
                       }}
                 sequence:
-                  - data: {}
-                    target:
-                      entity_id: >-
-                        input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
-                    action: input_boolean.turn_off
+                  - alias: >-
+                      VMC in moto -> «Partenza e Ritorno a Velocità 0» spenta, salvo con gli Inquinanti già in corso e la
+                      VMC alla loro Velocità 1 (riavvio dopo la Velocità 0 o partenza da Velocità 0, ripristinata a fine
+                      Congelamento o Δ Temp. o letta al ritorno della VMC ON-Line): la ripresa non è una partenza in moto
+                      e a fine Inquinanti torna la Velocità 0 [Foglio Logiche A27, C6/D6, E7 NOTA 1; decisione del
+                      proprietario 1]
+                    if:
+                      - condition: template
+                        value_template: "{{ not ritorno_a_0_da_tenere }}"   # 10.3.15 GIRO 22 (DQ5)
+                    then:
+                      - data: {}
+                        target:
+                          entity_id: >-
+                            input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
+                        action: input_boolean.turn_off
                 alias: >-
                   Velocità diversa da 0 e con PdR Off su tutte le Velocità e
                   (FreeHeating Programmato su On o FreeCooling Programmato su
@@ -30072,11 +30101,21 @@ actions:
                       states('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')
                       == 'off') }}
                 sequence:
-                  - data: {}
-                    target:
-                      entity_id: >-
-                        input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
-                    action: input_boolean.turn_off
+                  - alias: >-
+                      VMC in moto -> «Partenza e Ritorno a Velocità 0» spenta, salvo con gli Inquinanti già in corso e la
+                      VMC alla loro Velocità 1 (riavvio dopo la Velocità 0 o partenza da Velocità 0, ripristinata a fine
+                      Congelamento o Δ Temp. o letta al ritorno della VMC ON-Line): la ripresa non è una partenza in moto
+                      e a fine Inquinanti torna la Velocità 0 [Foglio Logiche A27, C6/D6, E7 NOTA 1; decisione del
+                      proprietario 1]
+                    if:
+                      - condition: template
+                        value_template: "{{ not ritorno_a_0_da_tenere }}"   # 10.3.15 GIRO 22 (DQ5)
+                    then:
+                      - data: {}
+                        target:
+                          entity_id: >-
+                            input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
+                        action: input_boolean.turn_off
                 alias: >-
                   Velocità diversa da 0 e con PdR On  su qualsiasi Velocità e
                   (FreeHeating Programmato su Off e FreeCooling Programmato su
@@ -30112,11 +30151,21 @@ actions:
                       states('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling')
                       == 'on') }}
                 sequence:
-                  - data: {}
-                    target:
-                      entity_id: >-
-                        input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
-                    action: input_boolean.turn_off
+                  - alias: >-
+                      VMC in moto -> «Partenza e Ritorno a Velocità 0» spenta, salvo con gli Inquinanti già in corso e la
+                      VMC alla loro Velocità 1 (riavvio dopo la Velocità 0 o partenza da Velocità 0, ripristinata a fine
+                      Congelamento o Δ Temp. o letta al ritorno della VMC ON-Line): la ripresa non è una partenza in moto
+                      e a fine Inquinanti torna la Velocità 0 [Foglio Logiche A27, C6/D6, E7 NOTA 1; decisione del
+                      proprietario 1]
+                    if:
+                      - condition: template
+                        value_template: "{{ not ritorno_a_0_da_tenere }}"   # 10.3.15 GIRO 22 (DQ5)
+                    then:
+                      - data: {}
+                        target:
+                          entity_id: >-
+                            input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0
+                        action: input_boolean.turn_off
                   - alias: Velocità scelta dall'utente durante il PdR -> annulla la Ripresa Free (correzione R9)
                     if:
                       - condition: template

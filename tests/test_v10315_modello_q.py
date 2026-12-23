@@ -21,6 +21,17 @@ il modello legge:
 - QQ4B_UMID_CONG: lo stesso con la VMC lenta e il comando del Congelamento in volo (difetto DQ3): il codice finisce a 0,
   come la lettura B (A21 N.B.), con la A sbagliato;
 - DQ3_UMID_CONG: lo stesso 0,2 s dopo: la VMC va a 0 prima della fine dell'Umidita', sbagliato con le due letture.
+Giro 22 (g22-d), punto prima2 (grezzi del simulatore, base b0b7e38 e ramo v10315/g22-d):
+- DQ5_CO2_DELTA_BASE / DQ5_CO2_DELTA_DOPO: Inquinanti partiti dalla Velocita' 3, Velocita' 0 dall'App 10 s prima del
+  comando d'avvio del Δ Temp.; 8 s dopo la lettura gli Inquinanti riavviano a 1 (A27, «Partenza e Ritorno a Velocita'
+  0» accesa), il Δ Temp. parte prima della memoria degli 8 s; a fine Δ Temp. la ripresa degli Inquinanti spegneva la
+  spia (ramo «Velocita' diversa da 0») e a fine Inquinanti la VMC restava a 1 invece di 0 (decisione 1); dopo la
+  correzione la spia resta e la VMC torna a 0;
+- UMID0_DELTA_PRIMA2: Umidita' partita da 0, Velocita' 0 10 s prima del Δ Temp., riavvio dell'Umidita' (4 s, A21) gia'
+  fatto prima del Δ Temp.: la Velocita' 0 non e' riportata dall'allerta sopra e QQ1 non decide (regola RQ_umid0_prima:
+  giusto con le due lettere; senza la regola, con QQ1 B, sbagliato);
+- UMID0_CONG_PRIMA2: lo stesso con la VMC lenta 10 s prima del Congelamento, riavvio non ancora letto all'avvio del
+  Congelamento: QQ1 decide (A giusto, B sbagliato).
 """
 from __future__ import annotations
 
@@ -53,6 +64,14 @@ QQ4B_UMID_CONG = json.loads(r"""{"id": "Q|UMID|CONG|s3|a6|L3.7|card_u|0|44.5", "
 
 DQ3_UMID_CONG = json.loads(r"""{"id": "Q|UMID|CONG|s3|a6|L3.7|card_u|0|44.7", "log": [[38.0, "cmd", "0000003", "ha", 3], [41.7, "speed", 3, "cmd_ha", 3], [44.0, "cmd", "0000000", "ha", 3], [44.7, "cmd", "0000000", "user", 3], [47.7, "speed", 0, "cmd_ha", 3], [48.4, "speed", 0, "cmd_user", 0], [74.0, "cmd", "0000003", "ha", 0], [74.7, "cmd", "0000000", "ha", 0], [77.7, "speed", 3, "cmd_ha", 0], [78.4, "speed", 0, "cmd_ha", 3], [82.7, "cmd", "0000000", "ha", 0], [86.4, "speed", 0, "cmd_ha", 0], [134.0, "cmd", "0000000", "ha", 0], [137.7, "speed", 0, "cmd_ha", 0]], "raw": [[48.0, "00000"], [77.7, "00003"], [78.7, "00000"]], "seen": [[0.0, 3], [48.0, 0], [77.7, 3], [78.7, 0]], "snaps": {"s1_on": [0, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Allerta", "cong": "Si", "delta": "-"}], "s2_on": [0, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Allerta", "cong": "Si", "delta": "-"}], "s2_off": [0, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Allerta", "cong": "No", "delta": "No"}], "s1_off": [0, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Nessuna Allerta", "cong": "No", "delta": "No"}], "final": [0, true]}}""")
 
+DQ5_CO2_DELTA_BASE = json.loads(r"""{"id": "Q|CO2|DELTA|s3|a2|L0.5|press|0|26.0|prima2", "log": [[26.0, "speed", 0, "user", 3], [34.0, "cmd", "0000001", "ha", 0], [34.5, "speed", 1, "cmd_ha", 0], [38.05, "cmd", "0000001", "ha", 1], [38.55, "speed", 1, "cmd_ha", 1], [42.1, "cmd", "0000001", "ha", 1], [42.6, "speed", 1, "cmd_ha", 1], [74.0, "cmd", "0000001", "ha", 1], [74.5, "speed", 1, "cmd_ha", 1], [82.0, "cmd", "0000001", "ha", 1], [82.5, "speed", 1, "cmd_ha", 1], [114.0, "cmd", "0000001", "ha", 1], [114.5, "speed", 1, "cmd_ha", 1]], "raw": [[26.0, "00000"], [35.0, "00001"]], "seen": [[0.0, 3], [26.0, 0], [35.0, 1]], "snaps": {"s2_on": [1, true, {"co2": "Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Nessuna Allerta", "cong": "No", "delta": "Si", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento, Presenza di Inquinanti)", "ip": "ON-Line"}], "s1_on": [1, true, {"co2": "Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Nessuna Allerta", "cong": "No", "delta": "Si", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento, Presenza di Inquinanti)", "ip": "ON-Line"}], "s2_off": [1, true, {"co2": "Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Nessuna Allerta", "cong": "No", "delta": "No", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento, Presenza di Inquinanti)", "ip": "ON-Line"}], "s1_off": [1, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Nessuna Allerta", "cong": "No", "delta": "No", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento)", "ip": "ON-Line"}], "final": [1, true]}}""")
+
+DQ5_CO2_DELTA_DOPO = json.loads(r"""{"id": "Q|CO2|DELTA|s3|a2|L0.5|press|0|26.0|prima2", "log": [[26.0, "speed", 0, "user", 3], [34.0, "cmd", "0000001", "ha", 0], [34.5, "speed", 1, "cmd_ha", 0], [38.05, "cmd", "0000001", "ha", 1], [38.55, "speed", 1, "cmd_ha", 1], [42.1, "cmd", "0000001", "ha", 1], [42.6, "speed", 1, "cmd_ha", 1], [74.0, "cmd", "0000001", "ha", 1], [74.5, "speed", 1, "cmd_ha", 1], [82.0, "cmd", "0000001", "ha", 1], [82.5, "speed", 1, "cmd_ha", 1], [114.0, "cmd", "0000000", "ha", 1], [114.5, "speed", 0, "cmd_ha", 1]], "raw": [[26.0, "00000"], [35.0, "00001"], [115.0, "00000"]], "seen": [[0.0, 3], [26.0, 0], [35.0, 1], [115.0, 0]], "snaps": {"s2_on": [1, true, {"co2": "Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Nessuna Allerta", "cong": "No", "delta": "Si", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento, Presenza di Inquinanti)", "ip": "ON-Line"}], "s1_on": [1, true, {"co2": "Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Nessuna Allerta", "cong": "No", "delta": "Si", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento, Presenza di Inquinanti)", "ip": "ON-Line"}], "s2_off": [1, true, {"co2": "Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Nessuna Allerta", "cong": "No", "delta": "No", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento, Presenza di Inquinanti)", "ip": "ON-Line"}], "s1_off": [1, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Nessuna Allerta", "cong": "No", "delta": "No", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento)", "ip": "ON-Line"}], "final": [0, true]}}""")
+
+UMID0_DELTA_PRIMA2 = json.loads(r"""{"id": "Q|UMID|DELTA|s0|a6|L0.5|press|0|46.0|prima2", "log": [[38.0, "cmd", "0000006", "ha", 0], [38.5, "speed", 6, "cmd_ha", 0], [46.0, "speed", 0, "user", 6], [52.95, "cmd", "0000006", "ha", 0], [53.45, "speed", 6, "cmd_ha", 0], [58.0, "cmd", "0000001", "ha", 6], [58.5, "speed", 1, "cmd_ha", 6], [62.95, "cmd", "0000001", "ha", 1], [63.45, "speed", 1, "cmd_ha", 1], [94.0, "cmd", "0000006", "ha", 1], [94.5, "speed", 6, "cmd_ha", 1], [154.0, "cmd", "0000000", "ha", 6], [154.5, "speed", 0, "cmd_ha", 6]], "raw": [[38.95, "00006"], [48.95, "00000"], [53.95, "00006"], [58.95, "00001"], [95.0, "00006"], [155.0, "00000"]], "seen": [[0.0, 0], [38.95, 6], [48.95, 0], [53.95, 6], [58.95, 1], [95.0, 6], [155.0, 0]], "snaps": {"s1_on": [1, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Allerta", "cong": "No", "delta": "Si", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento)", "ip": "ON-Line"}], "s2_on": [1, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Allerta", "cong": "No", "delta": "Si", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento)", "ip": "ON-Line"}], "s2_off": [1, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Allerta", "cong": "No", "delta": "No", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento)", "ip": "ON-Line"}], "s1_off": [6, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Nessuna Allerta", "cong": "No", "delta": "No", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento)", "ip": "ON-Line"}], "final": [0, true]}}""")
+
+UMID0_CONG_PRIMA2 = json.loads(r"""{"id": "Q|UMID|CONG|s0|a6|L3.7|card_u|0|46.1|prima2", "log": [[38.0, "cmd", "0000006", "ha", 0], [41.7, "speed", 6, "cmd_ha", 0], [46.1, "cmd", "0000000", "user", 6], [49.8, "speed", 0, "cmd_user", 6], [56.0, "cmd", "0000000", "ha", 0], [59.7, "speed", 0, "cmd_ha", 0], [86.0, "cmd", "0000000", "ha", 0], [89.7, "speed", 0, "cmd_ha", 0], [90.05, "cmd", "0000006", "ha", 0], [93.75, "speed", 6, "cmd_ha", 0], [146.0, "cmd", "0000000", "ha", 6], [149.7, "speed", 0, "cmd_ha", 6]], "raw": [[42.0, "00006"], [53.95, "00000"], [93.95, "00006"], [150.0, "00000"]], "seen": [[0.0, 0], [42.0, 6], [53.95, 0], [93.95, 6], [150.0, 0]], "snaps": {"s1_on": [0, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Allerta", "cong": "Si", "delta": "-", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento)", "ip": "ON-Line"}], "s2_on": [0, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Allerta", "cong": "Si", "delta": "-", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento)", "ip": "ON-Line"}], "s2_off": [0, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Allerta", "cong": "No", "delta": "No", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Riscaldamento)", "ip": "ON-Line"}], "s1_off": [6, true, {"co2": "Nessuna Allerta", "voc": "Nessuna Allerta", "pdr": "Si può impiegare", "umid": "Nessuna Allerta", "cong": "No", "delta": "No", "free": "Se Avviata in Velocità Free Cool./Heat. (Allerta Riscaldamento)", "ip": "ON-Line"}], "final": [0, true]}}""")
+
 
 def _valuta(g):
     return D.valuta(D.caso_da_id(g['id']), g)
@@ -60,7 +79,8 @@ def _valuta(g):
 
 def test_dominio_conti_e_indici():
     assert 'Q' in D.CLASSI and D.CLASSI['Q'] == DQ.DESCRIZIONE
-    assert D.conta('Q') == DQ.conta() == 17472
+    assert D.conta('Q') == DQ.conta() == 25344     # giro 22 (g22-d): + 7.872 casi prima2 (DQ5)
+    assert DQ._TOT1 == 17472
     per_coppia = {k: len(DQ._istanti(*k)) for k in DQ.COPPIE}
     assert per_coppia == {('UMID', 'CONG'): 63, ('UMID', 'DELTA'): 105, ('UMID', 'CO2'): 105, ('UMID', 'PDR'): 105,
                           ('CO2', 'CONG'): 63, ('CO2', 'DELTA'): 105}
@@ -72,7 +92,7 @@ def test_dominio_conti_e_indici():
         visti.add(c['id'])
         sotto.add(D.sottoclasse(c))
     assert len(visti) == len(range(0, DQ.conta(), 97)) + 1
-    assert len({DQ.sottoclasse(c) for c in DQ.elenca()}) == 26
+    assert len({DQ.sottoclasse(c) for c in DQ.elenca()}) == 32     # giro 22: + 6 sottoclassi Q/<A1>+<A2>/prima2
     assert [c['id'] for c in D.elenca('Q', 100, 103)] == [DQ.caso(i)['id'] for i in range(100, 103)]
     with pytest.raises(KeyError):
         D.caso_da_id('Q|UMID|DELTA|s0|a6|L3.7|press|6|70.0')     # fuori dalle finestre
@@ -92,9 +112,32 @@ def test_tempi_e_scenario():
     assert D.sottoclasse(c) == 'Q/UMID+DELTA/durante2'
 
 
+def test_punto_prima2():
+    """Giro 22 (g22-d, DQ5): casi prima2, scelta durante A1 da 12 a 8 s prima del comando d'avvio di A2, con A2 che parte
+    almeno 18 s dopo l'avvio di A1; id con «|prima2» in fondo, indici dopo i 17.472 casi dei punti di A2."""
+    assert DQ.tempi('CO2', 'DELTA', tardi=True) == (10.0, 18.0, 32.0, 36.0, 70.0, 74.0, 106.0, 114.0)
+    assert DQ.tempi('CO2', 'CONG', tardi=True) == (10.0, 18.0, 36.0, 36.0, 66.0, 66.0, 98.0, 106.0)
+    assert DQ.tempi('UMID', 'PDR', tardi=True) == DQ.tempi('UMID', 'PDR')     # gia' 22 s dopo l'avvio di A1
+    assert DQ.punti_tardi('CO2', 'DELTA') == [('prima2', 26.0)] and DQ.punti_tardi('UMID', 'PDR') == [('prima2', 50.0)]
+    assert {k: len(DQ._istanti_tardi(*k)) for k in DQ.COPPIE} == {k: 41 for k in DQ.COPPIE}
+    ids = [DQ.caso(i)['id'] for i in range(DQ._TOT1, DQ.conta())]
+    assert len(ids) == len(set(ids)) == 7872 and all(x.endswith('|prima2') for x in ids)
+    c = D.caso_da_id('Q|CO2|DELTA|s3|a2|L0.5|press|0|26.0|prima2')
+    assert (c['t2_on'], c['t2_off'], c['t_off'], c['end'], c['punto']) == (32.0, 70.0, 106.0, 151.0, 'prima2')
+    assert D.indice(c['id']) >= DQ._TOT1 and D.sottoclasse(c) == 'Q/CO2+DELTA/prima2'
+    sc = D.scenario(c)
+    assert sc['timeline'] == [[10.0, ['env', {'co2': 1500.0}]], [26.0, ['press', 0]], [32.0, ['env', {'te': -5.0}]],
+                              [70.0, ['env', {'te': 10.0}]], [106.0, ['env', {'co2': 500.0}]]]
+    # stesso istante di un caso dei punti di A2 (avvio2 del Δ Temp. con gli Inquinanti sotto: 27,0-29,0 s): id diversi
+    assert D.caso_da_id('Q|CO2|DELTA|s3|a2|L0.5|press|0|27.5')['t2_on'] == 24.0
+    assert D.caso_da_id('Q|CO2|DELTA|s3|a2|L0.5|press|0|27.5|prima2')['t2_on'] == 32.0
+    with pytest.raises(KeyError):
+        D.caso_da_id('Q|CO2|DELTA|s3|a2|L0.5|press|0|30.0|prima2')     # fuori dalla finestra (24,0-28,0 s)
+
+
 def test_matrice_con_la_classe_q():
     m, p, tot = matrice.costruisci(dict(matrice.PREDEFINITI, dominio='dominio', classi={'Q': 1}))
-    assert tot == {'Q': 17472} and len(m) == 1 and m[0]['classe'] == 'Q'
+    assert tot == {'Q': 25344} and len(m) == 1 and m[0]['classe'] == 'Q'
 
 
 def test_domande_qq_nelle_scelte():
@@ -147,3 +190,27 @@ def test_qq4_e_dq3(monkeypatch):
     assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QQ4 scelta B')
     assert _valuta(QQ4B_UMID_CONG)['esito'] == 'giusto'
     assert _valuta(DQ3_UMID_CONG)['esito'] == 'sbagliato'
+
+
+def test_dq5_ripresa_degli_inquinanti_dopo_il_delta(monkeypatch):
+    """Giro 22 (g22-d, DQ5): sulla base a fine Inquinanti la Velocita' 1 (sbagliato, A27 e decisione 1), dopo la
+    correzione 0 (giusto)."""
+    v = _valuta(DQ5_CO2_DELTA_BASE)
+    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith("FIN: velocita' finale 1, attesa 0")
+    assert DQ5_CO2_DELTA_BASE['snaps']['final'][0] == 1 and DQ5_CO2_DELTA_DOPO['snaps']['final'][0] == 0
+    assert _valuta(DQ5_CO2_DELTA_DOPO) == dict(esito='giusto', motivi=[], istanti_diversi=0)
+    for q in ('QQ1', 'QQ2', 'QQ3', 'QQ4'):          # nessuna domanda decide il caso
+        monkeypatch.setitem(S.SCELTE[q], 'scelta', 'B')
+        assert _valuta(DQ5_CO2_DELTA_DOPO)['esito'] == 'giusto'
+        monkeypatch.setitem(S.SCELTE[q], 'scelta', 'A')
+
+
+def test_umidita_da_0_riavvio_prima_dell_allerta_sopra(monkeypatch):
+    """Giro 22 (g22-d): riavvio dell'Umidita' gia' fatto prima dell'allerta sopra, QQ1 non decide (RQ_umid0_prima);
+    riavvio non ancora letto all'avvio dell'allerta sopra, QQ1 decide."""
+    assert _valuta(UMID0_DELTA_PRIMA2)['esito'] == 'giusto'
+    assert _valuta(UMID0_CONG_PRIMA2)['esito'] == 'giusto'
+    monkeypatch.setitem(S.SCELTE['QQ1'], 'scelta', 'B')
+    assert _valuta(UMID0_DELTA_PRIMA2)['esito'] == 'giusto'
+    v = _valuta(UMID0_CONG_PRIMA2)
+    assert v['esito'] == 'sbagliato' and v['motivi'][0].startswith('QQ1 scelta B')
