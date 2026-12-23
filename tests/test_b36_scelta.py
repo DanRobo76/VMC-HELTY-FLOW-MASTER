@@ -44,7 +44,7 @@ CONDIZIONE = (
     "   and vel.state not in ['Velocità 1', 'Non disponibile', 'unknown', 'unavailable', '']\n"
     '   and as_timestamp(vel.last_changed) > as_timestamp(rete.last_changed) - 20\n'
     '   and (fase is none or as_timestamp(vel.last_changed) > as_timestamp(fase.last_changed))\n'
-    '   and not (k >= 0 and c | length == 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}'
+    '   and not (k >= 0 and c | length >= 8 and inizio > 0 and inizio < c[k] | float(0) < as_timestamp(vel.last_changed) and att.n > 0) }}'
 )
 CONDIZIONE_INQ = (
     "{{ is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')\n"

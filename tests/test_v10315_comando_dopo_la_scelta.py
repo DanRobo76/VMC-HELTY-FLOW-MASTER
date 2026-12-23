@@ -119,8 +119,8 @@ def test_rilievo_prova_nelle_due_fini() -> None:
     """Le due fini guardano il comando mandato dopo la lettura o dopo la scelta (``> [lettura, scelta] | min``), in
     tutti e due i punti e solo lì; nessuna copia della prova del giro 19 («> lettura»)."""
     testo = str(_automazione()["actions"])
-    assert testo.count("and not (c | length == 8 and c[loop.index0] | float(0) > [t | float(0), ts] | min)") == 2
-    assert "and not (c | length == 8 and c[loop.index0] | float(0) > t | float(0))" not in testo
+    assert testo.count("and not (c | length >= 8 and c[loop.index0] | float(0) > [t | float(0), ts] | min)") == 2
+    assert "and not (c | length >= 8 and c[loop.index0] | float(0) > t | float(0))" not in testo
 
 
 def test_rilievo_testo_dei_passi() -> None:
@@ -129,7 +129,10 @@ def test_rilievo_testo_dei_passi() -> None:
     testo = " ".join(str(p.get("alias", "")) for p in azioni if isinstance(p, dict))
     assert testo.count("lo stesso per una velocità letta dopo la scelta con un comando dell'automazione della stessa "
                        "velocità mandato dopo la scelta, anche se il comando non si ripete dopo la lettura") == 2
-    assert testo.count("finisce prima della sua memoria) [Foglio Logiche A27 «FANNO ECCEZIONE CONGELAMENTO E Δ TEMP., "
-                       "CHE IMPONGONO COMUNQUE LA LORO VELOCITA'»]") == 1
-    assert testo.count("finito prima della memoria della Velocità 1) [Foglio Logiche A27 «FANNO ECCEZIONE CONGELAMENTO "
-                       "E Δ TEMP., CHE IMPONGONO COMUNQUE LA LORO VELOCITA'»]") == 1
+    # giro 22 (g22-r): dopo la parentesi la frase delle decisioni dell'automazione, poi la cella del Foglio
+    assert testo.count("finisce prima della sua memoria); lo stesso per una velocità letta dopo la scelta come primo "
+                       "cambio di velocità") == 1
+    assert testo.count("finito prima della memoria della Velocità 1); lo stesso per una velocità letta dopo la scelta "
+                       "come primo cambio di velocità") == 1
+    assert testo.count("quando si sceglie la velocità di avvio dell'Umidità) [Foglio Logiche A27 «FANNO ECCEZIONE "
+                       "CONGELAMENTO E Δ TEMP., CHE IMPONGONO COMUNQUE LA LORO VELOCITA'»]") == 2
