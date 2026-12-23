@@ -2699,23 +2699,23 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13662;21;sottomenu;voce 17;- Free Cool./Heat. con Inquinanti:;"</td></tr></table></details><details><summary>- Free Cool./Heat. con Inquinanti</summary><table><tr><td align=""justify"">"
 13663;21;sottomenu;voce 17;- Free Cool./Heat.:;"</td></tr></table></details><details><summary>- Free Cool./Heat.</summary><table><tr><td align=""justify"">"
 13664;21;sottomenu;voce 17;- Umidità: 28 Secondi;"</td></tr></table></details><details><summary>- Umidità</summary><table><tr><td align=""justify"">"
-13664;337;testo;modello markdown;un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3];un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3, voce 7]
+13664;413;testo;modello markdown;un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3];un'altra Velocità di avvio la VMC va a Velocità 1 [Nota 3, voce 7]
 13665;21;sottomenu;voce 17;- Black-Out:;"</td></tr></table></details><details><summary>- Black-Out</summary><table><tr><td align=""justify"">"
 13665;159;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, telecomando della VMC o App)
 13665;221;testo;modello markdown;(la Velocità 1 scelta dall'App con la VMC già a Velocità 1 no: l'automazione non la distingue dalla ripartenza della VMC, che dopo un Black-Out può riaccendersi da sola a Velocità 1);(tranne una Velocità scelta dal telecomando della VMC o dall'App uguale a quella che la VMC ha già: la lettura non cambia e Home Assistant non la vede)
-13665;539;testo;modello markdown;se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima lettura), la ripartenza vale come un Black-Out:;"un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile senza un comando di un'altra Velocità mandato dopo l'ultima lettura; dei tasti della finestra Telecomando conta solo l'ultimo premuto) vale come un Black-Out:"
-13665;1089;testo;modello markdown;"(automazione «VMC Master - Ripartenza della VMC»;";"(logica «Ripartenza della VMC» dell'integrazione;"
-13665;1139;testo;modello markdown;una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non si distingue dalla ripartenza);una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non viene riconosciuta come una scelta)
-13665;1534;testo;modello markdown;dello script della Fascia;della procedura della Fascia
-13665;2804;testo;modello markdown;(per esempio con il Telecomando);(per esempio con la finestra Telecomando)
-13665;3976;testo;modello markdown;"al ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità 1, se l'interruttore è stato spento con Inquinanti presenti);";"al ritorno della corrente la VMC si arresta dopo 32 Secondi (se l'interruttore è stato spento con Inquinanti presenti, si arresta quando rientrano);"
+13665;1589;testo;modello markdown;se la VMC riparte da sola a Velocità 1 dopo un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la sua velocità torna leggibile a Velocità 1 senza un comando di un'altra Velocità mandato dopo l'ultima lettura), la ripartenza vale come un Black-Out:;"un taglio della corrente troppo breve per il Rilevamento o avvenuto a Home Assistant spento (la velocità della VMC torna leggibile senza un comando di un'altra Velocità mandato dopo l'ultima lettura; dei tasti della finestra Telecomando conta solo l'ultimo premuto) vale come un Black-Out:"
+13665;2426;testo;modello markdown;"(automazione «VMC Master - Ripartenza della VMC»;";"(logica «Ripartenza della VMC» dell'integrazione;"
+13665;2476;testo;modello markdown;una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non si distingue dalla ripartenza);una Velocità 1 scelta dall'App o dal telecomando della VMC mentre la velocità non si leggeva non viene riconosciuta come una scelta)
+13665;2871;testo;modello markdown;dello script della Fascia;della procedura della Fascia
+13665;4141;testo;modello markdown;(per esempio con il Telecomando);(per esempio con la finestra Telecomando)
+13665;5313;testo;modello markdown;"al ritorno della corrente la VMC si arresta dopo 32 Secondi (o va a Velocità 1, se l'interruttore è stato spento con Inquinanti presenti);";"al ritorno della corrente la VMC si arresta dopo 32 Secondi (se l'interruttore è stato spento con Inquinanti presenti, si arresta quando rientrano);"
 13666;21;sottomenu;voce 17;- Avvisi (riquadro degli Avvisi;"</td></tr></table></details><details><summary>- Avvisi</summary><table><tr><td align=""justify"">"
 13666;55;testo;modello markdown;avviso di aggiornamento del Package;avviso di aggiornamento dell'integrazione
 13668;21;sottomenu;voce 17;<b>CAMBIO MANUALE DELLA VELOCITÀ:</b>;"</td></tr></table></details><details><summary>Cambio manuale della velocità</summary><table><tr><td align=""justify"">"
 13668;64;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13669;152;testo;modello markdown;(Telecomando, scheda o App);(finestra Telecomando, telecomando della VMC o App)
 13677;111;testo;modello markdown;comando dell'automazione;comando dell'integrazione
-13678;1267;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13678;1420;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13680;1110;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13680;1486;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13682;21;sottomenu;voce 17;"<table width=""100%"">";</details><details><summary>Cambio di velocità durante un'allerta (comportamento misurato)</summary>
@@ -2729,76 +2729,76 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13698;173;testo;modello markdown;dello script della Fascia;della procedura della Fascia
 13699;425;testo;modello markdown;dello script della Fascia;della procedura della Fascia
 13701;21;sottomenu;voce 17;<b>COSA SUCCEDE SE SI SPEGNE UN INTERRUTTORE;"</td></tr></table></details><details><summary>Cosa succede se si spegne un interruttore</summary><table><tr><td align=""justify"">"
-13704;227;testo;modello markdown;finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3];finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7]
-13705;492;testo;modello markdown;Se invece si entra prima nel Calendario, oppure è già in corso un'altra allerta, e poi sale l'umidità, l'allerta Umidità non scatta e l'interruttore si spegne normalmente (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3];Se invece si entra prima nel Calendario, oppure è già in corso un'altra allerta, e poi sale l'umidità, l'allerta Umidità non scatta e l'interruttore si spegne normalmente (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7]
-13710;21;sottomenu;voce 17;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/18_priorita_allarmi.png";</details><details><summary>Schemi</summary>
-13710;30;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-13710;178;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-13713;32;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-13714;35;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-13717;19;sottomenu;voce 17;;</details></blockquote>
-13728;19;sottomenu;voce 18;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
-13730;83;testo;modello markdown;Il Package lo ricava dal;L'integrazione lo ricava dal
-13734;19;sottomenu;voce 18;<b>Perché il Punto di Rugiada.</b>;"</td></tr></table></details><details><summary>Perché il Punto di Rugiada</summary><table><tr><td align=""justify"">"
-13739;19;sottomenu;voce 18;<b>Come si legge.</b>;"</td></tr></table></details><details><summary>Come si legge</summary><table><tr><td align=""justify"">"
-13739;41;testo;modello markdown;Il Package confronta il Punto di Rugiada Interno;L'integrazione confronta il Punto di Rugiada Interno
-13754;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-13754;176;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-13755;19;sottomenu;voce 18;<b>Esempi.</b>;</details><details><summary>Esempi</summary>
-13759;19;sottomenu;voce 18;<b>Altri valori.</b>;"</td></tr></table></details><details><summary>Altri valori</summary><table><tr><td align=""justify"">"
-13762;19;sottomenu;voce 18;<b>Solo informativo.</b>;"</td></tr></table></details><details><summary>Solo informativo</summary><table><tr><td align=""justify"">"
-13764;19;sottomenu;voce 18;<b>Tabella di consultazione.</b>;"</td></tr></table></details><details><summary>Tabella di consultazione</summary><table><tr><td align=""justify"">"
-13768;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-13768;173;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-13770;19;sottomenu;voce 18;;</details></blockquote>
-13781;19;sottomenu;voce 19;"<p align=""center"">";<blockquote><details><summary>Grafico Muffa</summary>
-13782;30;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-13783;33;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-13790;19;sottomenu;voce 19;<b>Che cos'è.</b>;</details><details><summary>Che cos'è</summary>
-13800;19;sottomenu;voce 19;<b>Fonte.</b>;"</td></tr></table></details><details><summary>Fonte</summary><table><tr><td align=""justify"">"
-13803;19;sottomenu;voce 19;<b>Come si calcolano le medie.</b>;"</td></tr></table></details><details><summary>Come si calcolano le medie</summary><table><tr><td align=""justify"">"
-13811;19;sottomenu;voce 19;<b>Periodo di avvio.</b>;"</td></tr></table></details><details><summary>Periodo di avvio</summary><table><tr><td align=""justify"">"
-13820;45;testo;modello markdown;(per esempio all'85° giorno la media di 12 Settimane va dal 2° all'85° giorno).;(per esempio dopo 85 giorni la media di 12 Settimane non contiene più il 1° giorno).
-13825;19;sottomenu;voce 19;--- ### Tabella Livelli;</details><details><summary>Tabella Livelli</summary>
-13857;19;sottomenu;voce 19;--- ### Logica dell'Andamento;</details><details><summary>Logica dell'Andamento</summary>
-13915;19;sottomenu;voce 19;--- ### Soglie di Rischio;</details><details><summary>Soglie di Rischio</summary>
-13926;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-13926;178;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-13969;19;sottomenu;voce 19;--- *Mantieni l’ambiente sotto controllo:;</details></blockquote>
-13985;19;sottomenu;voce 20;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
-13989;19;sottomenu;voce 20;<b>Come funziona.</b>;"</td></tr></table></details><details><summary>Come funziona</summary><table><tr><td align=""justify"">"
-14004;19;sottomenu;voce 20;<b>Da dove vengono le portate.</b>;</details><details><summary>Da dove vengono le portate</summary>
-14010;19;sottomenu;voce 20;<b>Quanto dura un ricambio.</b>;"</td></tr></table></details><details><summary>Quanto dura un ricambio</summary><table><tr><td align=""justify"">"
-14014;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-14014;179;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-14015;19;sottomenu;voce 20;<b>Esempio.</b>;</details><details><summary>Esempio</summary>
-14023;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-14023;172;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-14025;19;sottomenu;voce 20;<b>Ricambio in corso.</b>;</details><details><summary>Ricambio in corso</summary>
-14030;19;sottomenu;voce 20;<b>Totali del giorno.</b>;"</td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align=""justify"">"
-14033;59;testo;modello markdown;30 secondi dopo l'azzeramento il dettaglio al secondo si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella).;30 secondi dopo l'azzeramento (o al riavvio, se Home Assistant si riavvia prima) il dettaglio al secondo si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella). «Pulisci cronologia Entità» cancella anche i valori orari.
-14037;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-14037;179;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-14041;19;sottomenu;voce 20;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
-14046;19;sottomenu;voce 20;;</details></blockquote>
-14091;19;sottomenu;voce 22;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
-14095;90;testo;modello markdown;il LED bianco si accende e si spegne lentamente,;il LED verde si accende e si spegne lentamente,
-14097;41;testo;modello markdown;il LED giallo (allerta che blocca la VMC) e il LED grigio (OFF-Line) lampeggiano.;il LED giallo (allerta che blocca la VMC) e il LED viola (OFF-Line e gli altri casi della tabella) lampeggiano.
-14099;19;sottomenu;voce 22;<b>Colore del LED e del flusso.</b>;"</td></tr></table></details><details><summary>Colore del LED e del flusso</summary><table><tr><td align=""justify"">"
-14103;80;testo;modello markdown;"<font color=""#a6ada2"">■</font> Grigio</td>";"<font color=""#a669d1"">■</font> Viola</td>"
-14103;200;testo;modello markdown;"LED lampeggiante</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile</td>";"LED lampeggiante</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out; VMC ON-Line con la Spia Comando non eseguito del Calendario accesa: la VMC risponde in rete ma la sua velocità non si legge, la Fascia riparte da sola appena la velocità torna leggibile (voce 12), non serve fare nulla</td>"
-14104;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
+13705;227;testo;modello markdown;finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3];finché quell'allerta non è finita (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7]
+13706;492;testo;modello markdown;Se invece si entra prima nel Calendario, oppure è già in corso un'altra allerta, e poi sale l'umidità, l'allerta Umidità non scatta e l'interruttore si spegne normalmente (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3];Se invece si entra prima nel Calendario, oppure è già in corso un'altra allerta, e poi sale l'umidità, l'allerta Umidità non scatta e l'interruttore si spegne normalmente (salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3, voce 7]
+13711;21;sottomenu;voce 17;"<a href=""https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/immagini/Informazioni/18_priorita_allarmi.png";</details><details><summary>Schemi</summary>
+13711;30;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13711;178;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13714;32;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13715;35;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13718;19;sottomenu;voce 17;;</details></blockquote>
+13729;19;sottomenu;voce 18;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+13731;83;testo;modello markdown;Il Package lo ricava dal;L'integrazione lo ricava dal
+13735;19;sottomenu;voce 18;<b>Perché il Punto di Rugiada.</b>;"</td></tr></table></details><details><summary>Perché il Punto di Rugiada</summary><table><tr><td align=""justify"">"
+13740;19;sottomenu;voce 18;<b>Come si legge.</b>;"</td></tr></table></details><details><summary>Come si legge</summary><table><tr><td align=""justify"">"
+13740;41;testo;modello markdown;Il Package confronta il Punto di Rugiada Interno;L'integrazione confronta il Punto di Rugiada Interno
+13755;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13755;176;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13756;19;sottomenu;voce 18;<b>Esempi.</b>;</details><details><summary>Esempi</summary>
+13760;19;sottomenu;voce 18;<b>Altri valori.</b>;"</td></tr></table></details><details><summary>Altri valori</summary><table><tr><td align=""justify"">"
+13763;19;sottomenu;voce 18;<b>Solo informativo.</b>;"</td></tr></table></details><details><summary>Solo informativo</summary><table><tr><td align=""justify"">"
+13765;19;sottomenu;voce 18;<b>Tabella di consultazione.</b>;"</td></tr></table></details><details><summary>Tabella di consultazione</summary><table><tr><td align=""justify"">"
+13769;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13769;173;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13771;19;sottomenu;voce 18;;</details></blockquote>
+13782;19;sottomenu;voce 19;"<p align=""center"">";<blockquote><details><summary>Grafico Muffa</summary>
+13783;30;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13784;33;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13791;19;sottomenu;voce 19;<b>Che cos'è.</b>;</details><details><summary>Che cos'è</summary>
+13801;19;sottomenu;voce 19;<b>Fonte.</b>;"</td></tr></table></details><details><summary>Fonte</summary><table><tr><td align=""justify"">"
+13804;19;sottomenu;voce 19;<b>Come si calcolano le medie.</b>;"</td></tr></table></details><details><summary>Come si calcolano le medie</summary><table><tr><td align=""justify"">"
+13812;19;sottomenu;voce 19;<b>Periodo di avvio.</b>;"</td></tr></table></details><details><summary>Periodo di avvio</summary><table><tr><td align=""justify"">"
+13821;45;testo;modello markdown;(per esempio all'85° giorno la media di 12 Settimane va dal 2° all'85° giorno).;(per esempio dopo 85 giorni la media di 12 Settimane non contiene più il 1° giorno).
+13826;19;sottomenu;voce 19;--- ### Tabella Livelli;</details><details><summary>Tabella Livelli</summary>
+13858;19;sottomenu;voce 19;--- ### Logica dell'Andamento;</details><details><summary>Logica dell'Andamento</summary>
+13916;19;sottomenu;voce 19;--- ### Soglie di Rischio;</details><details><summary>Soglie di Rischio</summary>
+13927;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13927;178;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+13970;19;sottomenu;voce 19;--- *Mantieni l’ambiente sotto controllo:;</details></blockquote>
+13986;19;sottomenu;voce 20;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+13990;19;sottomenu;voce 20;<b>Come funziona.</b>;"</td></tr></table></details><details><summary>Come funziona</summary><table><tr><td align=""justify"">"
+14005;19;sottomenu;voce 20;<b>Da dove vengono le portate.</b>;</details><details><summary>Da dove vengono le portate</summary>
+14011;19;sottomenu;voce 20;<b>Quanto dura un ricambio.</b>;"</td></tr></table></details><details><summary>Quanto dura un ricambio</summary><table><tr><td align=""justify"">"
+14015;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+14015;179;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+14016;19;sottomenu;voce 20;<b>Esempio.</b>;</details><details><summary>Esempio</summary>
+14024;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+14024;172;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+14026;19;sottomenu;voce 20;<b>Ricambio in corso.</b>;</details><details><summary>Ricambio in corso</summary>
+14031;19;sottomenu;voce 20;<b>Totali del giorno.</b>;"</td></tr></table></details><details><summary>Totali del giorno</summary><table><tr><td align=""justify"">"
+14034;59;testo;modello markdown;30 secondi dopo l'azzeramento il dettaglio al secondo si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella).;30 secondi dopo l'azzeramento (o al riavvio, se Home Assistant si riavvia prima) il dettaglio al secondo si cancella dal database, mentre i valori orari restano (statistiche a lungo termine di Home Assistant, che la pulizia periodica del database non cancella). «Pulisci cronologia Entità» cancella anche i valori orari.
+14038;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+14038;179;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+14042;19;sottomenu;voce 20;<b>Valori impostabili.</b>;</details><details><summary>Valori impostabili</summary>
+14047;19;sottomenu;voce 20;;</details></blockquote>
+14092;19;sottomenu;voce 22;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+14096;90;testo;modello markdown;il LED bianco si accende e si spegne lentamente,;il LED verde si accende e si spegne lentamente,
+14098;41;testo;modello markdown;il LED giallo (allerta che blocca la VMC) e il LED grigio (OFF-Line) lampeggiano.;il LED giallo (allerta che blocca la VMC) e il LED viola (OFF-Line e gli altri casi della tabella) lampeggiano.
+14100;19;sottomenu;voce 22;<b>Colore del LED e del flusso.</b>;"</td></tr></table></details><details><summary>Colore del LED e del flusso</summary><table><tr><td align=""justify"">"
+14104;80;testo;modello markdown;"<font color=""#a6ada2"">■</font> Grigio</td>";"<font color=""#a669d1"">■</font> Viola</td>"
+14104;200;testo;modello markdown;"LED lampeggiante</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile</td>";"LED lampeggiante</td><td style=""padding: 4px 8px; border: 1px solid #c3c2b7;"">VMC OFF-Line o Non disponibile, anche durante un Black-Out e il ripristino della velocità in uso prima del Black-Out; VMC ON-Line con la Spia Comando non eseguito del Calendario accesa: la VMC risponde in rete ma la sua velocità non si legge, la Fascia riparte da sola appena la velocità torna leggibile (voce 12), non serve fare nulla</td>"
 14105;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
-14109;80;testo;modello markdown;"<font color=""#6dbccb"">■</font> Blu</td>";"<font color=""#6dbccb"">■</font> Azzurro</td>"
-14112;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-14112;114;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261208
-14112;173;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
-14112;259;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261208
-14113;19;sottomenu;voce 22;<b>Scritte Alert sotto i tasti.</b>;</details><details><summary>Scritte Alert sotto i tasti</summary>
-14125;19;sottomenu;voce 22;<b>Come funziona.</b>;</details><details><summary>Come funziona</summary>
-14127;33;testo;modello markdown;che leggono le spie e le allerte dell'automazione. Servono solo all'interfaccia: non comandano la VMC e non registrano storico. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli.;che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia: non comandano la VMC. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. Nel sensore [Stato LED Interfaccia] il LED verde ha il valore «bianco» e il LED viola il valore «grigio».
-14131;19;sottomenu;voce 22;;</details></blockquote>
-14132;1;aggiunta;modello markdown;Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. </td></tr></table> </details>;"
+14106;80;testo;modello markdown;"<font color=""#a0c48c"">■</font> Bianco</td>";"<font color=""#9ac74c"">■</font> Verde</td>"
+14110;80;testo;modello markdown;"<font color=""#6dbccb"">■</font> Blu</td>";"<font color=""#6dbccb"">■</font> Azzurro</td>"
+14113;28;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+14113;114;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261208
+14113;173;testo;modello markdown;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW/main/;https://raw.githubusercontent.com/DanRobo76/VMC-HELTY-FLOW-MASTER/main/
+14113;259;testo;modello markdown;23_intestazione.png?v=20261107b;23_intestazione.png?v=20261208
+14114;19;sottomenu;voce 22;<b>Scritte Alert sotto i tasti.</b>;</details><details><summary>Scritte Alert sotto i tasti</summary>
+14126;19;sottomenu;voce 22;<b>Come funziona.</b>;</details><details><summary>Come funziona</summary>
+14128;33;testo;modello markdown;che leggono le spie e le allerte dell'automazione. Servono solo all'interfaccia: non comandano la VMC e non registrano storico. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli.;che leggono le spie e le allerte dell'integrazione. Servono solo all'interfaccia: non comandano la VMC. Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. Nel sensore [Stato LED Interfaccia] il LED verde ha il valore «bianco» e il LED viola il valore «grigio».
+14132;19;sottomenu;voce 22;;</details></blockquote>
+14133;1;aggiunta;modello markdown;Dopo il Panic Button o il Profilo Inizializzazione si ricalcolano da soli. </td></tr></table> </details>;"
 <details>
 <summary><b>23 Segnale Luminoso</b></summary>
 <table><tr><td align=""justify"">
@@ -2842,26 +2842,26 @@ Con un gruppo di Home Assistant il colore e il ritmo vanno a ogni sua lampadina:
 <br>• [Prova Segnale Luminoso] mostra in fila gli 8 segnali della tabella, 3 s ciascuno (24 s in tutto); intanto [Segnale Luminoso in Corso] scrive il segnale del momento, per esempio «Prova in corso · Verde fisso».
 </td></tr></table>
 </details>"
-14132;1;sottomenu;voce 23;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
-14132;1;sottomenu;voce 23;<b>Colori.</b>;"</td></tr></table></details><details><summary>Colori</summary><table><tr><td align=""justify"">"
-14132;1;sottomenu;voce 23;<b>Come si imposta.</b>;</details><details><summary>Come si imposta</summary>
-14132;1;sottomenu;voce 23;<b>Note.</b>;"</td></tr></table></details><details><summary>Note</summary><table><tr><td align=""justify"">"
-14132;1;sottomenu;voce 23;;</details></blockquote>
-14138;27;nome;condizione;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
-14150;1;riga tolta;riga;input_text.vmc_master_ip_insert;
-14152;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14173;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14181;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14189;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14197;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14205;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14213;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14221;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
-14230;29;nome;entity;script.vmc_master_upgrade_sensors;button.vmc_master_upgrade_sensors
-14234;39;servizio;perform_action;script.turn_on;button.press
-14236;36;nome;entity_id;script.vmc_master_upgrade_sensors;button.vmc_master_upgrade_sensors
-14242;33;nome;condizione;timer.vmc_master_countdown_script_agg_sensori;sensor.vmc_master_countdown_script_agg_sensori
-14243;25;condizione timer;condizione;state: active;state_not: [unknown, unavailable]
-14245;23;colore riga conto alla rovescia;riga;;color: none
-14245;23;riga conto alla rovescia;riga;timer.vmc_master_countdown_script_agg_sensori;sensor.vmc_master_countdown_script_agg_sensori
-14245;31;nome;entity;timer.vmc_master_countdown_script_agg_sensori;sensor.vmc_master_countdown_script_agg_sensori
+14133;1;sottomenu;voce 23;<b>Che cos'è.</b>;<blockquote><details><summary>Che cos'è</summary>
+14133;1;sottomenu;voce 23;<b>Colori.</b>;"</td></tr></table></details><details><summary>Colori</summary><table><tr><td align=""justify"">"
+14133;1;sottomenu;voce 23;<b>Come si imposta.</b>;</details><details><summary>Come si imposta</summary>
+14133;1;sottomenu;voce 23;<b>Note.</b>;"</td></tr></table></details><details><summary>Note</summary><table><tr><td align=""justify"">"
+14133;1;sottomenu;voce 23;;</details></blockquote>
+14139;27;nome;condizione;input_boolean.vmc_master_opzioni_offset_sensori;switch.vmc_master_opzioni_offset_sensori
+14151;1;riga tolta;riga;input_text.vmc_master_ip_insert;
+14153;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14174;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14182;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14190;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14198;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14206;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14214;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14222;1;riga tolta;riga condizionale;sensor.vmc_master_verifica_ip_inserito;
+14231;29;nome;entity;script.vmc_master_upgrade_sensors;button.vmc_master_upgrade_sensors
+14235;39;servizio;perform_action;script.turn_on;button.press
+14237;36;nome;entity_id;script.vmc_master_upgrade_sensors;button.vmc_master_upgrade_sensors
+14243;33;nome;condizione;timer.vmc_master_countdown_script_agg_sensori;sensor.vmc_master_countdown_script_agg_sensori
+14244;25;condizione timer;condizione;state: active;state_not: [unknown, unavailable]
+14246;23;colore riga conto alla rovescia;riga;;color: none
+14246;23;riga conto alla rovescia;riga;timer.vmc_master_countdown_script_agg_sensori;sensor.vmc_master_countdown_script_agg_sensori
+14246;31;nome;entity;timer.vmc_master_countdown_script_agg_sensori;sensor.vmc_master_countdown_script_agg_sensori

@@ -129,8 +129,9 @@ def test_fini_riga_e_yaml() -> None:
 FRASI_17 = [
     # C5-4 n. 1 (A21) e C4-4: Set Umidità a Velocità 0, anche con la Free sospesa (avvio, rami TeVsTi e fine
     # Inquinanti, dove con un'altra Velocità di avvio la Free sospesa dà la Velocità 1)
-    ("Umidità: 28 Secondi (la logica Umidità memorizza subito la Velocità in uso); con la [Set Velocità Umidità di "
-     "Avvio] su Velocità 0 l'allerta Umidità si accende ma la VMC resta ferma, anche con la Free Cool./Heat. sospesa "
+    # 10.3.15 giro 27 (QD1, 23-12-2026): con la Free sospesa anche la Velocità 1 dopo 28 Secondi
+    ("Umidità: 28 Secondi (la logica Umidità memorizza subito la Velocità in uso; con la Free Cool./Heat. sospesa "
+     "anche la Velocità 1 arriva dopo 28 Secondi); con la [Set Velocità Umidità di Avvio] su Velocità 0 l'allerta Umidità si accende ma la VMC resta ferma, anche con la Free Cool./Heat. sospesa "
      "(all'avvio dell'Umidità, all'arresto per condizioni sfavorevoli e a fine Inquinanti, dove con un'altra Velocità di "
      "avvio la VMC va a Velocità 1 [Nota 3]); se durante l'allerta si cambia Velocità", 1),
     (f"finché quell'allerta non è finita ({FREE_ECC}; {SET0}). Esempio:", 1),
@@ -150,30 +151,40 @@ FRASI_17 = [
     # 10.3.14 (C1-N3): pure prima che la Velocità scelta sia letta
     ("(se l'allerta finisce prima che sia memorizzata, la Velocità scelta resta, anche se poi nell'attesa della fine "
      "allerta si sceglie Velocità 1, pure prima che la Velocità scelta sia letta); scegliere Velocità 1 non cambia la "
-     "memoria;", 1),
+     "memoria, nemmeno per un'allerta Umidità in corso, anche subito dopo un'altra scelta: quella viene memorizzata "
+     "lo stesso;", 1),  # 10.3.15 giro 27 (QQ4, QC2)
     ("(se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta, anche se poi nell'attesa della fine "
      "allerta si sceglie Velocità 1, pure prima che la Velocità scelta sia letta); scegliere Velocità 1 non cambia la "
      "memoria;", 1),
     # C5-4 n. 5 (E6): 8 s di memorizzazione degli Inquinanti (voce e tabella)
-    ("(anche durante il Congelamento o il Δ Temp.) questa viene memorizzata dopo 8 Secondi e mantenuta, anche dopo il "
-     "rientro;", 1),
+    # 10.3.15 giro 27 (QC6, QD4): la Velocità 1 scelta con la VMC a un'altra Velocità o ferma, e già a Velocità 1
+    ("(anche durante il Congelamento o il Δ Temp., anche la Velocità 1 scelta con la VMC a un'altra Velocità o ferma) "
+     "questa viene memorizzata dopo 8 Secondi e mantenuta, anche dopo il rientro (la Velocità 1 scelta con la VMC già "
+     "a Velocità 1 non cambia nulla, anche con la Free Cool./Heat. sospesa: a fine allerta torna la Free sospesa o la "
+     "sua ripresa);", 1),
     ("iene memorizzata dopo 8 Secondi e mantenuta, anche dopo il rientro degli Inquinanti (anche la Velocità 1 scelta "
      "con la VMC in Free Cool./Heat. e PdR superato);", 1),
     # C5-4 n. 6 (A29): Inquinanti durante l'avviso Free e Free scelta con le condizioni sfavorevoli (voce e tabella)
+    # 10.3.15 giro 27 (QD7, QD8): Velocità 1 con la Free sospesa nell'attesa dell'avvio, 24 Secondi dalla Free nella VMC
     ("anche se le condizioni sono già tornate favorevoli (con Inquinanti la Velocità scelta viene memorizzata "
-     "dall'allerta Inquinanti dopo 8 Secondi); scegliendo Free Cool./Heat. con le condizioni ancora sfavorevoli la VMC "
-     "torna a Velocità 0 dopo 24 Secondi;", 1),
+     "dall'allerta Inquinanti dopo 8 Secondi); una Velocità 1 scelta con la Free Cool./Heat. sospesa nell'attesa "
+     "dell'avvio degli Inquinanti o dell'Umidità è un'altra Velocità: annulla la ripresa e resta anche a fine allerta; "
+     "scegliendo Free Cool./Heat. con le condizioni ancora sfavorevoli la VMC torna a Velocità 0 dopo 24 Secondi da "
+     "quando la Free è nella VMC (se è rimandata perché scelta con un comando in viaggio, dal rimando);", 1),
     ("(ripresa in attesa); con Inquinanti la Velocità scelta viene memorizzata dall'allerta Inquinanti dopo 8 Secondi; "
      "scegliendo Free Cool./Heat. con le condizioni ancora sfavorevoli la VMC torna a Velocità 0 dopo 24 Secondi;", 1),
     # C5-4 n. 7 (F6): PdR non calcolabile
     ("se il Punto di Rugiada non è calcolabile (per esempio con l'Umidità Esterna non disponibile) l'allerta non parte "
      "e, se è in corso, termina: la VMC riprende la Velocità memorizzata dopo 16 Secondi (12 con Inquinanti);", 1),
     # C5-4 n. 8 (A25 N.B.): attese, uscita con Inquinanti, 2° Fascia in corso, giorno non valido
+    # 10.3.15 giro 27 (QE7): anche con l'allerta partita nei 5 Secondi fra l'Ingresso e il comando della Fascia
     ("(attesa dello script della Fascia). L'Ingresso e l'Uscita aspettano la fine di un'allerta Congelamento o Δ Temp. "
-     "e il ritorno ON-Line della VMC; dopo un riavvio di Home Assistant aspettano il 3° gruppo del riallineamento (140 "
+     "(anche se l'allerta parte nei 5 Secondi fra l'Ingresso e il comando della Fascia) e il ritorno ON-Line della VMC; dopo un riavvio di Home Assistant aspettano il 3° gruppo del riallineamento (140 "
      "Secondi dall'avvio).", 1),
+    # 10.3.15 giro 27 (QE2): gli Inquinanti partiti da Velocità 0 prima della Fascia e finiti dentro la Fascia
     ("All'uscita dalla Fascia la VMC si arresta: con Inquinanti presenti la logica Inquinanti riparte dalla VMC ferma "
-     "(Velocità 1 fino al rientro, poi Velocità 0); se la 2° Fascia dello stesso giorno è già in corso, la fine della "
+     "(Velocità 1 fino al rientro, poi Velocità 0); gli Inquinanti partiti da Velocità 0 prima della Fascia e finiti "
+     "dentro la Fascia lasciano la VMC alla Velocità della Fascia; se la 2° Fascia dello stesso giorno è già in corso, la fine della "
      "1° Fascia non ferma la VMC (la comanda la 2° Fascia). Le Fasce non possono attraversare la mezzanotte (lo "
      "Spegnimento deve seguire l'Accensione nello stesso giorno); la 1° Fascia deve precedere la 2° (almeno 1 minuto "
      "tra il 1° Spegnimento e la 2° Accensione) e tutti gli orari devono essere diversi: se una regola non è "
