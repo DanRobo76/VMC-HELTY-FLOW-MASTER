@@ -737,3 +737,14 @@ sbagliati, tutti nell'attesa dell'avvio dell'Umidita' (partita da 0 con la Nottu
 la velocita' in uso, come la Classe A). Per domanda: QQ1 decide 1.789, QQ2 1.108, QQ3 335, QQ4 1.402, tutti come la
 proposta (0 come l'altra lettura); viste senza decidere QQ1 41, QQ2 60, QQ3 469, QQ4 581. Non rifatti 16.096 casi
 (Umidita' + Inquinanti 10.784, Umidita' + Δ Temp. con la VMC 0,5 s 5.312): si vedono col controllo completo `Q:16`.
+
+## Decisioni di Vuby del 22-12 e del 23-12-2026 (unione del giro 26)
+
+- 22-12-2026 07:19:36Z, scheda «Approvi le proposte per i 6 punti nuovi del Foglio?»: «Sì, tutte le proposte» = QP A,
+  QB11 A, QB12 B, QB7 B, QB5 B, QB9 A.
+- 23-12-2026 13:59:42Z, scheda «Approvi tutte le proposte del documento sul Foglio?» (documento delle 39 domande,
+  `domande-finali-v5.md`): «Sì, tutte le proposte» = QC1 A, QC2 A, QC3 A, QC4 A, QC5 A, QC6 A, QC7 C, QC8 A, QC9 B;
+  QD1 B, QD2 C, QD4 A, QD6 B, QD7 A, QD8 B; QE2 A, QE3 A, QE4 A, QE6 A, QE7 A, QE8 A; QF1 A, QF2 A, QF3 B, QF4 A,
+  QF5 B, QF6 B, QF7 C, QF8 C, QF9 A, QF10 B; QG1 B, QG2 B, QG3 A, QG4 A; QQ1-QQ5 A, con le frasi del Foglio del
+  documento. In `modello_scelte.SCELTE` lo stato di queste domande e' ora `DECISO_22_12` o `DECISO_23_12` (lettere
+  invariate). Restano da decidere QQ6 (giro 26, proposta C) e QD3 (nessun caso, nessuna proposta).

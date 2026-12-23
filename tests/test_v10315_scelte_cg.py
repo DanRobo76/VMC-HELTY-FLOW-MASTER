@@ -57,7 +57,7 @@ def test_scelte_delle_classi_c_g():
         s = S.SCELTE[q]
         assert s['scelta'] == x, q
         assert x in s['opzioni'] and s['principale'] in s['opzioni'], q
-        assert 'Vuby non ha ancora risposto' in s['stato'], q
+        assert s['stato'] == S.DECISO_23_12, q  # Vuby ha approvato tutte le proposte il 23-12-2026
         assert s['frase'] and '«' in s['frase'], q
         for e, lettere in s['etichette'].items():
             assert all(y in s['opzioni'] for y in lettere.split('/')), (q, e)
@@ -97,7 +97,7 @@ def test_etichette_di_lettura():
     assert S.giudica(['QC1', S.lettura('QC1', 'A')]) == ([], [('QC1', 'B')])
     assert S.accettata(['QG1']) == (True, True) and S.accettata(['QG2']) == (True, True)
     assert S.accettata([S.lettura('QG2', 'A')]) == (False, False)
-    assert S.motivo('QE4', 'B/C', 'x').startswith('QE4 scelta A (proposta consigliata')
+    assert S.motivo('QE4', 'B/C', 'x').startswith('QE4 scelta A (deciso: Vuby ha approvato la proposta il 23-12-2026')
     # le etichette di B e P sono quelle di prima (una lettera)
     assert S.ETICHETTE['QP5'] == ('QP', ('B1',)) and S.giudica(['QP5']) == ([], [('QP', 'B1')])
 

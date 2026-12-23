@@ -242,7 +242,7 @@ def test_domande_qq_nelle_scelte():
         assert q in MQ.DOMANDE
         s = S.SCELTE[q]
         assert s['scelta'] == 'A' and s['principale'] == 'A' and s['etichette'] == {q: 'B'}
-        assert set(s['opzioni']) == {'A', 'B'} and s['stato'] == S.PROPOSTA
+        assert set(s['opzioni']) == {'A', 'B'} and s['stato'] == S.DECISO_23_12
 
 
 def test_s1_giusto_e_la_fine_di_s1_sbagliata():
