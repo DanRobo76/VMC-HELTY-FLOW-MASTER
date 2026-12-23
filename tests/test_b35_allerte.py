@@ -533,8 +533,12 @@ def test_descrizione_e_voce_17_uguali(inizio: str) -> None:
 
 
 def test_c5_2_eccezione_a21_nella_descrizione_nella_voce_17_e_nella_tabella() -> None:
-    eccezione = ("se invece prima si sceglie una Velocità diversa da quella di avvio e la si tiene almeno 4 Secondi, la "
-                 "Velocità 0 scelta dopo viene memorizzata e la VMC resta ferma anche a fine Umidità")
+    # 10.3.15 (giro 27, frase A21 decisa il 23-12-2026): i 4 Secondi di una scelta dall'App Air Guard o dal
+    # telecomando della VMC si contano da quando Home Assistant la legge
+    eccezione = ("se invece prima si sceglie una Velocità diversa da quella di avvio e la si tiene almeno 4 Secondi (con "
+                 "l'App Air Guard o il telecomando della VMC i 4 Secondi si contano da quando Home Assistant la legge: al "
+                 "bordo, entro un Secondo, può valere l'una o l'altra cosa), la Velocità 0 scelta dopo viene memorizzata e "
+                 "la VMC resta ferma anche a fine Umidità")
     tabella = ("Se invece prima si è scelta una Velocità diversa da quella di avvio e la si è tenuta almeno 4 Secondi, "
                "la Velocità 0 viene memorizzata e la VMC resta ferma anche a fine Umidità")
     for nome in ("vmc_master_automazione.txt", "vmc_master_scheda_manuale_interfaccia.txt"):
