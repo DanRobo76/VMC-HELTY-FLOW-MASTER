@@ -98,8 +98,9 @@ async def test_rilievo_attesa_finita_con_il_tasto_letto(hass: HomeAssistant, nom
 @pytest.mark.parametrize(("nome", "argomenti", "fine_attesa"), [
     # tasto non ancora letto: la VMC è ancora alla velocità scelta dall'App, si aspetta (5 + 1,9 < 8 s)
     ("tasto non letto", dict(tasto=3, invio_tasto=1.9, scelta=1, letta=1, letta_da=-5.0), False),
-    # 8 secondi dall'invio del tasto senza leggerlo: l'attesa finisce come prima
-    ("8 s dall'invio del tasto", dict(tasto=3, invio_tasto=3.0, scelta=1, letta=1, letta_da=-5.0), True),
+    # 8 secondi dall'invio del tasto senza leggerlo: l'attesa finisce come prima (8,2 s: con 8,0 s esatti la prova
+    # dipendeva dai decimi dell'orologio e a volte falliva)
+    ("8 s dall'invio del tasto", dict(tasto=3, invio_tasto=3.2, scelta=1, letta=1, letta_da=-5.0), True),
     # tasto letto ma un comando dell'automazione (Velocità 0, mandato 0,5 s prima della scelta) ancora in viaggio: si
     # aspetta il comando (5,5 < 8 s dal suo invio)
     ("comando dell'automazione in viaggio", dict(tasto=3, invio_tasto=1.9, scelta=1, letta=3, letta_da=0.0,
