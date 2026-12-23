@@ -577,3 +577,49 @@ dominio: CO₂ + Δ Temp., tempi di prima2, scelta da 18,1 a 23,9 s, Velocita' 0
 sul ramo 735 giusti; resta 1 caso di un difetto diverso (DQ6: Inquinanti partiti da 0, Velocita' 1 dalla finestra
 Telecomando subito dopo il comando d'avvio, Δ Temp. sopra: a fine Inquinanti 1 invece di 0; rapporto di g22-d, punto
 aperto 1). Per contare la classe intera nel controllo completo la finestra di prima2 andrebbe allargata a 18,0-28,0 s.
+
+## Giro 23 (23-12-2026, g23-m): finestra prima2 allargata (la classe DQ5 intera), due letture della Classe A per A1 appena partita, nessuna domanda nuova
+
+Dominio (`dominio_q.py`, rapporto g22-d par. 11 punto 2): con i tempi di prima2 la Velocita' 0 scelta da 17,9 a 10 s
+prima del comando d'avvio di A2 da' DQ5 (Inquinanti CO₂ + Δ Temp.: scelta da 18,1 a 26,0 s), la finestra del giro 22
+(±2,0 s intorno a 10 s prima: 24,0-28,0 s) ne contava una parte (67 casi su b0b7e38) e la famiglia dq5e di g22-d il
+resto (223 casi, fuori dal dominio). La finestra prima2 va ora da 18,0 a 8,0 s prima del comando d'avvio di A2 (101
+istanti, `INI_PRIMA2 = 80`) in tutte e 6 le coppie: comincia al comando d'avvio di A1 nelle 5 coppie con A2 a 18 s da A1
+(Inquinanti sotto: 18,0-28,0 s; Umidita' sotto Congelamento, Δ Temp., Inquinanti: 38,0-48,0 s) e 4 s dopo con
+Umidita' + Lim. Δ PdR (42,0-52,0 s; il Lim. Δ PdR parte gia' 22 s dopo l'Umidita'). Scelta: una finestra sola invece di
+un punto «prima3» (a 16 s, ±2 s: 18,0-22,0 s, con un buco fra 22,1 e 23,9 s o una sottoclasse in piu' sovrapposta):
+stessa sottoclasse, stessi tempi del caso, stesso id `|prima2`; gli indici dei 25.344 casi di prima non cambiano (gli
+istanti nuovi vengono dopo, `_TOT2`). +11.520 casi (60 x 6 x 32), 19.392 prima2, 36.864 in tutto; GitHub `Q:3`.
+Nessuna lettera di `SCELTE` cambia e nessuna domanda nuova (nessun caso «da decidere»). Due limiti del modello corretti
+per la parte nuova della finestra, dove la scelta cade con A1 appena partita e A2 non ancora partita (A1 da sola: vale
+la lettura del modello della Classe A, `modello.py`):
+- **Tasto nello stesso istante del comando d'avvio di A1** (`RQ_avvio1`; A27 N.B. «UNA VELOCITA' SCELTA NEGLI ULTIMI
+  SECONDI DI UN'ATTESA VALE ANCHE SE NON E' ANCORA STATA LETTA», Q11 punto 9 di questo file, `R_P9_avvio` della Classe A):
+  la velocita' di A1 (Umidita' da 0: la velocita' di avvio; Inquinanti da 0: 1) vale come velocita' in uso, A1 parte con
+  la VMC in moto e alla sua fine resta la velocita' del tasto (sola lettura); un'altra velocita' (non la Velocita' 0,
+  punto 8) anche come velocita' in uso con l'etichetta Q11 (non decisa). Prima il modello leggeva solo «subito dopo
+  l'avvio»: 6 casi `Q|UMID|{CONG,DELTA,CO2}|s0|a6|L{0.5,3.7}|card_u|6|38.0|prima2` (il codice finisce a Notturna)
+  erano «sbagliati». Q11 tocca 40 casi e non ne decide nessuno (stessa velocita' finale con le due letture).
+- **Velocita' 1 con il comando d'avvio degli Inquinanti partiti da 0 ancora in viaggio** (`RQ_inq_a1_viaggio`; E6 «SE
+  DURANTE L'ALLERTA SI CAMBIA VELOCITA'», Q4 punto 6 (b) di questo file, A27 N.B. «UNA VELOCITA' SCELTA MENTRE UN COMANDO
+  DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO LA VMC NON VIENE CANCELLATA: QUANDO IL COMANDO E' ARRIVATO LA SCELTA VIENE
+  RIMANDATA»): e' la velocita' dell'allerta, non cambia nulla, a fine Inquinanti 0, come `R_P6_vel1` della Classe A,
+  che per gli stessi istanti senza A2 ha solo questa lettura (es. `A|CO2|s0|a2|L3.7|card_u|1|20.0`, giusto sul codice
+  0d9aa0f con finale 0). Prima il modello guardava la velocita' della VMC (ancora ferma) e applicava QC6 A (velocita'
+  cambiata, a fine Inquinanti 1): QC6 resta per la VMC portata a un'altra velocita' da A2 (ripristino in viaggio dopo
+  la fine di A2). Tocca 164 casi (finestra Telecomando 84, App 80).
+Nessun effetto sui casi di prima (grezzi rivalutati col modello della base e con questo, esiti uguali caso per caso):
+campione di g21-q (4.066, grezzi di g22-r e di g22-d), prima2 di g22-d (7.872 su b0b7e38 e sul ramo g22-d), campione
+(3.156), mirati (756) e S1 dopo (672) di g20-q.
+Conti sul codice 0d9aa0f, 11.520 casi nuovi: **11.470 giusti, 50 sbagliati, 0 da decidere** (col modello della base
+11.464 giusti e 56 sbagliati: 48 da sbagliato a giusto, i 6 di `RQ_avvio1` e i 42 Inquinanti + Congelamento di
+`RQ_inq_a1_viaggio`; 42 da giusto a sbagliato, Inquinanti + Δ Temp. di `RQ_inq_a1_viaggio`). I 50 sono tutti DQ6
+(Inquinanti CO₂ partiti da 0, Velocita' 1 dalla finestra Telecomando prima che Home Assistant legga la Velocita' 1 del
+loro comando d'avvio, Δ Temp. sopra: a fine Inquinanti 1 invece di 0; con il Congelamento sopra e senza allerta sopra
+il codice finisce a 0): VMC 0,5 s 10 casi (18,1-19,0 s), VMC 3,7 s 40 casi (18,1-22,0 s). Per domanda
+(`conta_domande.py`): QQ1 decide 7 casi, tutti come la proposta (143 la toccano senza decidere); QC6 la toccano 4 casi
+senza decidere.
+I 7.872 casi prima2 del giro 22 rifatti sul codice 0d9aa0f: **7.872 giusti** (grezzi uguali caso per caso a quelli del
+ramo g22-d; 67 diversi da b0b7e38, i 67 DQ5 corretti); QQ1 decide 78 casi, tutti come la proposta (274 senza decidere).
+Casi prima2 in tutto (19.392) sul codice 0d9aa0f: 19.342 giusti, 50 sbagliati (DQ6), 0 da decidere. Nei casi di prima
+nessuna scelta cade a meno di 5,0 s dal comando d'avvio di A1 (le due regole nuove non vi si applicano).
