@@ -55,7 +55,11 @@ stesso istante del comando d'avvio di A1 con la velocita' di A1 vale come veloci
 velocita' anche come velocita' in uso con l'etichetta Q11, salvo la Velocita' 0: punto 8); la Velocita' 1 scelta con il
 comando d'avvio degli Inquinanti partiti da 0 ancora in viaggio non cambia nulla (RQ_inq_a1_viaggio, R_P6_vel1).
 
-Domande nuove (DOMANDE, scelte in modello_scelte.SCELTE): QQ1, QQ2, QQ3, QQ4. L'etichetta QQn segna la lettura B,
+Giro 24 (finestra continua della scelta, dominio_q.py): nessuna regola nuova per gli istanti fra i punti di A2; una
+domanda nuova, QQ5 (Inquinanti partiti da 0, Velocita' 1 della finestra Telecomando nello stesso istante del comando
+del Congelamento, con la VMC ancora a 1: QQ2 o «non cambia nulla»).
+
+Domande nuove (DOMANDE, scelte in modello_scelte.SCELTE): QQ1, QQ2, QQ3, QQ4, QQ5. L'etichetta QQn segna la lettura B,
 'QQn=A' la lettura A nella situazione della domanda (come i modelli C-G).
 """
 from __future__ import annotations
@@ -124,6 +128,11 @@ REGOLE_Q = {
                           'Inquinanti partiti da 0, Velocita\' 1 scelta prima di A2 con il loro comando d\'avvio '
                           '(Velocita\' 1) ancora in viaggio: e\' la velocita\' dell\'allerta, non cambia nulla (come la '
                           'Classe A, R_P6_vel1): a fine Inquinanti Velocita\' 0'),
+    'RQ_qq5': ('A27 N.B. (Q5, punto 7) «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO PRIMA DEL CONGELAMENTO E\' LA '
+               'VELOCITA\' IN USO ANCHE SE LA VMC LO ESEGUE DOPO L\'INIZIO DELL\'ALLERTA», conferma C1, decisioni.md Q4 '
+               'punto 6, domanda QQ5 (giro 24)', 'lettura A di QQ5: la Velocita\' 1 della finestra Telecomando nello '
+               'stesso istante del comando del Congelamento, con la VMC ancora a 1 (Inquinanti partiti da 0), e\' la '
+               'velocita\' in uso: a fine Congelamento torna la Velocita\' 1 e a fine Inquinanti Velocita\' 0'),
     'RQ_qq4': ('A21 N.B., domanda QQ4', 'lettura B di QQ4: il tasto con la velocita\' dell\'allerta sopra vale come '
                'scelta dell\'Umidita\' sotto'),
     'RQ_persa': ('A27 N.B., decisioni 3 e 6, conferma C3', 'una scelta dall\'App va persa solo se dura meno di 1 s, se e\' '
@@ -164,6 +173,19 @@ DOMANDE = {
             'sua velocita\' di fine (proposta: la cella dell\'allerta che governa la VMC, come fa il codice con '
             'l\'allerta da sola, Classe A); B) vale come scelta dell\'Umidita\' (A21 N.B.): a fine allerta torna la '
             'velocita\' di prima, a fine Umidita\' la velocita\' del tasto'),
+    'QQ5': ('C6 «SE DURANTE L\'ALLERTA SI SCEGLIE UN\'ALTRA VELOCITA\' ... A FINE ALLERTA VA ALLA VELOCITA\' '
+            'SCELTA», domanda QQ2, decisioni 2 e 7 (lo stesso istante conta come dopo) contro A27 N.B. / Q5 (punto 7) «UN '
+            'TASTO DELLA FINESTRA TELECOMANDO PREMUTO PRIMA DEL CONGELAMENTO E\' LA VELOCITA\' IN USO», conferma C1 '
+            '(stesso decimo: le due letture), decisioni.md Q4 punto 6 «SCEGLIERE VELOCITA\' 1 CON LA VMC GIA\' A '
+            'VELOCITA\' 1 ... NON CAMBIA NULLA», Q11 (tasto nello stesso istante del comando d\'avvio, altre velocita\': '
+            'non decisa)',
+            'Inquinanti partiti da 0 (VMC a 1), Velocita\' 1 dalla finestra Telecomando nello stesso istante in cui '
+            'parte il comando del Congelamento (VMC ancora a 1, il tasto arriva alla VMC prima del comando 0): A) e\' la '
+            'velocita\' in uso, scelta prima del Congelamento: a fine Congelamento torna la Velocita\' 1 e a fine '
+            'Inquinanti Velocita\' 0, come senza scelta (proposta: e\' la lettura del codice in tutti i casi; la '
+            'VMC e\' a 1 quando si sceglie, fuori dalla premessa di QQ2 «VMC a 0»); B) e\' una scelta durante il '
+            'Congelamento (lo stesso istante conta come dopo): vale QQ2 (con QQ2 A a fine Inquinanti resta la '
+            'Velocita\' 1)'),
 }
 
 
@@ -274,8 +296,15 @@ def fine_a1(caso, F, r, scelta, fase, t_c, da_a2):
         return [(1, 0, [], 'RQ_inq_a1')]
     if s0 == 0 and r == 1:
         if da_a2:
+            qq2 = [(1, 1, [S.lettura('QQ2', 'A')], 'RQ_inq_a1'), (1, 0, ['QQ2'], 'RQ_inq_a1')]
+            if (caso['A2'] == 'CONG' and caso['src'] == 'card_u' and abs(t_c - tempi(caso)[1]) < 1e-6
+                    and F.vel_a(t_c, prima=True) == 1):
+                # QQ5 (giro 24): tasto nello stesso istante del comando del Congelamento, VMC ancora a 1: A) velocita'
+                # in uso (Q5, C1, punto 6: non cambia nulla, fine 0); B) scelta durante il Congelamento (QQ2)
+                return [(1, 0, [S.lettura('QQ5', 'A')], 'RQ_qq5')] + [(v1, fin, amb + ['QQ5'], reg)
+                                                                      for v1, fin, amb, reg in qq2]
             # QQ2: Velocita' 1 scelta durante il Congelamento (VMC a 0), riportata alla sua fine
-            return [(1, 1, [S.lettura('QQ2', 'A')], 'RQ_inq_a1'), (1, 0, ['QQ2'], 'RQ_inq_a1')]
+            return qq2
         if fase == 'dopo' and caso['A2'] == 'CONG' and (F.vel_a(t_c, prima=True) != 1 or
                                                         1 in MC._non_confermati(F, t_c, caso['L'])):
             # QQ2 anche dopo la fine del Congelamento, finche' il ripristino a Velocita' 1 e' in viaggio o non ancora

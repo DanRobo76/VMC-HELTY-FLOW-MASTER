@@ -32,7 +32,7 @@ riepilogo» è rosso).
 | `dominio_e.py`, `modello_e.py` | Classe E (Calendario, giro 6: 2° Fascia di giovedì 23:55-23:57 o 23:58-23:59 a cavallo della mezzanotte, una allerta che la fascia attraversa all'inizio, alla fine, tutta o per niente, interruttore del Calendario ON/OFF, una scelta intorno ai comandi, spazzata dell'avvio dell'allerta a 0,1 s; 276.768 casi; punti da decidere QE2, QE3, QE4, QE6, QE7 in `modello_e`); agganci in `dominio.py`, orologio della classe con `dominio.orologio` |
 | `dominio_f.py`, `modello_f.py` | Classe F (Black-Out, Foglio A23 e A27: VMC OFF-Line per 10/30/60 s a ogni istante di 0,1 s di una allerta, oppure scelta prima del ripristino, 545.664 casi; punti da decidere QF1-QF6 in `modello_f.DOMANDE`); agganci in `dominio.py` |
 | `dominio_g.py`, `modello_g.py` | Classe G (interruttori delle funzioni, 433.846 casi: A27 «INTERRUTTORI», A21 N.B., voce 17, «SALVO INQUINANTI»; punti da decidere QG1-QG4 in `modello_g.DOMANDE`); agganci in `dominio.py` |
-| `dominio_q.py`, `modello_q.py` | Classe Q (giro 20: due allerte e una scelta durante la seconda, 17.472 casi, più 7.872 del punto prima2 del giro 22 e 11.520 della sua finestra allargata nel giro 23 = 36.864: la situazione di S1 della simulazione completa; regole cella per cella in `modello_q.REGOLE_Q`, punti da decidere QQ1-QQ3 in `modello_q.DOMANDE`); agganci in `dominio.py` |
+| `dominio_q.py`, `modello_q.py` | Classe Q (giro 20: due allerte e una scelta durante la seconda, 17.472 casi, più 7.872 del punto prima2 del giro 22, 11.520 della sua finestra allargata nel giro 23 e 95.648 della finestra continua del giro 24 = 132.512: la situazione di S1 della simulazione completa; regole cella per cella in `modello_q.REGOLE_Q`, punti da decidere QQ1-QQ3 in `modello_q.DOMANDE`); agganci in `dominio.py` |
 | `modello_scelte.py` | le scelte sui punti da decidere delle classi B, P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4) e C-G (QC1-QC8, QD1, QD2, QD4, QD6, QD7, QD8, QE2, QE3, QE4, QE6, QE7, QE8, QF1-QF6, QG1-QG4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giri 5 e 7) |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
@@ -133,7 +133,8 @@ Congelamento/Δ Temp., stesso sensore; Lim. Δ PdR con gli Inquinanti sopra, QB8
 Notturna; VMC 0,5/3,7 s; una scelta (card_u / press) con velocita' in {0, 1, 3, Notturna} a ogni istante di 0,1 s nelle
 finestre di ±1 s intorno ai punti di A2 (`dominio_q.punti`: comando d'avvio, 6 s dopo, rientro - memorizzazione,
 rientro, comando di fine; Congelamento: avvio, 6 s dopo, fine). id `Q|<A1>|<A2>|s<s0>|a<avvio>|L<L>|<fonte>|<velocita'>|<istante>`
-(es. `Q|UMID|DELTA|s0|a6|L3.7|press|6|54.0`), sottoclasse `Q/<A1>+<A2>/<punto>` (26 dei punti di A2). Il modello (`modello_q.py`)
+(es. `Q|UMID|DELTA|s0|a6|L3.7|press|6|54.0`), sottoclasse `Q/<A1>+<A2>/<punto>` (26 dei punti di A2; dal giro 24 anche
+i tratti fra i punti, sotto). Il modello (`modello_q.py`)
 controlla la velocita' finale, la velocita' 0,05 s prima del rientro di A1 (V1) e di A2 (V2) quando la scelta e' ferma
 e le scelte dall'App mai lette (come la Classe C); controlla anche i sensori come la Classe B.
 
@@ -156,10 +157,28 @@ stessa sottoclasse e gli stessi tempi del caso; i loro indici vengono dopo i 25.
 cambiano). 11.520 casi in piu' (60 x 6 coppie x 32), 19.392 casi prima2. Un tasto della finestra Telecomando nello
 stesso istante del comando d'avvio di A1 si legge come nella Classe A (regola `RQ_avvio1`: punto 9 e Q11 di
 `decisioni.md`), e cosi' la Velocita' 1 scelta con il comando d'avvio degli Inquinanti partiti da 0 ancora in viaggio
-(regola `RQ_inq_a1_viaggio`: non cambia nulla, come `R_P6_vel1` della Classe A; non QC6). Totale **36.864** casi. Su GitHub: input `classi` = `Q:3` (tre lotti di 12.288 casi, circa 21-24
-minuti ciascuno con 4 processi: 0,41-0,43 s di CPU per caso misurati in locale con 1 processo su due pezzi di 60 casi,
-Umidita' + Lim. Δ PdR e Inquinanti CO₂ + Δ Temp., giro 20; `Q:1` = un lotto di 36.864 casi, 65-75 minuti); controllo
-completo di tutte le classi: `A:40,B:16,C:20,D:14,E:10,F:20,G:15,P:1,Q:3` (139 lotti).
+(regola `RQ_inq_a1_viaggio`: non cambia nulla, come `R_P6_vel1` della Classe A; non QC6). 36.864 casi fino al giro 23.
+
+Finestra continua (giro 24, agente g24-m; rapporto g23-c par. 6 e 9: i 13 casi sbagliati di Umidita' + Congelamento con
+la scelta poco dopo il comando d'avvio dell'Umidita' erano fuori dal dominio): con i tempi dei punti di A2 la scelta cade
+ora a ogni istante di 0,1 s dal comando d'avvio di A1 fino a 1,0 s dopo il comando di fine di A2 (`dominio_q.FINE_CONT`,
+`dominio_q.istanti_continui`). Gli istanti fra le finestre dei punti (2.539 per blocco di 32, `dominio_q._istanti_continui`)
+hanno l'id senza suffisso come i casi dei punti e i tempi del caso; sottoclassi `Q/<A1>+<A2>/tra_<punto>_<punto>`
+(`tra_avvio1_avvio2` dal comando d'avvio di A1 alla finestra di avvio2, `tra_avvio2_durante2`, `tra_durante2_memoria2`
+o `tra_durante2_fine2` per il Congelamento, `tra_memoria2_rientro2`, `tra_rientro2_fine2`: 26). Con Umidita' + Lim. Δ
+PdR i tempi di prima2 sono quelli dei punti: i 101 istanti prima2 (42,0-52,0 s) restano i casi con `|prima2` e non si
+ripetono. Con i tempi di prima2 (le altre 5 coppie) la finestra prima2 continua da 7,9 s prima a 1,0 s dopo il comando
+d'avvio di A2 (90 istanti, `dominio_q.FIN_PRIMA2_AVVIO2`, `dominio_q._istanti_prima2_avvio2`; id con `|prima2`,
+sottoclasse `Q/<A1>+<A2>/prima2_avvio2`): il riavvio dopo una Velocita' 0 (Inquinanti 8 s, Umidita' 4 s) e la sua
+memoria cadono dopo il comando d'avvio di A2 con A1 ferma alla sua velocita' da almeno 10 s; dopo il comando d'avvio di
+A2 la scelta e' di A2 e gli stessi istanti rispetto ad A2 sono nella finestra continua dei tempi dei punti. Gli indici
+dei 36.864 casi di prima non cambiano (`_TOT3`); dopo vengono gli 81.248 della finestra continua (`_TOT4` = 118.112) e
+i 14.400 di prima2_avvio2. Totale **132.512** casi, 63 sottoclassi. Su GitHub: input `classi` = `Q:11` (undici lotti
+di 12.046-12.047 casi, circa 21-24 minuti ciascuno con 4 processi come i lotti di 12.288 del giro 23; `Q:1` = un lotto di
+132.512 casi, circa 4 ore: troppo vicino alla scadenza del lotto); controllo completo di tutte le classi:
+`A:40,B:16,C:20,D:14,E:10,F:20,G:15,P:1,Q:11` (147 lotti). Giro 23: `Q:3` (tre lotti di 12.288 casi; 0,41-0,43 s di CPU
+per caso misurati in locale con 1 processo su due pezzi di 60 casi, Umidita' + Lim. Δ PdR e Inquinanti CO₂ + Δ Temp.,
+giro 20).
 
 ### Scelte sui punti da decidere (giro 5)
 
