@@ -28587,11 +28587,16 @@ actions:
               presenti; una scelta fatta prima dell'evento, o la velocità dell'allerta con gli Inquinanti partiti da
               Velocità 0, non cambia nulla. Con il ritorno della VMC ON-Line l'evento comincia con l'interruzione
               (ultima lettura riuscita prima delle letture fallite): una velocità scelta dopo il ritorno della corrente
-              e letta prima che Home Assistant veda di nuovo la VMC ON-Line è una scelta fatta dopo l'evento [Foglio
-              Logiche A23, A27, E6, E7]
+              e letta prima che Home Assistant veda di nuovo la VMC ON-Line è una scelta fatta dopo l'evento. Lo stesso
+              alla fine del Congelamento o del Δ Temp. per una velocità scelta con gli Inquinanti in corso prima
+              dell'inizio dell'allerta (anche nella sua attesa) e non ancora memorizzata dagli Inquinanti (letta solo
+              all'inizio dell'allerta o dopo, o meno di 8 Secondi prima): è la velocità in uso che l'allerta ha
+              ripristinato, quindi una velocità scelta con gli Inquinanti presenti; con la Velocità 0 gli Inquinanti
+              riavviano la VMC a Velocità 1 e a fine Inquinanti torna la Velocità 0 [Foglio Logiche A23, A27, E6, E7;
+              decisione del proprietario 1]
             if:
               - condition: template
-                value_template: >-                                                    # 10.3.15 (PUNTO 7): TASTO DELLA FINESTRA TELECOMANDO NELLO STESSO DECIMO DELL'EVENTO (ORA DEL TASTO AL DECIMO, ORA DELL'EVENTO ESATTA: CONFRONTO AL DECIMO)
+                value_template: >-                                                    # 10.3.15 (PUNTO 7): TASTO DELLA FINESTRA TELECOMANDO NELLO STESSO DECIMO DELL'EVENTO (ORA DEL TASTO AL DECIMO, ORA DELL'EVENTO ESATTA: CONFRONTO AL DECIMO); 10.3.15 GIRO 21 (DQ1): ANCHE LA VELOCITA' SCELTA PRIMA DELL'INIZIO DEL CONGELAMENTO O DEL Δ TEMP. E NON MEMORIZZATA DAGLI INQUINANTI, CHE L'ALLERTA HA RIPRISTINATO (PRIMA GLI INQUINANTI RIPARTIVANO DALLA MEMORIA DI PRIMA: CON LA VELOCITA' 0 LA VMC RIPARTIVA A 3 INVECE DI 1 E A FINE INQUINANTI RESTAVA A 3)
                   {%- set evento = [as_timestamp(states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia.last_changed, 0),
                   as_timestamp(states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia.last_changed, 0),
                   as_timestamp(states.input_boolean.vmc_master_spia_calendario_black_out.last_changed, 0),
@@ -28600,8 +28605,19 @@ actions:
                   {%- set interruzione = state_attr('sensor.vmc_master_status_ventola_memorizzata', 'ora_ultima_lettura_riuscita') | float(0) -%}
                   {%- set dopo = interruzione if evento == ritorno and 0 < interruzione < ritorno else evento -%}
                   {%- set scelta = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
+                  {%- set allerta = [as_timestamp(states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia.last_changed, 0),
+                  as_timestamp(states.input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia.last_changed, 0)] | max -%}
+                  {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
+                  {%- set mem = namespace(k=-1) -%}
+                  {%- for k in ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
+                    {%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k ~ '_co2_o_voc', 'on') -%}{%- set mem.k = loop.index0 -%}{%- endif -%}
+                  {%- endfor -%}
+                  {%- set prima_dell_allerta = evento == allerta and allerta > 0 and mem.k >= 0
+                    and scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] and scelta[0] | int != mem.k
+                    and as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc.last_changed, 0) < scelta[1] | float(0) < allerta
+                    and is_state('sensor.vmc_master_status_ventola_lettura_codice_interpretato', nomi[scelta[0] | int] if scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] else '') -%}
                   {{ is_state('input_boolean.vmc_master_spia_co2_o_voc', 'on')
-                  and (scelta[1] | float(0) > dopo or scelta[2] == 'scheda' and scelta[1] | float(0) >= dopo | round(1))
+                  and (scelta[1] | float(0) > dopo or scelta[2] == 'scheda' and scelta[1] | float(0) >= dopo | round(1) or prima_dell_allerta)
                   and as_timestamp(now()) - evento <= 120
                   and not (scelta[0] == '00001' and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) }}
             then:
@@ -39864,7 +39880,7 @@ actions:
                         - input_boolean.vmc_master_spia_velocita_freecooling_congelamento
                   - stop: Ripresa lasciata al Calendario (comando del Calendario in sospeso)
           - variables:
-              scelta_fine_congelamento: >-                                     # 10.3.15 (G1-D1, GIRO 2 PUNTO 7): ANCHE IL TASTO DELLA FINESTRA TELECOMANDO PREMUTO NEI 12 SECONDI PRIMA DELL'INIZIO DEL CONGELAMENTO E MAI LETTO PRIMA DELL'INIZIO, ANCHE LA VELOCITA' 0 SE NON PREMUTA NELLO STESSO DECIMO DELL'INIZIO (ORA DEL TASTO AL DECIMO, ORA DELL'INIZIO ESATTA: CONFRONTO AL DECIMO)
+              scelta_fine_congelamento: >-                                     # 10.3.15 (G1-D1, GIRO 2 PUNTO 7): ANCHE IL TASTO DELLA FINESTRA TELECOMANDO PREMUTO NEI 12 SECONDI PRIMA DELL'INIZIO DEL CONGELAMENTO E MAI LETTO PRIMA DELL'INIZIO, ANCHE LA VELOCITA' 0 SE NON PREMUTA NELLO STESSO DECIMO DELL'INIZIO (ORA DEL TASTO AL DECIMO, ORA DELL'INIZIO ESATTA: CONFRONTO AL DECIMO); 10.3.15 GIRO 21 (DQ4): UNA LETTURA NELLO STESSO ISTANTE DELL'INIZIO (MENO DI 0,05 SECONDI PRIMA) NON E' UNA LETTURA PRIMA DELL'INIZIO (PRIMA IL TASTO 0 ESEGUITO E LETTO PROPRIO ALL'INIZIO, CON L'UMIDITA' IN CORSO, NON DIVENTAVA LA VELOCITA' IN USO)
                 {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
                 {%- set chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
                 {%- set inizio = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
@@ -39877,7 +39893,7 @@ actions:
                   {%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k ~ '_congelamento', 'on') -%}{%- set ns.memoria = k -%}{%- endif -%}
                 {%- endfor -%}
                 {%- for x in (r if r | length == 8 else []) -%}
-                  {%- if ora <= x | float(0) < t_inizio -%}{%- set ns.letta = true -%}{%- endif -%}
+                  {%- if ora <= x | float(0) < t_inizio and t_inizio - x | float(0) >= 0.05 -%}{%- set ns.letta = true -%}{%- endif -%}
                 {%- endfor -%}
                 {%- if s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
                     and chiavi[s[0] | int] != ns.memoria and inizio is not none and inizio.state == 'on'
@@ -39891,7 +39907,8 @@ actions:
               memorizzata; oppure il tasto della finestra Telecomando premuto nei 12 secondi prima dell'inizio del
               Congelamento, diverso dalla velocità memorizzata all'inizio, senza nessuna lettura della velocità fra il tasto
               e l'inizio (la VMC lo ha eseguito poco prima del comando del Congelamento, o durante, senza che Home Assistant
-              lo leggesse prima del comando: è la velocità in uso, che Home Assistant vede subito), anche la Velocità 0 (a
+              lo leggesse prima del comando: è la velocità in uso, che Home Assistant vede subito; una lettura nello stesso
+              istante dell'inizio non conta, l'inizio non l'ha vista), anche la Velocità 0 (a
               fine allerta la VMC resta ferma) se non premuta nello stesso decimo di secondo dell'inizio (nello stesso
               istante vale come scelta durante l'allerta, che con la Velocità 0 non cambia nulla) [Foglio Logiche C6 «A
               FINE ALLERTA: RIPRISTINO DELLA VELOCITA' IN USO», A27 N.B. «UNA VELOCITA' SCELTA NEGLI ULTIMI SECONDI DI

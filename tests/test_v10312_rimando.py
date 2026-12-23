@@ -393,9 +393,12 @@ async def test_rimando_modelli_del_segno(hass: HomeAssistant, allerta: str) -> N
     m = _modelli_del_segno()
     memoria = MEMORIE[allerta].format("3")
     # 10.3.15 giro 7 (g7-g, D-G2): la condizione del rimando guarda anche ``interruttore_spento_dopo_la_scelta``, la
-    # variabile del passo prima (qui nessun interruttore spento dopo la scelta)
+    # variabile del passo prima (qui nessun interruttore spento dopo la scelta). 10.3.15 giro 21 (g21-q, DQ2 e DQ3): la
+    # condizione del segno guarda anche ``indice`` e ``ts_scelta``, le variabili dell'automazione (qui la Velocità 3:
+    # la Velocità 0 durante il Congelamento non si segna, tests/test_v10315_allerta_sopra_scelta_non_letta.py)
     v = {"allerta": allerta, "memoria": memoria, "trigger": {"to_state": _Stato("00003|100.0|scheda")},
-         "repeat": {"index": 1}, "superiore": "", "interruttore_spento_dopo_la_scelta": False}
+         "repeat": {"index": 1}, "superiore": "", "interruttore_spento_dopo_la_scelta": False,
+         "indice": 3, "ts_scelta": 100.0}
     _allerta_in_corso(hass, allerta, IMPOSTA[allerta])
     assert _vero(hass, m["se"], v) is True
     assert _vero(hass, m["se"], {**v, "allerta": ""}) is False
