@@ -202,14 +202,23 @@ def test_rilievo_prova_del_comando_in_tutti_i_punti() -> None:
     mandato dopo la lettura (un tasto della finestra Telecomando ripetuto prima della lettura resta una scelta). Nessuna
     copia della prova di prima («0 <= lettura - comando <= 13»)."""
     testo = str(_automazione()["actions"])
-    assert testo.count("c[loop.index0] | float(0) > 0 and (t | float(0) - c[loop.index0] | float(0)) <= 13") == 1
+    # 10.3.15 giro 25 (g25-d): la prova «comando mandato dopo la lettura» guarda l'ora della decisione dell'automazione
+    # (ore 8-15 del Registro; il Rimando della Scelta ripete l'ultima scelta dell'utente e non conta), separata dalla
+    # prova «letta fino a 13 secondi dopo il comando» (tests/test_v10315_scelta_rimandata_velocita_1.py)
+    d = "(c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0)"
+    assert testo.count("c[loop.index0] | float(0) > 0 and 0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13 or "
+                       + d + " > t | float(0)") == 1
     # giro 20 (g20-v): le due fini guardano il comando mandato dopo la lettura o dopo la scelta
     # (tests/test_v10315_comando_dopo_la_scelta.py)
-    assert testo.count("and not (c | length >= 8 and c[loop.index0] | float(0) > [t | float(0), ts] | min)") == 2
-    assert testo.count("not (c[loop.index0] | float(0) > 0 and (x | float(0) - c[loop.index0] | float(0)) <= 13)") == 2
-    assert testo.count("not (c[ns.i] | float(0) > 0 and (ns.t - c[ns.i] | float(0)) <= 13)") == 1
-    assert "0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13" not in testo
-    assert "0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13" not in testo
+    assert testo.count("and not (c | length >= 8 and " + d + " > [t | float(0), ts] | min)") == 2
+    assert testo.count("not (c[loop.index0] | float(0) > 0 and 0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13 or "
+                       + d + " > x | float(0))") == 2
+    assert testo.count("not (c[ns.i] | float(0) > 0 and 0 <= (ns.t - c[ns.i] | float(0)) <= 13 or "
+                       "(c[8 + ns.i] if c | length == 16 else c[ns.i]) | float(0) > ns.t)") == 1
+    # nessuna copia della prova di prima del giro 19 (solo «0 <= lettura - comando <= 13», senza la decisione dopo)
+    assert testo.count("0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13") == 1
+    assert testo.count("0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13") == 2
+    assert testo.count("0 <= (ns.t - c[ns.i] | float(0)) <= 13") == 2   # più la velocità di avvio portata dal comando
     assert "not (0 <= (ns.t - c[ns.i] | float(0)) <= 13)" not in testo
 
 

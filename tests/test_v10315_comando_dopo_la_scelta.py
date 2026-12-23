@@ -119,7 +119,11 @@ def test_rilievo_prova_nelle_due_fini() -> None:
     """Le due fini guardano il comando mandato dopo la lettura o dopo la scelta (``> [lettura, scelta] | min``), in
     tutti e due i punti e solo lì; nessuna copia della prova del giro 19 («> lettura»)."""
     testo = str(_automazione()["actions"])
-    assert testo.count("and not (c | length >= 8 and c[loop.index0] | float(0) > [t | float(0), ts] | min)") == 2
+    # 10.3.15 giro 25 (g25-d): l'ora della decisione dell'automazione (ore 8-15 del Registro), non l'ora del comando: il
+    # Rimando della Scelta ripete l'ultima scelta dell'utente (tests/test_v10315_scelta_rimandata_velocita_1.py)
+    assert testo.count("and not (c | length >= 8 and (c[8 + loop.index0] if c | length == 16 else c[loop.index0]) "
+                       "| float(0) > [t | float(0), ts] | min)") == 2
+    assert "and not (c | length >= 8 and c[loop.index0] | float(0) > [t | float(0), ts] | min)" not in testo
     assert "and not (c | length >= 8 and c[loop.index0] | float(0) > t | float(0))" not in testo
 
 

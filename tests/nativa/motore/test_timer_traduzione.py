@@ -132,8 +132,11 @@ from .traduci_jinja import NonTraducibile
 # 10.3.15 giro 22 (g22-d, DQ5): + 1 da m0757 (la variabile «ritorno_a_0_da_tenere» della ripresa degli Inquinanti) e
 # + 1 da m0791 (la condizione «not ritorno_a_0_da_tenere» dei 4 rami «Velocità diversa da 0»): gli instradati da
 # m0903 si spostano di 2; stessi 19 modelli instradati (stessi testi, verificato con la traduzione).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0423", "m0432", "m0436", "m0437", "m0442", "m0444", "m0446",
-              "m0468", "m0485", "m0687", "m0689", "m0905", "m1066", "m1070", "m1250"]
+# 10.3.15 giro 25 (g25-d): + 1 da m0431, la condizione del passo nuovo del Rimando della Scelta (Velocità 1 scelta
+# prima dell'inizio del Δ Temp.: legge l'istante di inizio della spia del Δ Temp.), che è instradata anche lei: gli
+# instradati da m0432 si spostano di 1; 20 modelli instradati (gli altri 19 con gli stessi testi).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0423", "m0431", "m0433", "m0437", "m0438", "m0443", "m0445",
+              "m0447", "m0469", "m0486", "m0688", "m0690", "m0906", "m1067", "m1071", "m1251"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
@@ -177,7 +180,9 @@ async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
     # Unione del giro 11 (g11-f): +1 is_state, la condizione nuova «Velocità scelta dall'utente prima del ripristino»
     # degli 8 rami del Black-Out (m0682, spie delle allerte prese da un elenco); già così su cfce72d (contato dal giro 12)
     # 10.3.15 giro 13 (g13-f2): is_state + 1 (m0684, la spia del Black-Out della velocità scelta con un nome calcolato)
-    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 15}
+    # 10.3.15 giro 25 (g25-d): is_state + 1 (m0431, la memoria dell'allerta nella condizione del passo nuovo del Rimando
+    # della Scelta, Velocità 1 scelta prima dell'inizio del Δ Temp.)
+    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 16}
     assert "c.timer." not in modelli
 
     # nient'altro: tolte le differenze contate, il testo è lo stesso

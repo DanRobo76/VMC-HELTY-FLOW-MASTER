@@ -14,7 +14,7 @@ from custom_components.vmc_master.nativa.motore.esecuzione import Annulla, Ferma
 from . import modelli as M
 
 
-async def s2959(r):
+async def s2960(r):
     # script vmc_master_ripristina_tempi_attesa
     c, V = r.c, r.V
     await r.servizio('input_number.set_value', {'value': 16}, {'entity_id': [c.N('input_number.vmc_master_attesa_pdr_cambio')]})
