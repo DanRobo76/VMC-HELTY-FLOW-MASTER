@@ -49,6 +49,11 @@ memoria (scelta che «NON CAMBIA NULLA», scelta persa) A1 continua come senza s
 - Inquinanti: r = 0 riavvio a Velocita' 1 dopo 8 s e a fine Inquinanti Velocita' 0 (A27, E7 [NOTA 1], decisione 1);
   un'altra velocita' memorizzata e mantenuta (E6); partiti da 0, Velocita' 1 con la VMC gia' a 1: non cambia nulla
   (QC6); Velocita' 1 riportata dal Congelamento: domanda QQ2.
+Giro 23 (finestra prima2 allargata fino al comando d'avvio di A1, dominio_q.py): la scelta puo' cadere con A1 appena
+partita e si legge come nella Classe A con l'allerta da sola (modello.py): un tasto della finestra Telecomando nello
+stesso istante del comando d'avvio di A1 con la velocita' di A1 vale come velocita' in uso (RQ_avvio1, punto 9; le altre
+velocita' anche come velocita' in uso con l'etichetta Q11, salvo la Velocita' 0: punto 8); la Velocita' 1 scelta con il
+comando d'avvio degli Inquinanti partiti da 0 ancora in viaggio non cambia nulla (RQ_inq_a1_viaggio, R_P6_vel1).
 
 Domande nuove (DOMANDE, scelte in modello_scelte.SCELTE): QQ1, QQ2, QQ3, QQ4. L'etichetta QQn segna la lettura B,
 'QQn=A' la lettura A nella situazione della domanda (come i modelli C-G).
@@ -101,11 +106,24 @@ REGOLE_Q = {
                        'Umidita\' partita da 0, Velocita\' 0 scelta durante l\'Umidita\' e riavvio alla velocita\' di avvio '
                        'gia\' mandato prima del comando d\'avvio di A2: A2 trova e ripristina la velocita\' di avvio (non la '
                        'Velocita\' 0, QQ1 non si pone); a fine Umidita\' Velocita\' 0'),
+    'RQ_avvio1': ('A27 N.B. «UNA VELOCITA\' SCELTA NEGLI ULTIMI SECONDI DI UN\'ATTESA VALE ANCHE SE NON E\' ANCORA STATA '
+                  'LETTA», decisioni.md Q11 punto 9 (Classe A: R_P9_avvio) (giro 23, finestra prima2 allargata)',
+                  'tasto della finestra Telecomando con la velocita\' di A1 (Inquinanti da 0: 1, Umidita\' da 0: la '
+                  'velocita\' di avvio) premuto nello stesso istante in cui parte il comando d\'avvio di A1: vale come '
+                  'velocita\' in uso, A1 parte da quella velocita\' (VMC in moto) e alla sua fine la VMC resta alla '
+                  'velocita\' del tasto (la lettura «dopo l\'avvio» non e\' piu\' ammessa); le altre velocita\' (salvo la '
+                  'Velocita\' 0, punto 8): anche velocita\' in uso, domanda Q11 non decisa'),
     'RQ_umid_moto': ('A21, G7 «SE LA VMC ERA GIA\' IN MOTO: VELOCITA\' 0 MEMORIZZATA»', 'Umidita\' gia\' in moto: ogni '
                      'velocita\' memorizzata e mantenuta, anche 0'),
     'RQ_inq_a1': ('E6, E7 [NOTA 1], A27, decisione 1, QC6', 'Inquinanti sotto: Velocita\' 0 -> riavvio a 1 dopo 8 s, '
                   'fine 0; un\'altra velocita\' memorizzata e mantenuta; partiti da 0, Velocita\' 1 con la VMC gia\' a 1 '
                   'non cambia nulla'),
+    'RQ_inq_a1_viaggio': ('E6 «SE DURANTE L\'ALLERTA SI CAMBIA VELOCITA\'», decisioni.md Q4 punto 6 (b), A27 N.B. «UNA '
+                          'VELOCITA\' SCELTA MENTRE UN COMANDO DELL\'AUTOMAZIONE E\' ANCORA IN VIAGGIO VERSO LA VMC NON '
+                          'VIENE CANCELLATA: QUANDO IL COMANDO E\' ARRIVATO LA SCELTA VIENE RIMANDATA» (giro 23)',
+                          'Inquinanti partiti da 0, Velocita\' 1 scelta prima di A2 con il loro comando d\'avvio '
+                          '(Velocita\' 1) ancora in viaggio: e\' la velocita\' dell\'allerta, non cambia nulla (come la '
+                          'Classe A, R_P6_vel1): a fine Inquinanti Velocita\' 0'),
     'RQ_qq4': ('A21 N.B., domanda QQ4', 'lettura B di QQ4: il tasto con la velocita\' dell\'allerta sopra vale come '
                'scelta dell\'Umidita\' sotto'),
     'RQ_persa': ('A27 N.B., decisioni 3 e 6, conferma C3', 'una scelta dall\'App va persa solo se dura meno di 1 s, se e\' '
@@ -265,6 +283,15 @@ def fine_a1(caso, F, r, scelta, fase, t_c, da_a2):
             return [(1, 1, [S.lettura('QQ2', 'A')], 'RQ_inq_a1'), (1, 0, ['QQ2'], 'RQ_inq_a1')]
         if F.vel_a(t_c, prima=True) == 1:
             return [(1, 0, [], 'RQ_inq_a1')]          # VMC gia' a 1: non cambia nulla (decisioni.md Q4, punto 6)
+        if fase in ('prima', 'attesa_avvio') and t_c > tempi(caso)[0] + EPS:
+            # giro 23 (finestra prima2 allargata fino al comando d'avvio di A1): Velocita' 1 scelta prima di A2 con il
+            # comando d'avvio degli Inquinanti (Velocita' 1) ancora in viaggio: la VMC e' gia' alla velocita'
+            # dell'allerta, non cambia nulla, come la Classe A con l'allerta da sola (modello.py, R_P6_vel1: E6 «SE
+            # DURANTE L'ALLERTA SI CAMBIA VELOCITA'», decisioni.md Q4 punto 6 (b); A27 N.B. «UNA VELOCITA' SCELTA MENTRE
+            # UN COMANDO DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO LA VMC NON VIENE CANCELLATA: QUANDO IL COMANDO E'
+            # ARRIVATO LA SCELTA VIENE RIMANDATA», cioe' la stessa Velocita' 1). QC6 resta per la VMC portata a un'altra
+            # velocita' da A2 (ripristino in viaggio dopo la fine di A2, sotto)
+            return [(1, 0, [], 'RQ_inq_a1_viaggio')]
         # QC6: Velocita' 1 con gli Inquinanti partiti da 0 e la VMC a un'altra velocita' (ripristino in viaggio)
         return [(1, 1, [S.lettura('QC6', 'A')], 'RQ_inq_a1'), (1, 0, ['QC6'], 'RQ_inq_a1')]
     return [(r, r, [], 'RQ_inq_a1')]
@@ -282,6 +309,15 @@ def prevedi(caso, F):
         let = [(True, 'RC_ultima', None, t_c)]
     th = MC._noto(p2, F, t_c, src, c)
     out = []
+    # giro 23 (finestra prima2 allargata fino al comando d'avvio di A1): tasto nello stesso istante in cui parte il
+    # comando d'avvio di A1 (TIMING > 0: Inquinanti, Umidita'), come la Classe A con l'allerta da sola (modello.py,
+    # punto 9 e Q11): la velocita' di A1 vale come velocita' in uso (sola lettura); un'altra velocita' (non la Velocita'
+    # 0: punto 8, scelta subito dopo l'avvio) anche come velocita' in uso, con l'etichetta Q11
+    A1, s0, av = caso['A'], caso['s0'], caso['avvio']
+    uso1 = None
+    if (src == 'card_u' and M.T_ON[A1] > 0 and abs(t_c - tempi(caso)[0]) < 1e-6 and c != s0
+            and not (c == 0 and A1 in ('CO2', 'VOC', 'UMID'))):
+        uso1 = 'punto9' if c == M.imposta(A1, s0, av) else 'Q11'
     for presa, reg, flag, _ in let:
         for ph in fasi2(caso, t_c, src, c):
             if presa:
@@ -332,7 +368,27 @@ def prevedi(caso, F):
                                     flag=[flag] if flag else [],
                                     regole=list(dict.fromkeys(['RQ_pri', reg, reg2, reg1])),
                                     nome=f"{ph}:{'presa' if presa else 'persa'}:r{r}"))
+    if uso1 is not None:
+        uso = _uso_a1(caso, c, th, [] if uso1 == 'punto9' else ['Q11'], f'avvio1:uso:{uso1}')
+        out = [uso] if uso1 == 'punto9' else out + [uso]
     return out
+
+
+def _uso_a1(caso, c, th, amb, nome):
+    """Tasto con la velocita' c nello stesso istante del comando d'avvio di A1, letto come velocita' in uso (RQ_avvio1):
+    A1 parte dalla VMC a c (in moto, C7-G13), A2 la tiene o impone la sua velocita' e alla sua fine ripristina la
+    velocita' in uso, A1 finisce alla velocita' in uso (A21, E6, A28: allerta partita con la VMC in moto)."""
+    A1, A2, L, av = caso['A'], caso['A2'], caso['L'], caso['avvio']
+    _, t2a, t2_off, t2e, t1_off, _ = tempi(caso)
+    u1 = M.imposta(A1, c, av)
+    v2 = PROPRIA2[A2] if A2 in PROPRIA2 else M.imposta(A2, u1, av)
+    if max(th, t2a) + M.T_RIT.get(A2, 0.0) + L + GIRO + MARG >= t2_off - 0.05:
+        v2 = None
+    v1 = u1
+    if max(th, t2e) + L + GIRO + MARG + max(T_RIAV.get(A1, 0.0), 4.0) + 4.0 >= t1_off - 0.05:
+        v1 = None
+    return dict(finale=M._fine(A1, c, av), v1=v1, v2=v2, amb=sorted(amb), flag=[],
+                regole=['RQ_pri', 'RQ_avvio1', 'RQ_a1'], nome=nome)
 
 
 def valuta(caso, grezzo):

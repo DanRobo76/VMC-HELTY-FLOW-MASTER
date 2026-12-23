@@ -46,7 +46,17 @@ d'avvio di A1 (Congelamento 12-16 s, Δ Temp. 16-20 s con gli Inquinanti sotto a
 nei casi prima2 A2 parte piu' tardi, con il comando d'avvio almeno T2A_PRIMA2 = 18 s dopo quello di A1 (t2_on = max(t1a
 + 6, t1a + 18 - TIMING(A2)); la finestra comincia cosi' almeno 6 s dopo l'avvio di A1, come t2_on nei casi di sopra) e
 tutti gli altri istanti (rientri e fini) seguono come sopra. Casi prima2: 41 x 6 coppie x 32 = 7.872 (id con «|prima2»
-in fondo, indici dopo i 17.472 di sopra). Totale 25.344.
+in fondo, indici dopo i 17.472 di sopra).
+
+Finestra prima2 piu' larga (giro 23, agente g23-m; rapporto g22-d par. 11 punto 2): con i tempi di prima2 la Velocita' 0
+scelta da 17,9 a 10 s prima del comando d'avvio di A2 (Inquinanti CO₂ + Δ Temp.: da 18,1 a 26,0 s) da' DQ5 e la finestra
+di ±2,0 s ne copriva solo la parte da 12 s prima (24,0-26,0 s). La finestra comincia ora 18,0 s prima del comando
+d'avvio di A2 (8,0 s prima del punto prima2: INI_PRIMA2 = 80 passi), cioe' al comando d'avvio di A1 nelle coppie con
+A2 a T2A_PRIMA2 = 18 s da A1 (tutte salvo Umidita' + Lim. Δ PdR, che comincia 4 s dopo il comando d'avvio
+dell'Umidita'), e finisce 8 s prima come prima: 101 istanti (da t2a - 18,0 a t2a - 8,0 s). Gli istanti nuovi (da t2a -
+18,0 a t2a - 12,1 s: 60 per blocco) hanno lo stesso id «|prima2», la stessa sottoclasse e gli stessi tempi del caso; i
+loro indici vengono dopo i 25.344 casi del giro 22 (gli indici dei 25.344 non cambiano): 60 x 6 coppie x 32 = 11.520
+casi. Casi prima2: 101 x 6 x 32 = 19.392. Totale 36.864.
 
 id: Q|<A1>|<A2>|s<s0>|a<avvio>|L<L>|<fonte>|<velocita'>|<istante> (es. Q|UMID|DELTA|s0|a6|L3.7|press|6|82.0); casi
 prima2: Q|<A1>|<A2>|s<s0>|a<avvio>|L<L>|<fonte>|<velocita'>|<istante>|prima2 (es. Q|CO2|DELTA|s3|a2|L0.5|press|0|26.0|prima2);
@@ -77,9 +87,11 @@ CODA = 25.0
 PASSO = 0.1
 FIN_LARGA = 10          # finestra di ±1,0 s a passo 0,1 s: 21 istanti
 PUNTI = ['avvio2', 'durante2', 'memoria2', 'rientro2', 'fine2']
-PUNTI_TARDI = ['prima2']   # giro 22 (DQ5): A2 piu' tardi (T2A_PRIMA2), scelta 12-8 s prima del suo comando d'avvio
+PUNTI_TARDI = ['prima2']   # giro 22 (DQ5): A2 piu' tardi (T2A_PRIMA2); scelta 18-8 s prima del suo comando d'avvio
 T2A_PRIMA2 = 18.0          # comando d'avvio di A2 almeno 18 s dopo quello di A1 nei casi prima2
-FIN_PRIMA2 = 20            # finestra di ±2,0 s a passo 0,1 s: 41 istanti
+FIN_PRIMA2 = 20            # finestra del giro 22: ±2,0 s a passo 0,1 s intorno al punto prima2: 41 istanti
+INI_PRIMA2 = 80            # giro 23 (g23-m, DQ5 intera): la finestra comincia 8,0 s prima del punto (18 s prima
+#                            del comando d'avvio di A2): 60 istanti in piu' (-8,0 .. -2,1 s), indici dopo i 25.344
 
 ON = {'CONG': {'te': -19.0}, 'DELTA': {'te': -5.0}, 'PDR': {'ue': 99.0, 'te': 19.5}, 'CO2': {'co2': 1500.0},
       'UMID': {'ui': 80.0}}
@@ -101,8 +113,9 @@ DESCRIZIONE = (
     "Copre S1 della simulazione completa (velocità scelta durante la seconda allerta, riportata alla sua fine e "
     "trattata dalla prima: A21, C6, D6, E6, F6, A27). 17.472 casi. Punto prima2 (giro 22, DQ5): scelta durante A1, "
     "da 12 a 8 s prima del comando d'avvio di A2, con A2 che parte almeno 18 s dopo l'avvio di A1 (Velocità 0 e riavvio "
-    "degli Inquinanti a Velocità 1 o dell'Umidità alla velocità di avvio prima dell'avvio di A2, A27, A21): 7.872 casi. "
-    "25.344 casi.")
+    "degli Inquinanti a Velocità 1 o dell'Umidità alla velocità di avvio prima dell'avvio di A2, A27, A21): 7.872 casi; "
+    "finestra allargata (giro 23, DQ5 intera) da 18 a 8 s prima del comando d'avvio di A2: 11.520 casi in più, 19.392 "
+    "casi prima2. 36.864 casi.")
 
 
 def tempi(A1, A2, tardi=False):
@@ -134,7 +147,8 @@ def punti(A1, A2):
 
 
 def punti_tardi(A1, A2):
-    """Punti dei casi prima2 (A2 piu' tardi): prima2 = 10 s prima del comando d'avvio di A2 (finestra ±2,0 s)."""
+    """Punti dei casi prima2 (A2 piu' tardi): prima2 = 10 s prima del comando d'avvio di A2 (finestra da -8,0 a +2,0 s:
+    da 18 a 8 s prima del comando d'avvio di A2)."""
     t2a = tempi(A1, A2, tardi=True)[3]
     return [('prima2', round(t2a - 10.0, 1))]
 
@@ -147,10 +161,24 @@ def _istanti(A1, A2):
 
 
 def _istanti_tardi(A1, A2):
+    """Istanti prima2 del giro 22 (±2,0 s intorno al punto: 41)."""
     out = []
     for p, k in punti_tardi(A1, A2):
         out += [(p, round(k + j * PASSO, 1)) for j in range(-FIN_PRIMA2, FIN_PRIMA2 + 1)]
     return out
+
+
+def _istanti_larghi(A1, A2):
+    """Istanti prima2 del giro 23 (finestra allargata: da -8,0 a -2,1 s dal punto: 60), dopo i 25.344 casi."""
+    out = []
+    for p, k in punti_tardi(A1, A2):
+        out += [(p, round(k + j * PASSO, 1)) for j in range(-INI_PRIMA2, -FIN_PRIMA2)]
+    return out
+
+
+def istanti_prima2(A1, A2):
+    """Tutti gli istanti prima2 della coppia in ordine di tempo (101: da t2a - 18,0 a t2a - 8,0 s)."""
+    return sorted(_istanti_larghi(A1, A2) + _istanti_tardi(A1, A2), key=lambda y: y[1])
 
 
 def _avvio(A1, A2):
@@ -172,6 +200,7 @@ def _blocchi():
 _BLOCCHI = _blocchi()
 _IST = {k: _istanti(*k) for k in COPPIE}
 _IST2 = {k: _istanti_tardi(*k) for k in COPPIE}     # casi prima2 (giro 22), dopo i 17.472
+_IST3 = {k: _istanti_larghi(*k) for k in COPPIE}    # casi prima2 della finestra allargata (giro 23), dopo i 25.344
 _INI = []
 _acc = 0
 for _b in _BLOCCHI:
@@ -182,6 +211,11 @@ _INI2 = []
 for _b in _BLOCCHI:
     _INI2.append(_acc)
     _acc += len(_IST2[(_b[0], _b[1])])
+_TOT2 = _acc
+_INI3 = []
+for _b in _BLOCCHI:
+    _INI3.append(_acc)
+    _acc += len(_IST3[(_b[0], _b[1])])
 _TOT = _acc
 _PER_CHIAVE = {b: i for i, b in enumerate(_BLOCCHI)}
 
@@ -198,7 +232,7 @@ def caso(i):
     if not 0 <= i < _TOT:
         raise IndexError(i)
     tardi = i >= _TOT1
-    ini, ist = (_INI2, _IST2) if tardi else (_INI, _IST)
+    ini, ist = (_INI3, _IST3) if i >= _TOT2 else (_INI2, _IST2) if tardi else (_INI, _IST)
     b = bisect.bisect_right(ini, i) - 1
     A1, A2, s0, L, f, c = _BLOCCHI[b]
     p, t_c = ist[(A1, A2)][i - ini[b]]
@@ -220,13 +254,11 @@ def indice(id_caso):
     b = _PER_CHIAVE.get((A1, A2, s0, L, f, c))
     if b is None or int(p[4][1:]) != _avvio(A1, A2):
         raise KeyError(id_caso)
-    ini, ist = (_INI2, _IST2) if tardi else (_INI, _IST)
-    ist = [x[1] for x in ist[(A1, A2)]]
-    try:
-        k = ist.index(t)
-    except ValueError:
-        raise KeyError(id_caso) from None
-    return ini[b] + k
+    for ini, ist in (((_INI2, _IST2), (_INI3, _IST3)) if tardi else ((_INI, _IST),)):
+        ist = [x[1] for x in ist[(A1, A2)]]
+        if t in ist:
+            return ini[b] + ist.index(t)
+    raise KeyError(id_caso)
 
 
 def caso_da_id(id_caso):
