@@ -39968,7 +39968,7 @@ actions:
                         - input_boolean.vmc_master_spia_velocita_freecooling_congelamento
                   - stop: Ripresa lasciata al Calendario (comando del Calendario in sospeso)
           - variables:
-              scelta_fine_congelamento: >-                                     # 10.3.15 (G1-D1, GIRO 2 PUNTO 7): ANCHE IL TASTO DELLA FINESTRA TELECOMANDO PREMUTO NEI 12 SECONDI PRIMA DELL'INIZIO DEL CONGELAMENTO E MAI LETTO PRIMA DELL'INIZIO, ANCHE LA VELOCITA' 0 SE NON PREMUTA NELLO STESSO DECIMO DELL'INIZIO (ORA DEL TASTO AL DECIMO, ORA DELL'INIZIO ESATTA: CONFRONTO AL DECIMO); 10.3.15 GIRO 21 (DQ4): UNA LETTURA NELLO STESSO ISTANTE DELL'INIZIO (MENO DI 0,05 SECONDI PRIMA) NON E' UNA LETTURA PRIMA DELL'INIZIO (PRIMA IL TASTO 0 ESEGUITO E LETTO PROPRIO ALL'INIZIO, CON L'UMIDITA' IN CORSO, NON DIVENTAVA LA VELOCITA' IN USO)
+              scelta_fine_congelamento: >-                                     # 10.3.15 (G1-D1, GIRO 2 PUNTO 7): ANCHE IL TASTO DELLA FINESTRA TELECOMANDO PREMUTO NEI 12 SECONDI PRIMA DELL'INIZIO DEL CONGELAMENTO E MAI LETTO PRIMA DELL'INIZIO, ANCHE LA VELOCITA' 0 SE NON PREMUTA NELLO STESSO DECIMO DELL'INIZIO (ORA DEL TASTO AL DECIMO, ORA DELL'INIZIO ESATTA: CONFRONTO AL DECIMO); 10.3.15 GIRO 21 (DQ4): UNA LETTURA NELLO STESSO ISTANTE DELL'INIZIO (MENO DI 0,05 SECONDI PRIMA) NON E' UNA LETTURA PRIMA DELL'INIZIO (PRIMA IL TASTO 0 ESEGUITO E LETTO PROPRIO ALL'INIZIO, CON L'UMIDITA' IN CORSO, NON DIVENTAVA LA VELOCITA' IN USO); 10.3.15 GIRO 24 (G24-U): ANCHE LA SCELTA FATTA PRIMA DELL'INIZIO CON UN COMANDO DELL'AUTOMAZIONE IN VIAGGIO, SEGNATA PER IL CONGELAMENTO DAL RIMANDO DELLA SCELTA E NON MEMORIZZATA (LA VELOCITA' 0, CHE I TRIGGER DEL CONGELAMENTO NON MEMORIZZANO): PRIMA IL RIPRISTINO RIMETTEVA LA VELOCITA' MEMORIZZATA NELLO STESSO ISTANTE DEL RIMANDO DELLA SCELTA E IL SUO CICLO DI CONFERMA LA RIPETEVA DOPO LA SCELTA ESEGUITA
                 {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
                 {%- set chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
                 {%- set inizio = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
@@ -39987,7 +39987,8 @@ actions:
                     and chiavi[s[0] | int] != ns.memoria and inizio is not none and inizio.state == 'on'
                     and (ora > t_inizio
                     and (s[0] != '00000' or (fine is not none and ora > as_timestamp(fine.last_changed, 0)))
-                    or s[2] == 'scheda' and (s[0] != '00000' or ora < t_inizio | round(1)) and 0 < ora <= t_inizio and t_inizio - ora <= 12 and not ns.letta) -%}
+                    or s[2] == 'scheda' and (s[0] != '00000' or ora < t_inizio | round(1)) and 0 < ora <= t_inizio and t_inizio - ora <= 12 and not ns.letta
+                    or s[3] == 'congelamento' and 0 < ora <= t_inizio) -%}
                   {{ chiavi[s[0] | int] }}
                 {%- endif -%}
             alias: >-
@@ -40001,12 +40002,20 @@ actions:
               istante vale come scelta durante l'allerta, che con la Velocità 0 non cambia nulla) [Foglio Logiche C6 «A
               FINE ALLERTA: RIPRISTINO DELLA VELOCITA' IN USO», A27 N.B. «UNA VELOCITA' SCELTA NEGLI ULTIMI SECONDI DI
               UN'ATTESA VALE ANCHE SE NON E' ANCORA STATA LETTA»; punto 7 del giro 2, proposta A: il tasto premuto prima del
-              Congelamento è la velocità in uso anche se è la Velocità 0 e la VMC lo esegue durante l'allerta]
+              Congelamento è la velocità in uso anche se è la Velocità 0 e la VMC lo esegue durante l'allerta]; oppure la
+              velocità scelta prima dell'inizio mentre un comando dell'automazione era ancora in viaggio verso la VMC (per
+              esempio il comando d'avvio dell'Umidità), segnata dal Rimando della Scelta per il Congelamento e non ancora
+              memorizzata, come la Velocità 0, che il Congelamento non memorizza: è la velocità in uso, che il Rimando della
+              Scelta rimanda a fine allerta; il ripristino la rimette lui, così non manda nello stesso istante la velocità di
+              prima e il suo ciclo di conferma non la ripete dopo la scelta [Foglio Logiche A27 N.B. «UNA VELOCITA' SCELTA
+              MENTRE UN COMANDO DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO LA VMC NON VIENE CANCELLATA: QUANDO IL COMANDO
+              E' ARRIVATO LA SCELTA VIENE RIMANDATA», C6, G7]
           - alias: >-
               Velocità scelta dall'utente durante il Congelamento e non memorizzata (comando dell'utente ancora in viaggio a
               fine allerta, o scelta letta mentre l'automazione eseguiva ancora il comando 0), o scelta dopo la fine
               dell'allerta e prima del ripristino, o tasto della finestra Telecomando premuto poco prima dell'inizio e mai
-              letto prima dell'inizio -> diventa la velocità memorizzata, che il ripristino rimette (la memoria
+              letto prima dell'inizio, o scelta fatta prima dell'inizio con un comando dell'automazione in viaggio e segnata
+              per il Congelamento senza essere memorizzata -> diventa la velocità memorizzata, che il ripristino rimette (la memoria
               nuova si accende prima di spegnere le altre: nessun nuovo «Congelamento OFF») [Foglio Logiche C6: a fine
               allerta la velocità scelta; la Velocità 0 scelta durante l'allerta non cambia la memoria]
             if:
