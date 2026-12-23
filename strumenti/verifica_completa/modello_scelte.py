@@ -67,6 +67,11 @@ quella che il codice fa con l'allerta da sola), Vuby non ha ancora risposto. Sul
 ad45ef2) il codice segue la proposta in tutti i casi in cui la domanda decide (QQ1 144, QQ2 23, QQ3 28, QQ4 117); sui
 756 casi mirati intorno all'avvio della seconda allerta QQ4 decide 56 casi, 52 come la proposta e 4 come la B (con la VMC
 lenta e il comando del Congelamento in volo, difetto DQ3 del rapporto g20-q).
+
+Giro 24 (agente g24-m, 23-12-2026): finestra continua della Classe Q, domanda nuova QQ5 = A (Inquinanti partiti da 0,
+Velocita' 1 dalla finestra Telecomando nello stesso istante del comando del Congelamento con la VMC ancora a 1: velocita'
+in uso, a fine Inquinanti 0; B: scelta durante il Congelamento, QQ2): proposta (il codice fa A in tutti i casi in cui la
+domanda decide), Vuby non ha ancora risposto.
 """
 from __future__ import annotations
 
@@ -591,6 +596,15 @@ SCELTE = {
         frase='C6 «SE SI SCEGLIE VELOCITA\' 0 NON CAMBIA NULLA (VMC GIA\' FERMA), NEMMENO PER UN\'ALLERTA UMIDITA\' IN '
               'CORSO (ANCHE CON IL COMANDO DEL CONGELAMENTO ANCORA IN VIAGGIO)», e lo stesso in D6 per la Velocita\' 1 e in '
               'F6 per la Velocita\' 0'),
+    # giro 24 (g24-m): finestra continua della Classe Q
+    'QQ5': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QQ5': 'B'},
+        opzioni={'A': 'Inquinanti partiti da 0, Velocita\' 1 dalla finestra Telecomando nello stesso istante del comando '
+                      'del Congelamento, con la VMC ancora a 1: e\' la velocita\' in uso (scelta prima), a fine '
+                      'Congelamento torna la Velocita\' 1 e a fine Inquinanti Velocita\' 0',
+                 'B': 'e\' una scelta durante il Congelamento (lo stesso istante conta come dopo): vale QQ2'},
+        frase='C6 «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO NELLO STESSO ISTANTE IN CUI PARTE IL CONGELAMENTO, CON LA '
+              'VMC ANCORA ALLA VELOCITA\' DEL TASTO, NON CAMBIA NULLA: A FINE ALLERTA TORNA LA VELOCITA\' DI PRIMA»'),
 }
 
 # etichetta -> (domanda, lettere accettate)

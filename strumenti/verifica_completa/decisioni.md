@@ -623,3 +623,43 @@ I 7.872 casi prima2 del giro 22 rifatti sul codice 0d9aa0f: **7.872 giusti** (gr
 ramo g22-d; 67 diversi da b0b7e38, i 67 DQ5 corretti); QQ1 decide 78 casi, tutti come la proposta (274 senza decidere).
 Casi prima2 in tutto (19.392) sul codice 0d9aa0f: 19.342 giusti, 50 sbagliati (DQ6), 0 da decidere. Nei casi di prima
 nessuna scelta cade a meno di 5,0 s dal comando d'avvio di A1 (le due regole nuove non vi si applicano).
+
+## Giro 24 (23-12-2026, g24-m): finestra continua della scelta nella Classe Q, domanda QQ5
+
+Dominio (`dominio_q.py`, rapporto g23-c par. 6 e 9: i 13 casi sbagliati di Umidita' + Congelamento con la scelta fra il
+comando d'avvio dell'Umidita' e 1,1 s prima del comando del Congelamento erano fuori dal dominio): con i tempi dei punti
+di A2 la scelta cade ora a ogni istante di 0,1 s dal comando d'avvio di A1 a 1,0 s dopo il comando di fine di A2 (prima:
+solo le finestre di ±1 s intorno ai punti di A2). Gli istanti fra le finestre hanno l'id senza suffisso come i casi dei
+punti, gli stessi tempi e le sottoclassi `Q/<A1>+<A2>/tra_<punto>_<punto>` (26); con Umidita' + Lim. Δ PdR, dove i tempi
+di prima2 sono quelli dei punti, i 101 istanti prima2 (42,0-52,0 s) restano i casi `|prima2` (nessun doppione). Con i
+tempi di prima2 (A2 18 s dopo A1, le altre 5 coppie) la finestra prima2 continua da 7,9 s prima a 1,0 s dopo il comando
+d'avvio di A2 (90 istanti, sottoclasse `Q/<A1>+<A2>/prima2_avvio2`, id `|prima2`): il riavvio dopo una Velocita' 0
+(Inquinanti 8 s, Umidita' 4 s) e la sua memoria cadono dopo il comando d'avvio di A2 con A1 ferma alla sua velocita'
+da almeno 10 s. Dopo il comando d'avvio di A2 la scelta e' di A2 (C6, D6, E6, F6) e gli stessi istanti rispetto ad A2
+sono nella finestra continua dei tempi dei punti: non si ripetono con i tempi di prima2 (sarebbero 1.820 istanti, 58.240
+casi in piu'). +81.248 casi (2.539 istanti x 32) e +14.400 (450 x 32), 132.512 in tutto; i 36.864 casi di prima (id,
+indici e scenari) non cambiano (36.864/36.864 uguali alla base); GitHub `Q:11`.
+Nessuna regola nuova per gli istanti fra i punti (si giudicano con le fasi di prima: prima / attesa dell'avvio /
+durante / attesa della fine / dopo rispetto ad A2). Una domanda nuova, in `SCELTE` come «proposta consigliata, Vuby non
+ha ancora risposto»:
+- **QQ5 = A**: Inquinanti partiti da 0 (VMC a 1), Velocita' 1 dalla finestra Telecomando nello stesso istante in cui
+  parte il comando del Congelamento (VMC ancora a 1: il tasto arriva alla VMC prima del comando 0). A: e' la velocita'
+  in uso, scelta prima del Congelamento: a fine Congelamento torna la Velocita' 1 e a fine Inquinanti Velocita' 0, come
+  senza scelta (Q5, punto 7: «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO PRIMA DEL CONGELAMENTO E' LA VELOCITA' IN USO
+  ANCHE SE LA VMC LO ESEGUE DOPO L'INIZIO DELL'ALLERTA»; conferma C1, stesso decimo; Q4 punto 6 «SCEGLIERE VELOCITA' 1
+  CON LA VMC GIA' A VELOCITA' 1 ... NON CAMBIA NULLA»; la premessa di QQ2 e' «VMC a 0»). B: e' una scelta durante il
+  Congelamento (decisioni 2 e 7: lo stesso istante conta come dopo; C6 «A FINE ALLERTA VA ALLA VELOCITA' SCELTA»): vale
+  QQ2 (con QQ2 A a fine Inquinanti resta la Velocita' 1). E' la domanda Q11 (tasto nello stesso istante del comando
+  d'avvio, altre velocita': non decisa) per l'allerta sopra con TIMING 0; con le altre velocita' e le altre coppie le due
+  letture danno la stessa fine. Proposta A: il codice fa A in tutti i casi in cui la domanda decide.
+  Conti: QQ5 tocca e decide 4 casi in tutto il dominio (`Q|CO2|CONG|s0|a2|L0.5/L3.7|card_u|1|24.0`, gia' nei 17.472, e
+  `…|36.0|prima2`, nuovi): sul codice 9252a04 tutti e 4 finiscono a 0, come la A (col modello della base erano
+  «sbagliati» per QQ2; sullo stesso codice 0,1 s dopo il comando, `…|36.1|prima2`, il codice segue QQ2 A, finale 1).
+Conti sul codice 9252a04, 41.952 dei 95.648 casi nuovi rifatti (campione stratificato di 5.952: 6 istanti per
+blocco in ognuna delle 31 sottoclassi nuove; poi interi i tratti tra_avvio1_avvio2, prima2_avvio2 e tra_avvio2_durante2
+e 768 casi di Inquinanti + Congelamento tra_durante2_fine2): **41.934 giusti, 18 sbagliati, 0 da decidere** (col
+modello della base 41.932 e 20: i 2 casi nuovi di QQ5 da sbagliato a giusto). I 18 sono tutti il difetto di g24-u
+(rapporto g23-c par. 9: Umidita' partita dalla Velocita' 3, Velocita' 0 con il comando d'avvio dell'Umidita' appena
+mandato o in viaggio, Congelamento sopra: a fine Umidita' 3 invece di 0, A21/G7): finestra Telecomando a 38,0 s (VMC 0,5
+e 3,7 s) e App da 39,0 a 40,5 s con la VMC 3,7 s (16; i 13 di g23-c arrivavano a 40,0). Gli altri 53.696 casi nuovi
+(i tratti durante, memoria, rientro e fine di A2) si vedono nel controllo completo.
