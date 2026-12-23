@@ -97,6 +97,7 @@ def deciso(punto):
 # QC1 ... QQ5 di domande-finali-v5.md), in tutte e due «Sì, tutte le proposte».
 DECISO_22_12 = 'deciso: Vuby ha approvato la proposta il 22-12-2026 (scheda dei 6 punti nuovi)'
 DECISO_23_12 = 'deciso: Vuby ha approvato la proposta il 23-12-2026 (documento delle 39 domande)'
+DECISO_QQ6 = 'deciso: Vuby ha approvato la proposta C il 23-12-2026 alle 17:14:55Z (scheda della domanda QQ6)'
 
 
 SCELTE = {
@@ -619,7 +620,7 @@ SCELTE = {
               'VMC ANCORA ALLA VELOCITA\' DEL TASTO, NON CAMBIA NULLA: A FINE ALLERTA TORNA LA VELOCITA\' DI PRIMA»'),
     # giro 26 (g26-d): scelta dall'App letta per la prima volta nello stesso istante dello scadere dell'attesa
     'QQ6': dict(
-        scelta='C', stato=PROPOSTA, principale='A', etichette={'QQ6': 'B'},
+        scelta='C', stato=DECISO_QQ6, principale='A', etichette={'QQ6': 'B'},
         motivo='giro 26 (domanda nuova, rapporto g26-d par. 1): Q|UMID|DELTA|s{0,3}|a6|L{0.5,3.7}|press|1|44.0|delta44e '
                '(Velocita\' 1 dall\'App nello stesso istante dello scadere dell\'attesa dell\'avvio del Δ Temp., letta '
                'dalla lettura ravvicinata dopo il comando dell\'Umidita\' nello stesso istante, subito dopo la '

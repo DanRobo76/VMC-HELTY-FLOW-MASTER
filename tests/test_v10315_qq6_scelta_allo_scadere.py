@@ -60,7 +60,7 @@ def test_qq6_nelle_scelte_e_nelle_domande():
     assert 'QQ6' in MQ.DOMANDE and 'RQ_qq6' in MQ.REGOLE_Q
     s = S.SCELTE['QQ6']
     assert s['scelta'] == 'C' and s['principale'] == 'A' and s['etichette'] == {'QQ6': 'B'}
-    assert set(s['opzioni']) == {'A', 'B', 'C'} and s['stato'] == S.PROPOSTA
+    assert set(s['opzioni']) == {'A', 'B', 'C'} and s['stato'] == S.DECISO_QQ6
 
 
 def test_qq6_scelta_letta_nello_stesso_istante_dello_scadere(monkeypatch):

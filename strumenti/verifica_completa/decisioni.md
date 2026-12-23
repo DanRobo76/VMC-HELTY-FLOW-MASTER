@@ -747,4 +747,6 @@ proposta (0 come l'altra lettura); viste senza decidere QQ1 41, QQ2 60, QQ3 469,
   QD1 B, QD2 C, QD4 A, QD6 B, QD7 A, QD8 B; QE2 A, QE3 A, QE4 A, QE6 A, QE7 A, QE8 A; QF1 A, QF2 A, QF3 B, QF4 A,
   QF5 B, QF6 B, QF7 C, QF8 C, QF9 A, QF10 B; QG1 B, QG2 B, QG3 A, QG4 A; QQ1-QQ5 A, con le frasi del Foglio del
   documento. In `modello_scelte.SCELTE` lo stato di queste domande e' ora `DECISO_22_12` o `DECISO_23_12` (lettere
-  invariate). Restano da decidere QQ6 (giro 26, proposta C) e QD3 (nessun caso, nessuna proposta).
+  invariate). Resta da decidere solo QD3 (nessun caso, nessuna proposta).
+- 23-12-2026 17:14:55Z, scheda «Approvi che nella domanda nuova QQ6 valgano tutte e due le letture?»: «Sì, valgono
+  tutte e due» = QQ6 C, con la frase di A27 N.B. di `g26-d-scratch/domanda_QQ6.md` (stato `DECISO_QQ6`).
