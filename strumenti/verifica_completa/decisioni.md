@@ -663,3 +663,12 @@ modello della base 41.932 e 20: i 2 casi nuovi di QQ5 da sbagliato a giusto). I 
 mandato o in viaggio, Congelamento sopra: a fine Umidita' 3 invece di 0, A21/G7): finestra Telecomando a 38,0 s (VMC 0,5
 e 3,7 s) e App da 39,0 a 40,5 s con la VMC 3,7 s (16; i 13 di g23-c arrivavano a 40,0). Gli altri 53.696 casi nuovi
 (i tratti durante, memoria, rientro e fine di A2) si vedono nel controllo completo.
+
+## Giro 25 (23-12-2026, g25-q): i 53.696 casi della finestra continua che il giro 24 non aveva rifatto
+
+Rifatti in locale sul codice b169b1d (giri 1-24, simulatore della base) con il dominio e il modello di questa cartella (non
+cambiati) i pezzi `resto_12` ... `resto_29` delle liste di g24-m: 53.696 casi dei tratti durante, memoria,
+rientro e fine di A2 (tra_durante2_fine2 12.864, tra_durante2_memoria2 27.264, tra_memoria2_rientro2 6.784, tra_rientro2_fine2 6.784). Esiti: **53.696 giusti, 0 sbagliati,
+0 da decidere, 0 errori**. Per domanda (conta_domande.py): QQ1 decide 2.203 (come la proposta 2.203, come l'altra lettura 0); QQ2 decide 639 (come la proposta 639, come l'altra lettura 0); QQ3 decide 441 (come la proposta 441, come l'altra lettura 0); QQ4 decide 2.340 (come la proposta 2.340, come l'altra lettura 0); viste senza decidere: QQ1 29, QQ3 623, QQ4 1.384.
+Nessuna regola nuova e nessuna domanda nuova: con i 41.952 casi del giro 24 (codice 9252a04) tutti i 95.648 casi nuovi
+della finestra continua sono stati rifatti in locale.
