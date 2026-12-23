@@ -998,13 +998,16 @@ def test_fine_congelamento_e_fine_delta_gemelli() -> None:
     C=2 1 -> 2 e C=3 1 pezzo nuovo, tutti nel passo. Giro 2 (punto 7, proposta A): nello stesso passo vale anche la
     Velocità 0 premuta prima, salvo nello stesso decimo dell'inizio («or ora < t_inizio|round(1)»): A6 C=1 30 -> 31.
     Giro 21 (g21-q, DQ4): nello stesso passo una lettura nello stesso istante dell'inizio non è una lettura prima
-    dell'inizio; il testo del passo ha una riga in più: A6 C=1 31 -> 32."""
+    dell'inizio; il testo del passo ha una riga in più: A6 C=1 31 -> 32.
+    Giro 24 (g24-u): nello stesso passo anche la scelta fatta prima dell'inizio con un comando dell'automazione in viaggio,
+    segnata per il Congelamento dal Rimando della Scelta e non memorizzata (la Velocità 0), diventa la memoria: due pezzi
+    in più nella condizione («or s[3] == …» e «and 0 < ora <= t_inizio)»): A6 C=1 32 -> 34."""
     gelo, delta = _membri_fine_allerta()
     gruppi = raggruppa(confronta([gelo, delta], ALLERTA))
     misurati = {tuple(sorted(g["conti"].items())): len(g["voci"]) for g in gruppi if g["tipo"] == "riga"}
     assert all(g["tipo"] == "riga" for g in gruppi)
     assert misurati == {(("C", 1), ("D", 2)): 9, (("C", 8), ("D", 0)): 20, (("C", 0), ("D", 1)): 21,
-                        (("C", 0), ("D", 8)): 10, (("C", 0), ("D", 2)): 2, (("C", 1), ("D", 0)): 32,
+                        (("C", 0), ("D", 8)): 10, (("C", 0), ("D", 2)): 2, (("C", 1), ("D", 0)): 34,
                         (("C", 2), ("D", 0)): 2, (("C", 3), ("D", 0)): 1}, misurati
     passo = _righe_del_passo_c3_1(delta)
     (a3,) = [g for g in gruppi if g["conti"] == {"C": 0, "D": 1}]
