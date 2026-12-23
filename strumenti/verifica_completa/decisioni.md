@@ -714,3 +714,26 @@ Conti, su grezzi del codice 1561b0d:
 - La PDR + DELTA non si può costruire: il Δ Temp. vuole l'esterna ≤ −2 °C, e il Lim. Δ PdR vuole allora un'umidità
   interna così bassa (~10 %) che il PdR parte già nella preparazione. È la stessa ragione per cui il dominio Q e la Classe B
   escludono la coppia (`dominio.GRUPPI_B`).
+
+## Giro 26 (23-12-2026, g26-m): prima2 fino alla fine di A2 e scelta nell'attesa dell'avvio di A1
+
+Dominio (rapporto g24-m par. 9 punto 3, rapporto g25-d par. 7 punto 4): con i tempi di prima2 la finestra continua da
+t2a + 1,1 s a t2e + 1,0 s (1.820 istanti nelle 5 coppie con i tempi di prima2 diversi: 58.240 casi, id `|prima2`,
+sottoclassi `prima2_<punto>` e `prima2_tra_<punto>_<punto>`): la scelta durante A2 con la memoria dell'avvio di A1 gia'
+fatta; e la scelta nell'ultimo secondo dell'attesa dell'avvio di A1 (t1a - 1,0 .. t1a - 0,1 s): `attesa1` (tempi
+normali, 6 coppie, 1.920 casi) e `prima2_attesa1` (tempi di prima2, 5 coppie, 1.600 casi). 194.272 casi, 106
+sottoclassi; i 132.512 di prima invariati (indici, id, scenari).
+Modello: regola `RQ_attesa1` (A27 N.B. «UNA VELOCITA' SCELTA NEGLI ULTIMI SECONDI DI UN'ATTESA VALE ANCHE SE NON E'
+ANCORA STATA LETTA», «ALLO SCADERE DELL'ATTESA LA VELOCITA' VIENE RILETTA», C7-G13, punto 5): la scelta prima del comando
+d'avvio di A1 e' la velocita' in uso all'avvio di A1 (come la Classe A, `modello._con_uso`); una scelta dall'App persa non
+cambia nulla; `RQ_attesa1_decimo` (conferma C1, come `R_C1_decimo` della Classe A): un tasto della finestra Telecomando
+0,1 s prima del comando d'avvio di A1, con una velocita' diversa da quella di A1, vale anche come scelta subito dopo
+l'avvio (132 casi). Nessuna regola nuova dopo il comando d'avvio di A2, nessuna domanda nuova.
+Conti sul codice 1561b0d, 45.664 dei 61.760 casi nuovi rifatti (attesa1 e prima2_attesa1 interi; campione stratificato
+di 6.144 = 32 sottoclassi x 32 blocchi x 6 istanti; poi interi Inquinanti + Congelamento, Inquinanti + Δ Temp.,
+Umidita' + Congelamento, Umidita' + Δ Temp. con la VMC lenta e 2.400 casi di Umidita' + Inquinanti con la VMC lenta):
+**45.664 giusti, 0 sbagliati, 0 da decidere, 0 errori**. Col modello della base (senza RQ_attesa1) 45.104 giusti e 560
+sbagliati, tutti nell'attesa dell'avvio dell'Umidita' (partita da 0 con la Notturna, da 3 con la Velocita' 0: il codice fa
+la velocita' in uso, come la Classe A). Per domanda: QQ1 decide 1.789, QQ2 1.108, QQ3 335, QQ4 1.402, tutti come la
+proposta (0 come l'altra lettura); viste senza decidere QQ1 41, QQ2 60, QQ3 469, QQ4 581. Non rifatti 16.096 casi
+(Umidita' + Inquinanti 10.784, Umidita' + Δ Temp. con la VMC 0,5 s 5.312): si vedono col controllo completo `Q:16`.

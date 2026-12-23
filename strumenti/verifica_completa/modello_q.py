@@ -59,6 +59,14 @@ Giro 24 (finestra continua della scelta, dominio_q.py): nessuna regola nuova per
 domanda nuova, QQ5 (Inquinanti partiti da 0, Velocita' 1 della finestra Telecomando nello stesso istante del comando
 del Congelamento, con la VMC ancora a 1: QQ2 o «non cambia nulla»).
 
+Giro 26 (dominio_q.py: con i tempi di prima2 la scelta fino a 1 s dopo il comando di fine di A2; scelta nell'ultimo
+secondo dell'attesa dell'avvio di A1): gli istanti nuovi dopo il comando d'avvio di A2 si leggono con le fasi di
+sempre (nessuna regola nuova); la scelta prima del comando d'avvio di A1 e' la velocita' in uso all'avvio di A1, come
+nella Classe A con l'allerta da sola (modello._con_uso: A27 N.B. «UNA VELOCITA' SCELTA NEGLI ULTIMI SECONDI DI
+UN'ATTESA VALE ANCHE SE NON E' ANCORA STATA LETTA», «ALLO SCADERE DELL'ATTESA LA VELOCITA' VIENE RILETTA», proposta
+del punto 5 per la Velocita' 0): regola RQ_attesa1 (_attesa1); A2 poi non trova nessuna scelta (ripristina la velocita'
+in uso) e A1 finisce come un'allerta partita da quella velocita' (C7-G13, A21, E6, A28).
+
 Giro 26 (g26-d): domanda nuova QQ6 (scelta dall'App o dal telecomando della VMC nello stesso istante dello scadere
 dell'attesa dell'avvio di A2, letta per la prima volta da Home Assistant in quello stesso istante: Home Assistant vede le
 stesse letture di una scelta fatta prima dello scadere e letta dalla rilettura allo scadere, quindi valgono la fase
@@ -146,6 +154,17 @@ REGOLE_Q = {
                '(TIMING > 0) e letta per la prima volta in quello stesso istante: Home Assistant la vede come una scelta '
                'fatta prima dello scadere e letta dalla rilettura allo scadere; vale come velocita\' in uso (attesa '
                'dell\'avvio) e come scelta durante A2'),
+    'RQ_attesa1': ('A27 N.B. «UNA VELOCITA\' SCELTA NEGLI ULTIMI SECONDI DI UN\'ATTESA VALE ANCHE SE NON E\' ANCORA STATA '
+                   'LETTA», «ALLO SCADERE DELL\'ATTESA LA VELOCITA\' VIENE RILETTA», E7-E13 [NOTA 1], G7-G13, A21, '
+                   'proposta del punto 5 (Classe A: R_A27_attesa, R_P5_attesa) (giro 26)', 'scelta nell\'attesa '
+                   'dell\'avvio di A1 (prima del suo comando d\'avvio): e\' la velocita\' in uso all\'avvio di A1 (anche '
+                   'la Velocita\' 0, senza rimando ne\' riavvio): A1 parte da quella velocita\' (da 0 la avvia, in moto la '
+                   'tiene), A2 la tiene o impone la sua e alla sua fine ripristina la velocita\' in uso, A1 finisce come '
+                   'un\'allerta partita da quella velocita\'; una scelta dall\'App persa (A27 N.B.) non cambia nulla'),
+    'RQ_attesa1_decimo': ('conferma C1, decisioni 2 e 7 (Classe A: R_C1_decimo) (giro 26)', 'tasto della finestra '
+                          'Telecomando 0,1 s prima del comando d\'avvio di A1 (stesso decimo), con una velocita\' diversa '
+                          'da quella di A1: vale anche come premuto nello stesso istante, cioe\' come scelta subito dopo '
+                          'l\'avvio di A1 (le letture dei casi con la scelta al comando d\'avvio di A1)'),
     'RQ_qq4': ('A21 N.B., domanda QQ4', 'lettura B di QQ4: il tasto con la velocita\' dell\'allerta sopra vale come '
                'scelta dell\'Umidita\' sotto'),
     'RQ_persa': ('A27 N.B., decisioni 3 e 6, conferma C3', 'una scelta dall\'App va persa solo se dura meno di 1 s, se e\' '
@@ -259,6 +278,35 @@ def fasi2(caso, t, src=None, c=None):
     return sorted(out, key=['prima', 'attesa_avvio', 'durante', 'attesa_fine', 'dopo'].index)
 
 
+def _pseudo1(caso):
+    """A1 da sola, con i suoi tempi (letture certe allo scadere della sua attesa d'avvio): per la scelta nell'attesa
+    dell'avvio di A1 (giro 26)."""
+    return dict(A=caso['A'], L=caso['L'], end=caso['end'], t_on=caso['t_on'], t_off=caso['t_off'],
+                avvio=caso['avvio'], s0=caso['s0'])
+
+
+def _attesa1(caso, F):
+    """Scelta nell'attesa dell'avvio di A1 (t_c < t1a; giro 26, RQ_attesa1): come la Classe A (modello._con_uso), la
+    scelta e' la velocita' in uso all'avvio di A1; poi A2 come senza scelta (ripristino della velocita' in uso) e A1
+    finisce come un'allerta partita da quella velocita'. Scelta dall'App: letture di A27 N.B. (presa / persa) con i
+    tempi di A1."""
+    src, c, t_c = caso['src'], caso['c'], caso['t_c']
+    p1 = _pseudo1(caso)
+    if src == 'press':
+        let = [x for x in MC.letture_press(p1, F, t_c, c) if x[3] == t_c and x[1] != 'RC_latenza']
+    else:
+        let = [(True, 'RC_ultima', None, t_c)]
+    th = MC._noto(p1, F, t_c, src, c)
+    out = []
+    for presa, reg, flag, _ in let:
+        u = c if presa else caso['s0']
+        a = _uso_a1(caso, u, th, [], f"attesa1:{'presa' if presa else 'persa'}:u{u}")
+        a['flag'] = [flag] if flag else []
+        a['regole'] = ['RQ_pri', reg, 'RQ_attesa1' if presa else 'RQ_persa', 'RQ_a1']
+        out.append(a)
+    return out
+
+
 def _pseudo2(caso):
     """La Classe C vede una allerta sola: A2, con i suoi tempi (letture certe ogni secondo dopo i suoi comandi)."""
     return dict(A=caso['A2'], L=caso['L'], end=caso['end'], t_on=caso['t2_on'], t_off=caso['t2_off'],
@@ -356,6 +404,26 @@ def fine_a1(caso, F, r, scelta, fase, t_c, da_a2):
 # --------------------------------------------------------------------------------------------- previsione
 def prevedi(caso, F):
     """Letture ammesse: lista di dict(finale, v1, v2, amb, flag, regole, nome)."""
+    A2, L, src, c, t_c = caso['A2'], caso['L'], caso['src'], caso['c'], caso['t_c']
+    _, t2a, t2_off, t2e, t1_off, _ = tempi(caso)
+    t1a = tempi(caso)[0]
+    if t_c < t1a - EPS:
+        out = _attesa1(caso, F)    # giro 26: scelta nell'attesa dell'avvio di A1 (RQ_attesa1)
+        if (src == 'card_u' and t1a - M.DEC - EPS <= t_c
+                and c != M.imposta(caso['A'], caso['s0'], caso['avvio'])):
+            # conferma C1 (decisioni 2 e 7, come la Classe A: modello.R_C1_decimo): un tasto 0,1 s prima del comando
+            # d'avvio di A1 puo' essere nel suo stesso decimo e valere anche come premuto subito dopo l'avvio di A1
+            # (letture di una scelta durante A1, prima di A2); non per la velocita' di A1, che nello stesso istante
+            # vale come velocita' in uso (punto 9), gia' la lettura di RQ_attesa1
+            out += [dict(a, nome=a['nome'] + '+stesso_decimo_avvio1', regole=a['regole'] + ['RQ_attesa1_decimo'])
+                    for a in _prevedi_scelta(caso, F)]
+        return out
+    return _prevedi_scelta(caso, F)
+
+
+def _prevedi_scelta(caso, F):
+    """Letture della scelta dal comando d'avvio di A1 in poi (prima / attesa dell'avvio / durante / attesa della fine /
+    dopo rispetto ad A2)."""
     A2, L, src, c, t_c = caso['A2'], caso['L'], caso['src'], caso['c'], caso['t_c']
     _, t2a, t2_off, t2e, t1_off, _ = tempi(caso)
     p2 = _pseudo2(caso)

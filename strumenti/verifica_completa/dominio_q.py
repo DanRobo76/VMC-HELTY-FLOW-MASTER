@@ -73,6 +73,22 @@ sopra (gli stessi istanti relativi ad A2 sono nella finestra continua). Gli indi
 cambiano: i casi nuovi vengono dopo (_TOT3 = 36.864), prima quelli della finestra continua (2.539 istanti x 32 = 81.248
 casi), poi quelli di prima2_avvio2 (450 x 32 = 14.400). Totale 132.512.
 
+Giro 26 (agente g26-m; rapporto g24-m par. 9 punto 3, rapporto g25-d par. 7 punto 4):
+- con i tempi di prima2 la finestra continua anche dopo il comando d'avvio di A2, da t2a + 1,1 s fino a t2e + 1,0 s
+  (FINE_CONT): la scelta durante A2, nella sua attesa della fine e dopo il suo comando di fine con la memoria dell'avvio
+  di A1 gia' fatta all'avvio di A2 (con i tempi normali, Inquinanti + Congelamento e con la VMC lenta anche il Δ Temp.,
+  la memoria degli 8 s cade dopo il comando di A2). Umidita' + Congelamento 300 istanti, + Δ Temp. 380, + Inquinanti
+  460, Inquinanti + Congelamento 300, + Δ Temp. 380 (Umidita' + Lim. Δ PdR: tempi di prima2 = tempi normali, gia'
+  nella finestra continua): 1.820 x 32 = 58.240 casi, id con «|prima2», sottoclassi Q/<A1>+<A2>/prima2_<punto> nelle
+  finestre di ±1 s dei punti di A2 (durante2, memoria2, rientro2, fine2) e Q/<A1>+<A2>/prima2_tra_<punto>_<punto> fra
+  le finestre (32 sottoclassi);
+- la scelta nell'ultimo secondo dell'attesa dell'avvio di A1 (da t1a - 1,0 a t1a - 0,1 s, ATTESA1 = 10 istanti), con A2
+  che parte dopo con i tempi normali (6 coppie, sottoclasse Q/<A1>+<A2>/attesa1, id senza suffisso) o con quelli di
+  prima2 (5 coppie, Q/<A1>+<A2>/prima2_attesa1, id con «|prima2»): (60 + 50) x 32 = 3.520 casi. Il modello la legge
+  come la Classe A (velocita' in uso all'avvio di A1: modello_q.RQ_attesa1).
+Gli indici dei 132.512 casi di prima non cambiano (_TOT5): dopo vengono i 58.240 (_TOT6 = 190.752), i 1.920 attesa1
+(_TOT7 = 192.672) e i 1.600 prima2_attesa1. Totale 194.272, 106 sottoclassi.
+
 id: Q|<A1>|<A2>|s<s0>|a<avvio>|L<L>|<fonte>|<velocita'>|<istante> (es. Q|UMID|DELTA|s0|a6|L3.7|press|6|82.0); casi
 prima2: Q|<A1>|<A2>|s<s0>|a<avvio>|L<L>|<fonte>|<velocita'>|<istante>|prima2 (es. Q|CO2|DELTA|s3|a2|L0.5|press|0|26.0|prima2);
 sottoclasse: Q/<A1>+<A2>/<punto>. Il modello e' in modello_q.py (le regole cella per cella, le domande QQ1...).
@@ -109,6 +125,8 @@ INI_PRIMA2 = 80            # giro 23 (g23-m, DQ5 intera): la finestra comincia 8
 #                            del comando d'avvio di A2): 60 istanti in piu' (-8,0 .. -2,1 s), indici dopo i 25.344
 FINE_CONT = 1.0            # giro 24 (g24-m): finestra continua con i tempi normali da t1a a t2e + 1,0 s
 FIN_PRIMA2_AVVIO2 = 10     # giro 24: con i tempi di prima2 la finestra continua fino a t2a + 1,0 s (10 passi)
+ATTESA1 = 10               # giro 26 (g26-m): scelta nell'ultimo secondo dell'attesa dell'avvio di A1 (t1a - 1,0 ..
+#                            t1a - 0,1 s: 10 istanti), con i tempi normali e con quelli di prima2
 
 ON = {'CONG': {'te': -19.0}, 'DELTA': {'te': -5.0}, 'PDR': {'ue': 99.0, 'te': 19.5}, 'CO2': {'co2': 1500.0},
       'UMID': {'ui': 80.0}}
@@ -134,7 +152,9 @@ DESCRIZIONE = (
     "finestra allargata (giro 23, DQ5 intera) da 18 a 8 s prima del comando d'avvio di A2: 11.520 casi in più, 19.392 "
     "casi prima2. Finestra continua (giro 24): la scelta a ogni istante di 0,1 s dal comando d'avvio della prima "
     "allerta fino a 1 s dopo il comando di fine della seconda (81.248 casi in più fra le finestre dei punti) e, con i "
-    "tempi di prima2, fino a 1 s dopo il comando d'avvio della seconda (14.400 casi in più). 132.512 casi.")
+    "tempi di prima2, fino a 1 s dopo il comando d'avvio della seconda (14.400 casi in più). Giro 26: con i tempi di "
+    "prima2 fino a 1 s dopo il comando di fine della seconda (58.240 casi in più) e scelta nell'ultimo secondo "
+    "dell'attesa dell'avvio della prima allerta (3.520 casi in più). 194.272 casi.")
 
 
 def tempi(A1, A2, tardi=False):
@@ -236,13 +256,62 @@ def _istanti_prima2_avvio2(A1, A2):
 
 def istanti_continui(A1, A2, tardi=False):
     """Tutti gli istanti della coppia con i tempi normali (tardi=False: da t1a a t2e + 1,0 s, contando i casi prima2
-    con gli stessi tempi) o con i tempi di prima2 (tardi=True: da t2a - 18,0 a t2a + 1,0 s), in ordine di tempo."""
+    con gli stessi tempi) o con i tempi di prima2 (tardi=True: da t2a - 18,0 a t2e + 1,0 s; giro 24 fino a t2a + 1,0 s,
+    giro 26 fino a t2e + 1,0 s), in ordine di tempo. Senza gli istanti dell'attesa dell'avvio di A1 (_istanti_attesa1)."""
     if tardi:
-        return sorted(istanti_prima2(A1, A2) + _istanti_prima2_avvio2(A1, A2), key=lambda y: y[1])
+        return sorted(istanti_prima2(A1, A2) + _istanti_prima2_avvio2(A1, A2) + _istanti_prima2_fine2(A1, A2),
+                      key=lambda y: y[1])
     out = _istanti(A1, A2) + _istanti_continui(A1, A2)
     if tempi(A1, A2, tardi=True) == tempi(A1, A2):
         out += istanti_prima2(A1, A2)
     return sorted(out, key=lambda y: y[1])
+
+
+def punti_tempi(A1, A2, tardi=False):
+    """Punti di A2 (come punti) con i tempi normali o con quelli di prima2 (tardi=True)."""
+    _, _, _, t2a, t2_off, t2e, _, _ = tempi(A1, A2, tardi)
+    out = [('avvio2', t2a), ('durante2', t2a + 6.0)]
+    if T_MEM[A2] > 0:
+        out.append(('memoria2', t2_off - T_MEM[A2]))
+    if M.T_OFF[A2] > 0:
+        out.append(('rientro2', t2_off))
+    out.append(('fine2', t2e))
+    return [(p, round(k, 1)) for p, k in out]
+
+
+def _istanti_prima2_fine2(A1, A2):
+    """Istanti nuovi dei casi prima2 (giro 26, g26-m; rapporto g24-m par. 9 punto 3): con i tempi di prima2 la finestra
+    continua da t2a + 1,1 s fino a t2e + FINE_CONT (la scelta durante A2, nella sua attesa della fine e dopo il suo
+    comando di fine, con la memoria dell'avvio di A1 gia' fatta all'avvio di A2), solo se i tempi di prima2 sono diversi
+    da quelli normali. Punto = prima2_<punto> nelle finestre di ±1,0 s dei punti di A2 (punti_tempi) e
+    prima2_tra_<punto>_<punto> fra le finestre, come la finestra continua dei tempi normali."""
+    if tempi(A1, A2, tardi=True) == tempi(A1, A2):
+        return []
+    _, _, _, t2a, _, t2e, _, _ = tempi(A1, A2, tardi=True)
+    fin = punti_tempi(A1, A2, tardi=True)
+    out = []
+    n = int(round((t2e + FINE_CONT - t2a) / PASSO))
+    for j in range(FIN_PRIMA2_AVVIO2 + 1, n + 1):
+        t = round(t2a + j * PASSO, 1)
+        dentro = [p for p, K in fin if abs(t - K) <= FIN_LARGA * PASSO + 1e-9]
+        if dentro:
+            out.append(('prima2_' + dentro[0], t))
+            continue
+        k = max(i for i, (_, K) in enumerate(fin) if K + FIN_LARGA * PASSO < t + 1e-9)
+        out.append(('prima2_' + _nome_tratto(fin[k][0], fin[k + 1][0]), t))
+    return out
+
+
+def _istanti_attesa1(A1, A2, tardi=False):
+    """Istanti della scelta nell'ultimo secondo dell'attesa dell'avvio di A1 (giro 26, g26-m; rapporto g25-d par. 7
+    punto 4: gli 80 casi della famiglia F1 a 37,0-37,9 s): da t1a - 1,0 a t1a - 0,1 s (ATTESA1 istanti), A2 parte dopo
+    con i suoi tempi (normali o di prima2: tardi=True, solo se diversi da quelli normali). Punto attesa1 (tempi normali)
+    o prima2_attesa1 (tempi di prima2)."""
+    if tardi and tempi(A1, A2, tardi=True) == tempi(A1, A2):
+        return []
+    t1a = tempi(A1, A2, tardi)[1]
+    nome = 'prima2_attesa1' if tardi else 'attesa1'
+    return [(nome, round(t1a - j * PASSO, 1)) for j in range(ATTESA1, 0, -1)]
 
 
 def _avvio(A1, A2):
@@ -292,7 +361,29 @@ _INI5 = []
 for _b in _BLOCCHI:
     _INI5.append(_acc)
     _acc += len(_IST5[(_b[0], _b[1])])
+_TOT5 = _acc
+_IST6 = {k: _istanti_prima2_fine2(*k) for k in COPPIE}       # prima2 fino a 1 s dopo il comando di fine di A2 (giro 26)
+_IST7 = {k: _istanti_attesa1(*k) for k in COPPIE}            # attesa dell'avvio di A1, tempi normali (giro 26)
+_IST8 = {k: _istanti_attesa1(*k, tardi=True) for k in COPPIE}  # attesa dell'avvio di A1, tempi di prima2 (giro 26)
+_INI6 = []
+for _b in _BLOCCHI:
+    _INI6.append(_acc)
+    _acc += len(_IST6[(_b[0], _b[1])])
+_TOT6 = _acc
+_INI7 = []
+for _b in _BLOCCHI:
+    _INI7.append(_acc)
+    _acc += len(_IST7[(_b[0], _b[1])])
+_TOT7 = _acc
+_INI8 = []
+for _b in _BLOCCHI:
+    _INI8.append(_acc)
+    _acc += len(_IST8[(_b[0], _b[1])])
 _TOT = _acc
+# tratti degli indici in ordine: (primo indice, inizi dei blocchi, istanti, tempi di prima2)
+_TRATTI = [(0, _INI, _IST, False), (_TOT1, _INI2, _IST2, True), (_TOT2, _INI3, _IST3, True),
+           (_TOT3, _INI4, _IST4, False), (_TOT4, _INI5, _IST5, True), (_TOT5, _INI6, _IST6, True),
+           (_TOT6, _INI7, _IST7, False), (_TOT7, _INI8, _IST8, True)]
 _PER_CHIAVE = {b: i for i, b in enumerate(_BLOCCHI)}
 
 
@@ -307,13 +398,7 @@ def _id(A1, A2, s0, L, f, c, t, tardi=False):
 def caso(i):
     if not 0 <= i < _TOT:
         raise IndexError(i)
-    if i >= _TOT4:
-        tardi, ini, ist = True, _INI5, _IST5
-    elif i >= _TOT3:
-        tardi, ini, ist = False, _INI4, _IST4
-    else:
-        tardi = i >= _TOT1
-        ini, ist = (_INI3, _IST3) if i >= _TOT2 else (_INI2, _IST2) if tardi else (_INI, _IST)
+    _, ini, ist, tardi = [x for x in _TRATTI if x[0] <= i][-1]
     b = bisect.bisect_right(ini, i) - 1     # un blocco vuoto (prima2_avvio2 di Umidita' + PdR) ha l'inizio del seguente
     A1, A2, s0, L, f, c = _BLOCCHI[b]
     p, t_c = ist[(A1, A2)][i - ini[b]]
@@ -335,7 +420,9 @@ def indice(id_caso):
     b = _PER_CHIAVE.get((A1, A2, s0, L, f, c))
     if b is None or int(p[4][1:]) != _avvio(A1, A2):
         raise KeyError(id_caso)
-    for ini, ist in (((_INI2, _IST2), (_INI3, _IST3), (_INI5, _IST5)) if tardi else ((_INI, _IST), (_INI4, _IST4))):
+    for _, ini, ist, _t in _TRATTI:
+        if _t != tardi:
+            continue
         ist = [x[1] for x in ist[(A1, A2)]]
         if t in ist:
             return ini[b] + ist.index(t)

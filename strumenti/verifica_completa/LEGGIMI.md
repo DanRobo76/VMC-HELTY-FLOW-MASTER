@@ -32,7 +32,7 @@ riepilogo» è rosso).
 | `dominio_e.py`, `modello_e.py` | Classe E (Calendario, giro 6: 2° Fascia di giovedì 23:55-23:57 o 23:58-23:59 a cavallo della mezzanotte, una allerta che la fascia attraversa all'inizio, alla fine, tutta o per niente, interruttore del Calendario ON/OFF, una scelta intorno ai comandi, spazzata dell'avvio dell'allerta a 0,1 s; 276.768 casi; punti da decidere QE2, QE3, QE4, QE6, QE7 in `modello_e`); agganci in `dominio.py`, orologio della classe con `dominio.orologio` |
 | `dominio_f.py`, `modello_f.py` | Classe F (Black-Out, Foglio A23 e A27: VMC OFF-Line per 10/30/60 s a ogni istante di 0,1 s di una allerta, oppure scelta prima del ripristino, 545.664 casi; punti da decidere QF1-QF6 in `modello_f.DOMANDE`); agganci in `dominio.py` |
 | `dominio_g.py`, `modello_g.py` | Classe G (interruttori delle funzioni, 433.846 casi: A27 «INTERRUTTORI», A21 N.B., voce 17, «SALVO INQUINANTI»; punti da decidere QG1-QG4 in `modello_g.DOMANDE`); agganci in `dominio.py` |
-| `dominio_q.py`, `modello_q.py` | Classe Q (giro 20: due allerte e una scelta durante la seconda, 17.472 casi, più 7.872 del punto prima2 del giro 22, 11.520 della sua finestra allargata nel giro 23 e 95.648 della finestra continua del giro 24 = 132.512: la situazione di S1 della simulazione completa; regole cella per cella in `modello_q.REGOLE_Q`, punti da decidere QQ1-QQ3 in `modello_q.DOMANDE`); agganci in `dominio.py` |
+| `dominio_q.py`, `modello_q.py` | Classe Q (giro 20: due allerte e una scelta durante la seconda, 17.472 casi, più 7.872 del punto prima2 del giro 22, 11.520 della sua finestra allargata nel giro 23, 95.648 della finestra continua del giro 24 e 61.760 del giro 26 (prima2 fino alla fine di A2, attesa dell'avvio di A1) = 194.272: la situazione di S1 della simulazione completa; regole cella per cella in `modello_q.REGOLE_Q`, punti da decidere QQ1-QQ5 in `modello_q.DOMANDE`); agganci in `dominio.py` |
 | `modello_scelte.py` | le scelte sui punti da decidere delle classi B, P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4) e C-G (QC1-QC8, QD1, QD2, QD4, QD6, QD7, QD8, QE2, QE3, QE4, QE6, QE7, QE8, QF1-QF6, QG1-QG4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giri 5 e 7) |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
@@ -179,6 +179,18 @@ di 12.046-12.047 casi, circa 21-24 minuti ciascuno con 4 processi come i lotti d
 `A:40,B:16,C:20,D:14,E:10,F:20,G:15,P:1,Q:11` (147 lotti). Giro 23: `Q:3` (tre lotti di 12.288 casi; 0,41-0,43 s di CPU
 per caso misurati in locale con 1 processo su due pezzi di 60 casi, Umidita' + Lim. Δ PdR e Inquinanti CO₂ + Δ Temp.,
 giro 20).
+
+Giro 26 (agente g26-m; rapporto g24-m par. 9 punto 3, rapporto g25-d par. 7 punto 4): con i tempi di prima2 la finestra
+continua anche dopo il comando d'avvio di A2, da t2a + 1,1 s a t2e + 1,0 s (`dominio_q._istanti_prima2_fine2`: 1.820
+istanti nelle 5 coppie con i tempi di prima2 diversi, 58.240 casi, id con `|prima2`, sottoclassi
+`Q/<A1>+<A2>/prima2_<punto>` nelle finestre di ±1 s dei punti di A2 e `Q/<A1>+<A2>/prima2_tra_<punto>_<punto>` fra le
+finestre): la scelta durante A2 con la memoria dell'avvio di A1 gia' fatta all'avvio di A2. E la scelta nell'ultimo
+secondo dell'attesa dell'avvio di A1 (t1a - 1,0 .. t1a - 0,1 s, `dominio_q.ATTESA1`, `dominio_q._istanti_attesa1`), con i
+tempi normali (`Q/<A1>+<A2>/attesa1`, 6 coppie, 1.920 casi) e con quelli di prima2 (`Q/<A1>+<A2>/prima2_attesa1`, 5
+coppie, 1.600 casi): il modello la legge come la Classe A, velocita' in uso all'avvio di A1 (regola `RQ_attesa1`). Gli
+indici dei 132.512 casi di prima non cambiano (`_TOT5`); totale **194.272** casi, 106 sottoclassi. Su GitHub: input
+`classi` = `Q:16` (sedici lotti di 12.142 casi, come i lotti di 12.046-12.047 del giro 24); controllo completo di
+tutte le classi: `A:40,B:16,C:20,D:14,E:10,F:20,G:15,P:1,Q:16` (152 lotti).
 
 ### Scelte sui punti da decidere (giro 5)
 
