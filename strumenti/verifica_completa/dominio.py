@@ -14,7 +14,8 @@ Classe B (due allerte, nessuna scelta): dominio in dominio_b.py, modello in mode
 agganci. Giro 6: Classe C (una allerta, due scelte: dominio_c.py, modello_c.py), Classe D (Free Cool./Heat.:
 dominio_d.py, modello_d.py), Classe E (Calendario: dominio_e.py, modello_e.py, con l'orologio della classe, orologio()),
 Classe F (Black-Out: dominio_f.py, modello_f.py), Classe G (interruttori: dominio_g.py, modello_g.py); Classe P (punto
-10): dominio_p.py, modello_p.py. Qui solo gli agganci.
+10): dominio_p.py, modello_p.py; giro 20: Classe Q (due allerte e una scelta durante la seconda: dominio_q.py,
+modello_q.py). Qui solo gli agganci.
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ import dominio_d as D  # noqa: E402  (Classe D, Free Cool./Heat.: dominio_d.py, 
 import dominio_e as E  # noqa: E402  (Classe E, Calendario: dominio_e.py, modello_e.py)
 import dominio_f as FB  # noqa: E402  (Classe F, Black-Out: dominio_f.py, modello_f.py)
 import dominio_g as G  # noqa: E402  (Classe G, interruttori: dominio_g.py, modello_g.py)
+import dominio_q as Q  # noqa: E402  (Classe Q, due allerte e una scelta durante la seconda: dominio_q.py, modello_q.py)
 
 # --------------------------------------------------------------------------------------------- Classe A
 ALLERTE = ['NESSUNA', 'CONG', 'DELTA', 'CO2', 'VOC', 'PDR', 'UMID']
@@ -119,6 +121,7 @@ CLASSI = {
     'F': FB.DESCRIZIONE,
     'G': G.DESCRIZIONE,
     'P': P.DESCRIZIONE,
+    'Q': Q.DESCRIZIONE,
 }
 
 
@@ -151,7 +154,8 @@ def _conta_B():
 
 
 # conti delle classi proposte (formule dichiarate nel rapporto; None = non ancora fissata)
-_CONTI_PROPOSTI = {'B': _conta_B, 'C': lambda: _C().conta(), 'D': D.conta, 'E': E.conta, 'F': FB.conta, 'G': G.conta}
+_CONTI_PROPOSTI = {'B': _conta_B, 'C': lambda: _C().conta(), 'D': D.conta, 'E': E.conta, 'F': FB.conta, 'G': G.conta,
+                   'Q': Q.conta}
 
 
 def conta(classe):
@@ -172,6 +176,8 @@ def conta(classe):
         return FB.conta()
     if classe == 'G':
         return G.conta()
+    if classe == 'Q':
+        return Q.conta()
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -227,6 +233,8 @@ def indice(id_caso):
         return FB.indice(id_caso)
     if p[0] == 'G':
         return G.indice(id_caso)
+    if p[0] == 'Q':
+        return Q.indice(id_caso)
     if p[0] != 'A' or len(p) not in (6, 8):
         raise KeyError(id_caso)
     A, s0, av, L = p[1], int(p[2][1:]), int(p[3][1:]), float(p[4][1:])
@@ -262,6 +270,8 @@ def caso_da_id(id_caso):
         return FB.caso_da_id(id_caso)
     if id_caso.startswith('G|'):
         return G.caso_da_id(id_caso)
+    if id_caso.startswith('Q|'):
+        return Q.caso_da_id(id_caso)
     c = _caso_A(indice(id_caso))
     if c['id'] != id_caso:
         raise KeyError(id_caso)
@@ -291,6 +301,9 @@ def elenca(classe, da=0, a=None):
     if classe == 'G':
         yield from G.elenca(da, a)
         return
+    if classe == 'Q':
+        yield from Q.elenca(da, a)
+        return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')
     tot = conta(classe)
@@ -318,6 +331,8 @@ def sottoclasse(caso):
         return FB.sottoclasse(caso)
     if caso['classe'] == 'G':
         return G.sottoclasse(caso)
+    if caso['classe'] == 'Q':
+        return Q.sottoclasse(caso)
     return caso['classe']
 
 
@@ -344,6 +359,8 @@ def scenario(caso):
         return FB.scenario(caso)
     if caso['classe'] == 'G':
         return G.scenario(caso)
+    if caso['classe'] == 'Q':
+        return Q.scenario(caso)
     if caso['classe'] != 'A':
         raise NotImplementedError(caso['classe'])
     A, s0, av, L = caso['A'], caso['s0'], caso['avvio'], caso['L']
@@ -392,6 +409,8 @@ def valuta(caso, grezzo):
         return FB.valuta(caso, grezzo)
     if caso.get('classe') == 'G':
         return G.valuta(caso, grezzo)
+    if caso.get('classe') == 'Q':
+        return Q.valuta(caso, grezzo)
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)

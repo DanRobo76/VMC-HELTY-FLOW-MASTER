@@ -32,6 +32,7 @@ riepilogo» è rosso).
 | `dominio_e.py`, `modello_e.py` | Classe E (Calendario, giro 6: 2° Fascia di giovedì 23:55-23:57 o 23:58-23:59 a cavallo della mezzanotte, una allerta che la fascia attraversa all'inizio, alla fine, tutta o per niente, interruttore del Calendario ON/OFF, una scelta intorno ai comandi, spazzata dell'avvio dell'allerta a 0,1 s; 276.768 casi; punti da decidere QE2, QE3, QE4, QE6, QE7 in `modello_e`); agganci in `dominio.py`, orologio della classe con `dominio.orologio` |
 | `dominio_f.py`, `modello_f.py` | Classe F (Black-Out, Foglio A23 e A27: VMC OFF-Line per 10/30/60 s a ogni istante di 0,1 s di una allerta, oppure scelta prima del ripristino, 545.664 casi; punti da decidere QF1-QF6 in `modello_f.DOMANDE`); agganci in `dominio.py` |
 | `dominio_g.py`, `modello_g.py` | Classe G (interruttori delle funzioni, 433.846 casi: A27 «INTERRUTTORI», A21 N.B., voce 17, «SALVO INQUINANTI»; punti da decidere QG1-QG4 in `modello_g.DOMANDE`); agganci in `dominio.py` |
+| `dominio_q.py`, `modello_q.py` | Classe Q (giro 20: due allerte e una scelta durante la seconda, 17.472 casi: la situazione di S1 della simulazione completa; regole cella per cella in `modello_q.REGOLE_Q`, punti da decidere QQ1-QQ3 in `modello_q.DOMANDE`); agganci in `dominio.py` |
 | `modello_scelte.py` | le scelte sui punti da decidere delle classi B, P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4) e C-G (QC1-QC8, QD1, QD2, QD4, QD6, QD7, QD8, QE2, QE3, QE4, QE6, QE7, QE8, QF1-QF6, QG1-QG4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giri 5 e 7) |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
@@ -120,6 +121,23 @@ fine e riacceso dopo il rientro del PdR. id `G|<A>|s<s0>|a<avvio>|L<L>|<-|c<c>>|
 Free Cool./Heat. e Calendario (interruttori e resto del punto 10) restano fuori: servono le classi D ed E. Su GitHub:
 input `classi` = `G:15` (15 lotti di circa 28.900 casi; 0,18 s reali per caso con 1 processo misurati sul campione del
 giro 6, circa 25 minuti per lotto con 4 processi) oppure `G:auto` (3 lotti di circa 144.600 casi).
+
+### Classe Q (due allerte e una scelta durante la seconda)
+
+Giro 20 (proposta del rapporto g19-s1 par. 5, situazione di S1 della simulazione completa). Una allerta A1 (sotto) e'
+in corso, una allerta A2 piu' importante (sopra) parte 6 s dopo il comando d'avvio di A1, impone o tiene la sua
+velocita', memorizza la scelta e alla sua fine riporta la velocita' ad A1, che la tratta con le sue regole fino alla
+sua fine (A1 rientra 32 s dopo la fine di A2). Coppie (A1, A2) con sensori indipendenti nel simulatore: Umidita' +
+{Congelamento, Δ Temp., Inquinanti CO₂, Lim. Δ PdR} e Inquinanti CO₂ + {Congelamento, Δ Temp.} (fuori: Lim. Δ PdR sotto
+Congelamento/Δ Temp., stesso sensore; Lim. Δ PdR con gli Inquinanti sopra, QB8 aperta); s0 in {0, 3}; Umidita' con avvio
+Notturna; VMC 0,5/3,7 s; una scelta (card_u / press) con velocita' in {0, 1, 3, Notturna} a ogni istante di 0,1 s nelle
+finestre di ±1 s intorno ai punti di A2 (`dominio_q.punti`: comando d'avvio, 6 s dopo, rientro - memorizzazione,
+rientro, comando di fine; Congelamento: avvio, 6 s dopo, fine). id `Q|<A1>|<A2>|s<s0>|a<avvio>|L<L>|<fonte>|<velocita'>|<istante>`
+(es. `Q|UMID|DELTA|s0|a6|L3.7|press|6|54.0`), sottoclasse `Q/<A1>+<A2>/<punto>` (26). Il modello (`modello_q.py`)
+controlla la velocita' finale, la velocita' 0,05 s prima del rientro di A1 (V1) e di A2 (V2) quando la scelta e' ferma
+e le scelte dall'App mai lette (come la Classe C); controlla anche i sensori come la Classe B. Su GitHub: input
+`classi` = `Q:1` (un lotto di 17.472 casi, circa 30-35 minuti con 4 processi: 0,41-0,43 s di CPU per caso misurati in
+locale con 1 processo su due pezzi di 60 casi, Umidita' + Lim. Δ PdR e Inquinanti CO₂ + Δ Temp., giro 20).
 
 ### Scelte sui punti da decidere (giro 5)
 
