@@ -36,7 +36,7 @@ S = sys.modules["modello_scelte"]
 assert Path(S.__file__).resolve().parent == _CARTELLA
 
 DOMANDE_CG = {
-    'C': ['QC1', 'QC2', 'QC3', 'QC4', 'QC5', 'QC6', 'QC7', 'QC8'],
+    'C': ['QC1', 'QC2', 'QC3', 'QC4', 'QC5', 'QC6', 'QC7', 'QC8', 'QC10', 'QC11', 'QC12', 'QC13'],
     'D': ['QD1', 'QD2', 'QD4', 'QD6', 'QD7', 'QD8'],
     'E': ['QE2', 'QE3', 'QE4', 'QE6', 'QE7', 'QE8'],
     'F': ['QF1', 'QF2', 'QF3', 'QF4', 'QF5', 'QF6'],

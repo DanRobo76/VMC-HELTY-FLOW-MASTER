@@ -640,6 +640,53 @@ SCELTE = {
               'SCADE L\'ATTESA DELL\'AVVIO DI UN\'ALLERTA, E LETTA DA HOME ASSISTANT PER LA PRIMA VOLTA IN QUELLO STESSO '
               'ISTANTE, PUO\' VALERE COME VELOCITA\' IN USO (SCELTA NELL\'ATTESA) O COME VELOCITA\' SCELTA DURANTE '
               'L\'ALLERTA: HOME ASSISTANT NON PUO\' SAPERE SE E\' STATA SCELTA PRIMA O DOPO LO SCADERE»'),
+    # ------------------------------------------------------------------ giro «tre scelte» (Classe T, 24-12-2026)
+    'QC10': dict(
+        scelta='A', stato=PROPOSTA, principale='B', etichette={'QC10': 'B'},
+        motivo='giro T1 (rapporti g1-inq gruppo A e g1-umid Q3): tasto della Velocita\' 0 con la VMC gia\' ferma che '
+               'aspetta il riavvio (Inquinanti 8 s, Umidita\' partita da 0 4 s), es. T|CO2|s0|a2|L0.5|card_u|0|24.0|'
+               'card_u|0|28.4|card_u|1|35.7: il codice conta il riavvio dalla prima Velocita\' 0 (la lettura resta '
+               '«Velocita\' 0»); 17 casi Inquinanti del primo campione T cambiano esito, Umidita\' nessuno',
+        opzioni={'A': 'non cambia nulla (VMC gia\' ferma): il riavvio resta 8 s (Inquinanti) o 4 s (Umidita\') dopo la '
+                      'prima Velocita\' 0',
+                 'B': 'il riavvio riparte dall\'ultima Velocita\' 0 scelta'},
+        frase='F6 / A21 / A27 «UNA VELOCITA\' 0 SCELTA DI NUOVO CON LA VMC GIA\' FERMA, PRIMA DEL RIAVVIO, NON CAMBIA '
+              'NULLA: IL RIAVVIO SI CONTA DALLA PRIMA VELOCITA\' 0»'),
+    'QC11': dict(
+        scelta='C', stato=PROPOSTA, principale='A', etichette={'QC11': 'B/C'},
+        motivo='giro T1 (rapporto g1-inq gruppo E2): scelta dall\'App con la stessa velocita\' di un comando '
+               'dell\'automazione mandato prima di un\'altra scelta dall\'App, letta poco dopo, senza tasti in mezzo '
+               '(es. T|CO2|s0|a2|L0.5|press|0|24.0|press|6|36.0|press|1|37.5): Home Assistant vede le stesse letture '
+               'dell\'arrivo tardi del comando (VMC lenta, o copia con la VMC gia\' alla sua velocita\'), che il Foglio '
+               'vuole rimandare (QC8 A); regola del giro 12: se Home Assistant non distingue, valgono le due',
+        opzioni={'A': 'la scelta dall\'App conta sempre',
+                 'B': 'e\' presa per l\'arrivo del comando: si perde e la scelta di prima viene rimandata',
+                 'C': 'valgono tutte e due: Home Assistant non distingue la scelta dall\'arrivo del comando'},
+        frase='A27 N.B. «UNA VELOCITA\' SCELTA DALL\'APP ... UGUALE A QUELLA DI UN COMANDO DELL\'AUTOMAZIONE MANDATO '
+              'PRIMA DI UN\'ALTRA SCELTA DALL\'APP PUO\' ESSERE PRESA PER L\'ARRIVO DI QUEL COMANDO: PUO\' RESTARE LA '
+              'SCELTA O ESSERE RIMANDATA LA SCELTA DI PRIMA»'),
+    'QC12': dict(
+        scelta='A', stato=PROPOSTA, principale='A', etichette={'QC12': 'B'},
+        motivo='giro T1 (rapporto g1-inq gruppo B): Inquinanti partiti da 0, Velocita\' 1 cambiata (QC6 A) e poi un '
+               'tasto della Velocita\' 1 con la VMC gia\' a 1 (es. T|CO2|s0|a2|L0.5|card_u|3|24.0|card_u|1|28.7|'
+               'card_u|1|34.9): il codice guarda solo l\'ultima scelta e finisce a 0; con la seconda Velocita\' 1 '
+               'dall\'App finisce a 1. 36 casi del primo campione T',
+        opzioni={'A': 'non cambia nulla: la Velocita\' 1 scelta prima viene memorizzata lo stesso e resta a fine '
+                      'allerta (come QC2 per Δ Temp. e Umidita\')',
+                 'B': 'vale come «VMC gia\' a Velocita\' 1»: a fine allerta la VMC torna a Velocita\' 0'},
+        frase='E6 «SCEGLIERE VELOCITA\' 1 CON LA VMC GIA\' A VELOCITA\' 1 PER UNA VELOCITA\' 1 CAMBIATA SCELTA POCO PRIMA '
+              'NON CAMBIA NULLA: QUELLA VIENE MEMORIZZATA LO STESSO E MANTENUTA ANCHE A FINE ALLERTA»'),
+    'QC13': dict(
+        scelta='B', stato=PROPOSTA, principale='A', etichette={'QC13': 'B'},
+        motivo='giro T1 (rapporto g1-umid gruppo C3): scelta dall\'App uguale a un tasto della finestra Telecomando '
+               'ancora in viaggio, letta prima che il tasto arrivi, con il tempo di risposta della VMC non ancora noto: '
+               'Home Assistant vede le stesse letture dell\'arrivo del tasto. Il codice la perde (resta il tasto '
+               'premuto dopo). 1 caso del primo campione T',
+        opzioni={'A': 'la scelta dall\'App conta sempre (A27 N.B. «CONTA DAL MOMENTO IN CUI E\' SCELTA»)',
+                 'B': 'puo\' andare persa, come la stessa velocita\' di un comando dell\'automazione ancora in viaggio '
+                      '(Home Assistant la prende per l\'arrivo del tasto)'},
+        frase='A27 N.B. «... O LA STESSA VELOCITA\' DI UN COMANDO DELL\'AUTOMAZIONE O DI UN TASTO DELLA FINESTRA '
+              'TELECOMANDO ANCORA IN VIAGGIO (ANCHE PARTITO DOPO LA SCELTA, MA PRIMA CHE HOME ASSISTANT LA LEGGA)»'),
 }
 
 # etichetta -> (domanda, lettere accettate)

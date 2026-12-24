@@ -139,7 +139,15 @@ CLASSI['C'] = _C().DESCRIZIONE
 CLASSI['CV'] = _C().DESCRIZIONE_CV      # estensioni (24-12-2026): tratti nuovi della Classe C (dominio_c.TRATTI)
 CLASSI['CS'] = _C().DESCRIZIONE_CS
 CLASSI['QA'] = Q.DESCRIZIONE_QA         # estensione (24-12-2026): tratto nuovo della Classe Q (dominio_q.TRATTI)
-ESTENSIONI = {'CV': 'C', 'CS': 'C', 'QA': 'Q'}      # classe nuova -> classe madre (i casi hanno classe = la madre)
+ESTENSIONI = {'CV': 'C', 'CS': 'C', 'QA': 'Q'}
+
+
+def _T():
+    import dominio_t
+    return dominio_t
+
+
+CLASSI['T'] = _T().DESCRIZIONE          # tre scelte di fila (24-12-2026): dominio_t.py, modello_c.py con N scelte      # classe nuova -> classe madre (i casi hanno classe = la madre)
 
 GRUPPI_B = [['CONG', 'DELTA', 'PDR'], ['CO2'], ['VOC'], ['UMID']]   # sensori indipendenti nel simulatore
 
@@ -165,7 +173,7 @@ def _conta_B():
 # conti delle classi proposte (formule dichiarate nel rapporto; None = non ancora fissata)
 _CONTI_PROPOSTI = {'B': _conta_B, 'C': lambda: _C().conta(), 'D': D.conta, 'E': E.conta, 'F': FB.conta, 'G': G.conta,
                    'Q': Q.conta, 'CV': lambda: _C().conta('CV'), 'CS': lambda: _C().conta('CS'),
-                   'QA': lambda: Q.conta('QA')}
+                   'QA': lambda: Q.conta('QA'), 'T': lambda: _T().conta()}
 
 
 def conta(classe):
@@ -192,6 +200,8 @@ def conta(classe):
         return _C().conta(classe)
     if classe == 'QA':
         return Q.conta('QA')
+    if classe == 'T':
+        return _T().conta()
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -248,6 +258,8 @@ def indice(id_caso, classe=None):
         return n - da
     if id_caso.startswith('B|'):
         return _B().indice(id_caso)
+    if id_caso.startswith('T|'):
+        return _T().indice(id_caso)
     if id_caso.startswith('C|'):
         return _C().indice(id_caso)
     p = id_caso.split('|')
@@ -288,6 +300,8 @@ def caso_da_id(id_caso, classe=None):
         indice(id_caso, classe)
     if id_caso.startswith('B|'):
         return _B().caso_da_id(id_caso)
+    if id_caso.startswith('T|'):
+        return _T().caso_da_id(id_caso)
     if id_caso.startswith('P|'):
         return P.caso_da_id(id_caso)
     if id_caso.startswith('C|'):
@@ -340,6 +354,9 @@ def elenca(classe, da=0, a=None):
     if classe == 'QA':
         yield from Q.elenca(da, a, tratto='QA')
         return
+    if classe == 'T':
+        yield from _T().elenca('T', da, a)
+        return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')
     tot = conta(classe)
@@ -369,6 +386,8 @@ def sottoclasse(caso):
         return G.sottoclasse(caso)
     if caso['classe'] == 'Q':
         return Q.sottoclasse(caso)
+    if caso['classe'] == 'T':
+        return _T().sottoclasse(caso)
     return caso['classe']
 
 
@@ -397,6 +416,8 @@ def scenario(caso):
         return G.scenario(caso)
     if caso['classe'] == 'Q':
         return Q.scenario(caso)
+    if caso['classe'] == 'T':
+        return _T().scenario(caso)
     if caso['classe'] != 'A':
         raise NotImplementedError(caso['classe'])
     A, s0, av, L = caso['A'], caso['s0'], caso['avvio'], caso['L']
@@ -447,6 +468,8 @@ def valuta(caso, grezzo):
         return G.valuta(caso, grezzo)
     if caso.get('classe') == 'Q':
         return Q.valuta(caso, grezzo)
+    if caso.get('classe') == 'T':
+        return _T().valuta(caso, grezzo)
     if grezzo.get('error'):
         return dict(esito='sbagliato', motivi=['ERR: errore dello scenario: ' + str(grezzo['error'])[-300:]],
                     istanti_diversi=-1)
