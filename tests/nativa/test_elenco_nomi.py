@@ -46,17 +46,18 @@ def test_readme_senza_passaggio_dalla_beta(percorso) -> None:
 
 
 def test_conteggi() -> None:
-    """345 voci: 172 impostazioni che cambiano dominio, 34 timer che diventano sensori,
-    25 pulsanti (13 script e 12 comandi), 111 interne (70 valori e 38 script, cioè le 108
+    """346 voci: 172 impostazioni che cambiano dominio, 34 timer che diventano sensori,
+    25 pulsanti (13 script e 12 comandi), 112 interne (71 valori e 38 script, cioè le 108
     del solo elenco «Pulisci cronologia», più 3 comandi di shell; 10.3.7: +1 valore, i
     contesti delle ultime corse della finestra Opzioni, 10.3.12: +1 valore, la data dei
-    totali dell'aria scambiata, e 10.3.13: +1 valore, i comandi in viaggio verso la VMC, che
-    nessuna beta ha avuto: nella pagina 108 e 67 valori, ``DOPO_LA_BETA``), 3 tolte; con le tolte
+    totali dell'aria scambiata, 10.3.13: +1 valore, i comandi in viaggio verso la VMC, e tre
+    scelte T2 (r2): +1 valore, la scelta di velocità dell'utente di prima, che nessuna beta ha
+    avuto: nella pagina 108 e 67 valori, ``DOPO_LA_BETA``), 3 tolte; con le tolte
     anche un sensore e un'automazione, che non sono fra le 345 (b46: il campo «Cambia IP
     VMC» e chi lo serve); 12 nuove, che prima non c'erano (10.1: «Seleziona Voce Notifiche
     Audio»; 10.2: «Seleziona Nome Voce»; 10.3: le 10 entità del Segnale Luminoso)."""
     tutte = voci()
-    assert len(tutte) == 345
+    assert len(tutte) == 346
     impostazioni, timer, pulsanti, interne, tolte, nuove = (g.voci for g in gruppi(tutte))
     assert Counter((v.dominio, v.domani) for v in impostazioni) == {
         ("input_boolean", "switch"): 37,
@@ -87,14 +88,15 @@ def test_conteggi() -> None:
         105,
         108,
     )
-    # con le voci che nessuna beta ha avuto (10.3.7, 10.3.12 e 10.3.13, solo interne): le 111 della fase 1
+    # con le voci che nessuna beta ha avuto (10.3.7, 10.3.12, 10.3.13 e tre scelte T2, solo interne): le 112 della fase 1
     dopo = [v for v in tutte if v.chiave in DOPO_LA_BETA]
     assert sorted(v.oggi_per_vmc("zeta") for v in dopo) == [
         "input_text.vmc_zeta_comandi_in_viaggio",
         "input_text.vmc_zeta_data_totali_aria_scambiata",
+        "input_text.vmc_zeta_scelta_di_prima",
         "input_text.vmc_zeta_ultime_aperture_finestra_opzioni",
     ]
-    assert all(v.interna for v in dopo) and sum(v.interna for v in tutte) == 111
+    assert all(v.interna for v in dopo) and sum(v.interna for v in tutte) == 112
     assert sum(v.tolta for v in tutte) == 3
     assert sorted(v.oggi_per_vmc("zeta") for v in tolte) == [
         "automation.vmc_zeta_cambio_ip_vmc_riavvio_di_h_a",

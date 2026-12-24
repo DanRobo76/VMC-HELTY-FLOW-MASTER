@@ -40,17 +40,20 @@ async def test_rilievo_arrivo_del_primo_tasto_non_e_una_scelta(hass: HomeAssista
     assert dopo[-2][IN_VIAGGIO] == f"4.0|0@{INIZIO + 44.0}@|{eventi[4][2]}@{INIZIO + 45.5}@", nome
 
 
-@pytest.mark.parametrize(("nome", "eventi"), [
+@pytest.mark.parametrize(("nome", "eventi", "in_viaggio"), [
     # letta almeno la latenza meno 1 secondo dopo il tasto: è il suo arrivo, come prima (via anche il tasto 0)
-    ("letta dopo 3 secondi", [*PRIMA, ("lettura", 48.5, 1)]),
-    # latenza non nota: come prima (QC13 B, il tasto spiega la lettura)
-    ("latenza non nota", [("lettura", 0.0, 3), ("tasto", 44.0, 0), ("tasto", 45.5, 1), ("lettura", 47.5, 1)]),
+    ("letta dopo 3 secondi", [*PRIMA, ("lettura", 48.5, 1)], []),
+    # latenza non nota: come prima (QC13 B, il tasto spiega la lettura); tre scelte T2 (r2-C1): il tasto 0 mandato
+    # prima e mai letto resta in viaggio in dubbio (prima tolto: il suo arrivo sembrava una scelta dall'App,
+    # T|UMID|s3|a6|L3.7|card_u|0|44.0|card_u|1|45.5|press|1|47.1, tests/test_t2_r2_c1_latenza_non_nota.py)
+    ("latenza non nota", [("lettura", 0.0, 3), ("tasto", 44.0, 0), ("tasto", 45.5, 1), ("lettura", 47.5, 1)],
+     [f"0@{INIZIO + 44.0}@"]),
 ])
 async def test_controllo_tasto_eseguito_come_prima(hass: HomeAssistant, freezer, nome: str,
-                                                   eventi: list[tuple]) -> None:
+                                                   eventi: list[tuple], in_viaggio: list[str]) -> None:
     dopo = _sequenza(hass, freezer, eventi)
     assert _scelta(dopo[-1][SCELTA]) == ("00001", "scheda"), nome
-    assert dopo[-1][IN_VIAGGIO].split("|")[1:] == [], nome
+    assert dopo[-1][IN_VIAGGIO].split("|")[1:] == in_viaggio, nome
 
 
 async def test_controllo_latenza_misurata_su_un_tasto(hass: HomeAssistant, freezer) -> None:

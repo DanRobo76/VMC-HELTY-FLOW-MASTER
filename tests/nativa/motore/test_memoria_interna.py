@@ -76,7 +76,7 @@ IDS = [_entity_id(c) for c in INTERNI]
 
 
 def _configurazione() -> dict[str, dict[str, Any]]:
-    """Gli aiutanti dei 70 valori come li scrive il package (stesso ordine)."""
+    """Gli aiutanti dei 71 valori come li scrive il package (stesso ordine)."""
     config: dict[str, dict[str, Any]] = {d: {} for d in DOMINI}
     for chiave in INTERNI:
         dominio, oggetto = chiave.split(".", 1)
@@ -88,7 +88,7 @@ def _configurazione() -> dict[str, dict[str, Any]]:
 
 
 def test_interni_sono_quelli_della_fase_1() -> None:
-    """I 70 valori interni sono quelli della colonna «Domani» della fase 1, con lo stesso
+    """I 71 valori interni sono quelli della colonna «Domani» della fase 1, con lo stesso
     comportamento dopo un riavvio: 64 conservano il valore (10.3.12: +1, la data dei totali
     dell'aria scambiata), 6 ripartono vuoti (sono quelli con ``initial`` nel package; 10.3.7:
     +1, i contesti delle ultime corse della finestra Opzioni; 10.3.13: +1, i comandi in viaggio
@@ -101,14 +101,14 @@ def test_interni_sono_quelli_della_fase_1() -> None:
             and r["Tipo oggi"].startswith("input_")
         ]
     assert sorted(r["Entità oggi"] for r in righe) == sorted(IDS)
-    assert len(IDS) == len(set(IDS)) == 70  # 10.3.12: + la data dei totali dell'aria scambiata; 10.3.13: + i comandi in viaggio
+    assert len(IDS) == len(set(IDS)) == 71  # 10.3.12: + la data dei totali dell'aria scambiata; 10.3.13: + i comandi in viaggio; tre scelte T2 (r2): + la scelta di velocità dell'utente di prima
     per_dominio = {d: sum(1 for c in INTERNI if c.startswith(d)) for d in DOMINI}
-    assert per_dominio == {"input_boolean": 1, "input_number": 32, "input_text": 37}
+    assert per_dominio == {"input_boolean": 1, "input_number": 32, "input_text": 38}  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima
     vuoti = sorted(_entity_id(c) for c in INTERNI if "initial" in IMPOSTAZIONI[c])
     assert vuoti == sorted(
         r["Entità oggi"] for r in righe if r["Dopo un riavvio"] == "riparte vuoto"
     )
-    assert len(vuoti) == 6
+    assert len(vuoti) == 7  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima
 
 
 # --- il banco ------------------------------------------------------------------------------
@@ -474,7 +474,7 @@ async def test_altra_vmc(hass: HomeAssistant) -> None:
     assert stato is not None
     assert stato.attributes["friendly_name"] == "Aria Scambiata a Velocità 4"
     assert "input_number.vmc_master_aria_scambiata_v4" not in m
-    assert len(m.entity_ids) == 70
+    assert len(m.entity_ids) == 71  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima
 
 
 # --- archivio ---------------------------------------------------------------------------------

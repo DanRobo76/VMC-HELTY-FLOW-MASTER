@@ -62,12 +62,14 @@ FINE = "<!-- fine riepilogo dei nomi -->"
 # (i contesti delle ultime corse della finestra Opzioni), che non si nomina all'utente.
 # 10.3.12 (audit A4-N1): il valore interno con la data del giorno dei totali dell'aria scambiata.
 # 10.3.13 (audit della 10.3.12 pubblicata): il valore interno con i comandi e i tasti in viaggio
-# verso la VMC del Registro Comandi e Scelte.
+# verso la VMC del Registro Comandi e Scelte. Tre scelte T2 (r2): il valore interno con la scelta
+# dell'utente fatta prima dell'ultima, con un'altra velocità, del Registro Comandi e Scelte.
 DOPO_LA_BETA = frozenset(
     {
         "input_text.ultime_aperture_finestra_opzioni",
         "input_text.data_totali_aria_scambiata",
         "input_text.comandi_in_viaggio",
+        "input_text.scelta_di_prima",
     }
 )
 _AIUTANTI = (

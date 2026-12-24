@@ -144,8 +144,11 @@ from .traduci_jinja import NonTraducibile
 # «tasto_gia_scelto» e la condizione del comando senza utente) e + 1 nel Rimando della Scelta (la variabile
 # «invio_tasto_ripetuto», prima di m0469): gli instradati da m0423 si spostano di 4, quelli da m0469 di 5; stessi 20
 # modelli instradati (lista presa dalla traduzione con timer_motore).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0427", "m0435", "m0437", "m0441", "m0442", "m0447", "m0449",
-              "m0451", "m0474", "m0491", "m0693", "m0695", "m0912", "m1073", "m1077", "m1257"]
+# Tre scelte T2 (r2): + 3 nel Registro Comandi e Scelte (i valori della scelta di prima scritti nei rami del tasto e
+# della lettura e la condizione del ramo nuovo della velocità letta scelta prima del tasto ancora in viaggio): gli
+# instradati da m0427 si spostano di 3; stessi 20 modelli instradati (lista presa dalla traduzione con timer_motore).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0430", "m0438", "m0440", "m0444", "m0445", "m0450", "m0452",
+              "m0454", "m0477", "m0494", "m0696", "m0698", "m0915", "m1076", "m1080", "m1260"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
