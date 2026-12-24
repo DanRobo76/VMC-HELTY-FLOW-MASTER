@@ -110,15 +110,22 @@ def test_entrata_in_fascia_ogni_comando_nel_ciclo_di_conferma() -> None:
         assert sequenza[3]["variables"] == MEMORIA, nome  # 10.3.12: con l'ora del comando
         # b34: dopo la velocita' prima del comando, il controllo del ritorno dopo un comando non eseguito
         assert sequenza[4]["condition"] == "template" and "comando_non_eseguito_dalle" in sequenza[4]["value_template"]
-        assert "choose" in sequenza[5] and "if" in sequenza[6] and len(sequenza) == 7, nome
+        # 10.3.15 giro 7 (g7-e): poi le allerte avviate (variabili) e il passo QE7 = A (Congelamento o Δ Temp. partiti
+        # nell'attesa: nessun comando, Spia Comando non eseguito ON), prima della scelta della velocita'
+        assert set(sequenza[5]["variables"]) == {"pdr_avviata", "inquinanti_avviati",
+                                                 "congelamento_o_delta_partiti_nell_attesa"}, nome
+        assert "[QE7 = A]" in sequenza[6]["alias"] and "if" in sequenza[6], nome
+        assert "choose" in sequenza[7] and "if" in sequenza[8] and len(sequenza) == 9, nome
         comandi = [(p, dentro) for p, dentro in _passi(sequenza) if p["action"].startswith("shell_command.")]
         assert comandi and all(dentro for _, dentro in comandi), nome
         cicli = list(_cicli(sequenza))
         assert len(cicli) == len(comandi) == 180, nome
         assert {_controlla_ciclo(c, fascia=True) for c in cicli} == set(ETICHETTA), nome
         assert script[nome]["mode"] == "restart", nome
-        assert "il comando viene ripetuto (circa ogni 4 s) finché la VMC non lo esegue" in " ".join(
-            script[nome]["description"].split()), nome
+        # 10.3.15 (punto 8 del Foglio Logiche del 16-12-2026, A27): con la VMC che accetta il collegamento e non
+        # risponde il ciclo dura 7 secondi
+        assert ("il comando viene ripetuto (circa ogni 4 s; ogni 7 s con una VMC che accetta il collegamento ma non"
+                " risponde) finché la VMC non lo esegue") in " ".join(script[nome]["description"].split()), nome
         totale += len(cicli)
     assert totale == 360
 
@@ -182,4 +189,7 @@ def test_tutti_i_cicli_dell_automazione_restano_uguali() -> None:
     # ritorno della VMC), piu' il ciclo della Velocita' 1 della b36 (C1-5, ramo del ritorno della VMC); b39: i 135 passi
     # «Comando non eseguito» dopo i cicli in Fascia (ripetono l'until senza l'uscita a 32 s) e il ciclo del ramo nuovo;
     # 10.3.13 (audit B1-X4): il ciclo della velocità tenuta alla fine delle allerte con un'attesa e il suo controllo
-    assert testo.count(UTENTE) == 176 + 14 + 17 + 1 + 1 + 135 + 1 + 2
+    # 10.3.15 giro 10 (g10-f, QF4 = A e D-F6): +8, il ciclo della velocità di fine allerta negli 8 rami del ripristino dopo il Black-Out
+    # 10.3.15 giro 13 (g13-f1, A23): +30, l'attesa della conferma dei 30 cicli del ripristino dopo il Black-Out ripete
+    # l'until del suo ciclo (il giro finisce appena la VMC conferma)
+    assert testo.count(UTENTE) == 176 + 14 + 17 + 1 + 1 + 135 + 1 + 2 + 8 + 30

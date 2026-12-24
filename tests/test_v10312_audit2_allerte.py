@@ -63,9 +63,25 @@ COMANDI = ["velocita_0", "velocita_1", "velocita_2", "velocita_3", "velocita_4",
            "freecooling"]
 
 
+# 10.3.15 giro 7 (g7-d, D-G2, Foglio D6 e A29): uscita in più del solo ciclo dell'avvio del Δ Temp. dalla Velocità 0
+# (memoria Velocità 0): con la Free Cool./Heat. sospesa anche la Velocità 0 scelta dopo il comando o nello stesso decimo
+# di secondo ferma il ciclo (prima il ciclo rimandava la Velocità 1 sopra lo 0 scelto)
+FREE_SOSPESA = ("(is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', "
+                "'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_"
+                "freeheating', 'on'))")
+ZERO_FREE_SOSPESA = (f"(states('{SCELTA}').split('|')[0] == '00000' and ({SCELTA_DOPO} or ((states('{SCELTA}').split('|') "
+                     f"+ ['', '0'])[1] | float(0) - ora_prima_del_comando | float(0)) | round(1) == 0) and {FREE_SOSPESA})")
+
+
 def _scelta_salvo(codice: str) -> str:
     """Uscita della scelta nei cicli delle allerte: scelta registrata dopo il comando, salvo la velocità memorizzata."""
     return f"({SCELTA_DOPO} and states('{SCELTA}').split('|')[0] != '{codice}')"
+
+
+def _scelta_salvo_allerta(codice: str, allerta: str) -> str:
+    """10.3.15 giro 12 (g12-c): salvo la velocità memorizzata e la velocità dell'allerta (Velocità 0 del Congelamento e
+    del Lim. Δ PdR, Velocità 1 del Δ Temp.), che non cambia nulla [Foglio Logiche C6, D6, F6]."""
+    return f"({SCELTA_DOPO} and states('{SCELTA}').split('|')[0] not in ['{codice}', '{allerta}'])"
 
 
 def _memorizzata(c: dict[str, Any]) -> str | None:
@@ -187,20 +203,30 @@ def test_n1_forma_dei_cicli_delle_allerte() -> None:
     """Classe intera: 26 cicli che impongono la velocità di un'allerta (Congelamento 8, Δ Temp. 8, Lim. Δ PdR 10).
     Nei 24 che memorizzano una velocità l'uscita «scelta registrata» del controllo di fine giro e del controllo dopo il
     ciclo vale salvo la velocità memorizzata dal ciclo; i 2 cicli del Lim. Δ PdR con la VMC già a Velocità 0 restano
-    come prima."""
+    come prima. 10.3.15 giro 7 (D-G2): il ciclo dell'avvio del Δ Temp. dalla Velocità 0 ha in più l'uscita della
+    Velocità 0 scelta con la Free Cool./Heat. sospesa (dopo il comando o nello stesso decimo di secondo)."""
     allerte = _delle_allerte()
     conti: dict[str, int] = {}
     for c in allerte:
         conti[c["famiglia"]] = conti.get(c["famiglia"], 0) + 1
         testi = [c["fine"], c["dopo"]]
         assert c["dopo"] is not None and c["memoria"] is not None, c["ids"]
+        # 10.3.15 giro 7 (D-G2): solo il ciclo dell'avvio del Δ Temp. dalla Velocità 0 ha l'uscita della Velocità 0
+        # scelta con la Free sospesa (una volta nel controllo di fine giro e una nel controllo dopo il ciclo), che
+        # contiene una seconda volta la scelta registrata dopo il comando
+        zero_free = int(c["ids"] == ("delta_temp_ON", "spia_velocita_0_delta_temp") and _memorizzata(c) == "0")
+        assert all(t.count(ZERO_FREE_SOSPESA) == zero_free for t in testi), c["ids"]
         if _memorizzata(c) is not None:
-            assert all(t.count(_scelta_salvo(CODICI[_memorizzata(c)])) == 1 for t in testi), c["ids"]
-            assert all(t.count(SCELTA_DOPO) == 1 for t in testi), c["ids"]
+            # 10.3.15 giro 12 (g12-c): salvo anche la velocità dell'allerta
+            allerta = "00001" if c["famiglia"] == "delta" else "00000"
+            assert all(t.count(_scelta_salvo_allerta(CODICI[_memorizzata(c)], allerta)) == 1 for t in testi), c["ids"]
+            assert all(t.count(SCELTA_DOPO) == 1 + zero_free for t in testi), c["ids"]
         else:
             assert c["ids"][0].startswith("PdR Vel. 0 con Spia Free"), c["ids"]
-            assert all(f" or {SCELTA_DOPO} or " in t for t in testi), c["ids"]
+            # 10.3.15 giro 13 (g13-c): salvo la Velocità 0, la velocità dell'allerta [Foglio Logiche F6]
+            assert all(f" or {_scelta_salvo('00000')} or " in t for t in testi), c["ids"]
     assert conti == {"congelamento": 8, "delta": 8, "pdr": 10}
+    assert sum(c["fine"].count(ZERO_FREE_SOSPESA) for c in allerte) == 1
     assert {f: sorted(_memorizzata(c) or "" for c in allerte if c["famiglia"] == f) for f in conti} == {
         "congelamento": ["0", "1", "2", "3", "4", "freecooling", "iperventilazione", "notturna"],
         "delta": ["0", "1", "2", "3", "4", "freecooling", "iperventilazione", "notturna"],
@@ -218,7 +244,8 @@ def test_n1_controllo_gli_altri_cicli_come_a1r2() -> None:
     from tests.test_v10312_conferma import SCELTA_ZERO
 
     altri = [c for c in _cicli() if c not in _delle_allerte()]
-    assert len(altri) + len(_delle_allerte()) == 212
+    # 10.3.15 giro 10 (QF4 = A, D-F6): +8, il ciclo della velocità di fine allerta (comando con l'uscita SCELTA nell'until) negli 8 rami del ripristino dopo il Black-Out
+    assert len(altri) + len(_delle_allerte()) == 220
     salvo_0 = [c for c in altri if _scelta_salvo("00000") in c["fine"]]
     assert len(salvo_0) == 21
     zero = [c for c in altri if f" or {SCELTA_ZERO}" in c["fine"]]

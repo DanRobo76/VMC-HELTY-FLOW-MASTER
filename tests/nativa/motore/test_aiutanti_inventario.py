@@ -97,21 +97,25 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     """I numeri che il resoconto della fase 4 cita."""
     inv = await _inventario(hass)
     assert {k: v for k, v in inv.trigger.items() if " " not in k} == {
-        "template": 433,
+        "template": 437,  # 10.3.15 giro 9 (D_SCELTA_FREE): +4, i trigger gemelli dei 4 avvisi della Free (Free scelta con il comando dell'avviso in viaggio)
         # 10.3.1: +1, Invio Notifica Audio acceso riverifica il Media Player; 10.3.2: +2, Invio
         # Notifica e Invio Notifica Audio spenti tolgono le loro notifiche; 10.3.12 (audit 10.3.12,
         # A2-R1b): +1, il Registro Comandi e Scelte ascolta anche la lettura fallita dopo una lettura valida
-        "state": 83,
-        "event": 18,
+        # 10.3.15 giro 13 (g13-f2, QF2 = A): +6 eventi (tasti delle altre velocità della finestra Telecomando) e +1 stato
+        # (velocità letta interpretata) del ramo «Velocità scelta prima del Ripristino»
+        "state": 84,
+        "event": 24,
         "homeassistant": 6,
         # 10.3.12: -1, i totali dell'aria scambiata si azzerano al cambio di data del trigger
         # di ogni secondo, non più dal trigger delle 00:00:00 (audit A4-N1)
         "time": 2,
         "time_pattern": 2,
     }
-    assert len(inv.eventi) == 18
+    # 10.3.15 giro 13 (g13-f2, QF2 = A): +6, i tasti delle altre velocità della finestra Telecomando nel ramo «Velocità
+    # scelta prima del Ripristino»
+    assert len(inv.eventi) == 24
     assert Counter(evento[3] for evento in inv.eventi) == {
-        "call_service": 17,
+        "call_service": 23,
         "timer.finished": 1,
     }
     # 10.3.1: +4, le due condizioni e i due titoli della notifica del Media Player; 10.3.2: +7,
@@ -182,7 +186,33 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # Unione 10.3.14 di R1 con R2: 5300 + 5 di R1
     # 10.3.14 (verifica finale, W-2 e W-3): +1, ``zero_vista`` calcolata di nuovo al primo giro dell'attesa del Rimando
     # della Scelta (Congelamento o Δ Temp. iniziato o finito nello stesso decimo della scelta e annotato dopo l'avvio)
-    assert sum(inv.modelli.values()) == 5306
+    # 10.3.15 (punto 1, Velocità 0 scelta con gli Inquinanti e Congelamento prima del riavvio): +2, la variabile
+    # ``arrivo_comando_inquinanti`` del Congelamento e la sua condizione nell'opzione Velocità 0 (la condizione della
+    # regola che azzera la memoria Inquinanti cambia testo, resta una)
+    # 10.3.15 (punto 7, tasto nello stesso decimo del ripristino di fine allerta): +1, la variabile
+    # ``nell_attesa_alla_scelta`` del Rimando della Scelta (la condizione della velocità dell'allerta scelta nell'attesa,
+    # quella dell'attesa di 1 secondo, la ripartenza degli Inquinanti e la rilettura allo scadere di un'attesa
+    # cambiano testo)
+    # 10.3.15 giro 1 del controllo completo: +5 Δ Temp. (Rimando della Scelta, fine allerta con la scelta: 2
+    # condizioni, 1 variabile, 2 bersagli), +16 Umidità (le 2 condizioni nuove negli 8 rami «Umidità ON Vel. X»)
+    # 10.3.15 giro 2 (proposte sui punti da decidere): +8 Lim. Δ PdR (avvio unico «PdR Avvio -> Imposta Velocità 0» con la
+    # velocità riletta allo scadere, condizioni dei 7 trigger «PdR Vel. X» con l'allerta già avviata), +1 Velocità 0
+    # all'avvio di Inquinanti e Umidità (variabile ``zero_in_uso_all_avvio`` del Rimando della Scelta)
+    # 10.3.15 giro 4 (g4-rip, memoria dell'Umidità già uguale): +16, la variabile ``memoria_umidita_gia_uguale`` e la
+    # condizione dell'«if» che salta il comando ripetuto negli 8 rami «Umidità ON Vel. X»
+    # 10.3.15 giro 5 (g5-qp, QP proposta A e G2): +7, la variabile ``qp_zero_per_gli_inquinanti`` nei 6 ripristini di
+    # fine Lim. Δ PdR con gli Inquinanti (Velocità 2, 3, 4, Notturna, Iperventilazione, Free Cool./Heat.) e nel Rimando
+    # della Scelta (le condizioni dei ripristini, ``allerta_scelta`` e la condizione del riavvio con il Lim. Δ PdR della
+    # Velocità 1 cambiano testo, restano tante)
+    # 10.3.15 giro 5 (g5-qb9, QB9 proposta A): -7, tolta la condizione «Umidità partita da Velocità 0 e già finita» in
+    # testa ai 7 ripristini di fine Lim. Δ PdR (Velocità 1-4, Notturna, Free, Iperventilazione): torna la velocità
+    # dell'Umidità e poi l'Umidità finisce con la sua attesa
+    # 10.3.15 giro 5 (QB11, fine Umidità con gli Inquinanti in corso): +2, le condizioni nuove dei rami «Spia Umidità
+    # OFF» e «Umidità finita con Inquinanti in corso» (i 2 trigger e le loro copie cambiano testo)
+    # 10.3.15 giro 7 (g7-e, Classe E): +8 modelli (4 testi nuovi in ognuno dei 2 script delle fasce): le 3 variabili
+    # dopo l'attesa di 5 s (Lim. Δ PdR avviato, Inquinanti avviati, Congelamento/Δ Temp. partiti nell'attesa) e la
+    # condizione del passo QE7; i 360 template dei rami PdR/Inquinanti cambiano testo (8 testi, restano 8)
+    assert sum(inv.modelli.values()) == 5602  # 10.3.15 giro 25 (g25-d): +1, la condizione del passo nuovo del Rimando della Scelta (Velocità 1 scelta prima dell'inizio del Δ Temp. e cancellata da un comando in viaggio: memoria del Δ Temp. subito); 10.3.15 giro 22 (g22-d, DQ5): +5, la variabile «ritorno_a_0_da_tenere» della ripresa degli Inquinanti e la condizione del passo nuovo nei 4 rami «Velocità diversa da 0»; 10.3.15 giro 16 (g16-u): +1, la variabile «umidita_partita_in_moto»; 10.3.15 giro 14 (g14-e, QE4 = A, QE6 = A): +28, la condizione e il valore del passo «[QE4 = A, QE6 = A]» nei 14 rami dell'uscita dalla Fascia del Calendario; 10.3.15: 5306 + 3 (punti 1 e 7) + 21 (giro 1) + 9 (giro 2: PdR 8, Velocità 0 all'avvio 1) + 16 (giro 4) + 7 (giro 5, QP) - 7 (giro 5, QB9) + 2 (giro 5, QB11) + 8 (giro 7, fasce: 3 allerte avviate + QE7, 2 script) + 5 (giro 7, interruttori D-G1/D-G2) + 3 (giro 7, Free) + 4 (giro 7, Black-Out) + 5 (giro 7, due scelte) + 17 (giro 8: Free sospesa 2 = Velocità 0 all'avvio degli Inquinanti e vista dalla ripresa; QC1 del Lim. Δ PdR 3 = condizione e due bersagli del passo nuovo del Rimando; tasto_prima_in_viaggio del Rimando 1; memorie Umidità/Inquinanti 11 = variabile G4/QC3 e 7 condizioni «nulla» dei rami Umidità ON, variabile, condizione e attesa della memoria Inquinanti Velocità 1 di QC6) + 8 (giro 9, D_SCELTA_FREE: i 4 trigger gemelli degli avvisi della Free, condizione e attesa) [unione del giro 9: 5407 + 1 (g9-c1, ``arrivo_comando_gia_letto`` del Registro) + 20 (g9-c2, QC2 ``qc2_velocita_scelta_prima``, QC5 ``qc5`` e G4 nel Rimando)] + 4 (giro 10, g10-c1: G2 nel Rimando = variabile ``qc1_zero_all_inizio``, condizione e due bersagli del passo nuovo) [unione del giro 10: 5432 di g10-c1 + 92 (g10-f: il passo «allerta finita durante l'interruzione» negli 8 rami del ripristino del Black-Out, D-F6 e QF4 A, e la Velocità 0 degli Inquinanti dopo il ritorno, D-F2)] + 6 (giro 11, g11-c5: QC5 nel Rimando = variabile ``qc5_dopo_lo_scadere`` e le 5 variabili del passo nuovo nell'attesa del comando in viaggio) + 1 (giro 11, g11-c: G5, condizione nuova del ramo «Umidità ON Vel. 0») + 3 (giro 12, g12-c5: QC5 con la scelta dall'App, 3 variabili della rilettura allo scadere) + 30 (giro 13, g13-f1: l'attesa della conferma nei 30 cicli del ripristino dopo il Black-Out, timeout del giro come modello nuovo, A23) + 1 (giro 13, g13-f2: la condizione della Velocità 0 scelta prima del ripristino per gli Inquinanti nel ramo «Velocità scelta prima del Ripristino») + 1 (giro 14, g14-c: invio_tasto_di_prima del Rimando, tasto della finestra Telecomando di prima fuori da invio_in_viaggio) + 1 (giro 14, g14-fc: la variabile «lettura_ripartenza_black_out», QF2 = A con l'Umidità)
     # 10.3.1: +1, la condizione «almeno un media player nell'elenco» della notifica; 10.3.2: +1,
     # ``senza_avvisi`` dei rilanci (lo stesso testo nei 7 rami), +1 ``{{ repeat.item }}``; 10.3.7:
     # +1 il valore con i contesti delle ultime corse della finestra Opzioni (il testo dei 7
@@ -247,7 +277,21 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # Unione 10.3.14 di R1 con R2: 1194 + 5 di R1
     # 10.3.14 (verifica finale, W-2 e W-3): +1, ``zero_vista`` del primo giro dell'attesa del Rimando della Scelta (la
     # ``zero_vista`` del passo «Comandi in viaggio», ``in_viaggio`` e ``invio_in_viaggio`` del primo giro cambiano testo)
-    assert len(inv.posti) == 1200
+    # 10.3.15 (punto 1): +2, i testi nuovi dei modelli contati sopra
+    # 10.3.15 (punto 7): +1, la variabile ``nell_attesa_alla_scelta`` del Rimando della Scelta
+    # 10.3.15 giro 1: +5 i testi nuovi del Δ Temp. contati sopra, +2 i testi nuovi dell'Umidità (uguali negli 8 rami)
+    # 10.3.15 giro 2: +14 i testi nuovi del Lim. Δ PdR contati sopra, +1 ``zero_in_uso_all_avvio``
+    # 10.3.15 giro 4 (g4-rip): +9, le 8 variabili ``memoria_umidita_gia_uguale`` (una spia per ramo) e la condizione
+    # dell'«if» (uguale negli 8 rami)
+    # 10.3.15 giro 5 (g5-qp): +7, le 6 variabili ``qp_zero_per_gli_inquinanti`` dei ripristini di fine Lim. Δ PdR con
+    # gli Inquinanti (una memoria per ramo) e quella del Rimando della Scelta
+    # 10.3.15 giro 5 (g5-qb9, QB9 proposta A): -1, la condizione «Umidità partita da Velocità 0 e già finita» tolta dai
+    # 7 ripristini di fine Lim. Δ PdR (stesso testo nei 7 rami)
+    # 10.3.15 giro 5 (QB11): +2, le condizioni nuove dei rami «Spia Umidità OFF» e «Umidità finita con Inquinanti in
+    # corso» (i 2 trigger, le loro copie e la condizione della rilettura allo scadere di un'attesa cambiano testo)
+    # 10.3.15 giro 13 (g13-c): +2, la condizione «until» e il controllo dopo il ciclo dei 2 cicli «PdR Vel. 0 con Spia
+    # Free» (la scelta della Velocità 0 dell'allerta non ferma più il ciclo: testo nuovo, uguale nei 2 cicli)
+    assert len(inv.posti) == 1323  # 10.3.15 giro 25 (g25-d): +1, la condizione del passo nuovo del Rimando della Scelta; 10.3.15 giro 22 (g22-d, DQ5): +2, i due testi nuovi (la variabile «ritorno_a_0_da_tenere» e la condizione, uguale nei 4 rami «Velocità diversa da 0»); 10.3.15 giro 16 (g16-u): +1, la variabile «umidita_partita_in_moto»; 10.3.15 giro 14 (g14-e): +2, i due testi nuovi (condizione e valore) del passo «[QE4 = A, QE6 = A]», uguali nei 14 rami dell'uscita dalla Fascia; 10.3.15: 1200 + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2: PdR 14, Velocità 0 all'avvio 1) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9) + 2 (giro 5, QB11) + 4 (giro 7, fasce) + 5 (giro 7, interruttori) + 5 (giro 7, Free) + 4 (giro 7, Black-Out) + 5 (giro 7, due scelte) + 10 (giro 8: Free sospesa 2, QC1 del Lim. Δ PdR 3, tasto_prima_in_viaggio 1, memorie Umidità/Inquinanti 4) + 4 (giro 9, D_SCELTA_FREE: le condizioni dei 4 trigger gemelli degli avvisi della Free; le attese hanno lo stesso testo) [unione del giro 9: 1279 + 1 (g9-c1) + 8 (g9-c2)] + 4 (giro 10, g10-c1: G2 nel Rimando, 4 testi nuovi) [unione del giro 10: 1292 di g10-c1 + 9 di g10-f] + 6 (giro 11, g11-c5: QC5 nel Rimando) + 1 (giro 11, g11-c: G5, condizione nuova del ramo «Umidità ON Vel. 0») + 1 (giro 11, g11-f: condizione della scelta prima del ripristino negli 8 rami del Black-Out, testo nuovo) + 4 (giro 12, g12-c5: 3 variabili della rilettura allo scadere e la condizione dei rami dell'Umidità in moto) - 1 (giro 12, g12-f: la condizione della scelta nel ritorno della Fascia del Calendario ha ora lo stesso testo degli 8 rami del Black-Out) + 1 (giro 13, g13-f2: la condizione della Velocità 0 scelta prima del ripristino per gli Inquinanti nel ramo «Velocità scelta prima del Ripristino») + 1 (giro 14, g14-c: invio_tasto_di_prima del Rimando, tasto della finestra Telecomando di prima fuori da invio_in_viaggio) + 1 (giro 14, g14-fc: la variabile «lettura_ripartenza_black_out», QF2 = A con l'Umidità)
     # nessun timer si ripristina al riavvio, nessun servizio dei timer oltre start/cancel
     assert not any(timer.get("restore") for timer in inv.timer.values())
     assert {s for s in inv.servizi if s.startswith("timer.")} == {
@@ -306,10 +350,27 @@ async def test_i_totali_principali(hass: HomeAssistant) -> None:
     # si sono accese la Spia Partenza e Ritorno a Velocità 0 e la memoria Velocità 0 degli Inquinanti)
     # 10.3.14 (verifica finale, W-2): +4 ``last_changed`` (``zero_vista`` del Rimando della Scelta, nel passo «Comandi in
     # viaggio» e al primo giro, guarda se il Congelamento o il Δ Temp. è iniziato o finito nello stesso decimo della scelta)
+    # 10.3.15 (punto 13, tasto mai letto con gli Inquinanti partiti da una velocità diversa da 0): +1 ``last_changed``
+    # (``m.last_changed`` nella variabile ``tasto_mai_letto_inquinanti``: quando si è accesa la memoria Inquinanti della
+    # velocità tenuta, Velocità 1 … Free Cool./Heat.)
+    # 10.3.15 (punto 7, tasto nello stesso decimo del ripristino di fine allerta): +10 ``last_changed`` (nel Rimando
+    # della Scelta le memorie del Δ Temp. o del Lim. Δ PdR spente nello stesso decimo della scelta, 1, e la variabile
+    # ``nell_attesa_alla_scelta`` con l'Umidità partita da Velocità 0, 5; nella rilettura allo scadere di un'attesa
+    # l'Umidità partita da Velocità 0, 4)
+    # 10.3.15 (giro 1 del controllo completo, Umidità): +16 ``last_changed`` (le 2 condizioni nuove degli 8 rami
+    # «Umidità ON Vel. X»: la memoria della velocità di un comando in viaggio che ha cancellato una scelta e l'evento
+    # della memoria rimasto in coda dopo un cambio della lettura)
+    # 10.3.15 (giro 2, Velocità 0 all'avvio di Inquinanti e Umidità): +4 ``last_changed`` (``zero_in_uso_all_avvio`` del
+    # Rimando della Scelta guarda quando sono partiti gli Inquinanti o l'Umidità)
+    # 10.3.15 (giro 5, g5-qp): +12 ``last_changed`` (``qp_zero_per_gli_inquinanti`` dei 6 ripristini di fine Lim. Δ PdR
+    # con gli Inquinanti guarda quando sono partiti gli Inquinanti e quando si è accesa la memoria del Lim. Δ PdR)
+    # 10.3.15 (giro 7, g7-e, Classe E): +12 ``last_changed`` (6 per script delle fasce: da quando il Punto di Rugiada e
+    # il suo interruttore, CO₂, VOC e l'interruttore degli Inquinanti, il Δ Temp. sono nello stato di adesso, per le
+    # allerte avviate allo scadere del loro TIMING)
     assert Counter(c[0] for c in inv.contesto) == {
-        "last_changed": 1078,  # unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4
-        "context": 11,
-        "last_reported": 728,
+        "last_changed": 1348,  # giro 25 (g25-d): +2, l'inizio del Δ Temp. («inizio_delta.last_changed») nella variabile «allerta» del Rimando della Scelta e nella condizione del suo passo nuovo; giro 21 (g21-q): +4, nella ripresa degli Inquinanti dopo il Congelamento o il Δ Temp. (DQ1: fine delle due allerte e avvio degli Inquinanti, 3) e nel passo del Rimando della Scelta che segna la scelta per l'allerta (DQ2, DQ3: inizio del Congelamento, 1); giro 17 (g17-r): +18, nei due modelli della rilettura allo scadere (ciclo e velocità allo scadere) l'ultimo cambio dei Comandi in Viaggio (comando tolto dal viaggio dal Registro) e delle 8 memorie del Black-Out (ripristino confermato); giro 16 (g16-u): -2, il segno «Umidità partita in moto» calcolato una volta sola (variabile «umidita_partita_in_moto»: prima nella velocità di avvio e nella fine dell'Umidità, con l'avvio e la memoria letti in tutte e due); giro 14 (g14-fc): +1, la variabile «lettura_ripartenza_black_out» (quando si è spenta la memoria del Black-Out); giro 13 (g13-f2): +3, la condizione del ramo «Velocità scelta prima del Ripristino» (trigger.to_state, fase, lettura); unione del giro 12: + 2 (g12-c: la fine degli Inquinanti, sensori di CO₂ e VOC, nel caso nuovo della QC6 di ``tasto_mai_letto_inquinanti``) + 1 (g12-f: la velocità letta nella condizione della scelta del ritorno della Fascia del Calendario, gemella degli 8 rami); giro 12 (g12-c5): + 2 (``zero_all_avvio`` della velocità allo scadere, Spia Umidità del Rimando con la scelta letta); unione del giro 11: + 4 (g11-c: G5 1, velocità tenuta di fine Umidità 3) + 8 (g11-f: la velocità letta nella condizione della scelta prima del ripristino degli 8 rami del Black-Out); 10.3.15 giro 11 (g11-c5, QC5 nel Rimando: variabile qc5_dopo_lo_scadere e ora dell'evento): + 15; unione 10.3.14 di R1 con R2: 1072 + 2 di R1; verifica finale W-2: + 4; 10.3.15: + 1 (punto 13) + 10 (punto 7) + 16 (giro 1 Umidità) + 4 (giro 2) + 12 (giro 5, QP) + 4 (giro 5, QB11: i sensori di CO₂ e VOC rientrati nelle condizioni dei 2 rami di fine Umidità) + 12 (giro 7, fasce) + 9 (giro 7: interruttori, Free, Black-Out, due scelte) + 7 (giro 8: le due spie della Free sospesa nel Rimando della Scelta e la Velocità 0 vista dalla ripresa 2, QC1 del Lim. Δ PdR 2 = memoria dell'allerta e rientro della condizione nel Rimando, memorie Umidità/Inquinanti 3) + 8 (giro 9: l'ultimo cambio del sensore dell'avviso nei 4 trigger gemelli della Free, le due spie della Free sospesa e la Spia Umidità nel passo prima del ripristino di fine Umidità, la memoria Free Cooling accesa all'avvio nella variabile G4/QC3) [unione del giro 9: 1161 + 6 (g9-c2, QC2)] + 2 (giro 10, g10-c1: inizio del Congelamento in ``tasto_non_eseguito`` del Registro e in ``qc1_zero_all_inizio`` del Rimando) [unione del giro 10: 1169 di g10-c1 + 121 di g10-f (sensori e spie delle allerte letti nel passo nuovo degli 8 rami del ripristino)]
+        "context": 12,  # giro 14 (g14-fc): +1, il tasto con un utente (trigger.event.context) anche con la memoria della stessa velocità
+        "last_reported": 767,  # 10.3.15 giro 13 (g13-f1, A23): + 30 (l'ora della lettura nell'attesa della conferma dei 30 cicli del ripristino dopo il Black-Out, la stessa condizione dell'until); 10.3.15 giro 8 (G1b): + 1 (``riportata_dopo`` di ``tasto_non_eseguito`` del Registro); 10.3.15 giro 10 (g10-f): + 8 (passo nuovo negli 8 rami del ripristino)
     }
     assert not any(catena.split(".")[0] == "this" for catena, _ in inv.radici)
     assert {

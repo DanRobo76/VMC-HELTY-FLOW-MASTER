@@ -16,3 +16,6 @@ pytest-cov==7.1.0
 # integrazioni), versioni dei loro manifest in HA 2026.11.2
 mutagen==1.48.1
 ha-ffmpeg==3.2.2
+# 10.3.15 (21-12-2026): habluetooth 10.0.1 (uscita dopo il 17-12) non ha più ``habluetooth.util.recover_adapter``, che il
+# plugin 0.13.375 sostituisce in ogni test: fissata la versione delle prove in locale (verdi)
+habluetooth==9.0.0

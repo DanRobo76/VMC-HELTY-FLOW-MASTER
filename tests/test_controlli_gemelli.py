@@ -461,6 +461,11 @@ def famiglie_esplicite(aut: Fonte, pkg: Fonte) -> list[tuple[str, list[Membro], 
         mo: dict[str, Membro] = {}
         for t in trigger:
             tid = mappa(t).get("id")
+            # 10.3.15 giro 9 (D_SCELTA_FREE): i 4 trigger gemelli degli avvisi della Free (stesso id, Free scelta dalla
+            # finestra Telecomando con il comando dell'avviso in viaggio) non sono membri: li prova
+            # test_v10315_free_scelta_in_viaggio
+            if "scelta dalla finestra Telecomando mentre il comando dell'avviso" in str(mappa(t).get("alias")):
+                continue
             if tid is not None and (m := r.fullmatch(tid.value)):
                 k = kf(m.group(1))
                 assert k not in mt, (nome, tid.value)
@@ -608,20 +613,38 @@ CLASSE_A = {
     # copie speciali (V0/V1/Free): tolti i 135 passi i conteggi tornano quelli della b38 (11, 16, 20, 21, 59), prova
     # rifatta dopo l'«else» che annulla il comando più vecchio (prima il passo di «Rip. Vel. X No PdR se Spia Inquinanti
     # ON» cadeva in un gruppo già contato)
-    "[ramo d'azione] PdR Vel. X -> Imposta Velocità 0": 13,
+    # 10.3.15 giro 7 (g7-f, D-F4, Foglio A23 ultimo capoverso e F6): 13 -> 18 (72 -> 88 pezzi), solo nella copia Velocità 1
+    # la variabile ``ripartenza_vmc`` (Velocità 1 letta subito dopo una lettura fallita, con la velocità di prima già
+    # memorizzata dal Lim. Δ PdR: è la ripartenza della VMC, vale come un Black-Out) e il passo che non porta la memoria
+    # del PdR a Velocità 1 in quel caso: la ripartenza della VMC dopo un'interruzione è sempre a Velocità 1
+    "[ramo d'azione] PdR Vel. X -> Imposta Velocità 0": 18,
     "[ramo d'azione] PdR Vel. X se Spia Inquinanti ON": 18,
     "[trigger] Rip. Vel. X No PdR": 2,
-    "[ramo d'azione] Rip. Vel. X No PdR": 22,
+    # 10.3.15 giro 5 (g5-qb9, QB9 proposta A): 22 -> 19, tolto dai 7 rami (non dalla Velocità 0, che non l'aveva) il
+    # passo «Umidità partita da Velocità 0 e già finita -> nessun ripristino» (alias, condizione e spegnimento delle
+    # memorie con lo «stop»): a fine Lim. Δ PdR torna la velocità dell'Umidità e poi l'Umidità finisce con la sua attesa
+    "[ramo d'azione] Rip. Vel. X No PdR": 19,
     "[trigger] Rip. Vel. X No PdR se Spia Inquinanti ON": 2,
     # b36 (b36-pdr2): 18 -> 21, la protezione della scelta dell'utente nei 3 casi con comando del ramo Free (dentro il choose)
-    "[ramo d'azione] Rip. Vel. X No PdR se Spia Inquinanti ON": 23,
+    # 10.3.15 giro 5 (g5-qp, QP A): 23 -> 24, la memoria del Lim. Δ PdR del ramo nella variabile
+    # ``qp_zero_per_gli_inquinanti`` (stesso testo a meno della velocità)
+    "[ramo d'azione] Rip. Vel. X No PdR se Spia Inquinanti ON": 24,
     "[trigger] Black-Out Velocità X [ON]": 1,
     "[ramo d'azione] Black-Out Velocità X [ON]": 2,
-    "[ramo d'azione] Black-Out Velocità X [OFF, Ripristino]": 18,
+    # 10.3.15 giro 13 (g13-f1, Foglio A23 «il ripristino finisce quando la VMC lo conferma»): 18 -> 20, l'attesa della
+    # conferma come ultimo passo dei cicli del ripristino ripete la condizione del suo until (con la velocità del ciclo)
+    "[ramo d'azione] Black-Out Velocità X [OFF, Ripristino]": 20,
     "[trigger] Spia Velocità X CO2/VOC": 1,
     # 10.3.14 (audit C1-N2, GRN|2155): 68 -> 72, la pausa dopo una seconda Velocità 0 nei cicli del riavvio ripete la
     # condizione «comando confermato» del suo ciclo (con la velocità del comando del ciclo), come il suo ``until``
-    "[ramo d'azione] Spia Velocità X CO2/VOC": 72,
+    # 10.3.15 giro 8 (g8-c2, QC6 proposta A e G3, Foglio E6 «CON LA VMC GIA' A VELOCITA' 1»): 72 -> 73, solo la copia
+    # Velocità 1 ha la variabile ``qc6_velocita_1_cambiata`` e il ramo che memorizza la Velocità 1 scelta con gli
+    # Inquinanti partiti da 0 e la VMC a un'altra velocità (velocità cambiata, mantenuta a fine allerta)
+    # 10.3.15 giro 18 (g18-c, QC5 proposta A, Foglio A27 N.B.): 73 -> 74, nella variabile ``qc6_velocita_1_cambiata``
+    # della sola copia Velocità 1 la riga nuova del comando d'avvio ripetuto (``avvio_ripetuto``)
+    # 10.3.15 giro 23 (g23-c, DQ6, Foglio A27 N.B., C6/D6): 74 -> 75, nella variabile ``qc6_velocita_1_cambiata`` della
+    # sola copia Velocità 1 le righe nuove del comando d'avvio riscritto nel Registro (``avvio_riscritto``)
+    "[ramo d'azione] Spia Velocità X CO2/VOC": 75,
     # 10.3.12 (A1-R1): +1 nel Congelamento e 1 nel Δ Temp., la scelta segnata per l'allerta dal Rimando della Scelta
     # («['0000<codice>', '<allerta>']») nei trigger di memoria: manca solo nella copia della velocità dell'allerta
     # (Velocità 0 nel Congelamento, Velocità 1 nel Δ, Foglio C6/D6), che l'allerta non memorizza come scelta
@@ -632,19 +655,49 @@ CLASSE_A = {
     "[trigger] Umidità ON Vel. X": 2,
     # 10.3.14 (audit C1-N1): 22 -> 25, la condizione «velocità di avvio letta nell'attesa della fine dell'Umidità partita
     # da Velocità 0: nessuna memoria» in testa ai rami Velocità 1-4, Notturna e Iperventilazione; non nella Velocità 0
-    # (regole sue in A21) e nella Free Cooling (memoria della Free con un ramo suo)
-    "[ramo d'azione] Umidità ON Vel. X": 25,
+    # (regole sue in A21) e nella Free Cooling (memoria della Free con un ramo suo); 10.3.15 giro 4 (g4-rip): 25 -> 23,
+    # la memoria già uguale (nessun comando ripetuto) avvolge il ciclo del comando in tutti gli 8 rami con lo stesso
+    # passo: i pezzi del ciclo delle copie speciali (V0, Free) cadono nei gruppi delle copie normali
+    # 10.3.15 giro 8 (g8-c2, G4 e QC3 proposta A, Foglio A21): 23 -> 22, le 6 condizioni dei rami Velocità 1-4, Notturna
+    # e Iperventilazione e quella della Free Cooling leggono tutte la variabile ``umidita_velocita_di_avvio`` (in cima
+    # alle azioni) invece della Spia Umidità Velocità 0, e tutti i 7 rami hanno lo stesso passo «nulla»: un gruppo di
+    # differenze in meno tra la copia Free Cooling e le altre
+    # 10.3.15 giro 9 (g9-c2, QC2 proposta A): 22 -> 26, la memoria dell'Umidità partita da Velocità 0 accesa con la
+    # velocità di avvio è quella della velocità scelta prima (``qc2_velocita_scelta_prima``) o la Velocità 0: lo stesso
+    # testo nei 7 rami, ma nelle copie speciali (Velocità 1 con la sua opzione «Selettore == Velocità 1», Free Cooling con
+    # il ramo «then») cade in posti diversi da quelli delle copie normali
+    # 10.3.15 giro 11 (g11-c, G5 al bordo dei 4 secondi, Foglio A21): 26 -> 29, il ramo «Umidità ON Vel. 0» ha una
+    # condizione in più nel passo del riavvio alla velocità di avvio (Velocità 0 scelta dopo un'altra velocità tenuta 4
+    # secondi la cui memoria non è scattata): regola della sola Velocità 0, senza gemelli nelle altre velocità
+    "[ramo d'azione] Umidità ON Vel. X": 29,
     "[opzioni annidate] automazione «inquinanti_co2_voc_on»: «Caso Velocità 0 con PdR su Velocità 1 o Spia Inquinanti "
     "su Velocità 1»": 5,
-    "[opzioni annidate] automazione «Congelamento ON» (+8 trigger): «Velocità 0»": 41,
+    # 10.3.15 (punto 1): l'opzione Velocità 0 ha una condizione in più (l'arrivo di un comando degli Inquinanti in
+    # viaggio letto come Velocità 1, variabile ``arrivo_comando_inquinanti``): con condizioni diverse esce dalla
+    # famiglia, che ora comincia dalla Velocità 1 e si chiama come lei; misurato sulla 35a8213 togliendo la copia V0:
+    # 35 gruppi e 60 pezzi, gli stessi di ora (le differenze delle copie V1 e Free non cambiano). Le condizioni
+    # dell'opzione Velocità 0 sono controllate da test_v10315_inquinanti_zero
+    "[opzioni annidate] automazione «Congelamento ON» (+8 trigger): «Velocità 1»": 35,
     "[opzioni annidate] automazione «Congelamento OFF»: «Spia Velocità 0 per Congelamento»": 3,
     # b36 (b36-umi): 7 -> 11, protezione della scelta con esclusioni proprie nei casi Velocità 0, 1 e Free Cooling
     # 10.3.14 (audit C1-N6, gemella nell'Umidità): 11 -> 13, solo il caso Velocità 0 (Umidità partita da ferma) ha la
     # variabile ``scelta_negli_ultimi_secondi`` e la condizione con la scelta coperta dal comando di avvio in viaggio
-    "[opzioni annidate] automazione «spia_umidita_off»: «Velocità 0»": 13,
+    # 10.3.15 giro 7 (g7-d, D-G3, Foglio A21, A27 N.B., G14-G18): 13 -> 14 (44 -> 48 pezzi), solo l'opzione della memoria
+    # Free Cooling ha la variabile ``velocita_1_della_free_sospesa`` (la Velocità 1 è quella dell'Umidità [Nota 3] solo
+    # con la Free sospesa durante l'Umidità) e la usa nella sua protezione della scelta
+    # 10.3.15 giro 8 (g8-c2, QC3 proposta A, Foglio A21): 14 -> 15, le 7 opzioni delle memorie 1-4, Notturna, Free
+    # Cooling e Iperventilazione hanno davanti alla condizione «velocità cambiata negli ultimi secondi» la stessa
+    # ``umidita_velocita_di_avvio != 'nulla'``, l'opzione Velocità 0 (regole sue in A21) no
+    "[opzioni annidate] automazione «spia_umidita_off»: «Velocità 0»": 15,
     # b40 (free_v0, decisione 1 del 23-11-2026): 6 -> 8, solo l'opzione Velocità 0 annulla la ripresa Free (le altre
     # velocità scelte la annullano già a fine allerta con il trigger «Cambio Velocità quanto Spia ... - Inquinanti OFF»)
-    "[opzioni annidate] automazione «delta_temp_ON» (+8 trigger): «Velocità 0»": 8,
+    # 10.3.15 giro 7 (g7-d, D-G2, Foglio D6 e A29): 8 -> 10 (17 -> 30 pezzi), solo l'opzione Velocità 0 (avvio del Δ Temp.
+    # dalla VMC ferma) ha l'uscita della Velocità 0 scelta con la Free sospesa nell'«until» del ciclo e nella sua copia
+    # «Comando non confermato», e il passo dopo il ciclo che annulla subito la ripresa
+    # 10.3.15 giro 9 (g9-c2, QC2 proposta A, Foglio D6): 10 -> 13, solo l'opzione Velocità 1 (evento della memoria della
+    # Velocità 1) ha il passo che memorizza la velocità scelta prima (condizione, Velocità 0 con la Free sospesa, memorie
+    # da accendere e da spegnere)
+    "[opzioni annidate] automazione «delta_temp_ON» (+8 trigger): «Velocità 0»": 13,
     "[opzioni annidate] automazione «delta_temp_OFF»: «Spia Velocità 0 per Δ Temp. > 23 [°C]»": 3,
     "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «opzione 0»": 7,
     "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «opzione 0»": 7,
@@ -654,6 +707,12 @@ CLASSE_A = {
 # «TeVsTi Free-Cooling e Spia Inquinanti ON» con la spia «per programmazione» Free Cooling in più (B1: la spia viene
 # accesa nello stesso giro del ciclo, nessun effetto pratico; da decidere se allineare).
 CLASSE_B = {
+    # 10.3.15 giro 9 (g9-c2, QC2 proposta A, Foglio D6 e A21): nei 7 rami Velocità 1-4, Notturna, Iperventilazione e Free
+    # Cooling la memoria dell'Umidità partita da Velocità 0 è quella della velocità scelta prima (variabile
+    # ``qc2_velocita_scelta_prima``) o la Velocità 0, con lo stesso testo in tutti i rami: l'elenco delle 8 memorie nel
+    # testo contiene anche il nome della velocità della copia, che il confronto sostituisce (3 gruppi, 3 pezzi: il
+    # bersaglio da accendere e quello da spegnere nelle copie normali): nessuna differenza vera tra le copie
+    "[ramo d'azione] Umidità ON Vel. X": (3, 3),
     # b39: 1 -> 2 pezzi, il passo dopo il ciclo che memorizza il Comando non eseguito ripete l'«until» (con la stessa spia
     # «per programmazione» in più della copia Free Cooling): stessa differenza B1, nessuna nuova
     "[ramo d'azione] TeVsTi Free-X e Spia Inquinanti ON": (1, 2),
@@ -666,8 +725,11 @@ CLASSE_B = {
     # 10.3.14 (C2-N5): 67 -> 75 pezzi, stessi 7 gruppi: in quei cicli 8 pezzi in più, tutti della forma nuova del giro
     # (l'ora dell'invio e l'esito del comando, la risposta del comando, 1 s e rilettura solo con il comando arrivato,
     # l'attesa fino a 4,05 s dall'invio), uguali in tutti i cicli: nessuna differenza nuova tra le copie
-    "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «Programmato Mese Free Heating»": (7, 75),
-    "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «Programmato Mese Free Heating»": (7, 75),
+    # 10.3.15 giro 7 (g7-e): 75 -> 73 pezzi, stessi 7 gruppi: i template dei casi PdR/Inquinanti leggono le variabili
+    # delle allerte avviate (``pdr_avviata``, ``inquinanti_avviati``) invece dei sensori; nella copia Free Heating
+    # restano gli interruttori nei template (riscrittura compatta B1-3), 2 pezzi diversi in meno: nessuna differenza nuova
+    "[opzioni annidate] script vmc_master_calendario_fascia_1_on: «Programmato Mese Free Heating»": (7, 73),
+    "[opzioni annidate] script vmc_master_calendario_fascia_2_on: «Programmato Mese Free Heating»": (7, 73),
 }
 
 
@@ -930,21 +992,30 @@ def test_fine_congelamento_e_fine_delta_gemelli() -> None:
     10.3.12 (audit 10.3.12, A1-N4): A6 (C=1, D=0 e C=2, D=0; 23 e 1 pezzi): solo il Congelamento ha il passo della
     velocità scelta durante l'allerta e non memorizzata, o dopo la fine e prima del ripristino, che diventa la memoria
     (il ripristino è immediato, C6 TIMING 0); il Δ ha già il passo C3-1 dopo la sua attesa. 2 pezzi del passo C3-1
-    («if:», «condition: template») hanno ora un gemello nel passo nuovo: A3 23 -> 21."""
+    («if:», «condition: template») hanno ora un gemello nel passo nuovo: A3 23 -> 21.
+    10.3.15 (giro 1 del controllo completo, D1): lo stesso passo A6 tiene anche il tasto della finestra Telecomando premuto
+    poco prima dell'inizio del Congelamento e mai letto prima dell'inizio (registro delle letture): A6 C=1 23 -> 30,
+    C=2 1 -> 2 e C=3 1 pezzo nuovo, tutti nel passo. Giro 2 (punto 7, proposta A): nello stesso passo vale anche la
+    Velocità 0 premuta prima, salvo nello stesso decimo dell'inizio («or ora < t_inizio|round(1)»): A6 C=1 30 -> 31.
+    Giro 21 (g21-q, DQ4): nello stesso passo una lettura nello stesso istante dell'inizio non è una lettura prima
+    dell'inizio; il testo del passo ha una riga in più: A6 C=1 31 -> 32.
+    Giro 24 (g24-u): nello stesso passo anche la scelta fatta prima dell'inizio con un comando dell'automazione in viaggio,
+    segnata per il Congelamento dal Rimando della Scelta e non memorizzata (la Velocità 0), diventa la memoria: due pezzi
+    in più nella condizione («or s[3] == …» e «and 0 < ora <= t_inizio)»): A6 C=1 32 -> 34."""
     gelo, delta = _membri_fine_allerta()
     gruppi = raggruppa(confronta([gelo, delta], ALLERTA))
     misurati = {tuple(sorted(g["conti"].items())): len(g["voci"]) for g in gruppi if g["tipo"] == "riga"}
     assert all(g["tipo"] == "riga" for g in gruppi)
     assert misurati == {(("C", 1), ("D", 2)): 9, (("C", 8), ("D", 0)): 20, (("C", 0), ("D", 1)): 21,
-                        (("C", 0), ("D", 8)): 10, (("C", 0), ("D", 2)): 2, (("C", 1), ("D", 0)): 23,
-                        (("C", 2), ("D", 0)): 1}, misurati
+                        (("C", 0), ("D", 8)): 10, (("C", 0), ("D", 2)): 2, (("C", 1), ("D", 0)): 34,
+                        (("C", 2), ("D", 0)): 2, (("C", 3), ("D", 0)): 1}, misurati
     passo = _righe_del_passo_c3_1(delta)
     (a3,) = [g for g in gruppi if g["conti"] == {"C": 0, "D": 1}]
     (a5,) = [g for g in gruppi if g["conti"] == {"C": 0, "D": 2}]
     fuori = [(v["righe"]["D"], v["testo"]) for v in a3["voci"] + a5["voci"] if not set(v["righe"]["D"]) <= passo]
     assert not fuori, fuori
     passo_n4 = _righe_del_passo_n4(gelo)
-    a6 = [v for g in gruppi if g["conti"] in ({"C": 1, "D": 0}, {"C": 2, "D": 0}) for v in g["voci"]]
+    a6 = [v for g in gruppi if g["conti"] in ({"C": 1, "D": 0}, {"C": 2, "D": 0}, {"C": 3, "D": 0}) for v in g["voci"]]
     fuori = [(v["righe"]["C"], v["testo"]) for v in a6 if not set(v["righe"]["C"]) <= passo_n4]
     assert not fuori, fuori
 

@@ -95,8 +95,48 @@ from .traduci_jinja import NonTraducibile
 # ordine, a quelli dell'unione con F2: controllato modello per modello con il test temporaneo di F2).
 # 10.3.14 (verifica finale, W-2 e W-3): il modello nuovo del Rimando della Scelta (``zero_vista`` del primo giro) sposta
 # di 1 dal quinto all'ultimo (stessi testi).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0402", "m0409", "m0413", "m0414", "m0417", "m0418", "m0451",
-              "m0963", "m1132"]
+# 10.3.15 (giri 1-5): i modelli nuovi spostano gli indici e 3 modelli nuovi leggono un timer (conteggio aggiornato
+# con il package di bff459f).
+# 10.3.15 giro 7 (g7-g, D-G1 e D-G2): i modelli nuovi spostano gli indici e ``interruttore_spento_dopo_la_scelta`` del
+# Rimando della Scelta (m0446: legge ``last_changed`` di uno stato preso da un elenco, che potrebbe essere un timer) va
+# ai timer del motore. Unione del giro 7 (fasce, interruttori, Free, Black-Out, due scelte): i modelli nuovi spostano
+# gli indici (stessi 17 modelli instradati).
+# 10.3.15 giro 8 (g8-c1): + 1 dopo m0431 (``tasto_prima_in_viaggio`` del Rimando della Scelta, modello nuovo). Unione
+# del giro 8 (due scelte, Free sospesa, memorie dell'Umidità e degli Inquinanti): i modelli nuovi spostano gli indici
+# (stessi 17 modelli instradati).
+# 10.3.15 giro 9 (g9-c1): + 1 da m0412 (``arrivo_comando_gia_letto`` del Registro Comandi e Scelte, modello nuovo).
+# Unione del giro 9 (Registro, QC2, QC5, G4, Free con il comando dell'avviso in viaggio): i modelli nuovi spostano gli
+# indici (stessi 17 modelli instradati).
+# 10.3.15 giro 10 (g10-c1): + 4 da m0413 (G2 nel Rimando della Scelta: variabile ``qc1_zero_all_inizio``, condizione e
+# due bersagli del passo nuovo; stessi 17 modelli instradati). Unione del giro 10 (g10-f: passo nuovo del ripristino
+# del Black-Out e D-F2): + 9 dopo m0478 (stessi 17 modelli instradati).
+# 10.3.15 giro 11 (g11-c5): + 6 modelli (QC5 nel Rimando della Scelta: variabile ``qc5_dopo_lo_scadere`` e le 5
+# variabili del passo nuovo nell'attesa del comando in viaggio): gli indici si spostano (stessi 17 modelli instradati).
+# Unione del giro 11: + 1 (g11-c, G5: condizione nuova del ramo «Umidità ON Vel. 0») e + 1 da m0682 (g11-f, condizione
+# «Velocità scelta dall'utente prima del ripristino» degli 8 rami del Black-Out, testo nuovo: legge con ``is_state`` le
+# spie delle allerte prese da un elenco, che potrebbero essere timer: va ai timer del motore; il vecchio testo resta nel
+# ritorno della Fascia del Calendario): 18 modelli instradati.
+# 10.3.15 giro 12 (g12-c5, QC5 con la scelta dall'App): + 3 da m0682 (le 3 variabili nuove della rilettura allo
+# scadere; stessi 18 modelli instradati). Unione del giro 12: - 1 dopo m0685 (g12-f, la condizione della scelta nel
+# ritorno della Fascia del Calendario ha ora lo stesso testo degli 8 rami del Black-Out; stessi 18 modelli instradati).
+# 10.3.15 giro 13 (g13-c): + 2 dopo m0897 (until e controllo dopo il ciclo dei 2 cicli «PdR Vel. 0 con Spia Free»,
+# testo nuovo; stessi 18 modelli instradati).
+# 10.3.15 giro 13 (g13-f2, QF2 = A): + m0684, la condizione del ramo «Velocità scelta prima del Ripristino» legge la
+# spia del Black-Out della velocità scelta con un nome calcolato ('input_boolean.vmc_master_spia_velocita_' ~ ...);
+# + 1 da m0685 (la condizione della Velocità 0 per gli Inquinanti nello stesso ramo): 19 modelli instradati.
+# 10.3.15 giro 14 (g14-e): +2 dopo m0742, i due modelli nuovi m0743 e m0744 del passo «[QE4 = A, QE6 = A]»
+# Unione del giro 14: + 1 da m0422 (g14-c, ``invio_tasto_di_prima`` del Rimando della Scelta) e + 1 da m0684 (g14-fc,
+# la variabile «lettura_ripartenza_black_out» in cima alle azioni); stessi 19 modelli instradati.
+# 10.3.15 giro 16 (g16-u): + 1 da m0499 (la variabile «umidita_partita_in_moto» in cima alle azioni): gli
+# instradati da m0686 si spostano di 1; stessi 19 modelli instradati (stessi testi, verificato con la traduzione).
+# 10.3.15 giro 22 (g22-d, DQ5): + 1 da m0757 (la variabile «ritorno_a_0_da_tenere» della ripresa degli Inquinanti) e
+# + 1 da m0791 (la condizione «not ritorno_a_0_da_tenere» dei 4 rami «Velocità diversa da 0»): gli instradati da
+# m0903 si spostano di 2; stessi 19 modelli instradati (stessi testi, verificato con la traduzione).
+# 10.3.15 giro 25 (g25-d): + 1 da m0431, la condizione del passo nuovo del Rimando della Scelta (Velocità 1 scelta
+# prima dell'inizio del Δ Temp.: legge l'istante di inizio della spia del Δ Temp.), che è instradata anche lei: gli
+# instradati da m0432 si spostano di 1; 20 modelli instradati (gli altri 19 con gli stessi testi).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0423", "m0431", "m0433", "m0437", "m0438", "m0443", "m0445",
+              "m0447", "m0469", "m0486", "m0688", "m0690", "m0906", "m1067", "m1071", "m1251"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
@@ -133,7 +173,16 @@ async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
     # 10.3.12: + 3 is_state del Rimando della Scelta (la memoria dell'allerta, m0382, m0385, m0386);
     # 10.3.12 (audit 10.3.12, A1-N7): + 2, la memoria della nuova allerta (m0386, m0387); A1-N3: + 1, la
     # memoria dell'allerta in corso dopo un comando nuovo (m0382)
-    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 9}
+    # 10.3.15 (giri 1-5): + 3 is_state con l'entità composta nel modello (non si sa prima se è un timer), nei 3 modelli
+    # nuovi instradati
+    # 10.3.15 giro 7 (g7-g): +1 is_state, ``interruttori_alla_scelta`` del Rimando della Scelta (interruttore preso da
+    # un elenco)
+    # Unione del giro 11 (g11-f): +1 is_state, la condizione nuova «Velocità scelta dall'utente prima del ripristino»
+    # degli 8 rami del Black-Out (m0682, spie delle allerte prese da un elenco); già così su cfce72d (contato dal giro 12)
+    # 10.3.15 giro 13 (g13-f2): is_state + 1 (m0684, la spia del Black-Out della velocità scelta con un nome calcolato)
+    # 10.3.15 giro 25 (g25-d): is_state + 1 (m0431, la memoria dell'allerta nella condizione del passo nuovo del Rimando
+    # della Scelta, Velocità 1 scelta prima dell'inizio del Δ Temp.)
+    assert letture == {"states": 2, "stati": 2, "state_attr": 2, "is_state": 16}
     assert "c.timer." not in modelli
 
     # nient'altro: tolte le differenze contate, il testo è lo stesso

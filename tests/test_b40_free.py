@@ -144,7 +144,10 @@ def test_free_v0_umidita_v0_ramo_come_b39() -> None:
     """b41: il ramo «Umidità ON Vel. 0» ha di nuovo un solo passo (correzione U3 e Velocità 0 mantenuta, come la b39),
     senza il ciclo della Velocità 1 con la Free sospesa e senza i suoi testi."""
     ramo = _ramo("umidita_velocita_0")
-    (u3,) = ramo["sequence"]
+    # 10.3.15 (giro 1, Umidità): prima della scelta due condizioni (velocità di un comando dell'automazione ancora in
+    # viaggio; evento in coda dopo un cambio della lettura), poi il solo passo della scelta
+    *condizioni, u3 = ramo["sequence"]
+    assert len(condizioni) == 2 and all(p.get("condition") == "template" for p in condizioni)
     assert "(correzione U3)" in u3["alias"]
     assert ramo["alias"] == "Umidità ON Vel. 0 [Spia Umidità ON]"
     assert "Free Cool./Heat. sospesa" not in str(ramo) and "[Nota 3]" not in str(ramo)
@@ -153,10 +156,11 @@ def test_free_v0_umidita_v0_ramo_come_b39() -> None:
 async def test_free_v0_umidita_v0_senza_free_sospesa_come_prima(hass: HomeAssistant) -> None:
     """Senza Free sospesa il passo non vale: l'Umidità partita da Velocità 0 rimanda la velocità di avvio (correzione U3);
     con il Set Velocità 0 il passo non vale nemmeno con la Free sospesa (nessuna Velocità 1)."""
-    comandi = await _esegui(hass, _ramo("umidita_velocita_0")["sequence"], _free_v0_stati_umidita(**{SPIA_U0: "on"}),
+    scelta = _ramo("umidita_velocita_0")["sequence"][-1:]  # il passo della scelta, dopo le due condizioni della 10.3.15
+    comandi = await _esegui(hass, scelta, _free_v0_stati_umidita(**{SPIA_U0: "on"}),
                             variabili={"trigger": {"id": "umidita_velocita_0"}})
     assert comandi == ["vmc_master_velocita_2"]
-    comandi = await _esegui(hass, _ramo("umidita_velocita_0")["sequence"],
+    comandi = await _esegui(hass, scelta,
                             _free_v0_stati_umidita(**{FREE_C: "on", SPIA_U_FREE: "on", SET_UMIDITA: "Velocità 0"}),
                             variabili={"trigger": {"id": "umidita_velocita_0", "from_state": None}})
     assert "vmc_master_velocita_1" not in comandi
@@ -228,9 +232,13 @@ async def test_free_v0_rami_validi_e_alias_chiari(hass: HomeAssistant) -> None:
 INQ_0 = "input_boolean.vmc_master_spia_velocita_0_co2_o_voc"
 INQ_1 = "input_boolean.vmc_master_spia_velocita_1_co2_o_voc"
 INQ_FREE = "input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc"
+# b41: senza l'esclusione «Umidità in corso»; 10.3.15 giro 7 (g7-d, D-G1/D-G4, Foglio A28 N.B., A29 «UN'ALTRA VELOCITA'
+# SCELTA ... ANNULLA LA RIPRESA», E6): non più la sola Velocità 0 ma ogni velocità valida scelta nell'attesa, salvo la
+# Velocità 1 dell'allerta [Nota 3] (decisione 11) e la Free Cool./Heat. (torna a decidere con le condizioni)
 FREE_V0_FINE_INQUINANTI = (
-    "vel_fine_inquinanti == 'Velocità 0' and " + FREE_V0_SOSPESA + " and "
-    f"is_state('{PARTENZA}', 'off') and is_state('{INQ_0}', 'off')")  # b41: senza l'esclusione «Umidità in corso»
+    "vel_fine_inquinanti in ['Velocità 0', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione'] "
+    "and " + FREE_V0_SOSPESA + " and "
+    f"is_state('{PARTENZA}', 'off') and is_state('{INQ_0}', 'off')")
 
 
 @pytest.mark.parametrize(
@@ -241,14 +249,18 @@ FREE_V0_FINE_INQUINANTI = (
         ({INQ_FREE: "on"}, "Velocità 0", FREE_H, "off"),  # Free sospesa durante gli Inquinanti partiti in Free
         ({INQ_1: "on", PARTENZA: "on"}, "Velocità 0", FREE_C, "on"),  # riavviati da Velocità 0: non è una scelta
         ({INQ_1: "on", SPIA_UMIDITA: "on"}, "Velocità 0", FREE_C, "off"),  # b41: anche con l'Umidità in corso
-        ({INQ_1: "on"}, "Velocità 3", FREE_C, "on"),  # altre velocità: la ripresa la annulla il trigger dei 20 s
-        ({INQ_1: "on"}, "Velocità 1", FREE_H, "on"),  # nessuna scelta: ripresa in attesa
+        # 10.3.15 giro 7 (D-G1): anche un'altra velocità scelta resta e annulla subito la ripresa (prima la annullava
+        # solo il trigger dei 20 s, e senza la memoria del ripristino tornava la Velocità 0 [Nota 2])
+        ({INQ_1: "on"}, "Velocità 3", FREE_C, "off"),
+        ({INQ_1: "on"}, "Notturna", FREE_H, "off"),
+        ({INQ_1: "on"}, "Velocità 1", FREE_H, "on"),  # nessuna scelta (Velocità 1 dell'allerta [Nota 3]): ripresa in attesa
     ],
 )
 async def test_free_v0_fine_inquinanti_velocita_0_annulla_la_ripresa(hass: HomeAssistant, memorie: dict[str, str],
                                                                      letta: str, free: str, ripresa: str) -> None:
     """Regola del 24-11-2026 (C3-2, Foglio E6 e A29): la Velocità 0 scelta nell'attesa della fine Inquinanti con la Free
-    sospesa resta (nessun comando, memorie Inquinanti spente) e annulla la ripresa in Free (spie Free spente)."""
+    sospesa resta (nessun comando, memorie Inquinanti spente) e annulla la ripresa in Free (spie Free spente); 10.3.15
+    giro 7 (D-G1): lo stesso per le altre velocità valide (2, 3, 4, Notturna, Iperventilazione), non per la Velocità 1."""
     stati = _stati_fine_inquinanti(**{**memorie, LETTURA: letta, free: "on"})
     comandi = await _esegui(hass, _ramo("inquinanti_co2_voc_off")["sequence"], stati)
     assert _stato(hass, free) == ripresa

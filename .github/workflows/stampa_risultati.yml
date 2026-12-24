@@ -1,0 +1,64 @@
+# Stampa nel registro del job i risultati di un run del «Controllo completo» (esiti dei casi non giusti, conti dei
+# lotti e riepilogo) come archivio tar.gz in base64, fra due righe di riconoscimento: serve quando gli artifact non si
+# possono scaricare (rete senza accesso allo storage degli artifact). Si rilegge con
+# strumenti/verifica_completa/leggi_registro.py --run <id di questo run>. Parte a mano (input run_id) o con un push che
+# cambia strumenti/verifica_completa/stampa_run.txt (una riga: l'id del run da stampare).
+name: Stampa i risultati di un controllo completo
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Id del run del Controllo completo (vuoto = quello di stampa_run.txt)"
+        required: false
+        default: ""
+  push:
+    branches:
+      - "**"
+    paths:
+      - strumenti/verifica_completa/stampa_run.txt
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  stampa:
+    name: Stampa i risultati
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Id del run da stampare
+        id: run
+        env:
+          INPUT_RUN: ${{ inputs.run_id }}
+        run: |
+          RUN_ID="${INPUT_RUN:-$(tr -dc '0-9' < strumenti/verifica_completa/stampa_run.txt)}"
+          if [ -z "$RUN_ID" ] || [ -n "$(printf '%s' "$RUN_ID" | tr -d '0-9')" ]; then echo "id del run non valido"; exit 1; fi
+          echo "id=$RUN_ID" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: lotto-*
+          path: risultati
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: riepilogo
+          path: riepilogo
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+      - name: Stampa l'archivio dei risultati
+        run: |
+          mkdir -p riepilogo
+          ls risultati | wc -l
+          tar czf archivio.tgz risultati/*/esiti.jsonl risultati/*/conti.json riepilogo
+          sha256sum archivio.tgz
+          echo "=== INIZIO ARCHIVIO RISULTATI ==="
+          base64 -w 0 archivio.tgz | fold -w 8000
+          echo
+          echo "=== FINE ARCHIVIO RISULTATI ==="

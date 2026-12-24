@@ -28,7 +28,7 @@ import time
 import pytest
 from homeassistant.core import HomeAssistant
 
-from tests.test_b35_allerte import MEMORIE_DELTA, SPIA_U0, SPIA_UMIDITA
+from tests.test_b35_allerte import LETTURA, MEMORIE_DELTA, SPIA_U0, SPIA_UMIDITA
 from tests.test_b36_allerte import _stato
 from tests.test_v10312_rimando import SCELTA
 from tests.test_v10313_osservazioni import (
@@ -125,12 +125,14 @@ def _umidita_memorizzata(hass: HomeAssistant, adesso: float, allerta: str = "Nes
     """Umidità iniziata 100 s fa ([Set Velocità Umidità di Avvio] su Velocità 2); ``da_zero``: partita da Velocità 0
     (Spia Velocità 0 accesa all'inizio e spenta 60 s fa dalla memoria della Velocità 4 scelta durante l'Umidità, Velocità
     0 mai mantenuta), altrimenti partita a Velocità 4 (memoria della velocità in uso all'inizio). VMC a Velocità 2 per il
-    tasto della velocità di avvio premuto nell'attesa della fine (12 s dopo la fine)."""
+    tasto della velocità di avvio premuto nell'attesa della fine (12 s dopo la fine), letta da 5 s come quando scatta la
+    memoria dell'Umidità (10.3.15: l'evento in coda vale solo con la lettura ferma da almeno il TIMING della memoria)."""
     stati = {**_comuni("Velocità 2"), "input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita": "on",
              "input_select.vmc_master_speed_umidita": "Velocità 2", ALLERTA_UMIDITA: allerta,
              SCELTA: f"00002|{adesso + 12}|scheda", LETTURE: _letture(v0=adesso - 200, v4=adesso - 64, v2=adesso + 13)}
-    for entita in (SPIA_UMIDITA, SPIA_U0, MANTENUTA, U4, U2):
+    for entita in (SPIA_UMIDITA, SPIA_U0, MANTENUTA, U4, U2, LETTURA):
         stati.pop(entita, None)
+    hass.states.async_set(LETTURA, "Velocità 2", timestamp=adesso - 5)
     hass.states.async_set(MANTENUTA, "off", timestamp=adesso - 1000)
     hass.states.async_set(SPIA_UMIDITA, "on", timestamp=adesso - 100)
     hass.states.async_set(SPIA_U0, "off", timestamp=(adesso - 60) if da_zero else (adesso - 1000))

@@ -32,7 +32,7 @@ VOC = "sensor.vmc_master_alert_monitoraggio_voc"
 MEMORIE_INQ = [f"input_boolean.vmc_master_spia_velocita_{s}_co2_o_voc" for s in
                ("0", "1", "2", "3", "4", "notturna", "iperventilazione", "freecooling")]
 # 10.3.13 (audit B2-N2): il motivo dello stop senza il ritorno della corrente (regola del proprietario sulla Velocità 1)
-STOP = "Velocità 1 scelta dall'utente mantenuta (nessun ripristino)"
+STOP = "Velocità scelta dall'utente prima del ripristino mantenuta (nessun ripristino, QF2 = A)"  # giro 13: ogni velocità
 CODICI = {"Velocità 0": "00000", "Velocità 1": "00001", "Velocità 2": "00002", "Velocità 3": "00003",
           "Velocità 4": "00004", "Iperventilazione": "00005", "Notturna": "00006", "Free Cooling": "00007"}
 
@@ -116,11 +116,18 @@ async def test_telecomando_o_scheda_con_la_vmc_gia_a_velocita_1(hass: HomeAssist
     [
         ("utente", {}, True),
         (None, {}, False),  # comando dell'automazione (nessun utente)
-        ("utente", {LETTURA: "Velocità 3"}, False),  # VMC non ancora a Velocità 1: decide il cambio della lettura
-        ("utente", {"input_boolean.vmc_master_spia_velocita_1": "on"}, False),  # ripristino della Velocità 1
+        # 10.3.15 (giro 7, D-F3): VMC non ancora a Velocità 1 (VMC lenta o lettura ogni 5 s): il tasto vale subito, Home
+        # Assistant lo vede al momento (prima la scelta aspettava la lettura, che poteva arrivare dopo il ripristino)
+        ("utente", {LETTURA: "Velocità 3"}, True),
+        # 10.3.15 giro 14 (g14-fc, QF2 = A): il tasto con un utente vale anche con la memoria della Velocità 1 (prima
+        # False: ripristino della Velocità 1), tests/test_v10315_black_out_scelta_memoria.py
+        ("utente", {"input_boolean.vmc_master_spia_velocita_1": "on"}, True),
         ("utente", {"input_boolean.vmc_master_spia_velocita_3": "off"}, False),  # nessun ripristino in attesa
-        ("utente", {IP: "OFF-Line"}, False),
-        ("utente", {IP: "OFF-Line", GREZZA: "unavailable"}, False),  # VMC che non risponde
+        # 10.3.15 (giro 12, Classe F|C ...|card_u|1|120.5): il tasto della finestra Telecomando vale anche con la VMC
+        # OFF-Line per Home Assistant e non ancora letta (subito dopo il ritorno della corrente; prima non contava e il
+        # ripristino lo sovrascriveva), test_v10315_black_out_scelta_al_ritorno
+        ("utente", {IP: "OFF-Line"}, True),
+        ("utente", {IP: "OFF-Line", GREZZA: "unavailable"}, True),
         # VMC che risponde ma non ancora ON-Line (circa 9 Secondi): vale, come la tolleranza degli 8 rami
         ("utente", {IP: "OFF-Line", GREZZA: _grezza("00001")}, True),
         ("utente", {"input_boolean.vmc_master_spia_calendario_lunedi_1": "on"}, False),  # Fascia del Calendario

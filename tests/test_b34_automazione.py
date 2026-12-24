@@ -301,8 +301,12 @@ VEL_UMIDITA = "input_select.vmc_master_speed_umidita"
 
 def _scelta_umidita_velocita_0() -> dict:
     passi = _ramo("umidita_velocita_0")["sequence"]
-    assert len(passi) == 1
-    return passi[0]
+    # 10.3.15 (giro 1, Umidità): prima della scelta due condizioni (velocità di un comando dell'automazione ancora in
+    # viaggio che ha cancellato una scelta da rimandare; evento in coda dopo un cambio della lettura), poi la scelta
+    assert len(passi) == 3
+    assert all(p.get("condition") == "template" for p in passi[:2])
+    assert "ancora in viaggio" in passi[0]["alias"] and "Evento in coda" in passi[1]["alias"]
+    return passi[2]
 
 
 def test_umidita_velocita_0_lettura_appena_tornata_struttura() -> None:
@@ -317,8 +321,10 @@ def test_umidita_velocita_0_lettura_appena_tornata_struttura() -> None:
     )
     assert "(B4-4)" in scelta["alias"]
     assert scelta["then"][0]["action"] == "input_boolean.turn_off"
-    porta, accende = scelta["else"][:2]
+    porta, memoria, accende = scelta["else"][:3]
     assert porta["condition"] == "template" and "(B4-4)" in porta["alias"]
+    # 10.3.15 giro 4 (g4-rip): la memoria già uguale (Velocità 0 già mantenuta) si legge prima di accendere le spie
+    assert list(memoria["variables"]) == ["memoria_umidita_gia_uguale"]
     assert all(f"'{s}'" in porta["value_template"] for s in STATI_NON_VALIDI)
     assert accende["action"] == "input_boolean.turn_on"
     assert accende["target"]["entity_id"] == [SPIA_U0, SPIA_U0_MANTENUTA]

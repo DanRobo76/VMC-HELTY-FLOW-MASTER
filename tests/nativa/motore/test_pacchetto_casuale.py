@@ -1880,9 +1880,16 @@ def _prova_finestre() -> Prova:
     accesa."""
     prova = Generatore(1).prova(0)
     prova.vmc.accesa = True
+    # 10.3.15 giro 8 (G4 e QC3 proposta A, Foglio A21): con la Spia accesa direttamente (il ramo
+    # d'avvio dell'Umidità non gira, nessuna memoria accesa) e la VMC già alla velocità di avvio
+    # (Notturna nel seme 1), quella velocità «non cambia nulla» e l'automazione non lavora; con la
+    # velocità di avvio su Velocità 2 la Notturna è una velocità cambiata: memorizzata e rimandata
+    # con il ciclo di conferma, l'esecuzione lunga di prima
     prova.ripristino = [
         State(s.entity_id, "on" if s.entity_id in (UMIDITA, SPIA_UMIDITA) else "off")
         if s.entity_id.startswith("input_boolean.")
+        else State(s.entity_id, "Velocità 2", s.attributes)
+        if s.entity_id == "input_select.vmc_master_speed_umidita"
         else s
         for s in prova.ripristino
     ]
@@ -2115,8 +2122,10 @@ async def test_finestre_toccate_insieme(
         FINESTRE_INSIEME, istantanee, strict=True
     ):
         if occupata:
-            # l'esecuzione lunga e dietro di lei in coda un evento per ogni tocco
-            assert (prima, dopo) == (1, 1 + len(tocchi)), nome
+            # l'esecuzione lunga e dietro di lei in coda un evento per ogni tocco. 10.3.15 giro 13 (g13-f2, QF2 = A):
+            # + 1 in coda prima dei tocchi, quella del comando Notturna dell'avvio dell'Umidità (i trigger «Black-Out
+            # Scelta ...» sui comandi della velocità scattano anche coi comandi dell'automazione; il ramo li scarta)
+            assert (prima, dopo) == (2, 2 + len(tocchi)), nome
             assert aperte == con_occupata, nome
         else:
             assert prima == 0, nome

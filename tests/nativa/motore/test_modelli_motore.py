@@ -575,7 +575,13 @@ class Banco:
             str(self.rng.choice(["0", "scheda", ""]))
             for _ in range(self.rng.randrange(3))
         ]
-        return separatore.join([*parti, str(valore), *coda])
+        testo = separatore.join([*parti, str(valore), *coda])
+        if len(testo) > 255:
+            # 10.3.15 giro 9: uno stato di Home Assistant ha al massimo 255 caratteri (e un
+            # input_text del package anche): con l'indice 7 (``ultime_letture_velocita``) sette
+            # testi del package presi a caso possono superarli; le parti prima diventano "0"
+            testo = separatore.join(["0"] * indice + [str(valore), *coda])
+        return testo
 
     def variabili(
         self, sorgente: str, forzato: tuple[P.Soggetto, Any] | None = None
@@ -977,7 +983,11 @@ async def test_modelli_come_home_assistant(
     # Unione 10.3.14 di R1 con R2: 1194 + 5 di R1
     # 10.3.14 (verifica finale, W-2 e W-3): +1, ``zero_vista`` del primo giro dell'attesa del Rimando della Scelta (lo
     # stesso testo nuovo dell'inventario degli aiutanti)
-    assert len(sorgenti) == 1200  # unione 10.3.13: +1 del Rimando della Scelta (``nuovi_in_viaggio``)
+    # 10.3.15: +3 (punto 1 +2, punto 7 +1) e giro 1 del controllo completo +7 (Δ Temp. +5, Umidità +2): gli stessi testi
+    # nuovi dell'inventario degli aiutanti
+    # 10.3.15 giro 2: +15 (Lim. Δ PdR 14, Velocità 0 all'avvio 1), gli stessi testi nuovi dell'inventario degli aiutanti
+    # 10.3.15 giro 13 (g13-c): +2, i 2 testi nuovi dei cicli «PdR Vel. 0 con Spia Free» (until e controllo dopo il ciclo)
+    assert len(sorgenti) == 1323  # 10.3.15 giro 25 (g25-d): +1, la condizione del passo nuovo del Rimando della Scelta (memoria del Δ Temp. con la Velocità 1 scelta prima del suo inizio); 10.3.15 giro 22 (g22-d): +2, la variabile «ritorno_a_0_da_tenere» e la condizione dei 4 rami «Velocità diversa da 0» della logica Inquinanti; 10.3.15 giro 16 (g16-u): +1, la variabile «umidita_partita_in_moto»; 10.3.15 giro 14 (g14-e): +2, condizione e valore del passo «[QE4 = A, QE6 = A]» (uguali nei 14 rami dell'uscita dalla Fascia); 10.3.14: 1200; 10.3.15: + 3 (punti 1 e 7) + 7 (giro 1) + 15 (giro 2) + 9 (giro 4) + 7 (giro 5, QP) - 1 (giro 5, QB9) + 2 (giro 5, QB11) + 4 (giro 7, fasce: 3 allerte avviate + QE7) + 19 (giro 7: interruttori 5, Free 5, Black-Out 4, due scelte 5) + 10 (giro 8: tasto_prima_in_viaggio 1, Free sospesa 2, QC1 del Lim. Δ PdR 3, memorie Umidità/Inquinanti 4) + 13 (giro 9: arrivo_comando_gia_letto del Registro 1, Free scelta con il comando dell'avviso in viaggio 4, QC2/QC5/G4 8) + 4 (giro 10, g10-c1: G2 nel Rimando) + 9 (giro 10, g10-f: passo nuovo del ripristino del Black-Out e D-F2) + 6 (giro 11, g11-c5: QC5 nel Rimando) + 1 (giro 11, g11-c: G5, condizione nuova del ramo «Umidità ON Vel. 0») + 1 (giro 11, g11-f: condizione della scelta prima del ripristino negli 8 rami del Black-Out) + 4 (giro 12, g12-c5: 3 variabili della rilettura allo scadere e la condizione dei rami dell'Umidità in moto, che non è più uguale a un'altra) - 1 (giro 12, g12-f: la condizione della scelta nel ritorno della Fascia del Calendario ha ora lo stesso testo degli 8 rami del Black-Out) + 1 (giro 13, g13-f2: la condizione della Velocità 0 scelta prima del ripristino per gli Inquinanti nel ramo «Velocità scelta prima del Ripristino») + 1 (giro 14, g14-c: invio_tasto_di_prima del Rimando, tasto della finestra Telecomando di prima fuori da invio_in_viaggio) + 1 (giro 14, g14-fc: la variabile «lettura_ripartenza_black_out», QF2 = A con l'Umidità)
     banco = Banco(hass, sorgenti, package, modelli)
     c = Contesto(hass)
     confronto = Confronto(

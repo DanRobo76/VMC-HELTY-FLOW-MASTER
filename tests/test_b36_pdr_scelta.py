@@ -89,9 +89,16 @@ def _primo_comando(sequenza: list[dict[str, Any]]) -> int:
     return next(i for i, p in enumerate(sequenza) if "shell_command." in str(p))
 
 
+QP_A = " or qp_zero_per_gli_inquinanti }}"
+
+
 def _escluse(passo: dict[str, Any]) -> list[str]:
     (condizione,) = passo["if"]
     testo = condizione["value_template"]
+    # 10.3.15 giro 5 (QP, proposta A): nei ripristini di fine Lim. Δ PdR con gli Inquinanti il controllo vale anche per
+    # la Velocità 0 scelta con gli Inquinanti in corso (tests/test_v10315_zero_pdr_inquinanti.py)
+    if testo.endswith(QP_A):
+        testo = testo[: -len(QP_A)] + " }}"
     assert testo.startswith("{{ vel_prima_del_comando not in [") and testo.endswith("] }}")
     return [v.strip().strip("'") for v in testo.split("[", 1)[1].rsplit("]", 1)[0].split(",")]
 
@@ -110,6 +117,7 @@ def test_free_con_inquinanti_controllo_nei_3_casi_con_il_comando() -> None:
         assert "vel_prima_del_comando" in seq[i - 1]["variables"]
         assert i < _primo_comando(seq)
         assert _escluse(passo) == ESCLUSE_FREE
+        assert passo["if"][0]["value_template"].endswith(QP_A)
         (spegni,) = [p for p in passo["then"] if p.get("action") == "input_boolean.turn_off"]
         assert sorted(spegni["target"]["entity_id"]) == sorted(MEMORIE_PDR + [FREE_C, FREE_H])
     for caso in casi:

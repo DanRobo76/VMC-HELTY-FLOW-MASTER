@@ -149,6 +149,11 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
         "input_boolean.vmc_master_spia_velocita_": (
             "binary_sensor.vmc_master_spia_velocita_"
         ),
+        # 10.3.15 giro 9 (QC2 proposta A): la memoria dell'Umidità accesa nei 7 rami «Umidità ON Vel. X» è
+        # la Velocità 0 o la velocità scelta prima e non ancora memorizzata
+        "input_boolean.vmc_master_spia_umidita_velocita_": (
+            "binary_sensor.vmc_master_spia_umidita_velocita_"
+        ),
     }
     for nome, testo, oggi in (
         ("modelli.py", modelli, modelli_oggi),
@@ -169,7 +174,23 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
     # l'allerta, accese alla fine del Congelamento e del Δ Temp.; 10.3.14 (correzione R1, Inquinanti: tasto della
     # finestra Telecomando mai letto): +1 turn_on e +1 turn_off, la memoria degli Inquinanti del tasto accesa a fine
     # Inquinanti prima di spegnere le altre
-    for servizio, quante in (("turn_on", 581), ("turn_off", 590), ("toggle", 0)):
+    # 10.3.15: +1 turn_on e +2 turn_off dei giri 1-4 (memorie della Velocità 0 e del Lim. Δ PdR, conto non aggiornato
+    # allora); giro 5 (QB9 proposta A): -7 turn_off, tolto in testa ai 7 ripristini di fine Lim. Δ PdR il passo
+    # «Umidità partita da Velocità 0 e già finita» che spegneva le memorie; giro 7 (g7-e, QE7 = A): +2 turn_on, la Spia
+    # Comando non eseguito del Calendario accesa negli script delle due Fasce con Congelamento o Δ Temp. partiti
+    # nell'attesa di 5 s; unione del giro 7: +1 turn_on e +4 turn_off delle correzioni delle classi C, D, F e G (memorie
+    # del Lim. Δ PdR azzerate all'avvio degli Inquinanti con l'interruttore spento, Free sospesa, ripartenza dopo il
+    # Black-Out, Velocità 0 durante il Congelamento dopo un'altra scelta); unione del giro 8: +2 turn_on e +3 turn_off
+    # (g8-c2: memoria Inquinanti Velocità 1 di QC6 accesa e le altre memorie spente; g8-c3: memoria del Lim. Δ PdR della
+    # scelta di prima accesa con la Velocità 0 durante il PdR (QC1) e le altre spente; g8-d2: ripresa in Free annullata
+    # dalla Velocità 0 all'avvio degli Inquinanti con la Free sospesa); giro 9 (g9-c2, QC2 proposta A): +1 turn_on e
+    # +2 turn_off, i passi nuovi di QC2 che accendono la memoria della scelta fatta prima e spengono le altre; giro 10
+    # (g10-c1, G2): +1 turn_on e +1 turn_off, il passo nuovo del Rimando che accende la memoria del Congelamento del
+    # tasto premuto prima della Velocità 0 nello stesso decimo dell'inizio e spegne le altre
+    # unione del giro 10: + 8 turn_off di g10-f (spie del Black-Out spente nel passo nuovo degli 8 rami del ripristino)
+    # giro 25 (g25-d): +1 turn_on e +1 turn_off, il passo nuovo del Rimando che accende la memoria della Velocità 1 del
+    # Δ Temp. scelta prima dell'inizio e spegne le altre
+    for servizio, quante in (("turn_on", 591), ("turn_off", 604), ("toggle", 0)):
         assert motore_oggi.count(f"'input_boolean.{servizio}'") == quante
         assert motore.count(f"'nativa_prova.{servizio}'") == quante
 

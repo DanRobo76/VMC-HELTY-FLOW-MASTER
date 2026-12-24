@@ -50,6 +50,7 @@ from custom_components.vmc_master.nativa.motore.contesto import Contesto
 from custom_components.vmc_master.nativa.motore.generato_fase4 import modelli as modelli_nativi
 from custom_components.vmc_master.nativa.motore.timer import TimerDelMotore
 from custom_components.vmc_master.nativa.tabelle import DOMANI
+from tests.test_b35_allerte import variabili_automazione
 from tests.test_v10314_ripetizione_cadenza import registra_comando
 
 PKG = Path(__file__).resolve().parents[1] / "custom_components" / "vmc_master" / "package"
@@ -98,11 +99,24 @@ def _ora() -> float:
     return round(dt_util.utcnow().timestamp(), 1)
 
 
+def _umidita_partita_in_moto(hass: HomeAssistant, variabili: dict) -> object:
+    """La variabile «umidita_partita_in_moto» (10.3.15 giro 16) resa da Home Assistant come nel passo del package
+    (risultato letto come fa Home Assistant per le variabili: «True»/«False» diventano booleani)."""
+    from tests.test_v10313_osservazioni import _passo  # noqa: PLC0415 (import circolare)
+
+    testo = _passo("Umidità partita in moto")["variables"]["umidita_partita_in_moto"]
+    return Template(testo, hass).async_render(variabili)
+
+
 def _rendi(hass: HomeAssistant, testo: str, variabili: dict) -> str:
     """Il modello reso da Home Assistant e dal codice tradotto della modalità nativa (``generato_fase4``, la funzione
     con lo stesso testo): devono dare lo stesso risultato."""
     (funzione,) = [f for f in vars(modelli_nativi).values()
                    if (getattr(f, "sorgente", None) or "").strip() == testo.strip()]
+    variabili = {**variabili_automazione(), **variabili}   # 10.3.15 giro 13: le variabili dell'automazione («qc6»)
+    # 10.3.15 giro 16 (g16-u): la variabile «umidita_partita_in_moto» del passo prima, resa con gli stessi stati
+    if "umidita_partita_in_moto" in testo and "umidita_partita_in_moto" not in variabili:
+        variabili = {**variabili, "umidita_partita_in_moto": _umidita_partita_in_moto(hass, variabili)}
     reso = Template(testo, hass).async_render(variabili, parse_result=False)
     # il contesto del motore con i suoi timer (``c.timer``: il codice tradotto legge da lì le entità con un nome
     # calcolato, che potrebbero essere timer del motore)
@@ -210,7 +224,10 @@ def _allerta_in_corso(hass: HomeAssistant, allerta: str | None, letta: int) -> N
     elif allerta == "delta":
         stati.update({TE: "-13.0", TE_SENZA_OFFSET: "-13.0", DELTA: "Si", SPIA_DELTA: "on"})
     elif allerta == "pdr":
-        stati.update({CONFRONTO_PDR: "Se ne sconsiglia l'impiego", TE: "19.5", TE_SENZA_OFFSET: "19.5"})
+        # 10.3.15 (punto 1): allerta già avviata = memoria del Lim. Δ PdR accesa (qui partita con la VMC ferma); i
+        # trigger della velocità valgono solo così, l'avvio è del trigger «PdR Avvio -> Imposta Velocità 0»
+        stati.update({CONFRONTO_PDR: "Se ne sconsiglia l'impiego", TE: "19.5", TE_SENZA_OFFSET: "19.5",
+                      MEMORIE["pdr"].format("0"): "on"})
     for entity_id, stato in stati.items():
         _imposta(hass, entity_id, stato)
     hass.states.async_set(GREZZA, _ventola(letta))
@@ -351,8 +368,16 @@ async def test_rimando_delta_non_con_una_memoria_del_congelamento(hass: HomeAssi
 def _modelli_del_segno() -> dict[str, str]:
     """I modelli del Rimando che segnano la scelta per l'allerta, aspettano la sua memoria e decidono se rimandare."""
     # 10.3.14 (audit C1-N7): non l'attesa di 1 secondo senza comandi in viaggio all'avvio
+    # 10.3.15 giro 7 (G2, QC1): non la Velocità 0 scelta durante il Congelamento dopo un'altra scelta
     (blocco,) = [p for p in _rimando()["actions"] if "if" in p and "then" in p
-                 and not str(p.get("alias", "")).startswith("Nessun comando dell'automazione")]
+                 and not str(p.get("alias", "")).startswith("Nessun comando dell'automazione")
+                 and not str(p.get("alias", "")).startswith("Velocità 0 scelta durante il Congelamento")
+                 # 10.3.15 giro 8 (g8-c3, QC1 A): il passo della Velocità 0 durante il Lim. Δ PdR dopo un'altra scelta
+                 and not str(p.get("alias", "")).startswith("Velocità 0 scelta durante il Lim. Δ Punto di Rugiada")
+                 # 10.3.15 giro 10 (g10-c1, G2): il passo della Velocità 0 nello stesso decimo dell'inizio del Congelamento
+                 and not str(p.get("alias", "")).startswith("Velocità 0 scelta nello stesso decimo di secondo dell'inizio")
+                 # 10.3.15 giro 25 (g25-d): il passo della Velocità 1 scelta prima dell'inizio del Δ Temp. (memoria subito)
+                 and not str(p.get("alias", "")).startswith("Velocità 1 (la velocità del Δ Temp.) scelta prima dell'inizio")]
     # 10.3.12 (audit 10.3.12, A1-N7): tra l'attesa e il segno tolto, la nuova allerta iniziata (variabili e segno)
     (segna, attesa, _superiore, _nuovo_segno, togli) = blocco["then"]
     (condizione,) = [p for p in _rimando()["actions"] if str(p.get("alias", "")).startswith("Nessuna di queste allerte")]
@@ -369,8 +394,13 @@ async def test_rimando_modelli_del_segno(hass: HomeAssistant, allerta: str) -> N
     allerta o con l'allerta finita prima della memoria."""
     m = _modelli_del_segno()
     memoria = MEMORIE[allerta].format("3")
+    # 10.3.15 giro 7 (g7-g, D-G2): la condizione del rimando guarda anche ``interruttore_spento_dopo_la_scelta``, la
+    # variabile del passo prima (qui nessun interruttore spento dopo la scelta). 10.3.15 giro 21 (g21-q, DQ2 e DQ3): la
+    # condizione del segno guarda anche ``indice`` e ``ts_scelta``, le variabili dell'automazione (qui la Velocità 3:
+    # la Velocità 0 durante il Congelamento non si segna, tests/test_v10315_allerta_sopra_scelta_non_letta.py)
     v = {"allerta": allerta, "memoria": memoria, "trigger": {"to_state": _Stato("00003|100.0|scheda")},
-         "repeat": {"index": 1}, "superiore": ""}
+         "repeat": {"index": 1}, "superiore": "", "interruttore_spento_dopo_la_scelta": False,
+         "indice": 3, "ts_scelta": 100.0}
     _allerta_in_corso(hass, allerta, IMPOSTA[allerta])
     assert _vero(hass, m["se"], v) is True
     assert _vero(hass, m["se"], {**v, "allerta": ""}) is False
@@ -536,7 +566,10 @@ def _variabili_registro(hass: HomeAssistant, trigger: dict, letture: list[float]
     hass.states.async_set(IN_VIAGGIO, in_viaggio)
     # 10.3.14 (correzione R1 del Registro, classe R2): anche ``tasto_non_eseguito`` (tasto della finestra Telecomando
     # ancora in viaggio e mandato da meno della latenza), se c'è
-    for nome in ("latenza", "in_viaggio", "spiegata", "tasto_non_eseguito"):
+    # 10.3.15 giro 7 (G1b): ``troppo_presto`` (comandi e tasti in viaggio letti prima della latenza meno 1 secondo, che
+    # non spiegano la lettura) serve a ``spiegata``; 10.3.15 giro 9 (G1b «App, App»): ``arrivo_comando_gia_letto``
+    # (lettura della velocità di un comando dell'automazione già letto, dopo un'altra scelta: arrivo del comando)
+    for nome in ("latenza", "in_viaggio", "troppo_presto", "spiegata", "tasto_non_eseguito", "arrivo_comando_gia_letto"):
         if nome not in _registro()["variables"]:
             continue
         testo = _registro()["variables"][nome]

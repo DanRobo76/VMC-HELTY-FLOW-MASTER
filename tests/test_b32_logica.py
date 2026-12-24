@@ -47,8 +47,11 @@ def test_fine_umidita_con_inquinanti_anche_con_avvio_free() -> None:
     Velocita' 1 e a fine Inquinanti a Velocita' 0 (Foglio A21, NOTE 2). Trigger, condizione e 2 copie del countdown."""
     nuova = ("(states('input_select.vmc_master_speed_umidita') == 'Free Cool./Heat.' and "
              "states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') in ['Free Cooling', 'Velocità 1'])")
-    assert _automazione().count(nuova) == 2
-    assert (PKG / "vmc_master.yaml").read_text(encoding="utf-8").count(nuova) == 2
+    # 10.3.15 giro 5 (QB11 A): la stessa clausola anche nelle condizioni nuove (spie degli Inquinanti contate solo con
+    # l'Umidità partita da Velocità 0 e la velocità di avvio non più in uso) del trigger della fine Umidità e del trigger
+    # della NOTE di A21, e nelle loro copie del countdown
+    assert _automazione().count(nuova) == 6
+    assert (PKG / "vmc_master.yaml").read_text(encoding="utf-8").count(nuova) == 4
     opzioni = hay.load_yaml(str(PKG / "vmc_master.yaml"))["input_select"]["vmc_master_speed_umidita"]["options"]
     assert "Free Cool./Heat." in opzioni
 

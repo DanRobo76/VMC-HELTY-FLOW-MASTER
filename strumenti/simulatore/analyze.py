@@ -54,6 +54,11 @@ def expected(sc_meta, res, T, skip_press=()):
             active.add(x); oracle.on_alert(st, x, active)
         elif k == 'off':
             active.discard(x); oracle.off_alert(st, x, active)
+            if x in oracle.UMID and any(b in active for b in ('DELTA', 'CONG')) and not st.umid_sotto:
+                st.umid_attesa = True          # 10.3.15 giro 20 (g20-v), nel repository dal giro 22: decisione 14, l'Umidita' finisce dopo l'allerta, con la sua attesa
+            if x in ('DELTA', 'CONG') and st.umid_attesa and not any(b in active for b in ('DELTA', 'CONG')):
+                st.umid_attesa = False
+                if st.umid_avvio_scelta and st.B == oracle.UMID_SPEED: st.B = 0
         elif k == 'press':
             x, i = x
             src = (m.get('press_src') or [None] * (i + 1))[i]   # 'card_u' = scheda/Telecomando di HA (utente nel contesto)
@@ -91,6 +96,8 @@ def expected(sc_meta, res, T, skip_press=()):
             if cal_scelta == (a1, a2, v) and a1 + 8 <= T < a2: cal_speed = st.B   # scelta prima del ritorno della Fascia
         if cal_speed is None and T >= cal[0][0] + 8: st.B = 0   # fuori dalle fasce, dopo la prima, la VMC e' ferma
         if st.panic: cal_speed = None
+    if st.umid_avvio_scelta and st.B == oracle.UMID_SPEED and not any(u in active for u in oracle.UMID) and not st.umid_attesa:
+        st.B = 0                               # 10.3.15 giro 20 (g20-v), nel repository dal giro 22: A21, a fine Umidita' (partita da 0) la velocita' di avvio scelta non resta
     res = steady(st, active, cal_speed)
     if not active and st.amb_final: res = res | st.amb_final
     return res

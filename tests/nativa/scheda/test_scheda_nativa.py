@@ -246,7 +246,7 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     parte (test_sottomenu_per_voce)."""
     per_tipo = Counter(m.tipo for m in traduzione.modifiche if m.tipo != "sottomenu")
     assert per_tipo == {
-        "nome": 1922,
+        "nome": 1924,  # 10.3.15 (punto 9): + la Spia del Congelamento e del Δ Temp. nella previsione di fine allerta delle 2 schede
         "elenco": 125,  # 10.3.7: + i contesti delle ultime corse della finestra Opzioni (interna); 10.3.12: + la data dei totali dell'aria scambiata (interna); 10.3.13: + i comandi in viaggio verso la VMC (interna)
         "servizio": 66,
         "condizione timer": 62,
@@ -271,11 +271,15 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # scelta nell'attesa della fine allerta (Δ Temp., 2; Inquinanti, Lim. Δ PdR, Umidità)
         # della voce 8; 10.3.13: + il Black-Out a fine Fascia con Inquinanti della voce 17
         # senza la Velocità 1 (CORREZIONI_10313); 10.3.14 (classe di N-C4-1): + le 8 righe
-        # «[NON CALCOLABILE] O NON DISPONIBILE» delle allerte Lim. Δ PdR e la condizione del Msg 24
-        "testo": 198,
+        # «[NON CALCOLABILE] O NON DISPONIBILE» delle allerte Lim. Δ PdR e la condizione del Msg 24;
+        # 10.3.15: + il «comando dell'automazione ancora in viaggio» della voce 17 (punto 3 del
+        # Foglio Logiche del 16-12-2026, A27 N.B.), tradotto in «comando dell'integrazione»
+        "testo": 199,
         "riga tolta": 27,
         "esclusioni": 20,
-        "frammento": 12,
+        # 10.3.15 (punto 9): + 22 nella previsione di fine allerta delle schede Congelamento e Δ Temp.
+        # (gli orari e le Spie delle Fasce di oggi e dei giorni prima: da 8 a 20 input_datetime, da 4 a 14 input_boolean)
+        "frammento": 34,
         # 10.3: le 10 entità del Segnale Luminoso; 10.3.12: + le 2 scelte della voce delle
         # Notifiche Audio, «Entità escluse dal Recorder» e 13 pulsanti (379 entità)
         "voce nuova": 26,
@@ -298,8 +302,12 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     # e + 5 testi della voce 17 (B1-X4)
     # (i comandi e i tasti in viaggio verso la VMC del Registro Comandi e Scelte, interna); + 1 (id di adesso, B4-N1);
     # + 1 testo della voce 17 (Black-Out a fine Fascia con Inquinanti senza la Velocità 1, B2-N2);
+    # 10.3.14: + 9 testi (Verifica Lim. Δ PdR «Non disponibile»: 8 testi delle allerte e il Msg 24);
+    # 10.3.15: + 1 testo della voce 17 (il «comando dell'automazione ancora in viaggio», punto 3 del
+    # Foglio Logiche del 16-12-2026)
     # 10.3.14: + 9 testi (Verifica Lim. Δ PdR «Non disponibile»: 8 testi delle allerte e il Msg 24)
-    assert sum(per_tipo.values()) == 2577
+    # 10.3.15 (punto 9): + 2 nomi e + 22 frammenti della previsione di fine allerta del Congelamento e del Δ Temp.
+    assert sum(per_tipo.values()) == 2602  # 10.3.15 unione: 2577 + 1 (punto 3) + 24 (punto 9)
 
 
 # ------------------------------------------------------------------------ i testi
@@ -359,7 +367,9 @@ def test_nessun_testo_non_piu_vero(schede) -> None:
     oggi, domani = schede
     assert _testi_non_piu_veri(oggi) == {
         "package": 19,
-        "automazione": 17,
+        # 10.3.15: + il «comando dell'automazione ancora in viaggio» della voce 17 (punto 3 del
+        # Foglio Logiche del 16-12-2026), che la scheda tradotta dice «dell'integrazione»
+        "automazione": 18,
         "script": 10,
         "da non modificare": 7,
         "dominio di un aiutante": 6,
@@ -406,7 +416,7 @@ def test_link_al_repository_nuovo(traduzione) -> None:
         2,
         10,
     ]
-    assert "RELEASE [VER. 10.3.14]" in righe_domani[2]
+    assert "RELEASE [VER. 10.3.15]" in righe_domani[2]
     assert righe_domani[10].startswith(
         f"# Copyright © 2023-2026 Ing. Danilo Robotti {COMMENTI[0].dopo} "
     )

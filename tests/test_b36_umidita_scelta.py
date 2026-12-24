@@ -94,7 +94,10 @@ def test_blocco_dopo_la_lettura_e_prima_del_comando(chiave: str) -> None:
 def test_condizione_dei_6_casi_con_la_vmc_gia_in_moto(chiave: str) -> None:
     (condizione,) = _blocco(chiave)[1]["if"]
     altre = [v for v in VALIDE if v != CASI[chiave][2]]
-    attesa = "{{ vel_prima_del_comando in [" + ", ".join(f"'{v}'" for v in altre) + "] }}"
+    # 10.3.15 giro 8 (QC3 A): la velocità di avvio dell'Umidità partita da 0, non memorizzata («nulla»), non è una
+    # velocità scelta negli ultimi secondi: il ripristino rimanda la velocità memorizzata
+    attesa = ("{{ umidita_velocita_di_avvio != 'nulla' and vel_prima_del_comando in ["
+              + ", ".join(f"'{v}'" for v in altre) + "] }}")
     assert condizione == {"condition": "template", "value_template": attesa}
 
 
@@ -110,11 +113,17 @@ def test_condizioni_velocita_0_e_free_cooling() -> None:
         f"(['Free Cooling', 'Velocità 1'] if states('{SET_UMIDITA}') == 'Free Cool./Heat.' else "
         f"[states('{SET_UMIDITA}')]) and scelta_negli_ultimi_secondi != '') }}}}")
     (cf,) = _blocco("freecooling")[1]["if"]
+    # 10.3.15 giro 7 (g7-d, D-G3, Foglio A21, A27 N.B., G14-G18): la Velocità 1 è scartata come velocità dell'Umidità
+    # [Nota 3] solo con la Free sospesa durante l'Umidità (variabile ``velocita_1_della_free_sospesa``); con la VMC in
+    # Free per tutta l'Umidità è una scelta e resta (prova in tests/test_v10315_free_sospesa_scelte.py)
+    # 10.3.15 giro 8 (g8-c2, QC3 proposta A, Foglio A21): davanti, come nelle altre 6 memorie, la velocità di avvio non
+    # memorizzata con l'Umidità partita da 0 e un'altra velocità già memorizzata (``umidita_velocita_di_avvio`` =
+    # 'nulla') non è una scelta da tenere: a fine Umidità torna la velocità memorizzata
     assert cf["value_template"] == (
-        "{{ vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', "
+        "{{ umidita_velocita_di_avvio != 'nulla' and vel_prima_del_comando in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', "
         "'Notturna', 'Iperventilazione'] and not (vel_prima_del_comando == 'Velocità 0' and "
         f"(states('{FREE_C}') == 'on' or states('{FREE_H}') == 'on')) and not (vel_prima_del_comando == "
-        f"'Velocità 1' and states('{SET_UMIDITA}') != 'Velocità 0') }}}}")
+        f"'Velocità 1' and states('{SET_UMIDITA}') != 'Velocità 0' and velocita_1_della_free_sospesa) }}}}")
 
 
 def test_file_automazione_lf_e_8_blocchi() -> None:

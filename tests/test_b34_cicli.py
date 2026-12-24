@@ -24,7 +24,8 @@ from homeassistant.util import yaml as hay
 from tests.test_b40 import FASCIA58
 from tests.test_v10312_conferma import DOPO_RAGGIUNTA, DOPO_RAGGIUNTA_ZERO
 from tests.test_v10312_conferma import MEMORIA as MEMORIA_10312
-from tests.test_v10314_ripetizione_cadenza import ATTESA_3, ATTESA_4, ESITO, ORA_INVIO_COMANDO, rilettura_se_arrivato
+from tests.test_v10314_ripetizione_cadenza import (ATTESA_3, ATTESA_4, ESITO, ORA_INVIO_COMANDO, attesa_della_conferma,
+                                                    rilettura_se_arrivato)
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 LETTURA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
@@ -113,9 +114,9 @@ def _coppie(nodo: Any) -> Iterator[tuple[dict[str, Any], dict[str, Any]]]:
 
 
 def _ciclo_standard(precedente: dict[str, Any], passo: dict[str, Any], fascia: bool = True,
-                    zero: bool = False) -> str:
-    """La forma esatta del ciclo standard (fascia: ramo che puo' girare anche in Fascia, b39); restituisce il nome del
-    comando."""
+                    zero: bool = False, ripristino: bool = False) -> str:
+    """La forma esatta del ciclo standard (fascia: ramo che puo' girare anche in Fascia, b39; ripristino: ciclo del
+    ripristino dopo il Black-Out, 10.3.15 giro 13); restituisce il nome del comando."""
     assert precedente.get("variables") == MEMORIA
     ciclo = passo["repeat"]
     assert set(ciclo) == {"sequence", "until"}
@@ -127,24 +128,58 @@ def _ciclo_standard(precedente: dict[str, Any], passo: dict[str, Any], fascia: b
     assert set(comando) == {"data", "action", "response_variable"} and comando["data"] == {}
     assert comando["response_variable"] == ESITO
     nome = comando["action"].removeprefix("shell_command.vmc_master_")
-    assert (uno, rilettura, tre) == (UNO, RILETTURA, TRE)
+    # 10.3.15 giro 13 (Foglio A23, il ripristino finisce quando la VMC lo conferma): nei cicli del ripristino dopo il
+    # Black-Out l'ultimo passo è l'attesa della conferma (condizione dell'until, timeout del tempo che manca a 4,05 s)
+    assert (uno, rilettura, tre) == (UNO, RILETTURA, attesa_della_conferma(ciclo) if ripristino else TRE)
     assert ciclo["until"] == [{"condition": "template", "value_template": _fine(ETICHETTA[nome], fascia, zero)}]
     return nome
 
 
+def _coppie_ripristino(sequenza: Any) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """I cicli del ripristino dopo il Black-Out, senza quello della velocità di fine allerta (10.3.15 giro 10, D-F6 e
+    QF4 = A: comando con template, controllato qui sotto e in tests/test_v10315_black_out_fine_allerta.py)."""
+    return [(p, c) for p, c in _coppie(sequenza)
+            if "comando_fine_allerta" not in str(c["repeat"]["sequence"][1].get("action", ""))]
+
+
+def test_ciclo_della_velocita_di_fine_allerta_al_ripristino() -> None:
+    """10.3.15 giro 10 (D-F6, QF4 = A): negli 8 rami del ripristino il ciclo della velocità di fine allerta ha la forma
+    del ciclo standard (memoria prima del comando, ora dell'invio, rilettura solo col comando arrivato, ripetizione ogni
+    4,05 s) con la conferma della velocità ``nome_fine_allerta``."""
+    rami = _rami(_automazione())
+    for ident in ("Black-Out Off Vel. 0", "Black-Out Off Vel. 1", "Black-Out Off Vel. 2", "Black-Out Off Vel. 3",
+                  "Black-Out Off Vel. 4", "Black-Out Off Notturna", "Black-Out Off Iperventilazione",
+                  "Black-Out Off Free Cool./Heat."):
+        ((precedente, passo),) = [(p, c) for p, c in _coppie(rami[ident]["sequence"])
+                                  if "comando_fine_allerta" in str(c["repeat"]["sequence"][1].get("action", ""))]
+        assert precedente.get("variables") == MEMORIA
+        ora, comando, se, tre = passo["repeat"]["sequence"]
+        assert ora["variables"] == ORA_INVIO_COMANDO
+        assert comando["action"] == "shell_command.vmc_master_{{ comando_fine_allerta }}"
+        assert comando["response_variable"] == ESITO
+        # 10.3.15 giro 13 (A23): l'ultimo passo è l'attesa della conferma (finisce appena vale l'until)
+        assert (*rilettura_se_arrivato(se), tre) == (UNO, RILETTURA, attesa_della_conferma(passo["repeat"]))
+        conferma = passo["repeat"]["until"][0]["value_template"]
+        assert conferma == _fine("Velocità 1", False, False).replace("== 'Velocità 1'", "== nome_fine_allerta", 1)
+
+
 def test_comandi_di_velocita_fuori_ciclo_solo_quelli_voluti() -> None:
-    """B1-2: nell'automazione nessun comando di velocita' resta fuori da un ciclo, tranne i 4 della Velocita' 1 nel
-    ramo «Spia Velocità 1 CO₂ e/o VOC»: il trigger chiede gia' la lettura «Velocità 1» da 8 s, il comando la
-    ribadisce soltanto (con un ciclo uscirebbe al primo giro)."""
+    """B1-2: nell'automazione nessun comando di velocita' resta fuori da un ciclo, tranne i 5 della Velocita' 1 nel
+    ramo «Spia Velocità 1 CO₂ e/o VOC» (4, + 1 del caso QC6 del 10.3.15): il trigger chiede gia' la lettura
+    «Velocità 1» da 8 s, il comando la ribadisce soltanto (con un ciclo uscirebbe al primo giro)."""
     dati = _automazione()
     tutti = list(_comandi(dati["actions"]))
     # b35 (C1-1): +1, Velocita' 0 di fine Fascia ripetuta nel ramo del ritorno della VMC; b36 (C1-5): +1, Velocita' 1
     # dello spegnimento del Calendario con gli Inquinanti ripetuta nel ramo del ritorno della VMC; b39: +1, ripetizione del
     # Comando non eseguito durante una Fascia (comando con template, nel ciclo standard); 10.3.13 (audit B1-X4): +1, la
-    # velocità tenuta alla fine delle allerte con un'attesa (comando con template, nel ciclo standard)
-    assert len(tutti) == 222
+    # velocità tenuta alla fine delle allerte con un'attesa (comando con template, nel ciclo standard); 10.3.15 giro 8
+    # (g8-c2, QC6 proposta A, Foglio E6): +1, la Velocità 1 del ramo nuovo «Spia Velocità 1 CO₂ e/o VOC» che memorizza la
+    # Velocità 1 scelta con gli Inquinanti partiti da 0 e la VMC a un'altra velocità: fuori dal ciclo come gli altri 4 del
+    # ramo, il trigger chiede già la lettura «Velocità 1» da 8 s); 10.3.15 giro 10 (g10-f, D-F6 e QF4 = A): +8, la
+    # velocità di fine allerta (comando con template) negli 8 rami del ripristino dopo il Black-Out, nel ciclo standard
+    assert len(tutti) == 231
     fuori = [azione for azione, dentro in tutti if not dentro]
-    assert fuori == ["shell_command.vmc_master_velocita_1"] * 4
+    assert fuori == ["shell_command.vmc_master_velocita_1"] * 5
     ramo = _rami(dati)["spia_velocita_1_inquinanti_co2_voc"]
     assert [a for a, dentro in _comandi(ramo) if not dentro] == fuori
     (trigger,) = [t for t in dati["triggers"] if t.get("id") == "spia_velocita_1_inquinanti_co2_voc"]
@@ -160,8 +195,8 @@ def test_ripristino_dopo_il_black_out_ogni_comando_nel_ciclo_standard() -> None:
     alias_modello: set[str] = set()
     for ident in ("Black-Out Off Vel. 1", "Black-Out Off Vel. 2", "Black-Out Off Vel. 3", "Black-Out Off Vel. 4",
                   "Black-Out Off Notturna", "Black-Out Off Iperventilazione"):
-        ((precedente, passo),) = list(_coppie(rami[ident]["sequence"]))
-        _ciclo_standard(precedente, passo, fascia=False)
+        ((precedente, passo),) = _coppie_ripristino(rami[ident]["sequence"])
+        _ciclo_standard(precedente, passo, fascia=False, ripristino=True)
         alias_modello.add(passo["alias"])
     (modello_alias,) = alias_modello
     attesi = {
@@ -173,15 +208,17 @@ def test_ripristino_dopo_il_black_out_ogni_comando_nel_ciclo_standard() -> None:
     for ident, nomi in attesi.items():
         ramo = rami[ident]
         assert all(dentro for _, dentro in _comandi(ramo)), ident
-        coppie = list(_coppie(ramo["sequence"]))
-        assert [_ciclo_standard(p, c, fascia=False) for p, c in coppie] == nomi, ident
+        coppie = _coppie_ripristino(ramo["sequence"])
+        assert [_ciclo_standard(p, c, fascia=False, ripristino=True) for p, c in coppie] == nomi, ident
         assert all(c["alias"] == modello_alias for _, c in coppie), ident
         attesa = [p for p in ramo["sequence"] if "wait_template" in p]
         assert len(attesa) == 1 and attesa[0]["timeout"] == "00:00:12", ident
         assert attesa[0]["wait_template"] == (
             f"{{{{ states('{LETTURA}') != vel_prima_del_comando or {BLACK_OUT} or {FASCIA58} }}}}"), ident
-        # b36 (scelta): il primo passo e' la velocita' scelta dall'utente prima del ripristino (test_b36_scelta)
-        assert ramo["sequence"][1]["variables"] == MEMORIA, ident
+        # b36 (scelta): il primo passo e' la velocita' scelta dall'utente prima del ripristino (test_b36_scelta); 10.3.15
+        # giro 10 (D-F6, QF4 = A): poi la velocità di fine allerta (variabile e passo «if»), poi la memoria del ripristino
+        assert "comando_fine_allerta" in ramo["sequence"][1]["variables"], ident
+        assert ramo["sequence"][3]["variables"] == MEMORIA, ident
     # Inquinanti -> Velocita' 1: la memoria della Velocita' 0 si spegne dopo il ciclo, come prima dopo il comando
     scelta = next(p for p in rami["Black-Out Off Vel. 0"]["sequence"] if "choose" in p)
     inquinanti = next(o for o in scelta["choose"] if o["alias"] == "Inquinanti ON, Partenza Vel.0 -> Vel. 1")

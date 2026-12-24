@@ -221,7 +221,10 @@ def test_tabella_delle_allerte_rimando_al_black_out_in_fondo_alla_riga() -> None
     righe del Congelamento e del Δ Temp.: non è più nella frase «viene riportata a Velocità 1». Nella tabella della
     scheda nativa resta sotto il nome dell'allerta (cella a parte)."""
     for testo in _descrizioni_automazione():
-        assert "- Δ Temp. > 23 °C: si sceglie un'altra Velocità → viene riportata a Velocità 1;" in testo
+        # 10.3.15 (giro 2, punto 4 delle proposte del 16-12-2026): «(subito o al più tardi quando la Velocità scelta è
+        # memorizzata)» dopo «viene riportata a Velocità 1»; la nota del Calendario resta fuori dalla frase
+        assert ("- Δ Temp. > 23 °C: si sceglie un'altra Velocità → viene riportata a Velocità 1 (subito o al più tardi"
+                " quando la Velocità scelta è memorizzata);") in testo
         assert "- Congelamento: si sceglie un'altra Velocità → viene riportata subito a Velocità 0;" in testo
         assert testo.count(NOTA_CALENDARIO) == 2
         assert "(con un comando del Calendario in sospeso" not in testo
@@ -235,11 +238,17 @@ def test_ramo_della_velocita_1_scelta_e_avviso_senza_black_out() -> None:
     nome; l'avviso [MOBILE] della VMC in funzione senza l'elenco «Velocità 1-4» nella frase del Black-Out."""
     automazione = _yaml(PKG / "vmc_master_automazione.txt")
     nomi = [_norm(s) for s in _valori(automazione, ("alias",))]
-    assert sum(n.startswith("Velocità 1 scelta prima del Ripristino [") for n in nomi) == 3
+    # 10.3.15 giro 13 (g13-f2, QF2 = A): il ramo riconosce ogni velocità («Velocità scelta prima del Ripristino [»)
+    assert sum(n.startswith("Velocità 1 scelta prima del Ripristino [") for n in nomi) == 2
+    assert sum(n.startswith("Velocità scelta prima del Ripristino [") for n in nomi) == 1
     assert not [n for n in nomi if "Black-Out Velocità 1 scelta" in n]
-    assert sum("salvo la Velocità 1 (la riconosce il ramo «Velocità 1 scelta prima del Ripristino»);" in n
-               for n in nomi) == 9
-    assert "Velocità 1 scelta dall'utente mantenuta (nessun ripristino)" in _valori(automazione, ("stop",))
+    # 10.3.15 giro 14 (g14-fc): l'alias dei 9 rami gemelli nomina il ramo che riconosce subito ogni velocità
+    assert sum("salvo le scelte che il ramo «Velocità scelta prima del Ripristino» riconosce subito (tasto della "
+               "finestra Telecomando, velocità letta cambiata; QF2 = A): qui restano le scelte che quel ramo non vede, "
+               "lette solo allo scadere;" in n for n in nomi) == 9
+    assert not [n for n in nomi if "la riconosce il ramo «Velocità 1 scelta prima del Ripristino»" in n]
+    assert ("Velocità scelta dall'utente prima del ripristino mantenuta (nessun ripristino, QF2 = A)"
+            in _valori(automazione, ("stop",)))
     avviso = _norm(_yaml(PKG / "vmc_master.yaml")["script"]["vmc_master_notifica_velocita_diversa_da_0"]["description"])
     assert avviso.startswith("Avviso [MOBILE] richiamato dall'Automazione VMC Master quando la VMC passa a una velocità "
                              "diversa da Velocità 0 (Notturna, Iperventilazione e Free Cool./Heat. comprese), con Invio "

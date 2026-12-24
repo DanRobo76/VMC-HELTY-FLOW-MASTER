@@ -101,7 +101,8 @@ def test_b1n1_classe_dei_cicli_del_riavvio() -> None:
     automazione = yaml.load((PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8"), Loader=_Carica)  # noqa: S506
     cicli = _cicli_per_trigger(automazione["actions"])
     # audit B1-X4: +1, il ciclo della velocità tenuta alla fine delle allerte con un'attesa (non è del riavvio)
-    assert len(cicli) == 212
+    # 10.3.15 giro 10 (QF4 = A, D-F6): +8, il ciclo della velocità di fine allerta (non è del riavvio) negli 8 rami del ripristino dopo il Black-Out
+    assert len(cicli) == 220
     for tid, numero in TRIGGER_DEL_RIAVVIO.items():
         # il ramo dell'Umidità ha anche il ciclo che manda la Velocità 0 (escluso: con la Velocità 0 scelta la VMC è
         # già dove la porta il comando)
@@ -110,9 +111,14 @@ def test_b1n1_classe_dei_cicli_del_riavvio() -> None:
         assert all(SALVO_0 in c["until"][0]["value_template"] for c in del_ramo), tid
     assert [str(c["sequence"]).count("{{ comando_avvio }}") for t, c in cicli if t == ("umidita_velocita_0",)] == [1, 0]
     testo = (PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8")
-    assert sum(SALVO_0 in c["until"][0]["value_template"] for _, c in cicli) == 21 + 2
-    assert sum(SALVO_0 in t for _, t in _controlli("vmc_master_automazione.txt")) == 41 + 4
-    assert testo.count(SALVO_0) == 41 + 4
+    # 10.3.15 giro 12 (g12-c): i 2 cicli del Congelamento e del Δ Temp. con la Velocità 0 memorizzata escludono anche la
+    # velocità dell'allerta (forma «not in [...]», tests/test_v10315_giro12_qc6_conferma.py): - 2 until e - 4 controlli
+    # 10.3.15 giro 13 (g13-c): i 2 cicli «PdR Vel. 0 con Spia Free» (Lim. Δ PdR, nessuna velocità memorizzata) non si
+    # fermano con la scelta della Velocità 0, la velocità dell'allerta (tests/test_v10315_giro13_qc6_registro.py): + 2
+    # until e + 4 controlli
+    assert sum(SALVO_0 in c["until"][0]["value_template"] for _, c in cicli) == 23
+    assert sum(SALVO_0 in t for _, t in _controlli("vmc_master_automazione.txt")) == 45
+    assert testo.count(SALVO_0) == 45
     assert SALVO_0 not in (PKG / "vmc_master.yaml").read_text(encoding="utf-8")
 
 
@@ -125,7 +131,7 @@ async def test_b1n1_la_velocita_0_scelta_non_ferma_il_riavvio(hass: HomeAssistan
     hass.states.async_set(LETTURA, "Velocità 0")
     hass.states.async_set(STATUS, "unavailable")
     controlli = [(r, t) for r, t in _controlli("vmc_master_automazione.txt") if SALVO_0 in t]
-    assert len(controlli) == 41 + 4
+    assert len(controlli) == 45   # 10.3.15 giro 12 (g12-c): - 4 (forma «not in [...]» nei cicli delle allerte); giro 13 (g13-c): + 4 (cicli «PdR Vel. 0 con Spia Free»)
     sbagliati = []
     for ruolo, testo in controlli:
         hass.states.async_set(SCELTE, f"00000|{ora + 3.0}|lettura")
@@ -139,14 +145,15 @@ async def test_b1n1_la_velocita_0_scelta_non_ferma_il_riavvio(hass: HomeAssistan
 
 async def test_b1n1_motore_nativo(hass: HomeAssistant) -> None:
     """Gli stessi controlli nel motore nativo (17 modelli con SCELTA salvo la Velocità 0: 12 nuovi, quello del ritorno
-    dell'Umidità e i 4 dei cicli delle allerte della 10.3.12), resi con il motore e con Home Assistant: stesso
-    risultato, la Velocità 0 scelta non ferma il ciclo."""
+    dell'Umidità e i 4 dei cicli delle allerte della 10.3.12; 10.3.15 giro 7, Classe D: + 2, until e controllo del ciclo
+    della Velocità 1 all'avvio del Δ Temp., dove la Velocità 0 ferma il ciclo solo con la Free sospesa), resi con il
+    motore e con Home Assistant: stesso risultato, la Velocità 0 scelta (senza la Free sospesa) non ferma il ciclo."""
     from custom_components.vmc_master.nativa.motore.contesto import Contesto
     from tests.nativa.motore.traduci_fase4 import mappa_fase4
 
     mappa = mappa_fase4().entita
     modelli = [f for f in _modelli_nativi_della_classe() if SALVO_0 in f.sorgente]
-    assert len(modelli) == 17
+    assert len(modelli) == 17   # 10.3.15 giro 12 (g12-c): - 4 (forma «not in [...]» nei cicli delle allerte); giro 13 (g13-c): + 2 (until e controllo dei cicli «PdR Vel. 0 con Spia Free», stesso testo nei 2 cicli)
     c = Contesto(hass)
     ora = 1_800_000_000.0
 

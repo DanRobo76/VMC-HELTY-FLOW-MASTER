@@ -144,7 +144,9 @@ CALENDARIO = re.compile(r"[Cc]alendario|^[12]° \w+ Off$")
 # senza l'uscita «VMC non raggiungibile» (b36-b38: 192; b39: 58, i 134 che possono girare in Fascia hanno l'uscita
 # nuova; +1 ciclo dell'automazione, la ripetizione del Comando non eseguito; tests/test_b39.py; b40: i 58 hanno l'uscita
 # «Fascia iniziata con la velocita' non leggibile», che non e' l'uscita «VMC non raggiungibile da N s»: restano 58)
-FISSATI = {"cicli_automazione": 211, "cicli_package": 360, "senza_d_automazione": 58}
+# 10.3.15 giro 10 (g10-f, QF4 = A e D-F6): +8 cicli dell'automazione (velocità di fine allerta negli 8 rami del ripristino dopo il Black-Out), senza
+# l'uscita «VMC non raggiungibile» come gli altri cicli del ripristino (girano solo fuori Fascia): 66
+FISSATI = {"cicli_automazione": 219, "cicli_package": 360, "senza_d_automazione": 66}
 
 
 def test_d1_ogni_ciclo_di_comando_ha_le_uscite_velocita_scelta_black_out() -> None:
@@ -242,7 +244,11 @@ def test_d4_ripristino_black_out_ogni_comando_nel_ciclo_tutti_i_rami() -> None:
 
 
 # ------------------------------------------------------------------------------------------------ d6
-T_LETTURA = re.compile(r"states\('" + re.escape(LETTURA) + r"'\)\s*(==\s*['\"][^'\"]+['\"]|==\s*states\('[^']+'\)|in\s*\[)"
+# 10.3.15 giro 12 (g12-c5, QC5 = A): i rami d'avvio di Inquinanti e Umidità decidono con la velocità allo scadere
+# dell'attesa dell'avvio, ``(qc5_lettura_dell_evento or states(<lettura>)) == ...``: è sempre una condizione sulla
+# velocità (la scelta fatta dopo lo scadere la rimanda il Rimando della Scelta, Foglio A27 e QC5 = A)
+T_LETTURA = re.compile(r"(?:\(qc5_lettura_dell_evento or )?states\('" + re.escape(LETTURA) + r"'\)\)?\s*"
+                       r"(==\s*['\"][^'\"]+['\"]|==\s*states\('[^']+'\)|in\s*\[)"
                        r"|is_state\('" + re.escape(LETTURA) + r"',\s*'[^']+'\)")
 D6_ECCEZIONI = {
     **{f"{n}° {g} Off": "Foglio A25: all'uscita dalla Fascia la VMC si arresta (TIMING 3 s)"

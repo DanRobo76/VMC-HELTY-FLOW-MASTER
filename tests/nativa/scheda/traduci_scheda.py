@@ -737,7 +737,9 @@ TESTI = (
         "avviso di aggiornamento del Package",
         "avviso di aggiornamento dell'integrazione",
     ),
-    Testo("comando dell'automazione", "comando dell'integrazione", 4),
+    # 10.3.15: 5 volte, con «la velocità di un comando dell'automazione ancora in viaggio» che va persa
+    # (voce 17, punto 3 del Foglio Logiche del 16-12-2026, A27 N.B.)
+    Testo("comando dell'automazione", "comando dell'integrazione", 5),
     Testo("Il Package lo ricava dal", "L'integrazione lo ricava dal"),
     Testo(
         "Il Package confronta il Punto di Rugiada Interno",
@@ -1361,9 +1363,10 @@ COMMENTI = (
     # 10.3.12 (correzioni dell'audit della 10.3.11: immagini, voci 1, 2, 3, 8, 17, pulizia della
     # cronologia) e con la 10.3.13 (correzioni dell'audit della 10.3.12 pubblicata: voci 17 e 23, riquadro di
     # conferma della pulizia) e con la 10.3.14 (correzioni dell'audit 1:1 della 10.3.13 pubblicata: Punti di
-    # Rugiada «Non disponibile», finestra Telecomando, fine delle allerte, Segnale Luminoso): la sua versione (la
-    # scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.14]"),
+    # Rugiada «Non disponibile», finestra Telecomando, fine delle allerte, Segnale Luminoso) e con la 10.3.15 (frasi
+    # del Foglio Logiche del 16-12-2026 nelle voci 7 e 17, previsione di fine allerta con le Fasce dei giorni prima):
+    # la sua versione (la scheda del package resta quella della 9.0.0b44)
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.15]"),
 )
 _CORNICE = re.compile(r"( +)#")
 
