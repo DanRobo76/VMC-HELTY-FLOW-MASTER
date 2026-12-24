@@ -1243,6 +1243,12 @@ def _voce_segnale() -> tuple[str, ...]:
         f"<br>• Con [{invio}] su OFF (anche dal Panic Button) la lampadina si spegne se in quel"
         " momento mostra il segnale o la Prova (se non risponde, appena torna; con un gruppo"
         " ogni sua lampadina); altrimenti resta com'è.",
+        # 10.3.16 (verifica della Prova del 24-12-2026): un comando del segnale arrivato dopo
+        # (bridge Hue occupato) riaccendeva la lampadina viola al 6 % (segnale._vigilata)
+        f"<br>• Per {s.VIGILANZA_SECONDI} s dopo la fine del segnale o della Prova (o dopo lo"
+        " spegnimento) la VMC controlla ancora la lampadina: se torna a un colore del segnale"
+        " (un comando arrivato in ritardo, per esempio da un bridge Hue occupato), la rimette"
+        f" com'era (al massimo {s.CORREZIONI_MAX} volte).",
         # 10.3.1: dopo un Black-Out la lampadina riprende il segnale; 10.3.7: una chiamata
         # senza risposta per 10 s vale come non riuscita (B4), anche per ogni lampadina di
         # un gruppo (M2)
@@ -1366,7 +1372,7 @@ COMMENTI = (
     # Rugiada «Non disponibile», finestra Telecomando, fine delle allerte, Segnale Luminoso) e con la 10.3.15 (frasi
     # del Foglio Logiche del 16-12-2026 nelle voci 7 e 17, previsione di fine allerta con le Fasce dei giorni prima):
     # la sua versione (la scheda del package resta quella della 9.0.0b44)
-    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.15]"),
+    Commento("RELEASE [VER. 9.0.0b44]", "RELEASE [VER. 10.3.16]"),
 )
 _CORNICE = re.compile(r"( +)#")
 

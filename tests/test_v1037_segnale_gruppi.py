@@ -370,7 +370,9 @@ async def test_gruppo_con_una_lampadina_che_risponde_dopo_5_s(
     hass: HomeAssistant, banco, freezer
 ) -> None:
     """Alfa risponde dopo 5 s a ogni comando (una lampadina lontana): beta riceve 40 comandi in
-    20 s, alfa uno ogni 5 s (prima beta 4 su 40: il suo lampeggio seguiva alfa)."""
+    20 s, alfa uno ogni 5 s (prima beta 4 su 40: il suo lampeggio seguiva alfa). Dalla 10.3.16
+    il verde ad alfa parte dopo le chiamate ancora in volo ad alfa: arriva entro 15 s (finite
+    tutte prima della fine della prova)."""
     freezer.move_to(_ora(10) + timedelta(seconds=5))
     alfa, beta = LampadinaLenta("alfa", True, ritardo=5.0), LampadinaVera("beta", True)
     await _gruppo_yaml(hass, [ALFA, BETA])
@@ -386,9 +388,10 @@ async def test_gruppo_con_una_lampadina_che_risponde_dopo_5_s(
     await _gira(hass, freezer, 20)
     arrivate, ad_alfa = len(beta.chiamate) - fatte, len(alfa.chiamate)
     _vmc(hass, "bianco", "Velocità 1")
-    await _gira(hass, freezer, 10)
+    await _gira(hass, freezer, 15)
     assert arrivate >= 39, arrivate
     assert 3 <= ad_alfa <= 5, ad_alfa
+    assert alfa.hs_color == pytest.approx(VERDE_HS, abs=0.01)  # il verde, per ultimo
 
 
 # ========================== 3. «Resta spenta, le altre vanno» (decisione del proprietario)
