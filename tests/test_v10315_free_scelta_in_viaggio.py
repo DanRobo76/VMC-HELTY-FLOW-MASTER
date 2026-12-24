@@ -85,7 +85,8 @@ def test_velocita_dell_allerta_dopo_la_ripresa_non_torna_alla_free() -> None:
     i = testo.index("          velocita_tenuta: >-")
     var = testo[i : testo.index("comando_tenuto:", i)]
     assert "{%- set ripresa_free = [" in var
-    assert "and r | length == 8 and r[7] | float(0) >= ripresa_free\n                  and ts > ripresa_free -%}\n              {%- set allerta = [] -%}" in var
+    # TRE SCELTE T2 (R1-CS): il Registro delle letture vuoto vale come 8 ore a 0 (prima «r | length == 8 and ...»)
+    assert "and r[7] | float(0) >= ripresa_free\n                  and ts > ripresa_free -%}\n              {%- set allerta = [] -%}" in var
     # la regola vale solo per la fine dell'Umidità
     assert "{%- if evento == 'spia_umidita_off'\n                  and is_state(" in var
 

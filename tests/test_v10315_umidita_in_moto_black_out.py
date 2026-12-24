@@ -104,7 +104,8 @@ def test_rilievo_segno_in_moto_in_un_posto() -> None:
     """Il segno «in moto» si calcola in UN posto (variabile «umidita_partita_in_moto», prima della fine dell'Umidità e
     della velocità di avvio): la regola del Registro compare una volta sola e le due variabili usano la nuova."""
     testo = (PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8")
-    assert len(re.findall(r"r\[loop\.index\] \| float\(0\) < t0\)", testo)) == 1
+    # TRE SCELTE T2 (R1-CS): senza la parentesi di «r | length == 8 and ...» (il Registro vuoto vale come 8 ore a 0)
+    assert len(re.findall(r"r\[loop\.index\] \| float\(0\) < t0\b", testo)) == 1
     moto = _blocco(MOTO)
     assert moto is not None and "m.state == 'on' and (as_timestamp(m.last_changed, 0) - t0) | abs <= 1" in moto
     assert "{%- if umidita_partita_in_moto -%}" in _blocco(AVVIO_VAR)
