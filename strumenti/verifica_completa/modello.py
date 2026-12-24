@@ -207,10 +207,15 @@ class Fatti:
 
     def cambio_dopo_scelta(self, t_c, c):
         """Primo cambio di velocita' dopo la scelta c dall'App/telecomando a t_c, nell'ordine del registro della VMC
-        finta (anche nello stesso istante: comando dell'automazione eseguito subito dopo il tasto)."""
+        finta (anche nello stesso istante: comando dell'automazione eseguito subito dopo il tasto). Una scelta dall'App
+        dopo, con la velocita' che la VMC ha gia', non e' un cambio (A27 N.B. «LA VELOCITA' CHE LA VMC HA ANCORA»: nessun
+        effetto; giro «tre scelte», rapporto g2-s1: App 6, tasto 0 in viaggio, App 6 di nuovo, lettura 6 dopo il tasto)."""
         for i, (tt, x, src) in enumerate(self.vel):
             if abs(tt - t_c) <= 1e-6 and src == 'user' and x == c:
-                return (self.vel[i + 1][0], self.vel[i + 1][1]) if i + 1 < len(self.vel) else None
+                j = i + 1
+                while j < len(self.vel) and self.vel[j][2] == 'user' and self.vel[j][1] == c:
+                    j += 1
+                return (self.vel[j][0], self.vel[j][1]) if j < len(self.vel) else None
         return self.prossimo_cambio(t_c)
 
     def esecuzione_tasto(self, t_c, c):

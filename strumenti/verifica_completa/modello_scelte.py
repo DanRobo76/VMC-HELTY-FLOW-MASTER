@@ -653,7 +653,7 @@ SCELTE = {
         frase='F6 / A21 / A27 «UNA VELOCITA\' 0 SCELTA DI NUOVO CON LA VMC GIA\' FERMA, PRIMA DEL RIAVVIO, NON CAMBIA '
               'NULLA: IL RIAVVIO SI CONTA DALLA PRIMA VELOCITA\' 0»'),
     'QC11': dict(
-        scelta='C', stato=PROPOSTA, principale='A', etichette={'QC11': 'B/C'},
+        scelta='C', stato=PROPOSTA, principale='A', etichette={'QC11': 'C'},
         motivo='giro T1 (rapporto g1-inq gruppo E2): scelta dall\'App con la stessa velocita\' di un comando '
                'dell\'automazione mandato prima di un\'altra scelta dall\'App, letta poco dopo, senza tasti in mezzo '
                '(es. T|CO2|s0|a2|L0.5|press|0|24.0|press|6|36.0|press|1|37.5): Home Assistant vede le stesse letture '

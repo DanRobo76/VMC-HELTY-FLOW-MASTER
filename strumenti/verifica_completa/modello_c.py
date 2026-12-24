@@ -399,14 +399,18 @@ def _qc9(s, c, th, src):
 def _durante1(s, c, t, th, src, L):
     """QC10 (giro T1, rapporti g1-inq gruppo A e g1-umid Q3): tasto della Velocita' 0 di nuovo con la VMC gia' ferma che
     aspetta il riavvio (Inquinanti 8 s, Umidita' partita da 0 4 s), prima del comando di riavvio: A = non cambia nulla (il
-    riavvio si conta dalla prima Velocita' 0), B = il riavvio riparte dal tasto (_durante1_base)."""
-    if s.A in T_RIAV and c == 0 and src == 'card_u' and s.riav is not None and t < s.riav[0] - EPS:
+    riavvio si conta dalla prima Velocita' 0), B = il riavvio riparte dal tasto (_durante1_base). Tasto nello stesso
+    decimo del comando di riavvio (decisione C1: un tasto premuto meno di 0,1 s prima di un comando puo' avere il suo
+    stesso decimo): puo' essere prima del riavvio (lettura A, VMC gia' ferma) o dopo (letture del riavvio appena
+    comandato, senza etichetta: la VMC e' gia' ripartita)."""
+    if s.A in T_RIAV and c == 0 and src == 'card_u' and s.riav is not None and t < s.riav[0] + 0.05:
         a = s.copia()
         a.amb.append(S.lettura('QC10', 'A'))
         a.regole.append('RC_inq' if s.A == 'CO2' else 'RC_umid')
         out = _durante1_base(s, c, t, th, src, L)
-        for b in out:
-            b.amb.append('QC10')
+        if t < a.riav[0] - EPS:
+            for b in out:
+                b.amb.append('QC10')
         return [a] + out
     return _durante1_base(s, c, t, th, src, L)
 
