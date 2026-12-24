@@ -160,15 +160,24 @@ async def test_c1n1_umidita_avvio_nell_attesa_non_cambia_la_memoria(hass: HomeAs
     assert (_stato(hass, U4), _stato(hass, U2), _stato(hass, SPIA_U0)) == ("on", "off", "off")
 
 
-@pytest.mark.parametrize(("allerta", "da_zero"), [("Allerta", True), ("Nessuna Allerta", False)],
+# giro «tre scelte» T1 (f2, gruppo D di g1-umid): con l'Umidità partita da Velocità 0 e la Velocità 4 memorizzata la
+# velocità di avvio scelta durante l'Umidità non cambia nulla, resta la memoria della Velocità 4 (Foglio Logiche A21
+# «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA, ANCHE SUBITO DOPO UN'ALTRA SCELTA: QUELLA VIENE MEMORIZZATA LO STESSO;
+# ANCHE DOPO CHE UN'ALTRA VELOCITA' E' STATA MEMORIZZATA: A FINE UMIDITA' RESTA LA VELOCITA' MEMORIZZATA», QC3 A);
+# prima la memoria della velocità di avvio scattava perché le memorie create dalla prova (spente, lette mai) facevano
+# «Umidità partita in moto»
+@pytest.mark.parametrize(("allerta", "da_zero", "atteso"), [("Allerta", True, ("off", "on")),
+                                                             ("Nessuna Allerta", False, ("on", "off"))],
                          ids=["durante_l_umidita", "umidita_partita_a_velocita_4"])
-async def test_c1n1_umidita_avvio_memorizzato_come_prima(hass: HomeAssistant, allerta: str, da_zero: bool) -> None:
-    """Controlli: la velocità di avvio scelta durante l'Umidità (umidità ancora fuori soglia), o con l'Umidità partita
-    con la VMC già in moto, diventa la memoria come prima (A21: nuova velocità memorizzata dopo 4 secondi)."""
+async def test_c1n1_umidita_avvio_memorizzato_come_prima(hass: HomeAssistant, allerta: str, da_zero: bool,
+                                                         atteso: tuple[str, str]) -> None:
+    """Controlli: la velocità di avvio scelta con l'Umidità partita con la VMC già in moto diventa la memoria come
+    prima (A21: nuova velocità memorizzata dopo 4 secondi); con l'Umidità partita da Velocità 0 e un'altra velocità
+    memorizzata, anche durante l'Umidità (umidità ancora fuori soglia), non cambia nulla (A21, QC3 A)."""
     adesso = time.time()
     stati = _umidita_memorizzata(hass, adesso, allerta, da_zero)
     await _esegui_trigger(hass, "umidita_velocita_2", stati)
-    assert (_stato(hass, U2), _stato(hass, U4)) == ("on", "off")
+    assert (_stato(hass, U2), _stato(hass, U4)) == atteso
 
 
 async def test_c1n1_umidita_partita_a_velocita_4_avvio_nell_attesa_come_prima(hass: HomeAssistant) -> None:

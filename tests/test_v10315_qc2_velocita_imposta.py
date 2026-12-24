@@ -206,8 +206,10 @@ def test_rilievo_prova_del_comando_in_tutti_i_punti() -> None:
     # (ore 8-15 del Registro; il Rimando della Scelta ripete l'ultima scelta dell'utente e non conta), separata dalla
     # prova «letta fino a 13 secondi dopo il comando» (tests/test_v10315_scelta_rimandata_velocita_1.py)
     d = "(c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0)"
-    assert testo.count("c[loop.index0] | float(0) > 0 and 0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13 or "
-                       + d + " > t | float(0)") == 1
+    # giro «tre scelte» T1 (f2, gruppo A di g1-umid): in QC2 il Rimando della Scelta o la copia della memoria (decisione
+    # 0) portano la lettura solo con un'altra velocità letta in mezzo («nm.mezzo»); prima sempre
+    assert testo.count("c[loop.index0] | float(0) > 0 and 0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13 and (c "
+                       "| length != 16 or c[8 + loop.index0] | float(0) > 0 or nm.mezzo) or " + d + " > t | float(0)") == 1
     # giro 20 (g20-v): le due fini guardano il comando mandato dopo la lettura o dopo la scelta
     # (tests/test_v10315_comando_dopo_la_scelta.py)
     assert testo.count("and not (c | length >= 8 and " + d + " > [t | float(0), ts] | min)") == 2

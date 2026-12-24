@@ -246,14 +246,17 @@ def test_rilievo_ora_della_decisione_in_tutti_i_punti() -> None:
     assert "and not (c | length >= 8 and c[loop.index0] | float(0) > [t | float(0), ts] | min)" not in testo
     assert "not (c[loop.index0] | float(0) > 0 and (x | float(0) - c[loop.index0] | float(0)) <= 13)" not in testo
     assert "not (c[ns.i] | float(0) > 0 and (ns.t - c[ns.i] | float(0)) <= 13)" not in testo
+    # giro «tre scelte» T1 (f2, gruppo A di g1-umid): in QC2 («t») fra la prova dei 13 secondi e la decisione c'è
+    # «il Rimando o la copia portano la lettura solo con un'altra velocità letta in mezzo»; prima niente
     for variabile, prova, decisione in (
             ("t", "c[loop.index0] | float(0) > 0 and 0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13",
-             "c[8 + loop.index0]"),
+             "c | length != 16 or c[8 + loop.index0] | float(0) > 0 or nm.mezzo) or (c[8 + loop.index0]"),
             # tre scelte T1 (f1-B2): nei cicli della QC6 anche «letta fino a 13 secondi dopo il comando» guarda l'ora
             # della decisione (prima l'ora del comando, Rimando della Scelta compreso)
             ("x", "(c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > 0 and 0 <= (x | float(0) - "
                   "(c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0)) <= 13",
              "c[8 + loop.index0]"),
             ("ns.t", "c[ns.i] | float(0) > 0 and 0 <= (ns.t - c[ns.i] | float(0)) <= 13", "c[8 + ns.i]")):
-        assert testo.count(prova) == testo.count(prova + " or (" + decisione) > 0, variabile
+        seguito = " and (" if variabile == "t" else " or ("
+        assert testo.count(prova) == testo.count(prova + seguito + decisione) > 0, variabile
 

@@ -143,9 +143,11 @@ async def test_qc6_tasto_mai_letto_e_scelta_cancellata(hass: HomeAssistant, nome
     # rilievo: Umidità partita da 0 (avvio Velocità 4), Velocità 3 letta dopo l'avvio e memorizzata, tasto 4 (avvio)
     # nell'attesa della fine, VMC a 4: il ripristino rimanda la memoria, il passo non manda nulla (prima Velocità 3)
     ("memoria_letta_dopo_l_avvio", {"v3": -80.0}, ""),
-    # controllo: memoria della Velocità 3 mai letta dopo l'avvio (tasto mai letto memorizzato, Umidità «in moto» per
-    # la velocità di avvio): il passo manda la Velocità 3 (come prima)
-    ("memoria_mai_letta", {"v3": -150.0}, "Velocità 3"),
+    # controllo: memoria della Velocità 3 mai letta dopo l'avvio (tasto mai letto memorizzato). Giro «tre scelte» T1
+    # (f2, gruppo D di g1-umid): l'Umidità partita da 0 con un'altra velocità memorizzata non è più «in moto», il
+    # ripristino rimanda la Velocità 3 e il passo non manda nulla (sempre un solo comando Velocità 3:
+    # tests/test_t1_f2_partita_in_moto.py); prima l'Umidità era «in moto» e la Velocità 3 la mandava il passo
+    ("memoria_mai_letta", {"v3": -150.0}, ""),
     # controllo: velocità di avvio scelta dall'App (il Rimando della Scelta la rimanderebbe dopo il comando del
     # ripristino, XAT|3009): il passo manda la Velocità 3 (come prima)
     ("scelta_dall_app", {"v3": -80.0, "app": True}, "Velocità 3"),

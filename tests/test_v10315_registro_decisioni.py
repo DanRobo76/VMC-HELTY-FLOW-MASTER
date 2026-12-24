@@ -202,7 +202,9 @@ def test_rilievo_testi_e_righe() -> None:
     testo = " ".join(str(p.get("alias", "")) for p in passo["then"] if isinstance(p, dict))
     assert "purché letta almeno un decimo di secondo dopo l'invio" in testo
     esclusa = "and loop.index0 not in arrivi.l -%}"
-    assert _fine_umidita().count(esclusa) == 1
+    # giro «tre scelte» T1 (f2, gruppo A di g1-umid): alla fine dell'Umidità è escluso anche l'arrivo della copia della
+    # memoria («annullate»); prima solo gli arrivi
+    assert _fine_umidita().count("and loop.index0 not in arrivi.l and loop.index0 not in annullate.l -%}") == 1
     (delta,) = [b for b in _automazione()["actions"]
                 if str(b.get("alias", "")).startswith("Fine dell'allerta Δ Temp. con la Velocità 1")]
     assert delta["then"][0]["variables"]["scelta_prima_della_velocita_1"].count(esclusa) == 1

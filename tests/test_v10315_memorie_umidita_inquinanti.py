@@ -129,13 +129,17 @@ async def test_velocita_di_avvio_dell_umidita(hass: HomeAssistant, nome: str, ti
 
 def test_rami_della_velocita_di_avvio() -> None:
     """I 7 rami «Umidità ON Vel. X» (1-4, Notturna, Iperventilazione, Free Cooling) decidono con la variabile: «avvio_da_0»
-    è l'unico caso «non cambia nulla» con la memoria 0, «nulla» ferma il ramo (QC3 A)."""
+    è l'unico caso «non cambia nulla» con la memoria 0, «nulla» ferma il ramo (QC3 A) salvo una velocità scelta prima da
+    memorizzare (QC2 A)."""
     rami = [r for r in _automazione()["actions"][-1]["choose"]
             if str(r.get("alias", "")).startswith("Umidità ON Vel. ") and not r["alias"].startswith("Umidità ON Vel. 0 ")]
     assert len(rami) == 7
     for ramo in rami:
         passi = ramo["sequence"]
-        ferma = [p for p in passi if p.get("value_template", "").strip() == "{{ umidita_velocita_di_avvio != 'nulla' }}"]
+        # giro «tre scelte» T1 (f2, gruppo A di g1-umid): «nulla» ferma il ramo salvo una velocità scelta prima e non
+        # ancora memorizzata (QC2 A, la memorizza); prima «nulla» lo fermava sempre
+        ferma = [p for p in passi if p.get("value_template", "").strip()
+                 == "{{ umidita_velocita_di_avvio != 'nulla' or qc2_velocita_scelta_prima | int(-1) >= 0 }}"]
         assert len(ferma) == 1, ramo["alias"]
         assert "umidita_velocita_di_avvio" in str(passi[passi.index(ferma[0]) + 1]), ramo["alias"]
         assert "is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')}}" not in str(passi), ramo["alias"]
