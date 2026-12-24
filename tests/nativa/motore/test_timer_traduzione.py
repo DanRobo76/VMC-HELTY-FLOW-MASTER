@@ -135,8 +135,11 @@ from .traduci_jinja import NonTraducibile
 # 10.3.15 giro 25 (g25-d): + 1 da m0431, la condizione del passo nuovo del Rimando della Scelta (Velocità 1 scelta
 # prima dell'inizio del Δ Temp.: legge l'istante di inizio della spia del Δ Temp.), che è instradata anche lei: gli
 # instradati da m0432 si spostano di 1; 20 modelli instradati (gli altri 19 con gli stessi testi).
+# Tre scelte T1 (f1): + 1 da m0807 (la variabile «velocita_1_cambiata_non_memorizzata» della fine degli Inquinanti, non
+# instradata: legge solo entità con il nome scritto): gli instradati da m0906 si spostano di 1; stessi 20 modelli
+# instradati (stessi testi, verificato con la traduzione).
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0423", "m0431", "m0433", "m0437", "m0438", "m0443", "m0445",
-              "m0447", "m0469", "m0486", "m0688", "m0690", "m0906", "m1067", "m1071", "m1251"]
+              "m0447", "m0469", "m0486", "m0688", "m0690", "m0907", "m1068", "m1072", "m1252"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

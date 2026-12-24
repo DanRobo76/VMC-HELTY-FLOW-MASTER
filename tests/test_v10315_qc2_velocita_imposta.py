@@ -211,13 +211,17 @@ def test_rilievo_prova_del_comando_in_tutti_i_punti() -> None:
     # giro 20 (g20-v): le due fini guardano il comando mandato dopo la lettura o dopo la scelta
     # (tests/test_v10315_comando_dopo_la_scelta.py)
     assert testo.count("and not (c | length >= 8 and " + d + " > [t | float(0), ts] | min)") == 2
+    # tre scelte T1 (f1-B2): nei due cicli della QC6 anche la prima parte della prova («letta fino a 13 secondi dopo il
+    # comando») guarda l'ora della decisione dell'automazione (il Rimando della Scelta ripete una scelta dell'utente),
+    # anche nella loro copia della fine degli Inquinanti («velocita_1_cambiata_non_memorizzata»): 2 + 2
     assert testo.count("not (c[loop.index0] | float(0) > 0 and 0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13 or "
-                       + d + " > x | float(0))") == 2
+                       + d + " > x | float(0))") == 0
+    assert testo.count("not (" + d + " > 0 and 0 <= (x | float(0) - " + d + ") <= 13 or " + d + " > x | float(0))") == 4
     assert testo.count("not (c[ns.i] | float(0) > 0 and 0 <= (ns.t - c[ns.i] | float(0)) <= 13 or "
                        "(c[8 + ns.i] if c | length == 16 else c[ns.i]) | float(0) > ns.t)") == 1
     # nessuna copia della prova di prima del giro 19 (solo «0 <= lettura - comando <= 13», senza la decisione dopo)
     assert testo.count("0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13") == 1
-    assert testo.count("0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13") == 2
+    assert testo.count("0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13") == 0   # tre scelte T1 (f1-B2): prima 2
     assert testo.count("0 <= (ns.t - c[ns.i] | float(0)) <= 13") == 2   # più la velocità di avvio portata dal comando
     assert "not (0 <= (ns.t - c[ns.i] | float(0)) <= 13)" not in testo
 

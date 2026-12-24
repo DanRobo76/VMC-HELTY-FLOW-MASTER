@@ -30570,7 +30570,7 @@ actions:
               entity_id: input_boolean.vmc_master_spia_co2_o_voc
             action: input_boolean.turn_off
           - variables:
-              tasto_mai_letto_inquinanti: >-                                     # 10.3.14 (R1), 10.3.15 (PUNTO 13): TASTO DELLA FINESTRA TELECOMANDO PREMUTO DURANTE GLI INQUINANTI (O NELL'ATTESA DELLA FINE) E MAI LETTO, CON LA VMC LETTA ALLA VELOCITA' CHE L'ALLERTA TIENE (VELOCITA' 1 DA VMC FERMA, ALTRIMENTI LA VELOCITA' MEMORIZZATA); 10.3.15 GIRO 12 (QC6 A DOPO LA MEMORIA): ANCHE IL TASTO DELLA VELOCITA' 1 PREMUTO SUBITO DOPO IL TASTO DI UN'ALTRA VELOCITA', MAI LETTI TUTTI E DUE (PRIMA A FINE ALLERTA TORNAVA LA VELOCITA' 0)
+              tasto_mai_letto_inquinanti: >-                                     # TRE SCELTE T1 (F1-F): IL TASTO DI UN'ALTRA VELOCITA' IN VIAGGIO CON L'ORA (AL DECIMO) DELLA VELOCITA' 1 SCELTA E' PRIMA DI LEI (IL REGISTRO LI ANNOTA IN ORDINE: SE FOSSE DOPO SAREBBE L'ULTIMA SCELTA); PRIMA IL CONFRONTO STRETTO LO ESCLUDEVA E LA VELOCITA' 1 RESTAVA «VMC GIA' A 1»; 10.3.14 (R1), 10.3.15 (PUNTO 13): TASTO DELLA FINESTRA TELECOMANDO PREMUTO DURANTE GLI INQUINANTI (O NELL'ATTESA DELLA FINE) E MAI LETTO, CON LA VMC LETTA ALLA VELOCITA' CHE L'ALLERTA TIENE (VELOCITA' 1 DA VMC FERMA, ALTRIMENTI LA VELOCITA' MEMORIZZATA); 10.3.15 GIRO 12 (QC6 A DOPO LA MEMORIA): ANCHE IL TASTO DELLA VELOCITA' 1 PREMUTO SUBITO DOPO IL TASTO DI UN'ALTRA VELOCITA', MAI LETTI TUTTI E DUE (PRIMA A FINE ALLERTA TORNAVA LA VELOCITA' 0)
                 {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
                 {%- set ts = s[1] | float(0) -%}
                 {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
@@ -30603,7 +30603,7 @@ actions:
                       and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on') -%}
                   {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
                     {%- set x = e.split('@') -%}
-                    {%- if x | length in [2, 3] and x[0] in ['0', '2', '3', '4', '5', '6', '7'] and [ns.da, ru.t] | max < x[1] | float(0) < ts
+                    {%- if x | length in [2, 3] and x[0] in ['0', '2', '3', '4', '5', '6', '7'] and [ns.da, ru.t] | max < x[1] | float(0) <= ts
                           and r[x[0] | int] | float(0) < x[1] | float(0)
                           and not (c | length >= 8 and (c[x[0] | int] | float(0) - x[1] | float(0)) | abs < 0.05) -%}{%- set q6.cambiata = true -%}{%- endif -%}
                   {%- endfor -%}
@@ -30655,6 +30655,53 @@ actions:
                 {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''] -%}
                 {%- set fine = [as_timestamp(states.sensor.vmc_master_alert_monitoraggio_co2.last_changed, 0), as_timestamp(states.sensor.vmc_master_alert_monitoraggio_voc.last_changed, 0)] | max -%}
                 {{ s[0] == '00001' and (s[1] | float(0) >= fine or s[2] == 'scheda' and s[1] | float(0) >= fine | round(1)) }}
+              velocita_1_cambiata_non_memorizzata: >-                            # TRE SCELTE T1 (F1-C): VELOCITA' 1 CAMBIATA (PUNTO QC6, SCELTA A: STESSO CONTROLLO DI «qc6_velocita_1_cambiata» DELLA MEMORIA DELLA VELOCITA' 1) SCELTA DURANTE L'ALLERTA, PRIMA DEL RIENTRO, E LETTA DA NON PIU' DEL TIMING DELLA MEMORIA (8 SECONDI): NON ANCORA MEMORIZZATA, A FINE ALLERTA RESTA; PRIMA LA MEMORIA SCATTAVA DOPO IL COMANDO DI FINE E LA VMC TORNAVA A VELOCITA' 0
+                {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', ''] -%}
+                {%- set ts = s[1] | float(0) -%}
+                {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+                {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                {%- set inizio = as_timestamp(states.input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0.last_changed, 0) | round(1) -%}
+                {%- set ra = namespace(t=0, v=-1) -%}
+                {%- for x in (r if r | length == 8 else []) -%}
+                  {%- if x | float(0) >= inizio and (ra.v < 0 or x | float(0) < ra.t) -%}{%- set ra.t = x | float(0) -%}{%- set ra.v = loop.index0 -%}{%- endif -%}
+                {%- endfor -%}
+                {%- set avvio_riscritto = c | length >= 8 and (c[1] | float(0)) > ts and (ts - inizio) | round(1) > 0 and ra.v == 1 -%}
+                {%- set c1 = inizio if avvio_riscritto else ((c[1] | float(0)) if c | length >= 8 else 0) -%}
+                {%- set d0 = ((r[0] | float(0)) - c1) | round(1) if r | length == 8 else -1 -%}
+                {%- set avvio_ripetuto = c1 - inizio >= 0.15 and (ts - inizio) | round(1) <= 0 and r | length == 8 and ((r[0] | float(0)) - inizio) | round(1) >= 0 -%}
+                {%- set zero_allo_scadere = c1 > 0 and ((c1 - inizio) | abs < 0.15 and d0 >= 0 and (d0 == 0 or (ts - inizio) | round(1) <= 0) or avvio_ripetuto) -%}
+                {%- set ns = namespace(t=0, v=-1) -%}
+                {%- for x in (r if r | length == 8 else []) -%}
+                  {%- if ns.t < x | float(0) and (x | float(0) < ts or s[2] == 'scheda' and x | float(0) == ts and loop.index0 != 1) and not (loop.index0 == 0 and zero_allo_scadere) -%}{%- set ns.t = x | float(0) -%}{%- set ns.v = loop.index0 -%}{%- endif -%}
+                {%- endfor -%}
+                {%- for x in (c[:8] if c | length >= 8 else []) -%}
+                  {%- set y = c1 if loop.index0 == 1 else x | float(0) -%}
+                  {%- if ns.t <= y <= ts -%}{%- set ns.t = y -%}{%- set ns.v = loop.index0 -%}{%- endif -%}
+                {%- endfor -%}
+                {%- if avvio_ripetuto and ns.t <= inizio -%}{%- set ns.t = inizio -%}{%- set ns.v = 1 -%}{%- endif -%}
+                {%- set nd = namespace(dopo=false) -%}
+                {%- for x in (r if r | length == 8 and c | length >= 8 else []) -%}
+                  {%- if loop.index0 != 1 and ts < x | float(0) <= r[1] | float(0) and not ((c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > 0 and 0 <= (x | float(0) - (c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0)) <= 13 or (c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > x | float(0))
+                        and not (loop.index0 == 0 and zero_allo_scadere) -%}{%- set nd.dopo = true -%}{%- endif -%}
+                {%- endfor -%}
+                {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
+                  {%- set x = e.split('@') -%}
+                  {%- if x | length in [2, 3] and x[0] in ['0', '2', '3', '4', '5', '6', '7'] and [inizio, ns.t] | max < x[1] | float(0) <= ts
+                        and not (c | length >= 8 and (c[x[0] | int] | float(0) - x[1] | float(0)) | abs < 0.05) -%}{%- set nd.dopo = true -%}{%- endif -%}
+                {%- endfor -%}
+                {%- for x in (r if ns.v == 1 and r | length == 8 and c | length >= 8 and 0 <= (r[1] | float(0) - c1) <= 13 else []) -%}
+                  {%- if loop.index0 != 1 and inizio <= x | float(0) and c1 <= x | float(0) <= r[1] | float(0)
+                        and not ((c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > 0 and 0 <= (x | float(0) - (c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0)) <= 13 or (c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > x | float(0))
+                        and not (loop.index0 == 0 and zero_allo_scadere) -%}{%- set nd.dopo = true -%}{%- endif -%}
+                {%- endfor -%}
+                {%- set fine = [as_timestamp(states.sensor.vmc_master_alert_monitoraggio_co2.last_changed, 0), as_timestamp(states.sensor.vmc_master_alert_monitoraggio_voc.last_changed, 0)] | max -%}
+                {%- set l = states.sensor.vmc_master_status_ventola_lettura_codice_interpretato -%}
+                {{ qc6 == 'A' and s[0] == '00001' and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')
+                and ts >= inizio
+                and not (ts >= fine or s[2] == 'scheda' and ts >= fine | round(1))
+                and l is not none and l.state == 'Velocità 1'
+                and (as_timestamp(now()) - as_timestamp(l.last_changed, 0)) | round(1) <= states('input_number.vmc_master_attesa_inquinanti_memoria') | int(8)
+                and (ns.v >= 0 and ns.v != 1 or nd.dopo) }}
               vel_ripristino_inquinanti: "{{ 'Velocità 0' if (is_state('input_boolean.vmc_master_spia_velocita_0_co2_o_voc', 'on') or is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')) else 'Velocità 1' if (is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc', 'on') and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'off') and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'off')) else 'Velocità 2' if is_state('input_boolean.vmc_master_spia_velocita_2_co2_o_voc', 'on') else 'Velocità 3' if is_state('input_boolean.vmc_master_spia_velocita_3_co2_o_voc', 'on') else 'Velocità 4' if is_state('input_boolean.vmc_master_spia_velocita_4_co2_o_voc', 'on') else 'Notturna' if is_state('input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc', 'on') else 'Iperventilazione' if is_state('input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc', 'on') else 'Free Cooling' if (is_state('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc', 'on') and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'off')) else '' }}"
               scelta_nell_attesa: >-                                             # 10.3.14 (AUDIT C1-N6): VELOCITA' SCELTA DALL'UTENTE NELL'ATTESA DELLA FINE (NON 0 O 1), ANCHE SE CANCELLATA DAL COMANDO DELLA VELOCITA' 1 DELLA MEMORIA INQUINANTI ANCORA IN VIAGGIO
                 {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
@@ -30662,7 +30709,9 @@ actions:
             alias: >-
               Velocità letta a fine allerta Inquinanti e velocità che il ripristino qui sotto rimanderebbe (stesso ordine
               delle opzioni; Free Cooling per la Free Cool./Heat. memorizzata con le spie «per programmazione» spente;
-              vuota per la Free Cool./Heat. sospesa da un'allerta, che ha la sua ripresa, e quando nessuna opzione vale)
+              vuota per la Free Cool./Heat. sospesa da un'allerta, che ha la sua ripresa, e quando nessuna opzione vale);
+              Velocità 1 cambiata (punto QC6, scelta A, stesso controllo della memoria della Velocità 1) scelta durante
+              l'allerta prima del rientro, letta da non più del TIMING della memoria e quindi non ancora memorizzata
           - alias: >-
               Velocità cambiata dall'utente durante l'attesa della fine dell'allerta Inquinanti (8 Secondi) e non ancora
               memorizzata -> resta la velocità scelta, nessun ripristino e memorie Inquinanti spente, come per il PdR
@@ -30673,7 +30722,10 @@ actions:
               ripresa, e il Rimando della Scelta la rimanda [Foglio Logiche A27 N.B., A28 N.B.]), e la Velocità 1 imposta
               durante gli Inquinanti da un altro ramo (memoria Velocità 1 Inquinanti/PdR accesa), salvo la Velocità 1 scelta
               dall'utente nell'attesa, anche con un tasto della finestra Telecomando premuto nello stesso decimo di secondo
-              del rientro (resta e la ripresa non avviene, Foglio Logiche A28 N.B.); esclusa la Free Cool./Heat. sospesa da un'allerta (ha la
+              del rientro (resta e la ripresa non avviene, Foglio Logiche A28 N.B.), e salvo la Velocità 1 cambiata (punto
+              QC6, scelta A: con la VMC a un'altra velocità o ferma) scelta durante l'allerta prima del rientro e letta tardi,
+              non ancora memorizzata al comando di fine (la memoria degli 8 secondi si conta dalla lettura, il Foglio la conta
+              dalla scelta: resta la Velocità 1 scelta, Foglio Logiche E6, A27 N.B.); esclusa la Free Cool./Heat. sospesa da un'allerta (ha la
               sua ripresa), salvo la Velocità 0 scelta (regola del 24-11-2026) e ogni altra velocità valida diversa dalla
               Velocità 1 dell'allerta [Nota 3] e dalla Free Cool./Heat. (Velocità 2, 3, 4, Notturna, Iperventilazione), scelta
               nell'attesa della fine o mentre arriva la Velocità 1 della Free sospesa durante l'allerta, che resta e annulla
@@ -30682,7 +30734,7 @@ actions:
               Telecomando mai letto diventato la memoria qui sopra (la velocità letta è quella che l'allerta tiene)
             if:
               - condition: template
-                value_template: "{{ tasto_mai_letto_inquinanti == '' and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((vel_ripristino_inquinanti != '' and vel_fine_inquinanti in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] and vel_fine_inquinanti != vel_ripristino_inquinanti and (velocita_1_scelta_nell_attesa or not (vel_ripristino_inquinanti == 'Velocità 0' and vel_fine_inquinanti == 'Velocità 1') and not (vel_fine_inquinanti == 'Velocità 1' and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'on')))) or (vel_ripristino_inquinanti == 'Velocità 0' and vel_fine_inquinanti == 'Velocità 1' and scelta_nell_attesa != '') or (vel_fine_inquinanti in ['Velocità 0', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione'] and (is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'on')) and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'off') and is_state('input_boolean.vmc_master_spia_velocita_0_co2_o_voc', 'off'))) }}"
+                value_template: "{{ tasto_mai_letto_inquinanti == '' and is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off') and is_state('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia', 'off') and ((vel_ripristino_inquinanti != '' and vel_fine_inquinanti in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling'] and vel_fine_inquinanti != vel_ripristino_inquinanti and (velocita_1_scelta_nell_attesa or velocita_1_cambiata_non_memorizzata or not (vel_ripristino_inquinanti == 'Velocità 0' and vel_fine_inquinanti == 'Velocità 1') and not (vel_fine_inquinanti == 'Velocità 1' and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'on')))) or (vel_ripristino_inquinanti == 'Velocità 0' and vel_fine_inquinanti == 'Velocità 1' and scelta_nell_attesa != '') or (vel_fine_inquinanti in ['Velocità 0', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione'] and (is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'on')) and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'off') and is_state('input_boolean.vmc_master_spia_velocita_0_co2_o_voc', 'off'))) }}"   # TRE SCELTE T1 (F1-C): ANCHE LA VELOCITA' 1 CAMBIATA SCELTA PRIMA DEL RIENTRO E NON ANCORA MEMORIZZATA (velocita_1_cambiata_non_memorizzata) RESTA; PRIMA ERA ESCLUSA COME VELOCITA' DEGLI INQUINANTI PARTITI DA VELOCITA' 0 E LA VMC TORNAVA A VELOCITA' 0
             then:
               - data: {}
                 target:
@@ -34026,7 +34078,7 @@ actions:
               - spia_velocita_1_inquinanti_co2_voc
         sequence:
           - variables:
-              qc6_velocita_1_cambiata: >-                                       # 10.3.15 GIRO 25 (G25-D): DOPO LA LETTURA CONTA SOLO UNA DECISIONE DELL'AUTOMAZIONE DELLA STESSA VELOCITA' (ORE 8-15 DEL REGISTRO), NON IL RIMANDO DELLA SCELTA; 10.3.15 GIRO 8 (QC6 A, G3): PRIMA LA VELOCITA' 1 SCELTA CON LA VMC A UN'ALTRA VELOCITA' (O FERMA) TORNAVA ALLA MEMORIA DELL'AVVIO DA 0 E A FINE ALLERTA LA VMC SI FERMAVA; 10.3.15 GIRO 11 (QC6 TASTO DOPO TASTO): ANCHE UN TASTO PREMUTO PRIMA E MAI LETTO O UNA SCELTA CANCELLATA DAL COMANDO D'AVVIO IN VIAGGIO; 10.3.15 GIRO 13 (QC5 A CON QC6 A): LA VELOCITA' 0 LETTA NELLO STESSO DECIMO DEL COMANDO D'AVVIO DELLA VELOCITA' 1, O LETTA DOPO CON LA VELOCITA' 1 SCELTA E REGISTRATA NELLO STESSO DECIMO DELL'AVVIO (NESSUNA SCELTA DOPO L'AVVIO), E' LA VELOCITA' ALLO SCADERE (UN TASTO DELLA VELOCITA' 0 PREMUTO PRIMA DELLO SCADERE E LETTO DOPO), NON UN'ALTRA VELOCITA' SCELTA DURANTE L'ALLERTA: LA VELOCITA' 1 SCELTA DOPO LO SCADERE E' QUELLA DELL'ALLERTA E NON CAMBIA NULLA (PRIMA ERA UNA VELOCITA' CAMBIATA E A FINE ALLERTA RESTAVA LA VELOCITA' 1); LA VARIABILE «qc6» E' FRA LE VARIABILI DELL'AUTOMAZIONE; 10.3.15 GIRO 18 (QC5 A): ANCHE CON IL COMANDO D'AVVIO RIPETUTO DOPO (avvio_ripetuto: LA VELOCITA' 1 RIMANDATA DAL RIMANDO DELLA SCELTA DOPO L'ARRIVO DEL TASTO 0, DAL GIRO 14): IL COMANDO D'AVVIO DELLO STESSO DECIMO DELLA SCELTA E' L'ULTIMO PASSAGGIO PRIMA DELLA SCELTA; 10.3.15 GIRO 19 (S1): UNA VELOCITA' LETTA PRIMA DI UN COMANDO DELL'AUTOMAZIONE DELLA STESSA VELOCITA' MANDATO DOPO (RIPETIZIONE DEL COMANDO O MEMORIA DELL'ALLERTA, CHE RISCRIVONO L'ORA DEL COMANDO CHE L'HA PORTATA) E' PORTATA DA UN COMANDO, NON SCELTA; 10.3.15 GIRO 23 (DQ6): IL COMANDO D'AVVIO DELLA VELOCITA' 1 (ORA DELLA SPIA «PARTENZA E RITORNO A VELOCITA' 0», SEGUITO DALLA LETTURA DELLA VELOCITA' 1) E' IL PASSAGGIO PRIMA DELLA SCELTA ANCHE QUANDO IL REGISTRO NE HA RISCRITTO L'ORA CON UN COMANDO DELLA VELOCITA' 1 MANDATO DOPO LA SCELTA (MEMORIA DEGLI 8 SECONDI, Δ TEMP., RIPRISTINO DI FINE ALLERTA, RIPRESA DEGLI INQUINANTI): PRIMA LA MEMORIA DELLA RIPRESA DOPO IL Δ TEMP. PRENDEVA LA VELOCITA' 1 SCELTA CON LA VMC GIA' A 1 (O CON IL COMANDO D'AVVIO IN VIAGGIO) PER UNA VELOCITA' CAMBIATA E A FINE INQUINANTI LA VMC RESTAVA A 1
+              qc6_velocita_1_cambiata: >-                                       # TRE SCELTE T1 (F1-F): IL TASTO DI UN'ALTRA VELOCITA' IN VIAGGIO CON L'ORA (AL DECIMO) DELLA VELOCITA' 1 SCELTA E' PRIMA DI LEI (IL REGISTRO LI ANNOTA IN ORDINE: SE FOSSE DOPO SAREBBE L'ULTIMA SCELTA): VELOCITA' 1 CAMBIATA; PRIMA IL CONFRONTO STRETTO LO ESCLUDEVA (TASTO 0 E TASTO 1 ANNOTATI NELLO STESSO DECIMO) E A FINE ALLERTA LA VMC SI FERMAVA; ALLO STESSO MODO UNA LETTURA DI UN'ALTRA VELOCITA' NELLO STESSO DECIMO DEL TASTO DELLA VELOCITA' 1 E' PRIMA DEL TASTO (LA VMC NON PUO' ANCORA AVERLO ESEGUITO; NON LA LETTURA DELLA VELOCITA' 1, CHE NELLO STESSO DECIMO E' LA VELOCITA' 1 SCELTA PRIMA, QC12) E UNA LETTURA DI UN'ALTRA VELOCITA' NELLO STESSO DECIMO DELLA LETTURA DELLA VELOCITA' 1 E' PRIMA DI LEI (LA VMC E' LETTA A VELOCITA' 1): PRIMA I CONFRONTI STRETTI LE ESCLUDEVANO E LA VELOCITA' 1 RESTAVA «VMC GIA' A 1»; TRE SCELTE T1 (F1-B2): UNA LETTURA E' PORTATA DA UN COMANDO DELLA SUA VELOCITA' MANDATO DA NON PIU' DI 13 SECONDI SOLO SE IL COMANDO E' UNA DECISIONE DELL'AUTOMAZIONE (ORE 8-15 DEL REGISTRO, ANCHE NELLA PRIMA PARTE DEL CONFRONTO): PRIMA ANCHE IL RIMANDO DELLA SCELTA, CHE RIPETE UNA VELOCITA' SCELTA DALL'UTENTE, LA FACEVA PRENDERE PER UNA VELOCITA' DELL'AUTOMAZIONE; 10.3.15 GIRO 25 (G25-D): DOPO LA LETTURA CONTA SOLO UNA DECISIONE DELL'AUTOMAZIONE DELLA STESSA VELOCITA' (ORE 8-15 DEL REGISTRO), NON IL RIMANDO DELLA SCELTA; 10.3.15 GIRO 8 (QC6 A, G3): PRIMA LA VELOCITA' 1 SCELTA CON LA VMC A UN'ALTRA VELOCITA' (O FERMA) TORNAVA ALLA MEMORIA DELL'AVVIO DA 0 E A FINE ALLERTA LA VMC SI FERMAVA; 10.3.15 GIRO 11 (QC6 TASTO DOPO TASTO): ANCHE UN TASTO PREMUTO PRIMA E MAI LETTO O UNA SCELTA CANCELLATA DAL COMANDO D'AVVIO IN VIAGGIO; 10.3.15 GIRO 13 (QC5 A CON QC6 A): LA VELOCITA' 0 LETTA NELLO STESSO DECIMO DEL COMANDO D'AVVIO DELLA VELOCITA' 1, O LETTA DOPO CON LA VELOCITA' 1 SCELTA E REGISTRATA NELLO STESSO DECIMO DELL'AVVIO (NESSUNA SCELTA DOPO L'AVVIO), E' LA VELOCITA' ALLO SCADERE (UN TASTO DELLA VELOCITA' 0 PREMUTO PRIMA DELLO SCADERE E LETTO DOPO), NON UN'ALTRA VELOCITA' SCELTA DURANTE L'ALLERTA: LA VELOCITA' 1 SCELTA DOPO LO SCADERE E' QUELLA DELL'ALLERTA E NON CAMBIA NULLA (PRIMA ERA UNA VELOCITA' CAMBIATA E A FINE ALLERTA RESTAVA LA VELOCITA' 1); LA VARIABILE «qc6» E' FRA LE VARIABILI DELL'AUTOMAZIONE; 10.3.15 GIRO 18 (QC5 A): ANCHE CON IL COMANDO D'AVVIO RIPETUTO DOPO (avvio_ripetuto: LA VELOCITA' 1 RIMANDATA DAL RIMANDO DELLA SCELTA DOPO L'ARRIVO DEL TASTO 0, DAL GIRO 14): IL COMANDO D'AVVIO DELLO STESSO DECIMO DELLA SCELTA E' L'ULTIMO PASSAGGIO PRIMA DELLA SCELTA; 10.3.15 GIRO 19 (S1): UNA VELOCITA' LETTA PRIMA DI UN COMANDO DELL'AUTOMAZIONE DELLA STESSA VELOCITA' MANDATO DOPO (RIPETIZIONE DEL COMANDO O MEMORIA DELL'ALLERTA, CHE RISCRIVONO L'ORA DEL COMANDO CHE L'HA PORTATA) E' PORTATA DA UN COMANDO, NON SCELTA; 10.3.15 GIRO 23 (DQ6): IL COMANDO D'AVVIO DELLA VELOCITA' 1 (ORA DELLA SPIA «PARTENZA E RITORNO A VELOCITA' 0», SEGUITO DALLA LETTURA DELLA VELOCITA' 1) E' IL PASSAGGIO PRIMA DELLA SCELTA ANCHE QUANDO IL REGISTRO NE HA RISCRITTO L'ORA CON UN COMANDO DELLA VELOCITA' 1 MANDATO DOPO LA SCELTA (MEMORIA DEGLI 8 SECONDI, Δ TEMP., RIPRISTINO DI FINE ALLERTA, RIPRESA DEGLI INQUINANTI): PRIMA LA MEMORIA DELLA RIPRESA DOPO IL Δ TEMP. PRENDEVA LA VELOCITA' 1 SCELTA CON LA VMC GIA' A 1 (O CON IL COMANDO D'AVVIO IN VIAGGIO) PER UNA VELOCITA' CAMBIATA E A FINE INQUINANTI LA VMC RESTAVA A 1
                 {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', ''] -%}
                 {%- set ts = s[1] | float(0) -%}
                 {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
@@ -34043,7 +34095,7 @@ actions:
                 {%- set zero_allo_scadere = c1 > 0 and ((c1 - inizio) | abs < 0.15 and d0 >= 0 and (d0 == 0 or (ts - inizio) | round(1) <= 0) or avvio_ripetuto) -%}
                 {%- set ns = namespace(t=0, v=-1) -%}
                 {%- for x in (r if r | length == 8 else []) -%}
-                  {%- if ns.t < x | float(0) < ts and not (loop.index0 == 0 and zero_allo_scadere) -%}{%- set ns.t = x | float(0) -%}{%- set ns.v = loop.index0 -%}{%- endif -%}
+                  {%- if ns.t < x | float(0) and (x | float(0) < ts or s[2] == 'scheda' and x | float(0) == ts and loop.index0 != 1) and not (loop.index0 == 0 and zero_allo_scadere) -%}{%- set ns.t = x | float(0) -%}{%- set ns.v = loop.index0 -%}{%- endif -%}
                 {%- endfor -%}
                 {%- for x in (c[:8] if c | length >= 8 else []) -%}
                   {%- set y = c1 if loop.index0 == 1 else x | float(0) -%}
@@ -34052,17 +34104,17 @@ actions:
                 {%- if avvio_ripetuto and ns.t <= inizio -%}{%- set ns.t = inizio -%}{%- set ns.v = 1 -%}{%- endif -%}
                 {%- set nd = namespace(dopo=false) -%}
                 {%- for x in (r if r | length == 8 and c | length >= 8 else []) -%}
-                  {%- if loop.index0 != 1 and ts < x | float(0) < r[1] | float(0) and not (c[loop.index0] | float(0) > 0 and 0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13 or (c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > x | float(0))
+                  {%- if loop.index0 != 1 and ts < x | float(0) <= r[1] | float(0) and not ((c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > 0 and 0 <= (x | float(0) - (c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0)) <= 13 or (c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > x | float(0))
                         and not (loop.index0 == 0 and zero_allo_scadere) -%}{%- set nd.dopo = true -%}{%- endif -%}
                 {%- endfor -%}
                 {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
                   {%- set x = e.split('@') -%}
-                  {%- if x | length in [2, 3] and x[0] in ['0', '2', '3', '4', '5', '6', '7'] and [inizio, ns.t] | max < x[1] | float(0) < ts
+                  {%- if x | length in [2, 3] and x[0] in ['0', '2', '3', '4', '5', '6', '7'] and [inizio, ns.t] | max < x[1] | float(0) <= ts
                         and not (c | length >= 8 and (c[x[0] | int] | float(0) - x[1] | float(0)) | abs < 0.05) -%}{%- set nd.dopo = true -%}{%- endif -%}
                 {%- endfor -%}
                 {%- for x in (r if ns.v == 1 and r | length == 8 and c | length >= 8 and 0 <= (r[1] | float(0) - c1) <= 13 else []) -%}
-                  {%- if loop.index0 != 1 and inizio <= x | float(0) and c1 <= x | float(0) < r[1] | float(0)
-                        and not (c[loop.index0] | float(0) > 0 and 0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13 or (c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > x | float(0))
+                  {%- if loop.index0 != 1 and inizio <= x | float(0) and c1 <= x | float(0) <= r[1] | float(0)
+                        and not ((c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > 0 and 0 <= (x | float(0) - (c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0)) <= 13 or (c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > x | float(0))
                         and not (loop.index0 == 0 and zero_allo_scadere) -%}{%- set nd.dopo = true -%}{%- endif -%}
                 {%- endfor -%}
                 {{ qc6 == 'A' and s[0] == '00001' and is_state('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0', 'on')
@@ -34097,7 +34149,7 @@ actions:
             choose:
               - conditions:
                   - condition: template
-                    value_template: "{{ qc6_velocita_1_cambiata and is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'on') }}"   # 10.3.15 GIRO 8 (QC6 A): VELOCITA' 1 CAMBIATA CON GLI INQUINANTI PARTITI DA VELOCITA' 0
+                    value_template: "{{ qc6_velocita_1_cambiata and (is_state('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating', 'off')) }}"   # TRE SCELTE T1 (F1-D): LA VELOCITA' 1 CAMBIATA VALE ANCHE CON LA MEMORIA VELOCITA' 1 INQUINANTI/PdR SPENTA E LE SPIE FREE SPENTE (INQUINANTI RIAVVIATI DA VELOCITA' 0 DAL RAMO «TUTTE LE SPIE INQUINAMENTO SU OFF», CHE ACCENDE SOLO IL RITORNO A VELOCITA' 0, PER ESEMPIO PARTITI DA VELOCITA' 3 E FERMATI PRIMA DELLA MEMORIA): PRIMA VALEVA SOLO CON LA MEMORIA Inquinanti/PdR ACCESA, L'ULTIMO RAMO LASCIAVA IL RITORNO A VELOCITA' 0 E A FINE ALLERTA LA VMC SI FERMAVA; 10.3.15 GIRO 8 (QC6 A): VELOCITA' 1 CAMBIATA CON GLI INQUINANTI PARTITI DA VELOCITA' 0
                 sequence:
                   - metadata: {}
                     data: {}
@@ -34153,8 +34205,10 @@ actions:
                     action: shell_command.vmc_master_velocita_1
                 alias: >-
                   Velocità 1 scelta dall'utente con la VMC a un'altra velocità, Inquinanti partiti da Velocità 0 (punto
-                  QC6, scelta A) -> memoria Inquinanti Velocità 1 e niente ritorno a Velocità 0 a fine allerta [Foglio
-                  Logiche E6]
+                  QC6, scelta A), anche riavviati da Velocità 0 senza la memoria Velocità 1 Inquinanti/PdR (riavvio con
+                  tutte le memorie Inquinanti spente, per esempio Inquinanti partiti da un'altra velocità e Velocità 0
+                  scelta prima della memoria) e con le spie Free Cool./Heat. spente -> memoria Inquinanti Velocità 1 e
+                  niente ritorno a Velocità 0 a fine allerta [Foglio Logiche E6, F6]
               - conditions:
                   - condition: template
                     value_template: >-

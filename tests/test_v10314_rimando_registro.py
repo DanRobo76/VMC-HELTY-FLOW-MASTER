@@ -277,8 +277,11 @@ async def _scelta_nell_attesa(hass: HomeAssistant, scelta: str, fine: str) -> tu
     velocita_1_scelta = _rendi(hass, velocita_1, {}).strip().lower() == "true"
     # 10.3.14 (correzione R1, Inquinanti): la condizione guarda anche ``tasto_mai_letto_inquinanti`` (vuota: nessun tasto
     # della finestra Telecomando mai letto diventato la memoria; qui le scelte sono letture)
+    # tre scelte T1 (f1): la condizione guarda anche ``velocita_1_cambiata_non_memorizzata`` (falsa: qui nessuna Velocità
+    # 1 cambiata scelta prima del rientro e letta tardi; la Velocità 1 scelta nell'attesa è la variabile qui sopra)
     variabili = {"vel_fine_inquinanti": fine, "vel_ripristino_inquinanti": "Velocità 0", "scelta_nell_attesa": valore,
-                 "velocita_1_scelta_nell_attesa": velocita_1_scelta, "tasto_mai_letto_inquinanti": ""}
+                 "velocita_1_scelta_nell_attesa": velocita_1_scelta, "tasto_mai_letto_inquinanti": "",
+                 "velocita_1_cambiata_non_memorizzata": False}
     return valore, _rendi(hass, condizione, variabili).strip().lower() == "true"
 
 

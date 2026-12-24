@@ -130,8 +130,10 @@ def test_rilievo_qc6_in_un_posto_solo() -> None:
     assert _automazione()["variables"] == {"qc6": "A", "qe4_qe6": "A"}
     assert not _modelli_con("set qc6")
     usano = _modelli_con("qc6 == 'A'")
-    assert len(usano) == 2
-    assert sum("q6.cambiata" in u for u in usano) == 1 and sum("nd.dopo" in u for u in usano) == 1
+    # tre scelte T1 (f1): +1, la variabile «velocita_1_cambiata_non_memorizzata» della fine degli Inquinanti (la copia
+    # del controllo della Spia Velocità 1 Inquinanti, per la Velocità 1 cambiata letta tardi): anche lei legge «qc6»
+    assert len(usano) == 3
+    assert sum("q6.cambiata" in u for u in usano) == 1 and sum("nd.dopo" in u for u in usano) == 2
 
 
 @pytest.mark.parametrize(("qc6", "atteso"), [("A", "1"), ("B", "")])

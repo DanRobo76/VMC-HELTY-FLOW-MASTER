@@ -236,7 +236,9 @@ def test_rilievo_ora_della_decisione_in_tutti_i_punti() -> None:
     assert testo.count("(c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > t | float(0)") == 1
     assert testo.count("(c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > [t | float(0), ts]"
                        " | min") == 2
-    assert testo.count("(c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > x | float(0)") == 2
+    # tre scelte T1 (f1): + 2, i due cicli della QC6 copiati nella variabile «velocita_1_cambiata_non_memorizzata» della
+    # fine degli Inquinanti
+    assert testo.count("(c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > x | float(0)") == 4
     assert testo.count("(c[8 + ns.i] if c | length == 16 else c[ns.i]) | float(0) > ns.t") == 1
     # le prove di prima (ora del comando, giro 19) non ci sono più; «letta fino a 13 secondi dopo il comando» resta,
     # sempre con la prova della decisione mandata dopo la lettura
@@ -247,7 +249,10 @@ def test_rilievo_ora_della_decisione_in_tutti_i_punti() -> None:
     for variabile, prova, decisione in (
             ("t", "c[loop.index0] | float(0) > 0 and 0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13",
              "c[8 + loop.index0]"),
-            ("x", "c[loop.index0] | float(0) > 0 and 0 <= (x | float(0) - c[loop.index0] | float(0)) <= 13",
+            # tre scelte T1 (f1-B2): nei cicli della QC6 anche «letta fino a 13 secondi dopo il comando» guarda l'ora
+            # della decisione (prima l'ora del comando, Rimando della Scelta compreso)
+            ("x", "(c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > 0 and 0 <= (x | float(0) - "
+                  "(c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0)) <= 13",
              "c[8 + loop.index0]"),
             ("ns.t", "c[ns.i] | float(0) > 0 and 0 <= (ns.t - c[ns.i] | float(0)) <= 13", "c[8 + ns.i]")):
         assert testo.count(prova) == testo.count(prova + " or (" + decisione) > 0, variabile
