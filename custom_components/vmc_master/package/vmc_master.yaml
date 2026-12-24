@@ -38036,7 +38036,8 @@ automation:
       metterci circa 6 secondi a eseguire un comando: una velocità scelta in quei secondi dall'App Air Guard o dal
       telecomando della VMC, che Home Assistant non vede, viene così letta prima che il comando in viaggio la cancelli e
       il Rimando della Scelta la può rimandare. Va persa solo se dura meno di un secondo o se è la velocità che la VMC
-      ha ancora o quella di un comando dell'automazione ancora in viaggio, anche partito dopo la scelta ma prima della
+      ha ancora o quella di un comando dell'automazione o di un tasto della finestra Telecomando ancora in viaggio,
+      anche partito dopo la scelta ma prima della
       lettura: la lettura non la distingue. Un nuovo comando
       fa ripartire i 7 secondi. Le letture partono e
       continuano con la VMC ON-Line o con la sua velocità leggibile (dopo il ritorno della VMC la velocità si legge prima

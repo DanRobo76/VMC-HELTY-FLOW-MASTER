@@ -31,6 +31,11 @@ FREE_C = "input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_p
 FREE_ECC = ("salvo la sospensione Free Cool./Heat.: l'Umidità parte comunque a Velocità 1 [Nota 3] e il suo "
             "interruttore non si spegne fino alla ripresa o all'annullamento della Free")
 SET0 = "con la [Set Velocità Umidità di Avvio] su Velocità 0 la VMC resta ferma"
+# tre scelte (frasi del Foglio decise il 24-12-2026)
+QC10 = ("una Velocità 0 scelta di nuovo con la VMC già ferma, prima del riavvio, non cambia nulla: il riavvio si conta "
+        "dalla prima Velocità 0")
+QC12 = ("scegliere Velocità 1 con la VMC già a Velocità 1 per una Velocità 1 cambiata scelta poco prima non cambia "
+        "nulla: quella viene memorizzata lo stesso e mantenuta anche a fine allerta")
 VIETATE = ("vmc_master", "master", "input_", "sensor.", "999.999", "clona")
 
 
@@ -161,9 +166,10 @@ FRASI_17 = [
     ("(anche durante il Congelamento o il Δ Temp., anche la Velocità 1 scelta con la VMC a un'altra Velocità o ferma) "
      "questa viene memorizzata dopo 8 Secondi e mantenuta, anche dopo il rientro (la Velocità 1 scelta con la VMC già "
      "a Velocità 1 non cambia nulla, anche con la Free Cool./Heat. sospesa: a fine allerta torna la Free sospesa o la "
-     "sua ripresa);", 1),
+     f"sua ripresa; {QC12});", 1),  # tre scelte (QC12, 24-12-2026): la Velocità 1 cambiata scelta poco prima resta
     ("iene memorizzata dopo 8 Secondi e mantenuta, anche dopo il rientro degli Inquinanti (anche la Velocità 1 scelta "
-     "con la VMC in Free Cool./Heat. e PdR superato);", 1),
+     "con la VMC in Free Cool./Heat. e PdR superato; una Velocità 1 cambiata scelta poco prima resta memorizzata anche "
+     "se si sceglie di nuovo Velocità 1 con la VMC già a Velocità 1);", 1),
     # C5-4 n. 6 (A29): Inquinanti durante l'avviso Free e Free scelta con le condizioni sfavorevoli (voce e tabella)
     # 10.3.15 giro 27 (QD7, QD8): Velocità 1 con la Free sospesa nell'attesa dell'avvio, 24 Secondi dalla Free nella VMC
     ("anche se le condizioni sono già tornate favorevoli (con Inquinanti la Velocità scelta viene memorizzata "
@@ -197,7 +203,7 @@ FRASI_17 = [
      "(salvo con un'allerta Congelamento o Δ Temp. in corso e salvo se la Free Cool./Heat. è sospesa da "
      "un'allerta, che ha la sua ripresa); con la Free Cool./Heat. sospesa la Velocità 0 scelta, durante "
      "l'allerta o nell'attesa, annulla la ripresa in Free e resta, anche con un'allerta Umidità in corso;", 1),
-    ('e PdR superato); anche una Velocità scelta durante gli 8 Secondi di attesa dopo il rientro resta '
+    ('con la VMC già a Velocità 1); anche una Velocità scelta durante gli 8 Secondi di attesa dopo il rientro resta '
      "(salvo con un'allerta Congelamento o Δ Temp. in corso e salvo se la Free Cool./Heat. è sospesa da "
      "un'allerta, che ha la sua ripresa)", 1),
     # C1-2: i 32 s si contano da quando la VMC è ON-Line con la velocità di nuovo leggibile (Black-Out e Calendario);
@@ -245,6 +251,18 @@ FRASI_17 = [
     # Congelamento e Δ Temp.): a fine Lim. Δ PdR prima torna la velocità dell'Umidità, poi la sua attesa di 28 s
     ("se l'Umidità è finita durante l'allerta, a fine allerta prima torna la sua Velocità e poi l'Umidità finisce con "
      "la sua attesa (28 Secondi);", 1),
+    # tre scelte (Foglio «Versione del 25-12-2026», frasi decise il 24-12-2026): QC10 (E6, A21) nella voce e nella
+    # tabella di Inquinanti e Umidità, QC11 e QC13 (A27) nel cambio manuale
+    (f"dopo circa 8 Secondi la VMC riparte a Velocità 1 ({QC10}) e al rientro degli Inquinanti", 1),
+    (f"(con una VMC lenta un comando già partito può farla ripartire prima dei 4 Secondi; {QC10}) e a fine Umidità", 1),
+    (f"circa 8 Secondi riparte a Velocità 1 ({QC10}); al rientro degli Inquinanti torna a Velocità 0", 1),
+    (f"4 Secondi riparte alla [Set Velocità Umidità di Avvio] ({QC10}); a fine Umidità torna a Velocità 0.", 1),
+    (QC10, 4),
+    ("o la stessa velocità di un comando dell'automazione o di un tasto della finestra Telecomando ancora in viaggio "
+     "(anche partito dopo la scelta, ma prima che Home Assistant la legga)", 1),
+    ("Home Assistant non può sapere quale è venuta prima. Una Velocità scelta dall'App Air Guard o dal telecomando "
+     "della VMC uguale a quella di un comando dell'automazione mandato prima di un'altra scelta dall'App può essere "
+     "presa per l'arrivo di quel comando: può restare la scelta o essere rimandata la scelta di prima.", 1),
     # b35 C3-3: interruttore spento nei primi secondi dell'allerta
     ("- se in quel momento la sua funzione sta comandando la VMC (allerta in corso, anche appena iniziata, o Velocità "
      "impostata da quell'allerta), la VMC si ferma subito (Velocità 0, in 0 Secondi)", 1),
@@ -286,6 +304,8 @@ def test_voce_7_umidita() -> None:
             "fine Umidità (28 secondi dopo il rientro dell'umidità, anche se gli Inquinanti sono arrivati nel "
             "frattempo) sono ancora presenti gli Inquinanti, la VMC scende a Velocità 1 e torna a Velocità 0 al "
             "rientro degli Inquinanti (se si è scelta un'altra velocità, quella resta).") in voce
+    # tre scelte (QC10, 24-12-2026): la Velocità 0 scelta di nuovo prima del riavvio non cambia nulla
+    assert f"può farla ripartire prima dei 4 secondi; {QC10}) e a fine Umidità torna a Velocità 0" in voce
     assert ("• Se l'interruttore viene spento durante un'allerta Umidità, la VMC si arresta; con la VMC OFF-Line, con "
             "la sua velocità non disponibile o durante il ripristino dopo un Black-Out l'interruttore resta spento e si "
             "azzerano solo l'allerta e le memorie "
@@ -301,7 +321,7 @@ def test_voce_8_pdr_non_calcolabile() -> None:
 
 def test_voce_10_inquinanti() -> None:
     assert ("Una velocità scelta durante l'allerta viene memorizzata dopo 8 secondi e mantenuta anche a fine allerta "
-            "(con la Velocità 0 la VMC riparte invece a Velocità 1 dopo circa 8 secondi). A fine allerta (CO₂ e VOC "
+            f"(con la Velocità 0 la VMC riparte invece a Velocità 1 dopo circa 8 secondi; {QC10}). A fine allerta (CO₂ e VOC "
             "entrambi rientrati) la VMC torna dopo 8 secondi alla velocità precedente, Velocità 0 se era ferma; una "
             "velocità scelta durante questi 8 secondi resta (salvo se la velocità da ripristinare è Free Cool./Heat. o "
             "è in corso un'allerta Congelamento o Δ Temp.). Spegnendo l'interruttore durante l'allerta, anche nei "

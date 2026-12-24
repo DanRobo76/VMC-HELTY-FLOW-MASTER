@@ -273,8 +273,9 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
         # senza la Velocità 1 (CORREZIONI_10313); 10.3.14 (classe di N-C4-1): + le 8 righe
         # «[NON CALCOLABILE] O NON DISPONIBILE» delle allerte Lim. Δ PdR e la condizione del Msg 24;
         # 10.3.15: + il «comando dell'automazione ancora in viaggio» della voce 17 (punto 3 del
-        # Foglio Logiche del 16-12-2026, A27 N.B.), tradotto in «comando dell'integrazione»
-        "testo": 199,
+        # Foglio Logiche del 16-12-2026, A27 N.B.), tradotto in «comando dell'integrazione»; tre scelte (QC11,
+        # Foglio del 25-12-2026): + «uguale a quella di un comando dell'automazione mandato prima di un'altra scelta»
+        "testo": 200,
         "riga tolta": 27,
         "esclusioni": 20,
         # 10.3.15 (punto 9): + 22 nella previsione di fine allerta delle schede Congelamento e Δ Temp.
@@ -307,7 +308,7 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     # Foglio Logiche del 16-12-2026)
     # 10.3.14: + 9 testi (Verifica Lim. Δ PdR «Non disponibile»: 8 testi delle allerte e il Msg 24)
     # 10.3.15 (punto 9): + 2 nomi e + 22 frammenti della previsione di fine allerta del Congelamento e del Δ Temp.
-    assert sum(per_tipo.values()) == 2603  # 10.3.15 unione: 2577 + 1 (punto 3) + 24 (punto 9); tre scelte T2 (r2): + 1 voce dell'elenco (la scelta di velocità dell'utente di prima, interna)
+    assert sum(per_tipo.values()) == 2604  # 10.3.15 unione: 2577 + 1 (punto 3) + 24 (punto 9); tre scelte T2 (r2): + 1 voce dell'elenco (la scelta di velocità dell'utente di prima, interna); tre scelte (foglio, QC11): + 1 testo della voce 17
 
 
 # ------------------------------------------------------------------------ i testi
@@ -368,8 +369,9 @@ def test_nessun_testo_non_piu_vero(schede) -> None:
     assert _testi_non_piu_veri(oggi) == {
         "package": 19,
         # 10.3.15: + il «comando dell'automazione ancora in viaggio» della voce 17 (punto 3 del
-        # Foglio Logiche del 16-12-2026), che la scheda tradotta dice «dell'integrazione»
-        "automazione": 18,
+        # Foglio Logiche del 16-12-2026), che la scheda tradotta dice «dell'integrazione»; tre scelte (QC11, Foglio
+        # del 25-12-2026): + «un comando dell'automazione mandato prima di un'altra scelta dall'App»
+        "automazione": 19,
         "script": 10,
         "da non modificare": 7,
         "dominio di un aiutante": 6,

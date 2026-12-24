@@ -738,8 +738,9 @@ TESTI = (
         "avviso di aggiornamento dell'integrazione",
     ),
     # 10.3.15: 5 volte, con «la velocità di un comando dell'automazione ancora in viaggio» che va persa
-    # (voce 17, punto 3 del Foglio Logiche del 16-12-2026, A27 N.B.)
-    Testo("comando dell'automazione", "comando dell'integrazione", 5),
+    # (voce 17, punto 3 del Foglio Logiche del 16-12-2026, A27 N.B.); tre scelte (QC11, Foglio del 25-12-2026): 6 volte,
+    # con «uguale a quella di un comando dell'automazione mandato prima di un'altra scelta dall'App»
+    Testo("comando dell'automazione", "comando dell'integrazione", 6),
     Testo("Il Package lo ricava dal", "L'integrazione lo ricava dal"),
     Testo(
         "Il Package confronta il Punto di Rugiada Interno",

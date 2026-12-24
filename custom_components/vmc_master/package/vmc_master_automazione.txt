@@ -187,10 +187,15 @@ description: >-
   Congelamento o il Δ Temp., anche la Velocità 1 scelta con la VMC a un'altra
   Velocità o ferma) questa viene memorizzata dopo 8 Secondi e
   mantenuta, anche dopo il rientro (la Velocità 1 scelta con la VMC già a Velocità
-  1 non cambia nulla, anche con la Free Cool./Heat. sospesa: a fine allerta torna
-  la Free sospesa o la sua ripresa); se invece sceglie Velocità 0 con gli
-  Inquinanti ancora presenti, dopo circa 8 Secondi la VMC riparte a Velocità 1 e
-  al rientro degli Inquinanti torna a Velocità 0, anche se prima dell'allerta
+  1 non cambia nulla, anche con la Free Cool./Heat. sospesa: a fine allerta
+  torna la Free sospesa o la sua ripresa; scegliere Velocità 1 con la VMC già a
+  Velocità 1 per una Velocità 1 cambiata scelta poco prima non cambia nulla:
+  quella viene memorizzata lo stesso e mantenuta anche a fine allerta); se
+  invece sceglie Velocità 0 con gli Inquinanti ancora presenti, dopo circa 8
+  Secondi la VMC riparte a Velocità 1 (una Velocità 0 scelta di nuovo con la VMC
+  già ferma, prima del riavvio, non cambia nulla: il riavvio si conta dalla
+  prima Velocità 0) e al rientro degli Inquinanti torna a Velocità 0, anche se
+  prima dell'allerta
   era a un'altra Velocità; una Velocità scelta durante gli 8 Secondi di attesa
   dopo il rientro degli Inquinanti resta e la Velocità memorizzata non viene
   ripristinata (salvo con un'allerta Congelamento o Δ Temp. in corso e salvo se
@@ -264,8 +269,9 @@ description: >-
   avviato la VMC da Velocità 0 e la VMC risulta ancora, o di nuovo, a Velocità
   0 (anche per la Velocità 0 scelta durante un'altra allerta, che la riporta alla
   sua fine), dopo 4 Secondi viene riportata alla [Set Velocità Umidità di Avvio]
-  (con una
-  VMC lenta un comando già partito può farla ripartire prima dei 4 Secondi) e a
+  (con una VMC lenta un comando già partito può farla ripartire prima dei 4
+  Secondi; una Velocità 0 scelta di nuovo con la VMC già ferma, prima del
+  riavvio, non cambia nulla: il riavvio si conta dalla prima Velocità 0) e a
   fine Umidità torna a Velocità 0 (per fermarla si spegne l'interruttore
   dell'Umidità; con la Free Cool./Heat. sospesa nessun cambio: la VMC resta a
   Velocità 0); se invece prima si sceglie una Velocità diversa da quella di
@@ -436,8 +442,9 @@ description: >-
   dall'App Air Guard o dal telecomando della VMC, che Home Assistant non vede,
   viene letta e rimandata. Va persa solo se dura meno di un Secondo o se si
   sceglie la velocità che la VMC ha ancora (es. 0 con la VMC ancora a 0 in attesa
-  del comando) o la stessa velocità di un comando dell'automazione ancora in
-  viaggio (anche partito dopo la scelta, ma prima che Home Assistant la legga): in
+  del comando) o la stessa velocità di un comando dell'automazione o di un tasto
+  della finestra Telecomando ancora in viaggio (anche partito dopo la scelta, ma
+  prima che Home Assistant la legga): in
   quei momenti usare la finestra Telecomando, che Home Assistant
   vede subito. Una Velocità scelta dall'App Air Guard o dal telecomando della VMC
   conta dal momento in cui è scelta, anche se Home Assistant la legge dopo; se
@@ -445,7 +452,11 @@ description: >-
   una lettura fra i due, può restare l'uno o l'altra, e se è scelta nello stesso
   istante in cui scade l'attesa dell'avvio di un'allerta (e letta in quello stesso
   istante) può valere come Velocità in uso o come Velocità scelta durante
-  l'allerta: Home Assistant non può sapere quale è venuta prima.
+  l'allerta: Home Assistant non può sapere quale è venuta prima. Una Velocità
+  scelta dall'App Air Guard o dal telecomando della VMC uguale a quella di un
+  comando dell'automazione mandato prima di un'altra scelta dall'App può essere
+  presa per l'arrivo di quel comando: può restare la scelta o essere rimandata
+  la scelta di prima.
 
 
   CAMBIO DI VELOCITÀ DURANTE UN'ALLERTA (comportamento misurato):
@@ -473,14 +484,18 @@ description: >-
 
   - Inquinanti (CO₂ e VOC): si sceglie un'altra Velocità → viene memorizzata
   dopo 8 Secondi e mantenuta, anche dopo il rientro degli Inquinanti (anche la
-  Velocità 1 scelta con la VMC in Free Cool./Heat. e PdR superato); anche una
-  Velocità scelta durante gli 8 Secondi di attesa dopo il rientro resta (salvo
+  Velocità 1 scelta con la VMC in Free Cool./Heat. e PdR superato; una Velocità
+  1 cambiata scelta poco prima resta memorizzata anche se si sceglie di nuovo
+  Velocità 1 con la VMC già a Velocità 1); anche una Velocità scelta durante gli
+  8 Secondi di attesa dopo il rientro resta (salvo
   con un'allerta Congelamento o Δ Temp. in corso e salvo se la Free Cool./Heat.
   è sospesa da un'allerta, che ha la sua ripresa); con la VMC partita da
   Velocità 0 resta anche la Velocità 1 scelta nell'attesa (la ripresa a
   Velocità 0 non avviene); si sceglie Velocità 0 → dopo
-  circa 8 Secondi riparte a Velocità 1; al rientro degli Inquinanti torna a
-  Velocità 0 (con la Free Cool./Heat. sospesa la ripresa in Free si annulla,
+  circa 8 Secondi riparte a Velocità 1 (una Velocità 0 scelta di nuovo con la
+  VMC già ferma, prima del riavvio, non cambia nulla: il riavvio si conta dalla
+  prima Velocità 0); al rientro degli Inquinanti torna a Velocità 0 (con la Free
+  Cool./Heat. sospesa la ripresa in Free si annulla,
   anche se la Velocità 0 è scelta nell'attesa di 8 Secondi dopo il rientro,
   anche con un'allerta Umidità in corso);
 
@@ -524,7 +539,9 @@ description: >-
   stessa Velocità di avvio non cambia nulla (scelta nell'attesa della fine
   Umidità non cambia nemmeno la Velocità già memorizzata, che resta); si
   sceglie Velocità 0 → dopo 4 Secondi riparte alla [Set Velocità Umidità di
-  Avvio]; a fine Umidità torna a Velocità 0. Per fermarla si spegne
+  Avvio] (una Velocità 0 scelta di nuovo con la VMC già ferma, prima del
+  riavvio, non cambia nulla: il riavvio si conta dalla prima Velocità 0); a fine
+  Umidità torna a Velocità 0. Per fermarla si spegne
   l'interruttore dell'Umidità. Se invece prima si è scelta una Velocità diversa
   da quella di avvio e la si è tenuta almeno 4 Secondi, la Velocità 0 viene
   memorizzata e la VMC resta ferma anche a fine Umidità. Con la Free Cool./Heat.
