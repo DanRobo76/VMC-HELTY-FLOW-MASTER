@@ -2,7 +2,9 @@
  "nota": "Richiesta del controllo completo: un push che cambia questo file avvia il workflow «Controllo completo» su quel ramo (vedi LEGGIMI.md). classi vuoto = nessun lancio. Esempio: {\"A\": \"auto\"} oppure {\"A\": 12}; per provare il workflow: dominio \"dominio_prova\", classi {\"PROVA\": 2, \"ERRORI\": 1}, timeout_caso_s 20.",
  "dominio": "dominio",
  "classi": {
-  "A": 40
+  "CV": 20,
+  "CS": 16,
+  "QA": 2
  },
  "casi_per_lotto": 150000,
  "processi": 0,
