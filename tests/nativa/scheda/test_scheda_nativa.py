@@ -416,7 +416,7 @@ def test_link_al_repository_nuovo(traduzione) -> None:
         2,
         10,
     ]
-    assert "RELEASE [VER. 10.3.15]" in righe_domani[2]
+    assert "RELEASE [VER. 10.3.16]" in righe_domani[2]
     assert righe_domani[10].startswith(
         f"# Copyright © 2023-2026 Ing. Danilo Robotti {COMMENTI[0].dopo} "
     )
@@ -888,11 +888,12 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     # 39 righe «color:» delle righe dei timer, per i 23 comandi 23 «target:» e 23
     # «entity_id:», le 4 righe nuove, 2 di «Seleziona Voce Notifiche Audio» (10.1) e 2 di
     # «Seleziona Nome Voce» (10.2) e, per il Segnale Luminoso (10.3), le 10 voci nuove
-    # dell'elenco, le 47 righe dei blocchi nuovi (1 del pulsante, 46 della finestra) e le 56
+    # dell'elenco, le 47 righe dei blocchi nuovi (1 del pulsante, 46 della finestra) e le 57
     # righe aggiunte (12 del riquadro del 7° Profilo e 41 della voce 23 dalla 10.3.1, più 1
     # della voce 23 dalla 10.3.3: i gruppi di lampadine, 1 dalla 10.3.7: colore e ritmo
-    # lampadina per lampadina, e 1 dalla 10.3.13: il colore rimesso e il limite delle Hue
-    # «gamut B»); 10.3.7: 123 voci nell'elenco (l'aiutante interno delle ultime
+    # lampadina per lampadina, 1 dalla 10.3.13: il colore rimesso e il limite delle Hue
+    # «gamut B», e 1 dalla 10.3.16: il controllo della lampadina per 15 s dopo la fine);
+    # 10.3.7: 123 voci nell'elenco (l'aiutante interno delle ultime
     # aperture della finestra Opzioni); 10.3.12: 16 voci nuove in più nell'elenco (2 scelte
     # della voce delle Notifiche Audio, «Entità escluse dal Recorder», 13 pulsanti) e 124 voci
     # nell'elenco (l'aiutante interno con la data dei totali dell'aria scambiata); 10.3.13: 125
@@ -908,7 +909,7 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
         r.strip() for r in tolte.elements()
     )
     assert tolte[next(r for r in tolte if r.strip() == "target: {}")] == 17
-    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 4 + 26 + 47 + 56
+    assert sum(aggiunte.values()) == len(righe_toccate) + 39 + 39 + 23 + 23 + 4 + 26 + 47 + 57
     nuove = Counter(r.strip() for r in aggiunte.elements())
     assert nuove[f"type: {RIGA_CONTO}"] == 39 and nuove["target:"] >= 23
     assert nuove["color: state"] == 30 and nuove["color: none"] == 9
@@ -917,13 +918,13 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     assert nuove["- entity: select.vmc_master_selected_tts_engine"] == 1
     assert nuove["- entity: select.vmc_master_selected_tts_voice"] == 1
     assert [len(b.righe) for b in BLOCCHI_NUOVI] == [1, 46]
-    # 10.3.3, 10.3.7 e 10.3.13 (+1)
-    assert sorted(len(a.righe) for a in AGGIUNTE if a.righe) == [12, 44]
+    # 10.3.3, 10.3.7, 10.3.13 e 10.3.16 (+1)
+    assert sorted(len(a.righe) for a in AGGIUNTE if a.righe) == [12, 45]
     assert nuove[f"- entity: {SEGNALE[segnale.OGGETTO_FINESTRA]}"] == 1
     assert nuove["title: Opzioni - Segnale Luminoso"] == 1
     assert nuove["<summary><b>23 Segnale Luminoso</b></summary>"] == 1
     assert [nuove[f"'{e}',"] for e in ENTITA_ELENCO_NUOVE] == [1] * 26
-    assert len(dopo) == len(prima) - 125 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 26 + 47 + 56
+    assert len(dopo) == len(prima) - 125 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 26 + 47 + 57
 
 
 def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:

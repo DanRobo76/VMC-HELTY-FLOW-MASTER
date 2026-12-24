@@ -87,7 +87,13 @@ MOTORE (sotto le costanti):
   (prima, con un gruppo di un'integrazione, solo al prossimo cambio di situazione). Dalla
   10.3.11 la fotografia di un gruppo ancora vuoto ha ``MEMBRI`` vuoto (alla fine ogni
   lampadina entrata torna com'era) e un gruppo di un'integrazione con lampadine disattivate
-  in Home Assistant torna prima tutto com'era, poi ogni lampadina (``_rimetti``).
+  in Home Assistant torna prima tutto com'era, poi ogni lampadina (``_rimetti``). Dalla
+  10.3.16 (verifica della Prova del 24-12-2026: un bridge Hue ha riacceso una lampadina viola
+  al 6 % 4 s dopo averla spenta) ogni chiamata alla lampadina parte dopo quelle del segnale
+  ancora in corso alla stessa lampadina (``_luce``: un battito in volo non arriva più dopo la
+  chiamata che la rimette com'era) e per ``VIGILANZA_SECONDI`` dopo la chiamata che la rimette
+  com'era (o la spegne) la lampadina che torna a un colore mandato dal segnale si rimette
+  com'era di nuovo, al massimo ``CORREZIONI_MAX`` volte (``_vigilata``).
 - Pausa: la lampadina spenta da altri mentre era accesa ferma il segnale senza rimetterla
   com'era, fino al prossimo cambio di situazione (o di interruttore, lampadina, fascia
   oraria). Dalla 10.3.1 una lampadina che torna (da non disponibile o sconosciuta, per
@@ -619,6 +625,11 @@ RICORDO_CHIAMATE_SECONDI = CONTEXT_RECENT_TIME_SECONDS
 """10.3.11: per quanto, dopo la sua fine, il segnale ricorda una sua chiamata alla lampadina
 (``SegnaleLuminoso._nostro``): Home Assistant dà agli stati che la lampadina scrive fino a 5 s
 dopo l'ultima chiamata il Context di quella chiamata (``CONTEXT_RECENT_TIME_SECONDS``)."""
+VIGILANZA_SECONDI = 15
+"""10.3.16 (verifica della Prova del 24-12-2026): per quanto, dopo la fine della chiamata che la
+rimette com'era (o la spegne), il segnale guarda ancora la lampadina: se torna a mostrare un
+colore che il segnale le aveva mandato (un battito arrivato dopo, o lo spegnimento perso: un
+bridge Hue l'ha detto 4 s dopo) la rimette com'era di nuovo (``SegnaleLuminoso._vigilata``)."""
 PIATTAFORMA_GRUPPI = "group"
 """10.3.11: la piattaforma dei gruppi di luci di Home Assistant (aiutante o YAML): Home
 Assistant manda comunque un comando al gruppo a ogni sua lampadina, una chiamata ciascuna
@@ -1300,6 +1311,34 @@ def come_mandata(
     )
 
 
+def mostra_il_colore(stato: State, dati: dict[str, Any], gamut: int | None = None) -> bool:
+    """10.3.16 (verifica della Prova del 24-12-2026): la lampadina ``stato`` mostra davvero il
+    colore che una chiamata del segnale (``dati``: ``rgb_color`` e ``brightness_pct``) le aveva
+    mandato: accesa, in un modo a colori, con la tinta e la luminosità scritte e vicine
+    (``colore_vicino``, del ``gamut`` ricordato o, in xy, come lo rende una lampadina Hue:
+    ``gamut_riconosciuto``; ``luce_vicina``, qualsiasi con una transizione: nel respiro la
+    luminosità è di passaggio). Più stretto di ``Chiamata.coerente`` (che vale anche per uno
+    stato a pezzi o con gli attributi di prima) e di ``come_mandata``: per ``_vigilata`` una
+    lampadina accesa dalla sua app senza colore o con i colori di prima non è un battito."""
+    colore, luminosita = dati.get(ATTR_RGB_COLOR), dati.get(ATTR_BRIGHTNESS_PCT)
+    attributi = stato.attributes
+    if (
+        colore is None
+        or luminosita is None
+        or stato.state != STATE_ON
+        or attributi.get(ATTR_COLOR_MODE) not in MODI_A_COLORI
+    ):
+        return False
+    tinta, luce = attributi.get(ATTR_HS_COLOR), attributi.get(ATTR_BRIGHTNESS)
+    if tinta is None or luce is None:
+        return False
+    in_xy = attributi[ATTR_COLOR_MODE] == ColorMode.XY
+    return (
+        colore_vicino(tinta, colore, gamut if in_xy else None, attributi.get(ATTR_XY_COLOR))
+        or (in_xy and gamut_riconosciuto(tinta, colore) is not None)
+    ) and (ATTR_TRANSITION in dati or luce_vicina(luce, luminosita))
+
+
 def gruppo_di_un_integrazione(hass: HomeAssistant, lampadina: str) -> bool:
     """10.3.11: il gruppo ``lampadina`` è di un'integrazione (Hue, ZHA, MQTT...): un comando al
     gruppo arriva al bridge come un solo messaggio per tutte le sue lampadine, anche per quelle
@@ -1444,6 +1483,8 @@ class Chiamata:
     dati: dict[str, Any]
     lampadine: frozenset[str]
     finita: float | None = None
+    compito: asyncio.Task[bool] | None = field(default=None, compare=False, repr=False)
+    """10.3.16: il task della chiamata (le chiamate dopo alla stessa lampadina lo aspettano)."""
 
     def coerente(
         self, vecchio: State | None, nuovo: State, gamut: int | None = None
@@ -1503,6 +1544,18 @@ class Chiamata:
             or (luce := cambiato(ATTR_BRIGHTNESS)) is None
             or luce_vicina(luce, self.dati[ATTR_BRIGHTNESS_PCT])
         )
+
+
+@dataclass
+class Vigilata:
+    """10.3.16: una lampadina appena rimessa com'era (o spenta) che il segnale guarda ancora
+    fino a ``scadenza`` (``VIGILANZA_SECONDI``): la sua fotografia, le chiamate con un colore
+    che le aveva mandato e quante volte l'ha già rimessa."""
+
+    foto: Fotografia
+    scadenza: float
+    chiamate: list[Chiamata]
+    volte: int = 0
 
 
 def _gia_mostrato(
@@ -1626,6 +1679,11 @@ class SegnaleLuminoso:
         Context delle ultime 50)."""
         self._in_corso: dict[str, list[Chiamata]] = {}
         """10.3.11: per lampadina (anche di un gruppo chiamato), le chiamate in corso."""
+        self._vigilate: dict[str, Vigilata] = {}
+        """10.3.16: le lampadine appena rimesse com'erano che il segnale guarda ancora."""
+        self._colori_mandati: dict[str, list[Chiamata]] = {}
+        """10.3.16: per lampadina, le chiamate con un colore che le aveva mandato, ricordate
+        quando parte la chiamata che la rimette com'era (per ``_vigilate``)."""
         self._coda = asyncio.Lock()
         self._avvisi: set[tuple[str, ...]] = set()
         self._ascoltatori: list[Callable[[Context | None], None]] = []
@@ -2185,7 +2243,7 @@ class SegnaleLuminoso:
         Assistant) decide come una lampadina sola; con il segnale in pausa una lampadina
         riaccesa da un battito partito prima si rispegne (``_riaccesa_in_pausa``)."""
         foto = self.fotografia
-        if nuovo is None:
+        if nuovo is None or self._vigilata(entity_id, nuovo):
             return
         if foto is None:
             self._riaccesa_in_pausa(entity_id, vecchio, nuovo)
@@ -2380,6 +2438,38 @@ class SegnaleLuminoso:
             and (lampadina == pausa[0] or lampadina in foglie(self.hass, pausa[0]))
         ):
             self._luce("turn_off", {ATTR_ENTITY_ID: lampadina})
+
+    @callback
+    def _vigilata(self, lampadina: str, nuovo: State) -> bool:
+        """10.3.16 (verifica della Prova del 24-12-2026): la lampadina ``lampadina`` appena
+        rimessa com'era (o spenta: ``_vigilate``, fino a ``VIGILANZA_SECONDI`` dopo) torna a
+        mostrare un colore che il segnale le aveva mandato (``mostra_il_colore``): un battito
+        arrivato dopo, o lo spegnimento perso (il bridge Hue l'ha detto 4 s dopo, senza
+        Context). Si rimette com'era di nuovo, al massimo ``CORREZIONI_MAX`` volte; True se è
+        partita. Prima restava del colore del battito (viola al 6 % dopo la Prova). Non più
+        dopo la scadenza, con un segnale o una Prova di questa VMC di nuovo sulla lampadina o
+        con la lampadina presa da un'altra VMC."""
+        if (vigilata := self._vigilate.get(lampadina)) is None:
+            return False
+        foto = self.fotografia
+        if (
+            self.hass.loop.time() > vigilata.scadenza
+            or self._prova is not None
+            or (foto is not None and lampadina in coperte(self.hass, foto[ATTR_ENTITY_ID]))
+            or self._altra_vmc(lampadina) is not None
+        ):
+            del self._vigilate[lampadina]
+            return False
+        gamut = self._gamut.get(lampadina)
+        if (
+            vigilata.volte >= CORREZIONI_MAX
+            or lampadina in self._in_corso
+            or not any(mostra_il_colore(nuovo, c.dati, gamut) for c in vigilata.chiamate)
+        ):
+            return False
+        vigilata.volte += 1
+        self._rimetti_una(vigilata.foto)
+        return True
 
     @callback
     def _gruppo_cambiato(self, lampadina: str) -> None:
@@ -3082,6 +3172,11 @@ class SegnaleLuminoso:
         lampadina = foto[ATTR_ENTITY_ID]
         self._rimettendo[lampadina] = self._rimettendo.get(lampadina, 0) + 1
         self._in_volo[lampadina] = foto
+        # 10.3.16: i colori che il segnale le aveva mandato (per ``_vigilata``)
+        self._colori_mandati[lampadina] = [
+            c for c in self._chiamate.values()
+            if lampadina in c.lampadine and ATTR_RGB_COLOR in c.dati
+        ] or self._colori_mandati.get(lampadina, [])
         self._luce(*ripristino(foto), foto)
 
     @callback
@@ -3132,12 +3227,22 @@ class SegnaleLuminoso:
         chiamata = Chiamata(
             servizio, dati, frozenset((lampadina, *foglie(self.hass, lampadina)))
         )
+        # 10.3.16: la chiamata parte dopo quelle del segnale ancora in corso alla stessa
+        # lampadina (anche a un suo gruppo): prima un battito ancora in volo poteva arrivare
+        # dopo la chiamata che rimette la lampadina com'era e lasciarla del colore del battito
+        prima = {
+            c.compito
+            for raggiunta in chiamata.lampadine
+            for c in self._in_corso.get(raggiunta, ())
+            if c.compito is not None and not c.compito.done()
+        }
         self._chiamate[contesto.id] = chiamata
         for raggiunta in chiamata.lampadine:
             self._in_corso.setdefault(raggiunta, []).append(chiamata)
-        return self.hass.async_create_task(
-            self._chiama(servizio, dati, contesto, foto), eager_start=False
+        chiamata.compito = self.hass.async_create_task(
+            self._chiama(servizio, dati, contesto, foto, prima), eager_start=False
         )
+        return chiamata.compito
 
     @callback
     def _finita(self, chiamata: Chiamata) -> None:
@@ -3155,6 +3260,7 @@ class SegnaleLuminoso:
         dati: dict[str, Any],
         contesto: Context,
         foto: Fotografia | None = None,
+        prima: set[asyncio.Task[bool]] | None = None,
     ) -> bool:
         """In un task suo (il ritmo resta puntuale), aspettando la risposta della lampadina
         (10.3.1: ``blocking``, così una lampadina che non risponde si vede e si riprova); un
@@ -3166,6 +3272,8 @@ class SegnaleLuminoso:
         gruppo, ognuna con la sua fine). 10.3.11: restituisce se la lampadina ha risposto
         (il recupero del ritmo, ``_ripeti``)."""
         try:
+            if prima:  # 10.3.16: dopo le chiamate in corso alla stessa lampadina
+                await asyncio.wait(prima, timeout=TEMPO_MASSIMO_SECONDI)
             async with asyncio.timeout(TEMPO_MASSIMO_SECONDI):
                 await self.hass.services.async_call(
                     DOMINIO_LUCE, servizio, dati, blocking=True, context=contesto
@@ -3195,6 +3303,7 @@ class SegnaleLuminoso:
             return riuscita
         lampadina = foto[ATTR_ENTITY_ID]
         self._in_volo.pop(lampadina, None)
+        mandati = self._colori_mandati.pop(lampadina, [])
         if not riuscita:
             self._non_riuscita(dati, foto)
             self._rilascia(lampadina)
@@ -3202,6 +3311,14 @@ class SegnaleLuminoso:
         if not (self._avviato or self._lasciata):
             self._rilascia(lampadina)  # la VMC si è fermata: la lascia subito
             return riuscita
+        if mandati:  # 10.3.16
+            vecchia = self._vigilate.get(lampadina)
+            self._vigilate[lampadina] = Vigilata(
+                foto,
+                self.hass.loop.time() + VIGILANZA_SECONDI,
+                mandati,
+                vecchia.volte if vecchia is not None and vecchia.foto == foto else 0,
+            )
         # rimessa com'era: ancora di questa VMC per RILASCIO_SECONDI
         annulla: CALLBACK_TYPE | None = None
 
