@@ -27,12 +27,12 @@ riepilogo» è rosso).
 | `modello.py` | il modello eseguibile del Foglio Logiche, usato da `valuta` |
 | `dominio_b.py`, `modello_b.py` | Classe B (due allerte sovrapposte, nessuna scelta, 529.956 casi): dominio e modello del Foglio (punti da decidere QB1-QB12 in `modello_b.DOMANDE`); `dominio.py` passa a loro i casi con id `B|...` |
 | `dominio_p.py`, `modello_p.py` | Classe P (punto 10, decisione 10: Velocità 0 nello stesso decimo di un comando del Lim. Δ PdR con gli Inquinanti in corso, 5.306 casi); agganci in `dominio.py` |
-| `dominio_c.py`, `modello_c.py` | Classe C (una allerta e due scelte, 624.640 casi): dominio e modello del Foglio (punti da decidere QC1-QC8 in `modello_c.DOMANDE`); agganci in `dominio.py` |
+| `dominio_c.py`, `modello_c.py` | Classe C (una allerta e due scelte, 624.640 casi del giro 6, più 1.873.920 del tratto CV (velocità delle scelte in 0..7) e 1.561.600 del tratto CS (s0 in {1, 2, 4, Iperventilazione, Notturna}) delle estensioni del 24-12-2026 = 4.060.160): dominio e modello del Foglio (punti da decidere QC1-QC8 in `modello_c.DOMANDE`); agganci in `dominio.py`, dove le classi CV e CS elencano solo i casi nuovi |
 | `dominio_d.py`, `modello_d.py` | Classe D (Free Cooling / Free Heating, righe 14-19 e Note 2-3, 400.040 casi): dominio e modello del Foglio (punti da decidere QD1-QD8 in `modello_d.DOMANDE`); agganci in `dominio.py` |
 | `dominio_e.py`, `modello_e.py` | Classe E (Calendario, giro 6: 2° Fascia di giovedì 23:55-23:57 o 23:58-23:59 a cavallo della mezzanotte, una allerta che la fascia attraversa all'inizio, alla fine, tutta o per niente, interruttore del Calendario ON/OFF, una scelta intorno ai comandi, spazzata dell'avvio dell'allerta a 0,1 s; 276.768 casi; punti da decidere QE2, QE3, QE4, QE6, QE7 in `modello_e`); agganci in `dominio.py`, orologio della classe con `dominio.orologio` |
 | `dominio_f.py`, `modello_f.py` | Classe F (Black-Out, Foglio A23 e A27: VMC OFF-Line per 10/30/60 s a ogni istante di 0,1 s di una allerta, oppure scelta prima del ripristino, 545.664 casi; punti da decidere QF1-QF6 in `modello_f.DOMANDE`); agganci in `dominio.py` |
 | `dominio_g.py`, `modello_g.py` | Classe G (interruttori delle funzioni, 433.846 casi: A27 «INTERRUTTORI», A21 N.B., voce 17, «SALVO INQUINANTI»; punti da decidere QG1-QG4 in `modello_g.DOMANDE`); agganci in `dominio.py` |
-| `dominio_q.py`, `modello_q.py` | Classe Q (giro 20: due allerte e una scelta durante la seconda, 17.472 casi, più 7.872 del punto prima2 del giro 22, 11.520 della sua finestra allargata nel giro 23, 95.648 della finestra continua del giro 24 e 61.760 del giro 26 (prima2 fino alla fine di A2, attesa dell'avvio di A1) = 194.272: la situazione di S1 della simulazione completa; regole cella per cella in `modello_q.REGOLE_Q`, punti da decidere QQ1-QQ5 in `modello_q.DOMANDE`); agganci in `dominio.py` |
+| `dominio_q.py`, `modello_q.py` | Classe Q (giro 20: due allerte e una scelta durante la seconda, 17.472 casi, più 7.872 del punto prima2 del giro 22, 11.520 della sua finestra allargata nel giro 23, 95.648 della finestra continua del giro 24 e 61.760 del giro 26 (prima2 fino alla fine di A2, attesa dell'avvio di A1) = 194.272, più 72.960 del tratto QA (tutta l'attesa dell'avvio di A1, estensioni del 24-12-2026) = 267.232: la situazione di S1 della simulazione completa; regole cella per cella in `modello_q.REGOLE_Q`, punti da decidere QQ1-QQ6 in `modello_q.DOMANDE`); agganci in `dominio.py`, dove la classe QA elenca solo i casi nuovi |
 | `modello_scelte.py` | le scelte sui punti da decidere delle classi B, P (`SCELTE`: QB12, QB7, QB5, QB10, QB11, QB9, QP, QP4) e C-G (QC1-QC8, QD1, QD2, QD4, QD6, QD7, QD8, QE2, QE3, QE4, QE6, QE7, QE8, QF1-QF6, QG1-QG4), in UN posto: lettera scelta, stato («proposta consigliata, Vuby non ha ancora risposto» o «deciso: punto N»), frase del Foglio, opzioni. Cambiare una scelta = cambiare la lettera (vedi `decisioni.md`, giri 5 e 7) |
 | `decisioni.md` | storia dei punti da decidere del modello (Q1-Q13) e delle decisioni prese, con la data |
 | `dominio_prova.py` | dominio di prova con la stessa interfaccia (classi `PROVA`, `ERRORI`, `RZD`): serve a provare l'infrastruttura |
@@ -79,7 +79,28 @@ punto «durante» fino alla memorizzazione + 4 s: Inquinanti 12 s, Lim. Δ PdR 8
 `C|<allerta>|s<s0>|a<avvio>|L<L>|<f1>|<c1>|<t1>|<f2>|<c2>|<t2>` (es. `C|DELTA|s0|a2|L3.7|card_u|3|14.5|press|0|18.0`),
 sottoclasse `C/<allerta>/<punto>`. Il modello (`modello_c.py`) controlla la velocità finale, la velocità 0,05 s prima
 del rientro quando le scelte sono finite e le scelte dall'App mai lette (meno della Classe A, che confronta ogni
-istante). Su GitHub: input `classi` = `C:20` (20 lotti di 31.232 casi) oppure `C:auto` (5 lotti di circa 125.000).
+istante). Fino al 23-12-2026 su GitHub: input `classi` = `C:20` (20 lotti di 31.232 casi) oppure `C:auto` (5 lotti di
+circa 125.000).
+
+Estensioni (10.3.15 tre scelte, 24-12-2026): dopo i 624.640 casi del giro 6 (indici e id che non cambiano: `dominio_c._TOT1`)
+vengono due tratti nuovi con gli stessi punti, le stesse seconde scelte, gli stessi tempi e lo stesso formato dell'id
+(`dominio_c.TRATTI`):
+
+- **CV** (tutte le velocità delle scelte): velocità (c1, c2) in 0..7 (0-4, 5 Iperventilazione, 6 Notturna, 7 Free
+  Cool./Heat. della VMC, scelta con le funzioni Free spente come in tutta la Classe C), solo le 48 coppie con almeno
+  una velocità fuori da {0, 1, 3, Notturna} (`dominio_c.COPPIE_CV`), s0 in {0, 3}: 2.440 x 2 x 2 x 4 x 48 =
+  **1.873.920** casi, indici della Classe C da 624.640 a 2.498.559, sottoclasse `CV/<allerta>/<punto>` (es.
+  `C|PDR|s3|a2|L0.5|press|7|32.0|card_u|5|48.1`, `CV/PDR/durante`);
+- **CS** (tutte le velocità di partenza): s0 in {1, 2, 4, Iperventilazione, Notturna} (`dominio_c.S0_CS`), velocità
+  delle scelte in {0, 1, 3, Notturna}: 2.440 x 5 x 2 x 4 x 16 = **1.561.600** casi, indici da 2.498.560 a 4.060.159,
+  sottoclasse `CS/<allerta>/<punto>` (es. `C|DELTA|s4|a2|L3.7|card_u|3|14.5|press|0|18.0`, `CS/DELTA/avvio+`).
+
+La Classe C intera ha **4.060.160** casi (`conta('C')`); le classi `CV` e `CS` del dominio elencano solo i casi nuovi
+(indici contati dall'inizio del tratto; `caso['n']` e `indice(id)` restano l'indice nella Classe C, `indice(id,
+'CV')` quello nella classe CV). Il modello è lo stesso: le celle C7-G13 hanno lo stesso testo per le velocità 1, 2, 3,
+4, Notturna e Iperventilazione (C 0, D 1, E e G la velocità in uso, F 0) e la velocità Free Cool./Heat. con le
+funzioni Free spente è la riga 14/17 «[MESE NON PROGRAMMATO]» (Note 2 e 3 «DIVERSAMENTE NON HA EFFETTO»: C14 0, D14 1,
+E14 e G14 la velocità Free, F14 0), una velocità come le altre.
 
 ### Classe D (Free Cool./Heat.)
 
@@ -191,6 +212,31 @@ coppie, 1.600 casi): il modello la legge come la Classe A, velocita' in uso all'
 indici dei 132.512 casi di prima non cambiano (`_TOT5`); totale **194.272** casi, 106 sottoclassi. Su GitHub: input
 `classi` = `Q:16` (sedici lotti di 12.142 casi, come i lotti di 12.046-12.047 del giro 24); controllo completo di
 tutte le classi: `A:40,B:16,C:20,D:14,E:10,F:20,G:15,P:1,Q:16` (152 lotti).
+
+Estensione QA (10.3.15 tre scelte, 24-12-2026): tutta l'attesa dell'avvio di A1. La scelta a ogni istante di 0,1 s da
+t1_on - 1,0 s (1 s prima che il sensore di A1 vada oltre soglia) a t1a - 1,1 s (`dominio_q._istanti_qa`; gli ultimi 10
+istanti, t1a - 1,0 .. t1a - 0,1 s, sono già i punti attesa1 / prima2_attesa1 del giro 26): Umidità sotto 280 istanti
+(9,0-36,9 s), Inquinanti CO₂ sotto 80 (9,0-16,9 s); con i tempi normali (6 coppie, id senza suffisso) e con quelli di
+prima2 (le 5 coppie di `_istanti_attesa1(tardi=True)`, id con `|prima2`); 32 combinazioni per coppia (s0, VMC, fonte,
+velocità). Conto: (4 x 280 + 2 x 80 + 3 x 280 + 2 x 80) x 32 = 2.280 x 32 = **72.960** casi, indici della Classe Q da
+194.272 (`_TOT8`: gli indici e gli id dei casi di prima non cambiano) a 267.231 (prima i 40.960 con i tempi normali,
+`_TOT9` = 235.232, poi i 32.000 con quelli di prima2). Sottoclassi `QA/<A1>+<A2>/prima1` (prima del sensore di A1),
+`QA/<A1>+<A2>/attesa1_resto` (dal sensore a t1a - 1,1 s) e, con i tempi di prima2, `QA/<A1>+<A2>/prima2_prima1` e
+`QA/<A1>+<A2>/prima2_attesa1_resto` (22 in tutto, es. `Q|UMID|DELTA|s3|a6|L0.5|press|0|20.0` in
+`QA/UMID+DELTA/attesa1_resto`). Il modello è lo stesso del punto attesa1 (regola `RQ_attesa1`: la scelta è la
+velocità in uso all'avvio di A1, A27 N.B., A21, E7-E13, G7-G13). La Classe Q intera ha **267.232** casi
+(`conta('Q')`, 128 sottoclassi); la classe `QA` del dominio elenca solo i casi nuovi (indici dall'inizio del tratto,
+`indice(id, 'QA')`).
+
+Su GitHub dopo le estensioni (il workflow accetta al massimo 256 lotti in una matrice, `matrice.MAX_LOTTI`):
+
+- Classe C intera: `C:65` (65 lotti di 62.464 casi: i lotti 0-9 sono i 624.640 casi del giro 6, 10-39 il tratto CV,
+  40-64 il tratto CS) oppure `C:130` (130 lotti di 31.232 casi, gli stessi intervalli di `C:20` nei lotti 0-19);
+- solo i casi nuovi: `CV:30,CS:25,QA:6` (61 lotti: CV e CS 62.464 casi per lotto, gli stessi casi dei lotti 10-64 di
+  `C:65`; QA 12.160) oppure `CV:60,CS:50` (31.232 casi per lotto, gli stessi casi dei lotti 20-129 di `C:130`);
+- Classe Q intera: `Q:22` (12.146-12.147 casi per lotto, come i lotti di `Q:16` del giro 26);
+- controllo completo di tutte le classi: `A:40,B:16,C:65,D:14,E:10,F:20,G:15,P:1,Q:22` = 203 lotti, **7.822.512** casi
+  (4.314.032 di prima + 3.508.480 delle estensioni; con `C:130` sarebbero 268 lotti, troppi per una matrice).
 
 ### Scelte sui punti da decidere (giro 5)
 
@@ -326,6 +372,11 @@ Conti per domanda (giro 12, misure del 22-12-2026, 60 casi per lotto con 1 proce
 in `conti.json` = tempo della rivalutazione con le altre lettere per caso: Classe F 0,0014 s (con la memoria delle
 alternative di `modello_f.valuta`; senza era 0,072 s, +12-15 % del lotto), Classe D 0,025 s (circa +5 %), Classe C
 0,00003 s; la CPU per caso con e senza i conti resta nel rumore del carico (F 0,360 s con, 0,398 s senza).
+
+Estensioni (misure del 24-12-2026, campioni sparsi con il dominio di campione del giro «estensioni», un caso ogni K su
+tutta la classe, `nice -n 5`, 2 processi, carico 1-2): CV 3.057 casi (un caso ogni 613) in 393 s, 7,77 casi/s, 0,256 s
+di CPU per caso; CS 2.021 casi (uno ogni 773) in 230 s, 8,77 casi/s, 0,227 s; QA 18.240 casi (uno ogni 4) in 2.896 s,
+6,09-6,64 casi/s, 0,30-0,33 s. Tutti giusti.
 
 Più l'avvio di ogni lotto: configurazione 2-4 s, avvio e riscaldamento di Home Assistant 5-9 s (su GitHub anche
 l'installazione dei pacchetti, 1-3 minuti con la cache di pip).
