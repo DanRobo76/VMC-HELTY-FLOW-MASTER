@@ -52,7 +52,7 @@ def test_domande_nuove_del_giro_t1():
     proposte = {'QC10': 'A', 'QC11': 'C', 'QC12': 'A', 'QC13': 'B'}
     for q, x in proposte.items():
         s = S.SCELTE[q]
-        assert q in MC.DOMANDE and s['scelta'] == x and s['stato'] == S.PROPOSTA, q
+        assert q in MC.DOMANDE and s['scelta'] == x and s['stato'] == S.DECISO_24_12, q
         assert x in s['opzioni'] and s['principale'] in s['opzioni'] and '«' in s['frase'], q
     # etichette: la lettura respinta dalla proposta nomina la domanda
     assert S.giudica(['QC10']) == ([], [('QC10', 'B')]) and S.giudica([S.lettura('QC10', 'A')]) == ([], [])

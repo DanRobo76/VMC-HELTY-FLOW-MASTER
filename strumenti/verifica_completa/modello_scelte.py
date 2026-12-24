@@ -98,6 +98,9 @@ def deciso(punto):
 DECISO_22_12 = 'deciso: Vuby ha approvato la proposta il 22-12-2026 (scheda dei 6 punti nuovi)'
 DECISO_23_12 = 'deciso: Vuby ha approvato la proposta il 23-12-2026 (documento delle 39 domande)'
 DECISO_QQ6 = 'deciso: Vuby ha approvato la proposta C il 23-12-2026 alle 17:14:55Z (scheda della domanda QQ6)'
+# 24-12-2026 alle 17:54:48Z la scheda «Approvi le proposte per le 4 domande nuove sul Foglio?» (QC10 A, QC11 C, QC12 A, QC13 B
+# del giro «tre scelte», documento https://claude.ai/artifact/NsM4wsoQ7ofdmUdoWV5WyJ): «Sì, tutte le proposte».
+DECISO_24_12 = 'deciso: Vuby ha approvato la proposta il 24-12-2026 (documento delle 4 domande delle tre scelte)'
 
 
 SCELTE = {
@@ -642,7 +645,7 @@ SCELTE = {
               'L\'ALLERTA: HOME ASSISTANT NON PUO\' SAPERE SE E\' STATA SCELTA PRIMA O DOPO LO SCADERE»'),
     # ------------------------------------------------------------------ giro «tre scelte» (Classe T, 24-12-2026)
     'QC10': dict(
-        scelta='A', stato=PROPOSTA, principale='B', etichette={'QC10': 'B'},
+        scelta='A', stato=DECISO_24_12, principale='B', etichette={'QC10': 'B'},
         motivo='giro T1 (rapporti g1-inq gruppo A e g1-umid Q3): tasto della Velocita\' 0 con la VMC gia\' ferma che '
                'aspetta il riavvio (Inquinanti 8 s, Umidita\' partita da 0 4 s), es. T|CO2|s0|a2|L0.5|card_u|0|24.0|'
                'card_u|0|28.4|card_u|1|35.7: il codice conta il riavvio dalla prima Velocita\' 0 (la lettura resta '
@@ -653,7 +656,7 @@ SCELTE = {
         frase='F6 / A21 / A27 «UNA VELOCITA\' 0 SCELTA DI NUOVO CON LA VMC GIA\' FERMA, PRIMA DEL RIAVVIO, NON CAMBIA '
               'NULLA: IL RIAVVIO SI CONTA DALLA PRIMA VELOCITA\' 0»'),
     'QC11': dict(
-        scelta='C', stato=PROPOSTA, principale='A', etichette={'QC11': 'C'},
+        scelta='C', stato=DECISO_24_12, principale='A', etichette={'QC11': 'C'},
         motivo='giro T1 (rapporto g1-inq gruppo E2): scelta dall\'App con la stessa velocita\' di un comando '
                'dell\'automazione mandato prima di un\'altra scelta dall\'App, letta poco dopo, senza tasti in mezzo '
                '(es. T|CO2|s0|a2|L0.5|press|0|24.0|press|6|36.0|press|1|37.5): Home Assistant vede le stesse letture '
@@ -666,7 +669,7 @@ SCELTE = {
               'PRIMA DI UN\'ALTRA SCELTA DALL\'APP PUO\' ESSERE PRESA PER L\'ARRIVO DI QUEL COMANDO: PUO\' RESTARE LA '
               'SCELTA O ESSERE RIMANDATA LA SCELTA DI PRIMA»'),
     'QC12': dict(
-        scelta='A', stato=PROPOSTA, principale='A', etichette={'QC12': 'B'},
+        scelta='A', stato=DECISO_24_12, principale='A', etichette={'QC12': 'B'},
         motivo='giro T1 (rapporto g1-inq gruppo B): Inquinanti partiti da 0, Velocita\' 1 cambiata (QC6 A) e poi un '
                'tasto della Velocita\' 1 con la VMC gia\' a 1 (es. T|CO2|s0|a2|L0.5|card_u|3|24.0|card_u|1|28.7|'
                'card_u|1|34.9): il codice guarda solo l\'ultima scelta e finisce a 0; con la seconda Velocita\' 1 '
@@ -677,7 +680,7 @@ SCELTE = {
         frase='E6 «SCEGLIERE VELOCITA\' 1 CON LA VMC GIA\' A VELOCITA\' 1 PER UNA VELOCITA\' 1 CAMBIATA SCELTA POCO PRIMA '
               'NON CAMBIA NULLA: QUELLA VIENE MEMORIZZATA LO STESSO E MANTENUTA ANCHE A FINE ALLERTA»'),
     'QC13': dict(
-        scelta='B', stato=PROPOSTA, principale='A', etichette={'QC13': 'B'},
+        scelta='B', stato=DECISO_24_12, principale='A', etichette={'QC13': 'B'},
         motivo='giro T1 (rapporto g1-umid gruppo C3): scelta dall\'App uguale a un tasto della finestra Telecomando '
                'ancora in viaggio, letta prima che il tasto arrivi, con il tempo di risposta della VMC non ancora noto: '
                'Home Assistant vede le stesse letture dell\'arrivo del tasto. Il codice la perde (resta il tasto '
