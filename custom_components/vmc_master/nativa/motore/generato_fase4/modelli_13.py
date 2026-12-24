@@ -9,7 +9,7 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
-def m1455(c, V):
+def m1458(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_spia_free_cooling = V.get('spia_free_cooling', J.MANCANTE)
     v_spia_free_heating = V.get('spia_free_heating', J.MANCANTE)
@@ -164,7 +164,7 @@ def m1455(c, V):
     return ''.join(_o)
 
 
-def m1456(c, V):
+def m1459(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_avviso_disabilitato = V.get('avviso_disabilitato', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -185,7 +185,7 @@ def m1456(c, V):
     return ''.join(_o)
 
 
-def m1457(c, V):
+def m1460(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_valore_minimo_temp_esterna = V.get('valore_minimo_temp_esterna', J.MANCANTE)
     v_valore_minimo_temp_interna = V.get('valore_minimo_temp_interna', J.MANCANTE)
@@ -221,7 +221,7 @@ def m1457(c, V):
     return ''.join(_o)
 
 
-def m1458(c, V):
+def m1461(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_stati = J.MANCANTE
     _o = []
@@ -239,7 +239,7 @@ def m1458(c, V):
     return ''.join(_o)
 
 
-def m1459(c, V):
+def m1462(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_umidità = V.get('umidità', J.MANCANTE)
     v_umidità_non_calcolabile = V.get('umidità_non_calcolabile', J.MANCANTE)
@@ -296,7 +296,7 @@ def m1459(c, V):
     return ''.join(_o)
 
 
-def m1460(c, V):
+def m1463(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_monitoraggio = V.get('monitoraggio', J.MANCANTE)
     v_spia_avvisi = V.get('spia_avvisi', J.MANCANTE)
@@ -322,7 +322,7 @@ def m1460(c, V):
     return ''.join(_o)
 
 
-def m1461(c, V):
+def m1464(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -355,7 +355,7 @@ def m1461(c, V):
     return ''.join(_o)
 
 
-def m1462(c, V):
+def m1465(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -388,7 +388,7 @@ def m1462(c, V):
     return ''.join(_o)
 
 
-def m1463(c, V):
+def m1466(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -421,7 +421,7 @@ def m1463(c, V):
     return ''.join(_o)
 
 
-def m1464(c, V):
+def m1467(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -454,7 +454,7 @@ def m1464(c, V):
     return ''.join(_o)
 
 
-def m1465(c, V):
+def m1468(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_weekday = V.get('weekday', J.MANCANTE)
     v_stati = J.MANCANTE
@@ -487,7 +487,7 @@ def m1465(c, V):
     return ''.join(_o)
 
 
-def m1466(c, V):
+def m1469(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_input1 = V.get('input1', J.MANCANTE)
     v_input2 = V.get('input2', J.MANCANTE)
@@ -672,7 +672,7 @@ def m1466(c, V):
     return ''.join(_o)
 
 
-def m1467(c, V):
+def m1470(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_input1_freeheating = V.get('input1_freeheating', J.MANCANTE)
     v_input2_freeheating = V.get('input2_freeheating', J.MANCANTE)
@@ -787,7 +787,7 @@ def m1467(c, V):
     return ''.join(_o)
 
 
-def m1468(c, V):
+def m1471(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_input1_freecooling = V.get('input1_freecooling', J.MANCANTE)
     v_input2_freecooling = V.get('input2_freecooling', J.MANCANTE)
@@ -902,7 +902,7 @@ def m1468(c, V):
     return ''.join(_o)
 
 
-def m1469(c, V):
+def m1472(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_input1 = V.get('input1', J.MANCANTE)
     v_input2 = V.get('input2', J.MANCANTE)
@@ -939,42 +939,42 @@ def m1469(c, V):
     return ''.join(_o)
 
 
-def m1470(c, V):
+def m1473(c, V):
     # {{ states('input_select.vmc_master_speed_1_fascia_calendario') | default('') }}
     _o = []
     _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_speed_1_fascia_calendario')), '')))
     return ''.join(_o)
 
 
-def m1471(c, V):
+def m1474(c, V):
     # {{ states('input_select.vmc_master_speed_2_fascia_calendario') | default('') }}
     _o = []
     _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_speed_2_fascia_calendario')), '')))
     return ''.join(_o)
 
 
-def m1472(c, V):
+def m1475(c, V):
     # {{ states('input_select.vmc_master_mese_1_fascia_freeheating') | default('') }}
     _o = []
     _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_mese_1_fascia_freeheating')), '')))
     return ''.join(_o)
 
 
-def m1473(c, V):
+def m1476(c, V):
     # {{ states('input_select.vmc_master_mese_2_fascia_freeheating') | default('') }}
     _o = []
     _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_mese_2_fascia_freeheating')), '')))
     return ''.join(_o)
 
 
-def m1474(c, V):
+def m1477(c, V):
     # {{ states('input_select.vmc_master_mese_1_fascia_freecooling') | default('') }}
     _o = []
     _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_mese_1_fascia_freecooling')), '')))
     return ''.join(_o)
 
 
-def m1475(c, V):
+def m1478(c, V):
     # {{ states('input_select.vmc_master_mese_2_fascia_freecooling') | default('') }}
     _o = []
     _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_mese_2_fascia_freecooling')), '')))
