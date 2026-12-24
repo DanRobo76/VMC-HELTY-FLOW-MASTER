@@ -148,10 +148,13 @@ async def test_controllo_comando_in_viaggio_letto_dopo_la_latenza(hass: HomeAssi
 
 
 async def test_controllo_tasto_in_viaggio_letto_presto(hass: HomeAssistant) -> None:
-    """Un tasto della finestra Telecomando in viaggio (non un comando dell'automazione) letto presto resta eseguito come
-    prima (regole R2 del Registro della 10.3.14)."""
+    """Tre scelte T1 (f3, gruppo C1 di g1-umid): anche un tasto della finestra Telecomando in viaggio letto prima della
+    latenza meno 1 secondo resta in viaggio, come un comando dell'automazione: la lettura è una scelta dall'App uguale al
+    tasto, che può andare persa (QC13 B). Prima (giro 7) il tasto restava eseguito e la lettura lo toglieva dal viaggio
+    con quelli mandati prima."""
     variabili = _registro_lettura(hass, 3, 1.0, tasto=True)
-    assert int(variabili["spiegata"]) == 0
+    assert int(variabili["spiegata"]) == -1
+    assert not _vero(hass, _condizione_scelta_dall_app(), variabili)
 
 
 async def test_controllo_altra_velocita_letta_e_una_scelta(hass: HomeAssistant) -> None:

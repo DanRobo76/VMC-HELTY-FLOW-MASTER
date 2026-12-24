@@ -285,7 +285,9 @@ async def test_coda_comandi_e_tasti_in_ordine_poi_eseguiti(hass: HomeAssistant, 
     dopo = _sequenza(hass, freezer, [("lettura", 0.0, 2), ("comando", 1.0, 0), ("tasto", 2.0, 4), ("comando", 3.0, 1),
                                      ("lettura", 4.5, 4)])
     assert dopo[3][IN_VIAGGIO] == f"|0@{INIZIO + 1}|4@{INIZIO + 2}|1@{INIZIO + 3}"
-    assert dopo[4][IN_VIAGGIO] == f"2.5|1@{INIZIO + 3}"
+    # tre scelte T1 (f3, gruppo E di g1-umid): la latenza misurata sul tasto (l'ultima scelta) senza una latenza già
+    # nota si scrive con la «t» in fondo (può essere una scelta dall'App uguale al tasto: la regola R3 non vale); prima «2.5»
+    assert dopo[4][IN_VIAGGIO] == f"2.5t|1@{INIZIO + 3}"
     # stesso decimo di secondo dell'invio: niente tolto, latenza uguale
     dopo = _sequenza(hass, freezer, [("lettura", 0.0, 2), ("comando", 1.0, 0), ("comando", 3.0, 1),
                                      ("lettura", 3.04, 1)])

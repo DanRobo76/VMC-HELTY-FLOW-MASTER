@@ -569,7 +569,12 @@ def _variabili_registro(hass: HomeAssistant, trigger: dict, letture: list[float]
     # 10.3.15 giro 7 (G1b): ``troppo_presto`` (comandi e tasti in viaggio letti prima della latenza meno 1 secondo, che
     # non spiegano la lettura) serve a ``spiegata``; 10.3.15 giro 9 (G1b «App, App»): ``arrivo_comando_gia_letto``
     # (lettura della velocità di un comando dell'automazione già letto, dopo un'altra scelta: arrivo del comando)
-    for nome in ("latenza", "in_viaggio", "troppo_presto", "spiegata", "tasto_non_eseguito", "arrivo_comando_gia_letto"):
+    # tre scelte T1 (f3, gruppo E di g1-umid): ``latenza_su_tasto`` (latenza misurata su un tasto senza una già nota);
+    # tre scelte T1 (f3, gruppo B di g1-inq): ``tasto_ripetuto`` (tasto con la velocità dell'ultima scelta che non l'ha
+    # cambiata, ancora in viaggio), che serve a ``tasto_non_eseguito``
+    for nome in ("latenza", "latenza_su_tasto", "in_viaggio", "troppo_presto", "spiegata", "tasto_ripetuto",
+                 "tasto_non_eseguito",
+                 "arrivo_comando_gia_letto"):
         if nome not in _registro()["variables"]:
             continue
         testo = _registro()["variables"][nome]

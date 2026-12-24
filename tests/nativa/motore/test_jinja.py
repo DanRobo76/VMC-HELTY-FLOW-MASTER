@@ -1380,6 +1380,8 @@ METODI = [
     ("x.isdigit()", lambda x: jinja.chiama(jinja.attributo(x, "isdigit"))),
     ("x.upper()", lambda x: jinja.chiama(jinja.attributo(x, "upper"))),
     ("x.strip()", lambda x: jinja.chiama(jinja.attributo(x, "strip"))),
+    # tre scelte T1 (f3, gruppo E): la latenza dei comandi in viaggio si legge senza la «t» in fondo (``.rstrip('t')``)
+    ("x.rstrip('t')", lambda x: jinja.chiama(jinja.attributo(x, "rstrip"), "t")),
     ("x.find('a')", lambda x: jinja.chiama(jinja.attributo(x, "find"), "a")),
     (
         "x.join(['a', 'b'])",

@@ -96,6 +96,10 @@ def _tasto_prima(hass: HomeAssistant, prima: str, adesso: str, letture: dict[int
     nuovo = stato(adesso)
     valori = {"trigger": {"from_state": _Stato(stato(prima)), "to_state": _Stato(nuovo)},
               "codice": nuovo.split("|")[0], "ts_scelta": float(nuovo.split("|")[1])}
+    if "invio_tasto_ripetuto" in variabili:
+        # tre scelte T1 (f3, gruppo B): invio del tasto ripetuto con la velocità della scelta di prima ancora in viaggio
+        # (qui nessuno: 0), che serve a ``tasto_prima_in_viaggio``
+        valori["invio_tasto_ripetuto"] = _rendi(hass, variabili["invio_tasto_ripetuto"], valori).strip()
     return int(_rendi(hass, variabili["tasto_prima_in_viaggio"], valori).strip())
 
 

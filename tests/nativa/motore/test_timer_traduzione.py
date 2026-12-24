@@ -135,11 +135,17 @@ from .traduci_jinja import NonTraducibile
 # 10.3.15 giro 25 (g25-d): + 1 da m0431, la condizione del passo nuovo del Rimando della Scelta (Velocità 1 scelta
 # prima dell'inizio del Δ Temp.: legge l'istante di inizio della spia del Δ Temp.), che è instradata anche lei: gli
 # instradati da m0432 si spostano di 1; 20 modelli instradati (gli altri 19 con gli stessi testi).
+# Unione del giro «tre scelte» T1: + 4 e + 1 di f3 (Registro e Rimando, prima di m0423 e di m0469) e + 1 di f1 (fine
+# degli Inquinanti, m0807 della base): gli instradati da m0423 si spostano di 4, da m0469 di 5, da m0807 di 6.
 # Tre scelte T1 (f1): + 1 da m0807 (la variabile «velocita_1_cambiata_non_memorizzata» della fine degli Inquinanti, non
 # instradata: legge solo entità con il nome scritto): gli instradati da m0906 si spostano di 1; stessi 20 modelli
 # instradati (stessi testi, verificato con la traduzione).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0423", "m0431", "m0433", "m0437", "m0438", "m0443", "m0445",
-              "m0447", "m0469", "m0486", "m0688", "m0690", "m0907", "m1068", "m1072", "m1252"]
+# Tre scelte T1 (f3): + 4 nel Registro Comandi e Scelte (le variabili «latenza_su_tasto», «tasto_ripetuto» e
+# «tasto_gia_scelto» e la condizione del comando senza utente) e + 1 nel Rimando della Scelta (la variabile
+# «invio_tasto_ripetuto», prima di m0469): gli instradati da m0423 si spostano di 4, quelli da m0469 di 5; stessi 20
+# modelli instradati (lista presa dalla traduzione con timer_motore).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0427", "m0435", "m0437", "m0441", "m0442", "m0447", "m0449",
+              "m0451", "m0474", "m0491", "m0693", "m0695", "m0912", "m1073", "m1077", "m1257"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

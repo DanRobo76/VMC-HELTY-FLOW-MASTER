@@ -66,6 +66,9 @@ def _caso(hass: HomeAssistant, tasto: int, invio_tasto: float, scelta: int, lett
     valori = {"trigger": trigger, "codice": f"0000{scelta}", "indice": scelta, "ts_scelta": ts,
               "tasto_prima_in_viaggio": str(tasto), "in_viaggio": in_viaggio or [], "pari_alla_scelta": [],
               "nuovi": [], "nuovi_in_viaggio": [], "repeat": {"index": giro}}
+    # tre scelte T1 (f3, gruppo B): ``invio_tasto_ripetuto`` (variabile del Rimando: invio del tasto ripetuto con la
+    # velocità della scelta di prima ancora in viaggio; qui nessuno: 0) serve a ``invio_tasto_di_prima``
+    valori["invio_tasto_ripetuto"] = float(_rendi(hass, _rimando()["variables"]["invio_tasto_ripetuto"], valori).strip())
     alla_scelta = _variabili_della_scelta()
     for nome in ("invio_in_viaggio", "invio_tasto_di_prima"):
         if nome in alla_scelta:
@@ -122,6 +125,9 @@ async def test_controllo_senza_tasto_di_prima(hass: HomeAssistant) -> None:
     valori = {"trigger": {"from_state": _Stato(f"00001|{ts - 10:.1f}|lettura"), "to_state": _Stato(f"00001|{ts:.1f}|lettura")},
               "codice": "00001", "indice": 1, "ts_scelta": ts, "tasto_prima_in_viaggio": "-1", "in_viaggio": [0],
               "pari_alla_scelta": [], "nuovi": [], "nuovi_in_viaggio": [], "repeat": {"index": 5}}
+    # tre scelte T1 (f3, gruppo B): ``invio_tasto_ripetuto`` (variabile del Rimando: invio del tasto ripetuto con la
+    # velocità della scelta di prima ancora in viaggio; qui nessuno: 0) serve a ``invio_tasto_di_prima``
+    valori["invio_tasto_ripetuto"] = float(_rendi(hass, _rimando()["variables"]["invio_tasto_ripetuto"], valori).strip())
     alla_scelta = _variabili_della_scelta()
     for nome in ("invio_in_viaggio", "invio_tasto_di_prima"):
         if nome in alla_scelta:
