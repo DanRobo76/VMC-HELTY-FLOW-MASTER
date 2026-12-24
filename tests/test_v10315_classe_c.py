@@ -2,9 +2,13 @@
 
 Conto esatto, id avanti e indietro, agganci in dominio.py (Classe A invariata), scenario, e le regole del modello
 (modello_c.py) su grezzi costruiti a mano, ognuna con la sua cella del Foglio Logiche (Versione del 16-12-2026).
+Estensioni (10.3.15 tre scelte, 24-12-2026): tratti CV (velocita' delle scelte in 0..7) e CS (s0 in {1, 2, 4, 5, 6})
+dopo i 624.640 casi del giro 6, classi CV e CS del dominio: conti, id unici, indice(caso(i)) == i, indici vecchi
+invariati (impronta degli id del giro 6).
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import random
 import sys
@@ -20,8 +24,8 @@ import modello_c as MC  # noqa: E402
 
 # --------------------------------------------------------------------------------------------- dominio
 def test_conto_esatto():
-    assert C.conta() == 624_640
-    assert D.conta('C') == 624_640
+    assert C.conta('C') == C._TOT1 == 624_640      # giro 6; con le estensioni la Classe C ha 4.060.160 casi
+    assert C.conta() == D.conta('C') == 4_060_160
     somma_d = {A: sum(len(ds) for _, _, ds in C.punti(A)) for A in C.ALLERTE}
     assert somma_d == {'CONG': 400, 'DELTA': 480, 'CO2': 520, 'PDR': 560, 'UMID': 480}
     assert sum(somma_d.values()) * len(C.S0) * len(C.LAT) * len(C.COPPIE_FONTI) * len(C.COPPIE_VEL) == 624_640
@@ -37,7 +41,8 @@ def test_conto_esatto():
 
 def test_id_avanti_e_indietro():
     n = C.conta()
-    idx = [0, 1, 79, 80, 1279, 1280, 312_319, 312_320, n - 1] + random.Random(20261217).sample(range(n), 500)
+    idx = [0, 1, 79, 80, 1279, 1280, 312_319, 312_320, C._TOT1 - 1, C._TOT1, C._TOT2 - 1, C._TOT2, n - 1] + \
+        random.Random(20261217).sample(range(n), 500)
     for i in idx:
         c = C.caso(i)
         assert c['n'] == i
@@ -45,7 +50,7 @@ def test_id_avanti_e_indietro():
         assert D.indice(c['id']) == i
         assert D.caso_da_id(c['id']) == c
     assert C.caso(0)['id'] == 'C|CONG|s0|a2|L0.5|card_u|0|9.0|card_u|0|9.1'
-    assert C.caso(n - 1)['id'] == 'C|UMID|s3|a6|L3.7|press|6|86.5|press|6|94.5'
+    assert C.caso(C._TOT1 - 1)['id'] == 'C|UMID|s3|a6|L3.7|press|6|86.5|press|6|94.5'
     with pytest.raises(KeyError):
         C.indice('C|CONG|s0|a2|L0.5|card_u|0|9.0|card_u|0|17.1')     # d = 8,1 s: fuori dal dominio
     with pytest.raises(KeyError):
@@ -74,6 +79,83 @@ def test_punti_e_sottoclassi():
     assert dict((p, ds) for p, _, ds in C.punti('CO2'))['durante'][-1] == 12.0
     c = D.caso_da_id('C|PDR|s3|a2|L3.7|press|1|32.0|card_u|0|48.1')
     assert D.sottoclasse(c) == 'C/PDR/durante'
+
+
+def test_estensioni_conti():
+    """Estensioni (24-12-2026): CV = 48 coppie con almeno una velocita' fuori da {0, 1, 3, 6}, s0 in {0, 3};
+    CS = s0 in {1, 2, 4, 5, 6}, le 16 coppie di prima. Conti esatti con la formula dell'incarico."""
+    assert len(C.COPPIE_CV) == 48 and not set(C.COPPIE_CV) & set(C.COPPIE_VEL)
+    assert set(C.COPPIE_CV) | set(C.COPPIE_VEL) == {(a, b) for a in range(8) for b in range(8)}
+    assert C.conta('CV') == D.conta('CV') == 2_440 * 2 * 2 * 4 * 48 == 1_873_920
+    assert C.conta('CS') == D.conta('CS') == 2_440 * 5 * 2 * 4 * 16 == 1_561_600
+    assert C.conta() == 624_640 + 1_873_920 + 1_561_600
+    assert C.TRATTI == {'C': (0, 624_640), 'CV': (624_640, 2_498_560), 'CS': (2_498_560, 4_060_160)}
+    assert D.CLASSI['CV'] == C.DESCRIZIONE_CV and D.CLASSI['CS'] == C.DESCRIZIONE_CS
+    # le altre classi non cambiano
+    assert (D.conta('A'), D.conta('B'), D.conta('D'), D.conta('P')) == (1_303_540, 529_956, 400_040, 5_306)
+
+
+def test_estensioni_indici_vecchi_invariati():
+    """Gli id dei 624.640 casi del giro 6 negli stessi indici: impronta della lista degli id calcolata con dominio_c.py
+    di 86cdc09 (prima delle estensioni), e i casi uguali a quelli dell'elenco della Classe C."""
+    h = hashlib.sha256()
+    for c in C.elenca(0, C._TOT1):
+        h.update(c['id'].encode() + b'\n')
+    assert h.hexdigest() == '1f5562ae9beb8411c60b620dfc2f6bcc21ce6e804a554fd81505ac5972b8fead'
+    assert {C.sottoclasse(C.caso(i)) for i in range(0, C._TOT1, 997)} <= \
+        {f'C/{A}/{p}' for A in C.ALLERTE for p in C.PUNTI}
+
+
+def test_estensioni_id_unici_e_indici():
+    n = C.conta()
+    ids = set()
+    for c in C.elenca(C._TOT1):
+        ids.add(c['id'])
+    assert len(ids) == n - C._TOT1
+    r = random.Random(20261224)
+    for k in ('CV', 'CS'):
+        da, a = C.TRATTI[k]
+        for j in [0, 1, a - da - 1] + r.sample(range(a - da), 800):
+            c = C.caso(da + j)
+            assert c['n'] == da + j and C.indice(c['id']) == da + j and D.indice(c['id']) == da + j
+            assert D.indice(c['id'], k) == j and D.caso_da_id(c['id'], k) == c == D.caso_da_id(c['id'])
+            assert C.tratto_di(c) == k and D.sottoclasse(c) == f"{k}/{c['A']}/{c['punto']}"
+            assert c['classe'] == 'C'
+            if k == 'CV':
+                assert c['s0'] in C.S0 and (c['c'], c['c2']) in C.COPPIE_CV
+            else:
+                assert c['s0'] in C.S0_CS and (c['c'], c['c2']) in C.COPPIE_VEL
+        assert [c['id'] for c in D.elenca(k, 5, 8)] == [C.caso(da + j)['id'] for j in (5, 6, 7)]
+        assert len(list(D.elenca(k, a - da - 3))) == 3
+    assert C.caso(624_640)['id'] == 'C|CONG|s0|a2|L0.5|card_u|0|9.0|card_u|2|9.1'
+    assert C.caso(2_498_559)['id'] == 'C|UMID|s3|a6|L3.7|press|7|86.5|press|7|94.5'
+    assert C.caso(2_498_560)['id'] == 'C|CONG|s1|a2|L0.5|card_u|0|9.0|card_u|0|9.1'
+    assert C.caso(n - 1)['id'] == 'C|UMID|s6|a6|L3.7|press|6|86.5|press|6|94.5'
+    # un caso del giro 6 non e' di CV ne' di CS; s0 fuori da {0, 3} con una velocita' nuova: fuori dal dominio
+    vecchio = 'C|DELTA|s0|a2|L3.7|card_u|3|14.5|press|0|18.0'
+    for k in ('CV', 'CS'):
+        with pytest.raises(KeyError):
+            D.indice(vecchio, k)
+    with pytest.raises(KeyError):
+        C.indice('C|DELTA|s4|a2|L3.7|card_u|7|14.5|press|0|18.0')
+    with pytest.raises(KeyError):
+        C.indice('C|DELTA|s0|a2|L3.7|card_u|8|14.5|press|0|18.0')
+    c = D.caso_da_id('C|DELTA|s4|a2|L3.7|card_u|3|14.5|press|0|18.0')
+    assert D.sottoclasse(c) == 'CS/DELTA/avvio+' and D.indice(c['id'], 'CS') == c['n'] - C._TOT2
+    c = D.caso_da_id('C|PDR|s3|a2|L0.5|press|7|32.0|card_u|5|48.1')
+    assert D.sottoclasse(c) == 'CV/PDR/durante' and C._TOT1 <= c['n'] < C._TOT2
+
+
+def test_estensioni_scenario():
+    """Scenario dei casi nuovi: velocita' 7 della finestra Telecomando (shell_command della Free Cooling) o dell'App,
+    s0 nuovo nel setup."""
+    c = D.caso_da_id('C|UMID|s0|a6|L3.7|card_u|7|44.0|press|5|48.5')
+    sc = D.scenario(c)
+    assert sc['timeline'] == [[10.0, ['env', {'ui': 80.0}]], [44.0, ['card_u', 7]], [48.5, ['press', 5]],
+                              [58.0, ['env', {'ui': 50.0}]]]
+    assert sc['setup'][-1] == ['press', 0]
+    c = D.caso_da_id('C|CO2|s5|a2|L0.5|press|1|50.5|card_u|6|58.5')
+    assert D.scenario(c)['setup'][-1] == ['press', 5] and D.scenario(c)['end'] == round(58.5 + 12.0 + 25.0, 1)
 
 
 def test_scenario():

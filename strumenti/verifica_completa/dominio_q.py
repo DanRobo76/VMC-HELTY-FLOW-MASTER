@@ -89,6 +89,18 @@ Giro 26 (agente g26-m; rapporto g24-m par. 9 punto 3, rapporto g25-d par. 7 punt
 Gli indici dei 132.512 casi di prima non cambiano (_TOT5): dopo vengono i 58.240 (_TOT6 = 190.752), i 1.920 attesa1
 (_TOT7 = 192.672) e i 1.600 prima2_attesa1. Totale 194.272, 106 sottoclassi.
 
+Estensione QA (10.3.15 tre scelte, giro «estensioni», 24-12-2026): tutta l'attesa dell'avvio di A1. La scelta a ogni
+istante di 0,1 s da t1_on - 1,0 s (1 s prima che il sensore di A1 vada oltre soglia) a t1a - 1,1 s (gli ultimi 10
+istanti, t1a - 1,0 .. t1a - 0,1 s, sono gia' i punti attesa1 / prima2_attesa1 del giro 26): Umidita' sotto 280 istanti
+(9,0-36,9 s), Inquinanti CO₂ sotto 80 (9,0-16,9 s); con i tempi normali (6 coppie, id senza suffisso) e con quelli di
+prima2 (le 5 coppie di _istanti_attesa1(tardi=True), id con «|prima2»); punto prima1 (prima del sensore di A1:
+t1_on - 1,0 .. t1_on - 0,1 s) o attesa1_resto (t1_on .. t1a - 1,1 s), con i tempi di prima2 prima2_prima1 e
+prima2_attesa1_resto; sottoclasse QA/<A1>+<A2>/<punto>. Il modello e' lo stesso del punto attesa1 (modello_q.RQ_attesa1:
+la scelta e' la velocita' in uso all'avvio di A1). Conto: (4 x 280 + 2 x 80 + 3 x 280 + 2 x 80) x 32 = 2.280 x 32 =
+72.960 casi, indici dopo i 194.272 di prima (_TOT8, che non cambiano): prima i 40.960 con i tempi normali (_TOT9 =
+235.232), poi i 32.000 con quelli di prima2. Totale della Classe Q: 267.232 casi; classe QA del dominio (dominio.py) =
+solo i casi nuovi (TRATTI, conta(tratto), elenca(da, a, tratto)).
+
 id: Q|<A1>|<A2>|s<s0>|a<avvio>|L<L>|<fonte>|<velocita'>|<istante> (es. Q|UMID|DELTA|s0|a6|L3.7|press|6|82.0); casi
 prima2: Q|<A1>|<A2>|s<s0>|a<avvio>|L<L>|<fonte>|<velocita'>|<istante>|prima2 (es. Q|CO2|DELTA|s3|a2|L0.5|press|0|26.0|prima2);
 sottoclasse: Q/<A1>+<A2>/<punto>. Il modello e' in modello_q.py (le regole cella per cella, le domande QQ1...).
@@ -127,6 +139,8 @@ FINE_CONT = 1.0            # giro 24 (g24-m): finestra continua con i tempi norm
 FIN_PRIMA2_AVVIO2 = 10     # giro 24: con i tempi di prima2 la finestra continua fino a t2a + 1,0 s (10 passi)
 ATTESA1 = 10               # giro 26 (g26-m): scelta nell'ultimo secondo dell'attesa dell'avvio di A1 (t1a - 1,0 ..
 #                            t1a - 0,1 s: 10 istanti), con i tempi normali e con quelli di prima2
+INI_QA = 1.0               # estensione QA (24-12-2026): la scelta da t1_on - 1,0 s fino a t1a - 1,1 s (prima di attesa1)
+PUNTI_QA = ('prima1', 'attesa1_resto', 'prima2_prima1', 'prima2_attesa1_resto')
 
 ON = {'CONG': {'te': -19.0}, 'DELTA': {'te': -5.0}, 'PDR': {'ue': 99.0, 'te': 19.5}, 'CO2': {'co2': 1500.0},
       'UMID': {'ui': 80.0}}
@@ -154,7 +168,16 @@ DESCRIZIONE = (
     "allerta fino a 1 s dopo il comando di fine della seconda (81.248 casi in più fra le finestre dei punti) e, con i "
     "tempi di prima2, fino a 1 s dopo il comando d'avvio della seconda (14.400 casi in più). Giro 26: con i tempi di "
     "prima2 fino a 1 s dopo il comando di fine della seconda (58.240 casi in più) e scelta nell'ultimo secondo "
-    "dell'attesa dell'avvio della prima allerta (3.520 casi in più). 194.272 casi.")
+    "dell'attesa dell'avvio della prima allerta (3.520 casi in più). 194.272 casi. Estensione QA (24-12-2026), dopo: "
+    "la scelta in tutta l'attesa dell'avvio della prima allerta, da 1 s prima del suo sensore oltre soglia a 1,1 s "
+    "prima del suo comando d'avvio (72.960 casi in più). 267.232 casi.")
+DESCRIZIONE_QA = (
+    "Classe Q con tutta l'attesa dell'avvio della prima allerta (dominio_q.py, tratto QA, modello_q.py): come la "
+    "Classe Q (6 coppie con i tempi normali e le 5 con i tempi di prima2, s0 in {0, 3}, Umidità con avvio Notturna, "
+    "VMC 0,5/3,7 s, finestra Telecomando / App, velocità in {0, 1, 3, Notturna}) con la scelta a ogni istante di "
+    "0,1 s da 1,0 s prima che il sensore di A1 vada oltre soglia a 1,1 s prima del comando d'avvio di A1 (Umidità "
+    "sotto 280 istanti, Inquinanti CO₂ sotto 80; l'ultimo secondo è già nei punti attesa1 / prima2_attesa1): "
+    "(4 x 280 + 2 x 80 + 3 x 280 + 2 x 80) x 32 = 72.960 casi, indici della Classe Q da 194.272 a 267.231.")
 
 
 def tempi(A1, A2, tardi=False):
@@ -314,6 +337,24 @@ def _istanti_attesa1(A1, A2, tardi=False):
     return [(nome, round(t1a - j * PASSO, 1)) for j in range(ATTESA1, 0, -1)]
 
 
+def _istanti_qa(A1, A2, tardi=False):
+    """Istanti dell'estensione QA (24-12-2026): la scelta da t1_on - INI_QA (1,0 s prima che il sensore di A1 vada oltre
+    soglia) a t1a - 1,1 s, cioe' fino all'istante prima di _istanti_attesa1; con i tempi normali (tardi=False) o con
+    quelli di prima2 (tardi=True, solo se diversi da quelli normali, come _istanti_attesa1). Punto prima1 prima del
+    sensore (t1_on - 1,0 .. t1_on - 0,1 s), attesa1_resto dopo; con i tempi di prima2 prima2_prima1 e
+    prima2_attesa1_resto."""
+    if tardi and tempi(A1, A2, tardi=True) == tempi(A1, A2):
+        return []
+    t1_on, t1a = tempi(A1, A2, tardi)[:2]
+    pre = 'prima2_' if tardi else ''
+    n = int(round((t1a - ATTESA1 * PASSO - (t1_on - INI_QA)) / PASSO))
+    out = []
+    for j in range(n):
+        t = round(t1_on - INI_QA + j * PASSO, 1)
+        out.append((pre + ('prima1' if t < t1_on - 1e-9 else 'attesa1_resto'), t))
+    return out
+
+
 def _avvio(A1, A2):
     return AVVIO_UMID if 'UMID' in (A1, A2) else AVVIO_ALTRE
 
@@ -379,16 +420,34 @@ _INI8 = []
 for _b in _BLOCCHI:
     _INI8.append(_acc)
     _acc += len(_IST8[(_b[0], _b[1])])
+_TOT8 = _acc                                                  # 194.272 casi fino al giro 26 (indici che non cambiano)
+_IST9 = {k: _istanti_qa(*k) for k in COPPIE}                  # estensione QA, tempi normali (24-12-2026)
+_IST10 = {k: _istanti_qa(*k, tardi=True) for k in COPPIE}     # estensione QA, tempi di prima2
+_INI9 = []
+for _b in _BLOCCHI:
+    _INI9.append(_acc)
+    _acc += len(_IST9[(_b[0], _b[1])])
+_TOT9 = _acc
+_INI10 = []
+for _b in _BLOCCHI:
+    _INI10.append(_acc)
+    _acc += len(_IST10[(_b[0], _b[1])])
 _TOT = _acc
 # tratti degli indici in ordine: (primo indice, inizi dei blocchi, istanti, tempi di prima2)
 _TRATTI = [(0, _INI, _IST, False), (_TOT1, _INI2, _IST2, True), (_TOT2, _INI3, _IST3, True),
            (_TOT3, _INI4, _IST4, False), (_TOT4, _INI5, _IST5, True), (_TOT5, _INI6, _IST6, True),
-           (_TOT6, _INI7, _IST7, False), (_TOT7, _INI8, _IST8, True)]
+           (_TOT6, _INI7, _IST7, False), (_TOT7, _INI8, _IST8, True), (_TOT8, _INI9, _IST9, False),
+           (_TOT9, _INI10, _IST10, True)]
+TRATTI = {'Q': (0, _TOT8), 'QA': (_TOT8, _TOT)}     # intervalli [da, a) degli indici della Classe Q
 _PER_CHIAVE = {b: i for i, b in enumerate(_BLOCCHI)}
 
 
-def conta():
-    return _TOT
+def conta(tratto=None):
+    """Casi della Classe Q (tratto None: tutti, 267.232) o di un tratto ('Q' = fino al giro 26, 'QA')."""
+    if tratto is None:
+        return _TOT
+    da, a = TRATTI[tratto]
+    return a - da
 
 
 def _id(A1, A2, s0, L, f, c, t, tardi=False):
@@ -436,14 +495,23 @@ def caso_da_id(id_caso):
     return x
 
 
-def elenca(da=0, a=None):
-    a = _TOT if a is None else min(a, _TOT)
+def elenca(da=0, a=None, tratto=None):
+    """Casi con indice in [da, a): della Classe Q intera (tratto None) o di un tratto ('QA': indici contati dall'inizio
+    del tratto; caso['n'] resta l'indice nella Classe Q)."""
+    t0, t1 = (0, _TOT) if tratto is None else TRATTI[tratto]
+    a = t1 - t0 if a is None else min(a, t1 - t0)
     for i in range(max(0, da), a):
-        yield caso(i)
+        yield caso(t0 + i)
+
+
+def tratto_di(x):
+    """Tratto del caso: 'QA' (estensione: scelta prima dell'ultimo secondo dell'attesa dell'avvio di A1) o 'Q'."""
+    return 'QA' if x['punto'] in PUNTI_QA else 'Q'
 
 
 def sottoclasse(x):
-    return f"Q/{x['A']}+{x['A2']}/{x['punto']}"
+    """Q/<A1>+<A2>/<punto> (fino al giro 26), QA/<A1>+<A2>/<punto> (estensione QA)."""
+    return f"{tratto_di(x)}/{x['A']}+{x['A2']}/{x['punto']}"
 
 
 def scenario(x):

@@ -33,7 +33,7 @@ def test_conto_esatto():
     assert D.conta('P') == 5_306
     assert 'F' in D.CLASSI and D.CLASSI['F'] == DF.DESCRIZIONE
     # le altre classi del giro 6 (unite insieme): conti esatti
-    assert (D.conta('C'), D.conta('D'), D.conta('E'), D.conta('G')) == (624_640, 400_040, 276_768, 433_846)
+    assert (D.conta('C'), D.conta('D'), D.conta('E'), D.conta('G')) == (4_060_160, 400_040, 276_768, 433_846)  # C: + CV, CS
 
 
 def test_id_avanti_e_indietro():

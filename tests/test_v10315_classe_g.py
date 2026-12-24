@@ -232,4 +232,4 @@ def test_altre_classi_invariate():
     c = next(D.elenca('A', 654_321, 654_322))
     assert D.caso_da_id(c['id']) == c and D.sottoclasse(c).startswith('A/')
     # le altre classi del giro 6 (unite insieme): conti esatti
-    assert [D.conta(k) for k in 'CDEF'] == [624_640, 400_040, 276_768, 545_664]
+    assert [D.conta(k) for k in 'CDEF'] == [4_060_160, 400_040, 276_768, 545_664]     # C: + CV e CS (24-12-2026)

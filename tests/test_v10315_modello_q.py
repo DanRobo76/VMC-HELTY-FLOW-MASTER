@@ -52,6 +52,7 @@ Giro 23 (g23-m), finestra prima2 allargata da 18 a 8 s prima del comando d'avvio
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 import sys
@@ -128,9 +129,10 @@ def _valuta(g):
 
 def test_dominio_conti_e_indici():
     assert 'Q' in D.CLASSI and D.CLASSI['Q'] == DQ.DESCRIZIONE
-    assert D.conta('Q') == DQ.conta() == 194272    # giro 22 (g22-d): + 7.872 casi prima2 (DQ5); giro 23: + 11.520;
+    assert DQ.conta('Q') == DQ._TOT8 == 194272     # giro 22 (g22-d): + 7.872 casi prima2 (DQ5); giro 23: + 11.520;
     #                                                 giro 24 (g24-m): + 81.248 della finestra continua + 14.400 prima2;
     #                                                 giro 26 (g26-m): + 58.240 prima2 fino a t2e + 1,0 + 3.520 attesa1
+    assert D.conta('Q') == DQ.conta() == 267232    # estensione QA (24-12-2026): + 72.960 (test_estensione_qa)
     assert DQ._TOT1 == 17472 and DQ._TOT2 == 25344 and DQ._TOT3 == 36864 and DQ._TOT4 == 118112
     assert DQ._TOT5 == 132512 and DQ._TOT6 == 190752 and DQ._TOT7 == 192672
     per_coppia = {k: len(DQ._istanti(*k)) for k in DQ.COPPIE}
@@ -138,19 +140,22 @@ def test_dominio_conti_e_indici():
                           ('CO2', 'CONG'): 63, ('CO2', 'DELTA'): 105}
     assert sum(per_coppia.values()) * 2 * 2 * 2 * 4 == 17472
     visti, sotto = set(), set()
-    for i in list(range(0, DQ.conta(), 97)) + [DQ.conta() - 1]:
+    for i in list(range(0, DQ._TOT8, 97)) + [DQ._TOT8 - 1]:
         c = DQ.caso(i)
         assert D.indice(c['id']) == i and D.caso_da_id(c['id']) == c and c['n'] == i
         visti.add(c['id'])
         sotto.add(D.sottoclasse(c))
-    assert len(visti) == len(range(0, DQ.conta(), 97)) + 1
+    assert len(visti) == len(range(0, DQ._TOT8, 97)) + 1
     assert len({DQ.sottoclasse(c) for c in DQ.elenca(0, DQ._TOT3)}) == 32     # giro 22: + 6 sottoclassi .../prima2
     assert len({DQ.sottoclasse(c) for c in DQ.elenca(0, DQ._TOT5)}) == 63     # giro 24: + 26 tratti e 5 prima2_avvio2
-    assert len({DQ.sottoclasse(c) for c in DQ.elenca()}) == 106    # giro 26: + 32 prima2_* e 11 attesa1
+    assert len({DQ.sottoclasse(c) for c in DQ.elenca(0, DQ._TOT8)}) == 106    # giro 26: + 32 prima2_* e 11 attesa1
+    assert len({DQ.sottoclasse(c) for c in DQ.elenca()}) == 128    # estensione QA: + 22 QA/...
     assert [c['id'] for c in D.elenca('Q', 100, 103)] == [DQ.caso(i)['id'] for i in range(100, 103)]
-    for x in ('Q|UMID|DELTA|s0|a6|L3.7|press|6|87.1', 'Q|UMID|DELTA|s0|a6|L3.7|press|6|36.9'):
+    for x in ('Q|UMID|DELTA|s0|a6|L3.7|press|6|87.1', 'Q|UMID|DELTA|s0|a6|L3.7|press|6|8.9'):
         with pytest.raises(KeyError):
-            D.caso_da_id(x)     # fuori dalla finestra continua (giro 24: da 38,0 a 87,0 s; giro 26: attesa1 da 37,0)
+            D.caso_da_id(x)     # fuori dalla finestra continua (giro 24: da 38,0 a 87,0 s; giro 26: attesa1 da 37,0;
+    #                             estensione QA: da 9,0 s)
+    assert D.indice('Q|UMID|DELTA|s0|a6|L3.7|press|6|36.9') >= DQ._TOT8      # estensione QA (prima: fuori)
 
 
 def test_tempi_e_scenario():
@@ -221,20 +226,25 @@ def test_finestra_prima2_allargata():
                                          [32.0, ['env', {'te': -5.0}]], [70.0, ['env', {'te': 10.0}]],
                                          [106.0, ['env', {'co2': 500.0}]]]
     assert D.caso_da_id('Q|UMID|PDR|s0|a6|L0.5|press|0|42.0|prima2')['t2_on'] == 44.0
-    for x in ('Q|CO2|DELTA|s3|a2|L0.5|press|0|16.9|prima2', 'Q|CO2|DELTA|s3|a2|L0.5|press|0|75.1|prima2',
-              'Q|UMID|PDR|s0|a6|L0.5|press|0|41.9|prima2', 'Q|UMID|DELTA|s0|a6|L0.5|press|0|36.9|prima2'):
+    for x in ('Q|CO2|DELTA|s3|a2|L0.5|press|0|16.9|prima2', 'Q|UMID|DELTA|s0|a6|L0.5|press|0|36.9|prima2'):
+        assert D.indice(x) >= DQ._TOT8 and D.indice(x, 'QA') >= 0      # estensione QA (prima: fuori dal dominio)
+    for x in ('Q|CO2|DELTA|s3|a2|L0.5|press|0|8.9|prima2', 'Q|CO2|DELTA|s3|a2|L0.5|press|0|75.1|prima2',
+              'Q|UMID|PDR|s0|a6|L0.5|press|0|41.9|prima2', 'Q|UMID|DELTA|s0|a6|L0.5|press|0|8.9|prima2'):
         with pytest.raises(KeyError):
             D.caso_da_id(x)
 
 
 def test_matrice_con_la_classe_q():
     m, p, tot = matrice.costruisci(dict(matrice.PREDEFINITI, dominio='dominio', classi={'Q': 1}))
-    assert tot == {'Q': 194272} and len(m) == 1 and m[0]['classe'] == 'Q'
+    assert tot == {'Q': 267232} and len(m) == 1 and m[0]['classe'] == 'Q'     # estensione QA: 194.272 + 72.960
     m, p, tot = matrice.costruisci(dict(matrice.PREDEFINITI, dominio='dominio', classi={'Q': 16}))
-    lotti = [comune.intervallo(194272, x['lotto'], 16) for x in m]
-    assert len(m) == 16 and lotti[0] == (0, 12142) and lotti[-1] == (182130, 194272)     # giro 26: Q:16
-    assert all(b - a == 12142 for a, b in lotti) and sum(b - a for a, b in lotti) == 194272
+    lotti = [comune.intervallo(267232, x['lotto'], 16) for x in m]
+    assert len(m) == 16 and lotti[0] == (0, 16702) and lotti[-1] == (250530, 267232)     # Q:16 con QA
+    assert all(b - a == 16702 for a, b in lotti) and sum(b - a for a, b in lotti) == 267232
     assert all(lotti[k][1] == lotti[k + 1][0] for k in range(15))
+    m, p, tot = matrice.costruisci(dict(matrice.PREDEFINITI, dominio='dominio', classi={'QA': 6}))
+    lotti = [comune.intervallo(72960, x['lotto'], 6) for x in m]
+    assert tot == {'QA': 72960} and len(m) == 6 and all(b - a == 12160 for a, b in lotti)
 
 
 def test_domande_qq_nelle_scelte():
@@ -461,7 +471,7 @@ def test_prima2_fino_alla_fine_di_a2_e_attesa1():
     assert {k: len(DQ._istanti_attesa1(*k)) for k in DQ.COPPIE} == {k: 10 for k in DQ.COPPIE}
     assert {k: len(DQ._istanti_attesa1(*k, tardi=True)) for k in DQ.COPPIE} == {
         k: (0 if k == ('UMID', 'PDR') else 10) for k in DQ.COPPIE}
-    assert DQ._TOT7 - DQ._TOT6 == 1920 and DQ.conta() - DQ._TOT7 == 1600
+    assert DQ._TOT7 - DQ._TOT6 == 1920 and DQ._TOT8 - DQ._TOT7 == 1600
     for A1, A2 in DQ.COPPIE:
         _, t1a, _, t2a, _, t2e, _, _ = DQ.tempi(A1, A2, tardi=True)
         p = [t for _, t in DQ._istanti_prima2_fine2(A1, A2)]
@@ -474,7 +484,7 @@ def test_prima2_fino_alla_fine_di_a2_e_attesa1():
     assert DQ.caso(190751)['id'] == 'Q|CO2|DELTA|s3|a2|L3.7|press|6|75.0|prima2'
     assert DQ.caso(190752)['id'] == 'Q|UMID|CONG|s0|a6|L0.5|card_u|0|37.0'
     assert DQ.caso(194271)['id'] == 'Q|CO2|DELTA|s3|a2|L3.7|press|6|17.9|prima2'
-    nuovi = [DQ.caso(i)['id'] for i in range(DQ._TOT5, DQ.conta())]
+    nuovi = [DQ.caso(i)['id'] for i in range(DQ._TOT5, DQ._TOT8)]
     assert len(set(nuovi)) == 61760 and not set(nuovi) & {DQ.caso(i)['id'] for i in range(DQ._TOT5)}
     # stessi tempi del caso prima2 della stessa coppia e scenario con la scelta al suo istante
     fuori = ('id', 't_c', 'n', 'punto')
@@ -502,9 +512,11 @@ def test_prima2_fino_alla_fine_di_a2_e_attesa1():
     assert D.sottoclasse(c) == 'Q/UMID+DELTA/attesa1' and c['t2_on'] == 44.0 and D.indice(c['id']) >= DQ._TOT6
     assert D.scenario(c)['timeline'][:2] == [[10.0, ['env', {'ui': 80.0}]], [37.5, ['press', 0]]]
     assert D.caso_da_id('Q|UMID|DELTA|s3|a6|L0.5|press|0|37.5|prima2')['t2_on'] == 52.0
-    for x in ('Q|UMID|DELTA|s3|a6|L0.5|press|0|36.9', 'Q|UMID|DELTA|s3|a6|L0.5|press|0|95.1|prima2',
+    for x in ('Q|UMID|DELTA|s3|a6|L0.5|press|0|36.9', 'Q|CO2|CONG|s0|a2|L3.7|card_u|1|16.9'):
+        assert D.indice(x) >= DQ._TOT8 and D.sottoclasse(D.caso_da_id(x, 'QA')).endswith('/attesa1_resto')   # QA
+    for x in ('Q|UMID|DELTA|s3|a6|L0.5|press|0|8.9', 'Q|UMID|DELTA|s3|a6|L0.5|press|0|95.1|prima2',
               'Q|UMID|PDR|s3|a6|L0.5|press|0|37.5|prima2', 'Q|UMID|PDR|s3|a6|L0.5|press|0|60.0|prima2',
-              'Q|CO2|CONG|s0|a2|L3.7|card_u|1|16.9'):
+              'Q|CO2|CONG|s0|a2|L3.7|card_u|1|8.9'):
         with pytest.raises(KeyError):
             D.caso_da_id(x)
 
@@ -548,3 +560,62 @@ def test_scelta_nell_attesa_dell_avvio_di_a1():
     for g in (ATTESA1_UMID_DELTA, ATTESA1_CO2_CONG):        # 0,5 s prima: solo la velocita' in uso
         c = D.caso_da_id(g['id'])
         assert not any('RQ_attesa1_decimo' in a['regole'] for a in MQ.prevedi(c, MQ.M.Fatti(g, c['s0'])))
+
+
+def test_estensione_qa():
+    """Estensione QA (10.3.15 tre scelte, 24-12-2026): la scelta in tutta l'attesa dell'avvio di A1, da t1_on - 1,0 s
+    a t1a - 1,1 s (l'ultimo secondo e' gia' attesa1 / prima2_attesa1), con i tempi normali (6 coppie) e con quelli di
+    prima2 (5 coppie): (4 x 280 + 2 x 80 + 3 x 280 + 2 x 80) x 32 = 72.960 casi dopo i 194.272 di prima (indici e id
+    che non cambiano: impronta della lista degli id di dominio_q.py di 86cdc09), id unici, indice(caso(i)) == i,
+    classe QA del dominio con gli indici contati dall'inizio del tratto."""
+    per = {k: (len(DQ._istanti_qa(*k)), len(DQ._istanti_qa(*k, tardi=True))) for k in DQ.COPPIE}
+    assert per == {('UMID', 'CONG'): (280, 280), ('UMID', 'DELTA'): (280, 280), ('UMID', 'CO2'): (280, 280),
+                   ('UMID', 'PDR'): (280, 0), ('CO2', 'CONG'): (80, 80), ('CO2', 'DELTA'): (80, 80)}
+    assert (4 * 280 + 2 * 80 + 3 * 280 + 2 * 80) * 32 == 72960 == DQ.conta('QA') == D.conta('QA')
+    assert DQ._TOT9 - DQ._TOT8 == 40960 and DQ.conta() - DQ._TOT9 == 32000
+    assert DQ.TRATTI == {'Q': (0, 194272), 'QA': (194272, 267232)} and D.CLASSI['QA'] == DQ.DESCRIZIONE_QA
+    for A1, A2 in DQ.COPPIE:
+        t1_on, t1a = DQ.tempi(A1, A2)[:2]
+        ist = [t for _, t in DQ._istanti_qa(A1, A2)]
+        assert ist == [round(t1_on - 1.0 + j * 0.1, 1) for j in range(len(ist))] and ist[-1] == round(t1a - 1.1, 1)
+        assert ist[-1] < DQ._istanti_attesa1(A1, A2)[0][1]
+        assert {p for p, t in DQ._istanti_qa(A1, A2) if t < t1_on} == {'prima1'}
+        assert {p for p, t in DQ._istanti_qa(A1, A2) if t >= t1_on} == {'attesa1_resto'}
+    # indici vecchi invariati
+    h = hashlib.sha256()
+    for c in DQ.elenca(0, DQ._TOT8):
+        h.update(c['id'].encode() + b'\n')
+    assert h.hexdigest() == 'ae93475447de6a1d972864ebe66ead39de1c9dfe1ade97ac54b04ca07baf0ff8'
+    assert DQ.caso(194271)['id'] == 'Q|CO2|DELTA|s3|a2|L3.7|press|6|17.9|prima2'
+    # i casi nuovi: id unici, diversi da quelli di prima, indice e classe QA
+    vecchi = {c['id'] for c in DQ.elenca(0, DQ._TOT8)}
+    nuovi = [c['id'] for c in D.elenca('QA')]
+    assert len(nuovi) == len(set(nuovi)) == 72960 and not set(nuovi) & vecchi
+    for j in list(range(0, 72960, 89)) + [72959]:
+        c = DQ.caso(DQ._TOT8 + j)
+        assert c['id'] == nuovi[j] and c['n'] == DQ._TOT8 + j and D.indice(c['id']) == DQ._TOT8 + j
+        assert D.indice(c['id'], 'QA') == j and D.caso_da_id(c['id'], 'QA') == c and c['classe'] == 'Q'
+        assert D.sottoclasse(c) == f"QA/{c['A']}+{c['A2']}/{c['punto']}" and c['t_c'] < MQ.tempi(c)[0] - 1.0
+    assert DQ.caso(194272)['id'] == 'Q|UMID|CONG|s0|a6|L0.5|card_u|0|9.0'
+    assert DQ.caso(235231)['id'] == 'Q|CO2|DELTA|s3|a2|L3.7|press|6|16.9'
+    assert DQ.caso(235232)['id'] == 'Q|UMID|CONG|s0|a6|L0.5|card_u|0|9.0|prima2'
+    assert DQ.caso(267231)['id'] == 'Q|CO2|DELTA|s3|a2|L3.7|press|6|16.9|prima2'
+    assert len({D.sottoclasse(c) for c in D.elenca('QA')}) == 22
+    # stessi tempi dei casi attesa1 della stessa coppia; scenario con la scelta prima del sensore di A1
+    fuori = ('id', 't_c', 'n', 'punto')
+    for x, y in (('Q|UMID|DELTA|s3|a6|L0.5|press|0|9.0', 'Q|UMID|DELTA|s3|a6|L0.5|press|0|37.5'),
+                 ('Q|UMID|DELTA|s3|a6|L0.5|press|0|20.0|prima2', 'Q|UMID|DELTA|s3|a6|L0.5|press|0|37.5|prima2')):
+        a, b = D.caso_da_id(x), D.caso_da_id(y)
+        assert {k: v for k, v in a.items() if k not in fuori} == {k: v for k, v in b.items() if k not in fuori}
+    c = D.caso_da_id('Q|UMID|DELTA|s3|a6|L0.5|press|0|9.0')
+    assert D.sottoclasse(c) == 'QA/UMID+DELTA/prima1'
+    assert D.scenario(c)['timeline'][:2] == [[9.0, ['press', 0]], [10.0, ['env', {'ui': 80.0}]]]
+    c = D.caso_da_id('Q|CO2|CONG|s0|a2|L3.7|card_u|6|10.0|prima2')
+    assert D.sottoclasse(c) == 'QA/CO2+CONG/prima2_attesa1_resto'
+    assert D.scenario(c)['timeline'][:2] == [[10.0, ['env', {'co2': 1500.0}]], [10.0, ['card_u', 6]]]
+    for x in ('Q|UMID|DELTA|s3|a6|L0.5|press|0|8.9', 'Q|CO2|CONG|s0|a2|L3.7|card_u|1|8.9|prima2',
+              'Q|UMID|PDR|s3|a6|L0.5|press|0|20.0|prima2'):
+        with pytest.raises(KeyError):
+            D.caso_da_id(x)
+    with pytest.raises(KeyError):
+        D.indice('Q|UMID|DELTA|s3|a6|L0.5|press|0|37.5', 'QA')      # attesa1 del giro 26: classe Q, non QA

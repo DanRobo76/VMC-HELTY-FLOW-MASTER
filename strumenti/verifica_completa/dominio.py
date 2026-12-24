@@ -16,6 +16,11 @@ dominio_d.py, modello_d.py), Classe E (Calendario: dominio_e.py, modello_e.py, c
 Classe F (Black-Out: dominio_f.py, modello_f.py), Classe G (interruttori: dominio_g.py, modello_g.py); Classe P (punto
 10): dominio_p.py, modello_p.py; giro 20: Classe Q (due allerte e una scelta durante la seconda: dominio_q.py,
 modello_q.py). Qui solo gli agganci.
+Estensioni (10.3.15 tre scelte, 24-12-2026): classi CV e CS (tratti nuovi della Classe C in dominio_c.py: velocita'
+delle scelte in 0..7, s0 in {1, 2, 4, 5, 6}) e QA (tratto nuovo della Classe Q in dominio_q.py: tutta l'attesa
+dell'avvio di A1). Le classi CV, CS e QA elencano solo i casi nuovi (indici contati dall'inizio del tratto); le classi C
+e Q intere li hanno in fondo, dopo i casi di prima (indici e id che non cambiano); caso['n'] e indice(id) sono l'indice
+nella Classe C o Q, indice(id, classe) quello nella classe CV, CS o QA.
 """
 from __future__ import annotations
 
@@ -131,6 +136,10 @@ def _C():
 
 
 CLASSI['C'] = _C().DESCRIZIONE
+CLASSI['CV'] = _C().DESCRIZIONE_CV      # estensioni (24-12-2026): tratti nuovi della Classe C (dominio_c.TRATTI)
+CLASSI['CS'] = _C().DESCRIZIONE_CS
+CLASSI['QA'] = Q.DESCRIZIONE_QA         # estensione (24-12-2026): tratto nuovo della Classe Q (dominio_q.TRATTI)
+ESTENSIONI = {'CV': 'C', 'CS': 'C', 'QA': 'Q'}      # classe nuova -> classe madre (i casi hanno classe = la madre)
 
 GRUPPI_B = [['CONG', 'DELTA', 'PDR'], ['CO2'], ['VOC'], ['UMID']]   # sensori indipendenti nel simulatore
 
@@ -155,7 +164,8 @@ def _conta_B():
 
 # conti delle classi proposte (formule dichiarate nel rapporto; None = non ancora fissata)
 _CONTI_PROPOSTI = {'B': _conta_B, 'C': lambda: _C().conta(), 'D': D.conta, 'E': E.conta, 'F': FB.conta, 'G': G.conta,
-                   'Q': Q.conta}
+                   'Q': Q.conta, 'CV': lambda: _C().conta('CV'), 'CS': lambda: _C().conta('CS'),
+                   'QA': lambda: Q.conta('QA')}
 
 
 def conta(classe):
@@ -178,6 +188,10 @@ def conta(classe):
         return G.conta()
     if classe == 'Q':
         return Q.conta()
+    if classe in ('CV', 'CS'):
+        return _C().conta(classe)
+    if classe == 'QA':
+        return Q.conta('QA')
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -216,8 +230,22 @@ def _B():
     return dominio_b
 
 
-def indice(id_caso):
-    """Indice (caso['n']) di un caso della Classe A (o B) dal suo id, senza elencare i precedenti."""
+def _tratto(classe):
+    """Intervallo [da, a) della classe nuova CV, CS o QA negli indici della sua classe madre."""
+    return (_C().TRATTI if ESTENSIONI[classe] == 'C' else Q.TRATTI)[classe]
+
+
+def indice(id_caso, classe=None):
+    """Indice (caso['n']) di un caso della Classe A (o B, C, ...) dal suo id, senza elencare i precedenti. Con classe
+    CV, CS o QA: l'indice nella classe nuova (KeyError se il caso non e' suo)."""
+    if classe in ESTENSIONI:
+        if id_caso.split('|', 1)[0] != ESTENSIONI[classe]:
+            raise KeyError(id_caso)
+        n = indice(id_caso)
+        da, a = _tratto(classe)
+        if not da <= n < a:
+            raise KeyError(id_caso)
+        return n - da
     if id_caso.startswith('B|'):
         return _B().indice(id_caso)
     if id_caso.startswith('C|'):
@@ -254,8 +282,10 @@ def indice(id_caso):
     return ini[b] + 1 + FONTI.index(p[5]) * len(VEL) * ng + VEL.index(int(p[6])) * ng + k
 
 
-def caso_da_id(id_caso):
-    """Il caso della Classe A (o B, P) con questo id."""
+def caso_da_id(id_caso, classe=None):
+    """Il caso della Classe A (o B, P, ...) con questo id. Con classe CV, CS o QA: KeyError se il caso non e' suo."""
+    if classe in ESTENSIONI:
+        indice(id_caso, classe)
     if id_caso.startswith('B|'):
         return _B().caso_da_id(id_caso)
     if id_caso.startswith('P|'):
@@ -303,6 +333,12 @@ def elenca(classe, da=0, a=None):
         return
     if classe == 'Q':
         yield from Q.elenca(da, a)
+        return
+    if classe in ('CV', 'CS'):
+        yield from _C().elenca(da, a, tratto=classe)
+        return
+    if classe == 'QA':
+        yield from Q.elenca(da, a, tratto='QA')
         return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')
