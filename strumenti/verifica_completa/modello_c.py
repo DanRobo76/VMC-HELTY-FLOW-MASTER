@@ -254,8 +254,22 @@ def letture_press(caso, F, t_c, c):
 def _tasti_in_viaggio(F, t, L):
     """QC13 (giro T1, rapporto g1-umid gruppo C3): velocita' dei tasti della finestra Telecomando mandati prima di t e
     non ancora eseguiti a t (latenza L). Una scelta dall'App della stessa velocita' di un tasto in viaggio, letta prima del
-    suo arrivo, Home Assistant la prende per l'arrivo del tasto."""
-    return {v for tt, v, src in F.cmd if src == 'user' and tt <= t + 1e-9 and tt + L > t + 1e-9}
+    suo arrivo, Home Assistant la prende per l'arrivo del tasto. Con il tempo di risposta della VMC non ancora noto a
+    Home Assistant (nessuna lettura di un comando o di un tasto prima di t) vale anche un tasto gia' eseguito ma mai letto,
+    mandato da meno di 8 s (giro T2, rapporto r2 D1): per Home Assistant e' ancora in viaggio e la lettura della sua
+    velocita' e' il suo arrivo (le stesse letture)."""
+    out = {v for tt, v, src in F.cmd if src == 'user' and tt <= t + 1e-9 and tt + L > t + 1e-9}
+    if not _latenza_nota(F, t):
+        out |= {v for tt, v, src in F.cmd if src == 'user' and tt <= t + 1e-9 and t - tt < 8.0 - EPS
+                and not any(tt < tr < t - 1e-9 and x == v for tr, x in F.raw)}
+    return out
+
+
+def _latenza_nota(F, t):
+    """Home Assistant conosce il tempo di risposta della VMC prima di t: una lettura (prima di t) della velocita' di un
+    comando o di un tasto mandato al massimo 8 s prima della lettura."""
+    return any(tt < tr - 1e-9 and tr - tt <= 8.0 + EPS and tr < t - 1e-9
+               for tt, v, _ in F.cmd for tr, x in F.raw if x == v)
 
 
 def qc11(caso, F, t_c, c):
