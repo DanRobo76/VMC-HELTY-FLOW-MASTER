@@ -2719,9 +2719,10 @@ Riporta i 24 Tempi di Attesa dell'Automazione ai Valori Originali. È compreso n
 13679;1420;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13681;1110;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13681;1486;testo;modello markdown;comando dell'automazione;comando dell'integrazione
+13681;2325;testo;modello markdown;comando dell'automazione;comando dell'integrazione
 13683;21;sottomenu;voce 17;"<table width=""100%"">";</details><details><summary>Cambio di velocità durante un'allerta (comportamento misurato)</summary>
 13687;481;testo;modello markdown;"resta la Velocità scelta); scegliere Velocità 1";"resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 1, pure prima che la Velocità scelta sia letta); scegliere Velocità 1"
-13688;517;testo;modello markdown;che ha la sua ripresa)</td>;"che ha la sua ripresa); con la VMC partita da Velocità 0 resta anche la Velocità 1 scelta nell'attesa (la ripresa a Velocità 0 non avviene)</td>"
+13688;646;testo;modello markdown;che ha la sua ripresa)</td>;"che ha la sua ripresa); con la VMC partita da Velocità 0 resta anche la Velocità 1 scelta nell'attesa (la ripresa a Velocità 0 non avviene)</td>"
 13689;312;testo;modello markdown;ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta);ripristinata a fine allerta (se l'allerta finisce prima che sia memorizzata, resta la Velocità scelta, anche se poi nell'attesa della fine allerta si sceglie Velocità 0, pure prima che la Velocità scelta sia letta)
 13690;735;testo;modello markdown;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3], si ferma;(con un'allerta Umidità in corso la VMC, a Velocità 1 [Nota 3, voce 7], si ferma
 13692;334;testo;modello markdown;"resta la Velocità scelta); la stessa Velocità di avvio non cambia nulla";"resta la Velocità scelta, anche se poi nell'attesa della fine Umidità si sceglie la Velocità di avvio, pure prima che la Velocità scelta sia letta); la stessa Velocità di avvio non cambia nulla (scelta nell'attesa della fine Umidità non cambia nemmeno la Velocità già memorizzata, che resta)"
