@@ -31,6 +31,12 @@ from .motore_05 import (
 )
 
 
+async def s0623(r):
+    # automazione Automazione VMC Master > 10 choose 86 > 0 then > 0 then > 1 then
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc')]})
+
+
 async def s0624(r):
     # automazione Automazione VMC Master > 10 choose 86 > 2 then
     c, V = r.c, r.V

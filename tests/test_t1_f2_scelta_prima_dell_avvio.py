@@ -227,9 +227,13 @@ CASI_FINE = {
                                                      {"v1": 48.0, "v2": 38.0}, {"v1": 0, "v2": 38.0}, (1, 48.0), "1.0",
                                                      "Velocità 3"),
     # rilievo (A0 con la copia in viaggio): memoria 3 a 48,0 s con la copia (letta all'arrivo a 52,0 s), App 0 letta a
-    # 49,0 s, tasto di avvio a 49,0 s: la Velocità 3 non è la velocità scelta prima (base: «Velocità 3»)
+    # 49,0 s, tasto di avvio a 49,0 s: la Velocità 3 non è la velocità scelta prima (base: «Velocità 3»); tre scelte T3
+    # (s2-4): la Velocità 0 letta dopo la memoria e seguita dalla velocità di avvio è la velocità tenuta (prima «»: la
+    # Velocità 0 era esclusa e, se la fine arrivava prima della memoria della velocità di avvio, il ripristino rimandava
+    # la Velocità 3) [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA, ANCHE SUBITO DOPO UN'ALTRA
+    # SCELTA: QUELLA VIENE MEMORIZZATA LO STESSO»]
     "rilievo_arrivo_della_copia": (86.0, "00002|49.0|scheda", {"v0": 49.0, "v2": 53.0, "v3": 52.0},
-                                   {"v3": 48.0, "v2": 38.0}, {"v3": 0, "v2": 38.0}, (3, 48.0), "4.0", ""),
+                                   {"v3": 48.0, "v2": 38.0}, {"v3": 0, "v2": 38.0}, (3, 48.0), "4.0", "Velocità 0"),
     # regola: l'arrivo del Rimando (non una copia) dopo la velocità letta in mezzo resta la velocità scelta prima
     # (T|UMID|s0|a6|L3.7|card_u|0|44.0|card_u|3|45.0|card_u|6|48.5)
     "regola_arrivo_del_rimando": (86.0, "00002|48.5|scheda", {"v0": 48.0, "v2": 53.0, "v3": 49.0},

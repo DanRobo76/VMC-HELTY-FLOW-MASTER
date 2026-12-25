@@ -9,6 +9,27 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
+def m0670(c, V):
+    # {{ {'Velocità 0': 'velocita_0', 'Velocità 1': 'velocita_1', 'Velocità 2': 'velocita_2',...
+    _o = []
+    _o.append(J.testo(J.chiama(J.attributo({'Velocità 0': 'velocita_0', 'Velocità 1': 'velocita_1', 'Velocità 2': 'velocita_2', 'Velocità 3': 'velocita_3', 'Velocità 4': 'velocita_4', 'Notturna': 'notturna', 'Iperventilazione': 'iperventilazione', 'Free Cooling': 'freecooling'}, 'get'), V['velocita_finale'], 'velocita_0')))
+    return ''.join(_o)
+
+
+def m0671(c, V):
+    # {{ umidita_al_cambio_mese }}
+    _o = []
+    _o.append(J.testo(V['umidita_al_cambio_mese']))
+    return ''.join(_o)
+
+
+def m0672(c, V):
+    # shell_command.vmc_master_{{ comando_vmc }}
+    _o = []
+    _o.extend((c.N('shell_command.vmc_master_'), J.testo(V['comando_vmc'])))
+    return ''.join(_o)
+
+
 def m0673(c, V):
     # {{states('input_boolean.vmc_master_spia_co2_o_voc')=='off' and states('input_boolean.vm...
     _o = []
