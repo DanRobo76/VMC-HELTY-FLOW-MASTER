@@ -257,10 +257,18 @@ def _tasti_in_viaggio(F, t, L):
     suo arrivo, Home Assistant la prende per l'arrivo del tasto. Con il tempo di risposta della VMC non ancora noto a
     Home Assistant (nessuna lettura di un comando o di un tasto prima di t) vale anche un tasto gia' eseguito ma mai letto,
     mandato da meno di 8 s (giro T2, rapporto r2 D1): per Home Assistant e' ancora in viaggio e la lettura della sua
-    velocita' e' il suo arrivo (le stesse letture)."""
+    velocita' e' il suo arrivo (le stesse letture). Giro T3 (S1-TASTO): anche mandato da meno di 13 s, se nessuna altra
+    velocita' e' letta almeno 8 s dopo l'invio, come la variabile «spiegata» del Registro Comandi e Scelte: dopo un tasto
+    Home Assistant legge ogni 5 s (non ogni secondo come dopo un comando dell'automazione), cosi' il tasto arrivato entro
+    8 s (come il Rimando della Scelta) e' letto fino a 13 s dall'invio, e un'altra velocita' letta prima degli 8 s puo'
+    essere una scelta dall'App fatta prima del suo arrivo: le stesse letture (Foglio 25-12 A27 N.B. «... O LA STESSA
+    VELOCITA' DI UN COMANDO DELL'AUTOMAZIONE O DI UN TASTO DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO», QC13 = B).
+    Prima era solo fino a 8 s."""
     out = {v for tt, v, src in F.cmd if src == 'user' and tt <= t + 1e-9 and tt + L > t + 1e-9}
     if not _latenza_nota(F, t):
-        out |= {v for tt, v, src in F.cmd if src == 'user' and tt <= t + 1e-9 and t - tt < 8.0 - EPS
+        out |= {v for tt, v, src in F.cmd if src == 'user' and tt <= t + 1e-9
+                and (t - tt < 8.0 - EPS
+                     or (t - tt < 13.0 - EPS and not any(tt + 8.0 - EPS <= tr < t - 1e-9 and x != v for tr, x in F.raw)))
                 and not any(tt < tr < t - 1e-9 and x == v for tr, x in F.raw)}
     return out
 
@@ -273,10 +281,14 @@ def _latenza_nota(F, t):
 
 
 def qc11(caso, F, t_c, c):
-    """QC11 (giro T1, rapporto g1-inq gruppo E2): scelta dall'App c letta entro 6 s da un comando dell'automazione con la
-    stessa velocita' mandato prima della scelta dall'App precedente (che e' diversa da c), senza tasti della finestra
-    Telecomando in mezzo: Home Assistant non distingue l'arrivo del comando (VMC lenta, o copia con la VMC gia' alla sua
-    velocita') da una scelta nuova. Istante del comando, o None."""
+    """QC11 (giro T1, rapporto g1-inq gruppo E2): scelta dall'App c letta, dopo un comando dell'automazione con la stessa
+    velocita' mandato prima della scelta dall'App precedente (che e' diversa da c), mentre per Home Assistant quel comando
+    puo' essere ancora in viaggio (_finestra_arrivo), senza tasti della finestra Telecomando in mezzo: Home Assistant non
+    distingue l'arrivo del comando (VMC lenta, o copia con la VMC gia' alla sua velocita') da una scelta nuova. Istante
+    del comando, o None. Foglio 25-12 A27 N.B. «UNA VELOCITA' SCELTA DALL'APP AIR GUARD O DAL TELECOMANDO DELLA VMC
+    UGUALE A QUELLA DI UN COMANDO DELL'AUTOMAZIONE MANDATO PRIMA DI UN'ALTRA SCELTA DALL'APP PUO' ESSERE PRESA PER
+    L'ARRIVO DI QUEL COMANDO: PUO' RESTARE LA SCELTA O ESSERE RIMANDATA LA SCELTA DI PRIMA» (QC11 = C, deciso il
+    24-12-2026). Giro T3 (S1-QC11): prima la finestra era 6 s dall'invio per ogni comando; ora e' quella del Registro."""
     t_vis = F.lettura(t_c, c)
     if t_vis is None:
         return None
@@ -284,12 +296,73 @@ def qc11(caso, F, t_c, c):
     prima = [x for x in sc if x[0] < t_c - EPS]
     if not prima or prima[-1][1] != 'press' or prima[-1][2] == c:
         return None
-    t_p = prima[-1][0]
+    t_p, c_p = prima[-1][0], prima[-1][2]
+    t_x = F.lettura(t_p, c_p, fino=t_vis)
+    t_x = t_p if t_x is None else t_x
     for tt, v, src in F.cmd:
-        if src == 'ha' and v == c and tt < t_p - EPS and 0 < t_vis - tt <= 6 + EPS:
+        if src == 'ha' and v == c and tt < t_p - EPS and 0 < t_vis - tt and _finestra_arrivo(F, tt, c, t_x, t_vis):
             if not any(x[1] == 'card_u' and tt < x[0] < t_c for x in sc):
                 return tt
     return None
+
+
+def _latenza_ha(F, t):
+    """Giro T3 (S1-QC11): tempo di risposta della VMC che Home Assistant conosce prima di t, come il Registro Comandi e
+    Scelte lo misura (lettura della velocita' dell'ultimo comando o tasto arrivato meno il suo invio, la lettura piu'
+    recente; arrivo entro 8 s). None se non e' noto, o se e' misurato solo su tasti della finestra Telecomando (la «t» del
+    Registro: puo' essere troppo corto, vale come non noto)."""
+    ult, su_comando = None, False
+    for tt, v, src in F.cmd:
+        tr = F.lettura(tt + 1e-3, v)
+        if tr is None or tr >= t - EPS or tr - tt > 8.0 + EPS or F.vel_a(tt, prima=True) == v:
+            continue
+        if src == 'ha':
+            su_comando = True
+        if ult is None or tr > ult[0]:
+            ult = (tr, tr - tt)
+    return ult[1] if ult is not None and su_comando else None
+
+
+def _finestra_arrivo(F, tt, c, t_x, t_vis):
+    """Giro T3 (S1-QC11): Home Assistant puo' prendere la lettura t_vis della velocita' c per l'arrivo del comando
+    dell'automazione mandato a tt (stessa velocita'), con la scelta dall'App di prima letta a t_x, finche' per il Registro
+    il comando e' ancora in viaggio (vmc_master.yaml, Registro Comandi e Scelte, variabili «in_viaggio», «spiegata» e
+    «arrivo_comando_gia_letto»):
+    - comando gia' letto dopo l'invio, prima della lettura della scelta di prima (arrivo gia' visto): la lettura di nuovo
+      e' presa per il suo arrivo entro 6 s dall'invio («arrivo del comando gia' letto»);
+    - altrimenti il comando resta in viaggio: con il tempo di risposta della VMC non noto (o misurato su un tasto) fino a
+      8 s dall'invio, dopo la lettura di un'altra velocita' («come il Rimando della Scelta, che dopo 8 secondi lo considera
+      arrivato»); con il tempo noto T fino a T + 10 s («restano in viaggio solo fino a quel tempo piu' 10 secondi»), ma
+      solo fino a T + 1 s se la scelta di prima e' letta almeno T dopo l'invio (la VMC aveva gia' eseguito il comando);
+      mai oltre 20 s. Prima (giro T1) la finestra era sempre 6 s."""
+    eta = t_vis - tt
+    if any(tt < tr <= t_x + EPS and x == c for tr, x in F.raw):
+        return eta <= 6.0 + EPS
+    lam = _latenza_ha(F, t_vis)
+    if lam is None:
+        return eta < 8.0 - EPS
+    if t_x - tt >= lam - EPS:
+        return eta < lam + 1.0 - EPS
+    return eta < min(lam + 10.0, 20.0) - EPS
+
+
+def _in_viaggio_per_ha(F, t, c):
+    """Giro T3 (S1-COMB): istante del comando dell'automazione di un'altra velocita' che alla lettura della scelta
+    dall'App c (fatta o spostata a t) e' ancora in viaggio per Home Assistant, anche se la VMC l'ha gia' eseguito: mandato
+    da meno di 8 s, la sua velocita' non ancora letta dopo l'invio e il tempo di risposta della VMC non noto (o misurato
+    solo su un tasto: _latenza_ha). Il Rimando della Scelta lo considera arrivato 8 s dopo l'invio e solo allora rimanda
+    la scelta (Foglio 25-12 A27 N.B. «UNA VELOCITA' SCELTA MENTRE UN COMANDO DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO
+    LA VMC NON VIENE CANCELLATA: QUANDO IL COMANDO E' ARRIVATO LA SCELTA VIENE RIMANDATA»; le stesse letture di una VMC
+    che lo esegue dopo la scelta). None se non ce n'e'."""
+    r = F.lettura(t, c)
+    if r is None or _latenza_ha(F, r) is not None:
+        return None
+    out = None
+    for tt, v, src in F.cmd:
+        if src == 'ha' and v != c and tt <= t + 1e-9 and r - tt < 8.0 - EPS \
+                and not any(tt < tr < r - 1e-9 and x == v for tr, x in F.raw):
+            out = tt if out is None else max(out, tt)
+    return out
 
 
 def qc8(F, t_c, c, L):
@@ -775,6 +848,11 @@ def prevedi(caso, F):
         # QC11: la scelta presa per l'arrivo del comando lascia la VMC alla sua velocita' fino al Rimando della scelta di
         # prima (8 s dall'invio del comando): niente controllo prima del rientro fino al suo arrivo
         arr = [qc11(caso, F, sc[0], sc[2]) for sc, x in zip(scelte, combo) if x[4] == 'RC_arrivo']
+        # Giro T3 (S1-COMB): la scelta dall'App presa e letta con un comando dell'automazione di un'altra velocita' ancora
+        # in viaggio per Home Assistant (_in_viaggio_per_ha) aspetta il Rimando della Scelta, 8 s dall'invio del comando:
+        # niente controllo prima del rientro fino al suo arrivo
+        arr += [tt for sc, x in zip(scelte, combo) if x[3] and sc[1] == 'press'
+                for tt in [_in_viaggio_per_ha(F, x[0], sc[2])] if tt is not None]
         stati = [s0_]
         for ph in ('durante', 'attesa_fine', 'dopo'):
             for (t, src, c, presa, reg, flag, f, q) in prese:
