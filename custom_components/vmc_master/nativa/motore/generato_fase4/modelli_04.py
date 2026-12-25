@@ -933,16 +933,23 @@ def m0402(c, V):
 
 def m0403(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
-    v_c = v_finestra = v_ns = J.MANCANTE
+    v_c = v_r = v_tasto = v_nv = v_finestra = v_ns = J.MANCANTE
     _o = []
     v_c = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultimi_comandi_automazione')), 'split'), '|')
-    v_finestra = (8 if (J.elemento(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), '|'), 2) == 'scheda') else 13)
+    v_r = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultime_letture_velocita')), 'split'), '|')
+    v_tasto = (J.elemento(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), '|'), 2) == 'scheda')
+    v_nv = J.namespace(l=[])
+    for v_e_1 in J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), slice(1, None, None)):
+        J.imposta_ns(J.leggi(v_nv, 'nv'), 'l', (J.attributo(J.leggi(v_nv, 'nv'), 'l') + [J.elemento(J.chiama(J.attributo(v_e_1, 'split'), '@'), 0)]))
+    v_finestra = (8 if J.leggi(v_tasto, 'tasto') else 13)
     v_ns = J.namespace(l=[], senza=[])
     if (J.f_length(V['in_viaggio']) > 0):
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', V['in_viaggio'])
     else:
         for v_t_1, v_loop_1 in J.LoopContext((J.elemento(J.leggi(v_c, 'c'), slice(None, 8, None)) if (J.f_length(J.leggi(v_c, 'c')) >= 8) else []), J.Indefinito):
-            if ((J.attributo(v_loop_1, 'index0') != V['indice']) and (0 <= J.f_round((V['ts_scelta'] - J.f_float(v_t_1, 0)), 1) <= J.leggi(v_finestra, 'finestra'))):
+            v_arrivato_1 = J.MANCANTE
+            v_arrivato_1 = ((((J.leggi(v_tasto, 'tasto') and (J.f_length(J.leggi(v_r, 'r')) == 8)) and (J.f_round((J.f_float(J.elemento(J.leggi(v_r, 'r'), J.attributo(v_loop_1, 'index0')), 0) - J.f_float(v_t_1, 0)), 2) >= 0.05)) and (J.f_float(J.elemento(J.leggi(v_r, 'r'), J.attributo(v_loop_1, 'index0')), 0) <= V['ts_scelta'])) and (J.f_string(J.attributo(v_loop_1, 'index0')) not in J.attributo(J.leggi(v_nv, 'nv'), 'l')))
+            if (((J.attributo(v_loop_1, 'index0') != V['indice']) and (0 <= J.f_round((V['ts_scelta'] - J.f_float(v_t_1, 0)), 1) <= J.leggi(v_finestra, 'finestra'))) and (not J.leggi(v_arrivato_1, 'arrivato'))):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [J.attributo(v_loop_1, 'index0')]))
     for v_i_1 in J.attributo(J.leggi(v_ns, 'ns'), 'l'):
         if ((not ((V['zero_in_uso_all_avvio'] and (J.f_length(J.leggi(v_c, 'c')) >= 8)) and (J.f_round((J.f_float(J.elemento(J.leggi(v_c, 'c'), J.f_int(v_i_1)), 0) - V['ts_scelta']), 1) == 0))) and (not (((V['zero_vista_dalla_ripresa_free'] and (J.f_int(v_i_1) == 7)) and (J.f_length(J.leggi(v_c, 'c')) >= 8)) and (0 <= J.f_round((J.f_float(J.elemento(J.leggi(v_c, 'c'), J.f_int(v_i_1)), 0) - V['ts_scelta']), 1) <= 0.1)))):
