@@ -263,21 +263,17 @@ def _tasti_in_viaggio(F, t, L):
     8 s (come il Rimando della Scelta) e' letto fino a 13 s dall'invio, e un'altra velocita' letta prima degli 8 s puo'
     essere una scelta dall'App fatta prima del suo arrivo: le stesse letture (Foglio 25-12 A27 N.B. «... O LA STESSA
     VELOCITA' DI UN COMANDO DELL'AUTOMAZIONE O DI UN TASTO DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO», QC13 = B).
-    Prima era solo fino a 8 s."""
+    Prima era solo fino a 8 s. Giro T3 (S4-F2): il tempo di risposta misurato solo su tasti della finestra Telecomando
+    (la «t» del Registro, regola F3-E del giro T1: «PUO' ESSERE TROPPO CORTA») vale come non noto anche qui, come in
+    _latenza_ha: un tasto eseguito prima di una scelta dall'App della sua velocita', con Home Assistant che lo sa solo da
+    quel tempo, per Home Assistant e' ancora in viaggio (QC13 = B). Prima bastava una lettura qualsiasi (_latenza_nota)."""
     out = {v for tt, v, src in F.cmd if src == 'user' and tt <= t + 1e-9 and tt + L > t + 1e-9}
-    if not _latenza_nota(F, t):
+    if _latenza_ha(F, t) is None:
         out |= {v for tt, v, src in F.cmd if src == 'user' and tt <= t + 1e-9
                 and (t - tt < 8.0 - EPS
                      or (t - tt < 13.0 - EPS and not any(tt + 8.0 - EPS <= tr < t - 1e-9 and x != v for tr, x in F.raw)))
                 and not any(tt < tr < t - 1e-9 and x == v for tr, x in F.raw)}
     return out
-
-
-def _latenza_nota(F, t):
-    """Home Assistant conosce il tempo di risposta della VMC prima di t: una lettura (prima di t) della velocita' di un
-    comando o di un tasto mandato al massimo 8 s prima della lettura."""
-    return any(tt < tr - 1e-9 and tr - tt <= 8.0 + EPS and tr < t - 1e-9
-               for tt, v, _ in F.cmd for tr, x in F.raw if x == v)
 
 
 def qc11(caso, F, t_c, c):
@@ -310,12 +306,19 @@ def _latenza_ha(F, t):
     """Giro T3 (S1-QC11): tempo di risposta della VMC che Home Assistant conosce prima di t, come il Registro Comandi e
     Scelte lo misura (lettura della velocita' dell'ultimo comando o tasto arrivato meno il suo invio, la lettura piu'
     recente; arrivo entro 8 s). None se non e' noto, o se e' misurato solo su tasti della finestra Telecomando (la «t» del
-    Registro: puo' essere troppo corto, vale come non noto)."""
-    ult, su_comando = None, False
+    Registro: puo' essere troppo corto, vale come non noto). Giro T3 (S4-F2): una lettura e' l'arrivo del primo comando o
+    tasto in viaggio con la sua velocita' (Registro: «IL PRIMO COMANDO O TASTO IN VIAGGIO CON QUELLA VELOCITA' E QUELLI
+    MANDATI PRIMA SONO ESEGUITI»): un comando mandato dopo un tasto della stessa velocita' e letto per la prima volta
+    nella stessa lettura non misura il tempo (prima lo misurava, e il tempo del tasto valeva come noto)."""
+    arrivi = {}
     for tt, v, src in F.cmd:
         tr = F.lettura(tt + 1e-3, v)
         if tr is None or tr >= t - EPS or tr - tt > 8.0 + EPS or F.vel_a(tt, prima=True) == v:
             continue
+        if (tr, v) not in arrivi or tt < arrivi[(tr, v)][0]:
+            arrivi[(tr, v)] = (tt, src)
+    ult, su_comando = None, False
+    for (tr, v), (tt, src) in arrivi.items():
         if src == 'ha':
             su_comando = True
         if ult is None or tr > ult[0]:

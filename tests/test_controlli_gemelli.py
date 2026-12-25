@@ -647,7 +647,10 @@ CLASSE_A = {
     # tre scelte T1 (f1-D, Foglio E6 e F6): 75 -> 76, nella sola copia Velocità 1 la condizione del ramo QC6 vale anche
     # con la memoria Velocità 1 Inquinanti/PdR spenta e le spie Free Cool./Heat. spente (Inquinanti riavviati da
     # Velocità 0 senza memorie): i pezzi delle spie Free della condizione sono nuovi
-    "[ramo d'azione] Spia Velocità X CO2/VOC": 76,
+    # tre scelte T3 (s1-QC6, Foglio E6 «CON LA VMC A UN'ALTRA VELOCITA' O FERMA LA VELOCITA' 1 E' UNA VELOCITA'
+    # CAMBIATA»): 76 -> 78, nella variabile ``qc6_velocita_1_cambiata`` della sola copia Velocità 1 la scelta di prima del
+    # Registro (un tasto di un'altra velocità mai letto) e il suo confronto
+    "[ramo d'azione] Spia Velocità X CO2/VOC": 78,
     # 10.3.12 (A1-R1): +1 nel Congelamento e 1 nel Δ Temp., la scelta segnata per l'allerta dal Rimando della Scelta
     # («['0000<codice>', '<allerta>']») nei trigger di memoria: manca solo nella copia della velocità dell'allerta
     # (Velocità 0 nel Congelamento, Velocità 1 nel Δ, Foglio C6/D6), che l'allerta non memorizza come scelta
