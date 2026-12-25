@@ -16,11 +16,48 @@ from .motore_01 import (
     k0084, k0884, k0885, k0886, k0887, k0888, k0889, k0892, k0894, k0896,
     k0897, k0909, k0912, k0915, k0918, k0919, k0920, k0921, k0922, k0923,
     k0924, k0925, k0926, k0927, k0928, k0929, k0949, k0950, k0951, k0952,
-    k0953, k0954, k0955, k0956,
+    k0953, k0954,
 )
 from .motore_11 import (
-    s2950,
+    s2942,
 )
+
+
+async def s2541(r):
+    # script vmc_master_calendario_fascia_2_on > 7 choose 4
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
+    r.verifica()
+    if r.prova((k0892, )):
+        await r.sotto(s2542)
+    elif r.prova((k0894, )):
+        await r.sotto(s2555)
+    elif r.prova((k0896, )):
+        await r.sotto(s2568)
+    elif r.prova((k0897, )):
+        await r.sotto(s2581)
+
+
+async def s2542(r):
+    # script vmc_master_calendario_fascia_2_on > 7 choose 4 > 1 choose 0
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0885, )):
+        await r.sotto(s2543)
+    elif r.prova((k0887, )):
+        await r.sotto(s2546)
+    elif r.prova((k0888, )):
+        await r.sotto(s2549)
+    elif r.prova((k0889, )):
+        await r.sotto(s2552)
+
+
+async def s2543(r):
+    # script vmc_master_calendario_fascia_2_on > 7 choose 4 > 1 choose 0 > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc')]})
+    r.verifica()
+    await r.ripeti_finche(s2544, (k0909, ))
 
 
 async def s2544(r):
@@ -3596,67 +3633,3 @@ async def s2941(r):
     r.verifica()
     if r.prova((k0954, )):
         await r.sotto(s2942)
-
-
-async def s2942(r):
-    # script vmc_master_audio_nessuna_allerta_co2 > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1304)}, {'entity_id': Modello(M.m1245)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1317), 'language': 'it'}, {'entity_id': Modello(M.m1245)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
-
-
-async def s2943(r):
-    # script vmc_master_audio_allerta_voc
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0955, )):
-        await r.sotto(s2944)
-
-
-async def s2944(r):
-    # script vmc_master_audio_allerta_voc > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1304)}, {'entity_id': Modello(M.m1245)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1318), 'language': 'it'}, {'entity_id': Modello(M.m1245)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
-
-
-async def s2945(r):
-    # script vmc_master_audio_nessuna_allerta_voc
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0955, )):
-        await r.sotto(s2946)
-
-
-async def s2946(r):
-    # script vmc_master_audio_nessuna_allerta_voc > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1304)}, {'entity_id': Modello(M.m1245)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1320), 'language': 'it'}, {'entity_id': Modello(M.m1245)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
-
-
-async def s2947(r):
-    # script vmc_master_audio_allerta_pdr
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0956, )):
-        await r.sotto(s2948)
-
-
-async def s2948(r):
-    # script vmc_master_audio_allerta_pdr > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1304)}, {'entity_id': Modello(M.m1245)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1321), 'language': 'it'}, {'entity_id': Modello(M.m1245)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
-
-
-async def s2949(r):
-    # script vmc_master_audio_nessuna_allerta_pdr
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0956, )):
-        await r.sotto(s2950)

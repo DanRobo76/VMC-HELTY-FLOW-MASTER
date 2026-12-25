@@ -13,8 +13,72 @@ from ..definizioni import Automazione, Comando, Script
 from ..esecuzione import Annulla, Ferma, Modello
 from . import modelli as M
 from .motore_01 import (
-    k0957, k0958, k0959, k0960,
+    k0955, k0956, k0957, k0958, k0959, k0960,
 )
+
+
+async def s2942(r):
+    # script vmc_master_audio_nessuna_allerta_co2 > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1304)}, {'entity_id': Modello(M.m1245)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1317), 'language': 'it'}, {'entity_id': Modello(M.m1245)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+
+
+async def s2943(r):
+    # script vmc_master_audio_allerta_voc
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0955, )):
+        await r.sotto(s2944)
+
+
+async def s2944(r):
+    # script vmc_master_audio_allerta_voc > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1304)}, {'entity_id': Modello(M.m1245)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1318), 'language': 'it'}, {'entity_id': Modello(M.m1245)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+
+
+async def s2945(r):
+    # script vmc_master_audio_nessuna_allerta_voc
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0955, )):
+        await r.sotto(s2946)
+
+
+async def s2946(r):
+    # script vmc_master_audio_nessuna_allerta_voc > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1304)}, {'entity_id': Modello(M.m1245)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1320), 'language': 'it'}, {'entity_id': Modello(M.m1245)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+
+
+async def s2947(r):
+    # script vmc_master_audio_allerta_pdr
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0956, )):
+        await r.sotto(s2948)
+
+
+async def s2948(r):
+    # script vmc_master_audio_allerta_pdr > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1304)}, {'entity_id': Modello(M.m1245)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1321), 'language': 'it'}, {'entity_id': Modello(M.m1245)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+
+
+async def s2949(r):
+    # script vmc_master_audio_nessuna_allerta_pdr
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0956, )):
+        await r.sotto(s2950)
 
 
 async def s2950(r):

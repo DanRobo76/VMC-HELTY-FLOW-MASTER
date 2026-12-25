@@ -31,12 +31,25 @@ from .motore_01 import (
     k0917, k0931, k0932,
 )
 from .motore_08 import (
-    s1755, s1758, s1761, s1764, s1767, s1780, s1833, s1886, s1939, s1992,
-    s2045, s2098,
+    s1753, s1754, s1767, s1780, s1833, s1886, s1939, s1992, s2045, s2098,
 )
 from .motore_09 import (
     s2326,
 )
+
+
+async def s1492(r):
+    # automazione Automazione VMC Master > 10 choose 190 > 4 then > 3 then > 1 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
+async def s1493(r):
+    # automazione Automazione VMC Master > 10 choose 190 > 4 else
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m1034)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m1035)})
 
 
 async def s1494(r):
@@ -2490,24 +2503,3 @@ async def s1752(r):
     if r.prova((k0084, )):
         await r.sotto(s1753)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0463), 'milliseconds': 0})
-
-
-async def s1753(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 1 > 0 choose 3 > 0 repeat > 2 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-
-
-async def s1754(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 0 > 1 choose 2
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0885, )):
-        await r.sotto(s1755)
-    elif r.prova((k0887, )):
-        await r.sotto(s1758)
-    elif r.prova((k0888, )):
-        await r.sotto(s1761)
-    elif r.prova((k0889, )):
-        await r.sotto(s1764)
