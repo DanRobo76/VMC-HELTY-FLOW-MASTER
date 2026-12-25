@@ -684,9 +684,11 @@ def m0383(c, V):
 
 def m0384(c, V):
     # {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to...
-    v_a = v_ns = J.MANCANTE
+    v_a = v_da = v_riletta = v_ns = J.MANCANTE
     _o = []
     v_a = (J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), ',') if ((J.attributo(V['trigger'], 'id') == 'lettura') and (not J.t_none(J.attributo(V['trigger'], 'to_state')))) else [])
+    v_da = (J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'from_state'), 'state'), 'split'), ',') if ((J.attributo(V['trigger'], 'id') == 'lettura') and (not J.t_none(J.attributo(V['trigger'], 'from_state')))) else [])
+    v_riletta = (J.f_round(J.as_timestamp(J.attributo(J.attributo(V['trigger'], 'from_state'), 'last_reported'), 0), 1) if ((J.f_length(J.leggi(v_da, 'da')) > 1) and (J.elemento(J.leggi(v_da, 'da'), 1) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) else 0)
     v_ns = J.namespace(i=(-1), eseguito=False)
     for v_e_1, v_loop_1 in J.LoopContext(V['in_viaggio'], J.Indefinito):
         if (((J.attributo(J.leggi(v_ns, 'ns'), 'i') < 0) and (J.f_length(J.leggi(v_a, 'a')) > 1)) and (J.f_int(J.elemento(J.leggi(v_a, 'a'), 1), (-1)) == J.elemento(v_e_1, 0))):
@@ -697,8 +699,10 @@ def m0384(c, V):
                         J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
             if ((V['latenza'] >= 0) and (not V['latenza_su_tasto'])):
                 for v_f_2, v_loop_2 in J.LoopContext(J.elemento(V['in_viaggio'], slice((J.attributo(v_loop_1, 'index0') + 1), None, None)), J.Indefinito):
-                    if ((J.elemento(v_f_2, 0) == V['ultima']) and (J.f_round((V['ora'] - J.elemento(v_f_2, 1)), 1) >= J.f_round((V['latenza'] + 1), 1))):
+                    if ((J.elemento(v_f_2, 0) == V['ultima']) and (J.f_round((V['ora'] - J.elemento(v_f_2, 1)), 1) >= J.f_round(V['latenza'], 1))):
                         J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
+            if (((((((V['latenza'] >= 0) and (not V['latenza_su_tasto'])) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05)) and (J.leggi(v_riletta, 'riletta') > 0)) and (J.f_int(J.elemento(J.leggi(v_da, 'da'), 1), (-1)) != J.elemento(v_e_1, 0))) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= J.f_round((V['latenza'] + 1), 1))) and (J.f_round((J.leggi(v_riletta, 'riletta') - J.elemento(v_e_1, 1)), 1) >= J.f_round(V['latenza'], 1))):
+                J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
             if (((V['latenza'] < 0) or (J.elemento(v_e_1, 2) and V['latenza_su_tasto'])) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= 8)):
                 for v_t_2, v_loop_2 in J.LoopContext(V['letture'], J.Indefinito):
                     if (((J.attributo(v_loop_2, 'index0') != J.elemento(v_e_1, 0)) and (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) > 0)) and ((((V['latenza'] >= 0) or (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) < 0.05)) or (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= 13)) or (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) >= 8))):

@@ -14,20 +14,36 @@ from ..esecuzione import Annulla, Ferma, Modello
 from . import modelli as M
 from .motore_01 import (
     k0084, k0168, k0169, k0174, k0175, k0179, k0180, k0184, k0185, k0189,
-    k0190, k0198, k0199, k0202, k0203, k0204, k0205, k0215, k0216, k0218,
-    k0219, k0223, k0224, k0229, k0230, k0253, k0256, k0261, k0264, k0267,
-    k0289, k0290, k0514, k0515, k0516, k0517, k0520, k0521, k0524, k0527,
-    k0528, k0529, k0530, k0531, k0532, k0533, k0534, k0535, k0536, k0537,
-    k0538, k0539, k0540, k0541, k0542, k0543, k0544, k0545, k0546, k0547,
-    k0548, k0549, k0550, k0551, k0552, k0553, k0554, k0555, k0556, k0558,
-    k0559, k0560, k0561, k0562, k0563, k0564, k0565, k0567, k0569, k0571,
-    k0573, k0575, k0577, k0578, k0580, k0581, k0582, k0583, k0588, k0589,
-    k0590, k0593, k0595, k0597, k0598, k0599, k0600, k0603, k0606, k0609,
-    k0612, k0615, k0618, k0621,
+    k0190, k0198, k0199, k0202, k0203, k0204, k0205, k0212, k0213, k0215,
+    k0216, k0218, k0219, k0223, k0224, k0229, k0230, k0250, k0253, k0256,
+    k0261, k0264, k0267, k0289, k0290, k0514, k0515, k0516, k0517, k0520,
+    k0521, k0524, k0527, k0528, k0529, k0530, k0531, k0532, k0533, k0534,
+    k0535, k0536, k0537, k0538, k0539, k0540, k0541, k0542, k0543, k0544,
+    k0545, k0546, k0547, k0548, k0549, k0550, k0551, k0552, k0553, k0554,
+    k0555, k0556, k0558, k0559, k0560, k0561, k0562, k0563, k0564, k0565,
+    k0567, k0569, k0571, k0573, k0575, k0577, k0578, k0580, k0581, k0582,
+    k0583, k0588, k0589, k0590, k0593, k0595, k0597, k0598, k0599, k0600,
+    k0603, k0606, k0609, k0612, k0615, k0618, k0621,
 )
 from .motore_06 import (
     s1210, s1211, s1212, s1214, s1215, s1216,
 )
+
+
+async def s0959(r):
+    # automazione Automazione VMC Master > 10 choose 136 > 5 choose 3 > 0 choose 0
+    c, V = r.c, r.V
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0376)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.verifica()
+    await r.ripeti_finche(s0960, (k0212, ))
+    r.verifica()
+    if r.prova((k0213, )):
+        await r.sotto(s0962)
+    else:
+        await r.sotto(s0963)
+    r.verifica()
+    if r.prova((k0250, )):
+        await r.sotto(s0964)
 
 
 async def s0960(r):

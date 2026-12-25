@@ -9,6 +9,30 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
+def m0812(c, V):
+    # {{ ['input_boolean.vmc_master_spia_velocita_0_co2_o_voc', 'input_boolean.vmc_master_spi...
+    _o = []
+    _o.append(J.testo(J.f_join(J.f_reject([c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')], c.test('eq'), J.concat(c.N('binary_sensor.vmc_master_spia_velocita_'), V['tasto_mai_letto_inquinanti'], '_co2_o_voc')), ',')))
+    return ''.join(_o)
+
+
+def m0813(c, V):
+    # {{ tasto_mai_letto_inquinanti != '' }}
+    _o = []
+    _o.append(J.testo((V['tasto_mai_letto_inquinanti'] != '')))
+    return ''.join(_o)
+
+
+def m0814(c, V):
+    # {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0',...
+    v_s = v_fine = J.MANCANTE
+    _o = []
+    v_s = (J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0', ''])
+    v_fine = J.f_max([J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_alert_monitoraggio_co2')), 'last_changed'), 0), J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_alert_monitoraggio_voc')), 'last_changed'), 0)])
+    _o.append(J.testo(((J.elemento(J.leggi(v_s, 's'), 0) == '00001') and ((J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0) >= J.leggi(v_fine, 'fine')) or ((J.elemento(J.leggi(v_s, 's'), 2) == 'scheda') and (J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0) >= J.f_round(J.leggi(v_fine, 'fine'), 1)))))))
+    return ''.join(_o)
+
+
 def m0815(c, V):
     # {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', ''] ...
     v_s = v_ts = v_r = v_c = v_inizio = v_ra = v_avvio_riscritto = v_c1 = v_d0 = v_avvio_ripetuto = v_zero_allo_scadere = v_ns = v_nd = v_p = v_fine = v_l = J.MANCANTE
@@ -1472,25 +1496,4 @@ def m0997(c, V):
     # {{ umidita_velocita_di_avvio != 'nulla' and vel_prima_del_comando in ['Velocità 0', 'Ve...
     _o = []
     _o.append(J.testo(((V['umidita_velocita_di_avvio'] != 'nulla') and (V['vel_prima_del_comando'] in ['Velocità 0', 'Velocità 1', 'Velocità 3', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling']))))
-    return ''.join(_o)
-
-
-def m0998(c, V):
-    # {{ (is_state('binary_sensor.vmc_master_black_out_rilevato', 'on') or (is_state('sensor....
-    _o = []
-    _o.append(J.testo(((c.is_state(c.N('binary_sensor.vmc_master_black_out_rilevato'), 'on') or ((((c.is_state(c.N('sensor.vmc_master_status_ventola'), 'unavailable') and c.is_state(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'), 'on')) and c.is_state(c.N('binary_sensor.vmc_master_congelamento_verifica_soglia_valore_spia'), 'off')) and c.is_state(c.N('binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia'), 'off')) and ((((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario')) == J.f_capitalize(J.elemento(['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'], J.chiama(J.attributo(c.now(), 'weekday'))))) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.elemento(c.states(J.concat(c.N('time.vmc_master_accensione_'), J.elemento(['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'], J.chiama(J.attributo(c.now(), 'weekday'))))), slice(0, 5, None)))) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.elemento(c.states(J.concat(c.N('time.vmc_master_spegnimento_'), J.elemento(['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'], J.chiama(J.attributo(c.now(), 'weekday'))))), slice(0, 5, None)))) or (((c.states(c.N('sensor.vmc_master_status_accensione_vmc_tramite_calendario_2')) == J.f_capitalize(J.elemento(['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'], J.chiama(J.attributo(c.now(), 'weekday'))))) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') >= J.elemento(c.states(J.concat(c.N('time.vmc_master_accensione_'), J.elemento(['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'], J.chiama(J.attributo(c.now(), 'weekday'))), '_2')), slice(0, 5, None)))) and (J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M') < J.elemento(c.states(J.concat(c.N('time.vmc_master_spegnimento_'), J.elemento(['lunedi', 'martedi', 'mercoledi', 'giovedi', 'venerdi', 'sabato', 'domenica'], J.chiama(J.attributo(c.now(), 'weekday'))), '_2')), slice(0, 5, None))))))) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) != 'Velocità 2'))))
-    return ''.join(_o)
-
-
-def m0999(c, V):
-    # {{ states('input_boolean.vmc_master_spia_umidita_velocita_2') == 'on' }}
-    _o = []
-    _o.append(J.testo((c.states(c.N('binary_sensor.vmc_master_spia_umidita_velocita_2')) == 'on')))
-    return ''.join(_o)
-
-
-def m1000(c, V):
-    # {{ umidita_velocita_di_avvio != 'nulla' and vel_prima_del_comando in ['Velocità 0', 'Ve...
-    _o = []
-    _o.append(J.testo(((V['umidita_velocita_di_avvio'] != 'nulla') and (V['vel_prima_del_comando'] in ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 4', 'Notturna', 'Iperventilazione', 'Free Cooling']))))
     return ''.join(_o)

@@ -68,13 +68,13 @@ Automazioni e script validati
       23  nome del servizio
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   23093  states
+   23098  states
     5747  is_state
-    4054  now
-    2674  as_timestamp
+    4056  now
+    2679  as_timestamp
      835  state_attr
      270  strptime
-     154  namespace
+     156  namespace
       22  expand
       11  device_name
       11  entity_name
@@ -83,19 +83,19 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31354
+  totale: 31361
   per tipo di lettura:
-     22571  states()
+     22576  states()
       5646  is_state()
-      2102  states.dominio.oggetto
+      2104  states.dominio.oggetto
        833  state_attr()
        182  expand()
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     18707  condizione
+     18709  condizione
      10383  trigger
-      1026  variabili
+      1031  variabili
        444  attesa
        229  pausa
        213  dati del servizio
@@ -105,9 +105,9 @@ Letture nei modelli (entity_id costante)
   per entità letta:
      16075  aiutanti: input_boolean
       7403  altre entità del package: template sensor
-      2818  altre entità del package: sensor tcp
+      2820  altre entità del package: sensor tcp
       2287  aiutanti: input_number
-      1343  aiutanti: input_text
+      1348  aiutanti: input_text
        850  altre entità del package: template binary_sensor
        295  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -435,11 +435,11 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1334  (states()=1330; states.dominio.oggetto=4)
-      per posizione: attesa=30; azioni=256; condizione=987; trigger=61
+    letture: 1339  (states()=1335; states.dominio.oggetto=4)
+      per posizione: attesa=30; azioni=260; condizione=988; trigger=61
       states.dominio.oggetto: last_changed=4
       usi del valore letto:
-          1278  states() .split('|')
+          1283  states() .split('|')
             20  states() scritto {{ }}
             18  states() assegnato a una variabile
              8  states() .split()
@@ -813,18 +813,18 @@ Entity_id e nomi di servizio dinamici
         32  nome
          7  testo con id
   catene da trigger/this/repeat/wait/context:
-       245  trigger.id
+       246  trigger.id
         31  trigger.to_state.state
         26  trigger.to_state.last_changed
         25  trigger.entity_id
+        24  trigger.from_state
         24  trigger.to_state.state.split
-        23  trigger.from_state
         20  trigger.to_state
         15  trigger.platform
         13  repeat.index
+         9  trigger.from_state.state.split
          8  repeat.item
          8  trigger.from_state.state
-         8  trigger.from_state.state.split
          7  trigger.from_state.attributes.options
          7  trigger.to_state.attributes.options
          7  trigger.to_state.context.id
@@ -832,18 +832,18 @@ Entity_id e nomi di servizio dinamici
          6  trigger.event.data.service
          4  trigger.from_state.last_changed
          2  trigger.event.data.entity_id
+         2  trigger.from_state.last_reported
          1  context.id
          1  trigger.for
-         1  trigger.from_state.last_reported
          1  trigger.id.split
          1  trigger.id.startswith
          1  trigger.now.strftime
 
 Contesto e istanti
 ------------------
-  usi: 2152  (context=14; last_changed=1371; last_reported=767)
+  usi: 2155  (context=14; last_changed=1371; last_reported=770)
       1002  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
-       715  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
+       716  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
        102  last_changed in variabili: s.last_changed
         93  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
         30  last_reported in attesa: states.<dominio>.<oggetto>.last_reported
@@ -870,6 +870,7 @@ Contesto e istanti
          2  last_changed in condizione: m.last_changed
          2  last_changed in variabili: sp.last_changed
          2  last_changed in variabili: um.last_changed
+         2  last_reported in variabili: trigger.from_state.last_reported
          1  context in dati del servizio: context.id
          1  context in variabili: trigger.event.context.user_id
          1  last_changed in bersaglio del servizio: expand(['input_boolean.vmc_master_opzione_finestra_prossime_letture']) | sele...
@@ -894,10 +895,10 @@ Contesto e istanti
          1  last_changed in variabili: pr.last_changed
          1  last_changed in variabili: trigger.to_state.last_changed
          1  last_changed in variabili: z.last_changed
+         1  last_reported in variabili: states.<dominio>.<oggetto>.last_reported
          1  last_reported in variabili: states[letture[repeat.item][0]].last_reported
-         1  last_reported in variabili: trigger.from_state.last_reported
   per entità:
-       765  last_reported: sensor.vmc_master_status_ventola
+       767  last_reported: sensor.vmc_master_status_ventola
        552  last_changed: sensor.vmc_master_status_ventola
        372  last_changed: sensor.vmc_master_status_ip_interfaccia
         67  last_changed: (da trigger o da una variabile)
@@ -929,6 +930,7 @@ Contesto e istanti
          3  last_changed: input_boolean.vmc_master_spia_velocita_freecooling
          3  last_changed: input_boolean.vmc_master_spia_velocita_iperventilazione
          3  last_changed: input_boolean.vmc_master_spia_velocita_notturna
+         3  last_reported: (da trigger o da una variabile)
          2  last_changed: input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc
          2  last_changed: input_boolean.vmc_master_spia_umidita_velocita_freecooling
          2  last_changed: input_boolean.vmc_master_spia_velocita_2_un_solo_avvio
@@ -939,7 +941,6 @@ Contesto e istanti
          2  last_changed: input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio
          2  last_changed: input_text.vmc_master_comandi_in_viaggio
          2  last_changed: input_text.vmc_master_ultima_scelta_utente
-         2  last_reported: (da trigger o da una variabile)
          1  last_changed: input_boolean.vmc_master_spia_calendario_black_out
          1  last_changed: input_boolean.vmc_master_spia_calendario_comando_non_eseguito
          1  last_changed: input_boolean.vmc_master_spia_umidita_velocita_1

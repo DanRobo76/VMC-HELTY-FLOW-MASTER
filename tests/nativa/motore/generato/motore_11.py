@@ -13,8 +13,80 @@ from custom_components.vmc_master.nativa.motore.definizioni import Automazione, 
 from custom_components.vmc_master.nativa.motore.esecuzione import Annulla, Ferma, Modello
 from . import modelli as M
 from .motore_01 import (
-    k0955, k0956, k0957, k0958, k0959, k0960,
+    k0951, k0952, k0953, k0954, k0955, k0956, k0957, k0958, k0959, k0960,
 )
+
+
+async def s2933(r):
+    # script vmc_master_audio_nessuna_allerta_congelamento
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0951, )):
+        await r.sotto(s2934)
+
+
+async def s2934(r):
+    # script vmc_master_audio_nessuna_allerta_congelamento > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1304)}, {'entity_id': Modello(M.m1245)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1309), 'language': 'it'}, {'entity_id': Modello(M.m1245)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+
+
+async def s2935(r):
+    # script vmc_master_audio_allerta_diff_temp
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0952, )):
+        await r.sotto(s2936)
+
+
+async def s2936(r):
+    # script vmc_master_audio_allerta_diff_temp > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1304)}, {'entity_id': Modello(M.m1245)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1311), 'language': 'it'}, {'entity_id': Modello(M.m1245)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+
+
+async def s2937(r):
+    # script vmc_master_audio_nessuna_allerta_diff_temp
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0953, )):
+        await r.sotto(s2938)
+
+
+async def s2938(r):
+    # script vmc_master_audio_nessuna_allerta_diff_temp > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1304)}, {'entity_id': Modello(M.m1245)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1313), 'language': 'it'}, {'entity_id': Modello(M.m1245)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+
+
+async def s2939(r):
+    # script vmc_master_audio_allerta_co2
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0954, )):
+        await r.sotto(s2940)
+
+
+async def s2940(r):
+    # script vmc_master_audio_allerta_co2 > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1304)}, {'entity_id': Modello(M.m1245)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1315), 'language': 'it'}, {'entity_id': Modello(M.m1245)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+
+
+async def s2941(r):
+    # script vmc_master_audio_nessuna_allerta_co2
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0954, )):
+        await r.sotto(s2942)
 
 
 async def s2942(r):

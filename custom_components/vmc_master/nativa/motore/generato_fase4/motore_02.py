@@ -36,31 +36,30 @@ from .motore_01 import (
     k0217, k0218, k0219, k0220, k0221, k0222, k0223, k0224, k0225, k0226,
     k0227, k0228, k0229, k0230, k0231, k0232, k0233, k0234, k0235, k0236,
     k0237, k0238, k0239, k0240, k0241, k0242, k0243, k0244, k0245, k0246,
-    k0247, k0248, k0249, k0250, k0251, k0252, k0253, k0254, k0255, k0256,
-    k0257, k0265, k0268, k0270, k0272, k0274, k0276, k0278, k0286, k0288,
-    k0291, k0292, k0293, k0294, k0295, k0296, k0301, k0302, k0303, k0306,
-    k0308, k0309, k0311, k0313, k0319, k0320, k0322, k0323, k0324, k0328,
-    k0332, k0334, k0335, k0336, k0339, k0340, k0344, k0370, k0371, k0372,
-    k0374, k0375, k0376, k0377, k0378, k0379, k0380, k0381, k0382, k0383,
-    k0384, k0385, k0386, k0392, k0393, k0398, k0400, k0401, k0403, k0409,
-    k0413, k0414, k0418, k0419, k0420, k0421, k0423, k0424, k0425, k0426,
-    k0428, k0429, k0430, k0431, k0433, k0434, k0435, k0436, k0438, k0439,
-    k0440, k0441, k0443, k0444, k0445, k0446, k0448, k0449, k0450, k0451,
-    k0452, k0453, k0454, k0455, k0456, k0500, k0519, k0557, k0566, k0568,
-    k0570, k0572, k0574, k0576, k0579, k0623, k0644, k0647, k0650, k0651,
-    k0654, k0657, k0658, k0659, k0660, k0661, k0662, k0663, k0664, k0665,
-    k0666, k0667, k0668, k0669, k0670, k0671, k0672, k0673, k0674, k0675,
-    k0676, k0677, k0678, k0679, k0680, k0681, k0682, k0683, k0684, k0685,
-    k0686, k0687, k0688, k0689, k0692, k0693, k0694, k0695, k0696, k0697,
-    k0698, k0699, k0700, k0727, k0729, k0730, k0756, k0757, k0765, k0771,
-    k0772, k0773, k0774, k0775, k0776, k0778, k0826,
+    k0247, k0248, k0249, k0250, k0251, k0252, k0253, k0254, k0257, k0265,
+    k0268, k0270, k0272, k0274, k0276, k0278, k0286, k0288, k0291, k0292,
+    k0293, k0294, k0295, k0296, k0301, k0302, k0303, k0306, k0308, k0309,
+    k0311, k0313, k0319, k0320, k0322, k0323, k0324, k0328, k0332, k0334,
+    k0335, k0336, k0339, k0340, k0344, k0370, k0371, k0372, k0374, k0375,
+    k0376, k0377, k0378, k0379, k0380, k0381, k0382, k0383, k0384, k0385,
+    k0386, k0392, k0393, k0398, k0400, k0401, k0403, k0409, k0413, k0414,
+    k0418, k0419, k0420, k0421, k0423, k0424, k0425, k0426, k0428, k0429,
+    k0430, k0431, k0433, k0434, k0435, k0436, k0438, k0439, k0440, k0441,
+    k0443, k0444, k0445, k0446, k0448, k0449, k0450, k0451, k0452, k0453,
+    k0454, k0455, k0456, k0500, k0519, k0557, k0566, k0568, k0570, k0572,
+    k0574, k0576, k0579, k0623, k0644, k0647, k0650, k0651, k0654, k0657,
+    k0658, k0659, k0660, k0661, k0662, k0663, k0664, k0665, k0666, k0667,
+    k0668, k0669, k0670, k0671, k0672, k0673, k0674, k0675, k0676, k0677,
+    k0678, k0679, k0680, k0681, k0682, k0683, k0684, k0685, k0686, k0687,
+    k0688, k0689, k0692, k0693, k0694, k0695, k0696, k0697, k0698, k0699,
+    k0700, k0727, k0729, k0730, k0756, k0757, k0765, k0771, k0772, k0773,
+    k0774, k0775, k0776, k0778, k0826,
 )
 from .motore_03 import (
-    s0318, s0319, s0320, s0322, s0323, s0324, s0325, s0336, s0344, s0346,
-    s0354, s0362, s0370, s0378, s0407, s0415, s0423, s0431, s0432, s0440,
-    s0445, s0453, s0458, s0465, s0472, s0479, s0486, s0496, s0506, s0516,
-    s0526, s0534, s0541, s0548, s0551, s0560, s0561, s0565, s0604, s0605,
-    s0606, s0609, s0619, s0620,
+    s0317, s0325, s0336, s0344, s0346, s0354, s0362, s0370, s0378, s0407,
+    s0415, s0423, s0431, s0432, s0440, s0445, s0453, s0458, s0465, s0472,
+    s0479, s0486, s0496, s0506, s0516, s0526, s0534, s0541, s0548, s0551,
+    s0560, s0561, s0565, s0604, s0605, s0606, s0609, s0619, s0620,
 )
 from .motore_04 import (
     s0630, s0631, s0641, s0642, s0652, s0653, s0663, s0664, s0674, s0675,
@@ -1330,7 +1329,7 @@ async def s0098(r):
     c, V = r.c, r.V
     r.variabili({'qc5_ora_dello_scadere': Modello(M.m0499)}, alias="Punto QC5 (si sceglie QUI, variabile «qc5»): ora dello scadere dell'attesa (inizio della rilettura). Con «qc5» = 'A' (proposta) un tasto della finestra Telecomando premuto dopo lo scadere dell'attesa dell'avvio del Δ Temp., del Lim. Δ Punto di Rugiada, dell'Umidità o degli Inquinanti partiti da Velocità 0, o di una memoria del Δ Temp. o del Lim. Δ Punto di Rugiada, mentre la rilettura aspetta che la VMC esegua il comando o il tasto mandato prima, conta nella fase in cui è premuto (dopo l'avvio o dopo la memoria): se ha la velocità che l'allerta impone non cambia nulla, la rilettura aspetta solo l'ultimo comando o tasto mandato fino allo scadere e l'evento decide con quella velocità; un tasto di un'altra velocità si aspetta come prima (l'allerta manderebbe il suo comando dopo il tasto e il tasto si perderebbe): l'evento decide con la velocità del tasto, che a fine allerta torna come una velocità scelta durante l'allerta [Foglio Logiche A27 N.B.: le attese hanno durata fissa, «CONTA L'ULTIMO TASTO PREMUTO»]. Con 'B' (0, come prima) la rilettura aspetta anche il tasto premuto dopo lo scadere, che conta ancora nell'attesa. Allo scadere dell'attesa della fine allerta il tasto con la velocità dell'allerta premuto dopo lo scadere non si aspetta: il ripristino parte con la velocità letta senza il tasto e il Rimando della Scelta rimanda il tasto quando il ripristino è arrivato (conta dopo il ripristino); lo stesso per la Velocità 0 premuta dopo lo scadere dell'attesa dell'avvio dell'Umidità (conta dopo l'avvio)")
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, continua_se_errore=True, alias='Rilettura immediata della velocità')
-    r.variabili({'qc5_velocita_allo_scadere': Modello(M.m0500), 'qc5_letta_allo_scadere': Modello(M.m0501)}, alias="Punto QC5, scelta A (variabile «qc5» qui sopra): velocità allo scadere dell'attesa dell'avvio del Δ Temp., del Lim. Δ Punto di Rugiada, degli Inquinanti o dell'Umidità: l'ultimo comando o tasto della finestra Telecomando mandato fino allo scadere e non ancora letto (eseguito dalla VMC o ancora in viaggio, al massimo 12 s dall'invio, anche con la sua velocità già letta dopo l'invio se quella lettura è l'arrivo di un comando uguale mandato prima e il Registro lo tiene ancora in viaggio, purché letta almeno un decimo di secondo dopo l'invio; non quello che il Registro ha già tolto dal viaggio, eseguito con la VMC già alla sua velocità, se un'altra velocità è stata letta dopo l'invio e prima dello scadere, né il comando del ripristino del Black-Out confermato dalla VMC con la scelta letta dopo la conferma e prima dello scadere), altrimenti la velocità letta allo scadere. È la velocità in uso all'avvio: una velocità scelta dopo lo scadere (dall'App o dal telecomando della VMC, o un tasto della finestra Telecomando) conta dopo l'avvio [Foglio Logiche A27 N.B.]")
+    r.variabili({'qc5_velocita_allo_scadere': Modello(M.m0500), 'qc5_letta_allo_scadere': Modello(M.m0501)}, alias="Punto QC5, scelta A (variabile «qc5» qui sopra): velocità allo scadere dell'attesa dell'avvio del Δ Temp., del Lim. Δ Punto di Rugiada, degli Inquinanti o dell'Umidità: l'ultimo comando o tasto della finestra Telecomando mandato fino allo scadere e non ancora letto (eseguito dalla VMC o ancora in viaggio, al massimo 12 s dall'invio, anche con la sua velocità già letta dopo l'invio se quella lettura è l'arrivo di un comando uguale mandato prima e il Registro lo tiene ancora in viaggio, purché letta almeno un decimo di secondo dopo l'invio; non quello che il Registro ha già tolto dal viaggio, eseguito con la VMC già alla sua velocità, se un'altra velocità è stata letta dopo l'invio e prima dello scadere, né il comando del ripristino del Black-Out confermato dalla VMC con la scelta letta dopo la conferma e prima dello scadere, né un tasto mandato da almeno il tempo della VMC già noto più 1 secondo, e da almeno 8 secondi come nel Rimando della Scelta, con la VMC riletta a un'altra velocità almeno quel tempo dopo l'invio: la VMC l'ha già eseguito e una scelta l'ha cambiato senza una lettura, o non lo esegue più), altrimenti la velocità letta allo scadere. È la velocità in uso all'avvio: una velocità scelta dopo lo scadere (dall'App o dal telecomando della VMC, o un tasto della finestra Telecomando) conta dopo l'avvio [Foglio Logiche A27 N.B.]")
     r.verifica()
     await r.ripeti_mentre(s0099, (k0101, ))
     await r.attendi(M.m0434, timeout=timedelta(days=0, seconds=2, microseconds=0), alias="Lettura nuova arrivata all'Ultima Lettura Valida (da cui dipende lo Status Ventilazione)")
@@ -1359,7 +1358,7 @@ async def s0101(r):
 async def s0102(r):
     # automazione Automazione VMC Master > 6 then
     c, V = r.c, r.V
-    r.variabili({'scelta_prima_della_velocita_1': Modello(M.m0509)}, alias="Velocità 1 scelta dall'utente nell'attesa della fine allerta Δ Temp. (dopo la fine della condizione): l'ultima velocità diversa dalla Velocità 1 letta dopo la memoria del Δ Temp. (prima della scelta, o dopo ma prima che la VMC esegua la Velocità 1), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC al momento della scelta, anche con l'ora (al decimo) della scelta (anche un tasto della finestra Telecomando ancora nel registro dei comandi in viaggio «in dubbio», mai letto dopo l'invio e non una copia dell'automazione [Foglio Logiche D6 «SCEGLIERE VELOCITA' 1 NON CAMBIA LA MEMORIA»]); se non ce n'è, il tasto della finestra Telecomando premuto dopo la memoria (durante l'allerta o nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla Velocità 1 (-1 = nessuna velocità scelta durante l'allerta da tenere)")
+    r.variabili({'scelta_prima_della_velocita_1': Modello(M.m0509)}, alias="Velocità 1 scelta dall'utente nell'attesa della fine allerta Δ Temp. (dopo la fine della condizione): l'ultima velocità diversa dalla Velocità 1 letta dopo la memoria del Δ Temp. (prima della scelta, o dopo ma prima che la VMC esegua la Velocità 1), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC al momento della scelta, anche con l'ora (al decimo) della scelta (anche un tasto della finestra Telecomando ancora nel registro dei comandi in viaggio «in dubbio», mai letto dopo l'invio e non una copia dell'automazione [Foglio Logiche D6 «SCEGLIERE VELOCITA' 1 NON CAMBIA LA MEMORIA»]); se non ce n'è, il tasto della finestra Telecomando premuto dopo la memoria (durante l'allerta o nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla Velocità 1, non portata lì da una decisione dell'automazione mandata almeno il tempo di risposta della VMC già noto più 1 secondo dopo il tasto, con la VMC letta passare lì almeno quel tempo dopo il tasto (Home Assistant l'ha vista) (il tasto era già superato) (-1 = nessuna velocità scelta durante l'allerta da tenere)")
     r.verifica()
     if r.prova((k0107, )):
         await r.sotto(s0103)
@@ -1384,7 +1383,7 @@ async def s0104(r):
 async def s0105(r):
     # automazione Automazione VMC Master > 7 then
     c, V = r.c, r.V
-    r.variabili({'velocita_tenuta': Modello(M.m0514), 'comando_tenuto': Modello(M.m0515)}, alias="Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine: l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo ma prima che la VMC esegua la velocità dell'allerta; per l'Umidità non l'arrivo della copia della memoria, il comando della velocità memorizzata mandato nell'istante della memoria, mandata prima di un'altra velocità letta prima della scelta o nello stesso decimo, entro il tempo di risposta della VMC più 1 secondo, 8 secondi se non è noto: la VMC esegue i comandi nell'ordine in cui arrivano e la scelta è quella letta in mezzo [Foglio Logiche A27 N.B. «UNA VELOCITA' SCELTA MENTRE UN COMANDO DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO LA VMC NON VIENE CANCELLATA»]; non il Rimando della Scelta: con due tasti di fila verso una VMC lenta la velocità letta in mezzo può essere l'arrivo del primo tasto e il Registro non lo dice), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC, anche con l'ora (al decimo) della scelta (per l'Umidità anche un tasto della finestra Telecomando ancora nel registro dei comandi in viaggio «in dubbio», mai letto dopo l'invio e non una copia dell'automazione [Foglio Logiche A21 «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO DURANTE L'UMIDITA' (PARTITA DA QUALSIASI VELOCITA') VALE COME SCELTA ANCHE SE HOME ASSISTANT NON L'HA LETTO»]); per l'Umidità, se non ce n'è, la velocità memorizzata (non se la VMC è alla velocità di avvio dell'Umidità partita da Velocità 0 scelta con un tasto della finestra Telecomando già letto, senza comandi in viaggio, la memoria non è dell'Umidità partita in moto, variabile «umidita_partita_in_moto», e il ripristino qui sotto la rimanda comunque: prima partiva due volte, la seconda con la VMC già a quella velocità; con la scelta dall'App resta come prima, perché il Rimando della Scelta rimanderebbe la velocità dell'App dopo il comando del ripristino); se non c'è nemmeno quella, il tasto della finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità dell'allerta (per l'Umidità partita da Velocità 0 con un'altra velocità memorizzata anche alla velocità di avvio scelta dopo il tasto, che non cambia nulla [Foglio Logiche A21 «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO DURANTE L'UMIDITA' (PARTITA DA QUALSIASI VELOCITA') VALE COME SCELTA ANCHE SE HOME ASSISTANT NON L'HA LETTO», «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]; per l'Umidità alla velocità che tiene: quella di avvio se è partita da Velocità 0, altrimenti la velocità memorizzata, anche la Velocità 0 memorizzata; il tasto della Velocità 0 solo con l'Umidità che non è partita da Velocità 0, o con l'Umidità partita da Velocità 0 e un'altra velocità memorizzata se la Velocità 0 è scelta dopo la memoria e seguita dalla velocità di avvio, che non cambia nulla [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA, ANCHE SUBITO DOPO UN'ALTRA SCELTA: QUELLA VIENE MEMORIZZATA LO STESSO»]; la scelta di prima del Registro vale anche con l'ora del tasto della velocità dell'allerta, quando i due tasti cadono nello stesso decimo di secondo) (vuota: nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino). Con la Free Cool./Heat. ripresa durante l'Umidità (sospesa all'avvio, VMC in Free prima della scelta) la velocità scelta dopo la ripresa non è la velocità dell'allerta: non si torna alla Free e la velocità scelta resta, anche quella scelta nello stesso istante in cui parte il ripristino [Foglio Logiche A21 «SE L'UMIDITA' FINISCE PRIMA CHE SIA MEMORIZZATA, RESTA LA VELOCITA' SCELTA», A25, decisioni 7 e 11 del proprietario]")
+    r.variabili({'velocita_tenuta': Modello(M.m0514), 'comando_tenuto': Modello(M.m0515)}, alias="Velocità in uso, o in viaggio verso la VMC, al momento della velocità dell'allerta scelta nell'attesa della fine: l'ultima velocità diversa da quella dell'allerta letta dopo la memoria dell'allerta (prima della scelta, o dopo ma prima che la VMC esegua la velocità dell'allerta; per l'Umidità non l'arrivo della copia della memoria, il comando della velocità memorizzata mandato nell'istante della memoria, mandata prima di un'altra velocità letta prima della scelta o nello stesso decimo, entro il tempo di risposta della VMC più 1 secondo, 8 secondi se non è noto: la VMC esegue i comandi nell'ordine in cui arrivano e la scelta è quella letta in mezzo [Foglio Logiche A27 N.B. «UNA VELOCITA' SCELTA MENTRE UN COMANDO DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO LA VMC NON VIENE CANCELLATA»]; non il Rimando della Scelta: con due tasti di fila verso una VMC lenta la velocità letta in mezzo può essere l'arrivo del primo tasto e il Registro non lo dice), mandata dal Rimando dopo la fine o ancora in viaggio verso la VMC, anche con l'ora (al decimo) della scelta (per l'Umidità anche un tasto della finestra Telecomando ancora nel registro dei comandi in viaggio «in dubbio», mai letto dopo l'invio e non una copia dell'automazione [Foglio Logiche A21 «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO DURANTE L'UMIDITA' (PARTITA DA QUALSIASI VELOCITA') VALE COME SCELTA ANCHE SE HOME ASSISTANT NON L'HA LETTO»]); per l'Umidità, se non ce n'è, la velocità memorizzata (non se la VMC è alla velocità di avvio dell'Umidità partita da Velocità 0 scelta con un tasto della finestra Telecomando già letto, senza comandi in viaggio, la memoria non è dell'Umidità partita in moto, variabile «umidita_partita_in_moto», e il ripristino qui sotto la rimanda comunque: prima partiva due volte, la seconda con la VMC già a quella velocità; con la scelta dall'App resta come prima, perché il Rimando della Scelta rimanderebbe la velocità dell'App dopo il comando del ripristino); se non c'è nemmeno quella, il tasto della finestra Telecomando premuto dopo l'ultima memoria (durante l'allerta o nell'attesa) e mai letto (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6]), con la VMC letta alla velocità dell'allerta non portata lì da una decisione dell'automazione mandata almeno il tempo di risposta della VMC già noto più 1 secondo dopo il tasto, con la VMC letta passare lì almeno quel tempo dopo il tasto (Home Assistant l'ha vista) (il tasto era già superato) (per l'Umidità partita da Velocità 0 con un'altra velocità memorizzata anche alla velocità di avvio scelta dopo il tasto, che non cambia nulla [Foglio Logiche A21 «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO DURANTE L'UMIDITA' (PARTITA DA QUALSIASI VELOCITA') VALE COME SCELTA ANCHE SE HOME ASSISTANT NON L'HA LETTO», «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]; per l'Umidità alla velocità che tiene: quella di avvio se è partita da Velocità 0, altrimenti la velocità memorizzata, anche la Velocità 0 memorizzata; il tasto della Velocità 0 solo con l'Umidità che non è partita da Velocità 0, o con l'Umidità partita da Velocità 0 e un'altra velocità memorizzata se la Velocità 0 è scelta dopo la memoria e seguita dalla velocità di avvio, che non cambia nulla [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA, ANCHE SUBITO DOPO UN'ALTRA SCELTA: QUELLA VIENE MEMORIZZATA LO STESSO»]; la scelta di prima del Registro vale anche con l'ora del tasto della velocità dell'allerta, quando i due tasti cadono nello stesso decimo di secondo) (vuota: nessuna velocità scelta durante l'allerta da tenere, o la velocità del ripristino). Con la Free Cool./Heat. ripresa durante l'Umidità (sospesa all'avvio, VMC in Free prima della scelta) la velocità scelta dopo la ripresa non è la velocità dell'allerta: non si torna alla Free e la velocità scelta resta, anche quella scelta nello stesso istante in cui parte il ripristino [Foglio Logiche A21 «SE L'UMIDITA' FINISCE PRIMA CHE SIA MEMORIZZATA, RESTA LA VELOCITA' SCELTA», A25, decisioni 7 e 11 del proprietario]")
     r.verifica()
     if r.prova((k0112, )):
         await r.sotto(s0106)
@@ -3238,24 +3237,3 @@ async def s0316(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_4')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1'), c.N('binary_sensor.vmc_master_spia_velocita_2'), c.N('binary_sensor.vmc_master_spia_velocita_3'), c.N('binary_sensor.vmc_master_spia_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling')]})
-
-
-async def s0317(r):
-    # automazione Automazione VMC Master > 10 choose 48
-    c, V = r.c, r.V
-    r.verifica()
-    await r.ripeti_finche(s0318, (k0245, ))
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0376)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
-    r.verifica()
-    if r.prova((k0255, )):
-        await r.sotto(s0319)
-    r.verifica()
-    await r.ripeti_finche(s0320, (k0218, ))
-    r.verifica()
-    if r.prova((k0219, )):
-        await r.sotto(s0322)
-    else:
-        await r.sotto(s0323)
-    r.verifica()
-    if r.prova((k0256, )):
-        await r.sotto(s0324)

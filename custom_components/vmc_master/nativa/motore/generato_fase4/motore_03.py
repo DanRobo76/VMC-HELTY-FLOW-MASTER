@@ -15,19 +15,40 @@ from . import modelli as M
 from .motore_01 import (
     k0084, k0202, k0203, k0209, k0210, k0212, k0213, k0215, k0216, k0218,
     k0219, k0223, k0224, k0229, k0230, k0235, k0236, k0237, k0243, k0245,
-    k0247, k0250, k0253, k0256, k0258, k0259, k0260, k0261, k0262, k0263,
-    k0264, k0266, k0267, k0269, k0271, k0273, k0275, k0277, k0279, k0280,
-    k0281, k0282, k0283, k0284, k0285, k0287, k0289, k0290, k0297, k0298,
-    k0299, k0300, k0304, k0305, k0307, k0310, k0312, k0314, k0315, k0316,
-    k0317, k0318, k0321, k0325, k0326, k0327, k0329, k0330, k0331, k0333,
-    k0337, k0338, k0341, k0342, k0343, k0345, k0346, k0347, k0348, k0349,
-    k0350, k0351, k0352, k0353, k0354, k0355, k0356, k0357, k0358, k0359,
-    k0360, k0361, k0362, k0363, k0364, k0365, k0366, k0367, k0368, k0369,
-    k0373,
+    k0247, k0250, k0253, k0255, k0256, k0258, k0259, k0260, k0261, k0262,
+    k0263, k0264, k0266, k0267, k0269, k0271, k0273, k0275, k0277, k0279,
+    k0280, k0281, k0282, k0283, k0284, k0285, k0287, k0289, k0290, k0297,
+    k0298, k0299, k0300, k0304, k0305, k0307, k0310, k0312, k0314, k0315,
+    k0316, k0317, k0318, k0321, k0325, k0326, k0327, k0329, k0330, k0331,
+    k0333, k0337, k0338, k0341, k0342, k0343, k0345, k0346, k0347, k0348,
+    k0349, k0350, k0351, k0352, k0353, k0354, k0355, k0356, k0357, k0358,
+    k0359, k0360, k0361, k0362, k0363, k0364, k0365, k0366, k0367, k0368,
+    k0369, k0373,
 )
 from .motore_04 import (
-    s0625, s0627, s0628,
+    s0624, s0628,
 )
+
+
+async def s0317(r):
+    # automazione Automazione VMC Master > 10 choose 48
+    c, V = r.c, r.V
+    r.verifica()
+    await r.ripeti_finche(s0318, (k0245, ))
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0376)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.verifica()
+    if r.prova((k0255, )):
+        await r.sotto(s0319)
+    r.verifica()
+    await r.ripeti_finche(s0320, (k0218, ))
+    r.verifica()
+    if r.prova((k0219, )):
+        await r.sotto(s0322)
+    else:
+        await r.sotto(s0323)
+    r.verifica()
+    if r.prova((k0256, )):
+        await r.sotto(s0324)
 
 
 async def s0318(r):
@@ -2775,16 +2796,3 @@ async def s0623(r):
     # automazione Automazione VMC Master > 10 choose 86 > 0 then > 0 then > 1 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc')]})
-
-
-async def s0624(r):
-    # automazione Automazione VMC Master > 10 choose 86 > 2 then
-    c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0376)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
-    r.verifica()
-    await r.ripeti_finche(s0625, (k0347, ))
-    r.verifica()
-    if r.prova((k0348, )):
-        await r.sotto(s0627)
-    r.verifica()
-    raise Ferma('Ripristino alla velocità di fine allerta (allerta finita durante il Black-Out o che stava finendo al taglio)')
