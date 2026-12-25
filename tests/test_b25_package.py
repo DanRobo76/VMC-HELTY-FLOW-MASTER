@@ -237,7 +237,12 @@ def test_memoria_velocita_0_mantenuta_dell_umidita():
     # stesso decimo della rilettura e la Velocità 0 non mantenuta nel tasto mai letto di fine Umidità
     # 10.3.15 giro 4 (g4-rip): +1, la memoria già uguale (Velocità 0 già mantenuta) nel ramo «else» di umidita_velocita_0:
     # nessun comando ripetuto
-    assert testo.count(SPIA_U0_MANTENUTA) == 66
+    # tre scelte T1 (f2, 24-12-2026): +16, la velocità scelta prima dell'avvio (qc2_velocita_scelta_prima) nei 7 rami
+    # «Umidità ON Vel. X» con la memoria da un modello (7 reject + 7 spegnimenti), la condizione dei 6 rami della memoria e
+    # il segno «partita in moto» (last_changed della Velocità 0 mantenuta), meno le righe sostituite
+    # tre scelte T3 (s2-1, 25-12-2026): +1, il tasto della velocità di avvio non si aspetta al riavvio dell'Umidità partita
+    # da Velocità 0 (tasto_avvio_al_riavvio) solo con la Velocità 0 non mantenuta
+    assert testo.count(SPIA_U0_MANTENUTA) == 83
 
 
 def test_memoria_velocita_0_mantenuta_nel_package_e_nella_scheda():
