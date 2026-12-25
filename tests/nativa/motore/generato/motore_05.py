@@ -30,6 +30,25 @@ from .motore_06 import (
 )
 
 
+async def s0953(r):
+    # automazione Automazione VMC Master > 10 choose 136 > 5 choose 2 > 0 choose 0 > 1 repeat > 3 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
+async def s0954(r):
+    # automazione Automazione VMC Master > 10 choose 136 > 5 choose 2 > 0 choose 0 > 2 then
+    c, V = r.c, r.V
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0580)}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]})
+
+
+async def s0955(r):
+    # automazione Automazione VMC Master > 10 choose 136 > 5 choose 2 > 0 choose 0 > 2 else
+    c, V = r.c, r.V
+    await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
+
+
 async def s0956(r):
     # automazione Automazione VMC Master > 10 choose 136 > 5 choose 2 > 0 choose 0 > 3 then
     c, V = r.c, r.V
