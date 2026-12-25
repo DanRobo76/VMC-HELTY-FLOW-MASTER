@@ -4024,12 +4024,12 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:history
-  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 8 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 12 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
+  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 10 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 12 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
     name: "Ultime Letture di Velocità della VMC"
     initial: ""
     max: 255
     icon: mdi:clipboard-text-clock
-  vmc_master_comandi_in_viaggio:                                 # [CONFIGURAZIONE, 8 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 11 RICHIAMI] 10.3.13: COMANDI E TASTI DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO VERSO LA VMC, NELL'ORDINE DI INVIO (LA VMC LI ESEGUE IN ORDINE): «LATENZA|VELOCITA'@ORA|...» (LATENZA = SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO; «@» IN FONDO = COPIA IN DUBBIO, IN VIAGGIO SOLO FINO A LATENZA + 10 SECONDI), SCRITTA DA vmc_master_registro_comandi_e_scelte; TRE SCELTE T1 (F3-E): «t» IN FONDO ALLA LATENZA = MISURATA SU UN TASTO DELLA FINESTRA TELECOMANDO (L'ULTIMA SCELTA) SENZA UNA LATENZA GIA' NOTA, PUO' ESSERE TROPPO CORTA; PRIMA SOLO IL NUMERO
+  vmc_master_comandi_in_viaggio:                                 # [CONFIGURAZIONE, 10 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 11 RICHIAMI] 10.3.13: COMANDI E TASTI DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO VERSO LA VMC, NELL'ORDINE DI INVIO (LA VMC LI ESEGUE IN ORDINE): «LATENZA|VELOCITA'@ORA|...» (LATENZA = SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO; «@» IN FONDO = COPIA IN DUBBIO, IN VIAGGIO SOLO FINO A LATENZA + 10 SECONDI), SCRITTA DA vmc_master_registro_comandi_e_scelte; TRE SCELTE T1 (F3-E): «t» IN FONDO ALLA LATENZA = MISURATA SU UN TASTO DELLA FINESTRA TELECOMANDO (L'ULTIMA SCELTA) SENZA UNA LATENZA GIA' NOTA, PUO' ESSERE TROPPO CORTA; PRIMA SOLO IL NUMERO
     name: "Comandi di Velocità in Viaggio verso la VMC"
     initial: ""
     max: 255
@@ -5393,11 +5393,11 @@ input_boolean:
     name: "Spia su Programmazione Velocità Free Heating 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 25 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 87 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 25 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 88 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 0"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 12 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 66 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
+  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 12 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 67 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
     name: "Spia Umidità Velocità 0 Mantenuta"
     icon: mdi:memory
 
@@ -36969,10 +36969,12 @@ automation:
 ################### Inizio Creazione Automazione Rimando della Scelta (9.0.0b38) ###################
   - id: "vmc_master_rimando_della_scelta"                                       # [CONFIGURAZIONE, 3 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI]
     alias: "VMC Master - Rimando della Scelta"
-    description: >                                                              # TRE SCELTE T1 (F3-B): ANCHE IL TASTO RIPETUTO CON LA VELOCITA' DELLA SCELTA DI PRIMA ANCORA IN VIAGGIO (invio_tasto_ripetuto); PRIMA SOLO IL TASTO DI PRIMA
+    description: >                                                              # TRE SCELTE T3 (S2-2): CON UN TASTO DELLA FINESTRA TELECOMANDO NON CONTA IL COMANDO DELL'AUTOMAZIONE GIA' ARRIVATO PRIMA DEL TASTO; PRIMA BASTAVANO GLI 8 SECONDI DALL'INVIO; TRE SCELTE T1 (F3-B): ANCHE IL TASTO RIPETUTO CON LA VELOCITA' DELLA SCELTA DI PRIMA ANCORA IN VIAGGIO (invio_tasto_ripetuto); PRIMA SOLO IL TASTO DI PRIMA
       Una velocità scelta dall'utente (tasto della finestra Telecomando, App Air Guard, telecomando della VMC)
       mentre un comando dell'automazione con un'altra velocità è ancora in viaggio verso la VMC (mandato fino a 8
-      secondi prima della scelta o nello stesso istante, o fino a 13 secondi prima della lettura per una scelta dall'App) può essere
+      secondi prima della scelta o nello stesso istante, o fino a 13 secondi prima della lettura per una scelta dall'App;
+      con un tasto della finestra Telecomando non conta un comando già arrivato prima del tasto: la sua velocità letta
+      dopo il suo ultimo invio e non dopo il tasto, nessuna sua copia ancora in viaggio verso la VMC) può essere
       cancellata da quel comando, che arriva dopo: una VMC lenta può metterci circa 6 secondi a eseguirlo e il ciclo di
       conferma lo ripete ogni 4 secondi. Lo stesso per una scelta dall'App Air Guard o dal telecomando della VMC letta
       mentre il tasto della finestra Telecomando premuto prima (fino a 8 secondi prima, con un'altra velocità, mai
@@ -37063,12 +37065,17 @@ automation:
       codice: "{{ trigger.to_state.state.split('|')[0] }}"
       indice: "{{ codice | int }}"
       ts_scelta: "{{ trigger.to_state.state.split('|')[1] | float(0) }}"
-      in_viaggio: >-
+      in_viaggio: >-                                                            # TRE SCELTE T3 (S2-2): CON UN TASTO DELLA FINESTRA TELECOMANDO NON E' IN VIAGGIO UN COMANDO DELL'AUTOMAZIONE GIA' ARRIVATO PRIMA DEL TASTO (SUA VELOCITA' LETTA ALMENO UN DECIMO DI SECONDO DOPO IL SUO ULTIMO INVIO E NON DOPO IL TASTO, NESSUNA SUA COPIA ANCORA IN VIAGGIO NEL REGISTRO): LA VMC ESEGUE IN ORDINE E NON PUO' CANCELLARE IL TASTO; PRIMA BASTAVA L'ORA DEL COMANDO (8 SECONDI) E CON UNA VMC LENTA, IL TASTO NON ANCORA ESEGUITO DOPO GLI 8 SECONDI, IL RIMANDO RIMANDAVA IL TASTO: IL SUO ARRIVO SPIEGAVA POI LA LETTURA DI UNA SCELTA DALL'APP E A FINE UMIDITA' TORNAVA LA VELOCITA' 0 (T|UMID|s0|a6|L3.7|card_u|0|44.0|card_u|3|44.5|press|3|47.4)
         {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-        {%- set finestra = 8 if trigger.to_state.state.split('|')[2] == 'scheda' else 13 -%}
+        {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+        {%- set tasto = trigger.to_state.state.split('|')[2] == 'scheda' -%}
+        {%- set nv = namespace(l=[]) -%}
+        {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}{%- set nv.l = nv.l + [e.split('@')[0]] -%}{%- endfor -%}
+        {%- set finestra = 8 if tasto else 13 -%}
         {%- set ns = namespace(l=[]) -%}
         {%- for t in (c[:8] if c | length >= 8 else []) -%}
-          {%- if loop.index0 != indice and 0 <= (ts_scelta - (t | float(0))) | round(1) <= finestra -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+          {%- set arrivato = tasto and r | length == 8 and ((r[loop.index0] | float(0)) - (t | float(0))) | round(2) >= 0.05 and (r[loop.index0] | float(0)) <= ts_scelta and (loop.index0 | string) not in nv.l -%}
+          {%- if loop.index0 != indice and 0 <= (ts_scelta - (t | float(0))) | round(1) <= finestra and not arrivato -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
         {%- endfor -%}
         {{ ns.l }}
       invio_tasto_ripetuto: >-                                                  # TRE SCELTE T1 (F3-B): INVIO DELL'ULTIMO TASTO DELLA FINESTRA TELECOMANDO CON LA VELOCITA' DELLA SCELTA DI PRIMA MANDATO DOPO DI LEI E DOPO L'ULTIMO COMANDO DELL'AUTOMAZIONE CON QUELLA VELOCITA', ANCORA IN VIAGGIO (UN TASTO CHE NON L'HA CAMBIATA; NON UN COMANDO DELL'AUTOMAZIONE, ANCHE UNA COPIA DEL CICLO DI CONFERMA MANDATA PRIMA DELL'ULTIMO; 0 = NESSUNO): ARRIVA DOPO E CANCELLA LA SCELTA COME IL TASTO DI PRIMA (tasto_prima_in_viaggio); PRIMA NON C'ERA (OGNI TASTO ERA LA SCELTA DI PRIMA)
@@ -37318,13 +37325,18 @@ automation:
             {{ codice == '00000' and trigger.to_state.state.split('|')[2] == 'lettura' and fh is not none and fc is not none
             and fh.state == 'off' and fc.state == 'off'
             and 0 <= ((([as_timestamp(fh.last_changed, 0), as_timestamp(fc.last_changed, 0)] | max) | round(1)) - ts_scelta) | round(1) <= 0.1 }}
-          in_viaggio: >-                                                      # 10.3.14 (AUDIT C1-N7): CALCOLATO DI NUOVO DOPO 1 SECONDO SE ALL'AVVIO ERA VUOTO; 10.3.15 GIRO 2 (PUNTO 5): SENZA IL COMANDO D'AVVIO DELLO STESSO DECIMO DELLA VELOCITA' 0 IN USO
+          in_viaggio: >-                                                      # TRE SCELTE T3 (S2-2): ANCHE QUI, CON UN TASTO DELLA FINESTRA TELECOMANDO, NON UN COMANDO GIA' ARRIVATO PRIMA DEL TASTO (COME ALL'AVVIO); PRIMA SOLO L'ORA DEL COMANDO; 10.3.14 (AUDIT C1-N7): CALCOLATO DI NUOVO DOPO 1 SECONDO SE ALL'AVVIO ERA VUOTO; 10.3.15 GIRO 2 (PUNTO 5): SENZA IL COMANDO D'AVVIO DELLO STESSO DECIMO DELLA VELOCITA' 0 IN USO
             {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
-            {%- set finestra = 8 if trigger.to_state.state.split('|')[2] == 'scheda' else 13 -%}
+            {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+            {%- set tasto = trigger.to_state.state.split('|')[2] == 'scheda' -%}
+            {%- set nv = namespace(l=[]) -%}
+            {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}{%- set nv.l = nv.l + [e.split('@')[0]] -%}{%- endfor -%}
+            {%- set finestra = 8 if tasto else 13 -%}
             {%- set ns = namespace(l=[], senza=[]) -%}
             {%- if in_viaggio | length > 0 -%}{%- set ns.l = in_viaggio -%}{%- else -%}
             {%- for t in (c[:8] if c | length >= 8 else []) -%}
-              {%- if loop.index0 != indice and 0 <= (ts_scelta - (t | float(0))) | round(1) <= finestra -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+              {%- set arrivato = tasto and r | length == 8 and ((r[loop.index0] | float(0)) - (t | float(0))) | round(2) >= 0.05 and (r[loop.index0] | float(0)) <= ts_scelta and (loop.index0 | string) not in nv.l -%}
+              {%- if loop.index0 != indice and 0 <= (ts_scelta - (t | float(0))) | round(1) <= finestra and not arrivato -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
             {%- endfor -%}
             {%- endif -%}
             {%- for i in ns.l -%}
