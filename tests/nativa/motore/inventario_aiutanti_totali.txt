@@ -37,28 +37,28 @@ Automazioni e script validati
        6  homeassistant
        2  time
        2  time_pattern
-  condizioni: 3237
-    2739  template
+  condizioni: 3239
+    2741  template
      237  trigger
      144  and
       98  state
       19  or
-  azioni: 7244
+  azioni: 7248
     3012  action
-    1229  delay
-    1078  if
-     895  variables
+    1230  delay
+    1079  if
+     896  variables
      632  repeat until
      240  choose
-      59  condition
+      60  condition
       57  stop
       36  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 5611 in tutto, 1332 testi distinti
-    2739  condizione
-    1233  variabili
-     573  pausa
+  modelli: 5617 in tutto, 1338 testi distinti
+    2741  condizione
+    1236  variabili
+     574  pausa
      437  trigger
      290  dati del servizio
      137  trigger (for)
@@ -68,13 +68,13 @@ Automazioni e script validati
       23  nome del servizio
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   23101  states
-    5747  is_state
-    4056  now
-    2679  as_timestamp
+   23118  states
+    5750  is_state
+    4058  now
+    2681  as_timestamp
      835  state_attr
      270  strptime
-     156  namespace
+     157  namespace
       22  expand
       11  device_name
       11  entity_name
@@ -83,19 +83,19 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31364
+  totale: 31384
   per tipo di lettura:
-     22579  states()
-      5646  is_state()
+     22596  states()
+      5649  is_state()
       2104  states.dominio.oggetto
        833  state_attr()
        182  expand()
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     18709  condizione
+     18714  condizione
      10383  trigger
-      1034  variabili
+      1049  variabili
        444  attesa
        229  pausa
        213  dati del servizio
@@ -103,11 +103,11 @@ Letture nei modelli (entity_id costante)
        137  trigger (for)
          9  nome del servizio
   per entità letta:
-     16075  aiutanti: input_boolean
-      7403  altre entità del package: template sensor
+     16076  aiutanti: input_boolean
+      7406  altre entità del package: template sensor
       2820  altre entità del package: sensor tcp
-      2287  aiutanti: input_number
-      1351  aiutanti: input_text
+      2288  aiutanti: input_number
+      1366  aiutanti: input_text
        850  altre entità del package: template binary_sensor
        295  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -129,10 +129,10 @@ Per tipo di oggi e dominio di domani
           56  id costante altrove
           67  indicabili da un nome composto
            0  mai toccate
-    letture: 15171  (expand()=9; is_state()=2723; states()=12225; states.dominio.oggetto=214)
-      per posizione: attesa=64; azioni=425; condizione=7287; trigger=7395
+    letture: 15172  (expand()=9; is_state()=2724; states()=12225; states.dominio.oggetto=214)
+      per posizione: attesa=64; azioni=425; condizione=7288; trigger=7395
       states.dominio.oggetto: (oggetto)=113; last_changed=101
-      valori di is_state: 'off'=451; 'on'=2272
+      valori di is_state: 'off'=451; 'on'=2273
       usi del valore letto:
           9856  states() == 'off'
           2355  states() == 'on'
@@ -149,7 +149,7 @@ Per tipo di oggi e dominio di domani
     trigger a modello che le leggono: 437
     attese che le leggono: 32
     condizioni di stato: 8  (state=off=2; state=on=6)
-    condizioni a modello che le leggono: 638
+    condizioni a modello che le leggono: 639
     servizi chiamati: 5062
         4292  input_boolean.turn_off [(senza dati)]
          693  input_boolean.turn_on [(senza dati)]
@@ -275,10 +275,10 @@ Per tipo di oggi e dominio di domani
            8  id costante altrove
           24  indicabili da un nome composto
            0  mai toccate
-    letture: 1145  (states()=1145)
-      per posizione: azioni=74; condizione=934; trigger (for)=137
+    letture: 1146  (states()=1146)
+      per posizione: azioni=75; condizione=934; trigger (for)=137
       usi del valore letto:
-          1109  states() | int
+          1110  states() | int
             36  states() | float
     trigger di stato: 0
     trigger a modello che le leggono: 0
@@ -435,16 +435,16 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1342  (states()=1338; states.dominio.oggetto=4)
-      per posizione: attesa=30; azioni=263; condizione=988; trigger=61
+    letture: 1357  (states()=1353; states.dominio.oggetto=4)
+      per posizione: attesa=30; azioni=277; condizione=989; trigger=61
       states.dominio.oggetto: last_changed=4
       usi del valore letto:
-          1286  states() .split('|')
-            20  states() scritto {{ }}
+          1299  states() .split('|')
+            21  states() scritto {{ }}
             18  states() assegnato a una variabile
              8  states() .split()
              4  states.dominio.oggetto argomento di as_timestamp()
-             2  states() == <espressione>
+             3  states() == <espressione>
              2  states() ramo di un if
              1  states() != <espressione>
              1  states() in <espressione>
@@ -452,7 +452,7 @@ Per tipo di oggi e dominio di domani
     trigger a modello che le leggono: 53
     attese che le leggono: 30
     condizioni di stato: 1  (state=reset=1)
-    condizioni a modello che le leggono: 778
+    condizioni a modello che le leggono: 779
     servizi chiamati: 100
           45  input_text.set_value [value=<modello>]
           38  recorder.purge_entities [keep_days=<costante>]
@@ -817,14 +817,14 @@ Entity_id e nomi di servizio dinamici
         31  trigger.to_state.state
         26  trigger.to_state.last_changed
         25  trigger.entity_id
-        24  trigger.from_state
-        24  trigger.to_state.state.split
+        25  trigger.from_state
+        25  trigger.to_state.state.split
         20  trigger.to_state
         15  trigger.platform
         13  repeat.index
-         9  trigger.from_state.state.split
+        11  trigger.from_state.state.split
+         9  trigger.from_state.state
          8  repeat.item
-         8  trigger.from_state.state
          7  trigger.from_state.attributes.options
          7  trigger.to_state.attributes.options
          7  trigger.to_state.context.id
