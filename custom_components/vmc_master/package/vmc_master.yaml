@@ -4039,7 +4039,7 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:gesture-double-tap
-  vmc_master_evento_allo_scadere:                                # [CONFIGURAZIONE, 4 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 2 RICHIAMI] QUATTRO SCELTE Q2 (D2): EVENTO DELL'AUTOMAZIONE VMC MASTER ALLO SCADERE DI UN'ATTESA («ORA DELLO SCADERE|ORA DELLA DECISIONE|EVENTO», 0 = DECISIONE NON ANCORA PRESA: LA RILETTURA ALLO SCADERE ASPETTA ANCORA UN COMANDO O UN TASTO MANDATO PRIMA; L'EVENTO E' L'id DEL TRIGGER), SCRITTO DALL'AUTOMAZIONE VMC MASTER; LO LEGGE IL RIMANDO DELLA SCELTA: UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO DOPO LO SCADERE, PRIMA DELLA DECISIONE, CONTA NELLA FASE DOPO E IL COMANDO DELL'EVENTO, DECISO ALLO SCADERE, E' IN VIAGGIO PRIMA DELLA SCELTA; PRIMA NON C'ERA: IL RIMANDO CONOSCEVA SOLO LO SCADERE DELLA FINE DEL Δ TEMP., DEL LIM. Δ PDR E DELL'UMIDITA' E DELL'AVVIO DELL'UMIDITA'
+  vmc_master_evento_allo_scadere:                                # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 5 RICHIAMI] QUATTRO SCELTE Q2 (R1): CON LO SCADERE E LA DECISIONE DELL'EVENTO DI PRIMA GIA' DECISO («...|ORA DELLO SCADERE DI PRIMA|ORA DELLA DECISIONE DI PRIMA»), LETTI ANCHE DALLA VARIABILE «qc2_velocita_scelta_prima» DELL'AUTOMAZIONE (UN TASTO PREMUTO FRA LO SCADERE E LA DECISIONE DI UNA MEMORIA CONTA DOPO LA MEMORIA); PRIMA SOLO L'EVENTO NUOVO; QUATTRO SCELTE Q2 (D2): EVENTO DELL'AUTOMAZIONE VMC MASTER ALLO SCADERE DI UN'ATTESA («ORA DELLO SCADERE|ORA DELLA DECISIONE|EVENTO», 0 = DECISIONE NON ANCORA PRESA: LA RILETTURA ALLO SCADERE ASPETTA ANCORA UN COMANDO O UN TASTO MANDATO PRIMA; L'EVENTO E' L'id DEL TRIGGER), SCRITTO DALL'AUTOMAZIONE VMC MASTER; LO LEGGE IL RIMANDO DELLA SCELTA: UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO DOPO LO SCADERE, PRIMA DELLA DECISIONE, CONTA NELLA FASE DOPO E IL COMANDO DELL'EVENTO, DECISO ALLO SCADERE, E' IN VIAGGIO PRIMA DELLA SCELTA; PRIMA NON C'ERA: IL RIMANDO CONOSCEVA SOLO LO SCADERE DELLA FINE DEL Δ TEMP., DEL LIM. Δ PDR E DELL'UMIDITA' E DELL'AVVIO DELL'UMIDITA'
     name: "Evento allo Scadere di un'Attesa dell'Automazione"
     initial: ""
     max: 255
@@ -5399,39 +5399,39 @@ input_boolean:
     name: "Spia su Programmazione Velocità Free Heating 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 25 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 89 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 26 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 89 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 0"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 12 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 83 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
+  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 13 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 83 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
     name: "Spia Umidità Velocità 0 Mantenuta"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_1:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 58 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 1, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_1:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 59 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 1, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 1"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_2:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 58 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 2, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_2:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 59 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 2, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 2"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_3:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 58 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 3, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_3:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 59 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 3, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 3"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_4:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 58 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 4, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_4:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 59 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 4, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 4"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_iperventilazione:                            # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 58 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' IPERVENTILAZIONE, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_iperventilazione:                            # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 59 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' IPERVENTILAZIONE, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità Iperventilazione"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_notturna:                                    # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 58 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' NOTTURNA, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_notturna:                                    # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 59 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' NOTTURNA, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità Notturna"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_freecooling:                                 # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 60 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE COOL./HEAT, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_freecooling:                                 # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 61 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE COOL./HEAT, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità Free Cool./Heat."
     icon: mdi:memory
 ################### Fine Creazione Switch Booleani impiegati nell'Automazione, per valutare la Velocità in caso di Black-Out e/o SUPERAMENTO DEL Set Lim. Δ Punto di Rugiada ##############################################
@@ -37057,7 +37057,9 @@ automation:
       un'allerta), con ogni velocità, mentre l'automazione aspetta ancora che la VMC esegua un comando o un tasto
       mandato prima: la scelta conta nella fase in cui è fatta, il comando dell'evento deciso allo scadere arriva dopo
       il tasto (anche quando conferma la velocità che la VMC ha già, come la copia di una memoria: si aspetta il suo
-      arrivo) e la scelta si rimanda quando è arrivato; non la Velocità 0 premuta dopo lo scadere dell'attesa
+      arrivo) e la scelta si rimanda quando è arrivato, anche con la velocità di avvio dell'Umidità partita da
+      Velocità 0 premuta nell'attesa della fine dopo lo scadere di una memoria dell'Umidità di un'altra velocità, la
+      cui copia arriva dopo il tasto e lo cancella; non la Velocità 0 premuta dopo lo scadere dell'attesa
       dell'avvio degli Inquinanti, che dalla VMC ferma ripartono a Velocità 1 (la ripartenza: la Velocità 0 non si
       rimanda più) [Foglio Logiche A27 N.B. «UNA VELOCITA' SCELTA DOPO LO SCADERE DI UN'ATTESA CONTA PER LA FASE IN
       CUI E' SCELTA, ANCHE SE L'AUTOMAZIONE ASPETTA ANCORA CHE LA VMC ESEGUA UN TASTO PREMUTO PRIMA», «DOPO LA
@@ -37167,7 +37169,7 @@ automation:
         or codice == '00000' and allerta_scelta == 'pdr'
         and not is_state('sensor.vmc_master_punto_di_rugiada_verifica_confronto', "Se ne sconsiglia l'impiego")
         or avvio_umidita) and trigger.to_state.state.split('|')[2] == 'scheda' }}
-      qc5_dopo_lo_scadere: >-                                                   # QUATTRO SCELTE Q2 (D2): ANCHE OGNI ALTRO TASTO DELLA FINESTRA TELECOMANDO PREMUTO DOPO LO SCADERE DELL'ATTESA DI UN EVENTO DELL'AUTOMAZIONE VMC MASTER CHE NON HA ANCORA DECISO (LA RILETTURA ALLO SCADERE ASPETTA UN COMANDO O UN TASTO MANDATO PRIMA: input_text.vmc_master_evento_allo_scadere CON LA DECISIONE A 0) ('evento'), MA NON LA VELOCITA' 0 DOPO LO SCADERE DELL'ATTESA DELL'AVVIO DEGLI INQUINANTI (L'AVVIO DA VELOCITA' 0 E' LA RIPARTENZA A VELOCITA' 1: E6, A27 N.B. «DOPO LA RIPARTENZA LA VELOCITA' 0 NON VIENE PIU' RIMANDATA»); PRIMA SOLO I QUATTRO EVENTI QUI SOTTO E IL COMANDO DELL'EVENTO CANCELLAVA IL TASTO; 10.3.15 GIRO 11 (QC5, PROPOSTA A): TASTO DELLA FINESTRA TELECOMANDO PREMUTO DOPO LO SCADERE DELL'ATTESA DELLA FINE (ANCHE NELLO STESSO DECIMO) CON LA VELOCITA' DELL'ALLERTA (Δ TEMP., LIM. Δ PDR SENZA INQUINANTI, UMIDITA' PARTITA DA VELOCITA' 0) O DOPO LO SCADERE DELL'ATTESA DELL'AVVIO DELL'UMIDITA' CON LA VELOCITA' 0 (NON DOPO UN'ALTRA VELOCITA' 0: L'UMIDITA' PARTE DA VELOCITA' 0, CHE FERMA IL SUO CICLO), PRIMA CHE L'EVENTO PARTA: LA RILETTURA NON LO ASPETTA, IL COMANDO DELL'EVENTO E' DECISO ALLO SCADERE (PRIMA DEL TASTO), E' IN VIAGGIO PRIMA DELLA SCELTA E IL TASTO SI RIMANDA ('' = NO; ALTRIMENTI L'EVENTO: delta, pdr, umidita_fine, umidita_avvio); 10.3.15 GIRO 12 (QC5 A): PER L'UMIDITA' ANCHE LA SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC LETTA DOPO LO SCADERE (NON NELLO STESSO DECIMO: LA RILETTURA ALLO SCADERE LA VEDE; ALL'AVVIO ANCHE LETTA NELLO STESSO ISTANTE IN CUI PARTE L'UMIDITA')
+      qc5_dopo_lo_scadere: >-                                                   # QUATTRO SCELTE Q2 (R1): L'EVENTO GENERICO ANCHE QUANDO IL TASTO HA LA VELOCITA' DELL'ALLERTA NELL'ATTESA DELLA FINE NON ANCORA SCADUTA (PRIMA L'ATTESA DELLA FINE LO NASCONDEVA E LA COPIA DELLA MEMORIA DELL'UMIDITA' DECISA DOPO LO SCADERE CANCELLAVA IL TASTO SENZA RIMANDO); QUATTRO SCELTE Q2 (D2): ANCHE OGNI ALTRO TASTO DELLA FINESTRA TELECOMANDO PREMUTO DOPO LO SCADERE DELL'ATTESA DI UN EVENTO DELL'AUTOMAZIONE VMC MASTER CHE NON HA ANCORA DECISO (LA RILETTURA ALLO SCADERE ASPETTA UN COMANDO O UN TASTO MANDATO PRIMA: input_text.vmc_master_evento_allo_scadere CON LA DECISIONE A 0) ('evento'), MA NON LA VELOCITA' 0 DOPO LO SCADERE DELL'ATTESA DELL'AVVIO DEGLI INQUINANTI (L'AVVIO DA VELOCITA' 0 E' LA RIPARTENZA A VELOCITA' 1: E6, A27 N.B. «DOPO LA RIPARTENZA LA VELOCITA' 0 NON VIENE PIU' RIMANDATA»); PRIMA SOLO I QUATTRO EVENTI QUI SOTTO E IL COMANDO DELL'EVENTO CANCELLAVA IL TASTO; 10.3.15 GIRO 11 (QC5, PROPOSTA A): TASTO DELLA FINESTRA TELECOMANDO PREMUTO DOPO LO SCADERE DELL'ATTESA DELLA FINE (ANCHE NELLO STESSO DECIMO) CON LA VELOCITA' DELL'ALLERTA (Δ TEMP., LIM. Δ PDR SENZA INQUINANTI, UMIDITA' PARTITA DA VELOCITA' 0) O DOPO LO SCADERE DELL'ATTESA DELL'AVVIO DELL'UMIDITA' CON LA VELOCITA' 0 (NON DOPO UN'ALTRA VELOCITA' 0: L'UMIDITA' PARTE DA VELOCITA' 0, CHE FERMA IL SUO CICLO), PRIMA CHE L'EVENTO PARTA: LA RILETTURA NON LO ASPETTA, IL COMANDO DELL'EVENTO E' DECISO ALLO SCADERE (PRIMA DEL TASTO), E' IN VIAGGIO PRIMA DELLA SCELTA E IL TASTO SI RIMANDA ('' = NO; ALTRIMENTI L'EVENTO: delta, pdr, umidita_fine, umidita_avvio); 10.3.15 GIRO 12 (QC5 A): PER L'UMIDITA' ANCHE LA SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC LETTA DOPO LO SCADERE (NON NELLO STESSO DECIMO: LA RILETTURA ALLO SCADERE LA VEDE; ALL'AVVIO ANCHE LETTA NELLO STESSO ISTANTE IN CUI PARTE L'UMIDITA')
         {%- set dt = states.sensor.vmc_master_delta_temp_verifica_soglia -%}
         {%- set pr = states.sensor.vmc_master_punto_di_rugiada_verifica_confronto -%}
         {%- set um = states.sensor.vmc_master_alert_monitoraggio_umidita -%}
@@ -37194,12 +37196,13 @@ automation:
             {%- set ns.evento = 'umidita_avvio' -%}{%- set ns.scadere = as_timestamp(um.last_changed, 0) + states('input_number.vmc_master_attesa_umidita_avvio') | int(28) -%}{%- set ns.stesso_decimo = false -%}
           {%- endif -%}
         {%- endif -%}
-        {%- set e = (states('input_text.vmc_master_evento_allo_scadere').split('|') + ['0', '0', ''])[:3] -%}
-        {%- if ns.evento == '' and fonte == 'scheda' and e[0] | float(0) > 0 and e[1] | float(0) == 0 and not (codice == '00000' and e[2] == 'inquinanti_co2_voc_on') -%}
-          {%- set ns.evento = 'evento' -%}{%- set ns.scadere = e[0] | float(0) -%}{%- set ns.stesso_decimo = false -%}
-        {%- endif -%}
         {%- set dopo = (ts_scelta - (ns.scadere | round(1))) | round(1) -%}
-        {{ ns.evento if ns.evento != '' and (dopo > 0 or ns.stesso_decimo and dopo == 0) and dopo <= 13 else '' }}
+        {%- set specifico = ns.evento if ns.evento != '' and (dopo > 0 or ns.stesso_decimo and dopo == 0) and dopo <= 13 else '' -%}
+        {%- set e = (states('input_text.vmc_master_evento_allo_scadere').split('|') + ['0', '0', ''])[:3] -%}
+        {%- set dopo_evento = (ts_scelta - (e[0] | float(0) | round(1))) | round(1) -%}
+        {%- set generico = specifico == '' and fonte == 'scheda' and e[0] | float(0) > 0 and e[1] | float(0) == 0 and not (codice == '00000' and e[2] == 'inquinanti_co2_voc_on')
+              and dopo_evento > 0 and dopo_evento <= 13 -%}
+        {{ specifico if specifico != '' else ('evento' if generico else '') }}
       interruttori_alla_scelta: >-                                              # 10.3.15 GIRO 7 (D-G2; QG4, PROPOSTA A): INTERRUTTORI ACCESI DELLE FUNZIONI CHE COMANDANO LA VMC AL MOMENTO DELLA SCELTA; SPENTI PIU' DI 0,1 SECONDI DOPO LA SCELTA (ANCHE CON UN TASTO DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO, QG4 = A) LA SCELTA NON SI RIMANDA
         {%- set ns = namespace(l=[]) -%}
         {%- for e, comanda in [['input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr', is_state('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio', 'on') or is_state('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio', 'on')],
@@ -37428,9 +37431,13 @@ automation:
           N.B.]; la velocità scelta con l'App o con il telecomando della VMC e letta nello stesso decimo è quella letta allo
           scadere dell'attesa, prima del comando di ripristino: è scelta nell'attesa e non cambia nulla; non con il tasto
           della finestra Telecomando premuto dopo lo scadere dell'attesa della fine, prima che parta il ripristino (QC5,
-          proposta A): conta dopo il ripristino e si rimanda [Foglio Logiche A27 N.B.]
+          proposta A): conta dopo il ripristino e si rimanda [Foglio Logiche A27 N.B.]; non con la velocità di avvio
+          dell'Umidità premuta dopo lo scadere di una memoria dell'Umidità di un'altra velocità non ancora decisa: la copia
+          della memoria arriva dopo il tasto e lo cancella, e il tasto si rimanda quando è arrivata [Foglio Logiche A27
+          N.B. «UNA VELOCITA' SCELTA MENTRE UN COMANDO DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO LA VMC NON VIENE
+          CANCELLATA: QUANDO IL COMANDO E' ARRIVATO LA SCELTA VIENE RIMANDATA»]
         condition: template
-        value_template: >-                                                      # QUATTRO SCELTE Q2 (D2): L'EVENTO GENERICO ('evento') NON BASTA: LA VELOCITA' DELL'ALLERTA SCELTA NELL'ATTESA DELLA FINE NON CAMBIA NULLA ANCHE DOPO LO SCADERE DI UN'ALTRA ATTESA (LA FINE E' DEI QUATTRO EVENTI DEL QC5); PRIMA OGNI QC5; 10.3.14 (R2-U): ANCHE LA VELOCITA' DI AVVIO DELL'UMIDITA' PARTITA DA VELOCITA' 0, SCELTA NELL'ATTESA DELLA FINE (STESSA REGOLA DEL RIPRISTINO DI FINE UMIDITA'); 10.3.15 (PUNTO 7): NON CON IL RIPRISTINO DI FINE Δ TEMP. O LIM. Δ PDR NELLO STESSO DECIMO DEL TASTO DELLA FINESTRA TELECOMANDO
+        value_template: >-                                                      # QUATTRO SCELTE Q2 (R1): CON L'EVENTO GENERICO DI UNA MEMORIA DELL'UMIDITA' DI UN'ALTRA VELOCITA' NON ANCORA DECISA (LA SUA COPIA ARRIVA DOPO IL TASTO E LO CANCELLA: copia_dopo_lo_scadere) LA VELOCITA' DI AVVIO SCELTA NELL'ATTESA DELLA FINE SI RIMANDA; PRIMA NON SI RIMANDAVA E LA VMC RESTAVA ALLA COPIA FINO A FINE UMIDITA'; QUATTRO SCELTE Q2 (D2): L'EVENTO GENERICO ('evento') NON BASTA: LA VELOCITA' DELL'ALLERTA SCELTA NELL'ATTESA DELLA FINE NON CAMBIA NULLA ANCHE DOPO LO SCADERE DI UN'ALTRA ATTESA (LA FINE E' DEI QUATTRO EVENTI DEL QC5); PRIMA OGNI QC5; 10.3.14 (R2-U): ANCHE LA VELOCITA' DI AVVIO DELL'UMIDITA' PARTITA DA VELOCITA' 0, SCELTA NELL'ATTESA DELLA FINE (STESSA REGOLA DEL RIPRISTINO DI FINE UMIDITA'); 10.3.15 (PUNTO 7): NON CON IL RIPRISTINO DI FINE Δ TEMP. O LIM. Δ PDR NELLO STESSO DECIMO DEL TASTO DELLA FINESTRA TELECOMANDO
           {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
           {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
           {%- set avvio_umidita = is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on')
@@ -37453,7 +37460,11 @@ automation:
             {%- if m is not none -%}{%- set ns.spenta = [ns.spenta, as_timestamp(m.last_changed, 0)] | max -%}{%- endif -%}
           {%- endfor -%}
           {%- set ripristino_nello_stesso_decimo = memorie | length > 0 and not ns.accesa and ((ns.spenta | round(1)) - ts_scelta) | round(1) == 0 and trigger.to_state.state.split('|')[2] == 'scheda' -%}
-          {{ qc5_dopo_lo_scadere not in ['', 'evento'] or not ((allerta_scelta == 'delta' and codice == '00001' and not is_state('sensor.vmc_master_delta_temp_verifica_soglia', 'Si')
+          {%- set e = (states('input_text.vmc_master_evento_allo_scadere').split('|') + ['0', '0', ''])[:3] -%}
+          {%- set memorie_umidita = {'umidita_velocita_0': 0, 'umidita_velocita_1': 1, 'umidita_velocita_2': 2, 'umidita_velocita_3': 3, 'umidita_velocita_4': 4, 'umidita_velocita_iperventilazione': 5, 'umidita_velocita_notturna': 6, 'umidita_velocita_free_cooling': 7} -%}
+          {%- set copia_dopo_lo_scadere = qc5_dopo_lo_scadere == 'evento' and avvio_umidita and e[2] in memorie_umidita and memorie_umidita[e[2]] != indice
+                and not (e[2] == 'umidita_velocita_0' and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and is_state('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'off')) -%}
+          {{ qc5_dopo_lo_scadere not in ['', 'evento'] or copia_dopo_lo_scadere or not ((allerta_scelta == 'delta' and codice == '00001' and not is_state('sensor.vmc_master_delta_temp_verifica_soglia', 'Si')
           or allerta_scelta == 'pdr' and codice == '00000'
           and not is_state('sensor.vmc_master_punto_di_rugiada_verifica_confronto', "Se ne sconsiglia l'impiego"))
           and not ripristino_nello_stesso_decimo
