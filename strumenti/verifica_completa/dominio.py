@@ -147,7 +147,15 @@ def _T():
     return dominio_t
 
 
-CLASSI['T'] = _T().DESCRIZIONE          # tre scelte di fila (24-12-2026): dominio_t.py, modello_c.py con N scelte      # classe nuova -> classe madre (i casi hanno classe = la madre)
+CLASSI['T'] = _T().DESCRIZIONE          # tre scelte di fila (24-12-2026): dominio_t.py, modello_c.py con N scelte
+
+
+def _T4():
+    import dominio_t4
+    return dominio_t4
+
+
+CLASSI.update(_T4().CLASSI)             # quattro scelte di fila a campioni (26-12-2026): dominio_t4.py, casi di classe 'T'      # classe nuova -> classe madre (i casi hanno classe = la madre)
 
 GRUPPI_B = [['CONG', 'DELTA', 'PDR'], ['CO2'], ['VOC'], ['UMID']]   # sensori indipendenti nel simulatore
 
@@ -202,6 +210,8 @@ def conta(classe):
         return Q.conta('QA')
     if classe == 'T':
         return _T().conta()
+    if classe in _T4().CLASSI:
+        return _T4().conta(classe)
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -302,6 +312,8 @@ def caso_da_id(id_caso, classe=None):
         return _B().caso_da_id(id_caso)
     if id_caso.startswith('T|'):
         return _T().caso_da_id(id_caso)
+    if id_caso.startswith('T4|'):
+        return _T4().caso_da_id(id_caso)
     if id_caso.startswith('P|'):
         return P.caso_da_id(id_caso)
     if id_caso.startswith('C|'):
@@ -356,6 +368,9 @@ def elenca(classe, da=0, a=None):
         return
     if classe == 'T':
         yield from _T().elenca('T', da, a)
+        return
+    if classe in _T4().CLASSI:
+        yield from _T4().elenca(classe, da, a)
         return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')
