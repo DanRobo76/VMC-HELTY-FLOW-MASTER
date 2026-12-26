@@ -26,7 +26,7 @@ def m0408(c, V):
 def m0409(c, V):
     # {%- set avvio = states('input_select.vmc_master_speed_umidita') -%} {%- set nomi = ['Ve...
     v_memorie = V.get('memorie', J.MANCANTE)
-    v_avvio = v_nomi = v_avvio_umidita = v_ns = v_ripristino_nello_stesso_decimo = J.MANCANTE
+    v_avvio = v_nomi = v_avvio_umidita = v_ns = v_ripristino_nello_stesso_decimo = v_e = v_memorie_umidita = v_copia_dopo_lo_scadere = J.MANCANTE
     _o = []
     v_avvio = c.states(c.N('select.vmc_master_speed_umidita'))
     v_nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling']
@@ -44,7 +44,10 @@ def m0409(c, V):
         if (not J.t_none(v_m_1)):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'spenta', J.f_max([J.attributo(J.leggi(v_ns, 'ns'), 'spenta'), J.as_timestamp(J.attributo(v_m_1, 'last_changed'), 0)]))
     v_ripristino_nello_stesso_decimo = ((((J.f_length(J.leggi(v_memorie, 'memorie')) > 0) and (not J.attributo(J.leggi(v_ns, 'ns'), 'accesa'))) and (J.f_round((J.f_round(J.attributo(J.leggi(v_ns, 'ns'), 'spenta'), 1) - V['ts_scelta']), 1) == 0)) and (J.elemento(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), '|'), 2) == 'scheda'))
-    _o.append(J.testo(((V['qc5_dopo_lo_scadere'] not in ['', 'evento']) or (not ((((((V['allerta_scelta'] == 'delta') and (V['codice'] == '00001')) and (not c.is_state(c.N('sensor.vmc_master_delta_temp_verifica_soglia'), 'Si'))) or (((V['allerta_scelta'] == 'pdr') and (V['codice'] == '00000')) and (not c.is_state(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto'), "Se ne sconsiglia l'impiego")))) and (not J.leggi(v_ripristino_nello_stesso_decimo, 'ripristino_nello_stesso_decimo'))) or J.leggi(v_avvio_umidita, 'avvio_umidita'))))))
+    v_e = J.elemento((J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_evento_allo_scadere')), 'split'), '|') + ['0', '0', '']), slice(None, 3, None))
+    v_memorie_umidita = {'umidita_velocita_0': 0, 'umidita_velocita_1': 1, 'umidita_velocita_2': 2, 'umidita_velocita_3': 3, 'umidita_velocita_4': 4, 'umidita_velocita_iperventilazione': 5, 'umidita_velocita_notturna': 6, 'umidita_velocita_free_cooling': 7}
+    v_copia_dopo_lo_scadere = (((((V['qc5_dopo_lo_scadere'] == 'evento') and J.leggi(v_avvio_umidita, 'avvio_umidita')) and (J.elemento(J.leggi(v_e, 'e'), 2) in J.leggi(v_memorie_umidita, 'memorie_umidita'))) and (J.elemento(J.leggi(v_memorie_umidita, 'memorie_umidita'), J.elemento(J.leggi(v_e, 'e'), 2)) != V['indice'])) and (not (((J.elemento(J.leggi(v_e, 'e'), 2) == 'umidita_velocita_0') and c.is_state(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), 'on')) and c.is_state(c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), 'off'))))
+    _o.append(J.testo((((V['qc5_dopo_lo_scadere'] not in ['', 'evento']) or J.leggi(v_copia_dopo_lo_scadere, 'copia_dopo_lo_scadere')) or (not ((((((V['allerta_scelta'] == 'delta') and (V['codice'] == '00001')) and (not c.is_state(c.N('sensor.vmc_master_delta_temp_verifica_soglia'), 'Si'))) or (((V['allerta_scelta'] == 'pdr') and (V['codice'] == '00000')) and (not c.is_state(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto'), "Se ne sconsiglia l'impiego")))) and (not J.leggi(v_ripristino_nello_stesso_decimo, 'ripristino_nello_stesso_decimo'))) or J.leggi(v_avvio_umidita, 'avvio_umidita'))))))
     return ''.join(_o)
 
 
@@ -767,7 +770,7 @@ def m0476(c, V):
 
 def m0477(c, V):
     # {%- set dt = states.sensor.vmc_master_delta_temp_verifica_soglia -%} {%- set pr = state...
-    v_dt = v_pr = v_um = v_spia_umidita = v_avvio = v_nomi = v_ns = v_fonte = v_e = v_dopo = J.MANCANTE
+    v_dt = v_pr = v_um = v_spia_umidita = v_avvio = v_nomi = v_ns = v_fonte = v_dopo = v_specifico = v_e = v_dopo_evento = v_generico = J.MANCANTE
     _o = []
     v_dt = c.oggetto(c.N('sensor.vmc_master_delta_temp_verifica_soglia'))
     v_pr = c.oggetto(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto'))
@@ -792,13 +795,12 @@ def m0477(c, V):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'evento', 'umidita_avvio')
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'scadere', (J.as_timestamp(J.attributo(J.leggi(v_um, 'um'), 'last_changed'), 0) + J.f_int(c.states(c.N('input_number.vmc_master_attesa_umidita_avvio')), 28)))
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'stesso_decimo', False)
-    v_e = J.elemento((J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_evento_allo_scadere')), 'split'), '|') + ['0', '0', '']), slice(None, 3, None))
-    if (((((J.attributo(J.leggi(v_ns, 'ns'), 'evento') == '') and (J.leggi(v_fonte, 'fonte') == 'scheda')) and (J.f_float(J.elemento(J.leggi(v_e, 'e'), 0), 0) > 0)) and (J.f_float(J.elemento(J.leggi(v_e, 'e'), 1), 0) == 0)) and (not ((V['codice'] == '00000') and (J.elemento(J.leggi(v_e, 'e'), 2) == 'inquinanti_co2_voc_on')))):
-        J.imposta_ns(J.leggi(v_ns, 'ns'), 'evento', 'evento')
-        J.imposta_ns(J.leggi(v_ns, 'ns'), 'scadere', J.f_float(J.elemento(J.leggi(v_e, 'e'), 0), 0))
-        J.imposta_ns(J.leggi(v_ns, 'ns'), 'stesso_decimo', False)
     v_dopo = J.f_round((V['ts_scelta'] - J.f_round(J.attributo(J.leggi(v_ns, 'ns'), 'scadere'), 1)), 1)
-    _o.append(J.testo((J.attributo(J.leggi(v_ns, 'ns'), 'evento') if (((J.attributo(J.leggi(v_ns, 'ns'), 'evento') != '') and ((J.leggi(v_dopo, 'dopo') > 0) or (J.attributo(J.leggi(v_ns, 'ns'), 'stesso_decimo') and (J.leggi(v_dopo, 'dopo') == 0)))) and (J.leggi(v_dopo, 'dopo') <= 13)) else '')))
+    v_specifico = (J.attributo(J.leggi(v_ns, 'ns'), 'evento') if (((J.attributo(J.leggi(v_ns, 'ns'), 'evento') != '') and ((J.leggi(v_dopo, 'dopo') > 0) or (J.attributo(J.leggi(v_ns, 'ns'), 'stesso_decimo') and (J.leggi(v_dopo, 'dopo') == 0)))) and (J.leggi(v_dopo, 'dopo') <= 13)) else '')
+    v_e = J.elemento((J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_evento_allo_scadere')), 'split'), '|') + ['0', '0', '']), slice(None, 3, None))
+    v_dopo_evento = J.f_round((V['ts_scelta'] - J.f_round(J.f_float(J.elemento(J.leggi(v_e, 'e'), 0), 0), 1)), 1)
+    v_generico = (((((((J.leggi(v_specifico, 'specifico') == '') and (J.leggi(v_fonte, 'fonte') == 'scheda')) and (J.f_float(J.elemento(J.leggi(v_e, 'e'), 0), 0) > 0)) and (J.f_float(J.elemento(J.leggi(v_e, 'e'), 1), 0) == 0)) and (not ((V['codice'] == '00000') and (J.elemento(J.leggi(v_e, 'e'), 2) == 'inquinanti_co2_voc_on')))) and (J.leggi(v_dopo_evento, 'dopo_evento') > 0)) and (J.leggi(v_dopo_evento, 'dopo_evento') <= 13))
+    _o.append(J.testo((J.leggi(v_specifico, 'specifico') if (J.leggi(v_specifico, 'specifico') != '') else ('evento' if J.leggi(v_generico, 'generico') else ''))))
     return ''.join(_o)
 
 
@@ -978,9 +980,11 @@ def m0500(c, V):
 
 
 def m0501(c, V):
-    # {{ qc5_ora_dello_scadere | float(0) }}|0|{{ trigger.id | default('') }}
+    # {%- set e = states('input_text.vmc_master_evento_allo_scadere').split('|') -%}{{ qc5_or...
+    v_e = J.MANCANTE
     _o = []
-    _o.extend((J.testo(J.f_float(V['qc5_ora_dello_scadere'], 0)), '|0|', J.testo(J.f_default(J.attributo(V['trigger'], 'id'), ''))))
+    v_e = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_evento_allo_scadere')), 'split'), '|')
+    _o.extend((J.testo(J.f_float(V['qc5_ora_dello_scadere'], 0)), '|0|', J.testo(J.f_default(J.attributo(V['trigger'], 'id'), '')), J.testo((J.concat('|', J.elemento(J.leggi(v_e, 'e'), 0), '|', J.elemento(J.leggi(v_e, 'e'), 1)) if ((J.f_length(J.leggi(v_e, 'e')) >= 3) and (J.f_float(J.elemento(J.leggi(v_e, 'e'), 1), 0) > 0)) else (J.concat('|', J.elemento(J.leggi(v_e, 'e'), 3), '|', J.elemento(J.leggi(v_e, 'e'), 4)) if (J.f_length(J.leggi(v_e, 'e')) >= 5) else '')))))
     return ''.join(_o)
 
 
@@ -1159,9 +1163,11 @@ def m0506(c, V):
 
 
 def m0507(c, V):
-    # {{ qc5_ora_dello_scadere | float(0) }}|{{ as_timestamp(now()) | round(2) }}|{{ trigger....
+    # {%- set e = states('input_text.vmc_master_evento_allo_scadere').split('|') -%}{{ qc5_or...
+    v_e = J.MANCANTE
     _o = []
-    _o.extend((J.testo(J.f_float(V['qc5_ora_dello_scadere'], 0)), '|', J.testo(J.f_round(J.as_timestamp(c.now()), 2)), '|', J.testo(J.f_default(J.attributo(V['trigger'], 'id'), ''))))
+    v_e = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_evento_allo_scadere')), 'split'), '|')
+    _o.extend((J.testo(J.f_float(V['qc5_ora_dello_scadere'], 0)), '|', J.testo(J.f_round(J.as_timestamp(c.now()), 2)), '|', J.testo(J.f_default(J.attributo(V['trigger'], 'id'), '')), J.testo((J.concat('|', J.elemento(J.leggi(v_e, 'e'), 3), '|', J.elemento(J.leggi(v_e, 'e'), 4)) if (J.f_length(J.leggi(v_e, 'e')) >= 5) else ''))))
     return ''.join(_o)
 
 

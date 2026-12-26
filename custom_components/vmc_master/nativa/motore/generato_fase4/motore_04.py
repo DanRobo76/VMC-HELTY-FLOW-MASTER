@@ -27,8 +27,15 @@ from .motore_01 import (
     k0512, k0513, k0514, k0519,
 )
 from .motore_05 import (
-    s0949, s0950, s0951, s0959, s0967, s0975, s0983, s0991,
+    s0948, s0949, s0950, s0951, s0959, s0967, s0975, s0983, s0991,
 )
+
+
+async def s0620(r):
+    # automazione Automazione VMC Master > 11 choose 85
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_2')]})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1'), c.N('binary_sensor.vmc_master_spia_velocita_3'), c.N('binary_sensor.vmc_master_spia_velocita_4'), c.N('binary_sensor.vmc_master_spia_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling')]})
 
 
 async def s0621(r):
@@ -3062,9 +3069,3 @@ async def s0947(r):
     # automazione Automazione VMC Master > 11 choose 136 > 5 choose 1 > 0 choose 0 > 2 then
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': Modello(M.m0577)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
-
-
-async def s0948(r):
-    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 1 > 0 choose 0 > 2 else
-    c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")

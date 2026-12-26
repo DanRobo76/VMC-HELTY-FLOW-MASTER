@@ -30,6 +30,12 @@ from .motore_06 import (
 )
 
 
+async def s0948(r):
+    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 1 > 0 choose 0 > 2 else
+    c, V = r.c, r.V
+    await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
+
+
 async def s0949(r):
     # automazione Automazione VMC Master > 11 choose 136 > 5 choose 1 > 0 choose 0 > 3 then
     c, V = r.c, r.V
