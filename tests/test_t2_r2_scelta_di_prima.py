@@ -184,9 +184,14 @@ async def test_rilievo_tenuta_lettura_dopo_la_scelta_di_prima(hass: HomeAssistan
 
 
 async def test_controllo_tenuta_senza_scelta_di_prima(hass: HomeAssistant) -> None:
-    """Senza la scelta di prima (o con una fatta prima dell'ultima memoria) resta come prima."""
+    """Senza la scelta di prima (o con una dall'App fatta prima dell'ultima memoria) resta come prima.
+
+    Quattro scelte Q2 (Q4B-4b): con un tasto della finestra Telecomando come scelta di prima, anche fatto prima
+    dell'ultima memoria, la Velocità 1 letta dopo non è più la velocità tenuta (il Registro non l'ha presa per una
+    scelta: è l'arrivo di un tasto più vecchio); prima qui il tasto 3 delle 30,0 s, che con il tasto 1 delle 44,0 s
+    annotato dal Registro non può essere la scelta di prima del tasto 6."""
     assert _tenuta(hass, "") == "Velocità 1"
-    assert _tenuta(hass, f"00003|{I + 30.0}|scheda") == "Velocità 1"
+    assert _tenuta(hass, f"00003|{I + 30.0}|lettura") == "Velocità 1"
 
 
 def _delta(hass: HomeAssistant, prima: str, viaggio: str = "0.6") -> int:

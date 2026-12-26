@@ -207,7 +207,11 @@ def test_rilievo_testi_e_righe() -> None:
     nuova = "and not (c | length >= 8 and pl | length == 3 and pl[2] == 'lettura' and pl[0] != s[0]"
     # giro «tre scelte» T1 (f2, gruppo A di g1-umid): alla fine dell'Umidità è escluso anche l'arrivo della copia della
     # memoria («annullate»); prima solo gli arrivi
-    assert _fine_umidita().count("and loop.index0 not in arrivi.l and loop.index0 not in annullate.l\n") == 1
+    # quattro scelte Q2 (Q4B-4): salvo la lettura della scelta di prima fatta con un tasto fino a 13 secondi dopo il
+    # tasto (è il suo arrivo); prima «and loop.index0 not in annullate.l» in fondo alla riga
+    assert _fine_umidita().count("and loop.index0 not in arrivi.l and (loop.index0 not in annullate.l or pl | length == 3"
+                                 " and pl[2] == 'scheda' and pl[0] == '0000' ~ loop.index0 and 0 <= (t | float(0) - pl[1]"
+                                 " | float(0)) | round(1) <= 13)\n") == 1
     assert _fine_umidita().count(nuova) == 1
     (delta,) = [b for b in _automazione()["actions"]
                 if str(b.get("alias", "")).startswith("Fine dell'allerta Δ Temp. con la Velocità 1")]

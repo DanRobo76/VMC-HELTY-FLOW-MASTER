@@ -62,7 +62,9 @@ def _attesa(hass: HomeAssistant, freezer, *, scelta: str = "00000|33.0|scheda", 
     _metti(hass, COMANDI, "")
     _metti(hass, IN_VIAGGIO, tempo)
     reso = _rendi(hass, passo["variables"]["attesa_nuova_velocita_0"],
-                  {"trigger": {"id": "spia_velocita_0_inquinanti_co2_voc", "platform": "template"}})
+                  {"trigger": {"id": "spia_velocita_0_inquinanti_co2_voc", "platform": "template"},
+                   # quattro scelte Q2 (D3): la variabile del passo dello scadere (0: nessuna rilettura allo scadere)
+                   "qc5_ora_dello_scadere": 0})
     return float(reso.strip())
 
 
@@ -80,8 +82,10 @@ def test_rilievo_tempo_della_vmc(hass: HomeAssistant, freezer, tempo: str, rispo
 @pytest.mark.parametrize(("scelta", "prima", "letture"), [
     # tasto di mezzo letto (la VMC è passata alla Velocità 0 di nuovo con una lettura: l'evento conta da lì)
     ("00000|33.0|scheda", "00001|30.5|scheda", {0: 28.95, 1: 31.0}),
-    # tasto di mezzo premuto prima della lettura della Velocità 0
-    ("00000|33.0|scheda", "00001|27.0|scheda", None),
+    # tasto di mezzo premuto prima della lettura della Velocità 0 ed eseguito prima (quattro scelte Q2, Q4B-1: un tasto
+    # eseguito dopo la lettura conta, tests/test_q2_q4b1_tasto_eseguito_dopo_la_lettura.py; prima 27,0 s, eseguito a
+    # 31,0 s con il tempo di 4 s)
+    ("00000|33.0|scheda", "00001|25.0|scheda", None),
     # Velocità 0 dall'App (lettura)
     ("00000|33.0|lettura", "00001|30.5|scheda", None),
     # scelta di prima dall'App

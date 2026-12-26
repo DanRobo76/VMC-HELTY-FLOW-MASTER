@@ -70,6 +70,7 @@ DOPO_LA_BETA = frozenset(
         "input_text.data_totali_aria_scambiata",
         "input_text.comandi_in_viaggio",
         "input_text.scelta_di_prima",
+        "input_text.evento_allo_scadere",
     }
 )
 _AIUTANTI = (

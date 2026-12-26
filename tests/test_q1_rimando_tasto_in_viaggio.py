@@ -14,9 +14,9 @@ Gemelli del primo campione a quattro scelte (codice 97403c4, finale = velocità 
 - ``X|UMID|s0|a6|L3.7|press|0|44.0|card_u|6|52.4|press|0|53.2|press|1|54.2``: tasto 6 a 52,5 s mai letto, App 0 letta
   a 54,0 s, App 1 letta a 55,0 s; il tasto arriva a 56,1 s e la VMC resta a 6.
 
-Il tasto più vecchio non conta con il tempo della VMC misurato su un tasto (la «t»): la scelta letta può essere l'arrivo
-in ritardo di un tasto con la sua velocità premuto prima (``X|UMID|s3|a6|L3.7|card_u|1|44.0|press|1|44.9|press|6|45.5|
-card_u|0|45.7``, giusto su 97403c4).
+Il tasto più vecchio non contava con il tempo della VMC misurato su un tasto (la «t»): la scelta letta può essere
+l'arrivo in ritardo di un tasto con la sua velocità premuto prima (``X|UMID|s3|a6|L3.7|card_u|1|44.0|press|1|44.9|press|6|
+45.5|card_u|0|45.7``, giusto su 97403c4); da Quattro scelte Q2 (Q4B-5, con la decisione D1) conta anche con la «t».
 
 Modelli resi da Home Assistant e dal codice tradotto della modalità nativa. Le prove «rilievo» falliscono sul codice
 97403c4 e passano dopo; le prove «controllo» passano su tutti e due.
@@ -96,12 +96,12 @@ async def test_rilievo_tasto_piu_vecchio_della_scelta_di_prima(hass: HomeAssista
 
 async def test_controllo_tasto_piu_vecchio_con_il_tempo_su_un_tasto(hass: HomeAssistant) -> None:
     """Lo stesso tasto 6 più vecchio della scelta di prima, mai letto, con il tempo della VMC misurato su un tasto (la
-    «t», può essere troppo corto): la Velocità 1 letta può essere l'arrivo in ritardo di un tasto 1 premuto prima del
-    tasto 6, che allora è l'ultima scelta; il Rimando non lo aspetta, come su 97403c4
-    (X|UMID|s3|a6|L3.7|card_u|1|44.0|press|1|44.9|press|6|45.5|card_u|0|45.7: tempo 1,0t misurato sulla Velocità 1
-    dall'App, Velocità 1 letta a 48,95 s all'arrivo del tasto 1; prima il Rimando aspettava il tasto 0 e rimandava la
-    Velocità 1, finale 1 invece di 0)."""
-    assert _rimando_scelta(hass, "00000|-1.0|lettura", "6@-2.5@", {0: -1.0, 6: -3.0}, tempo="1.0t") == (-1, 0.0)
+    «t», può essere troppo corto). Quattro scelte Q2 (Q4B-5): il Rimando lo aspetta anche con la «t» (su d7242df no,
+    tests/test_q2_q4b5_rimando_tasto_vecchio.py): la Velocità 1 letta può essere l'arrivo in ritardo di un tasto 1
+    premuto prima del tasto 6, ma con la decisione D1 (QC13 B esteso: l'arrivo vero del tasto può contare come una
+    scelta nuova) il Rimando della Velocità 1 dopo il tasto 0 è ammesso
+    (X|UMID|s3|a6|L3.7|card_u|1|44.0|press|1|44.9|press|6|45.5|card_u|0|45.7, giusto con il codice nuovo)."""
+    assert _rimando_scelta(hass, "00000|-1.0|lettura", "6@-2.5@", {0: -1.0, 6: -3.0}, tempo="1.0t") == (6, -2.5)
 
 
 @pytest.mark.parametrize(("nome", "prima", "viaggio", "letture", "comandi"), [

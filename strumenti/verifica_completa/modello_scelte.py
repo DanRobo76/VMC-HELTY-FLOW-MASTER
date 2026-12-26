@@ -684,10 +684,26 @@ SCELTE = {
         motivo='giro T1 (rapporto g1-umid gruppo C3): scelta dall\'App uguale a un tasto della finestra Telecomando '
                'ancora in viaggio, letta prima che il tasto arrivi, con il tempo di risposta della VMC non ancora noto: '
                'Home Assistant vede le stesse letture dell\'arrivo del tasto. Il codice la perde (resta il tasto '
-               'premuto dopo). 1 caso del primo campione T',
+               'premuto dopo). 1 caso del primo campione T. Estensione del giro «quattro scelte» Q2 (26-12-2026, '
+               'rapporto Q1 domanda D1, decisa dal coordinatore come conseguenza di QC13 B e della regola del giro 12 '
+               '«se Home Assistant non distingue, valgono le due», QC11 C; non e\' una domanda nuova): dopo la scelta '
+               'dall\'App presa per l\'arrivo del tasto, il vero arrivo del tasto, eseguito dopo la lettura e letto '
+               'come un cambio senza comandi in viaggio, puo\' valere come scelta nuova dall\'App all\'istante in cui la '
+               'VMC lo esegue (modello_c.arrivi_tasto, regola RC_arrivo_tasto, etichetta di lettura QC13=B). Es. '
+               'X|UMID|s3|a6|L3.7|press|0|44.0|card_u|3|53.4|press|3|54.0|press|1|54.5 (tasto 3 eseguito a 57,1, '
+               'letto a 58,0: finale 3) ha le letture di X|UMID|s3|a6|L0.5|press|0|44.0|card_u|3|53.5|press|1|54.5|'
+               'press|3|57.1 (App 3 vera a 57,1: finale 3); nessun codice puo\' dare 1 nel primo e 3 nel secondo. '
+               'Foglio 25-12 A27 N.B. sulle letture uguali: «UNA VELOCITA\' SCELTA DALL\'APP AIR GUARD O DAL '
+               'TELECOMANDO DELLA VMC UGUALE A QUELLA DI UN COMANDO DELL\'AUTOMAZIONE MANDATO PRIMA DI UN\'ALTRA SCELTA '
+               'DALL\'APP PUO\' ESSERE PRESA PER L\'ARRIVO DI QUEL COMANDO: PUO\' RESTARE LA SCELTA O ESSERE RIMANDATA LA '
+               'SCELTA DI PRIMA» (le stesse letture, qui con il tasto della frase di QC13 «... O DI UN TASTO DELLA '
+               'FINESTRA TELECOMANDO ANCORA IN VIAGGIO»: l\'arrivo vero del tasto mandato prima della scelta dall\'App 1 '
+               'ha le letture di una scelta dall\'App 3). Prima il tasto contava solo al suo istante (5 gemelli del giro '
+               'Q1 sbagliati)',
         opzioni={'A': 'la scelta dall\'App conta sempre (A27 N.B. «CONTA DAL MOMENTO IN CUI E\' SCELTA»)',
                  'B': 'puo\' andare persa, come la stessa velocita\' di un comando dell\'automazione ancora in viaggio '
-                      '(Home Assistant la prende per l\'arrivo del tasto)'},
+                      '(Home Assistant la prende per l\'arrivo del tasto); allora il vero arrivo del tasto, letto dopo, '
+                      'puo\' valere come scelta nuova (estensione Q2)'},
         frase='A27 N.B. «... O LA STESSA VELOCITA\' DI UN COMANDO DELL\'AUTOMAZIONE O DI UN TASTO DELLA FINESTRA '
               'TELECOMANDO ANCORA IN VIAGGIO (ANCHE PARTITO DOPO LA SCELTA, MA PRIMA CHE HOME ASSISTANT LA LEGGA)»'),
 }

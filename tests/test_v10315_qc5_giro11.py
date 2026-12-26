@@ -80,15 +80,12 @@ async def test_rilievo_rilettura_non_aspetta_il_tasto(hass: HomeAssistant, nome:
 
 
 @pytest.mark.parametrize(("nome", "evento", "prima", "dopo", "qc5"), [
-    # un'altra velocità nell'attesa della fine si aspetta come prima (l'evento decide con il tasto)
-    ("delta_fine_tre", "delta_temp_OFF", "0", "3", "A"),
-    # Lim. Δ PdR con gli Inquinanti in corso: la Velocità 0 vale per gli Inquinanti, si aspetta come prima
-    ("pdr_inquinanti_zero", "Rip. Vel. 3 No PdR se Spia Inquinanti ON", "3", "0", "A"),
+    # quattro scelte Q2 (D2): un'altra velocità nell'attesa della fine, la Velocità 0 del Lim. Δ PdR con gli Inquinanti
+    # in corso e la Velocità 0 dopo lo scadere della memoria del Δ Temp. non si aspettano più (contano nella fase dopo:
+    # tests/test_q2_d2_tasto_dopo_lo_scadere.py); prima si aspettavano
     # con «qc5» = 'B' si aspetta tutto come prima
     ("delta_fine_uno_b", "delta_temp_OFF", "0", "1", "B"),
     ("umidita_avvio_zero_b", "spia_umidita_on", "1", "0", "B"),
-    # Velocità 0 dopo lo scadere di un'altra attesa (memoria del Δ Temp.): si aspetta come prima
-    ("delta_memoria_zero", "spia_velocita_notturna_delta_temp", "6", "0", "A"),
 ])
 async def test_controllo_rilettura_come_prima(hass: HomeAssistant, nome: str, evento: str, prima: str, dopo: str,
                                              qc5: str) -> None:
@@ -200,8 +197,9 @@ async def test_rilievo_condizioni_del_rimando() -> None:
     azioni = _rimando()["actions"]
     testi = [p.get("value_template", "") for p in azioni if p.get("condition") == "template"]
     assert any("tasto_prima_in_viaggio | int(-1) >= 0 or qc5_dopo_lo_scadere != ''" in t for t in testi)
-    assert any(t.strip().startswith("{%- set avvio") and "qc5_dopo_lo_scadere != '' or not ((allerta_scelta" in t
-               for t in testi)
+    # quattro scelte Q2 (D2): l'evento generico ('evento') non basta (la fine è dei quattro eventi del QC5)
+    assert any(t.strip().startswith("{%- set avvio") and "qc5_dopo_lo_scadere not in ['', 'evento'] or not ((allerta_scelta"
+               in t for t in testi)
     variabili = _passo_qc5()
     assert "qc5_ora_dell_evento | float(0) == 0 and repeat.index <= 15" in variabili["invio_in_viaggio"]
     assert variabili["in_viaggio"].strip() == "{{ in_viaggio + qc5_comandi_dell_evento }}"

@@ -723,6 +723,9 @@ class Banco:
         assert await async_setup_component(hass, "input_boolean", {"input_boolean": pkg["input_boolean"]})
         assert await async_setup_component(hass, "homeassistant", {})  # homeassistant.update_entity della rilettura
         async_mock_service(hass, "script", "turn_on")  # elenchi delle entità del ramo « Opzioni On»
+        # quattro scelte Q2 (D2): la rilettura allo scadere annota l'evento (input_text.vmc_master_evento_allo_scadere)
+        # prima di aspettare la lettura nuova; senza il servizio l'esecuzione lunga si fermava subito
+        async_mock_service(hass, "input_text", "set_value")
         # VMC ON-Line con la velocità letta diversa dall'ultima lettura valida: la rilettura della b38 aspetta 2 s
         hass.states.async_set("sensor.vmc_master_status_ip_interfaccia", "ON-Line")
         hass.states.async_set("sensor.vmc_master_status_ventola", "VMGO,00003,00000")

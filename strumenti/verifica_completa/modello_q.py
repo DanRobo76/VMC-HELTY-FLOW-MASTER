@@ -296,7 +296,8 @@ def _attesa1(caso, F):
         let = [x for x in MC.letture_press(p1, F, t_c, c) if x[3] == t_c and x[1] != 'RC_latenza']
     else:
         let = [(True, 'RC_ultima', None, t_c)]
-    th = MC._noto(p1, F, t_c, src, c)
+    # Quattro scelte Q2 (D3): la lettura del tasto come prima (fino_al_cambio=False: V1 / V2 tarate su quella)
+    th = MC._noto(p1, F, t_c, src, c, fino_al_cambio=False)
     out = []
     for presa, reg, flag, _ in let:
         u = c if presa else caso['s0']
@@ -431,7 +432,8 @@ def _prevedi_scelta(caso, F):
         let = [x for x in MC.letture_press(p2, F, t_c, c) if x[3] == t_c and x[1] != 'RC_latenza']
     else:
         let = [(True, 'RC_ultima', None, t_c)]
-    th = MC._noto(p2, F, t_c, src, c)
+    # Quattro scelte Q2 (D3): la lettura del tasto come prima (fino_al_cambio=False: V1 / V2 tarate su quella)
+    th = MC._noto(p2, F, t_c, src, c, fino_al_cambio=False)
     out = []
     # giro 23 (finestra prima2 allargata fino al comando d'avvio di A1): tasto nello stesso istante in cui parte il
     # comando d'avvio di A1 (TIMING > 0: Inquinanti, Umidita'), come la Classe A con l'allerta da sola (modello.py,

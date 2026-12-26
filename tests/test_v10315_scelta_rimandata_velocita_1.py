@@ -250,7 +250,8 @@ def test_rilievo_ora_della_decisione_in_tutti_i_punti() -> None:
     # «il Rimando o la copia portano la lettura solo con un'altra velocità letta in mezzo»; prima niente
     for variabile, prova, decisione in (
             ("t", "c[loop.index0] | float(0) > 0 and 0 <= (t | float(0) - c[loop.index0] | float(0)) <= 13",
-             "c | length != 16 or c[8 + loop.index0] | float(0) > 0 or nm.mezzo) or (c[8 + loop.index0]"),
+             # quattro scelte Q2 (Q4B-4): «and not tasto_prima» (l'arrivo del tasto della scelta di prima)
+             "c | length != 16 or c[8 + loop.index0] | float(0) > 0 or nm.mezzo) and not tasto_prima or (c[8 + loop.index0]"),
             # tre scelte T1 (f1-B2): nei cicli della QC6 anche «letta fino a 13 secondi dopo il comando» guarda l'ora
             # della decisione (prima l'ora del comando, Rimando della Scelta compreso)
             ("x", "(c[8 + loop.index0] if c | length == 16 else c[loop.index0]) | float(0) > 0 and 0 <= (x | float(0) - "

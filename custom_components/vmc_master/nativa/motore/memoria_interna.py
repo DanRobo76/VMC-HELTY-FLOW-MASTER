@@ -1,6 +1,6 @@
-"""La memoria interna del motore (fase 4): i 71 valori con stato che non sono entità.
+"""La memoria interna del motore (fase 4): i 72 valori con stato che non sono entità.
 
-Oggi 72 aiutanti del package (32 ``input_number``, 39 ``input_text``, 1
+Oggi 73 aiutanti del package (32 ``input_number``, 40 ``input_text``, 1
 ``input_boolean``) servono solo alle automazioni: contatori dell'aria scambiata, tempi
 di attesa, conti alla rovescia, ultime scelte. Un'integrazione del catalogo non può
 escludere le proprie entità dal registro di Home Assistant (e un contatore dell'aria
@@ -15,7 +15,9 @@ giorno dei totali dell'aria scambiata (``input_text.data_totali_aria_scambiata``
 sono 70: in più i comandi e i tasti ancora in viaggio verso la VMC
 (``input_text.comandi_in_viaggio``, del Registro Comandi e Scelte). Dal giro T2 delle tre scelte
 sono 71: in più la scelta dell'utente fatta prima dell'ultima, con un'altra velocità
-(``input_text.scelta_di_prima``, del Registro Comandi e Scelte).
+(``input_text.scelta_di_prima``, del Registro Comandi e Scelte). Dal giro Q2 delle quattro
+scelte sono 72: in più l'evento dell'Automazione VMC Master allo scadere di un'attesa
+(``input_text.evento_allo_scadere``, letto dal Rimando della Scelta).
 
 Le regole sono quelle degli aiutanti di oggi (Home Assistant 2026.11):
 
@@ -97,7 +99,7 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
-# I 71 valori interni (colonna «Domani» della fase 1: «interna (stato del motore)»),
+# I 72 valori interni (colonna «Domani» della fase 1: «interna (stato del motore)»),
 # per dominio e nell'ordine del package: l'ordine conta per le scritture a più
 # bersagli, che Home Assistant esegue nell'ordine dell'insieme dei bersagli costruito
 # dall'elenco delle entità del dominio.
@@ -172,6 +174,7 @@ INTERNI: tuple[str, ...] = (
     "input_text.ultime_letture_velocita",
     "input_text.comandi_in_viaggio",
     "input_text.scelta_di_prima",
+    "input_text.evento_allo_scadere",
     "input_text.ultime_aperture_finestra_opzioni",
 )
 

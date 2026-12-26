@@ -85,10 +85,15 @@ def test_versioni_b38() -> None:
 # ------------------------------------------------------------------ A: rilettura prima della guardia (tutta la classe)
 def test_rilettura_prima_della_guardia_per_tutte_le_attese() -> None:
     """La rilettura è la prima azione e vale per OGNI trigger template con «for» (136, di cui 126 sulla velocità):
-    la condizione non elenca trigger, quindi un'attesa nuova è coperta senza modifiche; subito dopo c'è la guardia."""
+    la condizione non elenca trigger, quindi un'attesa nuova è coperta senza modifiche; subito dopo c'è la guardia.
+    Quattro scelte Q2 (D2): fra la rilettura e la guardia l'annotazione della decisione dell'evento allo scadere
+    (input_text.vmc_master_evento_allo_scadere); nella rilettura, dopo la variabile del punto QC5, l'annotazione
+    dell'evento con la decisione non ancora presa."""
     azioni = _automazione()["actions"]
-    rilettura, guardia = azioni[0], azioni[1]
+    rilettura, decisione, guardia = azioni[0], azioni[1], azioni[2]
     assert rilettura["alias"].startswith("Rilettura della velocità allo scadere di un'attesa")
+    assert decisione["alias"].startswith("Evento allo scadere dell'attesa, decisione presa adesso")
+    assert decisione["then"][0]["target"]["entity_id"] == "input_text.vmc_master_evento_allo_scadere"
     assert guardia["alias"].startswith("Evento ancora valido")
     condizione = rilettura["if"][0]["value_template"]
     assert "trigger.platform == 'template' and trigger.for is not none" in condizione
@@ -99,7 +104,11 @@ def test_rilettura_prima_della_guardia_per_tutte_le_attese() -> None:
     assert "ON-Line" in condizione
     # 10.3.15 giro 9: il primo passo è la variabile del punto QC5 («qc5_ora_dello_scadere»), poi la rilettura
     assert "qc5_ora_dello_scadere" in rilettura["then"][0]["variables"]
-    passi = rilettura["then"][1:]
+    annota = rilettura["then"][1]
+    assert annota["action"] == "input_text.set_value"
+    assert annota["target"]["entity_id"] == "input_text.vmc_master_evento_allo_scadere"
+    assert "|0|" in annota["data"]["value"]  # decisione non ancora presa
+    passi = rilettura["then"][2:]
     assert passi[0]["action"] == "homeassistant.update_entity" and passi[0]["target"]["entity_id"] == GREZZA
     # 10.3.15 giro 12 (QC5 A): fra la rilettura immediata e il ciclo la «velocità allo scadere» (variabili)
     assert "qc5_velocita_allo_scadere" in passi[1]["variables"]
@@ -275,7 +284,8 @@ async def test_rimando_comandi_in_viaggio(hass: HomeAssistant) -> None:
 async def test_rilettura_aspetta_solo_un_comando_in_viaggio(hass: HomeAssistant) -> None:
     """Si aspetta solo se l'ultimo comando (dell'automazione o un tasto della finestra Telecomando) è diverso dalla lettura, mandato da
     meno di 12 s e non ancora letto dopo l'invio; un comando già letto e poi cambiato dall'App non fa aspettare."""
-    attesa = Template(_automazione()["actions"][0]["then"][3]["repeat"]["while"][0]["value_template"], hass)
+    # quattro scelte Q2 (D2): il ciclo è il quinto passo (dopo l'annotazione dell'evento allo scadere)
+    attesa = Template(_automazione()["actions"][0]["then"][4]["repeat"]["while"][0]["value_template"], hass)
     ora = dt_util.utcnow().timestamp()
 
     def aspetta(lettura: str, comandi: dict[int, float], letture: dict[int, float], scelta: str = "") -> bool:

@@ -35,7 +35,10 @@ from .test_v10315_qc2_qc5 import AVVIO, COMANDI, IN_VIAGGIO, IP, LETTURE, SCELTA
 def test_qc5_in_un_posto() -> None:
     testo = str(_automazione()["actions"])
     assert testo.count("{%- set qc5 = ") == 1 and testo.count("{%- set qc5 = 'A' -%}") == 1
-    assert testo.count("scelta[0] in codici_imposti") == 1
+    # quattro scelte Q2 (D2): il tasto dopo lo scadere non si aspetta con ogni velocità (prima solo con quella che
+    # l'allerta impone, «scelta[0] in codici_imposti»)
+    assert testo.count("scelta[0] in codici_imposti") == 0
+    assert testo.count("set tasto_dopo_lo_scadere = ora_scadere > 0 and ") == 1
 
 
 @pytest.mark.parametrize(("nome", "evento", "letta", "prima", "dopo", "qc5", "atteso"), [
@@ -44,22 +47,26 @@ def test_qc5_in_un_posto() -> None:
     ("delta_avvio_uno", "delta_temp_ON", "6", "6", "1", "A", False),
     # stesso caso con 'B' (come prima): si aspetta il tasto 1
     ("delta_avvio_uno_b", "delta_temp_ON", "6", "6", "1", "B", True),
-    # tasto 0 dopo lo scadere: si aspetta come prima (il comando dell'allerta partirebbe dopo il tasto e lo cancellerebbe)
-    ("delta_avvio_zero", "delta_temp_ON", "6", "6", "0", "A", True),
+    # tasto 0 dopo lo scadere: quattro scelte Q2 (D2) non si aspetta (conta dopo l'avvio e il Rimando della Scelta lo
+    # rimanda quando il comando dell'allerta è arrivato); prima si aspettava
+    ("delta_avvio_zero", "delta_temp_ON", "6", "6", "0", "A", False),
     # memoria del Δ Temp.: tasto 1 dopo lo scadere, niente attesa
     ("delta_memoria_uno", "spia_velocita_notturna_delta_temp", "6", "6", "1", "A", False),
     # attesa della fine del Δ Temp.: il tasto 1 dopo lo scadere non si aspetta (giro 11: il ripristino parte con la
     # velocità letta e il Rimando della Scelta rimanda il tasto quando il ripristino è arrivato)
     ("delta_fine_uno", "delta_temp_OFF", "6", "6", "1", "A", False),
-    # avvio del Lim. Δ Punto di Rugiada: tasto 0 dopo lo scadere, niente attesa; tasto 3 si aspetta
+    # avvio del Lim. Δ Punto di Rugiada: tasto 0 dopo lo scadere, niente attesa; tasto 3 (quattro scelte Q2, D2) nemmeno
+    # (prima si aspettava)
     ("pdr_avvio_zero", "PdR Avvio -> Imposta Velocità 0", "6", "6", "0", "A", False),
-    ("pdr_avvio_tre", "PdR Avvio -> Imposta Velocità 0", "6", "6", "3", "A", True),
-    # avvio degli Inquinanti con la VMC ferma (tasto 0 prima): tasto 1 dopo, niente attesa; con la VMC in moto si aspetta
+    ("pdr_avvio_tre", "PdR Avvio -> Imposta Velocità 0", "6", "6", "3", "A", False),
+    # avvio degli Inquinanti con la VMC ferma (tasto 0 prima): tasto 1 dopo, niente attesa; con la VMC in moto
+    # (quattro scelte Q2, D2) nemmeno (prima si aspettava)
     ("inquinanti_da_0", "inquinanti_co2_voc_on", "0", "0", "1", "A", False),
-    ("inquinanti_in_moto", "inquinanti_co2_voc_on", "6", "6", "1", "A", True),
-    # avvio dell'Umidità con la VMC ferma (velocità di avvio Notturna): tasto Notturna dopo, niente attesa; tasto 3 si aspetta
+    ("inquinanti_in_moto", "inquinanti_co2_voc_on", "6", "6", "1", "A", False),
+    # avvio dell'Umidità con la VMC ferma (velocità di avvio Notturna): tasto Notturna dopo, niente attesa; tasto 3
+    # (quattro scelte Q2, D2) nemmeno (prima si aspettava)
     ("umidita_da_0_avvio", "spia_umidita_on", "0", "0", "6", "A", False),
-    ("umidita_da_0_tre", "spia_umidita_on", "0", "0", "3", "A", True),
+    ("umidita_da_0_tre", "spia_umidita_on", "0", "0", "3", "A", False),
 ])
 async def test_qc5_tasto_dopo_lo_scadere(hass: HomeAssistant, nome: str, evento: str, letta: str, prima: str, dopo: str,
                                         qc5: str, atteso: bool) -> None:

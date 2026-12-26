@@ -46,18 +46,19 @@ def test_readme_senza_passaggio_dalla_beta(percorso) -> None:
 
 
 def test_conteggi() -> None:
-    """346 voci: 172 impostazioni che cambiano dominio, 34 timer che diventano sensori,
-    25 pulsanti (13 script e 12 comandi), 112 interne (71 valori e 38 script, cioè le 108
+    """347 voci: 172 impostazioni che cambiano dominio, 34 timer che diventano sensori,
+    25 pulsanti (13 script e 12 comandi), 113 interne (72 valori e 38 script, cioè le 108
     del solo elenco «Pulisci cronologia», più 3 comandi di shell; 10.3.7: +1 valore, i
     contesti delle ultime corse della finestra Opzioni, 10.3.12: +1 valore, la data dei
     totali dell'aria scambiata, 10.3.13: +1 valore, i comandi in viaggio verso la VMC, e tre
-    scelte T2 (r2): +1 valore, la scelta di velocità dell'utente di prima, che nessuna beta ha
+    scelte T2 (r2): +1 valore, la scelta di velocità dell'utente di prima, e quattro scelte Q2
+    (D2): +1 valore, l'evento allo scadere di un'attesa dell'automazione, che nessuna beta ha
     avuto: nella pagina 108 e 67 valori, ``DOPO_LA_BETA``), 3 tolte; con le tolte
-    anche un sensore e un'automazione, che non sono fra le 345 (b46: il campo «Cambia IP
+    anche un sensore e un'automazione, che non sono fra le 347 (b46: il campo «Cambia IP
     VMC» e chi lo serve); 12 nuove, che prima non c'erano (10.1: «Seleziona Voce Notifiche
     Audio»; 10.2: «Seleziona Nome Voce»; 10.3: le 10 entità del Segnale Luminoso)."""
     tutte = voci()
-    assert len(tutte) == 346
+    assert len(tutte) == 347  # quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
     impostazioni, timer, pulsanti, interne, tolte, nuove = (g.voci for g in gruppi(tutte))
     assert Counter((v.dominio, v.domani) for v in impostazioni) == {
         ("input_boolean", "switch"): 37,
@@ -88,15 +89,17 @@ def test_conteggi() -> None:
         105,
         108,
     )
-    # con le voci che nessuna beta ha avuto (10.3.7, 10.3.12, 10.3.13 e tre scelte T2, solo interne): le 112 della fase 1
+    # con le voci che nessuna beta ha avuto (10.3.7, 10.3.12, 10.3.13, tre scelte T2 e quattro scelte Q2, solo interne):
+    # le 113 della fase 1
     dopo = [v for v in tutte if v.chiave in DOPO_LA_BETA]
     assert sorted(v.oggi_per_vmc("zeta") for v in dopo) == [
         "input_text.vmc_zeta_comandi_in_viaggio",
         "input_text.vmc_zeta_data_totali_aria_scambiata",
+        "input_text.vmc_zeta_evento_allo_scadere",
         "input_text.vmc_zeta_scelta_di_prima",
         "input_text.vmc_zeta_ultime_aperture_finestra_opzioni",
     ]
-    assert all(v.interna for v in dopo) and sum(v.interna for v in tutte) == 112
+    assert all(v.interna for v in dopo) and sum(v.interna for v in tutte) == 113  # quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
     assert sum(v.tolta for v in tutte) == 3
     assert sorted(v.oggi_per_vmc("zeta") for v in tolte) == [
         "automation.vmc_zeta_cambio_ip_vmc_riavvio_di_h_a",
