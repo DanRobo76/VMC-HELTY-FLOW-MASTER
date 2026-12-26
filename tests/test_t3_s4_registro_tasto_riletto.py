@@ -70,10 +70,12 @@ async def test_controllo_arrivo_del_tasto(hass: HomeAssistant, freezer) -> None:
 
 
 async def test_controllo_comando_dell_automazione(hass: HomeAssistant, freezer) -> None:
-    """Un comando dell'automazione (non un tasto) spiega la lettura come prima."""
+    """Un comando dell'automazione (non un tasto) spiega la lettura come prima: è arrivato e non è più in viaggio
+    (quattro scelte Q1, F5: il tempo della VMC si misura solo fino a 8 secondi dall'invio, la lettura di 13 s dopo non lo
+    misura e resta quello di prima, 4 s; prima diventava 13 s)."""
     eventi = [("lettura", 0.0, 0), ("comando", 1.0, 1), ("lettura", 5.0, 1), ("comando", 7.0, 3),
               ("lettura", 12.0, 1), ("lettura", 17.0, 1), ("lettura", 20.0, 3)]
-    assert _sequenza(hass, freezer, eventi)[-1][IN_VIAGGIO].split("|")[0] == "13.0"
+    assert _sequenza(hass, freezer, eventi)[-1][IN_VIAGGIO] == "4.0"
 
 
 async def test_controllo_tempo_non_noto(hass: HomeAssistant, freezer) -> None:

@@ -322,21 +322,22 @@ async def test_coda_copie_in_dubbio_scadono_a_latenza_piu_10_secondi(hass: HomeA
     assert dopo[-1][IN_VIAGGIO] == f"5.0|0@{INIZIO + 5}@|3@{INIZIO + 7}@"
     dopo = _sequenza(hass, freezer, [*base, ("tasto", 12.0, 2)])
     assert dopo[-1][IN_VIAGGIO] == f"5.0|0@{INIZIO + 5}@|3@{INIZIO + 7}@|2@{INIZIO + 12}"
-    # 14,9 s dopo la copia: ancora in viaggio, la sua lettura non è una scelta (e la toglie)
+    # 14,9 s dopo la copia: ancora in viaggio, la sua lettura non è una scelta (e la toglie); quattro scelte Q1 (F5):
+    # il tempo della VMC si misura solo con l'arrivo letto entro 8 s dall'invio e resta 5 s (prima «14.9»)
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 19.9, 0)])
-    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == f"14.9|3@{INIZIO + 7}@"
+    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == f"5.0|3@{INIZIO + 7}@"
     # 15,0 s dopo: scaduta, la Velocità 0 è una scelta; il comando 3 (in dubbio, mandato 2 s dopo) resta
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 20.0, 0)])
     assert _scelte_lette(dopo) == ["00005", "00000"] and dopo[-1][IN_VIAGGIO] == f"5.0|3@{INIZIO + 7}@"
     # il comando 3 era in viaggio alla scelta della Velocità 5 (10.3.14, C1-N5): in dubbio, spiega la sua velocità fino
     # alla latenza più 10 secondi dall'invio, poi è una scelta
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 21.9, 3)])
-    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == "14.9"
+    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == "5.0"   # Q1 (F5): prima «14.9»
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 22.0, 3)])
     assert _scelte_lette(dopo) == ["00005", "00003"]
     # un comando mandato dopo la scelta, non in dubbio, spiega la sua velocità fino a 20 s dall'invio
     dopo = _sequenza(hass, freezer, [*base, ("comando", 11.0, 4), ("lettura", 30.9, 4)])
-    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == "19.9"
+    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == "5.0"   # Q1 (F5): prima «19.9»
     # anche con 15 voci in dubbio il testo sta nei 255 caratteri dell'aiutante
     assert len("19.9" + f"|0@{INIZIO + 19.9}@" * 15) <= 255
 

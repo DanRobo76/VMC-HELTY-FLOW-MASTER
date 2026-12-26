@@ -31,6 +31,7 @@ Su 8f13875 (base del giro 8) falliscono le prove con «rilievo» nel nome; passa
 
 from __future__ import annotations
 
+import ast
 import time
 
 import pytest
@@ -100,6 +101,11 @@ def _tasto_prima(hass: HomeAssistant, prima: str, adesso: str, letture: dict[int
         # tre scelte T1 (f3, gruppo B): invio del tasto ripetuto con la velocità della scelta di prima ancora in viaggio
         # (qui nessuno: 0), che serve a ``tasto_prima_in_viaggio``
         valori["invio_tasto_ripetuto"] = _rendi(hass, variabili["invio_tasto_ripetuto"], valori).strip()
+    if "tasto_vecchio_in_viaggio" in variabili:
+        # quattro scelte Q1 (F7): il tasto più vecchio ancora nei comandi in viaggio (lista [velocità, invio]), che serve
+        # a ``tasto_prima_in_viaggio`` quando la scelta di prima non è un tasto in viaggio
+        valori["tasto_vecchio_in_viaggio"] = ast.literal_eval(
+            _rendi(hass, variabili["tasto_vecchio_in_viaggio"], valori).strip())
     return int(_rendi(hass, variabili["tasto_prima_in_viaggio"], valori).strip())
 
 

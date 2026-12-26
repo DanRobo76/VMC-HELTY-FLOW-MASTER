@@ -431,6 +431,7 @@ class Stato:
         self.regole = ['RC_ultima']
         self.t_ult = None               # istante (noto a Home Assistant) dell'ultima scelta che cambia qualcosa
         self.marg = 0.0
+        self.t_vera = None              # Quattro scelte Q1 (F4): istante vero dell'ultima scelta che ha fissato t_ult
         self.v_rientro = None
 
     def copia(self):
@@ -865,7 +866,11 @@ def prevedi(caso, F):
                 nuovi = []
                 for s in stati:
                     if ph == 'durante':
-                        nuovi += _durante(s, c, t, th, src, L)
+                        prima = (s.t_ult, s.marg)
+                        for x in _durante(s, c, t, th, src, L):
+                            if (x.t_ult, x.marg) != prima:
+                                x.t_vera = t
+                            nuovi.append(x)
                     elif ph == 'attesa_fine':
                         nuovi += _attesa_fine(s, c)
                     else:
@@ -877,6 +882,14 @@ def prevedi(caso, F):
                     nuovi += _mem_stati(s, t_off)
                 stati = nuovi
                 for s in stati:
+                    if perse and (s.t_vera is None or max(perse) > s.t_vera + EPS) and \
+                            max(perse) + M.RS + L + GIRO + MARG > s.t_ult + s.marg:
+                        # Quattro scelte Q1 (F4): la scelta dall'App persa dopo l'ultima scelta che cambia qualcosa
+                        # resta l'ultima anche se quella scelta e' trattata dopo (tasto prima della persa nell'ordine
+                        # vero): la VMC e' alla velocita' persa finche' Home Assistant non la rilegge [Foglio Logiche
+                        # A27 N.B. «VA PERSA SOLO SE DURA MENO DI UN SECONDO»]. Prima la protezione messa sullo stato
+                        # iniziale era sostituita da una scelta precedente trattata dopo
+                        s.t_ult, s.marg = max(perse), M.RS + L + GIRO + MARG
                     if arr and max(arr) + 8 + L + GIRO + MARG > s.t_ult + s.marg:
                         s.t_ult, s.marg = max(arr) + 8, L + GIRO + MARG
                     s.v_rientro = s.v_a(t_off - 0.05) if s.t_ult + s.marg < t_off - 0.05 else None

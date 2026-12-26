@@ -20,6 +20,7 @@ Sul codice di cca51da falliscono le prove «rilievo»; passano le prove «contro
 
 from __future__ import annotations
 
+import ast
 import time
 
 import pytest
@@ -80,6 +81,10 @@ def _rimando_scelta(hass: HomeAssistant, viaggio: str, comando_0: float, lettura
     if "invio_tasto_ripetuto" in variabili:
         invio = float(_rendi(hass, variabili["invio_tasto_ripetuto"], valori).strip())
         valori["invio_tasto_ripetuto"] = str(invio)
+    if "tasto_vecchio_in_viaggio" in variabili:
+        # quattro scelte Q1 (F7): il tasto più vecchio ancora nei comandi in viaggio (lista [velocità, invio])
+        valori["tasto_vecchio_in_viaggio"] = ast.literal_eval(
+            _rendi(hass, variabili["tasto_vecchio_in_viaggio"], valori).strip())
     tasto = int(_rendi(hass, variabili["tasto_prima_in_viaggio"], valori).strip())
     return (round(invio - ora, 1) if invio else 0.0), tasto
 
@@ -94,8 +99,10 @@ async def test_rilievo_rimando_aspetta_il_tasto_ripetuto(hass: HomeAssistant) ->
 @pytest.mark.parametrize(("nome", "viaggio", "comando_0", "lettura_0"), [
     # il solo comando 0 dell'automazione (Rimando) in viaggio: non è un tasto
     ("comando dell'automazione", "0@-7.0", -7.0, -5.0),
-    # tasto ripetuto già letto dopo il suo invio
-    ("tasto ripetuto già letto", "0@-1.7@", -7.0, -1.0),
+    # tasto ripetuto già letto dopo il suo invio (quattro scelte Q1, F7: letto 3,5 s dopo l'invio, almeno il tempo della
+    # VMC, 4 s, meno 1 secondo; prima era mandato 1,7 s fa e letto 0,7 s dopo l'invio, che ora è una scelta dall'App
+    # uguale al tasto letta troppo presto, come per il Registro: il tasto resta in viaggio)
+    ("tasto ripetuto già letto", "0@-4.5@", -7.0, -1.0),
     # tasto in viaggio con un'altra velocità (sarebbe stato l'ultima scelta)
     ("altra velocità", "1@-1.7", -7.0, -5.0),
     # niente in viaggio

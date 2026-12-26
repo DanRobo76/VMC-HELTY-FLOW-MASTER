@@ -315,7 +315,10 @@ def test_free_v0_delta_velocita_0_esclusa_con_l_umidita() -> None:
 def _free_v0_inquinanti_v0_scelta() -> list[dict[str, Any]]:
     """Ramo spia_velocita_0_inquinanti_co2_voc, opzione della Free sospesa (memoria Inquinanti accesa, Velocità 0 e una
     spia Free accesa), ramo «else»: la Velocità 0 scelta dall'utente dopo l'avvio dell'allerta."""
-    opzione = _ramo("spia_velocita_0_inquinanti_co2_voc")["sequence"][0]["choose"][2]
+    # quattro scelte Q1 (F3): prima della scelta ci sono i passi nuovi dell'attesa della Velocità 0 nuova (prima era il
+    # primo passo del ramo)
+    (scelta,) = [p for p in _ramo("spia_velocita_0_inquinanti_co2_voc")["sequence"] if "choose" in p]
+    opzione = scelta["choose"][2]
     assert "Spia un solo Avvio FreeCooling o Heating ON" in opzione["alias"] and "Almeno una Spia" in opzione["alias"]
     return opzione["sequence"][0]["else"]
 

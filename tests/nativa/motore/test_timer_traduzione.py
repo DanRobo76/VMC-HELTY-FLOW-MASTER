@@ -147,8 +147,11 @@ from .traduci_jinja import NonTraducibile
 # Tre scelte T2 (r2): + 3 nel Registro Comandi e Scelte (i valori della scelta di prima scritti nei rami del tasto e
 # della lettura e la condizione del ramo nuovo della velocità letta scelta prima del tasto ancora in viaggio): gli
 # instradati da m0427 si spostano di 3; stessi 20 modelli instradati (lista presa dalla traduzione con timer_motore).
+# Quattro scelte Q1: + 1 nel Rimando della Scelta (f7, la variabile «tasto_vecchio_in_viaggio», prima di m0477) e + 5
+# negli Inquinanti (f3, il passo nuovo del riavvio dalla Velocità 0 nuova, prima di m0915): gli instradati da m0477 si
+# spostano di 1, quelli da m0915 di 6; stessi 20 modelli instradati (lista presa dalla traduzione con timer_motore).
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0430", "m0438", "m0440", "m0444", "m0445", "m0450", "m0452",
-              "m0454", "m0477", "m0494", "m0696", "m0698", "m0915", "m1076", "m1080", "m1260"]
+              "m0454", "m0478", "m0495", "m0697", "m0699", "m0921", "m1082", "m1086", "m1266"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

@@ -201,13 +201,18 @@ def test_rilievo_testi_e_righe() -> None:
     passo = _passo("Rilettura della velocità allo scadere di un'attesa")
     testo = " ".join(str(p.get("alias", "")) for p in passo["then"] if isinstance(p, dict))
     assert "purché letta almeno un decimo di secondo dopo l'invio" in testo
-    esclusa = "and loop.index0 not in arrivi.l -%}"
+    # quattro scelte Q1 (F6): dopo l'esclusione degli arrivi c'è anche quella dell'arrivo di un comando mandato prima
+    # della scelta di prima dall'App letta dopo il tasto («pl»); prima la riga finiva con « -%}»
+    esclusa = "and loop.index0 not in arrivi.l\n"
+    nuova = "and not (c | length >= 8 and pl | length == 3 and pl[2] == 'lettura' and pl[0] != s[0]"
     # giro «tre scelte» T1 (f2, gruppo A di g1-umid): alla fine dell'Umidità è escluso anche l'arrivo della copia della
     # memoria («annullate»); prima solo gli arrivi
-    assert _fine_umidita().count("and loop.index0 not in arrivi.l and loop.index0 not in annullate.l -%}") == 1
+    assert _fine_umidita().count("and loop.index0 not in arrivi.l and loop.index0 not in annullate.l\n") == 1
+    assert _fine_umidita().count(nuova) == 1
     (delta,) = [b for b in _automazione()["actions"]
                 if str(b.get("alias", "")).startswith("Fine dell'allerta Δ Temp. con la Velocità 1")]
     assert delta["then"][0]["variables"]["scelta_prima_della_velocita_1"].count(esclusa) == 1
+    assert delta["then"][0]["variables"]["scelta_prima_della_velocita_1"].count(nuova) == 1
     frase = "che non ripete l'ultima scelta dell'utente: è l'arrivo di quel comando"
     alias = " ".join(str(b.get("alias", "")) for b in _automazione()["actions"] if isinstance(b, dict))
     assert " ".join(alias.split()).count(frase) == 2
