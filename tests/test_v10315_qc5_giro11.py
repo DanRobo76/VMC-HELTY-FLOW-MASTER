@@ -197,9 +197,11 @@ async def test_rilievo_condizioni_del_rimando() -> None:
     azioni = _rimando()["actions"]
     testi = [p.get("value_template", "") for p in azioni if p.get("condition") == "template"]
     assert any("tasto_prima_in_viaggio | int(-1) >= 0 or qc5_dopo_lo_scadere != ''" in t for t in testi)
-    # quattro scelte Q2 (D2): l'evento generico ('evento') non basta (la fine è dei quattro eventi del QC5)
-    assert any(t.strip().startswith("{%- set avvio") and "qc5_dopo_lo_scadere not in ['', 'evento'] or not ((allerta_scelta"
-               in t for t in testi)
+    # quattro scelte Q2 (D2): l'evento generico ('evento') non basta (la fine è dei quattro eventi del QC5); quattro
+    # scelte Q2 (R1): salvo la copia di una memoria dell'Umidità di un'altra velocità decisa dopo lo scadere
+    # («copia_dopo_lo_scadere»: la velocità di avvio scelta nell'attesa della fine si rimanda)
+    assert any(t.strip().startswith("{%- set avvio") and "qc5_dopo_lo_scadere not in ['', 'evento'] or copia_dopo_lo_scadere"
+               " or not ((allerta_scelta" in t for t in testi)
     variabili = _passo_qc5()
     assert "qc5_ora_dell_evento | float(0) == 0 and repeat.index <= 15" in variabili["invio_in_viaggio"]
     assert variabili["in_viaggio"].strip() == "{{ in_viaggio + qc5_comandi_dell_evento }}"
