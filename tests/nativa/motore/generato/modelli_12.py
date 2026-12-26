@@ -9,77 +9,112 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
+def m1299(c, V):
+    # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Iperventi...
+    _o = []
+    _o.append(J.testo((((((((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Iperventilazione') and ((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) != V['vel_prima_del_comando']) or ((J.f_round(J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ventola')), 'last_reported'), 0), 1) if (not c.is_state(c.N('sensor.vmc_master_status_ventola'), 'unavailable')) else J.f_float(c.state_attr(c.N('sensor.vmc_master_status_ventola_memorizzata'), 'ora_ultima_lettura_riuscita'), 0)) > J.f_float(V['ora_prima_del_comando'], 0)))) or ((V['vel_prima_del_comando'] not in ['Non disponibile', 'unknown', 'unavailable', '']) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) not in [V['vel_prima_del_comando'], 'Non disponibile', 'unknown', 'unavailable', '']))) or (J.f_float(J.elemento((J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0']), 1), 0) > J.f_float(V['ora_prima_del_comando'], 0))) or c.is_state(c.N('binary_sensor.vmc_master_black_out_rilevato'), 'on')) or (c.is_state(c.N('sensor.vmc_master_status_ip_interfaccia'), 'OFF-Line') and (J.chiama(J.attributo((c.now() - J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ip_interfaccia')), 'last_changed')), 'total_seconds')) >= J.f_int(c.states(c.N('input_number.vmc_master_attesa_blackout_rilevazione')), 32)))) or (c.is_state(c.N('sensor.vmc_master_status_ventola'), 'unavailable') and (J.chiama(J.attributo((c.now() - J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ventola')), 'last_changed')), 'total_seconds')) >= J.f_int(c.states(c.N('input_number.vmc_master_attesa_blackout_rilevazione')), 32))))))
+    return ''.join(_o)
+
+
+def m1300(c, V):
+    # {{ states('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_inte...
+    _o = []
+    _o.append(J.testo(((c.states(c.N('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi')) != 'Nessuna Allerta Free Heating Programmato') and (c.states(c.N('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi')) != 'Nessuna Allerta Free Heating Programmato, Presenza di Inquinanti'))))
+    return ''.join(_o)
+
+
 def m1301(c, V):
+    # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Free Cool...
+    _o = []
+    _o.append(J.testo((((((((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Free Cooling') and ((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) != V['vel_prima_del_comando']) or ((J.f_round(J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ventola')), 'last_reported'), 0), 1) if (not c.is_state(c.N('sensor.vmc_master_status_ventola'), 'unavailable')) else J.f_float(c.state_attr(c.N('sensor.vmc_master_status_ventola_memorizzata'), 'ora_ultima_lettura_riuscita'), 0)) > J.f_float(V['ora_prima_del_comando'], 0)))) or ((V['vel_prima_del_comando'] not in ['Non disponibile', 'unknown', 'unavailable', '']) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) not in [V['vel_prima_del_comando'], 'Non disponibile', 'unknown', 'unavailable', '']))) or (J.f_float(J.elemento((J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0']), 1), 0) > J.f_float(V['ora_prima_del_comando'], 0))) or c.is_state(c.N('binary_sensor.vmc_master_black_out_rilevato'), 'on')) or (c.is_state(c.N('sensor.vmc_master_status_ip_interfaccia'), 'OFF-Line') and (J.chiama(J.attributo((c.now() - J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ip_interfaccia')), 'last_changed')), 'total_seconds')) >= J.f_int(c.states(c.N('input_number.vmc_master_attesa_blackout_rilevazione')), 32)))) or (c.is_state(c.N('sensor.vmc_master_status_ventola'), 'unavailable') and (J.chiama(J.attributo((c.now() - J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ventola')), 'last_changed')), 'total_seconds')) >= J.f_int(c.states(c.N('input_number.vmc_master_attesa_blackout_rilevazione')), 32))))))
+    return ''.join(_o)
+
+
+def m1302(c, V):
+    # {{ states('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_inte...
+    _o = []
+    _o.append(J.testo(((c.states(c.N('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi')) == 'Nessuna Allerta Free Heating Programmato') or (c.states(c.N('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi')) == 'Nessuna Allerta Free Heating Programmato, Presenza di Inquinanti'))))
+    return ''.join(_o)
+
+
+def m1303(c, V):
+    # {{ states('sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling') == "Free ...
+    _o = []
+    _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling')) == 'Free Heating')))
+    return ''.join(_o)
+
+
+def m1304(c, V):
     # {{ (pdr_avviata and states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'...
     _o = []
     _o.append(J.testo(((V['pdr_avviata'] and (c.states(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr')) == 'on')) and (V['inquinanti_avviati'] and (c.states(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc')) == 'on')))))
     return ''.join(_o)
 
 
-def m1302(c, V):
+def m1305(c, V):
     # {{ (pdr_avviata and states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'...
     _o = []
     _o.append(J.testo(((V['pdr_avviata'] and (c.states(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr')) == 'on')) and ((not V['inquinanti_avviati']) or (c.states(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc')) == 'off')))))
     return ''.join(_o)
 
 
-def m1303(c, V):
+def m1306(c, V):
     # {{ (not pdr_avviata or states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_p...
     _o = []
     _o.append(J.testo((((not V['pdr_avviata']) or (c.states(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr')) == 'off')) and (V['inquinanti_avviati'] and (c.states(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc')) == 'on')))))
     return ''.join(_o)
 
 
-def m1304(c, V):
+def m1307(c, V):
     # {{ (not pdr_avviata or states('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_p...
     _o = []
     _o.append(J.testo((((not V['pdr_avviata']) or (c.states(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr')) == 'off')) and ((not V['inquinanti_avviati']) or (c.states(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc')) == 'off')))))
     return ''.join(_o)
 
 
-def m1305(c, V):
+def m1308(c, V):
     # {{ states('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_inte...
     _o = []
     _o.append(J.testo(((c.states(c.N('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi')) != 'Nessuna Allerta Free Cooling Programmato') and (c.states(c.N('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi')) != 'Nessuna Allerta Free Cooling Programmato, Presenza di Inquinanti'))))
     return ''.join(_o)
 
 
-def m1306(c, V):
+def m1309(c, V):
     # {{ states('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_inte...
     _o = []
     _o.append(J.testo(((c.states(c.N('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi')) == 'Nessuna Allerta Free Cooling Programmato') or (c.states(c.N('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi')) == 'Nessuna Allerta Free Cooling Programmato, Presenza di Inquinanti'))))
     return ''.join(_o)
 
 
-def m1307(c, V):
+def m1310(c, V):
     # {{ states('sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling') == "Free ...
     _o = []
     _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling')) == 'Free Cooling')))
     return ''.join(_o)
 
 
-def m1308(c, V):
+def m1311(c, V):
     # {{ states('sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling') not in ["...
     _o = []
     _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling')) not in ['Free Heating', 'Free Cooling'])))
     return ''.join(_o)
 
 
-def m1309(c, V):
+def m1312(c, V):
     # {{ (is_state('sensor.vmc_master_status_ventola', 'unavailable') and (now() - states.sen...
     _o = []
     _o.append(J.testo((((c.is_state(c.N('sensor.vmc_master_status_ventola'), 'unavailable') and (J.chiama(J.attributo((c.now() - J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ventola')), 'last_changed')), 'total_seconds')) >= J.f_int(c.states(c.N('input_number.vmc_master_attesa_blackout_rilevazione')), 32))) and c.is_state(c.N('sensor.vmc_master_status_ip_interfaccia'), 'ON-Line')) and c.is_state(c.N('input_boolean.vmc_master_spia_calendario_black_out'), 'off'))))
     return ''.join(_o)
 
 
-def m1310(c, V):
+def m1313(c, V):
     # {{ states('input_number.vmc_master_audio_volume') | float(0.5) }}
     _o = []
     _o.append(J.testo(J.f_float(c.states(c.N('input_number.vmc_master_audio_volume')), 0.5)))
     return ''.join(_o)
 
 
-def m1311(c, V):
+def m1314(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} la Velocità Attuale è: {{states...
     v_registrata = J.MANCANTE
     _o = []
@@ -90,7 +125,7 @@ def m1311(c, V):
     return ''.join(_o)
 
 
-def m1312(c, V):
+def m1315(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -122,7 +157,7 @@ def m1312(c, V):
     return ''.join(_o)
 
 
-def m1313(c, V):
+def m1316(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} {% set congelamento = states('s...
     v_congelamento = v_congelamento_vmc = J.MANCANTE
     _o = []
@@ -138,7 +173,7 @@ def m1313(c, V):
     return ''.join(_o)
 
 
-def m1314(c, V):
+def m1317(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -170,14 +205,14 @@ def m1314(c, V):
     return ''.join(_o)
 
 
-def m1315(c, V):
+def m1318(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} Nessuna Allerta Congelamento
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  Nessuna Allerta Congelamento'))
     return ''.join(_o)
 
 
-def m1316(c, V):
+def m1319(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -209,7 +244,7 @@ def m1316(c, V):
     return ''.join(_o)
 
 
-def m1317(c, V):
+def m1320(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} {% if states('sensor.vmc_master...
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  '))
@@ -220,7 +255,7 @@ def m1317(c, V):
     return ''.join(_o)
 
 
-def m1318(c, V):
+def m1321(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -252,14 +287,14 @@ def m1318(c, V):
     return ''.join(_o)
 
 
-def m1319(c, V):
+def m1322(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} Nessuna Allerta Differenza tra ...
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  Nessuna Allerta Differenza tra temperatura interna ed esterna superiore ai 23 °C'))
     return ''.join(_o)
 
 
-def m1320(c, V):
+def m1323(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -291,14 +326,14 @@ def m1320(c, V):
     return ''.join(_o)
 
 
-def m1321(c, V):
+def m1324(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} Allerta Anidride Carbonica, {{s...
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  Allerta Anidride Carbonica,  ', J.testo(c.states(c.N('sensor.vmc_master_co2_status_verifica_soglia'))), ', ', J.testo(c.states(c.N('sensor.vmc_master_co2_status'))), ' ppm'))
     return ''.join(_o)
 
 
-def m1322(c, V):
+def m1325(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -330,21 +365,21 @@ def m1322(c, V):
     return ''.join(_o)
 
 
-def m1323(c, V):
+def m1326(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} Nessuna Allerta Anidride Carbonica
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  Nessuna Allerta Anidride Carbonica'))
     return ''.join(_o)
 
 
-def m1324(c, V):
+def m1327(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} Allerta Composti Organici Volat...
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  Allerta Composti Organici Volatili,  ', J.testo(c.states(c.N('sensor.vmc_master_voc_status_verifica_soglia'))), ', ', J.testo(c.states(c.N('sensor.vmc_master_voc_status'))), ' ppb'))
     return ''.join(_o)
 
 
-def m1325(c, V):
+def m1328(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -376,14 +411,14 @@ def m1325(c, V):
     return ''.join(_o)
 
 
-def m1326(c, V):
+def m1329(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} Nessuna Allerta Composti Organi...
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  Nessuna Allerta Composti Organici Volatili'))
     return ''.join(_o)
 
 
-def m1327(c, V):
+def m1330(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} {% if is_state('sensor.vmc_mast...
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  '))
@@ -398,7 +433,7 @@ def m1327(c, V):
     return ''.join(_o)
 
 
-def m1328(c, V):
+def m1331(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -430,21 +465,21 @@ def m1328(c, V):
     return ''.join(_o)
 
 
-def m1329(c, V):
+def m1332(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} Nessuna Allerta Superamento del...
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  Nessuna Allerta Superamento del Punto di Rugiada'))
     return ''.join(_o)
 
 
-def m1330(c, V):
+def m1333(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} {{ states('sensor.vmc_master_al...
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), ' ', J.testo(c.states(c.N('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi')))))
     return ''.join(_o)
 
 
-def m1331(c, V):
+def m1334(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -476,14 +511,14 @@ def m1331(c, V):
     return ''.join(_o)
 
 
-def m1332(c, V):
+def m1335(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} Allerta {{ states('sensor.vmc_m...
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  Allerta ', J.testo(c.states(c.N('sensor.vmc_master_umidita_interna_status_verifica_soglia_valore')))))
     return ''.join(_o)
 
 
-def m1333(c, V):
+def m1336(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -515,21 +550,21 @@ def m1333(c, V):
     return ''.join(_o)
 
 
-def m1334(c, V):
+def m1337(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} Nessuna Allerta Umidità Interna
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  Nessuna Allerta Umidità Interna'))
     return ''.join(_o)
 
 
-def m1335(c, V):
+def m1338(c, V):
     # Sulla VMC {{ states('sensor.vmc_master_nome_status') }} Allerta Black-Out
     _o = []
     _o.extend(('Sulla VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  Allerta Black-Out'))
     return ''.join(_o)
 
 
-def m1336(c, V):
+def m1339(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []
@@ -561,14 +596,14 @@ def m1336(c, V):
     return ''.join(_o)
 
 
-def m1337(c, V):
+def m1340(c, V):
     # VMC {{ states('sensor.vmc_master_nome_status') }} in Linea
     _o = []
     _o.extend(('VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status'))), '  in Linea'))
     return ''.join(_o)
 
 
-def m1338(c, V):
+def m1341(c, V):
     # {% set mp = states('input_select.vmc_master_selected_media_player_entity') %} {% set in...
     v_mp = v_invalid = v_audio_interruttore = v_now_time = v_start_raw = v_end_raw = v_start_time = v_end_time = J.MANCANTE
     _o = []

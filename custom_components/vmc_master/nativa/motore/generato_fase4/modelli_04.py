@@ -705,7 +705,7 @@ def m0384(c, V):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
             if (((V['latenza'] < 0) or (J.elemento(v_e_1, 2) and V['latenza_su_tasto'])) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= 8)):
                 for v_t_2, v_loop_2 in J.LoopContext(V['letture'], J.Indefinito):
-                    if (((J.attributo(v_loop_2, 'index0') != J.elemento(v_e_1, 0)) and (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) > 0)) and ((((V['latenza'] >= 0) or (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) < 0.05)) or (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= 13)) or (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) >= 8))):
+                    if (((J.attributo(v_loop_2, 'index0') != J.elemento(v_e_1, 0)) and (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) > 0)) and (((J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) < 0.05) or (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= 13)) or (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) >= 8))):
                         J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
             if (not J.attributo(J.leggi(v_ns, 'ns'), 'eseguito')):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'i', J.attributo(v_loop_1, 'index0'))
@@ -983,4 +983,17 @@ def m0405(c, V):
         if ((J.attributo(v_loop_1, 'index0') in V['in_viaggio']) and (J.f_float(v_t_1, 0) >= V['ts_scelta'])):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [J.attributo(v_loop_1, 'index0')]))
     _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'l')))
+    return ''.join(_o)
+
+
+def m0406(c, V):
+    # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
+    v_c = v_ns = J.MANCANTE
+    _o = []
+    v_c = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultimi_comandi_automazione')), 'split'), '|')
+    v_ns = J.namespace(ultimo=0)
+    for v_t_1, v_loop_1 in J.LoopContext((J.elemento(J.leggi(v_c, 'c'), slice(None, 8, None)) if (J.f_length(J.leggi(v_c, 'c')) >= 8) else []), J.Indefinito):
+        if (J.attributo(v_loop_1, 'index0') in V['in_viaggio']):
+            J.imposta_ns(J.leggi(v_ns, 'ns'), 'ultimo', J.f_max([J.attributo(J.leggi(v_ns, 'ns'), 'ultimo'), J.f_float(v_t_1, 0)]))
+    _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'ultimo')))
     return ''.join(_o)

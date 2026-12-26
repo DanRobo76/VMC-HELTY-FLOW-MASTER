@@ -13,331 +13,356 @@ from custom_components.vmc_master.nativa.motore.definizioni import Automazione, 
 from custom_components.vmc_master.nativa.motore.esecuzione import Annulla, Ferma, Modello
 from . import modelli as M
 from .motore_01 import (
-    k0084, k0921, k0951, k0952, k0953, k0954, k0955, k0956, k0957, k0958,
-    k0959, k0960, k0961, k0962,
+    k0084, k0922, k0952, k0953, k0954, k0955, k0956, k0957, k0958, k0959,
+    k0960, k0961, k0962, k0963,
 )
 
 
+async def s2920(r):
+    # script vmc_master_calendario_fascia_2_on > 7 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 0 > 0 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
+async def s2921(r):
+    # script vmc_master_calendario_fascia_2_on > 7 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 1
+    c, V = r.c, r.V
+    r.verifica()
+    await r.ripeti_finche(s2922, (k0922, ))
+
+
 async def s2922(r):
+    # script vmc_master_calendario_fascia_2_on > 7 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 1 > 0 repeat
+    c, V = r.c, r.V
+    r.variabili({'ora_invio_comando': Modello(M.m0456), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
+    r.verifica()
+    if r.prova((k0084, )):
+        await r.sotto(s2923)
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0463), 'milliseconds': 0})
+
+
+async def s2923(r):
     # script vmc_master_calendario_fascia_2_on > 7 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 1 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2923(r):
+async def s2924(r):
     # script vmc_master_calendario_fascia_2_on > 7 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 2
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2924, (k0921, ))
+    await r.ripeti_finche(s2925, (k0922, ))
 
 
-async def s2924(r):
+async def s2925(r):
     # script vmc_master_calendario_fascia_2_on > 7 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 2 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0456), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0084, )):
-        await r.sotto(s2925)
+        await r.sotto(s2926)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0463), 'milliseconds': 0})
 
 
-async def s2925(r):
+async def s2926(r):
     # script vmc_master_calendario_fascia_2_on > 7 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 2 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2926(r):
+async def s2927(r):
     # script vmc_master_calendario_fascia_2_on > 7 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 3
     c, V = r.c, r.V
     r.verifica()
-    await r.ripeti_finche(s2927, (k0921, ))
+    await r.ripeti_finche(s2928, (k0922, ))
 
 
-async def s2927(r):
+async def s2928(r):
     # script vmc_master_calendario_fascia_2_on > 7 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 3 > 0 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0456), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
     await r.servizio(c.N('shell_command.vmc_master_freecooling'), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0084, )):
-        await r.sotto(s2928)
+        await r.sotto(s2929)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0463), 'milliseconds': 0})
 
 
-async def s2928(r):
+async def s2929(r):
     # script vmc_master_calendario_fascia_2_on > 7 choose 7 > 1 choose 2 > 0 choose 3 > 0 choose 3 > 0 repeat > 2 then
     c, V = r.c, r.V
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
-async def s2929(r):
+async def s2930(r):
     # script vmc_master_calendario_fascia_2_on > 8 then
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', None, {'entity_id': [c.N('input_boolean.vmc_master_spia_calendario_comando_non_eseguito')]})
 
 
-async def s2930(r):
+async def s2931(r):
     # script vmc_master_audio_status_velocita
     c, V = r.c, r.V
     r.verifica()
-    if r.prova((k0951, )):
-        await r.sotto(s2931)
-
-
-async def s2931(r):
-    # script vmc_master_audio_status_velocita > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1311), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+    if r.prova((k0952, )):
+        await r.sotto(s2932)
 
 
 async def s2932(r):
-    # script vmc_master_audio_allerta_congelamento
+    # script vmc_master_audio_status_velocita > 0 choose 0
     c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0952, )):
-        await r.sotto(s2933)
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1314), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
 async def s2933(r):
-    # script vmc_master_audio_allerta_congelamento > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1313), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
-
-
-async def s2934(r):
-    # script vmc_master_audio_nessuna_allerta_congelamento
+    # script vmc_master_audio_allerta_congelamento
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0953, )):
-        await r.sotto(s2935)
+        await r.sotto(s2934)
+
+
+async def s2934(r):
+    # script vmc_master_audio_allerta_congelamento > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1316), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
 async def s2935(r):
-    # script vmc_master_audio_nessuna_allerta_congelamento > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1315), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
-
-
-async def s2936(r):
-    # script vmc_master_audio_allerta_diff_temp
+    # script vmc_master_audio_nessuna_allerta_congelamento
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0954, )):
-        await r.sotto(s2937)
+        await r.sotto(s2936)
+
+
+async def s2936(r):
+    # script vmc_master_audio_nessuna_allerta_congelamento > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1318), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
 async def s2937(r):
-    # script vmc_master_audio_allerta_diff_temp > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1317), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
-
-
-async def s2938(r):
-    # script vmc_master_audio_nessuna_allerta_diff_temp
+    # script vmc_master_audio_allerta_diff_temp
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0955, )):
-        await r.sotto(s2939)
+        await r.sotto(s2938)
+
+
+async def s2938(r):
+    # script vmc_master_audio_allerta_diff_temp > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1320), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
 async def s2939(r):
-    # script vmc_master_audio_nessuna_allerta_diff_temp > 0 choose 0
+    # script vmc_master_audio_nessuna_allerta_diff_temp
     c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1319), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+    r.verifica()
+    if r.prova((k0956, )):
+        await r.sotto(s2940)
 
 
 async def s2940(r):
-    # script vmc_master_audio_allerta_co2
+    # script vmc_master_audio_nessuna_allerta_diff_temp > 0 choose 0
     c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0956, )):
-        await r.sotto(s2941)
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1322), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
 async def s2941(r):
-    # script vmc_master_audio_allerta_co2 > 0 choose 0
+    # script vmc_master_audio_allerta_co2
     c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1321), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+    r.verifica()
+    if r.prova((k0957, )):
+        await r.sotto(s2942)
 
 
 async def s2942(r):
-    # script vmc_master_audio_nessuna_allerta_co2
+    # script vmc_master_audio_allerta_co2 > 0 choose 0
     c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0956, )):
-        await r.sotto(s2943)
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1324), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
 async def s2943(r):
-    # script vmc_master_audio_nessuna_allerta_co2 > 0 choose 0
+    # script vmc_master_audio_nessuna_allerta_co2
     c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1323), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+    r.verifica()
+    if r.prova((k0957, )):
+        await r.sotto(s2944)
 
 
 async def s2944(r):
-    # script vmc_master_audio_allerta_voc
+    # script vmc_master_audio_nessuna_allerta_co2 > 0 choose 0
     c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0957, )):
-        await r.sotto(s2945)
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1326), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
 async def s2945(r):
-    # script vmc_master_audio_allerta_voc > 0 choose 0
+    # script vmc_master_audio_allerta_voc
     c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1324), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+    r.verifica()
+    if r.prova((k0958, )):
+        await r.sotto(s2946)
 
 
 async def s2946(r):
-    # script vmc_master_audio_nessuna_allerta_voc
+    # script vmc_master_audio_allerta_voc > 0 choose 0
     c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0957, )):
-        await r.sotto(s2947)
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1327), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
 async def s2947(r):
-    # script vmc_master_audio_nessuna_allerta_voc > 0 choose 0
+    # script vmc_master_audio_nessuna_allerta_voc
     c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1326), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+    r.verifica()
+    if r.prova((k0958, )):
+        await r.sotto(s2948)
 
 
 async def s2948(r):
-    # script vmc_master_audio_allerta_pdr
+    # script vmc_master_audio_nessuna_allerta_voc > 0 choose 0
     c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0958, )):
-        await r.sotto(s2949)
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1329), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
 async def s2949(r):
-    # script vmc_master_audio_allerta_pdr > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1327), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
-
-
-async def s2950(r):
-    # script vmc_master_audio_nessuna_allerta_pdr
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0958, )):
-        await r.sotto(s2951)
-
-
-async def s2951(r):
-    # script vmc_master_audio_nessuna_allerta_pdr > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1329), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
-
-
-async def s2952(r):
-    # script vmc_master_audio_free_heating_o_free_cooling
+    # script vmc_master_audio_allerta_pdr
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0959, )):
-        await r.sotto(s2953)
+        await r.sotto(s2950)
+
+
+async def s2950(r):
+    # script vmc_master_audio_allerta_pdr > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1330), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+
+
+async def s2951(r):
+    # script vmc_master_audio_nessuna_allerta_pdr
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0959, )):
+        await r.sotto(s2952)
+
+
+async def s2952(r):
+    # script vmc_master_audio_nessuna_allerta_pdr > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1332), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
 async def s2953(r):
-    # script vmc_master_audio_free_heating_o_free_cooling > 0 choose 0
+    # script vmc_master_audio_free_heating_o_free_cooling
     c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1330), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+    r.verifica()
+    if r.prova((k0960, )):
+        await r.sotto(s2954)
 
 
 async def s2954(r):
-    # script vmc_master_audio_allerta_umidita_interna
+    # script vmc_master_audio_free_heating_o_free_cooling > 0 choose 0
     c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0960, )):
-        await r.sotto(s2955)
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1333), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
 async def s2955(r):
-    # script vmc_master_audio_allerta_umidita_interna > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1332), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=20, microseconds=0))
-
-
-async def s2956(r):
-    # script vmc_master_audio_nessuna_allerta_umidita_interna
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0960, )):
-        await r.sotto(s2957)
-
-
-async def s2957(r):
-    # script vmc_master_audio_nessuna_allerta_umidita_interna > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1334), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
-
-
-async def s2958(r):
-    # script vmc_master_audio_allerta_black_out
+    # script vmc_master_audio_allerta_umidita_interna
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0961, )):
-        await r.sotto(s2959)
+        await r.sotto(s2956)
+
+
+async def s2956(r):
+    # script vmc_master_audio_allerta_umidita_interna > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1335), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=20, microseconds=0))
+
+
+async def s2957(r):
+    # script vmc_master_audio_nessuna_allerta_umidita_interna
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0961, )):
+        await r.sotto(s2958)
+
+
+async def s2958(r):
+    # script vmc_master_audio_nessuna_allerta_umidita_interna > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1337), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
 async def s2959(r):
-    # script vmc_master_audio_allerta_black_out > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1335), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
-    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
-
-
-async def s2960(r):
-    # script vmc_master_audio_nessuna_allerta_black_out
+    # script vmc_master_audio_allerta_black_out
     c, V = r.c, r.V
     r.verifica()
     if r.prova((k0962, )):
-        await r.sotto(s2961)
+        await r.sotto(s2960)
 
 
-async def s2961(r):
-    # script vmc_master_audio_nessuna_allerta_black_out > 0 choose 0
+async def s2960(r):
+    # script vmc_master_audio_allerta_black_out > 0 choose 0
     c, V = r.c, r.V
-    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1310)}, {'entity_id': Modello(M.m1251)})
-    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1337), 'language': 'it'}, {'entity_id': Modello(M.m1251)})
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1338), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
     await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
 
 
+async def s2961(r):
+    # script vmc_master_audio_nessuna_allerta_black_out
+    c, V = r.c, r.V
+    r.verifica()
+    if r.prova((k0963, )):
+        await r.sotto(s2962)
+
+
 async def s2962(r):
+    # script vmc_master_audio_nessuna_allerta_black_out > 0 choose 0
+    c, V = r.c, r.V
+    await r.servizio('media_player.volume_set', {'volume_level': Modello(M.m1313)}, {'entity_id': Modello(M.m1254)})
+    await r.servizio('tts.google_translate_say', {'message': Modello(M.m1340), 'language': 'it'}, {'entity_id': Modello(M.m1254)})
+    await r.pausa(timedelta(days=0, seconds=10, microseconds=0))
+
+
+async def s2963(r):
     # script vmc_master_ripristina_tempi_attesa
     c, V = r.c, r.V
     await r.servizio('input_number.set_value', {'value': 16}, {'entity_id': [c.N('input_number.vmc_master_attesa_pdr_cambio')]})
