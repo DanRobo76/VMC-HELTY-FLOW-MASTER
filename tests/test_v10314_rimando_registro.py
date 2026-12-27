@@ -93,18 +93,25 @@ C2_N3_SCADENZA = [("lettura", 0.0, 3), ("comando", 0.2, 1), ("lettura", 1.0, 1),
                   ("lettura", 2.0, 2), ("lettura", 12.0, 1)]
 
 
-@pytest.mark.parametrize(("nome", "eventi", "in_viaggio"), [
-    ("latenza 0,8", C2_N3_A, "0.8"),
-    ("latenza 1,3", C2_N3_B, "1.3"),
+# Quattro scelte Q4 (C1): la copia è l'ultimo comando dell'automazione della Velocità 1 ed è eseguita senza cambiare la
+# velocità solo da 8 secondi (il tempo misurato può essere troppo corto, misurato su una scelta dall'App uguale al
+# comando, QC8 A): alla scelta dall'App resta in viaggio in dubbio; il ritorno dall'App alla Velocità 1 letto 3,8 s dopo
+# la copia è il suo arrivo e la scelta 2 resta (A27 N.B. «... PUO' RESTARE LA SCELTA O ESSERE RIMANDATA LA SCELTA DI
+# PRIMA», QC11 C); letto 11,1 s dopo (da 8 secondi) è una scelta. Prima la copia era tolta («0.8», «1.3») e il ritorno era
+# sempre una scelta.
+@pytest.mark.parametrize(("nome", "eventi", "in_viaggio", "lette"), [
+    ("latenza 0,8", C2_N3_A, f"0.8|1@{INIZIO + 1.2}@", ["00002"]),
+    ("latenza 1,3", C2_N3_B, f"1.3|1@{INIZIO + 1.9}@", ["00004", "00001"]),
 ])
 async def test_rilievo_c2_n3_copia_al_bordo_eseguita(hass: HomeAssistant, freezer, nome: str, eventi: list[tuple],
-                                                     in_viaggio: str) -> None:
+                                                     in_viaggio: str, lette: list[str]) -> None:
     """C2-N3: la copia mandata da latenza + 1 s esatti è eseguita (tolta dal viaggio) alla scelta dall'App; il ritorno
-    dall'App alla velocità della copia è una scelta dell'utente (sulla 10.3.13: copia «in dubbio», scelta persa)."""
+    dall'App alla velocità della copia è una scelta dell'utente (sulla 10.3.13: copia «in dubbio», scelta persa).
+    Quattro scelte Q4 (C1): la copia resta in dubbio fino a 8 secondi (vedi sopra)."""
     dopo = _sequenza(hass, freezer, eventi)
     assert dopo[-2][IN_VIAGGIO] == in_viaggio, nome
-    assert _scelte_lette(dopo) == [f"0000{eventi[-2][2]}", "00001"], nome
-    assert _scelta(dopo[-1][SCELTA]) == ("00001", "lettura"), nome
+    assert _scelte_lette(dopo) == lette, nome
+    assert _scelta(dopo[-1][SCELTA]) == (lette[-1], "lettura"), nome
 
 
 async def test_rilievo_c2_n3_copia_in_dubbio_scaduta_al_bordo(hass: HomeAssistant, freezer) -> None:
@@ -122,17 +129,19 @@ async def test_rilievo_c2_n3_copia_in_dubbio_scaduta_al_bordo(hass: HomeAssistan
     # la scelta letta almeno la latenza dopo la copia (per esempio 1,7 s, 0,1 s prima del bordo della latenza + 1 s) la
     # copia resta in viaggio in dubbio ma era già eseguita e non spiega più il ritorno (tests/test_v10314_registro_tasti.py)
     ("copia 0,7 s prima", [*C2_N3_A[:4], ("lettura", 1.9, 2), ("lettura", 5.0, 1)], ("00002", "lettura"), ["00002"]),
-    # 0,1 s prima della scadenza: la copia in dubbio spiega ancora la lettura della sua velocità (scelta letta 0,7 s dopo
-    # la copia, come sopra)
-    ("scadenza 10,7 s", [*C2_N3_SCADENZA[:4], ("lettura", 1.9, 2), ("lettura", 11.9, 1)], ("00002", "lettura"),
-     ["00002"]),
+    # 0,1 s prima della scadenza: quattro scelte Q4 (C1): la copia, ultimo comando dell'automazione della Velocità 1,
+    # spiega la lettura della sua velocità solo fino a 8 secondi dall'invio (regola degli 8 secondi, come con la latenza
+    # non nota): letta 10,7 s dopo è una scelta (prima la copia in dubbio la spiegava ancora, «00002»)
+    ("scadenza 10,7 s", [*C2_N3_SCADENZA[:4], ("lettura", 1.9, 2), ("lettura", 11.9, 1)], ("00001", "lettura"),
+     ["00002", "00001"]),
     # 20 s esatti dopo un comando non eseguito: non è più in viaggio, la sua velocità letta è una scelta
     ("20 s esatti", [("lettura", 0.0, 2), ("comando", 1.3, 4), ("lettura", 21.3, 4)], ("00004", "lettura"), ["00004"]),
     ("19,9 s", [("lettura", 0.0, 2), ("comando", 1.3, 4), ("lettura", 21.2, 4)], None, []),
 ])
 async def test_controllo_c2_n3_bordi(hass: HomeAssistant, freezer, nome: str, eventi: list[tuple],
                                      attesa: tuple[str, str] | None, lette: list[str]) -> None:
-    """Controlli (anche sulla 10.3.13): un decimo prima dei bordi e le soglie intere restano come prima."""
+    """Controlli (anche sulla 10.3.13): un decimo prima dei bordi e le soglie intere restano come prima (quattro scelte
+    Q4, C1: salvo la «scadenza 10,7 s», da 8 secondi una scelta)."""
     dopo = _sequenza(hass, freezer, eventi)
     assert _scelta(dopo[-1][SCELTA]) == attesa, nome
     assert _scelte_lette(dopo) == lette, nome
@@ -171,16 +180,19 @@ async def test_rilievo_c1_n5_comando_eseguito_non_letto(hass: HomeAssistant, fre
     # eseguito (tests/test_v10314_registro_tasti.py)
     ("comando arrivato dopo la scelta", [*C1_N5_NUOVA[:4], ("lettura", 12.0, 2), ("lettura", 12.6, 4)],
      ("00002", "lettura"), ["00002"]),
-    # ritorno dall'App prima della latenza più 10 s: il comando in dubbio lo spiega ancora (come le copie della 10.3.13)
+    # ritorno dall'App prima della latenza più 10 s: quattro scelte Q4 (C1): il comando 4, ultimo comando
+    # dell'automazione della Velocità 4, spiega la lettura della sua velocità solo fino a 8 secondi dall'invio (regola
+    # degli 8 secondi): letta 12,4 s dopo è una scelta (prima il comando in dubbio la spiegava ancora, «00002»)
     ("ritorno entro latenza + 10 s", [*C1_N5_NUOVA[:4], ("lettura", 12.0, 2), ("lettura", 22.4, 4)],
-     ("00002", "lettura"), ["00002"]),
+     ("00004", "lettura"), ["00002", "00004"]),
     # scelta letta dopo letture fallite: i comandi in viaggio restano 20 s (correzione 9d5bed7 della 10.3.13)
     ("dopo letture fallite", [*C1_N5_NUOVA[:4], ("lettura", 11.0, "unavailable"), ("lettura", 13.0, 2),
                               ("lettura", 25.0, 4)], ("00002", "lettura"), ["00002"]),
 ])
 async def test_controllo_c1_n5(hass: HomeAssistant, freezer, nome: str, eventi: list[tuple],
                                attesa: tuple[str, str], lette: list[str]) -> None:
-    """Controlli (anche sulla 10.3.13): il comando ancora in viaggio alla scelta la spiega quando arriva."""
+    """Controlli (anche sulla 10.3.13): il comando ancora in viaggio alla scelta la spiega quando arriva (quattro scelte
+    Q4, C1: il ritorno letto 12,4 s dopo l'invio, da 8 secondi, è una scelta)."""
     dopo = _sequenza(hass, freezer, eventi)
     assert _scelta(dopo[-1][SCELTA]) == attesa, nome
     assert _scelte_lette(dopo) == lette, nome

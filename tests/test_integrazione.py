@@ -1064,8 +1064,9 @@ def test_id_del_package(tmp_path: Path) -> None:
     # 10.3.12 (audit A4-N1): Data Totali Aria Scambiata (input_text);
     # 10.3.13 (audit della 10.3.12 pubblicata): Comandi di Velocità in Viaggio verso la VMC (input_text);
     # tre scelte T2 (r2): Scelta di Velocità dell'Utente di Prima (input_text, Registro Comandi e Scelte);
-    # quattro scelte Q2 (D2): Evento allo Scadere di un'Attesa dell'Automazione (input_text)
-    assert len(id_package) == 478
+    # quattro scelte Q2 (D2): Evento allo Scadere di un'Attesa dell'Automazione (input_text);
+    # quattro scelte Q4 (U1): Avvio dell'Umidità Partita in Moto (input_text)
+    assert len(id_package) == 479
     # nessun id in comune con un'altra VMC
     assert id_package.isdisjoint(_id_del_package_della_beta("salab"))
     # tag di Home Assistant e unique_id di blocco dei template (file aggiunti a mano)

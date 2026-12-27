@@ -40,13 +40,22 @@ async def test_rilievo_copia_arrivata_dopo_la_scelta(hass: HomeAssistant, freeze
     assert dopo[-1][IN_VIAGGIO].split("|")[0] == "4.0"
 
 
-@pytest.mark.parametrize(("nome", "eventi", "latenza"), [
-    # latenza misurata su un comando dell'automazione che cambia la velocità: come prima, la R3 vale
+@pytest.mark.parametrize(("nome", "eventi", "latenza", "attesa"), [
+    # latenza misurata su un comando dell'automazione che cambia la velocità: senza la «t». Quattro scelte Q4 (C1): la
+    # R3 non vale più per la copia, ultimo comando dell'automazione della Velocità 0 (anche la misura su un comando che
+    # cambia la velocità può essere una scelta dall'App uguale al comando letta prima del suo arrivo, come il riavvio di
+    # T|CO2|s3|a2|L3.7|press|0|24.0|press|1|35.0|press|3|43.0, QC8 A): la Velocità 0 letta 4,0 s dopo la copia è il suo
+    # arrivo e l'ultima scelta resta la Velocità 1 (A27 N.B. «... PUO' RESTARE LA SCELTA O ESSERE RIMANDATA LA SCELTA DI
+    # PRIMA», QC11 C); prima la R3 la faceva una scelta («00000»)
     ("latenza da un comando", [("lettura", 0.0, 3), ("comando", 38.0, 0), ("lettura", 40.0, 0), ("comando", 50.0, 0),
-                               ("lettura", 52.0, 1), ("lettura", 54.0, 0)], "2.0"),
+                               ("lettura", 52.0, 1), ("lettura", 54.0, 0)], "2.0", ("00001", "lettura")),
+    # quattro scelte Q4 (C1): la stessa Velocità 0 letta 8,0 s dopo la copia è una scelta (regola degli 8 secondi)
+    ("latenza da un comando, 8 s", [("lettura", 0.0, 3), ("comando", 38.0, 0), ("lettura", 40.0, 0),
+                                    ("comando", 50.0, 0), ("lettura", 52.0, 1), ("lettura", 58.0, 0)], "2.0",
+     ("00000", "lettura")),
 ])
 async def test_controllo_r3_come_prima(hass: HomeAssistant, freezer, nome: str, eventi: list[tuple],
-                                       latenza: str) -> None:
+                                       latenza: str, attesa: tuple[str, str]) -> None:
     dopo = _sequenza(hass, freezer, eventi)
     assert dopo[2][IN_VIAGGIO].split("|")[0] == latenza, nome
-    assert _scelta(dopo[-1][SCELTA]) == ("00000", "lettura"), nome
+    assert _scelta(dopo[-1][SCELTA]) == attesa, nome

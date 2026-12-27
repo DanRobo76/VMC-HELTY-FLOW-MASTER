@@ -189,7 +189,11 @@ def _scelte_lette(dopo: list[dict[str, str]]) -> list[str]:
 B1_N4 = [("lettura", 0.0, 2), ("comando", 3.5, 0), ("tasto", 6.5, 2), ("comando", 7.6, 0), ("lettura", 9.0, 0),
          ("comando", 11.6, 2), ("lettura", 12.6, 2), ("lettura", 13.6, 0), ("lettura", 17.6, 2)]
 # B1-N5: comando 1 del ciclo (e la sua copia 4 s dopo, eseguita senza cambiare la lettura), poi Velocità 2 e di nuovo
-# Velocità 1 dall'App Air Guard entro 20 s dal comando
+# Velocità 1 dall'App Air Guard entro 20 s dal comando. Quattro scelte Q4 (C1): con la copia la Velocità 2 è letta 3 s
+# dopo la copia (meno di 8 s: la copia, ultimo comando dell'automazione della Velocità 1, resta in viaggio in dubbio) e
+# la Velocità 1 letta 7 s dopo la copia è il suo arrivo: la scelta 2 resta e si rimanda (A27 N.B. «... PUO' ESSERE
+# PRESA PER L'ARRIVO DI QUEL COMANDO: PUO' RESTARE LA SCELTA O ESSERE RIMANDATA LA SCELTA DI PRIMA», QC11 C; QC8 A: il
+# tempo di 1 s può essere misurato su una scelta dall'App uguale al comando); prima «00001»
 B1_N5_COPIA = [("lettura", 0.0, 3), ("comando", 1.0, 1), ("lettura", 2.0, 1), ("comando", 5.0, 1),
                ("lettura", 8.0, 2), ("lettura", 12.0, 1)]
 B1_N5 = [("lettura", 0.0, 3), ("comando", 1.0, 1), ("lettura", 2.0, 1), ("lettura", 8.0, 2), ("lettura", 12.0, 1)]
@@ -209,7 +213,7 @@ B1_N2_B = [("lettura", 5.03, 2), ("comando", 316.83, 6), ("lettura", 319.23, 6),
 
 @pytest.mark.parametrize(("nome", "eventi", "attesa"), [
     ("B1-N4", B1_N4, ("00002", "scheda")),
-    ("B1-N5 copia", B1_N5_COPIA, ("00001", "lettura")),
+    ("B1-N5 copia", B1_N5_COPIA, ("00002", "lettura")),  # quattro scelte Q4 (C1): prima «00001»
     ("B1-N5", B1_N5, ("00001", "lettura")),
     ("B1-N5 copia lenta", B1_N5_COPIA_LENTA, ("00000", "lettura")),
     ("B1-N2 A", B1_N2_A, ("00002", "scheda")),
@@ -317,24 +321,36 @@ async def test_coda_copie_in_dubbio_scadono_a_latenza_piu_10_secondi(hass: HomeA
     10.3.14 (C1-N5) anche gli altri comandi in viaggio a quella lettura, se la lettura di prima era valida; i comandi
     mandati dopo restano 20 secondi. 10.3.14 (correzione R1, classe R3): la Velocità 5 si legge 4,9 s dopo la copia
     (meno della latenza di 5 s: la copia può essere ancora in viaggio); letta 5 s dopo (la latenza), la copia era già
-    eseguita e non spiega più la lettura della sua velocità (``tests/test_v10314_registro_tasti.py``)."""
+    eseguita e non spiega più la lettura della sua velocità (``tests/test_v10314_registro_tasti.py``). Quattro scelte Q4
+    (C1): restano in viaggio in dubbio fino alla latenza più 10 secondi, ma l'ultimo comando dell'automazione della sua
+    velocità (la copia 0 e il comando 3) spiega la lettura della sua velocità solo fino a 8 secondi dall'invio, come con
+    la latenza non nota (la latenza può essere misurata su una scelta dall'App uguale a un comando in viaggio)."""
     base = [("lettura", 0.0, 1), ("comando", 1.0, 0), ("comando", 5.0, 0), ("comando", 7.0, 3), ("lettura", 6.0, 0),
             ("lettura", 9.9, 5)]
     dopo = _sequenza(hass, freezer, base)
     assert dopo[-1][IN_VIAGGIO] == f"5.0|0@{INIZIO + 5}@|3@{INIZIO + 7}@"
     dopo = _sequenza(hass, freezer, [*base, ("tasto", 12.0, 2)])
     assert dopo[-1][IN_VIAGGIO] == f"5.0|0@{INIZIO + 5}@|3@{INIZIO + 7}@|2@{INIZIO + 12}"
-    # 14,9 s dopo la copia: ancora in viaggio, la sua lettura non è una scelta (e la toglie); quattro scelte Q1 (F5):
-    # il tempo della VMC si misura solo con l'arrivo letto entro 8 s dall'invio e resta 5 s (prima «14.9»)
+    # quattro scelte Q4 (C1): 7,9 s dopo la copia la sua lettura non è una scelta (e la toglie); 8,0 s dopo è una scelta e
+    # la copia resta in viaggio in dubbio, come 14,9 s dopo (prima a 14,9 s la lettura non era una scelta e la toglieva;
+    # quattro scelte Q1, F5: il tempo della VMC si misura solo con l'arrivo letto entro 8 s dall'invio)
+    dopo = _sequenza(hass, freezer, [*base, ("lettura", 12.9, 0)])
+    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == f"7.9|3@{INIZIO + 7}@"
+    dopo = _sequenza(hass, freezer, [*base, ("lettura", 13.0, 0)])
+    assert _scelte_lette(dopo) == ["00005", "00000"] and dopo[-1][IN_VIAGGIO] == f"5.0|0@{INIZIO + 5}@|3@{INIZIO + 7}@"
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 19.9, 0)])
-    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == f"5.0|3@{INIZIO + 7}@"
+    assert _scelte_lette(dopo) == ["00005", "00000"] and dopo[-1][IN_VIAGGIO] == f"5.0|0@{INIZIO + 5}@|3@{INIZIO + 7}@"
     # 15,0 s dopo: scaduta, la Velocità 0 è una scelta; il comando 3 (in dubbio, mandato 2 s dopo) resta
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 20.0, 0)])
     assert _scelte_lette(dopo) == ["00005", "00000"] and dopo[-1][IN_VIAGGIO] == f"5.0|3@{INIZIO + 7}@"
     # il comando 3 era in viaggio alla scelta della Velocità 5 (10.3.14, C1-N5): in dubbio, spiega la sua velocità fino
-    # alla latenza più 10 secondi dall'invio, poi è una scelta
+    # a 8 secondi dall'invio (quattro scelte Q4, C1; prima fino alla latenza più 10 secondi), poi è una scelta
+    dopo = _sequenza(hass, freezer, [*base, ("lettura", 14.9, 3)])
+    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == "7.9"
+    dopo = _sequenza(hass, freezer, [*base, ("lettura", 15.0, 3)])
+    assert _scelte_lette(dopo) == ["00005", "00003"]
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 21.9, 3)])
-    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == "5.0"   # Q1 (F5): prima «14.9»
+    assert _scelte_lette(dopo) == ["00005", "00003"] and dopo[-1][IN_VIAGGIO] == f"5.0|3@{INIZIO + 7}@"   # prima «5.0»
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 22.0, 3)])
     assert _scelte_lette(dopo) == ["00005", "00003"]
     # un comando mandato dopo la scelta, non in dubbio, spiega la sua velocità fino a 20 s dall'invio
@@ -393,7 +409,7 @@ async def _automazione_vera(hass: HomeAssistant, freezer, eventi: list[tuple]) -
 
 @pytest.mark.parametrize(("nome", "eventi", "attesa"), [
     ("B1-N4", B1_N4, ("00002", "scheda")),
-    ("B1-N5 copia", B1_N5_COPIA, ("00001", "lettura")),
+    ("B1-N5 copia", B1_N5_COPIA, ("00002", "lettura")),  # quattro scelte Q4 (C1): prima «00001»
     ("B1-N5 copia lenta", B1_N5_COPIA_LENTA, ("00000", "lettura")),
     ("B1-N2 A", B1_N2_A, ("00002", "scheda")),
     ("B1-N2 B", B1_N2_B, ("00006", "lettura")),
@@ -443,9 +459,15 @@ def test_descrizione_e_passi_dicono_la_regola() -> None:
     registro = _registro()
     descrizione = " ".join(registro["description"].split())
     assert "tiene in ordine, per 20 secondi, i comandi e i tasti ancora in viaggio verso la VMC" in descrizione
+    # quattro scelte Q4 (C1): con la copia che è l'ultimo comando dell'automazione della sua velocità da almeno 8 secondi
+    # e la regola degli 8 secondi per l'ultimo comando dell'automazione in dubbio
     assert ("quelli in testa con la velocità letta prima sono eseguiti senza cambiare la velocità se mandati da almeno il "
-            "tempo impiegato dalla VMC per l'ultimo comando eseguito (se noto) più 1 secondo, altrimenti restano in "
-            "viaggio solo fino a quel tempo più 10 secondi") in descrizione
+            "tempo impiegato dalla VMC per l'ultimo comando eseguito (se noto) più 1 secondo (l'ultimo comando "
+            "dell'automazione della sua velocità da almeno 8 secondi, per lo stesso motivo detto qui sotto), altrimenti "
+            "restano in viaggio solo fino a quel tempo più 10 secondi") in descrizione
+    assert ("salvo l'ultimo comando dell'automazione della sua velocità (quel tempo può essere troppo corto, misurato su "
+            "una scelta dall'App uguale a un comando in viaggio e letta prima del suo arrivo: vale la regola degli 8 "
+            "secondi del tempo non noto)") in descrizione
     assert "il primo con quella velocità e quelli mandati prima sono eseguiti" in descrizione
     assert "nello stesso decimo di secondo dell'invio" in descrizione
     assert "più 1 secondo" in descrizione

@@ -1,6 +1,6 @@
-"""La memoria interna del motore (fase 4): i 72 valori con stato che non sono entità.
+"""La memoria interna del motore (fase 4): i 73 valori con stato che non sono entità.
 
-Oggi 73 aiutanti del package (32 ``input_number``, 40 ``input_text``, 1
+Oggi 74 aiutanti del package (32 ``input_number``, 41 ``input_text``, 1
 ``input_boolean``) servono solo alle automazioni: contatori dell'aria scambiata, tempi
 di attesa, conti alla rovescia, ultime scelte. Un'integrazione del catalogo non può
 escludere le proprie entità dal registro di Home Assistant (e un contatore dell'aria
@@ -17,7 +17,9 @@ sono 70: in più i comandi e i tasti ancora in viaggio verso la VMC
 sono 71: in più la scelta dell'utente fatta prima dell'ultima, con un'altra velocità
 (``input_text.scelta_di_prima``, del Registro Comandi e Scelte). Dal giro Q2 delle quattro
 scelte sono 72: in più l'evento dell'Automazione VMC Master allo scadere di un'attesa
-(``input_text.evento_allo_scadere``, letto dal Rimando della Scelta).
+(``input_text.evento_allo_scadere``, letto dal Rimando della Scelta). Dal giro Q4 delle quattro scelte sono 73:
+in più l'ora dell'avvio dell'Umidità partita in moto (``input_text.avvio_umidita_in_moto``,
+scritta all'avvio dell'Umidità e letta dalle memorie dell'Umidità).
 
 Le regole sono quelle degli aiutanti di oggi (Home Assistant 2026.11):
 
@@ -99,7 +101,7 @@ if TYPE_CHECKING:
 
 _LOGGER = logging.getLogger(__name__)
 
-# I 72 valori interni (colonna «Domani» della fase 1: «interna (stato del motore)»),
+# I 73 valori interni (colonna «Domani» della fase 1: «interna (stato del motore)»),
 # per dominio e nell'ordine del package: l'ordine conta per le scritture a più
 # bersagli, che Home Assistant esegue nell'ordine dell'insieme dei bersagli costruito
 # dall'elenco delle entità del dominio.
@@ -175,6 +177,7 @@ INTERNI: tuple[str, ...] = (
     "input_text.comandi_in_viaggio",
     "input_text.scelta_di_prima",
     "input_text.evento_allo_scadere",
+    "input_text.avvio_umidita_in_moto",
     "input_text.ultime_aperture_finestra_opzioni",
 )
 

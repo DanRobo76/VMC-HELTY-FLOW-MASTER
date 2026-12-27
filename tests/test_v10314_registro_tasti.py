@@ -109,7 +109,11 @@ async def test_controllo_r2(hass: HomeAssistant, freezer, nome: str, eventi: lis
 # ------------------------------------------------------------------------------------------------ R3 (forma b)
 # come XAT|1174 (CO2 da 0, VMC 0,71 s, latenza 1,0 s): copia del comando 1 a 10,0 s (VMC già a 1); Velocità 3 dal
 # telecomando della VMC letta 1,0 s dopo la copia (la latenza: la copia era già eseguita); Velocità 1 dal telecomando
-# letta a 15,0 s: è una scelta
+# letta a 15,0 s: è una scelta. Quattro scelte Q4 (C1): la copia è l'ultimo comando dell'automazione della Velocità 1 e il
+# tempo di 1,0 s può essere misurato su una scelta dall'App uguale al comando 1, letta prima del suo arrivo (QC8 A, come
+# T|CO2|s3|a2|L3.7|press|0|24.0|press|1|35.0|press|3|43.0): la copia in dubbio spiega la Velocità 1 letta 5,0 s dopo, la
+# scelta 3 resta e si rimanda (A27 N.B. «... PUO' ESSERE PRESA PER L'ARRIVO DI QUEL COMANDO: PUO' RESTARE LA SCELTA O
+# ESSERE RIMANDATA LA SCELTA DI PRIMA», QC11 C: Home Assistant non distingue le due; prima «00003», «00001»)
 R3_XAT_1174 = [("lettura", 0.0, 0), ("comando", 1.0, 1), ("lettura", 2.0, 1), ("comando", 10.0, 1),
                ("lettura", 11.0, 3), ("lettura", 15.0, 1)]
 # altri valori: latenza 2,5 s, Velocità 4 letta 2,8 s dopo la copia, Velocità 1 letta 9,0 s dopo la copia
@@ -124,15 +128,19 @@ R3_CODA = [("lettura", 0.0, 1), ("comando", 1.0, 0), ("comando", 5.0, 0), ("coma
 
 
 @pytest.mark.parametrize(("nome", "eventi", "lette"), [
-    ("XAT|1174", R3_XAT_1174, ["00003", "00001"]),
+    ("XAT|1174", R3_XAT_1174, ["00003"]),  # quattro scelte Q4 (C1): prima ["00003", "00001"]
     ("latenza 2,5", R3_NUOVA, ["00004", "00001"]),
-    ("copia 1,7 s prima (C2-N3)", R3_COPIA_1_7, ["00002", "00001"]),
+    # quattro scelte Q4 (C1): la Velocità 1 letta 3,8 s dopo la copia (meno di 8 s) è il suo arrivo; prima ["00002", "00001"]
+    ("copia 1,7 s prima (C2-N3)", R3_COPIA_1_7, ["00002"]),
     ("coda della 10.3.13", R3_CODA, ["00005", "00000"]),
 ])
 async def test_rilievo_r3_copia_in_dubbio_gia_eseguita(hass: HomeAssistant, freezer, nome: str, eventi: list[tuple],
                                                        lette: list[str]) -> None:
     """R3 forma b: la copia in dubbio non spiega la lettura della sua velocità dopo la lettura di un'altra velocità
-    arrivata almeno la latenza dopo il suo invio; la velocità letta è una scelta (su 101feae: spiegata dalla copia)."""
+    arrivata almeno la latenza dopo il suo invio; la velocità letta è una scelta (su 101feae: spiegata dalla copia).
+    Quattro scelte Q4 (C1): con la copia ultimo comando dell'automazione della sua velocità vale la regola degli 8 secondi
+    (la latenza può essere troppo corta): la lettura entro 8 secondi dall'invio è il suo arrivo (XAT|1174, C2-N3), da 8
+    secondi è una scelta (latenza 2,5 s, coda della 10.3.13)."""
     dopo = _sequenza(hass, freezer, eventi)
     assert _scelte_lette(dopo) == lette, nome
     assert _scelta(dopo[-1][SCELTA]) == (lette[-1], "lettura"), nome
@@ -144,10 +152,11 @@ async def test_rilievo_r3_copia_in_dubbio_gia_eseguita(hass: HomeAssistant, free
     # rimanda)
     ("copia arrivata dopo la scelta", [*R3_NUOVA[:4], ("lettura", 12.3, 4), ("lettura", 13.5, 1)],
      ("00004", "lettura"), ["00004"]),
-    # come sopra, con la Velocità 1 letta 9,0 s dopo la copia: entro la latenza più 10 s la copia in dubbio la spiega
-    # ancora (regola della 10.3.13, invariata)
-    ("entro latenza + 10 s", [*R3_NUOVA[:4], ("lettura", 12.3, 4), ("lettura", 19.0, 1)], ("00004", "lettura"),
-     ["00004"]),
+    # come sopra, con la Velocità 1 letta 9,0 s dopo la copia: quattro scelte Q4 (C1): la copia, ultimo comando
+    # dell'automazione della Velocità 1, la spiega solo fino a 8 secondi dall'invio (regola degli 8 secondi, come con la
+    # latenza non nota): è una scelta (prima entro la latenza più 10 s la copia in dubbio la spiegava ancora, «00004»)
+    ("entro latenza + 10 s", [*R3_NUOVA[:4], ("lettura", 12.3, 4), ("lettura", 19.0, 1)], ("00001", "lettura"),
+     ["00004", "00001"]),
     # un comando non in dubbio (mandato dopo la scelta) spiega sempre la sua velocità
     ("comando dopo la scelta", [*R3_NUOVA[:5], ("comando", 13.0, 1), ("lettura", 14.0, 1)], ("00004", "lettura"),
      ["00004"]),
@@ -155,7 +164,7 @@ async def test_rilievo_r3_copia_in_dubbio_gia_eseguita(hass: HomeAssistant, free
 async def test_controllo_r3(hass: HomeAssistant, freezer, nome: str, eventi: list[tuple], attesa: tuple[str, str],
                             lette: list[str]) -> None:
     """Controlli (anche su 101feae): con la scelta letta prima della latenza dall'invio la copia in dubbio spiega ancora
-    la lettura della sua velocità."""
+    la lettura della sua velocità (quattro scelte Q4, C1: fino a 8 secondi dall'invio, «entro latenza + 10 s» cambia)."""
     dopo = _sequenza(hass, freezer, eventi)
     assert _scelta(dopo[-1][SCELTA]) == attesa, nome
     assert _scelte_lette(dopo) == lette, nome
@@ -179,18 +188,26 @@ async def test_rilievo_w5_arrivo_del_comando_prima_della_latenza_piu_1(hass: Hom
 
 async def test_controllo_w5_lettura_dopo_la_latenza_piu_1(hass: HomeAssistant, freezer) -> None:
     """Controllo W-5: la stessa velocità letta almeno la latenza più 1 s dopo l'invio, dopo la lettura di un'altra
-    velocità arrivata almeno la latenza dopo l'invio: regola R3 forma b, è una scelta."""
+    velocità arrivata almeno la latenza dopo l'invio: regola R3 forma b, è una scelta. Quattro scelte Q4 (C1): il comando 0
+    è l'ultimo comando dell'automazione della Velocità 0 e la regola R3 non vale più (la latenza di 1,0 s può essere
+    misurata su una scelta dall'App uguale al comando 2, QC8 A): la Velocità 0 letta 2,5 s dopo l'invio è il suo arrivo e
+    la scelta 6 resta (A27 N.B., QC11 C; prima «00006», «00000»)."""
     dopo = _sequenza(hass, freezer, [*W5_RZD_1866[:5], ("lettura", 12.5, 0)])
-    assert _scelte_lette(dopo) == ["00006", "00000"]
-    assert _scelta(dopo[-1][SCELTA]) == ("00000", "lettura")
+    assert _scelte_lette(dopo) == ["00006"]
+    assert _scelta(dopo[-1][SCELTA]) == ("00006", "lettura")
 
 
 async def test_controllo_r3_copia_resta_in_viaggio_in_dubbio(hass: HomeAssistant, freezer) -> None:
     """Controllo (anche su 101feae): con la scelta letta fra la latenza e la latenza più 1 s dopo la copia la copia resta
-    in viaggio in dubbio (bordo di C2-N3 invariato); è tolta solo dalla latenza più 1 s."""
+    in viaggio in dubbio (bordo di C2-N3 invariato); è tolta solo dalla latenza più 1 s. Quattro scelte Q4 (C1): la copia
+    ultimo comando dell'automazione della sua velocità è tolta solo da 8 secondi (prima dalla latenza più 1 s, «0.8»)."""
     dopo = _sequenza(hass, freezer, R3_COPIA_1_7[:5])
     assert dopo[-1][IN_VIAGGIO] == f"0.8|1@{INIZIO + 1.2}@"
     dopo = _sequenza(hass, freezer, [*R3_COPIA_1_7[:4], ("lettura", 3.0, 2)])
+    assert dopo[-1][IN_VIAGGIO] == f"0.8|1@{INIZIO + 1.2}@"
+    dopo = _sequenza(hass, freezer, [*R3_COPIA_1_7[:4], ("lettura", 9.1, 2)])
+    assert dopo[-1][IN_VIAGGIO] == f"0.8|1@{INIZIO + 1.2}@"
+    dopo = _sequenza(hass, freezer, [*R3_COPIA_1_7[:4], ("lettura", 9.2, 2)])
     assert dopo[-1][IN_VIAGGIO] == "0.8"
 
 

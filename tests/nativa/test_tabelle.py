@@ -16,12 +16,13 @@ def test_tabelle_aggiornate() -> None:
 
 
 def test_conteggi() -> None:
-    """136 sensori (120 modelli, 10 con memoria, 4 letture, ping, versione) e 277 helper (10.3.7:
+    """136 sensori (120 modelli, 10 con memoria, 4 letture, ping, versione) e 278 helper (10.3.7:
     +1 ``input_text``, i contesti delle ultime corse della finestra Opzioni; 10.3.12, audit A4-N1:
     +1 ``input_text``, la data dei totali dell'aria scambiata; 10.3.13: +1 ``input_text``, i comandi in
     viaggio verso la VMC del Registro Comandi e Scelte; tre scelte T2, r2: +1 ``input_text``, la scelta di
     velocità dell'utente di prima del Registro Comandi e Scelte; quattro scelte Q2, D2: +1 ``input_text``,
-    l'evento allo scadere di un'attesa dell'automazione)."""
+    l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4, U1: +1 ``input_text``, l'ora
+    dell'avvio dell'Umidità partita in moto)."""
     tipi: dict[str, int] = {}
     for voce in tabelle.SENSORI.values():
         tipi[voce["tipo"]] = tipi.get(voce["tipo"], 0) + 1
@@ -34,7 +35,7 @@ def test_conteggi() -> None:
         "input_boolean": 115,
         "input_number": 43,
         "input_select": 15,
-        "input_text": 41,  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+        "input_text": 42,  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto
         "input_datetime": 30,
         "timer": 34,
     }
@@ -64,12 +65,13 @@ def test_memoria() -> None:
 
 
 def test_domani() -> None:
-    """DOMANI: la colonna «Domani» della fase 1 per le 347 voci del package (aiutanti,
+    """DOMANI: la colonna «Domani» della fase 1 per le 348 voci del package (aiutanti,
     script e shell_command): 172 impostazioni visibili, 34 timer come sensori, 25
-    pulsanti, 113 interne (10.3.7: +1, i contesti delle ultime corse della finestra
+    pulsanti, 114 interne (10.3.7: +1, i contesti delle ultime corse della finestra
     Opzioni; 10.3.12, audit A4-N1: +1, la data dei totali dell'aria scambiata; 10.3.13: +1, i
     comandi in viaggio verso la VMC; tre scelte T2, r2: +1, la scelta di velocità dell'utente di prima;
-    quattro scelte Q2, D2: +1, l'evento allo scadere di un'attesa dell'automazione) e 3 tolte (b46: il campo dell'IP, il suo esito e il comando che scriveva
+    quattro scelte Q2, D2: +1, l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4, U1: +1, l'ora
+    dell'avvio dell'Umidità partita in moto) e 3 tolte (b46: il campo dell'IP, il suo esito e il comando che scriveva
     l'IP)."""
     coppie: dict[tuple[str, str], int] = {}
     for chiave, dominio in tabelle.DOMANI.items():
@@ -85,7 +87,7 @@ def test_domani() -> None:
         ("input_number", "sensor"): 1,
         ("input_select", "select"): 14,
         ("input_select", "sensor"): 1,
-        ("input_text", "interna"): 39,  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+        ("input_text", "interna"): 40,  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto
         ("input_text", "sensor"): 1,
         ("input_text", "text"): 1,
         ("input_text", "tolta"): 2,

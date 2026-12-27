@@ -115,12 +115,13 @@ def test_risposta_lan_ha_i_campi_della_vmc_vera() -> None:
 # ------------------------------------------------------------ mappa dei nomi
 def test_mappa_dei_nomi_della_fase_1() -> None:
     """Le chiavi lette dalla colonna «Domani» (tabelle.py): 172 impostazioni visibili,
-    72 valori interni (10.3.12: + la data dei totali dell'aria scambiata; 10.3.13: + i comandi in
+    73 valori interni (10.3.12: + la data dei totali dell'aria scambiata; 10.3.13: + i comandi in
     viaggio verso la VMC; tre scelte T2, r2: + la scelta di velocità dell'utente di prima; quattro scelte Q2,
-    D2: + l'evento allo scadere di un'attesa dell'automazione), 34 timer,
+    D2: + l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4, U1: + l'avvio dell'Umidità
+    partita in moto), 34 timer,
     136 sensori per VMC."""
     assert len(controlli.VISIBILI) == 172
-    assert len(controlli.INTERNI) == 72  # quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+    assert len(controlli.INTERNI) == 73  # quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
     assert len(controlli.TIMER) == 34
     assert len(controlli.SENSORI) == 136
     assert controlli.nuovo_id("input_boolean.notifica_audio", "nord") == (

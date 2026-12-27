@@ -247,7 +247,7 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     per_tipo = Counter(m.tipo for m in traduzione.modifiche if m.tipo != "sottomenu")
     assert per_tipo == {
         "nome": 1924,  # 10.3.15 (punto 9): + la Spia del Congelamento e del Δ Temp. nella previsione di fine allerta delle 2 schede
-        "elenco": 127,  # quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione (interna); 10.3.7: + i contesti delle ultime corse della finestra Opzioni (interna); 10.3.12: + la data dei totali dell'aria scambiata (interna); 10.3.13: + i comandi in viaggio verso la VMC (interna); tre scelte T2 (r2): + la scelta di velocità dell'utente di prima (interna)
+        "elenco": 128,  # quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto (interna); quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione (interna); 10.3.7: + i contesti delle ultime corse della finestra Opzioni (interna); 10.3.12: + la data dei totali dell'aria scambiata (interna); 10.3.13: + i comandi in viaggio verso la VMC (interna); tre scelte T2 (r2): + la scelta di velocità dell'utente di prima (interna)
         "servizio": 66,
         "condizione timer": 62,
         "riga conto alla rovescia": 39,
@@ -308,7 +308,7 @@ def test_conteggi_delle_modifiche(traduzione) -> None:
     # Foglio Logiche del 16-12-2026)
     # 10.3.14: + 9 testi (Verifica Lim. Δ PdR «Non disponibile»: 8 testi delle allerte e il Msg 24)
     # 10.3.15 (punto 9): + 2 nomi e + 22 frammenti della previsione di fine allerta del Congelamento e del Δ Temp.
-    assert sum(per_tipo.values()) == 2605  # quattro scelte Q2 (D2): + 1 voce dell'elenco (l'evento allo scadere di un'attesa dell'automazione, interna); 10.3.15 unione: 2577 + 1 (punto 3) + 24 (punto 9); tre scelte T2 (r2): + 1 voce dell'elenco (la scelta di velocità dell'utente di prima, interna); tre scelte (foglio, QC11): + 1 testo della voce 17
+    assert sum(per_tipo.values()) == 2606  # quattro scelte Q4 (U1): + 1 voce dell'elenco (l'avvio dell'Umidità partita in moto, interna); quattro scelte Q2 (D2): + 1 voce dell'elenco (l'evento allo scadere di un'attesa dell'automazione, interna); 10.3.15 unione: 2577 + 1 (punto 3) + 24 (punto 9); tre scelte T2 (r2): + 1 voce dell'elenco (la scelta di velocità dell'utente di prima, interna); tre scelte (foglio, QC11): + 1 testo della voce 17
 
 
 # ------------------------------------------------------------------------ i testi
@@ -455,7 +455,7 @@ def test_tabelle_della_fase_1() -> None:
             assert domani.split(".", 1)[1] == oggi.split(".", 1)[1], oggi
     assert +tipi == {
         ("voce", "entità"): 219,
-        ("voce", "interna"): 110,  # quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+        ("voce", "interna"): 111,  # quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
         ("voce", "tolta"): 2,
         ("comando", "entità"): 12,
         ("comando", "interna"): 3,
@@ -531,8 +531,8 @@ def test_nessuna_entita_persa(schede) -> None:
     }
     assert trovati == attesi | set(ENTITA_NUOVE)
     assert (
-        len(nomi_oggi - set(SERVIZI)) == 494 - 0
-    )  # come le righe di traduzione_scheda.csv (tre scelte T2, r2: + la scelta di velocità dell'utente di prima; quattro scelte Q2, D2: + l'evento allo scadere di un'attesa dell'automazione)
+        len(nomi_oggi - set(SERVIZI)) == 495 - 0
+    )  # come le righe di traduzione_scheda.csv (tre scelte T2, r2: + la scelta di velocità dell'utente di prima; quattro scelte Q2, D2: + l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4, U1: + l'avvio dell'Umidità partita in moto)
     assert {n for n in nomi_oggi if mappa[n] is None} == nativi.interne() - {
         e for e in nativi.interne() if e.startswith(COMANDO)
     }
@@ -901,14 +901,15 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     # nell'elenco (l'aiutante interno con la data dei totali dell'aria scambiata); 10.3.13: 125
     # voci nell'elenco (l'aiutante interno con i comandi in viaggio verso la VMC); tre scelte T2
     # (r2): 126 voci nell'elenco (l'aiutante interno con la scelta di velocità dell'utente di prima); quattro
-    # scelte Q2 (D2): 127 voci nell'elenco (l'aiutante interno con l'evento allo scadere di un'attesa dell'automazione)
-    assert len(elenco) == 127 and len(esclusioni) == 20 and len(righe_tolte) == 27
+    # scelte Q2 (D2): 127 voci nell'elenco (l'aiutante interno con l'evento allo scadere di un'attesa dell'automazione);
+    # quattro scelte Q4 (U1): 128 voci nell'elenco (l'aiutante interno con l'avvio dell'Umidità partita in moto)
+    assert len(elenco) == 128 and len(esclusioni) == 20 and len(righe_tolte) == 27
     assert Counter(m.posto for m in righe_tolte) == {"riga": 3, "riga condizionale": 24}
     assert not righe_toccate & set(range(556, 635))
     assert [m.prima for m in esclusioni][:3] == list(RAMO_ESCLUSE)
     assert [m.prima for m in esclusioni][-2:] == ["{%- else -%}", "{%- endif -%}"]
     assert not righe_toccate & {m.riga for m in esclusioni}
-    assert sum(tolte.values()) == len(righe_toccate) + 127 + 20 + 17 + 237  # quattro scelte Q2 (D2): 127 voci nell'elenco
+    assert sum(tolte.values()) == len(righe_toccate) + 128 + 20 + 17 + 237  # quattro scelte Q4 (U1): 128 voci nell'elenco
     assert Counter(m.prima for m in esclusioni) <= Counter(
         r.strip() for r in tolte.elements()
     )
@@ -928,7 +929,7 @@ def test_righe_cambiate_solo_dalle_modifiche() -> None:
     assert nuove["title: Opzioni - Segnale Luminoso"] == 1
     assert nuove["<summary><b>23 Segnale Luminoso</b></summary>"] == 1
     assert [nuove[f"'{e}',"] for e in ENTITA_ELENCO_NUOVE] == [1] * 26
-    assert len(dopo) == len(prima) - 127 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 26 + 47 + 57  # quattro scelte Q2 (D2): 127 voci nell'elenco
+    assert len(dopo) == len(prima) - 128 - 20 - 237 + 39 + 39 + 6 + 23 + 4 + 26 + 47 + 57  # quattro scelte Q4 (U1): 128 voci nell'elenco
 
 
 def test_righe_cambiate_dai_testi(senza_sottomenu) -> None:
@@ -1200,9 +1201,10 @@ async def test_modelli_uguali(
 
 
 async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
-    """L'elenco di «Pulisci cronologia» tradotto: 379 voci, tutte le entità della VMC (480 di
-    oggi meno le 127 interne (tre scelte T2, r2: + la scelta di velocità dell'utente di prima; quattro scelte Q2,
-    D2: + l'evento allo scadere di un'attesa dell'automazione), del motore o tolte, più le 10 entità del Segnale Luminoso, 10.3,
+    """L'elenco di «Pulisci cronologia» tradotto: 379 voci, tutte le entità della VMC (481 di
+    oggi meno le 128 interne (tre scelte T2, r2: + la scelta di velocità dell'utente di prima; quattro scelte Q2,
+    D2: + l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4, U1: + l'avvio dell'Umidità partita
+    in moto), del motore o tolte, più le 10 entità del Segnale Luminoso, 10.3,
     dopo le Notifiche Audio; 10.3.12: più le 2 scelte della voce delle Notifiche Audio ed
     «Entità escluse dal Recorder» dopo il Media Player e 13 pulsanti dopo «Pulisci cronologia
     Audio»).
@@ -1217,7 +1219,7 @@ async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
     elenco_oggi = next(m for m in nativi.modelli(oggi) if "{%- set elenco = [" in m)
     voci = re.findall(r"^\s*'([a-z_]+\.[a-z0-9_]+)',?$", elenco, re.MULTILINE)
     voci_oggi = re.findall(r"^\s*'([a-z_]+\.[a-z0-9_]+)',?$", elenco_oggi, re.MULTILINE)
-    assert (len(voci_oggi), len(voci)) == (480, 379)  # quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione (interna)
+    assert (len(voci_oggi), len(voci)) == (481, 379)  # quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto (interna); quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione (interna)
     mappa = mappa_fase_1()
     attese = []
     for v in voci_oggi:
@@ -1260,7 +1262,7 @@ async def test_elenco_pulisci_cronologia(hass: HomeAssistant, schede) -> None:
         nome_visibile(o, "master")
         for o in IMPOSTAZIONI["input_select.entita_escluse_recorder"]["options"]
     ]
-    assert len(opzioni) == 428  # quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione; 10.3.12: + la data dei totali dell'aria scambiata; 10.3.13: + i comandi in viaggio; tre scelte T2 (r2): + la scelta di velocità dell'utente di prima
+    assert len(opzioni) == 429  # quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione; 10.3.12: + la data dei totali dell'aria scambiata; 10.3.13: + i comandi in viaggio; tre scelte T2 (r2): + la scelta di velocità dell'utente di prima
     stato = hass.states.get(SENSORE_ESCLUSE)
     hass.states.async_set(
         SENSORE_ESCLUSE, stato.state, {**stato.attributes, "options": opzioni}

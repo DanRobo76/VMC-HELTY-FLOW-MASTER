@@ -11574,6 +11574,7 @@ cards:
                           'input_text.vmc_master_comandi_in_viaggio',
                           'input_text.vmc_master_scelta_di_prima',
                           'input_text.vmc_master_evento_allo_scadere',
+                          'input_text.vmc_master_avvio_umidita_in_moto',
                           'input_text.vmc_master_comando_non_eseguito',
                           'input_text.vmc_master_ultime_aperture_finestra_opzioni',
                           'script.vmc_master_ripristina_tempi_attesa',

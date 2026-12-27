@@ -64,6 +64,7 @@ FINE = "<!-- fine riepilogo dei nomi -->"
 # 10.3.13 (audit della 10.3.12 pubblicata): il valore interno con i comandi e i tasti in viaggio
 # verso la VMC del Registro Comandi e Scelte. Tre scelte T2 (r2): il valore interno con la scelta
 # dell'utente fatta prima dell'ultima, con un'altra velocità, del Registro Comandi e Scelte.
+# Quattro scelte Q4 (U1): il valore interno con l'ora dell'avvio dell'Umidità partita in moto.
 DOPO_LA_BETA = frozenset(
     {
         "input_text.ultime_aperture_finestra_opzioni",
@@ -71,6 +72,7 @@ DOPO_LA_BETA = frozenset(
         "input_text.comandi_in_viaggio",
         "input_text.scelta_di_prima",
         "input_text.evento_allo_scadere",
+        "input_text.avvio_umidita_in_moto",
     }
 )
 _AIUTANTI = (

@@ -13,15 +13,16 @@ Le istanze di Home Assistant della prova:
 - D (controllo): una VMC nativa nuova, senza passato, per vedere che ogni valore portato
   cambia davvero qualcosa.
 
-Conto delle 347 voci del package (``DOMANI``), esatto:
+Conto delle 348 voci del package (``DOMANI``), esatto:
 
 - 214 portate: 150 impostazioni visibili e 64 valori interni (stato di B = stato di C;
   10.3.12: +1, la data dei totali dell'aria scambiata); 207 sono diverse da D; le altre 7 sono gli elenchi di scelta delle entità, che dopo
   ogni riavvio tornano alla loro unica opzione configurata;
-- 30 ripartono dal loro ``initial`` (22 visibili, 8 interne; 10.3.7: +1, i contesti delle
+- 31 ripartono dal loro ``initial`` (22 visibili, 9 interne; 10.3.7: +1, i contesti delle
   ultime corse della finestra Opzioni; 10.3.13: +1, i comandi in viaggio verso la VMC; tre scelte
   T2: +1, la scelta di velocità dell'utente di prima; quattro scelte Q2: +1, l'evento allo scadere
-  di un'attesa dell'automazione), in B come in C;
+  di un'attesa dell'automazione; quattro scelte Q4: +1, l'ora dell'avvio dell'Umidità partita in
+  moto), in B come in C;
 - 34 timer: fermi dopo il riavvio, in C come dopo ogni riavvio della beta (nessuno ha
   ``restore``), anche quelli attivi in B;
 - 66 senza stato: 51 script (13 pulsanti, 38 interni al motore) e 15 comandi di shell
@@ -186,12 +187,12 @@ async def test_passaggio_di_una_vmc(
     senza_stato = [
         k for k in DOMANI if k.split(".", 1)[0] in SENZA_STATO and k not in tolte
     ]
-    assert (len(aiutanti), len(timer), len(senza_stato), len(tolte)) == (244, 34, 66, 3)  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+    assert (len(aiutanti), len(timer), len(senza_stato), len(tolte)) == (245, 34, 66, 3)  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto
 
     # A: la beta (anche i 2 aiutanti tolti dalla b46 prendono un valore)
     config = await carica_package(hass, [cartella])
     scritti = await imposta_valori_diversi(hass, "master")
-    assert len(scritti) == 246  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+    assert len(scritti) == 247  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto
 
     # B: primo avvio dopo l'aggiornamento, package ancora caricato
     async with riavvio(hass, [master], config_dir) as beta:
@@ -235,7 +236,7 @@ async def test_passaggio_di_una_vmc(
                 "binary_sensor": 15,
                 "input_boolean": 115,
                 "input_number": 43,
-                "input_text": 43,  # 10.3.12: + la data dei totali dell'aria scambiata; 10.3.13: + i comandi in viaggio; tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+                "input_text": 44,  # 10.3.12: + la data dei totali dell'aria scambiata; 10.3.13: + i comandi in viaggio; tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto
                 "input_datetime": 30,
                 "input_select": 15,
                 "timer": 34,
@@ -243,7 +244,7 @@ async def test_passaggio_di_una_vmc(
                 "automation": 14,
             }
         )
-        assert len(voci_b) == 478  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+        assert len(voci_b) == 479  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto
         automazioni_b = {
             e: (i, beta.states.get(e).state)
             for e, i in voci_b.items()
@@ -263,7 +264,7 @@ async def test_passaggio_di_una_vmc(
         assert sorted(confermato["timer_attivi"]) == sorted(timer_attivi)
         assert (len(confermato["impostazioni"]), len(confermato["interni"])) == (
             172,
-            72,  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+            73,  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto
         )
         assert (len(confermato["memorie"]), confermato["non_letti"]) == (10, [])
 
@@ -300,7 +301,7 @@ async def test_passaggio_di_una_vmc(
                 "master"
             )
 
-            # i 244 aiutanti: stesso valore di B
+            # i 245 aiutanti: stesso valore di B
             valori_c = _valori_nativi(nativa, vmc, "master", aiutanti)
             assert valori_c[ESCLUSE] == "unknown"
             assert _senza_escluse(valori_c) == _senza_escluse(oracolo)
@@ -361,7 +362,7 @@ async def test_passaggio_di_una_vmc(
             assert applicato["stato"] == passaggio.APPLICATO
             assert applicato["conteggi"] == {
                 "impostazioni": 172,
-                "interni": 72,  # quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+                "interni": 73,  # quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
                 "memorie": 10,
                 "non_letti": 0,
             }
@@ -390,7 +391,7 @@ async def test_passaggio_di_una_vmc(
         ("visibile", "portata"): 150,
         ("interna", "portata"): 64,
         ("visibile", "initial"): 22,
-        ("interna", "initial"): 8,  # quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+        ("interna", "initial"): 9,  # quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
     }
     # ogni valore portato è quello scritto in A ed è diverso da quello di una VMC nuova
     assert {k: oracolo[k] for k in portate} == {k: scritti[k] for k in portate}
@@ -411,7 +412,7 @@ async def test_passaggio_di_una_vmc(
     assert (
         len(portate) + len(con_initial) + len(timer) + len(senza_stato) + len(tolte)
         == len(DOMANI)
-        == 347  # quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+        == 348  # quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
     )
 
 
@@ -610,7 +611,7 @@ async def test_cartella_gia_tolta_con_voci_rimaste(
             len(letto["memorie"]),
         ) == (
             172,
-            72,  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+            73,  # tre scelte T2 (r2): + la scelta di velocità dell'utente di prima; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione; quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto
             10,
         )
 
@@ -709,7 +710,7 @@ async def test_valori_sconosciuti_come_dopo_un_riavvio_della_beta(
     )
     letti = passaggio.leggi_valori(hass, "master")
     assert {**letti.impostazioni, **{k: grezzi[k] for k in letti.interni}} == grezzi
-    assert len(letti.non_letti) == len(AIUTANTI) - len(scelte) + 10 == 244 - len(scelte) + 10  # quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
+    assert len(letti.non_letti) == len(AIUTANTI) - len(scelte) + 10 == 245 - len(scelte) + 10  # quattro scelte Q4 (U1): + l'avvio dell'Umidità partita in moto; quattro scelte Q2 (D2): + l'evento allo scadere di un'attesa dell'automazione
     await passaggio.async_salva_letti(hass, "master", letti, passaggio.CONFERMATO)
 
     master = voce("master")
