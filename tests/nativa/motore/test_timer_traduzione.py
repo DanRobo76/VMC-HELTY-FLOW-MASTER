@@ -153,8 +153,11 @@ from .traduci_jinja import NonTraducibile
 # Quattro scelte Q2 (D2): + 3 nell'Automazione VMC Master (i due valori dell'evento allo scadere di un'attesa, scritti
 # allo scadere e alla decisione, e la condizione del passo della decisione, prima di m0697): gli instradati da m0697 si
 # spostano di 3; stessi 20 modelli instradati (lista presa dalla traduzione con timer_motore).
+# Quattro scelte Q4 (g2): + 1 nell'Automazione VMC Master (la condizione della rilettura allo scadere dell'attesa della
+# Velocità 0 scelta di nuovo, dopo m0924 in ordine di testo): gli ultimi tre instradati si spostano di 1; stessi 20
+# modelli instradati (lista presa dalla traduzione con timer_motore).
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0430", "m0438", "m0440", "m0444", "m0445", "m0450", "m0452",
-              "m0454", "m0478", "m0495", "m0700", "m0702", "m0924", "m1085", "m1089", "m1269"]
+              "m0454", "m0478", "m0495", "m0700", "m0702", "m0924", "m1086", "m1090", "m1270"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

@@ -259,7 +259,13 @@ SCELTE = {
                'le due situazioni). Giro 15 (g15-mce): sui grezzi C dei giri 11-14 (29.037 grezzi unici) QC9 decide 19 '
                'casi, tutti giusti con B e sbagliati con A. Fino al giro 14 qui era scritto «come QC7 e QC8»: QC8 e\' A '
                'dal giro 12 (il codice fa A in tutti i suoi casi: sugli stessi grezzi decide 100 casi, tutti giusti con A '
-               'e con C), quindi non e\' piu\' un esempio di lettura larga',
+               'e con C), quindi non e\' piu\' un esempio di lettura larga. Estensione del giro «quattro scelte» Q4 '
+               '(27-12-2026, rapporto Q4b gruppo G3, conseguenza di QC9 B, della stessa frase di A21 e della regola del giro '
+               '12 «se Home Assistant non distingue, valgono le due»; non e\' una domanda nuova): lo stesso quando la tenuta '
+               'della velocita\' di prima finisce con un\'altra velocita\' (non quella di avvio, QC2 A) scelta dall\'App e '
+               'letta da 4 a 5 s dopo, prima della Velocita\' 0: T|UMID|s0|a6|L0.5|press|1|44.0|press|3|48.0|card_u|0|48.1 '
+               '(1 tenuta 4,0 s: memorizzata, VMC ferma) e X|UMID|s0|a6|L0.5|press|1|44.0|press|3|47.9|card_u|0|48.1 (1 '
+               'tenuta 3,9 s: riavvio) hanno le stesse letture (1 a 44,0, 3 a 48,0, 0 a 48,95)',
         opzioni={'A': 'i 4 s di A21 si contano dalle scelte vere (anche dall\'App)',
                  'B': 'con la Velocita\' 0 dall\'App letta da 4 a 5 s dopo la lettura della velocita\' di prima valgono '
                       'tutte e due le risposte (memorizzata o riavvio alla velocita\' di avvio)'},

@@ -118,6 +118,14 @@ REGOLE_C = {
                          'dall\'App): per Home Assistant il tasto e\' gia\' eseguito, e il vero arrivo, letto dopo, ha le '
                          'stesse letture di una scelta dall\'App fatta allora: puo\' valere come una scelta nuova (non '
                          'distingue: valgono le due)'),
+    'RC_c1_memoria': ('A21 «LA SI TIENE ALMENO 4 SECONDI (CON UNA SCELTA DALL\'APP AIR GUARD O DAL TELECOMANDO DELLA '
+                      'VMC I 4 SECONDI SI CONTANO DA QUANDO HOME ASSISTANT LA LEGGE: AL BORDO, ENTRO UN SECONDO, PUO\' '
+                      'VALERE L\'UNA O L\'ALTRA COSA)», D6, E6, conferma C1 («stesso istante» = stesso decimo '
+                      'dell\'orologio di Home Assistant, come R_C1_decimo), giro Q4', 'tasto della finestra Telecomando '
+                      'di un\'altra velocita\' nello stesso decimo dello scadere della memoria della velocita\' in attesa '
+                      '(contato dalla scelta vera e dalla lettura, nello stesso decimo: scelta dall\'App): puo\' essere '
+                      'premuto prima dello scadere (la velocita\' di prima non e\' memorizzata) o nello stesso istante '
+                      '(memorizzata): valgono le due'),
     'RC_dur': ('C6, D6, F6, E6, A21', 'velocita\' della VMC durante l\'allerta a scelte finite: Congelamento e Lim. Δ PdR '
                '0, Δ Temp. 1, Inquinanti e Umidita\' la velocita\' in uso o scelta (riavvio dopo la Velocita\' 0)'),
 }
@@ -605,9 +613,34 @@ def _mem_stati(s, t):
 def _durante(s, c, t, th, src, L):
     """Scelta c durante l'allerta (stato s, th = istante in cui Home Assistant la conosce); lista di stati."""
     out = []
-    for x in _mem_stati(s, t) + _qc9(s, c, th, src):
+    for x in _mem_stati(s, t) + _qc9(s, c, th, src) + _c1_memoria(s, c, t, src):
         out += _durante1(x, c, t, th, src, L)
     return out
+
+
+def _c1_memoria(s, c, t, src):
+    """Quattro scelte Q4 (G3, conferma C1 «stesso istante» = stesso decimo dell'orologio di Home Assistant, come
+    R_C1_decimo per i comandi di avvio e di fine e per il rientro; A21 «CON UNA SCELTA DALL'APP ... I 4 SECONDI SI CONTANO
+    DA QUANDO HOME ASSISTANT LA LEGGE: AL BORDO, ENTRO UN SECONDO, PUO' VALERE L'UNA O L'ALTRA COSA»): tasto della finestra Telecomando di un'altra velocita'
+    nello stesso decimo dello scadere della memoria della velocita' in attesa (TIMING dalla lettura che Home Assistant
+    conosce): puo' essere premuto prima dello scadere (la velocita' di prima non e' memorizzata) o nello stesso istante
+    (memorizzata, _mem_stati). Es. T|UMID|s0|a6|L0.5|press|1|44.0|card_u|3|48.0|card_u|0|48.9: l'Umidita' rilegge allo
+    scadere (48,0) e aspetta il tasto 3 dello stesso decimo, la VMC cambia e la memoria della Velocita' 1 cade (riavvio a
+    6); prima solo la Velocita' 1 memorizzata e la VMC ferma. Stato in piu' (velocita' di prima non memorizzata).
+    Solo con il tasto nello stesso decimo anche dei 4 s contati dalla scelta vera (la velocita' di prima conosciuta da
+    Home Assistant nel decimo della scelta: lettura della scelta dall'App): con un tasto di prima letto dopo (TIMING dal
+    tasto o dalla lettura, _mem_stati) la velocita' tenuta piu' dei 4 s e' memorizzata (test_v10315_classe_c,
+    C|UMID|s0|a6|L0.5|card_u|3|44.0|card_u|0|49.0: tasto 3 letto a 45,0, tasto 0 a 49,0 tenuto 5 s: riavvio sbagliato)."""
+    if src != 'card_u' or s.pend is None:
+        return []
+    c0, lo, hi = s.pend
+    T = T_MEM[s.A]
+    if (T <= 0 or c == c0 or t - lo < T - EPS or not -EPS <= t - (hi + T) < 0.05 - EPS
+            or t - (lo + T) >= 0.05 - EPS):
+        return []
+    x = s.copia()
+    x.regole.append('RC_c1_memoria')
+    return [x]
 
 
 def _qc9(s, c, th, src):
@@ -615,8 +648,14 @@ def _qc9(s, c, th, src):
     essere memorizzata, poi Velocita' 0 scelta dall'App letta da 4 a 5 s dopo la lettura di X. A21 «LA SI TIENE ALMENO
     4 SECONDI» si conta dalle scelte vere (lettura A, quella del modello), ma Home Assistant conosce solo le letture
     (fino a circa 1 s dopo la scelta dall'App): con la lettura B valgono le due risposte (Velocita' 0 memorizzata o
-    riavvio alla velocita' di avvio). Stati in piu' con l'etichetta di lettura 'QC9=B'."""
-    if s.A != 'UMID' or not s.da0 or c != 0 or src != 'press' or s.pend is None or s.pend[0] in (0, s.av):
+    riavvio alla velocita' di avvio). Stati in piu' con l'etichetta di lettura 'QC9=B'.
+    Quattro scelte Q4 (G3, estensione di QC9 B con la stessa frase di A21 e la regola del giro 12): lo stesso con
+    un'altra velocita' (non X, non quella di avvio, che non cambia nulla: QC2 A) scelta dall'App e letta da 4 a 5 s dopo
+    la lettura di X, che chiude la tenuta di X prima della Velocita' 0 «SCELTA DOPO»: Home Assistant non conosce l'istante
+    vero della scelta dall'App, solo la sua lettura (T|UMID|s0|a6|L0.5|press|1|44.0|press|3|48.0|card_u|0|48.1, X
+    memorizzata, e X|UMID|s0|a6|L0.5|press|1|44.0|press|3|47.9|card_u|0|48.1, X non memorizzata, hanno le stesse letture:
+    1 a 44,0, 3 a 48,0, 0 a 48,95). Prima solo con la Velocita' 0 e il codice che non memorizzava X era sbagliato."""
+    if s.A != 'UMID' or not s.da0 or src != 'press' or s.pend is None or s.pend[0] in (0, s.av) or c in (s.pend[0], s.av):
         return []
     if not 4.0 - EPS <= th - s.pend[2] < 5.0 - EPS:
         return []
