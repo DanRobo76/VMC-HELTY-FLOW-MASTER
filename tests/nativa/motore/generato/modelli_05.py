@@ -9,6 +9,13 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
+def m0399(c, V):
+    # {{ ['input_boolean.vmc_master_spia_velocita_0_congelamento', 'input_boolean.vmc_master_...
+    _o = []
+    _o.append(J.testo(J.f_join(J.f_reject([c.N('input_boolean.vmc_master_spia_velocita_0_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_1_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_2_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_3_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_4_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_notturna_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_congelamento')], c.test('eq'), J.concat(c.N('input_boolean.vmc_master_spia_velocita_'), V['qc1_zero_all_inizio'], '_congelamento')), ',')))
+    return ''.join(_o)
+
+
 def m0400(c, V):
     # {{ qc1_zero_all_inizio != '' }}
     _o = []
