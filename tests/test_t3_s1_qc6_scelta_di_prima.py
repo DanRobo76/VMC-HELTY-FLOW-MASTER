@@ -110,7 +110,10 @@ async def test_rilievo_fine_allerta_prima_della_memoria(hass: HomeAssistant, fre
     testo = Template(_variabile("velocita_1_cambiata_non_memorizzata"), hass).async_render({"qc6": "A"},
                                                                                             parse_result=False)
     assert testo.strip() == "True"
-    _stati(hass, {PRIMA: ""})
+    # quattro scelte Q3 (c2): il tasto 0 ancora in viaggio, mandato nello stesso decimo della lettura della Velocità 1
+    # (meno del tempo della VMC prima di lei), rende da solo la Velocità 1 cambiata; senza la scelta di prima e senza
+    # quel tasto in viaggio «VMC già a Velocità 1», come prima
+    _stati(hass, {PRIMA: "", "input_text.vmc_master_comandi_in_viaggio": f"4.0|1@{I + 38.7}"})
     testo = Template(_variabile("velocita_1_cambiata_non_memorizzata"), hass).async_render({"qc6": "A"},
                                                                                             parse_result=False)
     assert testo.strip() == "False"

@@ -105,7 +105,14 @@ def test_rilievo_segno_in_moto_in_un_posto() -> None:
     della velocità di avvio): la regola del Registro compare una volta sola e le due variabili usano la nuova."""
     testo = (PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8")
     # TRE SCELTE T2 (R1-CS): senza la parentesi di «r | length == 8 and ...» (il Registro vuoto vale come 8 ore a 0)
-    assert len(re.findall(r"r\[loop\.index\] \| float\(0\) < t0\b", testo)) == 1
+    # quattro scelte Q3 (c4): + 8, la copia nel TIMING («for») degli 8 trigger «Umidità ON Vel. X», che non vede le
+    # variabili dell'automazione (stesso testo negli 8); nelle azioni resta un posto solo
+    regola = r"r\[loop\.index\] \| float\(0\) < t0\b"
+    assert len(re.findall(regola, testo)) == 9
+    tempi = [str(t["for"]) for t in _automazione()["triggers"] if str(t.get("id", "")).startswith("umidita_velocita_")
+             and "for" in t]
+    assert len(tempi) == 8 and len(set(tempi)) == 1
+    assert sum(len(re.findall(regola, x)) for x in tempi) == 8
     moto = _blocco(MOTO)
     assert moto is not None and "m.state == 'on' and (as_timestamp(m.last_changed, 0) - t0) | abs <= 1" in moto
     assert "{%- if umidita_partita_in_moto -%}" in _blocco(AVVIO_VAR)

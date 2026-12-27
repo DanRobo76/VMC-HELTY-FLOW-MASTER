@@ -231,7 +231,7 @@ command_line:
 ################### Inizio Creazione Sensori Principali della VMC  ########################################################################################################################################################
 sensor:
   - platform: tcp
-    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1842 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1574 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
+    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1842 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1576 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
     host: 999.999.999.999                        # INDIRIZZO IP DELLA VMC MASTER
     port: 5001                                 # PORTA 5001 DELLA VMC IMPOSTAZIONE DI DEFAULT
     timeout: 3
@@ -1046,7 +1046,7 @@ template:
         icon: mdi:code-array
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato # [CONFIGURAZIONE, 1267 RICHIAMI] [INTERFACCIA, 55 RICHIAMI] [AUTOMAZIONE, 1857 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA", PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
+      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato # [CONFIGURAZIONE, 1267 RICHIAMI] [INTERFACCIA, 55 RICHIAMI] [AUTOMAZIONE, 1865 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA", PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
         name: "Status Ventilazione"
         unique_id: vmc_master_status_ventola_lettura_codice_interpretato
         state: >
@@ -1197,7 +1197,7 @@ template:
           {{ (ns.righe | join(' · '))[:255] if ns.righe | count > 0 and att != 'Non disponibile' else 'Nessuna' }}
 
   - sensor:
-      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia # [CONFIGURAZIONE, 258 RICHIAMI] [INTERFACCIA, 100 RICHIAMI] [AUTOMAZIONE, 280 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA" CON LA POSSIBILITA' DI VISUALIZZARE FREE COOLING O FREE HEATING O FREE C./H. (IN FUNZIONE DEL VALORE LETTO DEL SENSORE vmc_master_status_mese_corrente_freeheating_o_freecooling), PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
+      - default_entity_id: sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia # [CONFIGURAZIONE, 258 RICHIAMI] [INTERFACCIA, 100 RICHIAMI] [AUTOMAZIONE, 288 RICHIAMI] SENSORE DI INTERPRETAZIONE DELLA LETTURA DEI DATI "VELOCITA'" MEMORIZZATI NELLA VMC CONVERITA IN "STRINGA" CON LA POSSIBILITA' DI VISUALIZZARE FREE COOLING O FREE HEATING O FREE C./H. (IN FUNZIONE DEL VALORE LETTO DEL SENSORE vmc_master_status_mese_corrente_freeheating_o_freecooling), PREVIA VERIFICA DI AVVENUTA LETTURA DEI DATI "VELOCITA'"" MEMORIZZATI NELLA VMC
         name: "Status Ventilazione"
         unique_id: vmc_master_status_ventola_lettura_codice_interpretato_interfaccia
         state: >
@@ -4014,27 +4014,27 @@ input_text:
     icon: mdi:timer-sand
 ################### Fine Creazione Testi per il Countdown in Scheda delle Attese dell'Automazione ###################
 ################### Inizio Creazione Registro dei Comandi e delle Scelte di Velocità (9.0.0b38) ###################
-  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 410 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 803 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»; L'USCITA DALLA FASCIA DEL CALENDARIO AGGIUNGE «|calendario» A UNA SCELTA NON ANCORA CHIUSA (QE4 = A, QE6 = A: IL RIMANDO NON LA RIMANDA, NESSUNA ALLERTA LA MEMORIZZA)
+  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 410 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 811 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»; L'USCITA DALLA FASCIA DEL CALENDARIO AGGIUNGE «|calendario» A UNA SCELTA NON ANCORA CHIUSA (QE4 = A, QE6 = A: IL RIMANDO NON LA RIMANDA, NESSUNA ALLERTA LA MEMORIZZA)
     name: "Ultima Scelta di Velocità dell'Utente"
     initial: ""
     max: 255
     icon: mdi:gesture-tap-button
-  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 24 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 34 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, POI (10.3.15 GIRO 22) L'ORA DELL'ULTIMA DECISIONE DELL'AUTOMAZIONE DI OGNI VELOCITA' (COMANDO DI UNA VELOCITA' DIVERSA DALL'ULTIMA SCELTA DELL'UTENTE; 0 SE L'ULTIMO COMANDO DI QUELLA VELOCITA' RIPETE L'ULTIMA SCELTA), SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 24 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 42 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, POI (10.3.15 GIRO 22) L'ORA DELL'ULTIMA DECISIONE DELL'AUTOMAZIONE DI OGNI VELOCITA' (COMANDO DI UNA VELOCITA' DIVERSA DALL'ULTIMA SCELTA DELL'UTENTE; 0 SE L'ULTIMO COMANDO DI QUELLA VELOCITA' RIPETE L'ULTIMA SCELTA), SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Ultimi Comandi di Velocità dell'Automazione"
     initial: ""
     max: 255
     icon: mdi:history
-  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 11 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 14 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
+  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 11 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 22 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
     name: "Ultime Letture di Velocità della VMC"
     initial: ""
     max: 255
     icon: mdi:clipboard-text-clock
-  vmc_master_comandi_in_viaggio:                                 # [CONFIGURAZIONE, 13 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 22 RICHIAMI] 10.3.13: COMANDI E TASTI DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO VERSO LA VMC, NELL'ORDINE DI INVIO (LA VMC LI ESEGUE IN ORDINE): «LATENZA|VELOCITA'@ORA|...» (LATENZA = SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO; «@» IN FONDO = COPIA IN DUBBIO, IN VIAGGIO SOLO FINO A LATENZA + 10 SECONDI), SCRITTA DA vmc_master_registro_comandi_e_scelte; TRE SCELTE T1 (F3-E): «t» IN FONDO ALLA LATENZA = MISURATA SU UN TASTO DELLA FINESTRA TELECOMANDO (L'ULTIMA SCELTA) SENZA UNA LATENZA GIA' NOTA, PUO' ESSERE TROPPO CORTA; PRIMA SOLO IL NUMERO
+  vmc_master_comandi_in_viaggio:                                 # [CONFIGURAZIONE, 13 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 32 RICHIAMI] 10.3.13: COMANDI E TASTI DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO VERSO LA VMC, NELL'ORDINE DI INVIO (LA VMC LI ESEGUE IN ORDINE): «LATENZA|VELOCITA'@ORA|...» (LATENZA = SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO; «@» IN FONDO = COPIA IN DUBBIO, IN VIAGGIO SOLO FINO A LATENZA + 10 SECONDI), SCRITTA DA vmc_master_registro_comandi_e_scelte; TRE SCELTE T1 (F3-E): «t» IN FONDO ALLA LATENZA = MISURATA SU UN TASTO DELLA FINESTRA TELECOMANDO (L'ULTIMA SCELTA) SENZA UNA LATENZA GIA' NOTA, PUO' ESSERE TROPPO CORTA; PRIMA SOLO IL NUMERO
     name: "Comandi di Velocità in Viaggio verso la VMC"
     initial: ""
     max: 255
     icon: mdi:send-clock
-  vmc_master_scelta_di_prima:                                    # [CONFIGURAZIONE, 8 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 13 RICHIAMI] TRE SCELTE T2 (R2-B): SCELTA DI VELOCITA' DELL'UTENTE FATTA PRIMA DELL'ULTIMA, CON UN'ALTRA VELOCITA': IL VALORE CHE vmc_master_ultima_scelta_utente AVEVA PRIMA DELL'ULTIMA SCELTA («CODICE|ORA|FONTE»), SCRITTA DA vmc_master_registro_comandi_e_scelte; LA LEGGONO LE VARIABILI «qc2_velocita_scelta_prima» (QC2 A: LA VELOCITA' SCELTA PRIMA DI QUELLA DELL'ALLERTA, NON ANCORA MEMORIZZATA, VIENE MEMORIZZATA LO STESSO), «velocita_tenuta» (FINE UMIDITA') E «scelta_prima_della_velocita_1» (FINE Δ TEMP.) DELL'AUTOMAZIONE; PRIMA NON C'ERA: LA SCELTA DI PRIMA SI RICOSTRUIVA SOLO DALLE LETTURE E DAI COMANDI IN VIAGGIO, E UN TASTO ESEGUITO SENZA ESSERE LETTO O UNA LETTURA PORTATA DA UN COMANDO SI PERDEVANO (T|UMID|S0|A6|L0.5|CARD_U|0|44.0|CARD_U|3|45.0|CARD_U|6|45.2)
+  vmc_master_scelta_di_prima:                                    # [CONFIGURAZIONE, 9 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 23 RICHIAMI] TRE SCELTE T2 (R2-B): SCELTA DI VELOCITA' DELL'UTENTE FATTA PRIMA DELL'ULTIMA, CON UN'ALTRA VELOCITA': IL VALORE CHE vmc_master_ultima_scelta_utente AVEVA PRIMA DELL'ULTIMA SCELTA («CODICE|ORA|FONTE»), SCRITTA DA vmc_master_registro_comandi_e_scelte; LA LEGGONO LE VARIABILI «qc2_velocita_scelta_prima» (QC2 A: LA VELOCITA' SCELTA PRIMA DI QUELLA DELL'ALLERTA, NON ANCORA MEMORIZZATA, VIENE MEMORIZZATA LO STESSO), «velocita_tenuta» (FINE UMIDITA') E «scelta_prima_della_velocita_1» (FINE Δ TEMP.) DELL'AUTOMAZIONE; PRIMA NON C'ERA: LA SCELTA DI PRIMA SI RICOSTRUIVA SOLO DALLE LETTURE E DAI COMANDI IN VIAGGIO, E UN TASTO ESEGUITO SENZA ESSERE LETTO O UNA LETTURA PORTATA DA UN COMANDO SI PERDEVANO (T|UMID|S0|A6|L0.5|CARD_U|0|44.0|CARD_U|3|45.0|CARD_U|6|45.2)
     name: "Scelta di Velocità dell'Utente di Prima"
     initial: ""
     max: 255
@@ -4710,7 +4710,7 @@ input_select:
       - Dicembre
     icon: mdi:calendar-month-outline  
 
-  vmc_master_speed_umidita:                                                     # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 29 RICHIAMI] [AUTOMAZIONE, 96 RICHIAMI] SENSORE DI MEMORIZZAZIONE DELLA VELOCITA' CHE SI DESIDERA IMPOSTARE NELLA VMC
+  vmc_master_speed_umidita:                                                     # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 29 RICHIAMI] [AUTOMAZIONE, 104 RICHIAMI] SENSORE DI MEMORIZZAZIONE DELLA VELOCITA' CHE SI DESIDERA IMPOSTARE NELLA VMC
     name: "Set Velocità Umidità di Avvio"
     options:
       - Velocità 0
@@ -5399,39 +5399,39 @@ input_boolean:
     name: "Spia su Programmazione Velocità Free Heating 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 26 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 89 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 26 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 97 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 0"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 13 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 83 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
+  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 13 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 91 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
     name: "Spia Umidità Velocità 0 Mantenuta"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_1:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 59 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 1, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_1:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 67 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 1, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 1"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_2:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 59 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 2, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_2:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 67 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 2, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 2"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_3:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 59 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 3, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_3:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 67 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 3, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 3"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_4:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 59 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 4, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_4:                                           # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 67 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 4, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 4"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_iperventilazione:                            # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 59 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' IPERVENTILAZIONE, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_iperventilazione:                            # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 67 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' IPERVENTILAZIONE, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità Iperventilazione"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_notturna:                                    # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 59 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' NOTTURNA, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_notturna:                                    # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 67 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' NOTTURNA, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità Notturna"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_freecooling:                                 # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 61 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE COOL./HEAT, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_freecooling:                                 # [CONFIGURAZIONE, 5 RICHIAMI] [INTERFACCIA, 9 RICHIAMI] [AUTOMAZIONE, 69 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' FREE COOL./HEAT, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità Free Cool./Heat."
     icon: mdi:memory
 ################### Fine Creazione Switch Booleani impiegati nell'Automazione, per valutare la Velocità in caso di Black-Out e/o SUPERAMENTO DEL Set Lim. Δ Punto di Rugiada ##############################################
@@ -5526,7 +5526,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare UMIDITA' ############################
 
-  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 53 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 109 RICHIAMI] SENSORE TRACCIAMENTO umidità
+  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 53 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 117 RICHIAMI] SENSORE TRACCIAMENTO umidità
     name: "Spia VMC Umidità"
     icon: mdi:memory
 
@@ -36581,7 +36581,7 @@ automation:
 ################### Inizio Creazione Automazione Registro Comandi e Scelte (9.0.0b38) ###################
   - id: "vmc_master_registro_comandi_e_scelte"                                  # [CONFIGURAZIONE, 3 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 0 RICHIAMI]
     alias: "VMC Master - Registro Comandi e Scelte"
-    description: >                                                              # QUATTRO SCELTE Q2 (Q4B-2): IL TASTO IN DUBBIO CON IL TEMPO MISURATO SU UN TASTO SPIEGA LA SUA LETTURA FINO A 13 SECONDI SE L'ALTRA VELOCITA' E' LETTA MENO DI 8 SECONDI DOPO L'INVIO; PRIMA DOPO 8 SECONDI BASTAVA UN'ALTRA VELOCITA' LETTA; QUATTRO SCELTE Q1 (F8): IL TASTO DELLA VELOCITA' DELL'ULTIMA SCELTA ANCHE CON LA LETTURA NELLO STESSO DECIMO DEL TASTO; PRIMA ALMENO 0,1 SECONDI DOPO; QUATTRO SCELTE Q1 (F1): ANCHE IL TASTO MANDATO DOPO IL COMANDO E GIA' ESEGUITO COME SCELTA DI PRIMA; PRIMA SOLO COME ULTIMA SCELTA GIA' LETTA; TRE SCELTE T1 (F3): DESCRIZIONE CON IL TASTO DELLA VELOCITA' DELL'ULTIMA SCELTA GIA' LETTA (B), IL TASTO RIPETUTO PER R2 (B), IL TASTO LETTO TROPPO PRESTO (C1), I TASTI ESEGUITI IN ORDINE (G), LA LATENZA CON LA «t» (E) E L'ARRIVO DEL COMANDO DOPO UN TASTO ESEGUITO (E1); PRIMA SENZA; TRE SCELTE T2 (R2-QC10): ANCHE IL TASTO DELLA VELOCITA' 0 CON LA VMC GIA' FERMA DURANTE L'UMIDITA' PARTITA DA VELOCITA' 0; PRIMA SOLO DURANTE GLI INQUINANTI; TRE SCELTE T3 (S4-2, S4-3): I TASTI ESEGUITI IN ORDINE DA ALMENO IL TEMPO DELLA VMC E IL TASTO CON LA VELOCITA' DI PRIMA RILETTA DOPO IL SUO ARRIVO; PRIMA IL TEMPO PIU' 1 SECONDO E SENZA LA RILETTURA
+    description: >                                                              # QUATTRO SCELTE Q3 (C6, R1): LA «t» ANCHE CON IL TEMPO MISURATO SUL TASTO DELLA SCELTA DI PRIMA, E CON LA «t» RESTANO IN VIAGGIO IN DUBBIO ANCHE I COMANDI DELL'AUTOMAZIONE MANDATI PRIMA DEL TASTO E MAI LETTI; PRIMA LA «t» SOLO SUL TASTO DELL'ULTIMA SCELTA E QUEI COMANDI TOLTI DAL VIAGGIO; QUATTRO SCELTE Q2 (Q4B-2): IL TASTO IN DUBBIO CON IL TEMPO MISURATO SU UN TASTO SPIEGA LA SUA LETTURA FINO A 13 SECONDI SE L'ALTRA VELOCITA' E' LETTA MENO DI 8 SECONDI DOPO L'INVIO; PRIMA DOPO 8 SECONDI BASTAVA UN'ALTRA VELOCITA' LETTA; QUATTRO SCELTE Q1 (F8): IL TASTO DELLA VELOCITA' DELL'ULTIMA SCELTA ANCHE CON LA LETTURA NELLO STESSO DECIMO DEL TASTO; PRIMA ALMENO 0,1 SECONDI DOPO; QUATTRO SCELTE Q1 (F1): ANCHE IL TASTO MANDATO DOPO IL COMANDO E GIA' ESEGUITO COME SCELTA DI PRIMA; PRIMA SOLO COME ULTIMA SCELTA GIA' LETTA; TRE SCELTE T1 (F3): DESCRIZIONE CON IL TASTO DELLA VELOCITA' DELL'ULTIMA SCELTA GIA' LETTA (B), IL TASTO RIPETUTO PER R2 (B), IL TASTO LETTO TROPPO PRESTO (C1), I TASTI ESEGUITI IN ORDINE (G), LA LATENZA CON LA «t» (E) E L'ARRIVO DEL COMANDO DOPO UN TASTO ESEGUITO (E1); PRIMA SENZA; TRE SCELTE T2 (R2-QC10): ANCHE IL TASTO DELLA VELOCITA' 0 CON LA VMC GIA' FERMA DURANTE L'UMIDITA' PARTITA DA VELOCITA' 0; PRIMA SOLO DURANTE GLI INQUINANTI; TRE SCELTE T3 (S4-2, S4-3): I TASTI ESEGUITI IN ORDINE DA ALMENO IL TEMPO DELLA VMC E IL TASTO CON LA VELOCITA' DI PRIMA RILETTA DOPO IL SUO ARRIVO; PRIMA IL TEMPO PIU' 1 SECONDO E SENZA LA RILETTURA
       Annota i comandi di velocità mandati alla VMC. Un comando partito da un tasto della finestra Telecomando
       (Home Assistant sa che lo ha premuto un utente) è una scelta dell'utente (non, durante l'allerta Inquinanti, il
       tasto con la velocità dell'ultima scelta, e durante l'Umidità partita da Velocità 0, con la VMC ferma che aspetta
@@ -36611,8 +36611,10 @@ automation:
       lettura è una scelta); un comando dell'automazione letto prima di quel tempo
       meno 1 secondo dall'invio resta in viaggio (la VMC non può ancora averlo eseguito), e così un tasto se quel tempo
       non è misurato su un tasto. Il tempo misurato su un tasto della
-      finestra Telecomando (l'ultima scelta) senza un tempo già noto può essere troppo corto (la lettura può essere una
-      scelta dall'App uguale al tasto, arrivata prima): si annota con una «t» e, come un tempo non ancora noto, non fa
+      finestra Telecomando (l'ultima scelta o la scelta di prima) senza un tempo già noto può essere troppo corto (la lettura può essere una
+      scelta dall'App uguale al tasto, arrivata prima; restano in viaggio, in dubbio, anche i comandi
+      dell'automazione di un'altra velocità mandati prima del tasto da meno di 8 secondi e mai letti): si annota
+      con una «t» e, come un tempo non ancora noto, non fa
       eseguire quelli in testa con la velocità letta prima né toglie la lettura a quelli in dubbio. Annota come scelta dell'utente (App
       Air Guard o telecomando della VMC) una velocità letta che cambia senza un comando o un tasto in viaggio con quella
       velocità, salvo quando l'ultima scelta (o il tasto ripetuto con la sua velocità, che non l'ha cambiata) è un
@@ -36708,7 +36710,7 @@ automation:
         {%- for t in letture -%}{%- if t > ns.ts -%}{%- set ns.i = loop.index0 -%}{%- set ns.ts = t -%}{%- endif -%}{%- endfor -%}
         {{ ns.i }}
       latenza: "{{ states('input_text.vmc_master_comandi_in_viaggio').split('|')[0].rstrip('t') | float(-1) }}"   # 10.3.13: SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO (-1 = NON ANCORA NOTI); TRE SCELTE T1 (F3-E): SENZA LA «t» IN FONDO (LATENZA MISURATA SU UN TASTO, latenza_su_tasto); PRIMA IL CAMPO ERA SOLO IL NUMERO
-      latenza_su_tasto: "{{ states('input_text.vmc_master_comandi_in_viaggio').split('|')[0].endswith('t') }}"   # TRE SCELTE T1 (F3-E): LATENZA MISURATA SULLA LETTURA DELLA VELOCITA' DI UN TASTO DELLA FINESTRA TELECOMANDO (L'ULTIMA SCELTA) SENZA UNA LATENZA GIA' NOTA («t» IN FONDO AL NUMERO, FINO ALLA MISURA SU UN COMANDO DELL'AUTOMAZIONE O SU UN TASTO CON UNA LATENZA NOTA): LA LETTURA PUO' ESSERE UNA SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC UGUALE AL TASTO, LETTA PRIMA DEL SUO ARRIVO (QC13 B), E LA LATENZA PIU' CORTA DI QUELLA VERA: NON BASTA PER DIRE CHE UNA COPIA IN DUBBIO ERA GIA' ESEGUITA (REGOLA R3 DI spiegata, QC8 A); PRIMA LA LATENZA MISURATA COSI' VALEVA COME TUTTE LE ALTRE
+      latenza_su_tasto: "{{ states('input_text.vmc_master_comandi_in_viaggio').split('|')[0].endswith('t') }}"   # QUATTRO SCELTE Q3 (C6): ANCHE IL TASTO DELLA SCELTA DI PRIMA; PRIMA SOLO L'ULTIMA SCELTA; TRE SCELTE T1 (F3-E): LATENZA MISURATA SULLA LETTURA DELLA VELOCITA' DI UN TASTO DELLA FINESTRA TELECOMANDO (L'ULTIMA SCELTA) SENZA UNA LATENZA GIA' NOTA («t» IN FONDO AL NUMERO, FINO ALLA MISURA SU UN COMANDO DELL'AUTOMAZIONE O SU UN TASTO CON UNA LATENZA NOTA): LA LETTURA PUO' ESSERE UNA SCELTA DALL'APP O DAL TELECOMANDO DELLA VMC UGUALE AL TASTO, LETTA PRIMA DEL SUO ARRIVO (QC13 B), E LA LATENZA PIU' CORTA DI QUELLA VERA: NON BASTA PER DIRE CHE UNA COPIA IN DUBBIO ERA GIA' ESEGUITA (REGOLA R3 DI spiegata, QC8 A); PRIMA LA LATENZA MISURATA COSI' VALEVA COME TUTTE LE ALTRE
       in_viaggio: >-                                                            # 10.3.13 (AUDIT B1-N4, B1-N5, B1-N2): COMANDI E TASTI ANCORA IN VIAGGIO VERSO LA VMC NELL'ORDINE DI INVIO, [VELOCITA', ORA, IN DUBBIO] (SOLO QUELLI MANDATI DA MENO DI 20 SECONDI, E QUELLI IN DUBBIO DA MENO DELLA LATENZA PIU' 10 SECONDI: UNA COPIA DI UN CICLO ESEGUITA SENZA CAMBIARE LA VELOCITA' POCO PRIMA DI UNA SCELTA DALL'APP NON SPIEGA PIU' UNA LETTURA DI MOLTI SECONDI DOPO, RGE|3513): PRIMA UN COMANDO ESEGUITO ERA SOLO L'ULTIMO PER VELOCITA' E UN TASTO SOLO L'ULTIMA SCELTA, COSI' LA LETTURA DI UN TASTO O DI UNA COPIA SEMBRAVA L'ESECUZIONE DI UN COMANDO MANDATO DOPO
         {%- set ns = namespace(l=[]) -%}
         {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
@@ -36817,21 +36819,24 @@ automation:
                 {%- set ns = namespace(l=[]) -%}
                 {%- for t in letture -%}{%- set ns.l = ns.l + [(ora if loop.index0 == i else t) | string] -%}{%- endfor -%}
                 {{ ns.l | join('|') }}
-          - action: input_text.set_value                                       # QUATTRO SCELTE Q1 (F5): LATENZA MISURATA SOLO CON L'ARRIVO ENTRO 8 SECONDI DALL'INVIO (UNA VMC LENTA CI METTE CIRCA 6 SECONDI E IL RIMANDO DELLA SCELTA DOPO 8 SECONDI CONSIDERA IL COMANDO ARRIVATO: UNA LETTURA PIU' TARDI E' UNA LETTURA IN RITARDO O DI UN TASTO MANDATO DOPO, E RESTA LA LATENZA DI PRIMA; IL TASTO 3 DI 10 SECONDI PRIMA CON LA VMC GIA' A 3 DAVA 10 SECONDI E IL COMANDO DEL RIMANDO LETTO DOPO 1 SECONDO SEMBRAVA UNA SCELTA, X|CO2|S3|A2|L0.5|CARD_U|3|24.0|PRESS|1|28.4|CARD_U|3|28.7|PRESS|3|36.7); PRIMA OGNI ARRIVO MISURAVA LA LATENZA; 10.3.13 (AUDIT B1-N4, B1-N5, B1-N2): COMANDI E TASTI ESEGUITI TOLTI DAL VIAGGIO; LETTURA NELLO STESSO DECIMO DI SECONDO DELL'INVIO = PUO' ESSERE DI PRIMA (NIENTE TOLTO); COPIE ESEGUITE SENZA CAMBIARE LA VELOCITA' TOLTE A UNA SCELTA (MARGINE 1 SECONDO), LE PIU' RECENTI IN DUBBIO («@» IN FONDO: SCADONO A LATENZA + 10 SECONDI); 10.3.14 (AUDIT C1-N5): A UNA SCELTA DOPO UNA LETTURA VALIDA IN DUBBIO ANCHE GLI ALTRI (UN COMANDO ESEGUITO MA NON LETTO PRIMA DELLA SCELTA NON SPIEGA PIU' PER 20 SECONDI IL RITORNO DELL'UTENTE ALLA SUA VELOCITA'); TRE SCELTE T1 (F3-E): LA LATENZA MISURATA SU UN TASTO SENZA UNA LATENZA GIA' NOTA (O DOPO UNA LATENZA COSI') SI SCRIVE CON LA «t» IN FONDO, CHE SI TOGLIE ALLA MISURA SU UN COMANDO DELL'AUTOMAZIONE O SU UN TASTO CON UNA LATENZA NOTA; PRIMA SI SCRIVEVA SOLO IL NUMERO; TRE SCELTE T1 (F3-E): CON LA LATENZA CON LA «t» QUELLI IN TESTA CON LA VELOCITA' LETTA PRIMA NON SONO ESEGUITI DOPO LA LATENZA PIU' 1 SECONDO (COME CON LA LATENZA NON NOTA: RESTANO IN VIAGGIO E IN DUBBIO, CASO T|UMID|s3|a6|L3.7|card_u|0|44.0|press|0|46.0|press|1|52.4); PRIMA ANCHE CON LA LATENZA MISURATA SU UN TASTO; TRE SCELTE T2 (R2-C1): CON LA LATENZA NON NOTA UN TASTO DELLA FINESTRA TELECOMANDO MANDATO PRIMA DI QUELLO CHE SPIEGA LA LETTURA, MAI LETTO DOPO IL SUO INVIO E DA MENO DI 8 SECONDI, RESTA IN VIAGGIO IN DUBBIO (HOME ASSISTANT NON SA SE LA LETTURA E' L'ARRIVO DEL TASTO O UNA SCELTA DALL'APP UGUALE LETTA PRIMA, QC13 B: LA VMC ESEGUE IN ORDINE E IL TASTO DI PRIMA PUO' ESSERE ANCORA IN VIAGGIO; LA LETTURA DELLA SUA VELOCITA' E' IL SUO ARRIVO, NON UNA SCELTA, A27 N.B. «CONTA L'ULTIMO TASTO PREMUTO»); PRIMA ERA TOLTO DAL VIAGGIO E IL SUO ARRIVO SEMBRAVA UNA SCELTA NUOVA DALL'APP, RIMANDATA DOPO L'ULTIMO TASTO (T|UMID|s3|a6|L3.7|card_u|0|44.0|card_u|1|45.5|press|1|47.1)
+          - action: input_text.set_value                                       # QUATTRO SCELTE Q3 (C6): LA «t» ANCHE CON LA LATENZA MISURATA SU UN TASTO DELLA FINESTRA TELECOMANDO CHE NON E' PIU' L'ULTIMA SCELTA MA E' LA SCELTA DI PRIMA DEL REGISTRO, SENZA UNA LATENZA GIA' NOTA: LA LETTURA PUO' ESSERE LO STESSO UNA SCELTA DALL'APP UGUALE AL TASTO (QC13 B) E LA LATENZA PIU' CORTA DI QUELLA VERA (3,0 SECONDI CON UNA VMC DA 3,7 SECONDI FACEVANO PRENDERE L'ARRIVO DEL TASTO 6 PER UNA SCELTA DALL'APP, X|UMID|S3|A6|L3.7|CARD_U|1|44.0|PRESS|1|46.2|CARD_U|6|46.8|CARD_U|1|48.3 FINIVA A 6, ATTESO 1); PRIMA LA «t» SOLO CON IL TASTO DELL'ULTIMA SCELTA; QUATTRO SCELTE Q3 (R1, REGRESSIONE DELLA C6): CON LA LETTURA SPIEGATA DAL TASTO DELL'ULTIMA SCELTA O DELLA SCELTA DI PRIMA SENZA UNA LATENZA GIA' NOTA (LA «t») ANCHE UN COMANDO DELL'AUTOMAZIONE (NON SOLO UN TASTO) MANDATO PRIMA DEL TASTO, CON UN'ALTRA VELOCITA', MAI LETTO DOPO IL SUO INVIO E DA MENO DI 8 SECONDI, RESTA IN VIAGGIO IN DUBBIO (LA LETTURA PUO' ESSERE UNA SCELTA DALL'APP UGUALE AL TASTO, QC13 B, E LA VMC ESEGUE IN ORDINE: IL COMANDO PUO' ESSERE ANCORA IN VIAGGIO; IL SUO ARRIVO NON E' UNA SCELTA, E CON LA «t» L'ARRIVO DI UN TASTO PREMUTO DOPO, PRESO PER IL SUO ARRIVO, NON LA CANCELLA: LA COPIA 0 DELLA MEMORIA MANDATA 0,7 SECONDI PRIMA DEL TASTO 1, TOLTA DAL VIAGGIO, DIVENTAVA UNA SCELTA E IL RIMANDO DELLA SCELTA LA RIMANDAVA DOPO IL TASTO 6, X|UMID|S3|A6|L3.7|PRESS|0|44.0|CARD_U|1|50.7|CARD_U|6|50.8|PRESS|1|51.3 FINIVA A 0, ATTESO 1 O 6; ANCHE CON IL TASTO 1 ULTIMA SCELTA ALLA LETTURA E IL TASTO 6 PREMUTO DOPO, X|UMID|S3|A6|L3.7|PRESS|0|44.0|CARD_U|1|50.7|PRESS|1|51.0|CARD_U|6|51.1, CHE FINIVA A 0 GIA' PRIMA DELLA C6); PRIMA ERA TOLTO DAL VIAGGIO; QUATTRO SCELTE Q1 (F5): LATENZA MISURATA SOLO CON L'ARRIVO ENTRO 8 SECONDI DALL'INVIO (UNA VMC LENTA CI METTE CIRCA 6 SECONDI E IL RIMANDO DELLA SCELTA DOPO 8 SECONDI CONSIDERA IL COMANDO ARRIVATO: UNA LETTURA PIU' TARDI E' UNA LETTURA IN RITARDO O DI UN TASTO MANDATO DOPO, E RESTA LA LATENZA DI PRIMA; IL TASTO 3 DI 10 SECONDI PRIMA CON LA VMC GIA' A 3 DAVA 10 SECONDI E IL COMANDO DEL RIMANDO LETTO DOPO 1 SECONDO SEMBRAVA UNA SCELTA, X|CO2|S3|A2|L0.5|CARD_U|3|24.0|PRESS|1|28.4|CARD_U|3|28.7|PRESS|3|36.7); PRIMA OGNI ARRIVO MISURAVA LA LATENZA; 10.3.13 (AUDIT B1-N4, B1-N5, B1-N2): COMANDI E TASTI ESEGUITI TOLTI DAL VIAGGIO; LETTURA NELLO STESSO DECIMO DI SECONDO DELL'INVIO = PUO' ESSERE DI PRIMA (NIENTE TOLTO); COPIE ESEGUITE SENZA CAMBIARE LA VELOCITA' TOLTE A UNA SCELTA (MARGINE 1 SECONDO), LE PIU' RECENTI IN DUBBIO («@» IN FONDO: SCADONO A LATENZA + 10 SECONDI); 10.3.14 (AUDIT C1-N5): A UNA SCELTA DOPO UNA LETTURA VALIDA IN DUBBIO ANCHE GLI ALTRI (UN COMANDO ESEGUITO MA NON LETTO PRIMA DELLA SCELTA NON SPIEGA PIU' PER 20 SECONDI IL RITORNO DELL'UTENTE ALLA SUA VELOCITA'); TRE SCELTE T1 (F3-E): LA LATENZA MISURATA SU UN TASTO SENZA UNA LATENZA GIA' NOTA (O DOPO UNA LATENZA COSI') SI SCRIVE CON LA «t» IN FONDO, CHE SI TOGLIE ALLA MISURA SU UN COMANDO DELL'AUTOMAZIONE O SU UN TASTO CON UNA LATENZA NOTA; PRIMA SI SCRIVEVA SOLO IL NUMERO; TRE SCELTE T1 (F3-E): CON LA LATENZA CON LA «t» QUELLI IN TESTA CON LA VELOCITA' LETTA PRIMA NON SONO ESEGUITI DOPO LA LATENZA PIU' 1 SECONDO (COME CON LA LATENZA NON NOTA: RESTANO IN VIAGGIO E IN DUBBIO, CASO T|UMID|s3|a6|L3.7|card_u|0|44.0|press|0|46.0|press|1|52.4); PRIMA ANCHE CON LA LATENZA MISURATA SU UN TASTO; TRE SCELTE T2 (R2-C1): CON LA LATENZA NON NOTA UN TASTO DELLA FINESTRA TELECOMANDO MANDATO PRIMA DI QUELLO CHE SPIEGA LA LETTURA, MAI LETTO DOPO IL SUO INVIO E DA MENO DI 8 SECONDI, RESTA IN VIAGGIO IN DUBBIO (HOME ASSISTANT NON SA SE LA LETTURA E' L'ARRIVO DEL TASTO O UNA SCELTA DALL'APP UGUALE LETTA PRIMA, QC13 B: LA VMC ESEGUE IN ORDINE E IL TASTO DI PRIMA PUO' ESSERE ANCORA IN VIAGGIO; LA LETTURA DELLA SUA VELOCITA' E' IL SUO ARRIVO, NON UNA SCELTA, A27 N.B. «CONTA L'ULTIMO TASTO PREMUTO»); PRIMA ERA TOLTO DAL VIAGGIO E IL SUO ARRIVO SEMBRAVA UNA SCELTA NUOVA DALL'APP, RIMANDATA DOPO L'ULTIMO TASTO (T|UMID|s3|a6|L3.7|card_u|0|44.0|card_u|1|45.5|press|1|47.1)
             target:
               entity_id: input_text.vmc_master_comandi_in_viaggio
             data:
               value: >-
                 {%- set eseguito = spiegata >= 0 and ora - in_viaggio[spiegata][1] >= 0.05 -%}
                 {%- set dopo_lettura_valida = spiegata < 0 and latenza >= 0 and trigger.from_state is not none and trigger.from_state.state.split(',') | length > 1 -%}
+                {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}
+                {%- set p = states('input_text.vmc_master_scelta_di_prima').split('|') -%}
+                {%- set tasto_scelto = eseguito and (s | length > 2 and s[2] == 'scheda' and s[0] == '0000' ~ in_viaggio[spiegata][0] and (in_viaggio[spiegata][1] - (s[1] | float(0))) | abs < 0.05 or p | length > 2 and p[2] == 'scheda' and p[0] == '0000' ~ in_viaggio[spiegata][0] and (in_viaggio[spiegata][1] - (p[1] | float(0))) | abs < 0.05) -%}
                 {%- set ns = namespace(l=[], lat=latenza, testa=true, su_tasto=latenza_su_tasto) -%}
                 {%- for e in in_viaggio -%}
                   {%- set copia = spiegata < 0 and ns.testa and latenza >= 0 and not latenza_su_tasto and e[0] == ultima -%}
-                  {%- set tasto_mai_letto = eseguito and loop.index0 < spiegata and latenza < 0 and (comandi[e[0]] - e[1]) | abs >= 0.05 and e[0] != in_viaggio[spiegata][0] and letture[e[0]] < e[1] and (ora - e[1]) | round(1) < 8 -%}
+                  {%- set tasto_mai_letto = eseguito and loop.index0 < spiegata and latenza < 0 and ((comandi[e[0]] - e[1]) | abs >= 0.05 or tasto_scelto) and e[0] != in_viaggio[spiegata][0] and letture[e[0]] < e[1] and (ora - e[1]) | round(1) < 8 -%}
                   {%- if not (copia and (ora - e[1]) | round(1) >= (latenza + 1) | round(1)) and not (eseguito and loop.index0 <= spiegata and not tasto_mai_letto) -%}{%- set ns.l = ns.l + [[e[0], e[1], e[2] or copia or dopo_lettura_valida or tasto_mai_letto]] -%}{%- endif -%}
                   {%- set ns.testa = copia -%}
                 {%- endfor -%}
-                {%- if eseguito and (ora - in_viaggio[spiegata][1]) | round(1) <= 8 -%}{%- set ns.lat = (ora - in_viaggio[spiegata][1]) | round(1) -%}{%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%}{%- set ns.su_tasto = s | length > 2 and s[2] == 'scheda' and s[0] == '0000' ~ in_viaggio[spiegata][0] and (in_viaggio[spiegata][1] - (s[1] | float(0))) | abs < 0.05 and (latenza < 0 or latenza_su_tasto) -%}{%- endif -%}
+                {%- if eseguito and (ora - in_viaggio[spiegata][1]) | round(1) <= 8 -%}{%- set ns.lat = (ora - in_viaggio[spiegata][1]) | round(1) -%}{%- set ns.su_tasto = tasto_scelto and (latenza < 0 or latenza_su_tasto) -%}{%- endif -%}
                 {{ (ns.lat ~ ('t' if ns.su_tasto else '')) if ns.lat >= 0 else '' }}{%- for e in ns.l -%}|{{ e[0] }}@{{ e[1] }}{{ '@' if e[2] else '' }}{%- endfor -%}
       - choose:
           - alias: >-                                                       # QUATTRO SCELTE Q1 (F8): ANCHE CON LA LETTURA NELLO STESSO DECIMO DEL TASTO CHE E' L'ULTIMA SCELTA; PRIMA ALMENO 0,1 SECONDI DOPO; TRE SCELTE T1 (F3-B): TESTO CON IL TASTO DELLA VELOCITA' DELL'ULTIMA SCELTA GIA' LETTA DURANTE GLI INQUINANTI; PRIMA «Tasto della finestra Telecomando premuto da un utente -> scelta dell'utente»; TRE SCELTE T2 (R2-QC10): ANCHE IL TASTO DELLA VELOCITA' 0 CON LA VMC GIA' FERMA DURANTE L'UMIDITA' PARTITA DA VELOCITA' 0; PRIMA SOLO DURANTE GLI INQUINANTI

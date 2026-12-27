@@ -114,8 +114,14 @@ async def test_g5_velocita_tenuta_4_secondi(hass: HomeAssistant, nome: str, scel
     ("app_cancellata", 7.1, {"v0": -100.0, "v1": 4.0, "v3": 1.0}, {"v1": 0.0}, "4.0|1@{7.1}", True),
     # controllo: dopo il tasto 0 l'automazione ha mandato la Velocità 1 (6,3 s): la VMC va a 1 prima della scelta
     ("comando_dopo_il_tasto", 6.6, {"v0": -100.0, "v1": 4.0}, {"v1": 6.3}, "4.0|0@{6.0}|1@{6.3}|1@{6.6}", False),
-    # controllo: il tasto in viaggio è più vecchio dell'ultimo passaggio letto
-    ("tasto_vecchio", 6.6, {"v0": -100.0, "v1": 4.0}, {"v1": 0.0}, "4.0|0@{3.0}|1@{6.6}", False),
+    # controllo: il tasto in viaggio è più vecchio dell'ultimo passaggio letto (arrivato prima della lettura: tempo
+    # della VMC 0,5 s); quattro scelte Q3 (c2): prima con il tempo 4,0 s, ma il tasto mandato 1 s prima della lettura
+    # della Velocità 1 non era ancora arrivato (caso qui sotto)
+    ("tasto_vecchio", 6.6, {"v0": -100.0, "v1": 4.0}, {"v1": 0.0}, "0.5|0@{3.0}|1@{6.6}", False),
+    # rilievo, quattro scelte Q3 (c2): tasto 0 mandato meno del tempo della VMC (4,0 s) prima della lettura della
+    # Velocità 1, mai letto: la lettura è arrivata prima del tasto (R2), la VMC esegue lo 0 dopo di lei e la Velocità 1
+    # scelta dopo è una velocità cambiata (Foglio E6, QC6 = A; su e2b5fa7 «VMC già a Velocità 1»)
+    ("tasto_meno_del_tempo", 6.6, {"v0": -100.0, "v1": 4.0}, {"v1": 0.0}, "4.0|0@{3.0}|1@{6.6}", True),
     # controllo: la Velocità 3 è letta prima del comando d'avvio (non cancellata da un comando in viaggio)
     ("app_prima_del_comando", 7.1, {"v0": -100.0, "v1": 4.0, "v3": -1.0}, {"v1": 0.0}, "4.0|1@{7.1}", False),
     # controllo: VMC già a Velocità 1, nessun altro tasto: non cambia nulla (come prima)

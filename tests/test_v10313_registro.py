@@ -286,8 +286,10 @@ async def test_coda_comandi_e_tasti_in_ordine_poi_eseguiti(hass: HomeAssistant, 
                                      ("lettura", 4.5, 4)])
     assert dopo[3][IN_VIAGGIO] == f"|0@{INIZIO + 1}|4@{INIZIO + 2}|1@{INIZIO + 3}"
     # tre scelte T1 (f3, gruppo E di g1-umid): la latenza misurata sul tasto (l'ultima scelta) senza una latenza già
-    # nota si scrive con la «t» in fondo (può essere una scelta dall'App uguale al tasto: la regola R3 non vale); prima «2.5»
-    assert dopo[4][IN_VIAGGIO] == f"2.5t|1@{INIZIO + 3}"
+    # nota si scrive con la «t» in fondo (può essere una scelta dall'App uguale al tasto: la regola R3 non vale); prima «2.5»;
+    # quattro scelte Q3 (R1): con la «t» il comando 0 mandato prima del tasto, mai letto e da meno di 8 secondi, resta in
+    # viaggio in dubbio (la VMC esegue in ordine e, se la lettura è l'App, può essere ancora in viaggio); prima era tolto
+    assert dopo[4][IN_VIAGGIO] == f"2.5t|0@{INIZIO + 1}@|1@{INIZIO + 3}"
     # stesso decimo di secondo dell'invio: niente tolto, latenza uguale
     dopo = _sequenza(hass, freezer, [("lettura", 0.0, 2), ("comando", 1.0, 0), ("comando", 3.0, 1),
                                      ("lettura", 3.04, 1)])

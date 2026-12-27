@@ -242,7 +242,9 @@ def test_memoria_velocita_0_mantenuta_dell_umidita():
     # il segno «partita in moto» (last_changed della Velocità 0 mantenuta), meno le righe sostituite
     # tre scelte T3 (s2-1, 25-12-2026): +1, il tasto della velocità di avvio non si aspetta al riavvio dell'Umidità partita
     # da Velocità 0 (tasto_avvio_al_riavvio) solo con la Velocità 0 non mantenuta
-    assert testo.count(SPIA_U0_MANTENUTA) == 83
+    # quattro scelte Q3 (c4, 26-12-2026): +8, il TIMING degli 8 trigger «Umidità ON Vel. X» contato anche dalla velocità
+    # scelta prima (la Velocità 0 mantenuta nel segno «partita in moto», come in «umidita_partita_in_moto»)
+    assert testo.count(SPIA_U0_MANTENUTA) == 91
 
 
 def test_memoria_velocita_0_mantenuta_nel_package_e_nella_scheda():

@@ -891,9 +891,18 @@ def _qc7_coppia(caso, F, scelte, ia, it):
         return None
     _, t_a, _, t_e = _tempi(caso)
     certe = F.letture_veloci() + [x for x, T in ((t_a, M.T_ON[caso['A']]), (t_e, M.T_OFF[caso['A']])) if T > 0]
-    if any(lo + 0.05 < x < hi - 0.05 for x in certe):
+    # Quattro scelte Q3 (C5): la lettura certa e' «in mezzo» solo se cade piu' di 0,05 s dopo la prima scelta e piu' di
+    # 0,05 s prima della seconda, con i conti arrotondati al centesimo (gli istanti del caso hanno un decimale, le
+    # letture ogni secondo cadono a x,x5: una lettura a 0,05 s esatti da una scelta ha la stessa ora al decimo nel
+    # Registro e non separa i due). PRIMA: `lo + 0.05 < x < hi - 0.05` in virgola mobile, con 54.9 + 0.05 =
+    # 54.949999999999996 < 54.95 la lettura delle 54,95 contava in mezzo a un tasto alle 54,9 e QC7 C non valeva.
+    if any(round(x - lo, 2) > 0.05 and round(hi - x, 2) > 0.05 for x in certe):
         return None
-    if any(lo + EPS < x < hi - EPS for x, _ in F.raw):
+    # Quattro scelte Q3 (C5): lo stesso per un cambio letto in mezzo (gemello
+    # X|UMID|s0|a6|L3.7|card_u|1|44.0|press|0|48.8|card_u|1|56.9|press|3|57.2: l'arrivo del riavvio letto alle 56,95 ha
+    # la stessa ora al decimo del tasto delle 56,9 nel Registro, '…68.0', e Home Assistant non sa se e' prima o dopo il
+    # tasto). PRIMA: `lo + EPS < x < hi - EPS`, ogni cambio letto fra i due separava.
+    if any(round(x - lo, 2) > 0.05 and round(hi - x, 2) > 0.05 for x, _ in F.raw):
         return None
     if F.prima_della_scelta(t_app, c_app) == c_app:
         return None                     # la velocita' che la VMC ha ancora: nessun effetto (RC_persa)
