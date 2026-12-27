@@ -29,7 +29,7 @@ from .motore_01 import (
     k0769, k0770, k0771, k0772, k0773,
 )
 from .motore_07 import (
-    s1483, s1485, s1489,
+    s1482, s1485, s1489,
 )
 
 
@@ -2458,7 +2458,7 @@ async def s1473(r):
     c, V = r.c, r.V
     if not r.passo_condizione(k0761, "Velocità letta portata da un comando dell'automazione ancora in viaggio quando l'utente ha scelto un'altra velocità (l'ultima scelta del Registro Comandi e Scelte, letta prima che la VMC tornasse alla velocità del comando) -> non è una velocità cambiata: la memoria dell'Umidità resta e non parte nessun comando; la scelta la rimanda il Rimando della Scelta quando il comando è arrivato. Con una VMC lenta questa memoria scatta nello stesso istante del Rimando e il suo comando, eseguito dopo quello del Rimando, riportava la VMC alla velocità del comando per circa 4 secondi [Foglio Logiche A21, A27 N.B.]"):
         return
-    if not r.passo_condizione(k0762, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]"):
+    if not r.passo_condizione(k0762, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]; il TIMING è quello del trigger, più corto quando la memoria della velocità di avvio dell'Umidità partita da Velocità 0 scatta il TIMING dopo la velocità scelta prima (punto QC2 = A) [Foglio Logiche A21 «ANCHE SUBITO DOPO UN'ALTRA SCELTA: QUELLA VIENE MEMORIZZATA LO STESSO»]"):
         return
     r.verifica()
     if r.prova((k0764, k0765, )):
@@ -2539,7 +2539,7 @@ async def s1481(r):
     c, V = r.c, r.V
     if not r.passo_condizione(k0761, "Velocità letta portata da un comando dell'automazione ancora in viaggio quando l'utente ha scelto un'altra velocità (l'ultima scelta del Registro Comandi e Scelte, letta prima che la VMC tornasse alla velocità del comando) -> non è una velocità cambiata: la memoria dell'Umidità resta e non parte nessun comando; la scelta la rimanda il Rimando della Scelta quando il comando è arrivato. Con una VMC lenta questa memoria scatta nello stesso istante del Rimando e il suo comando, eseguito dopo quello del Rimando, riportava la VMC alla velocità del comando per circa 4 secondi [Foglio Logiche A21, A27 N.B.]"):
         return
-    if not r.passo_condizione(k0762, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]"):
+    if not r.passo_condizione(k0762, "Evento in coda (l'automazione esegue un evento alla volta): vale solo se la velocità letta è ancora quella letta da almeno il TIMING della memoria quando arriva il suo turno; se nel frattempo la VMC è cambiata ed è tornata a questa velocità (per esempio la Velocità 0 scelta dall'utente dopo l'arrivo del comando di avvio dell'Umidità partita da Velocità 0) decide l'evento della lettura nuova, dopo il suo TIMING (prima l'evento della lettura vecchia riavviava subito la VMC alla velocità di avvio, senza i 4 secondi dalla scelta) [Foglio Logiche A21]; il TIMING è quello del trigger, più corto quando la memoria della velocità di avvio dell'Umidità partita da Velocità 0 scatta il TIMING dopo la velocità scelta prima (punto QC2 = A) [Foglio Logiche A21 «ANCHE SUBITO DOPO UN'ALTRA SCELTA: QUELLA VIENE MEMORIZZATA LO STESSO»]"):
         return
     if not r.passo_condizione(k0769, "Umidità partita da Velocità 0, nell'attesa della fine (umidità già rientrata), con una velocità scelta durante l'Umidità già memorizzata -> la velocità di avvio scelta non cambia nulla: resta la memoria e il ripristino di fine Umidità rimanda la velocità scelta prima [Foglio Logiche A21]; non con un'altra velocità scelta dopo l'ultima memoria e non ancora memorizzata (variabile «qc2_velocita_scelta_prima»): quella viene memorizzata qui sotto [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA, ANCHE SUBITO DOPO UN'ALTRA SCELTA: QUELLA VIENE MEMORIZZATA LO STESSO», punto QC2 = A]"):
         return
@@ -2552,13 +2552,3 @@ async def s1481(r):
         await r.sotto(s1485)
     elif r.prova((k0773, )):
         await r.sotto(s1489)
-
-
-async def s1482(r):
-    # automazione Automazione VMC Master > 11 choose 189 > 4 choose 0
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_umidita_velocita_0')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_velocita_1'), c.N('input_boolean.vmc_master_spia_umidita_velocita_2'), c.N('input_boolean.vmc_master_spia_umidita_velocita_3'), c.N('input_boolean.vmc_master_spia_umidita_velocita_4'), c.N('input_boolean.vmc_master_spia_umidita_velocita_notturna'), c.N('input_boolean.vmc_master_spia_umidita_velocita_iperventilazione'), c.N('input_boolean.vmc_master_spia_umidita_velocita_freecooling')]})
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0376)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
-    r.verifica()
-    await r.ripeti_finche(s1483, (k0354, ))

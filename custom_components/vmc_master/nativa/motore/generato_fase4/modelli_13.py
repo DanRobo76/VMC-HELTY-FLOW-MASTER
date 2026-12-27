@@ -9,6 +9,158 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
+def m1462(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_voc = V.get('voc', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_voc = c.states(c.N('sensor.vmc_master_voc_status_verifica_soglia'))
+        _o.append('\n  ')
+        if ((J.leggi(v_voc, 'voc') == 'Moderata Concentrazione') or (J.leggi(v_voc, 'voc') == 'Pessima Concentrazione')):
+            _o.append('\n    Allerta\n  ')
+        else:
+            _o.append('\n    Nessuna Allerta\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1463(c, V):
+    # {% set stati_non_validi = ["sconosciuto", "unknown", "", none, "unavailable", "Non disp...
+    v_stati_non_validi = v_PdRvc = J.MANCANTE
+    _o = []
+    v_stati_non_validi = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    v_PdRvc = c.states(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto'))
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati_non_validi, 'stati_non_validi')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        if (J.leggi(v_PdRvc, 'PdRvc') == "Se ne sconsiglia l'impiego"):
+            _o.append('\n    Allerta\n  ')
+        elif (J.leggi(v_PdRvc, 'PdRvc') in ['[Non Calcolabile]', 'Non disponibile']):
+            _o.extend(('\n    ', J.testo(J.leggi(v_PdRvc, 'PdRvc')), '\n  '))
+        else:
+            _o.append('\n    Nessuna Allerta\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1464(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_congelamento = V.get('congelamento', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_congelamento = c.states(c.N('sensor.vmc_master_congelamento_verifica_soglia'))
+        _o.append('            \n  ')
+        if (J.leggi(v_congelamento, 'congelamento') == 'Si'):
+            _o.append('\n    Allerta\n  ')
+        else:
+            _o.append('\n    Nessuna Allerta\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1465(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_delta = V.get('delta', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_delta = c.states(c.N('sensor.vmc_master_delta_temp_verifica_soglia'))
+        _o.append('\n  ')
+        if (J.leggi(v_delta, 'delta') == 'Si'):
+            _o.append('\n    Allerta\n  ')
+        else:
+            _o.append('\n    Nessuna Allerta\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1466(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_automazione_free_cooling = V.get('automazione_free_cooling', J.MANCANTE)
+    v_automazione_free_heating = V.get('automazione_free_heating', J.MANCANTE)
+    v_tipologia = V.get('tipologia', J.MANCANTE)
+    v_velocita = V.get('velocita', J.MANCANTE)
+    v_temp_interna_str = V.get('temp_interna_str', J.MANCANTE)
+    v_temp_esterna_str = V.get('temp_esterna_str', J.MANCANTE)
+    v_temp_interna = V.get('temp_interna', J.MANCANTE)
+    v_temp_esterna = V.get('temp_esterna', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_automazione_free_cooling = c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'))
+        _o.append('\n  ')
+        v_automazione_free_heating = c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'))
+        _o.append('\n  ')
+        v_tipologia = c.states(c.N('sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling'))
+        _o.append('\n  ')
+        v_velocita = c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
+        _o.append('\n  ')
+        v_temp_interna_str = c.states(c.N('sensor.vmc_master_temp_interna_status'))
+        _o.append('\n  ')
+        v_temp_esterna_str = c.states(c.N('sensor.vmc_master_temp_esterna_status'))
+        _o.extend(('\n\n  ', '\n  '))
+        if ((J.leggi(v_tipologia, 'tipologia') == 'Non disponibile') or (J.leggi(v_velocita, 'velocita') == 'Non disponibile')):
+            _o.append('\n    Non disponibile\n  ')
+        else:
+            _o.extend(('\n    ', '\n    ', '\n    '))
+            if ((J.leggi(v_temp_interna_str, 'temp_interna_str') in ['Non disponibile', '[Non Calcolabile]']) or (J.leggi(v_temp_esterna_str, 'temp_esterna_str') in ['Non disponibile', '[Non Calcolabile]'])):
+                _o.append('\n      [Non Calcolabile]\n    ')
+            else:
+                _o.extend(('\n      ', '\n      '))
+                v_temp_interna = J.f_float(J.leggi(v_temp_interna_str, 'temp_interna_str'), default=None)
+                _o.append('\n      ')
+                v_temp_esterna = J.f_float(J.leggi(v_temp_esterna_str, 'temp_esterna_str'), default=None)
+                _o.append('\n\n      ')
+                if (J.t_none(J.leggi(v_temp_interna, 'temp_interna')) or J.t_none(J.leggi(v_temp_esterna, 'temp_esterna'))):
+                    _o.append('\n        [Non Calcolabile]\n      ')
+                else:
+                    _o.extend(('\n        ', '\n        '))
+                    if ((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') > J.leggi(v_temp_esterna, 'temp_esterna'))):
+                        _o.append('\n          Allerta Free Heating Programmato (Raffrescamento in atto)\n        ')
+                    elif (((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_interna, 'temp_interna') > J.leggi(v_temp_esterna, 'temp_esterna'))):
+                        _o.append('\n          Allerta Raffrescamento in atto\n        ')
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.leggi(v_temp_interna, 'temp_interna'))):
+                        _o.append('\n          Allerta Free Cooling Programmato (Riscaldamento in atto)\n        ')
+                    elif (((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.leggi(v_temp_interna, 'temp_interna'))):
+                        _o.append('\n          Allerta Riscaldamento in atto\n        ')
+                    elif (((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_interna, 'temp_interna') > J.leggi(v_temp_esterna, 'temp_esterna'))):
+                        _o.append('\n          Raffrescamento in atto\n        ')
+                    elif (((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.leggi(v_temp_interna, 'temp_interna'))):
+                        _o.append('\n          Riscaldamento in atto\n        ')
+                    else:
+                        _o.append('\n          Nessuna Allerta\n        ')
+                    _o.append('\n      ')
+                _o.append('\n    ')
+            _o.append('\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
 def m1467(c, V):
     # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
     v_spia_free_cooling = V.get('spia_free_cooling', J.MANCANTE)

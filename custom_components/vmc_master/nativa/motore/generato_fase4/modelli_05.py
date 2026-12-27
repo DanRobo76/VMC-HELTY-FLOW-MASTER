@@ -9,6 +9,19 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
+def m0406(c, V):
+    # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
+    v_c = v_ns = J.MANCANTE
+    _o = []
+    v_c = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultimi_comandi_automazione')), 'split'), '|')
+    v_ns = J.namespace(ultimo=0)
+    for v_t_1, v_loop_1 in J.LoopContext((J.elemento(J.leggi(v_c, 'c'), slice(None, 8, None)) if (J.f_length(J.leggi(v_c, 'c')) >= 8) else []), J.Indefinito):
+        if (J.attributo(v_loop_1, 'index0') in V['in_viaggio']):
+            J.imposta_ns(J.leggi(v_ns, 'ns'), 'ultimo', J.f_max([J.attributo(J.leggi(v_ns, 'ns'), 'ultimo'), J.f_float(v_t_1, 0)]))
+    _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'ultimo')))
+    return ''.join(_o)
+
+
 def m0407(c, V):
     # {{ (invio_tasto_ripetuto | float(0) if invio_tasto_ripetuto | float(0) > 0 else ((trigg...
     _o = []
