@@ -52,14 +52,14 @@ from .motore_01 import (
     k0670, k0671, k0672, k0673, k0674, k0675, k0676, k0677, k0678, k0679,
     k0680, k0681, k0682, k0683, k0684, k0685, k0686, k0687, k0688, k0689,
     k0690, k0691, k0692, k0695, k0696, k0697, k0698, k0699, k0700, k0701,
-    k0702, k0703, k0730, k0732, k0733, k0759, k0760, k0768, k0774, k0775,
-    k0776, k0777, k0778, k0779, k0781, k0829,
+    k0702, k0703, k0730, k0732, k0733, k0759, k0760, k0769, k0775, k0776,
+    k0777, k0778, k0779, k0780, k0782, k0830,
 )
 from .motore_03 import (
-    s0310, s0318, s0326, s0337, s0345, s0347, s0355, s0363, s0371, s0379,
-    s0408, s0416, s0424, s0432, s0433, s0441, s0446, s0454, s0459, s0466,
-    s0473, s0480, s0487, s0497, s0507, s0517, s0527, s0535, s0542, s0549,
-    s0552, s0561, s0562, s0566, s0605, s0606, s0607, s0610,
+    s0309, s0310, s0318, s0326, s0337, s0345, s0347, s0355, s0363, s0371,
+    s0379, s0408, s0416, s0424, s0432, s0433, s0441, s0446, s0454, s0459,
+    s0466, s0473, s0480, s0487, s0497, s0507, s0517, s0527, s0535, s0542,
+    s0549, s0552, s0561, s0562, s0566, s0605, s0606, s0607, s0610,
 )
 from .motore_04 import (
     s0620, s0621, s0631, s0632, s0642, s0643, s0653, s0654, s0664, s0665,
@@ -77,10 +77,10 @@ from .motore_06 import (
     s1341, s1342, s1343, s1344, s1345, s1346, s1348, s1349, s1350, s1351,
     s1352, s1353, s1354, s1355, s1356, s1357, s1358, s1359, s1360, s1361,
     s1362, s1363, s1364, s1365, s1366, s1367, s1368, s1369, s1370, s1371,
-    s1425, s1429, s1473, s1481,
+    s1425, s1429, s1473,
 )
 from .motore_07 import (
-    s1490, s1496, s1502, s1508, s1514, s1520, s1526, s1573,
+    s1482, s1491, s1497, s1503, s1509, s1515, s1521, s1527, s1574,
 )
 
 
@@ -943,7 +943,7 @@ async def s0097(r):
         await r.sotto(s0102)
     r.variabili({'qc2': 'A'}, alias="Punto QC2 (si sceglie QUI, variabile «qc2»): velocità dell'allerta (Velocità 1 del Δ Temp., velocità di avvio dell'Umidità partita da Velocità 0) scelta dall'utente durante l'allerta subito dopo un'altra velocità, prima che questa sia memorizzata (TIMING della memoria). 'A' (proposta): la velocità dell'allerta non cambia nulla e la velocità scelta prima viene memorizzata lo stesso (a fine allerta torna quella) [Foglio Logiche D6 «SCEGLIERE VELOCITA' 1 NON CAMBIA LA MEMORIA», A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA»]; 'B': la memorizzazione della prima scelta si annulla (a fine allerta la velocità di prima dell'allerta, come prima). La usano la fine del Δ Temp. e la fine dell'Umidità qui sotto e la variabile «qc2_velocita_scelta_prima» (eventi della memoria della velocità dell'allerta)")
     r.variabili({'lettura_ripartenza_black_out': Modello(M.m0511)}, alias="Lettura della ripartenza dopo il Black-Out (rilevato o no): l'ora annotata nel Registro per la velocità della ripartenza, se la lettura è arrivata dopo l'ultima lettura riuscita prima delle letture fallite, con la memoria del Black-Out accesa o spenta dopo quella lettura (dal ripristino o da una scelta riconosciuta più tardi) -> è la VMC che riparte da sola (una scelta dall'App fatta mentre la velocità non si leggeva qui vale come la velocità della ripartenza), non una velocità scelta dall'utente: l'Umidità non la prende per la velocità in uso prima della Velocità 0 o della velocità di avvio scelte dall'utente (Velocità 0 non mantenuta: l'Umidità partita da Velocità 0 riporta la VMC alla velocità di avvio; la velocità di avvio scelta non cambia nulla e a fine Umidità torna la Velocità 0); 0 = nessuna [Foglio Logiche A21, A23 «UNA VELOCITA' SCELTA PRIMA DEL RIPRISTINO RESTA E IL RIPRISTINO NON AVVIENE; CON UN'ALLERTA IN CORSO LA SCELTA E' GESTITA SUBITO DALL'ALLERTA, CON IL SUO TIMING DALLA SCELTA», punto QF2 = A]")
-    r.variabili({'umidita_partita_in_moto': Modello(M.m0512)}, alias="Umidità partita in moto (si decide QUI, per la velocità di avvio scelta durante l'Umidità e per la fine dell'Umidità): la memoria Velocità 0 dell'Umidità spenta e mai cambiata dall'avvio (l'Umidità partita da Velocità 0 la accende all'avvio; la Velocità 0 memorizzata dopo la accende con la Velocità 0 mantenuta), anche se la velocità in uso all'avvio è stata scelta e memorizzata di nuovo, che riscrive la sua memoria e il Registro (mai con la memoria Velocità 0 accesa all'avvio e spenta dopo senza la Velocità 0 mantenuta: Umidità partita da 0 con un'altra velocità memorizzata, anche un tasto della finestra Telecomando mai letto; lo stesso con la Velocità 0 mantenuta spenta insieme alla memoria Velocità 0 dalla memoria della velocità scelta prima della velocità di avvio, punto QC2, che accende la sua memoria senza mandare il comando: la velocità di avvio non cambia nulla e a fine Umidità torna la velocità scelta prima [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA, ANCHE SUBITO DOPO UN'ALTRA SCELTA: QUELLA VIENE MEMORIZZATA LO STESSO»]); altrimenti la memoria dell'Umidità della velocità in uso accesa all'avvio e mai cambiata dopo, anche se la VMC è ripassata a quella velocità (per esempio con il comando e la lettura del ripristino dopo un Black-Out, che riscrivono il Registro); oppure una memoria dell'Umidità diversa da 0 cambiata dall'avvio in poi senza che la VMC sia passata dopo l'avvio a quella velocità (lettura nel Registro prima dell'avvio, o nessuna lettura dopo un avvio di Home Assistant), o con il comando dell'avvio a quella velocità (con una VMC lenta può arrivare dopo una scelta), o la memoria della velocità di avvio cambiata dall'avvio in poi (con l'Umidità partita da 0 non si accende mai), o la memoria Free Cooling accesa all'avvio anche se la Free è stata riletta dopo, con la ripresa in Free Cool./Heat. dopo l'avvio con la Free sospesa [Nota 3] -> la velocità di avvio scelta durante l'Umidità è una velocità cambiata, memorizzata e mantenuta [Foglio Logiche A21 «SE DURANTE L'ALLERTA SI CAMBIA VELOCITA', LA NUOVA VELOCITA' VIENE MEMORIZZATA DOPO 4 SECONDI E MANTENUTA A FINE UMIDITA'», A23 «CON UN'ALLERTA ANCORA IN CORSO RESTA ALLA VELOCITA' DELL'ALLERTA E LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]; oppure, salvo la memoria Velocità 0 accesa all'avvio e spenta dopo senza la Velocità 0 mantenuta, nessun comando dell'automazione della velocità di avvio (con la Free Cool./Heat. anche della velocità dell'Umidità con la Free sospesa [Nota 3]) dall'avvio dell'Umidità in poi nel Registro dei comandi: l'Umidità partita da Velocità 0 manda la VMC alla velocità di avvio all'avvio, e l'ora dell'ultimo comando di una velocità non torna indietro, anche dopo che le memorie e le letture sono state riscritte (per esempio la Velocità 0 memorizzata e poi di nuovo la velocità in uso all'avvio) [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA», nel punto «SE L'UMIDITA' HA AVVIATO LA VMC DA VELOCITA' 0»: solo per l'Umidità che ha avviato la VMC da Velocità 0]. Solo per gli eventi delle memorie dell'Umidità e per la fine dell'Umidità (altri eventi: falso)")
+    r.variabili({'umidita_partita_in_moto': Modello(M.m0512)}, alias="Umidità partita in moto (si decide QUI, per la velocità di avvio scelta durante l'Umidità e per la fine dell'Umidità): la memoria Velocità 0 dell'Umidità spenta e mai cambiata dall'avvio (l'Umidità partita da Velocità 0 la accende all'avvio; la Velocità 0 memorizzata dopo la accende con la Velocità 0 mantenuta), anche se la velocità in uso all'avvio è stata scelta e memorizzata di nuovo, che riscrive la sua memoria e il Registro (mai con la memoria Velocità 0 accesa all'avvio e spenta dopo senza la Velocità 0 mantenuta: Umidità partita da 0 con un'altra velocità memorizzata, anche un tasto della finestra Telecomando mai letto; lo stesso con la Velocità 0 mantenuta spenta insieme alla memoria Velocità 0 dalla memoria della velocità scelta prima della velocità di avvio, punto QC2, che accende la sua memoria senza mandare il comando: la velocità di avvio non cambia nulla e a fine Umidità torna la velocità scelta prima [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA, ANCHE SUBITO DOPO UN'ALTRA SCELTA: QUELLA VIENE MEMORIZZATA LO STESSO»]); altrimenti la memoria dell'Umidità della velocità in uso accesa all'avvio e mai cambiata dopo, anche se la VMC è ripassata a quella velocità (per esempio con il comando e la lettura del ripristino dopo un Black-Out, che riscrivono il Registro); oppure una memoria dell'Umidità diversa da 0 cambiata dall'avvio in poi senza che la VMC sia passata dopo l'avvio a quella velocità (lettura nel Registro prima dell'avvio, o nessuna lettura dopo un avvio di Home Assistant), o con il comando dell'avvio a quella velocità (con una VMC lenta può arrivare dopo una scelta), o la memoria della velocità di avvio cambiata dall'avvio in poi (con l'Umidità partita da 0 non si accende mai), o la memoria Free Cooling accesa all'avvio anche se la Free è stata riletta dopo, con la ripresa in Free Cool./Heat. dopo l'avvio con la Free sospesa [Nota 3] -> la velocità di avvio scelta durante l'Umidità è una velocità cambiata, memorizzata e mantenuta [Foglio Logiche A21 «SE DURANTE L'ALLERTA SI CAMBIA VELOCITA', LA NUOVA VELOCITA' VIENE MEMORIZZATA DOPO 4 SECONDI E MANTENUTA A FINE UMIDITA'», A23 «CON UN'ALLERTA ANCORA IN CORSO RESTA ALLA VELOCITA' DELL'ALLERTA E LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]; oppure, salvo la memoria Velocità 0 accesa all'avvio e spenta dopo senza la Velocità 0 mantenuta, nessun comando dell'automazione della velocità di avvio (con la Free Cool./Heat. anche della velocità dell'Umidità con la Free sospesa [Nota 3]) dall'avvio dell'Umidità in poi nel Registro dei comandi (con la memoria Velocità 0 spenta dopo la Velocità 0 mantenuta, non conta un comando mandato dopo l'avvio che ripete l'ultima scelta: il Rimando della velocità di avvio scelta, che riscrive l'ora del comando): l'Umidità partita da Velocità 0 manda la VMC alla velocità di avvio all'avvio, e l'ora dell'ultimo comando di una velocità non torna indietro, anche dopo che le memorie e le letture sono state riscritte (per esempio la Velocità 0 memorizzata e poi di nuovo la velocità in uso all'avvio) [Foglio Logiche A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA», nel punto «SE L'UMIDITA' HA AVVIATO LA VMC DA VELOCITA' 0»: solo per l'Umidità che ha avviato la VMC da Velocità 0]. Solo per gli eventi delle memorie dell'Umidità e per la fine dell'Umidità (altri eventi: falso)")
     r.verifica()
     if r.prova((k0109, )):
         await r.sotto(s0103)
@@ -1329,26 +1329,26 @@ async def s0097(r):
         await r.sotto(s1425)
     elif r.prova((k0759, k0760, )):
         await r.sotto(s1429)
-    elif r.prova((k0768, )):
+    elif r.prova((k0769, )):
         await r.sotto(s1473)
-    elif r.prova((k0774, )):
-        await r.sotto(s1481)
     elif r.prova((k0775, )):
-        await r.sotto(s1490)
+        await r.sotto(s1482)
     elif r.prova((k0776, )):
-        await r.sotto(s1496)
+        await r.sotto(s1491)
     elif r.prova((k0777, )):
-        await r.sotto(s1502)
+        await r.sotto(s1497)
     elif r.prova((k0778, )):
-        await r.sotto(s1508)
+        await r.sotto(s1503)
     elif r.prova((k0779, )):
-        await r.sotto(s1514)
-    elif r.prova((k0781, )):
-        await r.sotto(s1520)
-    elif r.prova((k0829, )):
-        await r.sotto(s1526)
+        await r.sotto(s1509)
+    elif r.prova((k0780, )):
+        await r.sotto(s1515)
+    elif r.prova((k0782, )):
+        await r.sotto(s1521)
+    elif r.prova((k0830, )):
+        await r.sotto(s1527)
     elif r.prova((k0109, )):
-        await r.sotto(s1573)
+        await r.sotto(s1574)
 
 
 async def s0098(r):
@@ -3192,10 +3192,3 @@ async def s0308(r):
     # automazione Automazione VMC Master > 11 choose 46 > 4 else
     c, V = r.c, r.V
     await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('input_text.vmc_master_comando_non_eseguito')]}, alias="Comando confermato (o velocità scelta dall'utente) -> un Comando non eseguito più vecchio si annulla")
-
-
-async def s0309(r):
-    # automazione Automazione VMC Master > 11 choose 46 > 5 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_3')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0'), c.N('input_boolean.vmc_master_spia_velocita_1'), c.N('input_boolean.vmc_master_spia_velocita_2'), c.N('input_boolean.vmc_master_spia_velocita_4'), c.N('input_boolean.vmc_master_spia_velocita_notturna'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione'), c.N('input_boolean.vmc_master_spia_velocita_freecooling')]})

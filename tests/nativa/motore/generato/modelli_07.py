@@ -77,7 +77,7 @@ def m0512(c, V):
         v_da_0 = ((((not J.t_none(J.leggi(v_z, 'z'))) and (J.attributo(J.leggi(v_z, 'z'), 'state') == 'off')) and (J.leggi(v_t_z, 't_z') > (J.leggi(v_t0, 't0') + 1))) and ((J.leggi(v_t_m0, 't_m0') < (J.leggi(v_t0, 't0') + 1)) or J.attributo(J.leggi(v_nq, 'nq'), 'qc2')))
         v_nc = J.namespace(avvio=False)
         for v_k_1 in J.chiama(J.attributo({'Velocità 1': [1], 'Velocità 2': [2], 'Velocità 3': [3], 'Velocità 4': [4], 'Iperventilazione': [5], 'Notturna': [6], 'Free Cool./Heat.': [7, 1]}, 'get'), J.leggi(v_avvio, 'avvio'), []):
-            if ((J.f_length(J.leggi(v_c, 'c')) < 8) or (J.f_float(J.elemento(J.leggi(v_c, 'c'), v_k_1), 0) >= (J.leggi(v_t0, 't0') - 1))):
+            if ((J.f_length(J.leggi(v_c, 'c')) < 8) or ((J.f_float(J.elemento(J.leggi(v_c, 'c'), v_k_1), 0) >= (J.leggi(v_t0, 't0') - 1)) and (not (((((((J.f_length(J.leggi(v_c, 'c')) == 16) and (J.f_round((J.f_float(J.elemento(J.leggi(v_c, 'c'), v_k_1), 0) - J.leggi(v_t0, 't0')), 1) > 1)) and (J.f_float(J.elemento(J.leggi(v_c, 'c'), (8 + v_k_1)), 0) <= 0)) and (not J.t_none(J.leggi(v_z, 'z')))) and (J.attributo(J.leggi(v_z, 'z'), 'state') == 'off')) and (J.leggi(v_t_z, 't_z') > (J.leggi(v_t0, 't0') + 1))) and (J.leggi(v_t_m0, 't_m0') >= (J.leggi(v_t0, 't0') + 1)))))):
                 J.imposta_ns(J.leggi(v_nc, 'nc'), 'avvio', True)
         v_senza_avvio = (((J.leggi(v_t0, 't0') > 0) and (J.leggi(v_avvio, 'avvio') in J.leggi(v_nomi, 'nomi'))) and (not J.attributo(J.leggi(v_nc, 'nc'), 'avvio')))
         v_ns = J.namespace(moto=False)
