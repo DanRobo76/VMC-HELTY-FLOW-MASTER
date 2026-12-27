@@ -9,6 +9,13 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
+def m0400(c, V):
+    # {{ qc1_zero_all_inizio != '' }}
+    _o = []
+    _o.append(J.testo((V['qc1_zero_all_inizio'] != '')))
+    return ''.join(_o)
+
+
 def m0401(c, V):
     # {%- set fonte = trigger.to_state.state.split('|')[2] -%} {%- set inquinanti = is_state(...
     v_fonte = v_inquinanti = v_umidita = v_avvio = J.MANCANTE

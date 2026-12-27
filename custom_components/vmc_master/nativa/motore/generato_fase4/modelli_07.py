@@ -55,6 +55,7 @@ def m0512(c, V):
     v_da_0 = V.get('da_0', J.MANCANTE)
     v_nc = V.get('nc', J.MANCANTE)
     v_senza_avvio = V.get('senza_avvio', J.MANCANTE)
+    v_avvio_in_moto = V.get('avvio_in_moto', J.MANCANTE)
     v_ns = V.get('ns', J.MANCANTE)
     _o = []
     if (J.attributo(V['trigger'], 'id') not in ['umidita_velocita_1', 'umidita_velocita_2', 'umidita_velocita_3', 'umidita_velocita_4', 'umidita_velocita_notturna', 'umidita_velocita_iperventilazione', 'umidita_velocita_free_cooling', 'spia_umidita_off']):
@@ -80,11 +81,12 @@ def m0512(c, V):
             if ((J.f_length(J.leggi(v_c, 'c')) < 8) or (J.f_float(J.elemento(J.leggi(v_c, 'c'), v_k_1), 0) >= (J.leggi(v_t0, 't0') - 1))):
                 J.imposta_ns(J.leggi(v_nc, 'nc'), 'avvio', True)
         v_senza_avvio = (((J.leggi(v_t0, 't0') > 0) and (J.leggi(v_avvio, 'avvio') in J.leggi(v_nomi, 'nomi'))) and (not J.attributo(J.leggi(v_nc, 'nc'), 'avvio')))
+        v_avvio_in_moto = ((J.leggi(v_t0, 't0') > 0) and (J.f_abs((J.f_float(c.states(c.N('input_text.vmc_master_avvio_umidita_in_moto')), 0) - J.leggi(v_t0, 't0'))) <= 1))
         v_ns = J.namespace(moto=False)
         for v_m_1, v_loop_1 in J.LoopContext([c.oggetto(c.N('binary_sensor.vmc_master_spia_umidita_velocita_1')), c.oggetto(c.N('binary_sensor.vmc_master_spia_umidita_velocita_2')), c.oggetto(c.N('binary_sensor.vmc_master_spia_umidita_velocita_3')), c.oggetto(c.N('binary_sensor.vmc_master_spia_umidita_velocita_4')), c.oggetto(c.N('binary_sensor.vmc_master_spia_umidita_velocita_iperventilazione')), c.oggetto(c.N('binary_sensor.vmc_master_spia_umidita_velocita_notturna')), c.oggetto(c.N('binary_sensor.vmc_master_spia_umidita_velocita_freecooling'))], J.Indefinito):
             if ((not J.t_none(v_m_1)) and (((J.attributo(v_m_1, 'state') == 'on') and (J.f_abs((J.as_timestamp(J.attributo(v_m_1, 'last_changed'), 0) - J.leggi(v_t0, 't0'))) <= 1)) or ((J.as_timestamp(J.attributo(v_m_1, 'last_changed'), 0) >= (J.leggi(v_t0, 't0') - 1)) and ((((J.elemento(J.leggi(v_nomi, 'nomi'), J.attributo(v_loop_1, 'index0')) == J.leggi(v_avvio, 'avvio')) or (J.f_float(J.elemento(J.leggi(v_r, 'r'), J.attributo(v_loop_1, 'index')), 0) < J.leggi(v_t0, 't0'))) or ((J.f_length(J.leggi(v_c, 'c')) >= 8) and (J.f_abs((J.f_float(J.elemento(J.leggi(v_c, 'c'), J.attributo(v_loop_1, 'index')), 0) - J.leggi(v_t0, 't0'))) <= 1))) or ((J.attributo(v_loop_1, 'index0') == 6) and (J.f_abs((J.as_timestamp(J.attributo(v_m_1, 'last_changed'), 0) - J.leggi(v_t0, 't0'))) <= 1)))))):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'moto', True)
-        _o.append(J.testo((J.leggi(v_mai_a_0, 'mai_a_0') or ((J.attributo(J.leggi(v_ns, 'ns'), 'moto') or J.leggi(v_senza_avvio, 'senza_avvio')) and (not J.leggi(v_da_0, 'da_0'))))))
+        _o.append(J.testo((J.leggi(v_mai_a_0, 'mai_a_0') or (((J.attributo(J.leggi(v_ns, 'ns'), 'moto') or J.leggi(v_senza_avvio, 'senza_avvio')) or J.leggi(v_avvio_in_moto, 'avvio_in_moto')) and (not J.leggi(v_da_0, 'da_0'))))))
     return ''.join(_o)
 
 
