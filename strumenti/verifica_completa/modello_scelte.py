@@ -655,7 +655,14 @@ SCELTE = {
         motivo='giro T1 (rapporti g1-inq gruppo A e g1-umid Q3): tasto della Velocita\' 0 con la VMC gia\' ferma che '
                'aspetta il riavvio (Inquinanti 8 s, Umidita\' partita da 0 4 s), es. T|CO2|s0|a2|L0.5|card_u|0|24.0|'
                'card_u|0|28.4|card_u|1|35.7: il codice conta il riavvio dalla prima Velocita\' 0 (la lettura resta '
-               '«Velocita\' 0»); 17 casi Inquinanti del primo campione T cambiano esito, Umidita\' nessuno',
+               '«Velocita\' 0»); 17 casi Inquinanti del primo campione T cambiano esito, Umidita\' nessuno'
+               '. Estensione del giro «quattro scelte» Q6 (28-12-2026, rapporto Q5a domanda D2, famiglia F12, proposta '
+               'A decisa dal coordinatore come la D3 del giro Q2; non e\' una domanda nuova): con la Velocita\' 0 '
+               'dall\'App letta e presa da Home Assistant per l\'arrivo di un tasto della Velocita\' 0 mai letto '
+               '(mandato meno di 8 s prima), il riavvio puo\' contare anche dalla rilettura (il primo istante che Home '
+               'Assistant conosce), con il tempo della VMC meno 1 secondo per i tasti mandati dopo (modello_c.'
+               'rilettura_zero, regola RC_rilettura0). Prima solo con la Velocita\' 0 mai vista come cambio: 23 casi '
+               'e gemelli della famiglia F12 sbagliati',
         opzioni={'A': 'non cambia nulla (VMC gia\' ferma): il riavvio resta 8 s (Inquinanti) o 4 s (Umidita\') dopo la '
                       'prima Velocita\' 0',
                  'B': 'il riavvio riparte dall\'ultima Velocita\' 0 scelta'},
@@ -705,7 +712,20 @@ SCELTE = {
                'SCELTA DI PRIMA» (le stesse letture, qui con il tasto della frase di QC13 «... O DI UN TASTO DELLA '
                'FINESTRA TELECOMANDO ANCORA IN VIAGGIO»: l\'arrivo vero del tasto mandato prima della scelta dall\'App 1 '
                'ha le letture di una scelta dall\'App 3). Prima il tasto contava solo al suo istante (5 gemelli del giro '
-               'Q1 sbagliati)',
+               'Q1 sbagliati)'
+               ' Estensione del giro «quattro scelte» Q6 (28-12-2026, rapporto Q5a domanda D1, famiglia F2, proposta C '
+               'decisa dal coordinatore come conseguenza di QC13 B e della regola del giro 12; non e\' una domanda '
+               'nuova): un tasto della finestra Telecomando della stessa velocita\' eseguito e mai letto (nessuna lettura '
+               'della sua velocita\' dopo l\'invio, nessuna lettura di un\'altra velocita\' dopo la sua esecuzione, VMC '
+               'non gia\' a quella velocita\') e\' ancora in viaggio per Home Assistant, anche con il tempo di risposta '
+               'della VMC noto, e la scelta dall\'App letta dopo puo\' essere presa per il suo arrivo (modello_c.'
+               '_tasti_non_letti, regola RC_tasto_viaggio). Le due letture uguali: '
+               'T4|CO2|s0|a2|L3.7|card_u|1|24.0|press|6|24.6|press|3|27.7|press|1|28.3 (atteso prima [1]) e '
+               'X|CO2|s0|a2|L3.7|card_u|1|23.9|press|6|24.5 (atteso [6]) hanno le stesse letture (22.0:1 25.0:6 '
+               '28.95:1) e gli stessi comandi fino alla decisione: valgono le due (A27 N.B. «... ANCORA IN VIAGGIO '
+               '(ANCHE PARTITO DOPO LA SCELTA, MA PRIMA CHE HOME ASSISTANT LA LEGGA)»). Prima solo con il tempo non '
+               'noto (modello_c._tasti_in_viaggio): 220 casi e gemelli della famiglia F2 e 8 del Rimando della '
+               'Velocita\' 6 sbagliati',
         opzioni={'A': 'la scelta dall\'App conta sempre (A27 N.B. «CONTA DAL MOMENTO IN CUI E\' SCELTA»)',
                  'B': 'puo\' andare persa, come la stessa velocita\' di un comando dell\'automazione ancora in viaggio '
                       '(Home Assistant la prende per l\'arrivo del tasto); allora il vero arrivo del tasto, letto dopo, '
