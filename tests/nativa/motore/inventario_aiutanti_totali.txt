@@ -55,7 +55,7 @@ Automazioni e script validati
       37  wait_template
        3  repeat for_each
        3  repeat while
-  modelli: 5623 in tutto, 1343 testi distinti
+  modelli: 5623 in tutto, 1344 testi distinti
     2743  condizione
     1236  variabili
      574  pausa
@@ -68,13 +68,13 @@ Automazioni e script validati
       23  nome del servizio
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   23213  states
+   23225  states
     5753  is_state
     4070  now
     2771  as_timestamp
      835  state_attr
      270  strptime
-     173  namespace
+     174  namespace
       22  expand
       11  device_name
       11  entity_name
@@ -83,9 +83,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31573
+  totale: 31585
   per tipo di lettura:
-     22691  states()
+     22703  states()
       5652  is_state()
       2195  states.dominio.oggetto
        833  state_attr()
@@ -95,11 +95,11 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      18717  condizione
      10383  trigger
-      1075  variabili
+      1076  variabili
        447  attesa
-       289  trigger (for)
+       297  trigger (for)
        229  pausa
-       218  dati del servizio
+       221  dati del servizio
        206  bersaglio del servizio
          9  nome del servizio
   per entità letta:
@@ -107,7 +107,7 @@ Letture nei modelli (entity_id costante)
       7425  altre entità del package: template sensor
       2825  altre entità del package: sensor tcp
       2288  aiutanti: input_number
-      1433  aiutanti: input_text
+      1445  aiutanti: input_text
        850  altre entità del package: template binary_sensor
        303  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -436,17 +436,18 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1424  (states()=1420; states.dominio.oggetto=4)
-      per posizione: attesa=30; azioni=295; condizione=990; trigger=61; trigger (for)=48
+    letture: 1436  (states()=1432; states.dominio.oggetto=4)
+      per posizione: attesa=30; azioni=299; condizione=990; trigger=61; trigger (for)=56
       states.dominio.oggetto: last_changed=4
       usi del valore letto:
-          1357  states() .split('|')
+          1358  states() .split('|')
             21  states() scritto {{ }}
             18  states() assegnato a una variabile
-             9  states() | float
+            18  states() | float
              8  states() .split()
              4  states.dominio.oggetto argomento di as_timestamp()
              3  states() == <espressione>
+             2  states() in una lista o dizionario
              2  states() ramo di un if
              1  states() != <espressione>
              1  states() in <espressione>
@@ -817,14 +818,14 @@ Entity_id e nomi di servizio dinamici
   catene da trigger/this/repeat/wait/context:
        248  trigger.id
         31  trigger.to_state.state
+        26  trigger.from_state
         26  trigger.to_state.last_changed
         25  trigger.entity_id
-        25  trigger.from_state
         25  trigger.to_state.state.split
         20  trigger.to_state
         15  trigger.platform
         13  repeat.index
-        11  trigger.from_state.state.split
+        12  trigger.from_state.state.split
          9  trigger.from_state.state
          8  repeat.item
          7  trigger.from_state.attributes.options

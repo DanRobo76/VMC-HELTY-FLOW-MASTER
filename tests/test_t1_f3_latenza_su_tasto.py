@@ -39,6 +39,9 @@ async def test_rilievo_copia_arrivata_dopo_la_scelta(hass: HomeAssistant, freeze
     # quattro scelte Q5 (Q5A-7, Foglio A27 N.B. «... PUO' ESSERE PRESA PER L'ARRIVO DI QUEL COMANDO»): la Velocità 1
     # letta fra l'invio della copia (50,0) e la lettura della Velocità 0 (54,0) dice che quella lettura può essere una
     # scelta dall'App uguale alla copia: il tempo non si misura e la «t» resta; prima la misura dava 4,0
+    # quattro scelte Q5 (FH): la copia è mandata con la VMC già letta alla sua velocità (Velocità 0 letta a 46,0): il suo
+    # arrivo non misura il tempo (come il tempo di risposta del modello) e resta quello misurato sul tasto, con la «t»;
+    # prima la misura sulla copia (un comando dell'automazione) dava 4,0 e toglieva la «t»
     assert dopo[-1][IN_VIAGGIO].split("|")[0] == "2.0t"
 
 
