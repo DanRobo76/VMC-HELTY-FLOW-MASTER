@@ -724,11 +724,17 @@ def m0385(c, V):
     v_riletta = (J.f_round(J.as_timestamp(J.attributo(J.attributo(V['trigger'], 'from_state'), 'last_reported'), 0), 1) if ((J.f_length(J.leggi(v_da, 'da')) > 1) and (J.elemento(J.leggi(v_da, 'da'), 1) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) else 0)
     v_ns = J.namespace(i=(-1), eseguito=False)
     for v_e_1, v_loop_1 in J.LoopContext(V['in_viaggio'], J.Indefinito):
+        v_u_1 = V.get('u', J.MANCANTE)
         if (((J.attributo(J.leggi(v_ns, 'ns'), 'i') < 0) and (J.f_length(J.leggi(v_a, 'a')) > 1)) and (J.f_int(J.elemento(J.leggi(v_a, 'a'), 1), (-1)) == J.elemento(v_e_1, 0))):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', (v_e_1 in V['troppo_presto']))
             if ((((J.elemento(v_e_1, 2) and (V['latenza'] >= 0)) and (not V['latenza_su_tasto'])) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05)) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= J.f_round((V['latenza'] + 1), 1))):
                 for v_t_2, v_loop_2 in J.LoopContext(V['letture'], J.Indefinito):
                     if ((J.attributo(v_loop_2, 'index0') != J.elemento(v_e_1, 0)) and (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) >= J.f_round(V['latenza'], 1))):
+                        J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
+            if (((J.elemento(v_e_1, 2) and (V['latenza'] >= 0)) and (not V['latenza_su_tasto'])) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05)):
+                v_u_1 = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|')
+                for v_t_2, v_loop_2 in J.LoopContext(V['letture'], J.Indefinito):
+                    if (((((((J.attributo(v_loop_2, 'index0') != J.elemento(v_e_1, 0)) and (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) > J.f_round(V['latenza'], 1))) and (J.f_round((V['ora'] - v_t_2), 1) <= 0.1)) and (J.f_length(J.leggi(v_u_1, 'u')) > 2)) and (J.elemento(J.leggi(v_u_1, 'u'), 2) == 'lettura')) and (J.elemento(J.leggi(v_u_1, 'u'), 0) == J.concat('0000', J.attributo(v_loop_2, 'index0')))) and (J.f_abs((J.f_float(J.elemento(J.leggi(v_u_1, 'u'), 1), 0) - v_t_2)) < 0.05)):
                         J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
             if ((V['latenza'] >= 0) and (not V['latenza_su_tasto'])):
                 for v_f_2, v_loop_2 in J.LoopContext(J.elemento(V['in_viaggio'], slice((J.attributo(v_loop_1, 'index0') + 1), None, None)), J.Indefinito):
@@ -958,16 +964,4 @@ def m0401(c, V):
     # {{ qc1_zero_all_inizio != '' }}
     _o = []
     _o.append(J.testo((V['qc1_zero_all_inizio'] != '')))
-    return ''.join(_o)
-
-
-def m0402(c, V):
-    # {%- set fonte = trigger.to_state.state.split('|')[2] -%} {%- set inquinanti = is_state(...
-    v_fonte = v_inquinanti = v_umidita = v_avvio = J.MANCANTE
-    _o = []
-    v_fonte = J.elemento(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), '|'), 2)
-    v_inquinanti = (c.is_state(c.N('binary_sensor.vmc_master_spia_co2_o_voc'), 'on') and c.is_state(c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), 'on'))
-    v_umidita = (c.is_state(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia'), 'on') and c.is_state(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), 'on'))
-    v_avvio = (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_spia_co2_o_voc')), 'last_changed'), 0) if J.leggi(v_inquinanti, 'inquinanti') else (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia')), 'last_changed'), 0) if J.leggi(v_umidita, 'umidita') else 0))
-    _o.append(J.testo((((((V['codice'] == '00000') and (V['allerta_scelta'] == '')) and (J.leggi(v_avvio, 'avvio') > 0)) and (J.f_round((J.f_round(J.leggi(v_avvio, 'avvio'), 1) - V['ts_scelta']), 1) == 0)) and ((J.leggi(v_fonte, 'fonte') == 'lettura') or ((J.leggi(v_fonte, 'fonte') == 'scheda') and ((J.leggi(v_avvio, 'avvio') - J.as_timestamp(J.attributo(J.attributo(V['trigger'], 'to_state'), 'last_changed'), 0)) >= 0.05))))))
     return ''.join(_o)

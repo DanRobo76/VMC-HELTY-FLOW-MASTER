@@ -9,6 +9,18 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
+def m0402(c, V):
+    # {%- set fonte = trigger.to_state.state.split('|')[2] -%} {%- set inquinanti = is_state(...
+    v_fonte = v_inquinanti = v_umidita = v_avvio = J.MANCANTE
+    _o = []
+    v_fonte = J.elemento(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), '|'), 2)
+    v_inquinanti = (c.is_state(c.N('binary_sensor.vmc_master_spia_co2_o_voc'), 'on') and c.is_state(c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), 'on'))
+    v_umidita = (c.is_state(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia'), 'on') and c.is_state(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), 'on'))
+    v_avvio = (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_spia_co2_o_voc')), 'last_changed'), 0) if J.leggi(v_inquinanti, 'inquinanti') else (J.as_timestamp(J.attributo(c.oggetto(c.N('binary_sensor.vmc_master_umidita_verifica_soglia_valore_spia')), 'last_changed'), 0) if J.leggi(v_umidita, 'umidita') else 0))
+    _o.append(J.testo((((((V['codice'] == '00000') and (V['allerta_scelta'] == '')) and (J.leggi(v_avvio, 'avvio') > 0)) and (J.f_round((J.f_round(J.leggi(v_avvio, 'avvio'), 1) - V['ts_scelta']), 1) == 0)) and ((J.leggi(v_fonte, 'fonte') == 'lettura') or ((J.leggi(v_fonte, 'fonte') == 'scheda') and ((J.leggi(v_avvio, 'avvio') - J.as_timestamp(J.attributo(J.attributo(V['trigger'], 'to_state'), 'last_changed'), 0)) >= 0.05))))))
+    return ''.join(_o)
+
+
 def m0403(c, V):
     # {%- set fh = states.input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_pe...
     v_fh = v_fc = J.MANCANTE

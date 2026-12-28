@@ -9,6 +9,27 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
+def m0392(c, V):
+    # {{ ['input_boolean.vmc_master_spia_velocita_0_congelamento', 'input_boolean.vmc_master_...
+    _o = []
+    _o.append(J.testo(J.f_join(J.f_reject([c.N('input_boolean.vmc_master_spia_velocita_0_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_1_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_2_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_3_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_4_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_notturna_congelamento'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_congelamento')], c.test('eq'), J.concat(c.N('input_boolean.vmc_master_spia_velocita_'), V['qc1_scelta_prima_dello_zero'], '_congelamento')), ',')))
+    return ''.join(_o)
+
+
+def m0393(c, V):
+    # {{ qc1_scelta_prima_dello_zero != '' and allerta_scelta == 'congelamento' }}
+    _o = []
+    _o.append(J.testo(((V['qc1_scelta_prima_dello_zero'] != '') and (V['allerta_scelta'] == 'congelamento'))))
+    return ''.join(_o)
+
+
+def m0394(c, V):
+    # {{ 'input_boolean.vmc_master_spia_velocita_' ~ qc1_scelta_prima_dello_zero ~ '_un_solo_...
+    _o = []
+    _o.append(J.testo(J.concat(c.N('input_boolean.vmc_master_spia_velocita_'), V['qc1_scelta_prima_dello_zero'], '_un_solo_avvio')))
+    return ''.join(_o)
+
+
 def m0395(c, V):
     # {{ ['input_boolean.vmc_master_spia_velocita_0_un_solo_avvio', 'input_boolean.vmc_master...
     _o = []
