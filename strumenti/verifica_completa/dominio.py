@@ -157,6 +157,14 @@ def _T4():
 
 CLASSI.update(_T4().CLASSI)             # quattro scelte di fila a campioni (26-12-2026): dominio_t4.py, casi di classe 'T'      # classe nuova -> classe madre (i casi hanno classe = la madre)
 
+
+def _C01():
+    import dominio_c01
+    return dominio_c01
+
+
+CLASSI.update(_C01().CLASSI)            # due scelte con la prima a ogni 0,1 s (28-12-2026): dominio_c01.py, casi di classe 'C'
+
 GRUPPI_B = [['CONG', 'DELTA', 'PDR'], ['CO2'], ['VOC'], ['UMID']]   # sensori indipendenti nel simulatore
 
 
@@ -212,6 +220,8 @@ def conta(classe):
         return _T().conta()
     if classe in _T4().CLASSI:
         return _T4().conta(classe)
+    if classe in _C01().CLASSI:
+        return _C01().conta(classe)
     if classe in _CONTI_PROPOSTI:
         if _CONTI_PROPOSTI[classe] is not None:
             return _CONTI_PROPOSTI[classe]()
@@ -272,6 +282,8 @@ def indice(id_caso, classe=None):
         return _T().indice(id_caso)
     if id_caso.startswith('C|'):
         return _C().indice(id_caso)
+    if id_caso.startswith('C01|'):
+        return _C01().indice(id_caso)
     p = id_caso.split('|')
     if p[0] == 'P':
         return P.indice(id_caso)
@@ -314,6 +326,8 @@ def caso_da_id(id_caso, classe=None):
         return _T().caso_da_id(id_caso)
     if id_caso.startswith('T4|'):
         return _T4().caso_da_id(id_caso)
+    if id_caso.startswith('C01|'):
+        return _C01().caso_da_id(id_caso)
     if id_caso.startswith('P|'):
         return P.caso_da_id(id_caso)
     if id_caso.startswith('C|'):
@@ -371,6 +385,9 @@ def elenca(classe, da=0, a=None):
         return
     if classe in _T4().CLASSI:
         yield from _T4().elenca(classe, da, a)
+        return
+    if classe in _C01().CLASSI:
+        yield from _C01().elenca(classe, da, a)
         return
     if classe != 'A':
         raise NotImplementedError(f'classe {classe} non ancora elencabile')

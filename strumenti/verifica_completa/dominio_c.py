@@ -203,7 +203,10 @@ def _id(A, s0, L, f1, c1, t1, f2, c2, t2):
 
 
 def tratto_di(caso_):
-    """Tratto del caso: 'C' (giro 6), 'CV' (una velocita' delle scelte fuori da VEL) o 'CS' (s0 fuori da S0)."""
+    """Tratto del caso: 'C' (giro 6), 'CV' (una velocita' delle scelte fuori da VEL) o 'CS' (s0 fuori da S0); i casi
+    di dominio_c01.py (prima scelta a ogni 0,1 s) portano il loro tratto 'C01'."""
+    if caso_.get('tratto'):
+        return caso_['tratto']
     if caso_['s0'] not in S0:
         return 'CS'
     if caso_['c'] not in VEL or caso_['c2'] not in VEL:
