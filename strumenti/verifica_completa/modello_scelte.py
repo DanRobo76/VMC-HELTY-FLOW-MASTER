@@ -725,7 +725,19 @@ SCELTE = {
                '28.95:1) e gli stessi comandi fino alla decisione: valgono le due (A27 N.B. «... ANCORA IN VIAGGIO '
                '(ANCHE PARTITO DOPO LA SCELTA, MA PRIMA CHE HOME ASSISTANT LA LEGGA)»). Prima solo con il tempo non '
                'noto (modello_c._tasti_in_viaggio): 220 casi e gemelli della famiglia F2 e 8 del Rimando della '
-               'Velocita\' 6 sbagliati',
+               'Velocita\' 6 sbagliati.'
+               ' Estensione del giro «quattro scelte» Q6 (28-12-2026, rapporto Q6a domanda G12-S3, opzione A decisa '
+               'dal coordinatore come conseguenza di QC13 B e della regola del giro 12; non e\' una domanda nuova): con '
+               'il tempo di risposta noto a Home Assistant misurato su una scelta dall\'App uguale al riavvio (quindi '
+               'troppo corto), il vero arrivo del tasto, letto dopo che la velocita\' della scelta dall\'App e\' stata '
+               'riletta almeno quel tempo piu\' 1 secondo dopo l\'invio del tasto, puo\' valere come scelta nuova '
+               '(per il Registro il tasto era gia\' eseguito, regola S4-2 come Q5A-9; modello_c.arrivi_tasto_latenza, '
+               'funzione _riletta_dopo_il_tasto). Le due letture uguali: '
+               'T4|CO2|s3|a2|L3.7|press|0|24.0|press|1|35.5|card_u|1|36.6|press|0|37.9 (atteso prima [0]) e '
+               'X|CO2|s3|a2|L1.2|press|0|24.0|card_u|1|36.6|press|0|37.9|press|1|40.3 (atteso [1]) hanno le stesse '
+               'letture (26.0:0 36.0:1 38.0:0 41.0:1) e gli stessi comandi (34.0:1 riavvio, 36.6:1 tasto): valgono le '
+               'due. Prima solo con il tasto mandato almeno quel tempo prima della lettura della scelta dall\'App: 9 '
+               'casi s3lat sbagliati',
         opzioni={'A': 'la scelta dall\'App conta sempre (A27 N.B. «CONTA DAL MOMENTO IN CUI E\' SCELTA»)',
                  'B': 'puo\' andare persa, come la stessa velocita\' di un comando dell\'automazione ancora in viaggio '
                       '(Home Assistant la prende per l\'arrivo del tasto); allora il vero arrivo del tasto, letto dopo, '

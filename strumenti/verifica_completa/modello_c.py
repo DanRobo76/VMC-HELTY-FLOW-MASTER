@@ -474,13 +474,34 @@ def arrivi_tasto_latenza(caso, F, scelte, i):
         if src_k != 'card_u' or c_k == c or t_k > t_c + EPS:
             continue
         e = F.esecuzione_tasto(t_k, c_k)
-        if e is None or e <= t_vis + EPS or t_vis - t_k < lam - EPS or F.vel_a(e, prima=True) == c_k:
+        if e is None or e <= t_vis + EPS or F.vel_a(e, prima=True) == c_k:
+            continue
+        if t_vis - t_k < lam - EPS and not _riletta_dopo_il_tasto(F, t_k, t_vis, e, lam):
+            # Quattro scelte Q6 (G12-S3, decisa dal coordinatore: opzione A, regola del giro 12): anche con la scelta
+            # dall'App letta meno di quel tempo dopo l'invio del tasto, se la sua velocita' e' riletta almeno quel tempo
+            # piu' 1 secondo dopo l'invio, prima del vero arrivo (regola S4-2 del Registro: per Home Assistant il tasto
+            # era gia' eseguito). PRIMA solo con il tasto mandato da almeno quel tempo alla lettura della scelta
             continue
         r = F.lettura(e, c_k)
         if r is None or r - t_k < lam + 1.0 - EPS:
             continue
         out.append((k, e))
     return out
+
+
+def _riletta_dopo_il_tasto(F, t_k, t_vis, e, lam):
+    """Quattro scelte Q6 (G12-S3, opzione A decisa dal coordinatore il 28-12-2026, regola del giro 12): la velocita'
+    letta a t_vis (la scelta dall'App) e' riletta da una lettura certa (ogni secondo dopo un comando dell'automazione)
+    almeno il tempo di risposta noto a Home Assistant (lam) piu' 1 secondo dopo l'invio del tasto mandato a t_k, prima
+    della sua esecuzione e (e senza cambi letti in mezzo). Per il Registro Comandi e Scelte (variabile «spiegata», regola
+    S4-2 con la rilettura almeno il tempo piu' 1 secondo dopo l'invio, Q5A-9) il tasto era gia' eseguito: il suo vero
+    arrivo, letto dopo, e' una scelta nuova. Le due letture uguali: T4|CO2|s3|a2|L3.7|press|0|24.0|press|1|35.5|card_u|
+    1|36.6|press|0|37.9 (tempo 2,0 misurato sulla Velocita' 1 dall'App uguale al riavvio, vero 3,7; arrivo del tasto 1
+    letto a 41,0) e X|CO2|s3|a2|L1.2|press|0|24.0|card_u|1|36.6|press|0|37.9|press|1|40.3 (Velocita' 1 dall'App vera):
+    stesse letture e stessi comandi, valgono le due."""
+    return any(x - t_k >= lam + 1.0 - EPS and t_vis - EPS <= x < e - EPS
+               and not any(t_vis + EPS < tr <= x + EPS for tr, _ in F.raw)
+               for x in F.letture_veloci())
 
 
 def qc11(caso, F, t_c, c):
