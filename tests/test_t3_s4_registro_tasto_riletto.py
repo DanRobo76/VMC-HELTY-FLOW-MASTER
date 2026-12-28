@@ -46,9 +46,18 @@ async def test_rilievo_velocita_del_tasto_letta_dopo_la_rilettura(hass: HomeAssi
 
 
 async def test_rilievo_rilettura_una_sola(hass: HomeAssistant, freezer) -> None:
-    """Basta una rilettura almeno 4 s dopo l'invio (a 11,0) e la lettura almeno 5 s dopo (a 12,5)."""
-    dopo = _sequenza(hass, freezer, [*PRIMA, ("lettura", 11.0, 1), ("lettura", 12.5, 3)])
+    """Basta una rilettura almeno 5 s dopo l'invio (a 12,0) e la lettura almeno 5 s dopo (a 12,5). Quattro scelte Q5
+    (Q5A-9, Foglio A27 N.B.): la rilettura deve essere almeno il tempo più 1 secondo dopo l'invio, come la lettura (il
+    tempo può essere misurato troppo corto); prima bastava il tempo (rilettura a 11,0)."""
+    dopo = _sequenza(hass, freezer, [*PRIMA, ("lettura", 12.0, 1), ("lettura", 12.5, 3)])
     assert dopo[-1][SCELTA] == f"00003|{I + 12.5}|lettura"
+
+
+async def test_controllo_rilettura_al_tempo(hass: HomeAssistant, freezer) -> None:
+    """Quattro scelte Q5 (Q5A-9): riletta solo il tempo dopo l'invio (a 11,0): il tasto può arrivare dopo, la lettura a
+    12,5 è il suo arrivo."""
+    dopo = _sequenza(hass, freezer, [*PRIMA, ("lettura", 11.0, 1), ("lettura", 12.5, 3)])
+    assert dopo[-1][SCELTA] == f"00003|{I + 7.0}|scheda"
 
 
 async def test_controllo_senza_rilettura(hass: HomeAssistant, freezer) -> None:

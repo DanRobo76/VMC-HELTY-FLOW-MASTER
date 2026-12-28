@@ -95,14 +95,9 @@ async def test_rilievo_velocita_1_cambiata(hass: HomeAssistant, nome: str, stati
 
 
 @pytest.mark.parametrize(("nome", "stati"), [
-    # C2: il tasto 6 mandato almeno il tempo della VMC prima della lettura (29,5: 4,5 s): la VMC lo aveva già eseguito e
-    # la lettura della Velocità 1 è dopo di lui, come prima
-    ("tasto eseguito prima della lettura", {**CASO_2, VIAGGIO: f"4.0|6@{I + 29.5}|1@{I + 35.0}"}),
     # C2: un comando dell'automazione della Velocità 1 dopo il tasto 6 (riavvio a 31,0): la VMC torna a 1 prima della
     # scelta
     ("comando della Velocità 1 dopo il tasto", {**CASO_2, COMANDI: _comandi(31.0)}),
-    # C2: tempo della VMC non noto: come prima
-    ("tempo non noto", {**CASO_2, VIAGGIO: f"6@{I + 30.4}|1@{I + 35.0}"}),
     # C3: VMC riletta a Velocità 1 prima che il tasto possa essere arrivato (38,0: 2,7 s dopo l'invio)
     ("rilettura prima dell'arrivo", {**CASO_3, VENTOLA: (_ventola(1), I + 38.0)}),
     # C3: comando dell'automazione della Velocità 1 dopo il tasto 6 (40,0)
@@ -116,6 +111,22 @@ async def test_controllo_memoria(hass: HomeAssistant, nome: str, stati: dict) ->
     assert not _qc6(hass, stati), nome
 
 
+@pytest.mark.parametrize(("nome", "stati"), [
+    # C2: il tasto 6 mandato almeno il tempo della VMC prima della lettura (29,5: 4,5 s): la VMC lo aveva già eseguito e
+    # la regola C2 non vale
+    ("tasto eseguito prima della lettura", {**CASO_2, VIAGGIO: f"4.0|6@{I + 29.5}|1@{I + 35.0}"}),
+    # C2: tempo della VMC non noto: la regola C2 non vale
+    ("tempo non noto", {**CASO_2, VIAGGIO: f"6@{I + 30.4}|1@{I + 35.0}"}),
+])
+async def test_controllo_q5a_12(hass: HomeAssistant, nome: str, stati: dict) -> None:
+    """Quattro scelte Q5 (Q5A-12, Foglio E6 «CON LA VMC A UN'ALTRA VELOCITA' O FERMA LA VELOCITA' 1 E' UNA VELOCITA'
+    CAMBIATA»): senza la regola C2 la Velocità 1 è cambiata lo stesso, perché la sua lettura (34,0) viene dopo la
+    lettura della Velocità 6 (29,0) e 16 s dopo l'ultimo comando 1 dell'automazione (18,0): nessun comando la porta, e il
+    tasto 1 dopo di lei (35,0) non cambia nulla. Prima del giro Q5 questi controlli davano False («come prima») solo
+    perché il ciclo delle letture dopo il comando 1 valeva entro 13 s."""
+    assert _qc6(hass, stati), nome
+
+
 async def test_rilievo_fine_allerta_prima_della_memoria(hass: HomeAssistant, freezer) -> None:
     """Copia gemella ``velocita_1_cambiata_non_memorizzata``: fine allerta (rientro a 42,0) con la Velocità 1 letta da
     8 s, caso C2 (su e2b5fa7 False: la VMC si fermava)."""
@@ -126,4 +137,7 @@ async def test_rilievo_fine_allerta_prima_della_memoria(hass: HomeAssistant, fre
              "input_number.vmc_master_attesa_inquinanti_memoria": "8"}
     freezer.move_to(datetime.fromtimestamp(I + 42.0, timezone.utc))
     assert _qc6(hass, stati, "velocita_1_cambiata_non_memorizzata")
-    assert not _qc6(hass, {VIAGGIO: f"4.0|6@{I + 29.5}|1@{I + 35.0}"}, "velocita_1_cambiata_non_memorizzata")
+    # quattro scelte Q5 (Q5A-12): con il tasto 6 eseguito prima della lettura la Velocità 1 è cambiata lo stesso (letta
+    # dopo la Velocità 6, 16 s dopo l'ultimo comando 1); non lo è con il comando 1 dell'automazione dopo il tasto (31,0)
+    assert _qc6(hass, {VIAGGIO: f"4.0|6@{I + 29.5}|1@{I + 35.0}"}, "velocita_1_cambiata_non_memorizzata")
+    assert not _qc6(hass, {COMANDI: _comandi(31.0)}, "velocita_1_cambiata_non_memorizzata")

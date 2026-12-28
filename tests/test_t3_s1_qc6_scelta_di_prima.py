@@ -82,11 +82,8 @@ async def test_rilievo_memoria_velocita_1_cambiata(hass: HomeAssistant, nome: st
     ("senza scelta di prima", {PRIMA: ""}),
     # la scelta di prima è una lettura (la VMC era letta a quella velocità): conta già l'ultimo passaggio letto
     ("scelta di prima letta", {PRIMA: f"00000|{I + 33.15}|lettura"}),
-    # tasto 0 letto dopo il suo invio e poi la Velocità 1 letta prima della scelta (VMC già a 1, riavvio a 20,0): le
-    # letture bastano
-    ("tasto letto", {"input_text.vmc_master_ultime_letture_velocita": _l(34.0, 36.0),
-                     "input_text.vmc_master_ultimi_comandi_automazione": "|".join(
-                         ["0.0", str(I + 20.0)] + ["0.0"] * 7 + [str(I + 20.0)] + ["0.0"] * 6)}),
+    # quattro scelte Q5 (Q5A-12): il controllo «tasto letto» (tasto 0 letto a 34,0, Velocità 1 letta a 36,0, riavvio a
+    # 20,0) ora dà True ed è in test_controllo_q5a_12: le letture bastano e dicono velocità cambiata
     # tasto prima dell'avvio degli Inquinanti: non conta
     ("prima dell'avvio", {PRIMA: f"00000|{I + 17.0}|scheda"}),
     # comando dell'automazione della Velocità 1 (riavvio) mandato dopo il tasto: la VMC è tornata a 1 prima della scelta
@@ -95,6 +92,16 @@ async def test_rilievo_memoria_velocita_1_cambiata(hass: HomeAssistant, nome: st
 ])
 async def test_controllo_memoria(hass: HomeAssistant, nome: str, modifica: dict) -> None:
     assert not _qc6(hass, {**CASO_4, **modifica}), nome
+
+
+async def test_controllo_q5a_12(hass: HomeAssistant) -> None:
+    """Quattro scelte Q5 (Q5A-12, Foglio E6 «CON LA VMC A UN'ALTRA VELOCITA' O FERMA LA VELOCITA' 1 E' UNA VELOCITA'
+    CAMBIATA»): tasto 0 letto a 34,0, Velocità 1 letta a 36,0, 16 s dopo il riavvio (20,0): nessun comando la porta, è
+    una scelta con la VMC ferma e il tasto 1 dopo di lei non cambia nulla (prima del giro Q5 False solo perché il ciclo
+    delle letture dopo il comando 1 valeva entro 13 s)."""
+    assert _qc6(hass, {**CASO_4, "input_text.vmc_master_ultime_letture_velocita": _l(34.0, 36.0),
+                       "input_text.vmc_master_ultimi_comandi_automazione": "|".join(
+                           ["0.0", str(I + 20.0)] + ["0.0"] * 7 + [str(I + 20.0)] + ["0.0"] * 6)})
 
 
 async def test_rilievo_fine_allerta_prima_della_memoria(hass: HomeAssistant, freezer) -> None:

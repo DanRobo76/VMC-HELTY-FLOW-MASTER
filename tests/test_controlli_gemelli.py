@@ -656,7 +656,11 @@ CLASSE_A = {
     # quattro scelte Q2 (D3, Foglio A27 N.B. «... CONTA DAL MOMENTO IN CUI E' SCELTA, ANCHE SE HOME ASSISTANT LA LEGGE
     # DOPO»): 79 -> 80, nella sola copia Velocità 0 la variabile «attesa_nuova_velocita_0» ha in più il riavvio contato
     # dalla rilettura allo scadere dopo l'esecuzione di un tasto mai letto (e il tasto eseguito dopo la lettura, Q4B-1)
-    "[ramo d'azione] Spia Velocità X CO2/VOC": 80,
+    # quattro scelte Q5 (Q5A-5 e Q5A-11, Foglio QC10 A ed E6 «... VALE COME SCELTA ANCHE SE HOME ASSISTANT NON L'HA
+    # LETTO»): 80 -> 82, nella sola copia Velocità 0 la variabile «attesa_nuova_velocita_0» ha in più il primo tasto
+    # della Velocità 0 ancora in viaggio da cui si conta il riavvio (``c`` e ``z``) e il ramo -1 del tasto di un'altra
+    # velocità premuto nell'attesa dopo lo scadere
+    "[ramo d'azione] Spia Velocità X CO2/VOC": 82,
     # 10.3.12 (A1-R1): +1 nel Congelamento e 1 nel Δ Temp., la scelta segnata per l'allerta dal Rimando della Scelta
     # («['0000<codice>', '<allerta>']») nei trigger di memoria: manca solo nella copia della velocità dell'allerta
     # (Velocità 0 nel Congelamento, Velocità 1 nel Δ, Foglio C6/D6), che l'allerta non memorizza come scelta

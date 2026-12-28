@@ -36,8 +36,10 @@ async def test_rilievo_copia_arrivata_dopo_la_scelta(hass: HomeAssistant, freeze
     assert dopo[3][IN_VIAGGIO] == "2.0t"
     assert dopo[4][IN_VIAGGIO] == f"2.0t|0@{INIZIO + 50.0}"
     assert _scelta(dopo[-1][SCELTA]) == ("00001", "lettura")
-    # la misura sulla copia (un comando dell'automazione) toglie la «t»
-    assert dopo[-1][IN_VIAGGIO].split("|")[0] == "4.0"
+    # quattro scelte Q5 (Q5A-7, Foglio A27 N.B. «... PUO' ESSERE PRESA PER L'ARRIVO DI QUEL COMANDO»): la Velocità 1
+    # letta fra l'invio della copia (50,0) e la lettura della Velocità 0 (54,0) dice che quella lettura può essere una
+    # scelta dall'App uguale alla copia: il tempo non si misura e la «t» resta; prima la misura dava 4,0
+    assert dopo[-1][IN_VIAGGIO].split("|")[0] == "2.0t"
 
 
 @pytest.mark.parametrize(("nome", "eventi", "latenza", "attesa"), [

@@ -1046,6 +1046,25 @@ def _prevedi(caso, F, fino_al_cambio):
             dip[k] = {i}
             opz[k] = opz[k] + [(e, 'press', scelte[k][2], True, 'RC_arrivo_tasto', None, ph, S.lettura('QC13', 'B'))
                                for ph in fasi(caso, e)]
+            # Quattro scelte Q5 (Q5A-10): il vero arrivo del tasto vale come una scelta dall'App fatta in quell'istante
+            # (D1) anche per QC7: con un altro tasto j premuto a meno di 5 s, senza letture in mezzo e con l'arrivo letto
+            # dopo il tasto j (_qc7_coppia, come per una scelta dall'App vera), l'ordine non si vede e vale anche
+            # dall'altra parte del tasto j (Foglio 25-12 A27 N.B. «SE UN TASTO DELLA FINESTRA TELECOMANDO E UNA
+            # VELOCITA' SCELTA DALL'APP ... ARRIVANO A MENO DI 5 SECONDI L'UNO DALL'ALTRA, SENZA CHE HOME ASSISTANT LEGGA
+            # LA VELOCITA' FRA I DUE, ... PUO' RESTARE L'UNO O L'ALTRA», QC7 = C). Gemello con le stesse letture:
+            # X|CO2|s3|a2|L3.7|press|0|24.0|press|6|27.4|press|0|29.0|card_u|1|32.7 (Velocita' 0 dall'App vera alle
+            # 29,0, attesi 0 e 1). PRIMA l'arrivo valeva solo al suo istante e
+            # T4|CO2|s3|a2|L3.7|press|0|24.0|card_u|0|25.3|press|6|27.4|card_u|1|32.7 ammetteva solo 1.
+            s2 = list(scelte)
+            s2[k] = (e, 'press', scelte[k][2])
+            for j, (t_j, src_j, _c) in enumerate(scelte):
+                if j == k or src_j != 'card_u' or _qc7_coppia(caso, F, s2, k, j) is None:
+                    continue
+                dopo = e < t_j
+                te7 = t_j + (1e-3 if dopo else -1e-3)
+                opz[k] = opz[k] + [(te7, 'press', scelte[k][2], True, 'RC_arrivo_tasto', None, ph,
+                                    S.lettura('QC7', 'B', 'C') if dopo else S.lettura('QC7', 'C'))
+                                   for ph in fasi(caso, t_j)]
     # Quattro scelte Q2 (Q4B-3): con il tempo di risposta della VMC noto a Home Assistant piu' corto di quello vero, il
     # vero arrivo del tasto k in viaggio alla lettura della scelta dall'App i puo' valere come una scelta nuova dall'App
     # (arrivi_tasto_latenza; non distingue: valgono le due). Prima il tasto contava solo al suo istante
