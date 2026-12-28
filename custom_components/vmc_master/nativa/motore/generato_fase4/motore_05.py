@@ -15,19 +15,36 @@ from . import modelli as M
 from .motore_01 import (
     k0084, k0169, k0170, k0175, k0176, k0180, k0181, k0185, k0186, k0199,
     k0200, k0203, k0204, k0205, k0206, k0210, k0211, k0213, k0214, k0216,
-    k0217, k0219, k0220, k0224, k0225, k0230, k0231, k0248, k0251, k0254,
-    k0257, k0262, k0265, k0268, k0290, k0291, k0515, k0516, k0517, k0518,
-    k0521, k0522, k0523, k0524, k0527, k0530, k0531, k0532, k0533, k0534,
-    k0535, k0536, k0537, k0538, k0539, k0540, k0541, k0542, k0543, k0544,
-    k0545, k0546, k0547, k0548, k0549, k0550, k0551, k0552, k0553, k0554,
-    k0555, k0556, k0557, k0558, k0559, k0561, k0562, k0563, k0564, k0565,
-    k0566, k0567, k0568, k0570, k0572, k0574, k0576, k0578, k0580, k0581,
-    k0583, k0584, k0585, k0586, k0591, k0592, k0593, k0596, k0598, k0600,
-    k0601, k0602, k0603, k0606, k0609, k0612, k0615, k0618, k0621, k0624,
+    k0217, k0219, k0220, k0224, k0225, k0230, k0231, k0244, k0248, k0251,
+    k0254, k0257, k0262, k0265, k0268, k0290, k0291, k0515, k0516, k0517,
+    k0518, k0521, k0522, k0523, k0524, k0527, k0530, k0531, k0532, k0533,
+    k0534, k0535, k0536, k0537, k0538, k0539, k0540, k0541, k0542, k0543,
+    k0544, k0545, k0546, k0547, k0548, k0549, k0550, k0551, k0552, k0553,
+    k0554, k0555, k0556, k0557, k0558, k0559, k0561, k0562, k0563, k0564,
+    k0565, k0566, k0567, k0568, k0570, k0572, k0574, k0576, k0578, k0580,
+    k0581, k0583, k0584, k0585, k0586, k0591, k0592, k0593, k0596, k0598,
+    k0600, k0601, k0602, k0603, k0606, k0609, k0612, k0615, k0618, k0621,
+    k0624,
 )
 from .motore_06 import (
-    s1203, s1204, s1205, s1207, s1208, s1209, s1218,
+    s1202, s1203, s1204, s1205, s1207, s1208, s1209, s1218,
 )
+
+
+async def s0944(r):
+    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 1 > 0 choose 0
+    c, V = r.c, r.V
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0377)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.verifica()
+    await r.ripeti_finche(s0945, (k0203, ))
+    r.verifica()
+    if r.prova((k0204, )):
+        await r.sotto(s0947)
+    else:
+        await r.sotto(s0948)
+    r.verifica()
+    if r.prova((k0244, )):
+        await r.sotto(s0949)
 
 
 async def s0945(r):
@@ -1517,7 +1534,7 @@ async def s1106(r):
 async def s1107(r):
     # automazione Automazione VMC Master > 11 choose 138
     c, V = r.c, r.V
-    r.variabili({'qc6_velocita_1_cambiata': Modello(M.m0887)}, alias="Punto QC6 (variabile «qc6» delle variabili dell'automazione, prima delle azioni: si sceglie lì, in un posto solo, anche per la fine degli Inquinanti; scelta A, proposta): Inquinanti partiti da Velocità 0, ultima scelta del Registro Comandi e Scelte = Velocità 1, fatta dopo l'avvio degli Inquinanti con la VMC a un'altra velocità o ferma (l'ultimo passaggio letto o l'ultimo comando dell'automazione prima della scelta non è la Velocità 1: per esempio un'altra velocità scelta, memorizzata o no, o la Velocità 0 prima del riavvio; o una velocità scelta dall'utente letta fra la scelta della Velocità 1 e il suo passaggio, per esempio un tasto premuto subito prima e ancora in viaggio, che la VMC esegue prima della Velocità 1; o un tasto della finestra Telecomando di un'altra velocità premuto dopo l'ultimo passaggio letto e prima della Velocità 1 e mai letto, perché la VMC esegue i due tasti fra due letture, anche quando resta solo come scelta di prima del Registro Comandi e Scelte, per esempio annotato nello stesso decimo della lettura della Velocità 1 o eseguito dopo il riavvio senza essere letto (conta l'ultimo tasto premuto, anche non ancora eseguito); o un tasto di un'altra velocità mandato prima della lettura della Velocità 1 da meno del tempo impiegato dalla VMC e mai letto (la VMC lo esegue dopo quella lettura e prima della Velocità 1 scelta); o, con l'ultima scelta un tasto di un'altra velocità mai letto (anche il tasto premuto di nuovo con la velocità dell'ultima scelta letta, ancora in viaggio) e la Velocità 1 scelta dall'App o dal telecomando della VMC letta prima del suo arrivo, la VMC riletta a Velocità 1 quando il tasto è già arrivato (la Velocità 1 è scelta di nuovo dopo il tasto); o una velocità scelta dall'utente e letta mentre il comando d'avvio della Velocità 1 era in viaggio, che l'ha cancellata prima della scelta della Velocità 1) -> è una velocità cambiata: viene memorizzata e mantenuta anche a fine allerta (una velocità letta non è portata da un comando dell'automazione della stessa velocità mandato dopo la lettura se quel comando ripete l'ultima scelta dell'utente, come il Rimando della Scelta: non è una decisione dell'automazione); l'eccezione «non cambia nulla» vale solo con la VMC già a Velocità 1 (anche con il comando di avvio degli Inquinanti ancora in viaggio; la Velocità 0 letta nello stesso istante del comando d'avvio, o letta dopo con la Velocità 1 scelta nello stesso istante dell'avvio, è la velocità allo scadere dell'attesa dell'avvio, per esempio un tasto premuto prima dello scadere ed eseguito da una VMC lenta, non un'altra velocità: una velocità scelta dopo lo scadere conta dopo l'avvio, e il comando d'avvio della Velocità 1 è l'ultimo passaggio prima della scelta anche se poi il Registro segna una sua ripetizione, per esempio la Velocità 1 rimandata dal Rimando della Scelta dopo l'arrivo del tasto, o un altro comando della Velocità 1 mandato dopo la scelta (la memoria degli 8 secondi, il Δ Temp., il ripristino di fine allerta, la ripresa degli Inquinanti), se la prima velocità letta dopo l'avvio è la Velocità 1: così anche la memoria della ripresa dopo un'allerta sopra vede la scelta come la prima memoria [Foglio Logiche A27 N.B., C6/D6]). Con «qc6» = 'B' la Velocità 1 torna alla memoria dell'avvio da 0 (a fine allerta Velocità 0) [Foglio Logiche E6, E7 NOTA 1]")
+    r.variabili({'qc6_velocita_1_cambiata': Modello(M.m0887)}, alias="Punto QC6 (variabile «qc6» delle variabili dell'automazione, prima delle azioni: si sceglie lì, in un posto solo, anche per la fine degli Inquinanti; scelta A, proposta): Inquinanti partiti da Velocità 0, ultima scelta del Registro Comandi e Scelte = Velocità 1, fatta dopo l'avvio degli Inquinanti con la VMC a un'altra velocità o ferma (l'ultimo passaggio letto o l'ultimo comando dell'automazione prima della scelta non è la Velocità 1: per esempio un'altra velocità scelta, memorizzata o no, o la Velocità 0 prima del riavvio; o una velocità scelta dall'utente letta fra la scelta della Velocità 1 e il suo passaggio, per esempio un tasto premuto subito prima e ancora in viaggio, che la VMC esegue prima della Velocità 1; o un tasto della finestra Telecomando di un'altra velocità premuto dopo l'ultimo passaggio letto e prima della Velocità 1 e mai letto, perché la VMC esegue i due tasti fra due letture, anche quando resta solo come scelta di prima del Registro Comandi e Scelte, per esempio annotato nello stesso decimo della lettura della Velocità 1 o eseguito dopo il riavvio senza essere letto (conta l'ultimo tasto premuto, anche non ancora eseguito; un comando dell'automazione della Velocità 1 annotato nello stesso decimo del tasto non lo supera se la VMC non è letta a Velocità 1 fra il comando e la scelta); o un tasto di un'altra velocità mandato prima della lettura della Velocità 1 da meno del tempo impiegato dalla VMC e mai letto (la VMC lo esegue dopo quella lettura e prima della Velocità 1 scelta); o, con l'ultima scelta un tasto di un'altra velocità mai letto (anche il tasto premuto di nuovo con la velocità dell'ultima scelta letta, ancora in viaggio) e la Velocità 1 scelta dall'App o dal telecomando della VMC letta prima del suo arrivo (anche letta nello stesso decimo del suo invio), la VMC riletta a Velocità 1 quando il tasto è già arrivato (la Velocità 1 è scelta di nuovo dopo il tasto); o una velocità scelta dall'utente e letta mentre il comando d'avvio della Velocità 1 era in viaggio, che l'ha cancellata prima della scelta della Velocità 1) -> è una velocità cambiata: viene memorizzata e mantenuta anche a fine allerta (una velocità letta non è portata da un comando dell'automazione della stessa velocità mandato dopo la lettura se quel comando ripete l'ultima scelta dell'utente, come il Rimando della Scelta: non è una decisione dell'automazione); l'eccezione «non cambia nulla» vale solo con la VMC già a Velocità 1 (anche con il comando di avvio degli Inquinanti ancora in viaggio; la Velocità 0 letta nello stesso istante del comando d'avvio, o letta dopo con la Velocità 1 scelta nello stesso istante dell'avvio, è la velocità allo scadere dell'attesa dell'avvio, per esempio un tasto premuto prima dello scadere ed eseguito da una VMC lenta, non un'altra velocità: una velocità scelta dopo lo scadere conta dopo l'avvio, e il comando d'avvio della Velocità 1 è l'ultimo passaggio prima della scelta anche se poi il Registro segna una sua ripetizione, per esempio la Velocità 1 rimandata dal Rimando della Scelta dopo l'arrivo del tasto, o un altro comando della Velocità 1 mandato dopo la scelta (la memoria degli 8 secondi, il Δ Temp., il ripristino di fine allerta, la ripresa degli Inquinanti), se la prima velocità letta dopo l'avvio è la Velocità 1: così anche la memoria della ripresa dopo un'allerta sopra vede la scelta come la prima memoria [Foglio Logiche A27 N.B., C6/D6]). Con «qc6» = 'B' la Velocità 1 torna alla memoria dell'avvio da 0 (a fine allerta Velocità 0) [Foglio Logiche E6, E7 NOTA 1]")
     r.verifica()
     if r.prova((k0562, )):
         await r.sotto(s1108)
@@ -2398,12 +2415,3 @@ async def s1201(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]}, alias='Spie PdR OFF')
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc')]})
-
-
-async def s1202(r):
-    # automazione Automazione VMC Master > 11 choose 145 > 4 choose 5 > 3 choose 1
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('binary_sensor.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_0_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_2_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_3_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_4_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_co2_o_voc')]}, alias='Spie Inquinanti OFF')
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio')]}, alias='Spie PdR OFF')
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_co2_o_voc')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})

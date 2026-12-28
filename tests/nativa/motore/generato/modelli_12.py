@@ -9,6 +9,70 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from custom_components.vmc_master.nativa.motore import jinja as J
 
 
+def m1259(c, V):
+    # {% set selected_mp = states('input_select.vmc_master_selected_media_player_entity') %} ...
+    v_selected_mp = v_valid_options = J.MANCANTE
+    _o = []
+    v_selected_mp = c.states(c.N('input_select.vmc_master_selected_media_player_entity'))
+    _o.append(' ')
+    v_valid_options = c.state_attr(c.N('input_select.vmc_master_selected_media_player_entity'), 'options')
+    _o.extend((' ', J.testo(((J.leggi(v_selected_mp, 'selected_mp') not in J.leggi(v_valid_options, 'valid_options')) or (J.leggi(v_selected_mp, 'selected_mp') in ['Aggiorna Elenco Media Player', '', 'sconosciuto', 'unknown', None, 'unavailable', 'Non disponibile'])))))
+    return ''.join(_o)
+
+
+def m1260(c, V):
+    # notify.mobile_app_{{ states('input_select.vmc_master_selected_notification_device') }}
+    _o = []
+    _o.extend(('notify.mobile_app_', J.testo(c.states(c.N('input_select.vmc_master_selected_notification_device')))))
+    return ''.join(_o)
+
+
+def m1261(c, V):
+    # VMC {{ states('sensor.vmc_master_nome_status') }}
+    _o = []
+    _o.extend(('VMC ', J.testo(c.states(c.N('sensor.vmc_master_nome_status')))))
+    return ''.join(_o)
+
+
+def m1262(c, V):
+    # Non Disponibile: {{ states('input_text.vmc_master_last_temp_external_entity') }} Impieg...
+    _o = []
+    _o.extend(('Non Disponibile: ', J.testo(c.states(c.N('input_text.vmc_master_last_temp_external_entity'))), '\nImpiegato per il rilevamento: ', J.testo((c.state_attr(c.N('sensor.vmc_master_temp_esterna_status'), 'friendly_name') or J.f_trim(J.concat((c.device_name(c.N('sensor.vmc_master_temp_esterna_status')) or ''), ' ', ((c.entity_name(c.N('sensor.vmc_master_temp_esterna_status')) or '') if J.t_defined(c.entity_name) else ''))))), '\nIn sostituzione si usa la sonda della VMC, senza Offset: ', J.testo(c.states(c.N('sensor.vmc_master_temp_esterna_status'))), ' °C\nData: ', J.testo(J.chiama(J.attributo(c.now(), 'strftime'), '%d-%m-%Y')), ' Ora: ', J.testo(J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M:%S'))))
+    return ''.join(_o)
+
+
+def m1263(c, V):
+    # {% set device = states('input_select.vmc_master_selected_notification_device') %} {% se...
+    v_device = v_invalid_device = J.MANCANTE
+    _o = []
+    v_device = c.states(c.N('input_select.vmc_master_selected_notification_device'))
+    _o.append(' ')
+    v_invalid_device = ['Aggiorna Elenco Dispositivi per Invio Notifica', '', 'sconosciuto', 'unknown', None, 'unavailable', 'Non disponibile']
+    _o.extend((' ', J.testo((J.leggi(v_device, 'device') not in J.leggi(v_invalid_device, 'invalid_device')))))
+    return ''.join(_o)
+
+
+def m1264(c, V):
+    # Non Disponibile: {{ states('input_text.vmc_master_last_temp_internal_entity') }} Impieg...
+    _o = []
+    _o.extend(('Non Disponibile: ', J.testo(c.states(c.N('input_text.vmc_master_last_temp_internal_entity'))), '\nImpiegato per il rilevamento: ', J.testo((c.state_attr(c.N('sensor.vmc_master_temp_interna_status'), 'friendly_name') or J.f_trim(J.concat((c.device_name(c.N('sensor.vmc_master_temp_interna_status')) or ''), ' ', ((c.entity_name(c.N('sensor.vmc_master_temp_interna_status')) or '') if J.t_defined(c.entity_name) else ''))))), '\nIn sostituzione si usa la sonda della VMC, senza Offset: ', J.testo(c.states(c.N('sensor.vmc_master_temp_interna_status'))), ' °C\nData: ', J.testo(J.chiama(J.attributo(c.now(), 'strftime'), '%d-%m-%Y')), ' Ora: ', J.testo(J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M:%S'))))
+    return ''.join(_o)
+
+
+def m1265(c, V):
+    # Non Disponibile: {{ states('input_text.vmc_master_last_humidity_external_entity') }} Im...
+    _o = []
+    _o.extend(('Non Disponibile: ', J.testo(c.states(c.N('input_text.vmc_master_last_humidity_external_entity'))), '\nImpiegato per il rilevamento: ', J.testo((c.state_attr(c.N('sensor.vmc_master_umidita_esterna_status'), 'friendly_name') or J.f_trim(J.concat((c.device_name(c.N('sensor.vmc_master_umidita_esterna_status')) or ''), ' ', ((c.entity_name(c.N('sensor.vmc_master_umidita_esterna_status')) or '') if J.t_defined(c.entity_name) else ''))))), '\nData: ', J.testo(J.chiama(J.attributo(c.now(), 'strftime'), '%d-%m-%Y')), ' Ora: ', J.testo(J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M:%S'))))
+    return ''.join(_o)
+
+
+def m1266(c, V):
+    # Non Disponibile: {{ states('input_text.vmc_master_last_humidity_internal_entity') }} Im...
+    _o = []
+    _o.extend(('Non Disponibile: ', J.testo(c.states(c.N('input_text.vmc_master_last_humidity_internal_entity'))), '\nImpiegato per il rilevamento: ', J.testo((c.state_attr(c.N('sensor.vmc_master_umidita_interna_status'), 'friendly_name') or J.f_trim(J.concat((c.device_name(c.N('sensor.vmc_master_umidita_interna_status')) or ''), ' ', ((c.entity_name(c.N('sensor.vmc_master_umidita_interna_status')) or '') if J.t_defined(c.entity_name) else ''))))), '\nIn sostituzione si usa la sonda della VMC, senza Offset: ', J.testo(c.states(c.N('sensor.vmc_master_umidita_interna_status'))), ' %\nData: ', J.testo(J.chiama(J.attributo(c.now(), 'strftime'), '%d-%m-%Y')), ' Ora: ', J.testo(J.chiama(J.attributo(c.now(), 'strftime'), '%H:%M:%S'))))
+    return ''.join(_o)
+
+
 def m1267(c, V):
     # Non Disponibile: {{ states('input_text.vmc_master_last_co2_internal_entity') }} Impiega...
     _o = []

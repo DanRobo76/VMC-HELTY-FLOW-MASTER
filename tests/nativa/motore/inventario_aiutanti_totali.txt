@@ -68,13 +68,13 @@ Automazioni e script validati
       23  nome del servizio
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   23225  states
+   23226  states
     5753  is_state
     4070  now
     2771  as_timestamp
      835  state_attr
      270  strptime
-     174  namespace
+     175  namespace
       22  expand
       11  device_name
       11  entity_name
@@ -83,9 +83,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31585
+  totale: 31586
   per tipo di lettura:
-     22703  states()
+     22704  states()
       5652  is_state()
       2195  states.dominio.oggetto
        833  state_attr()
@@ -95,7 +95,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      18717  condizione
      10383  trigger
-      1076  variabili
+      1077  variabili
        447  attesa
        297  trigger (for)
        229  pausa
@@ -107,7 +107,7 @@ Letture nei modelli (entity_id costante)
       7425  altre entità del package: template sensor
       2825  altre entità del package: sensor tcp
       2288  aiutanti: input_number
-      1445  aiutanti: input_text
+      1446  aiutanti: input_text
        850  altre entità del package: template binary_sensor
        303  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -436,11 +436,11 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1436  (states()=1432; states.dominio.oggetto=4)
-      per posizione: attesa=30; azioni=299; condizione=990; trigger=61; trigger (for)=56
+    letture: 1437  (states()=1433; states.dominio.oggetto=4)
+      per posizione: attesa=30; azioni=300; condizione=990; trigger=61; trigger (for)=56
       states.dominio.oggetto: last_changed=4
       usi del valore letto:
-          1358  states() .split('|')
+          1359  states() .split('|')
             21  states() scritto {{ }}
             18  states() assegnato a una variabile
             18  states() | float
