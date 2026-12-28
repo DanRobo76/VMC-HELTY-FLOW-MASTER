@@ -36,8 +36,10 @@ async def test_rilievo_copia_arrivata_dopo_la_scelta(hass: HomeAssistant, freeze
     assert dopo[3][IN_VIAGGIO] == "2.0t"
     assert dopo[4][IN_VIAGGIO] == f"2.0t|0@{INIZIO + 50.0}"
     assert _scelta(dopo[-1][SCELTA]) == ("00001", "lettura")
-    # la misura sulla copia (un comando dell'automazione) toglie la «t»
-    assert dopo[-1][IN_VIAGGIO].split("|")[0] == "4.0"
+    # quattro scelte Q5 (FH): la copia è mandata con la VMC già letta alla sua velocità (Velocità 0 letta a 46,0): il suo
+    # arrivo non misura il tempo (come il tempo di risposta del modello) e resta quello misurato sul tasto, con la «t»;
+    # prima la misura sulla copia (un comando dell'automazione) dava 4,0 e toglieva la «t»
+    assert dopo[-1][IN_VIAGGIO].split("|")[0] == "2.0t"
 
 
 @pytest.mark.parametrize(("nome", "eventi", "latenza", "attesa"), [

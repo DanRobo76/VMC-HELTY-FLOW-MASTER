@@ -78,8 +78,9 @@ async def test_rilievo_partita_da_0_dopo_la_memoria_qc2(hass: HomeAssistant) -> 
 
 async def test_controllo_memoria_con_la_sua_copia(hass: HomeAssistant) -> None:
     """Come il rilievo, ma la memoria 3 manda la sua copia nello stesso istante (non è la memoria QC2): in moto come
-    prima."""
-    t0 = _scenario(hass, 86.0, 2, "00002|58.8|scheda", {"v0": 52.0, "v1": 44.0, "v2": 60.0},
+    prima. Quattro scelte Q5 (FE): con la Velocità 3 letta prima dell'avvio (30,0 s), la velocità in uso all'avvio; prima
+    la Velocità 3 mai letta (ora 0 nel registro delle letture, non vuoto) valeva come letta prima dell'avvio."""
+    t0 = _scenario(hass, 86.0, 2, "00002|58.8|scheda", {"v0": 52.0, "v1": 44.0, "v2": 60.0, "v3": 30.0},
                    {"v2": 38.0, "v1": 48.0, "v0": 56.0, "v3": 64.0}, {"v2": 38.0, "v1": 0, "v0": 0, "v3": 0})
     _storia(hass, t0, STORIA_QC2)
     assert _in_moto(hass) is True
@@ -170,7 +171,8 @@ def _rimanda(hass: HomeAssistant, evento: str, zero: tuple[str, float] = ("off",
     _ts, variabili = _attesa_della_fine(hass, evento, zero)
     (passo,) = [p for p in _rimando()["actions"]
                 if str(p.get("alias", "")).startswith("Velocità dell'allerta (Velocità 1 del Δ Temp.")]
-    variabili = {**variabili, "qc5_dopo_lo_scadere": "evento"}
+    # quattro scelte Q5 (FA): la condizione legge anche i comandi in viaggio («in_viaggio» del Rimando): qui nessuno
+    variabili = {**variabili, "qc5_dopo_lo_scadere": "evento", "in_viaggio": []}
     return result_as_boolean(_rendi(hass, passo["value_template"], variabili).strip())
 
 
