@@ -9,6 +9,27 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
+def m1147(c, V):
+    # {{ ( states('sensor.vmc_master_congelamento_verifica_soglia') == 'Si' and states('senso...
+    _o = []
+    _o.append(J.testo((((((((((((((((((((((c.states(c.N('sensor.vmc_master_congelamento_verifica_soglia')) == 'Si') and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_0_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_1_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_2_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_3_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_4_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_notturna_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_freecooling_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_calendario_black_out')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione')) == 'off')) and ((J.f_float(c.states(c.N('sensor.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('sensor.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
+    return ''.join(_o)
+
+
+def m1148(c, V):
+    # {{ ( states('sensor.vmc_master_congelamento_verifica_soglia') != 'Si' and states('senso...
+    _o = []
+    _o.append(J.testo(((((((c.states(c.N('sensor.vmc_master_congelamento_verifica_soglia')) != 'Si') and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and ((((((((c.states(c.N('binary_sensor.vmc_master_spia_velocita_0_congelamento')) == 'on') or (c.states(c.N('binary_sensor.vmc_master_spia_velocita_1_congelamento')) == 'on')) or (c.states(c.N('binary_sensor.vmc_master_spia_velocita_2_congelamento')) == 'on')) or (c.states(c.N('binary_sensor.vmc_master_spia_velocita_3_congelamento')) == 'on')) or (c.states(c.N('binary_sensor.vmc_master_spia_velocita_4_congelamento')) == 'on')) or (c.states(c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_congelamento')) == 'on')) or (c.states(c.N('binary_sensor.vmc_master_spia_velocita_notturna_congelamento')) == 'on')) or (c.states(c.N('binary_sensor.vmc_master_spia_velocita_freecooling_congelamento')) == 'on'))) and (((((((((c.states(c.N('binary_sensor.vmc_master_spia_velocita_0')) == 'off') and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_calendario_black_out')) == 'off'))) and ((J.f_float(c.states(c.N('sensor.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('sensor.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
+    return ''.join(_o)
+
+
+def m1149(c, V):
+    # {{ ( states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocit...
+    _o = []
+    _o.append(J.testo((((((((((((((((((((((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 0') and ((J.f_float(c.states(c.N('sensor.vmc_master_temp_esterna_status')), 0) <= (-18)) or (J.f_float(c.states(c.N('sensor.vmc_master_temp_esterna_status_senza_offset')), 0) <= (-18)))) and (c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'ON-Line')) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_0')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_1')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_2')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_3')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_4')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_notturna')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_freecooling')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_calendario_black_out')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_1_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_2_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_3_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_4_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_notturna_congelamento')) == 'off')) and (c.states(c.N('binary_sensor.vmc_master_spia_velocita_freecooling_congelamento')) == 'off')) and ((J.f_float(c.states(c.N('sensor.vmc_master_fase_riallineamento_al_riavvio')), 0) == 0) or (J.f_float(c.states(c.N('sensor.vmc_master_fase_riallineamento_al_riavvio')), 0) >= 2)))))
+    return ''.join(_o)
+
+
 def m1150(c, V):
     # {{ ( (states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Veloci...
     _o = []
@@ -1141,60 +1162,4 @@ def m1277(c, V):
     # {{ delta_in_corso }}
     _o = []
     _o.append(J.testo(V['delta_in_corso']))
-    return ''.join(_o)
-
-
-def m1278(c, V):
-    # {{ congelamento_in_corso }}
-    _o = []
-    _o.append(J.testo(V['congelamento_in_corso']))
-    return ''.join(_o)
-
-
-def m1279(c, V):
-    # {{ states('sensor.vmc_master_status_ventola_lettura_codice_interpretato') == 'Velocità ...
-    _o = []
-    _o.append(J.testo((c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) == 'Velocità 0')))
-    return ''.join(_o)
-
-
-def m1280(c, V):
-    # {{ not delta_in_corso and not congelamento_in_corso and states('sensor.vmc_master_statu...
-    _o = []
-    _o.append(J.testo((((not V['delta_in_corso']) and (not V['congelamento_in_corso'])) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')) != 'Velocità 0'))))
-    return ''.join(_o)
-
-
-def m1281(c, V):
-    # {{ (comando_non_eseguito_dalle | default(0) | float(0)) == 0 or (states.sensor.vmc_mast...
-    _o = []
-    _o.append(J.testo(((J.f_float(J.f_default(V['comando_non_eseguito_dalle'], 0), 0) == 0) or ((not J.t_none(c.oggetto(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')))) and (J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato')), 'last_changed'), 0) <= J.f_float(V['comando_non_eseguito_dalle'], 0))))))
-    return ''.join(_o)
-
-
-def m1282(c, V):
-    # {{ states('sensor.vmc_master_punto_di_rugiada_verifica_confronto') == "Se ne sconsiglia...
-    _o = []
-    _o.append(J.testo(((c.states(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto')) == "Se ne sconsiglia l'impiego") and ((((((((c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_0_un_solo_avvio'), 'on') or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_1_un_solo_avvio'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_2_un_solo_avvio'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_3_un_solo_avvio'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_4_un_solo_avvio'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_notturna_un_solo_avvio'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), 'on')) or ((J.as_timestamp(c.now()) - J.f_max([J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto')), 'last_changed'), 0), J.as_timestamp(J.attributo(c.oggetto(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr')), 'last_changed'), 0)])) >= (J.f_int(c.states(c.N('input_number.vmc_master_attesa_pdr_cambio_inquinanti')), 12) if c.is_state(c.N('binary_sensor.vmc_master_spia_co2_o_voc'), 'on') else J.f_int(c.states(c.N('input_number.vmc_master_attesa_pdr_cambio')), 16)))))))
-    return ''.join(_o)
-
-
-def m1283(c, V):
-    # {{ (is_state('sensor.vmc_master_alert_monitoraggio_co2', 'Allerta') or is_state('sensor...
-    _o = []
-    _o.append(J.testo(((c.is_state(c.N('sensor.vmc_master_alert_monitoraggio_co2'), 'Allerta') or c.is_state(c.N('sensor.vmc_master_alert_monitoraggio_voc'), 'Allerta')) and (c.is_state(c.N('binary_sensor.vmc_master_spia_co2_o_voc'), 'on') or ((J.as_timestamp(c.now()) - J.f_max([J.f_min([(J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_alert_monitoraggio_co2')), 'last_changed'), 0) if c.is_state(c.N('sensor.vmc_master_alert_monitoraggio_co2'), 'Allerta') else J.as_timestamp(c.now())), (J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_alert_monitoraggio_voc')), 'last_changed'), 0) if c.is_state(c.N('sensor.vmc_master_alert_monitoraggio_voc'), 'Allerta') else J.as_timestamp(c.now()))]), J.as_timestamp(J.attributo(c.oggetto(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc')), 'last_changed'), 0)])) >= J.f_int(c.states(c.N('input_number.vmc_master_attesa_inquinanti_avvio')), 8))))))
-    return ''.join(_o)
-
-
-def m1284(c, V):
-    # {{ is_state('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia', 'off')...
-    _o = []
-    _o.append(J.testo((((((c.is_state(c.N('binary_sensor.vmc_master_congelamento_verifica_soglia_valore_spia'), 'off') and c.is_state(c.N('binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia'), 'off')) and c.is_state(c.N('sensor.vmc_master_status_ip_interfaccia'), 'ON-Line')) and (c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')) != 'Non disponibile')) and c.is_state(c.N('binary_sensor.vmc_master_spia_calendario_black_out'), 'off')) and (c.is_state(c.N('sensor.vmc_master_congelamento_verifica_soglia'), 'Si') or (c.is_state(c.N('sensor.vmc_master_delta_temp_verifica_soglia'), 'Si') and ((J.as_timestamp(c.now()) - J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_delta_temp_verifica_soglia')), 'last_changed'), 0)) >= J.f_int(c.states(c.N('input_number.vmc_master_attesa_delta_avvio')), 4)))))))
-    return ''.join(_o)
-
-
-def m1285(c, V):
-    # {{ congelamento_o_delta_partiti_nell_attesa }}
-    _o = []
-    _o.append(J.testo(V['congelamento_o_delta_partiti_nell_attesa']))
     return ''.join(_o)

@@ -15,19 +15,36 @@ from . import modelli as M
 from .motore_01 import (
     k0084, k0169, k0170, k0175, k0176, k0180, k0181, k0185, k0186, k0199,
     k0200, k0203, k0204, k0205, k0206, k0210, k0211, k0213, k0214, k0216,
-    k0217, k0219, k0220, k0224, k0225, k0230, k0231, k0248, k0251, k0254,
-    k0257, k0262, k0265, k0268, k0290, k0291, k0515, k0516, k0517, k0518,
-    k0521, k0522, k0523, k0524, k0527, k0530, k0531, k0532, k0533, k0534,
-    k0535, k0536, k0537, k0538, k0539, k0540, k0541, k0542, k0543, k0544,
-    k0545, k0546, k0547, k0548, k0549, k0550, k0551, k0552, k0553, k0554,
-    k0555, k0556, k0557, k0558, k0559, k0561, k0562, k0563, k0564, k0565,
-    k0566, k0567, k0568, k0570, k0572, k0574, k0576, k0578, k0580, k0581,
-    k0583, k0584, k0585, k0586, k0591, k0592, k0593, k0596, k0598, k0600,
-    k0601, k0602, k0603, k0606, k0609, k0612, k0615, k0618, k0621, k0624,
+    k0217, k0219, k0220, k0224, k0225, k0230, k0231, k0244, k0248, k0251,
+    k0254, k0257, k0262, k0265, k0268, k0290, k0291, k0515, k0516, k0517,
+    k0518, k0521, k0522, k0523, k0524, k0527, k0530, k0531, k0532, k0533,
+    k0534, k0535, k0536, k0537, k0538, k0539, k0540, k0541, k0542, k0543,
+    k0544, k0545, k0546, k0547, k0548, k0549, k0550, k0551, k0552, k0553,
+    k0554, k0555, k0556, k0557, k0558, k0559, k0561, k0562, k0563, k0564,
+    k0565, k0566, k0567, k0568, k0570, k0572, k0574, k0576, k0578, k0580,
+    k0581, k0583, k0584, k0585, k0586, k0591, k0592, k0593, k0596, k0598,
+    k0600, k0601, k0602, k0603, k0606, k0609, k0612, k0615, k0618, k0621,
+    k0624,
 )
 from .motore_06 import (
-    s1203, s1204, s1205, s1207, s1208, s1209, s1218,
+    s1202, s1203, s1204, s1205, s1207, s1208, s1209, s1218,
 )
+
+
+async def s0944(r):
+    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 1 > 0 choose 0
+    c, V = r.c, r.V
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0376)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.verifica()
+    await r.ripeti_finche(s0945, (k0203, ))
+    r.verifica()
+    if r.prova((k0204, )):
+        await r.sotto(s0947)
+    else:
+        await r.sotto(s0948)
+    r.verifica()
+    if r.prova((k0244, )):
+        await r.sotto(s0949)
 
 
 async def s0945(r):
@@ -540,7 +557,7 @@ async def s1003(r):
 async def s1004(r):
     # automazione Automazione VMC Master > 11 choose 137
     c, V = r.c, r.V
-    r.variabili({'scelta_al_riavvio': Modello(M.m0839), 'attesa_nuova_velocita_0': Modello(M.m0840)}, alias="Velocità 0 scelta di nuovo con un tasto della finestra Telecomando dopo un tasto di un'altra velocità premuto dopo la lettura della Velocità 0 (o prima, ma eseguito dopo: mandato meno del tempo impiegato dalla VMC per l'ultimo comando eseguito, meno 1 secondo, prima della lettura) e mai letto (la VMC è passata a quella velocità senza che Home Assistant la leggesse e la Velocità 0 nuova non è scelta con la VMC già ferma) -> attesa del riavvio contata dalla Velocità 0 nuova: 8 secondi (TIMING) dal tasto più il tempo impiegato dalla VMC per eseguirlo (quello dell'ultimo comando eseguito, al massimo 5 secondi; 5 secondi se non è noto o è misurato su un tasto), in secondi da adesso (0: riavvio subito, come prima). Lo stesso con l'ultima scelta (o la scelta di prima, se l'ultima è un tasto premuto dopo lo scadere, che conta dopo) un tasto di un'altra velocità premuto dopo la lettura della Velocità 0 (o eseguito dopo), mai letto e già eseguito per quel tempo alla rilettura allo scadere dell'attesa o a una delle riletture che la seguono ogni 2 secondi aspettando il tasto, con la VMC riletta a Velocità 0: una Velocità 0 scelta dall'App o dal telecomando della VMC dopo il tasto, che Home Assistant non vede come un cambio; il primo istante che conosce è la prima rilettura dopo l'esecuzione, e il riavvio si conta da lì (8 secondi dalla rilettura); -1 con la VMC letta passare di nuovo a Velocità 0 da meno degli 8 secondi (l'evento è di una Velocità 0 di prima, scaduto mentre la VMC era a un'altra velocità e trattato dopo, per esempio dopo l'attesa di un tasto in viaggio: il riavvio si conta dalla Velocità 0 nuova e l'evento ripartirà dopo i suoi 8 secondi) [Foglio Logiche E6 «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO DURANTE L'ALLERTA ... VALE COME SCELTA ANCHE SE HOME ASSISTANT NON L'HA LETTO», «UNA VELOCITA' 0 SCELTA DI NUOVO CON LA VMC GIA' FERMA, PRIMA DEL RIAVVIO, NON CAMBIA NULLA»; F6 «GLI INQUINANTI LA RIAVVIANO A VELOCITA' 1 DOPO 8 SECONDI»; A27 N.B. «UNA VELOCITA' SCELTA DALL'APP AIR GUARD O DAL TELECOMANDO DELLA VMC CONTA DAL MOMENTO IN CUI E' SCELTA, ANCHE SE HOME ASSISTANT LA LEGGE DOPO»]")
+    r.variabili({'scelta_al_riavvio': Modello(M.m0839), 'attesa_nuova_velocita_0': Modello(M.m0840)}, alias="Velocità 0 scelta di nuovo con un tasto della finestra Telecomando dopo un tasto di un'altra velocità premuto dopo la lettura della Velocità 0 (o prima, ma eseguito dopo: mandato meno del tempo impiegato dalla VMC per l'ultimo comando eseguito, meno 1 secondo, prima della lettura) e mai letto (la VMC è passata a quella velocità senza che Home Assistant la leggesse e la Velocità 0 nuova non è scelta con la VMC già ferma) -> attesa del riavvio contata dalla Velocità 0 nuova: 8 secondi (TIMING) dal tasto (il primo tasto della Velocità 0 ancora in viaggio dopo quello dell'altra velocità, non un tasto della Velocità 0 ripetuto dopo, che non cambia nulla [Foglio Logiche E6 «UNA VELOCITA' 0 SCELTA DI NUOVO CON LA VMC GIA' FERMA, PRIMA DEL RIAVVIO, NON CAMBIA NULLA»]) più il tempo impiegato dalla VMC per eseguirlo (quello dell'ultimo comando eseguito, al massimo 5 secondi; 5 secondi se non è noto o è misurato su un tasto), in secondi da adesso (0: riavvio subito, come prima). Lo stesso con l'ultima scelta (o la scelta di prima, se l'ultima è un tasto premuto dopo lo scadere, che conta dopo) un tasto di un'altra velocità premuto dopo la lettura della Velocità 0 (o eseguito dopo), mai letto e già eseguito per quel tempo alla rilettura allo scadere dell'attesa o a una delle riletture che la seguono ogni 2 secondi aspettando il tasto, con la VMC riletta a Velocità 0: una Velocità 0 scelta dall'App o dal telecomando della VMC dopo il tasto, che Home Assistant non vede come un cambio; il primo istante che conosce è la prima rilettura dopo l'esecuzione, e il riavvio si conta da lì (8 secondi dalla rilettura), e con l'ultima scelta un tasto di un'altra velocità (non 0 o 1) premuto dopo lo scadere ma prima di quegli 8 secondi il riavvio non parte (-1: il tasto è una scelta fatta nell'attesa della Velocità 0 nuova [Foglio Logiche E6 «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO DURANTE L'ALLERTA ... VALE COME SCELTA»]); -1 anche con la VMC letta passare di nuovo a Velocità 0 da meno degli 8 secondi (l'evento è di una Velocità 0 di prima, scaduto mentre la VMC era a un'altra velocità e trattato dopo, per esempio dopo l'attesa di un tasto in viaggio: il riavvio si conta dalla Velocità 0 nuova e l'evento ripartirà dopo i suoi 8 secondi) [Foglio Logiche E6 «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO DURANTE L'ALLERTA ... VALE COME SCELTA ANCHE SE HOME ASSISTANT NON L'HA LETTO», «UNA VELOCITA' 0 SCELTA DI NUOVO CON LA VMC GIA' FERMA, PRIMA DEL RIAVVIO, NON CAMBIA NULLA»; F6 «GLI INQUINANTI LA RIAVVIANO A VELOCITA' 1 DOPO 8 SECONDI»; A27 N.B. «UNA VELOCITA' SCELTA DALL'APP AIR GUARD O DAL TELECOMANDO DELLA VMC CONTA DAL MOMENTO IN CUI E' SCELTA, ANCHE SE HOME ASSISTANT LA LEGGE DOPO»]")
     r.verifica()
     if r.prova((k0521, )):
         await r.sotto(s1005)
@@ -2398,12 +2415,3 @@ async def s1201(r):
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio')]}, alias='Spie PdR OFF')
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc')]})
-
-
-async def s1202(r):
-    # automazione Automazione VMC Master > 11 choose 145 > 4 choose 5 > 3 choose 1
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('input_boolean.vmc_master_spia_velocita_0_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_2_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_3_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_4_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc')]}, alias='Spie Inquinanti OFF')
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio')]}, alias='Spie PdR OFF')
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')]})

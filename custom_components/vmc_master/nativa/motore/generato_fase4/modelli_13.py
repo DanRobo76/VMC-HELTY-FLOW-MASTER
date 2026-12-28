@@ -9,6 +9,32 @@ Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare
 from .. import jinja as J
 
 
+def m1459(c, V):
+    # {% set totale = ( states('input_number.vmc_master_aria_scambiata_v1') | float(0) + stat...
+    v_totale = v_prima = J.MANCANTE
+    _o = []
+    v_totale = J.f_round(((((((J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v1')), 0) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v2')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v3')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v4')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_iperventilazione')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_notte')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_freecooling')), 0)), 3)
+    _o.append('\n')
+    v_prima = J.f_float(c.states(c.N('sensor.vmc_master_status_calcolo_aria_scambiata_totale')), 0)
+    _o.extend((' ', J.testo((J.leggi(v_totale, 'totale') if ((J.leggi(v_totale, 'totale') == 0) or (J.leggi(v_totale, 'totale') >= J.leggi(v_prima, 'prima'))) else J.leggi(v_prima, 'prima')))))
+    return ''.join(_o)
+
+
+def m1460(c, V):
+    # {% set volume = states('input_number.vmc_master_volume_da_inserire') | float(1) %} {% s...
+    v_volume = v_aria_totale = J.MANCANTE
+    _o = []
+    v_volume = J.f_float(c.states(c.N('number.vmc_master_volume_da_inserire')), 1)
+    _o.append(' ')
+    v_aria_totale = J.f_float(c.states(c.N('sensor.vmc_master_status_calcolo_aria_scambiata_totale')), 0)
+    _o.append(' ')
+    if (J.leggi(v_volume, 'volume') > 0):
+        _o.extend(('\n  ', J.testo(J.f_round((J.leggi(v_aria_totale, 'aria_totale') / J.leggi(v_volume, 'volume')), 2)), '\n'))
+    else:
+        _o.append('\n  0\n')
+    return ''.join(_o)
+
+
 def m1461(c, V):
     # {% set portata_str = states('sensor.vmc_master_status_portata_ventola_lettura_codice_in...
     v_portata = V.get('portata', J.MANCANTE)

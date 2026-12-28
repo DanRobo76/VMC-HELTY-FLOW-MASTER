@@ -26,8 +26,26 @@ from .motore_01 import (
     k0850, k0851, k0852, k0853, k0854, k0855, k0856, k0857, k0858, k0859,
     k0860, k0861, k0862, k0863, k0864, k0865, k0866, k0867, k0868, k0869,
     k0870, k0871, k0872, k0873, k0874, k0875, k0876, k0877, k0878, k0879,
-    k0880, k0881, k0882, k0883, k0884, k0885,
+    k0880, k0881, k0882,
 )
+
+
+async def s1480(r):
+    # automazione Automazione VMC Master > 11 choose 188 > 2 else > 4 then > 1 repeat
+    c, V = r.c, r.V
+    r.variabili({'ora_invio_comando': Modello(M.m0456), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
+    r.verifica()
+    if r.prova((k0084, )):
+        await r.sotto(s1481)
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0694), 'milliseconds': 0})
+
+
+async def s1481(r):
+    # automazione Automazione VMC Master > 11 choose 188 > 2 else > 4 then > 1 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
 async def s1482(r):
@@ -2305,52 +2323,3 @@ async def s1722(r):
     await r.servizio(c.N('shell_command.vmc_master_pannello_led_on'))
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_avvisi'), c.N('input_boolean.vmc_master_notifica_status_vmc'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc')]})
     await r.servizio('timer.cancel', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_inizializzazione')]})
-
-
-async def s1723(r):
-    # script vmc_master_bottone_panico
-    c, V = r.c, r.V
-    await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
-    await r.servizio('timer.start', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_panic_button')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_avvisi'), c.N('input_boolean.vmc_master_notifica_status_vmc'), c.N('input_boolean.vmc_master_notifica_audio'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc'), c.N('input_boolean.vmc_master_avvio_home_assistant_in_corso_per_audio')]})
-    await r.attendi(M.m1274, timeout=timedelta(days=0, seconds=60, microseconds=0))
-    await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]})
-    r.variabili({'delta_in_corso': Modello(M.m1275), 'congelamento_in_corso': Modello(M.m1276)})
-    await r.servizio(c.N('script.vmc_master_azzera_booleans'), {})
-    r.verifica()
-    if r.prova((k0883, )):
-        await r.sotto(s1724)
-    r.verifica()
-    if r.prova((k0884, )):
-        await r.sotto(s1725)
-    await r.attendi(M.m1279, timeout=timedelta(days=0, seconds=10, microseconds=0))
-    r.verifica()
-    if r.prova((k0885, )):
-        await r.sotto(s1726)
-    await r.servizio('timer.cancel', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_panic_button')]})
-
-
-async def s1724(r):
-    # script vmc_master_bottone_panico > 9 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': [c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia'), c.N('input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore')]})
-
-
-async def s1725(r):
-    # script vmc_master_bottone_panico > 10 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': [c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia'), c.N('input_boolean.vmc_master_spia_velocita_0_congelamento')]})
-
-
-async def s1726(r):
-    # script vmc_master_bottone_panico > 12 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0')]})
-
-
-async def s1727(r):
-    # script vmc_master_calendario_fascia_1_o_2_off
-    c, V = r.c, r.V
-    await r.servizio(c.N('script.vmc_master_azzera_booleans'), {'mantieni_pannelli': True})
