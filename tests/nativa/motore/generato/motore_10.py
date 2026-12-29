@@ -18,8 +18,16 @@ from .motore_01 import (
     k0928, k0929, k0930, k0931, k0932, k0933, k0934,
 )
 from .motore_11 import (
-    s2897, s2900, s2903, s2906, s2919,
+    s2896, s2897, s2900, s2903, s2906, s2919,
 )
+
+
+async def s2500(r):
+    # script vmc_master_calendario_fascia_2_on > 7 choose 3 > 1 choose 0 > 0 choose 2
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_3_co2_o_voc')]})
+    r.verifica()
+    await r.ripeti_finche(s2501, (k0911, ))
 
 
 async def s2501(r):
@@ -3598,10 +3606,3 @@ async def s2895(r):
     if r.prova((k0085, )):
         await r.sotto(s2896)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0466), 'milliseconds': 0})
-
-
-async def s2896(r):
-    # script vmc_master_calendario_fascia_2_on > 7 choose 7 > 1 choose 2 > 0 choose 1 > 0 choose 0 > 1 repeat > 2 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
