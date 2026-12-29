@@ -31,10 +31,12 @@ async def test_rilievo_lettura_nello_stesso_decimo_dell_altra_velocita(hass: Hom
 
 
 async def test_controllo_altra_velocita_letta_alla_latenza(hass: HomeAssistant, freezer) -> None:
-    """Bordo W-5 (come RZD|1866): l'altra velocità letta esattamente alla latenza dopo l'invio (al decimo) e la Velocità 0
-    nello stesso decimo: è l'arrivo del tasto, l'ultima scelta resta la Velocità 3, come prima."""
+    """L'altra velocità letta esattamente alla latenza dopo l'invio (al decimo) e la Velocità 0 nello stesso decimo.
+    Quattro scelte Q7 (Q8A-2): anche prima della latenza la Velocità 0 è una scelta (come arrivo del tasto la Velocità 3
+    sarebbe persa); il bordo W-5 (RZD|1866) resta per l'ultimo comando dell'automazione della sua velocità
+    (test_v10314_registro_tasti.py). Prima «00003 ... lettura»: la Velocità 0 era l'arrivo del tasto."""
     dopo = _sequenza(hass, freezer, [*PRIMA, ("lettura", 11.0, 3), ("lettura", 11.04, 0)])
-    assert dopo[-1][SCELTA] == f"00003|{I + 11.0}|lettura"
+    assert dopo[-1][SCELTA] == f"00000|{I + 11.0}|lettura"
 
 
 async def test_controllo_lettura_mezzo_secondo_dopo(hass: HomeAssistant, freezer) -> None:
