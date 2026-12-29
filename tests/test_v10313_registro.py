@@ -473,7 +473,8 @@ def test_descrizione_e_passi_dicono_la_regola() -> None:
     assert "più 1 secondo" in descrizione
     assert "non conta un comando seguito da un altro che la VMC ha già eseguito" not in descrizione
     passi = " ".join(" ".join(a.get("alias", "").split()) for a in registro["actions"])
-    scelta = " ".join(registro["actions"][1]["choose"][2]["alias"].split())
+    # quattro scelte Q6 (FG-b): il passo con «choose» (prima c'è il ramo nuovo della scelta di prima riscritta)
+    scelta = " ".join(next(a for a in registro["actions"] if "choose" in a)["choose"][2]["alias"].split())
     assert scelta.startswith("Velocità letta cambiata senza un comando dell'automazione o un tasto della finestra "
                              "Telecomando in viaggio con quella velocità")
     assert "negli ultimi 20 secondi" not in scelta

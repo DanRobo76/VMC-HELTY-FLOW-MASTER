@@ -193,7 +193,8 @@ def test_n2_le_due_condizioni_della_scelta() -> None:
     10.3.12; 10.3.14 (correzione R1 del Registro, classe R2: lettura arrivata dopo un tasto della finestra Telecomando
     non ancora eseguito): anche niente tasto della finestra Telecomando ancora non eseguito (``tasto_non_eseguito``),
     nelle due condizioni."""
-    condizione = _registro()["actions"][1]["choose"][2]["conditions"][0]["value_template"]
+    # quattro scelte Q6 (FG-b): il passo con «choose» (prima c'è il ramo nuovo della scelta di prima riscritta)
+    condizione = next(a for a in _registro()["actions"] if "choose" in a)["choose"][2]["conditions"][0]["value_template"]
     # 10.3.15 giro 7 (G1b): anche niente comando dell'automazione in viaggio letto troppo presto (``troppo_presto``)
     # 10.3.15 giro 9 (G1b «App, App»): nella condizione lettura valida -> valida anche niente arrivo di un comando
     # dell'automazione già letto dopo un'altra scelta (``arrivo_comando_gia_letto``)
