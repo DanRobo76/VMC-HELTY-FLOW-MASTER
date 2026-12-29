@@ -65,11 +65,15 @@ def _imposta(hass: HomeAssistant, entity_id: str, stato: str, ora: float) -> Non
 
 def _rimanda(hass: HomeAssistant, *, avvio: str = "Velocità 1", codice: str = "00001", spia: str = "on",
              allerta: str = "Nessuna Allerta", u0: tuple[str, float] = ("off", -60), mantenuta: float = -1000,
-             rientrata: float = -20, scelta: float = -2, allerta_scelta: str = "") -> bool:
+             rientrata: float = -20, scelta: float = -2, allerta_scelta: str = "", in_viaggio: tuple[int, ...] = (),
+             invio: float = 0.0) -> bool:
     """Umidità iniziata 100 s fa, umidità rientrata ``rientrata`` s fa (sensore non più in «Allerta»); Spia Velocità 0
     ``u0`` (stato, ora del cambio: -60 = spenta 60 s fa dalla memoria di una velocità scelta durante l'Umidità), Velocità
     0 mantenuta cambiata ``mantenuta`` s fa; scelta ``codice`` fatta ``scelta`` s fa. Vero = la condizione lascia
-    continuare il Rimando (la scelta si rimanda)."""
+    continuare il Rimando (la scelta si rimanda). Quattro scelte Q6 (Q6C-10): ``in_viaggio`` = le velocità dei comandi
+    dell'automazione in viaggio alla scelta, l'ultimo mandato ``invio`` s fa (variabili «in_viaggio» e
+    «invio_in_viaggio» del Rimando, rese prima della condizione; prima non passate: dalla Q5b FA la condizione legge
+    «in_viaggio» e il motore nativo dava KeyError: 'in_viaggio')."""
     adesso = time.time()
     _imposta(hass, SPIA_UMIDITA, spia, adesso - 100)
     _imposta(hass, ALLERTA_UMIDITA, allerta, adesso + rientrata)
@@ -81,7 +85,8 @@ def _rimanda(hass: HomeAssistant, *, avvio: str = "Velocità 1", codice: str = "
     # 10.3.15 giro 11 (QC5 A): «qc5_dopo_lo_scadere» vuota (tasto non premuto dopo lo scadere con l'evento non ancora
     # partito: le prove di test_v10315_qc5_giro11 guardano l'altro caso)
     variabili = {"allerta_scelta": allerta_scelta, "codice": codice, "indice": int(codice),
-                 "ts_scelta": round(adesso + scelta, 1), "qc5_dopo_lo_scadere": ""}
+                 "ts_scelta": round(adesso + scelta, 1), "qc5_dopo_lo_scadere": "", "in_viaggio": list(in_viaggio),
+                 "invio_in_viaggio": adesso + invio if in_viaggio else 0}
     return _rendi(hass, _condizione(), variabili).strip().lower() == "true"
 
 
@@ -95,7 +100,9 @@ def _rimanda(hass: HomeAssistant, *, avvio: str = "Velocità 1", codice: str = "
 async def test_rilievo_r2u_velocita_di_avvio_nell_attesa_della_fine_non_si_rimanda(
         hass: HomeAssistant, avvio: str, codice: str, u0: tuple[str, float]) -> None:
     """R2-U: la velocità di avvio dell'Umidità partita da Velocità 0, scelta nell'attesa della fine, non cambia nulla
-    (Foglio A21): il Rimando non la rimanda (sulla 101feae la rimandava dopo il ripristino di fine Umidità)."""
+    (Foglio A21): il Rimando non la rimanda (sulla 101feae la rimandava dopo il ripristino di fine Umidità). Quattro
+    scelte Q6 (Q6C-10): senza comandi in viaggio; con un comando in viaggio vedi tests/test_q6c_r2u_rimando_e_fine_umidita.py
+    (si rimanda, quattro scelte Q5 FA, solo se il rimando parte prima della fine dell'Umidità)."""
     assert _rimanda(hass, avvio=avvio, codice=codice, u0=u0) is False
 
 

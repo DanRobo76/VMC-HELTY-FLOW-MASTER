@@ -202,8 +202,16 @@ B1_N5 = [("lettura", 0.0, 3), ("comando", 1.0, 1), ("lettura", 2.0, 1), ("lettur
 # copia ancora in viaggio), poi di nuovo Velocità 0 dall'App, letta 18,4 s dopo la copia
 B1_N5_COPIA_LENTA = [("lettura", 0.0, 1), ("comando", 1.0, 0), ("comando", 5.0, 0), ("lettura", 6.0, 0),
                      ("lettura", 10.0, 5), ("lettura", 23.4, 0)]
-# B1-N2 = B2-N3, caso A (casi_tasto.json): tasto 4, tasto 2 prima che la VMC esegua il 4, la VMC esegue il 4
+# B1-N2 = B2-N3, caso A (casi_tasto.json): tasto 4, tasto 2 prima che la VMC esegua il 4, la VMC esegue il 4.
+# Quattro scelte Q6 (Q6C-9): letto 13,5 s dopo il tasto 4, senza un'altra velocità letta dopo il suo invio: dalla
+# quattro scelte Q5 (Q5A-2) con il tempo della VMC non noto un tasto è in viaggio per Home Assistant al più 13 secondi
+# (8 per l'arrivo, come il Rimando della Scelta, più 5 fra due letture: QC13 B, regola T3 S1-TASTO del modello; ritardi
+# misurati della VMC al più 3,93 s), quindi la Velocità 4 letta è una scelta dall'App [Foglio Logiche A27 N.B. «UNA
+# VELOCITA' SCELTA DALL'APP AIR GUARD O DAL TELECOMANDO DELLA VMC CONTA DAL MOMENTO IN CUI E' SCELTA»]; la VMC di
+# casi_tasto.json, più lenta di 8 secondi, è fuori da quella regola. Con il 4 letto 12,9 s dopo il tasto (B1_N2_A_13S)
+# resta il caso del rilievo: la lettura è il suo arrivo e il tasto 2 resta l'ultima scelta
 B1_N2_A = [("lettura", 5.03, 7), ("tasto", 49.43, 4), ("tasto", 57.23, 2), ("lettura", 62.93, 4)]
+B1_N2_A_13S = [("lettura", 5.03, 7), ("tasto", 49.43, 4), ("tasto", 57.23, 2), ("lettura", 62.33, 4)]
 # come prova_b1_tasto_lettura.py: tasto 2, tasto 3 4,5 s dopo, la lettura del 2 arriva dopo il tasto 3
 B1_N2_A_PROVA = [("lettura", 0.0, 0), ("tasto", 1.0, 2), ("tasto", 5.5, 3), ("lettura", 6.0, 2), ("lettura", 11.0, 3)]
 # caso B: comando 6 eseguito, tasto 7 eseguito, tasto 4 non ancora eseguito, poi Velocità 6 dall'App
@@ -216,7 +224,8 @@ B1_N2_B = [("lettura", 5.03, 2), ("comando", 316.83, 6), ("lettura", 319.23, 6),
     ("B1-N5 copia", B1_N5_COPIA, ("00002", "lettura")),  # quattro scelte Q4 (C1): prima «00001»
     ("B1-N5", B1_N5, ("00001", "lettura")),
     ("B1-N5 copia lenta", B1_N5_COPIA_LENTA, ("00000", "lettura")),
-    ("B1-N2 A", B1_N2_A, ("00002", "scheda")),
+    ("B1-N2 A", B1_N2_A, ("00004", "lettura")),   # quattro scelte Q6 (Q6C-9, Q5A-2): prima («00002», «scheda»)
+    ("B1-N2 A entro 13 s", B1_N2_A_13S, ("00002", "scheda")),
     ("B1-N2 A prova", B1_N2_A_PROVA, ("00003", "scheda")),
     ("B1-N2 B", B1_N2_B, ("00006", "lettura")),
 ])
@@ -324,7 +333,9 @@ async def test_coda_copie_in_dubbio_scadono_a_latenza_piu_10_secondi(hass: HomeA
     eseguita e non spiega più la lettura della sua velocità (``tests/test_v10314_registro_tasti.py``). Quattro scelte Q4
     (C1): restano in viaggio in dubbio fino alla latenza più 10 secondi, ma l'ultimo comando dell'automazione della sua
     velocità (la copia 0 e il comando 3) spiega la lettura della sua velocità solo fino a 8 secondi dall'invio, come con
-    la latenza non nota (la latenza può essere misurata su una scelta dall'App uguale a un comando in viaggio)."""
+    la latenza non nota (la latenza può essere misurata su una scelta dall'App uguale a un comando in viaggio). Quattro
+    scelte Q5 (Q5A-7): la latenza non si misura su un comando letto dopo un'altra velocità presa per una scelta dall'App
+    (la Velocità 5)."""
     base = [("lettura", 0.0, 1), ("comando", 1.0, 0), ("comando", 5.0, 0), ("comando", 7.0, 3), ("lettura", 6.0, 0),
             ("lettura", 9.9, 5)]
     dopo = _sequenza(hass, freezer, base)
@@ -334,8 +345,12 @@ async def test_coda_copie_in_dubbio_scadono_a_latenza_piu_10_secondi(hass: HomeA
     # quattro scelte Q4 (C1): 7,9 s dopo la copia la sua lettura non è una scelta (e la toglie); 8,0 s dopo è una scelta e
     # la copia resta in viaggio in dubbio, come 14,9 s dopo (prima a 14,9 s la lettura non era una scelta e la toglieva;
     # quattro scelte Q1, F5: il tempo della VMC si misura solo con l'arrivo letto entro 8 s dall'invio)
+    # quattro scelte Q6 (Q6C-8): il tempo della VMC resta 5,0: non si misura sulla copia 0 letta dopo la Velocità 5 presa
+    # per una scelta dall'App (quattro scelte Q5, Q5A-7: la Velocità 0 letta dopo può essere una scelta dall'App uguale
+    # alla copia, fatta prima del suo arrivo [Foglio Logiche A27 N.B. «... PUO' ESSERE PRESA PER L'ARRIVO DI QUEL
+    # COMANDO»], e il tempo misurato non è quello della VMC); prima «7.9»
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 12.9, 0)])
-    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == f"7.9|3@{INIZIO + 7}@"
+    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == f"5.0|3@{INIZIO + 7}@"
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 13.0, 0)])
     assert _scelte_lette(dopo) == ["00005", "00000"] and dopo[-1][IN_VIAGGIO] == f"5.0|0@{INIZIO + 5}@|3@{INIZIO + 7}@"
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 19.9, 0)])
@@ -345,8 +360,10 @@ async def test_coda_copie_in_dubbio_scadono_a_latenza_piu_10_secondi(hass: HomeA
     assert _scelte_lette(dopo) == ["00005", "00000"] and dopo[-1][IN_VIAGGIO] == f"5.0|3@{INIZIO + 7}@"
     # il comando 3 era in viaggio alla scelta della Velocità 5 (10.3.14, C1-N5): in dubbio, spiega la sua velocità fino
     # a 8 secondi dall'invio (quattro scelte Q4, C1; prima fino alla latenza più 10 secondi), poi è una scelta
+    # (quattro scelte Q6, Q6C-8: il tempo resta 5,0, come sopra: Velocità 5 presa per una scelta dall'App letta fra
+    # l'invio del comando 3 e la sua lettura, Q5A-7; prima «7.9»)
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 14.9, 3)])
-    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == "7.9"
+    assert _scelte_lette(dopo) == ["00005"] and dopo[-1][IN_VIAGGIO] == "5.0"
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 15.0, 3)])
     assert _scelte_lette(dopo) == ["00005", "00003"]
     dopo = _sequenza(hass, freezer, [*base, ("lettura", 21.9, 3)])
@@ -411,7 +428,8 @@ async def _automazione_vera(hass: HomeAssistant, freezer, eventi: list[tuple]) -
     ("B1-N4", B1_N4, ("00002", "scheda")),
     ("B1-N5 copia", B1_N5_COPIA, ("00002", "lettura")),  # quattro scelte Q4 (C1): prima «00001»
     ("B1-N5 copia lenta", B1_N5_COPIA_LENTA, ("00000", "lettura")),
-    ("B1-N2 A", B1_N2_A, ("00002", "scheda")),
+    ("B1-N2 A", B1_N2_A, ("00004", "lettura")),   # quattro scelte Q6 (Q6C-9, Q5A-2): prima («00002», «scheda»)
+    ("B1-N2 A entro 13 s", B1_N2_A_13S, ("00002", "scheda")),
     ("B1-N2 B", B1_N2_B, ("00006", "lettura")),
 ])
 async def test_rilievo_automazione_vera(hass: HomeAssistant, freezer, nome: str, eventi: list[tuple],

@@ -201,9 +201,11 @@ async def test_rilievo_condizioni_del_rimando() -> None:
     # scelte Q2 (R1): salvo la copia di una memoria dell'Umidità di un'altra velocità decisa dopo lo scadere
     # («copia_dopo_lo_scadere»: la velocità di avvio scelta nell'attesa della fine si rimanda)
     # quattro scelte Q5 (FA): salvo anche la velocità di avvio dell'Umidità con un comando dell'automazione in viaggio
-    # («avvio_umidita and in_viaggio | length > 0»: il comando arriva dopo la scelta e la cancella, la scelta si rimanda)
+    # («avvio_umidita and in_viaggio | length > 0»: il comando arriva dopo la scelta e la cancella, la scelta si rimanda;
+    # quattro scelte Q6, Q6C-10: se il rimando parte prima della fine dell'Umidità)
     assert any(t.strip().startswith("{%- set avvio") and "qc5_dopo_lo_scadere not in ['', 'evento'] or copia_dopo_lo_scadere"
-               " or avvio_umidita and in_viaggio | length > 0 or not ((allerta_scelta" in t for t in testi)
+               " or avvio_umidita and in_viaggio | length > 0 and ((invio_in_viaggio | float(0)) + 8 - fine_umidita)"
+               " | round(1) < -1 or not ((allerta_scelta" in t for t in testi)
     variabili = _passo_qc5()
     assert "qc5_ora_dell_evento | float(0) == 0 and repeat.index <= 15" in variabili["invio_in_viaggio"]
     assert variabili["in_viaggio"].strip() == "{{ in_viaggio + qc5_comandi_dell_evento }}"

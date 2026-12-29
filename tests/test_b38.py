@@ -229,7 +229,11 @@ async def test_registro_scelta_dall_app(hass: HomeAssistant) -> None:
     """Una lettura che cambia è una scelta dall'App solo senza un comando dell'automazione con quella velocità negli
     ultimi 20 Secondi e senza un tasto della finestra Telecomando con quella velocità negli ultimi 20 Secondi
     (10.3.13, audit della 10.3.12 pubblicata: ancora in viaggio verso la VMC; i casi con comandi già eseguiti sono in
-    tests/test_v10313_registro.py)."""
+    tests/test_v10313_registro.py). Quattro scelte Q6 (Q6C-6): con il tempo della VMC non noto un tasto della finestra
+    Telecomando spiega la lettura della sua velocità solo fino a 13 secondi dall'invio (quattro scelte Q5, Q5A-2: per
+    Home Assistant un tasto è in viaggio al più 13 secondi, 8 per l'arrivo più 5 fra due letture, QC13 B; Foglio Logiche
+    A27 N.B. «UNA VELOCITA' SCELTA DALL'APP AIR GUARD O DAL TELECOMANDO DELLA VMC CONTA DAL MOMENTO IN CUI E' SCELTA»);
+    un comando dell'automazione (la sua ora anche negli ultimi comandi dell'automazione) fino a 20 secondi."""
     registro = _auto("VMC Master - Registro Comandi e Scelte")
     condizione = Template(registro["actions"][1]["choose"][2]["conditions"][0]["value_template"], hass)
 
@@ -237,21 +241,35 @@ async def test_registro_scelta_dall_app(hass: HomeAssistant) -> None:
         def __init__(self, s: str) -> None:
             self.state = s
 
-    def scelta_app(da: str, a: str, in_viaggio: str = "") -> bool:
+    def scelta_app(da: str, a: str, in_viaggio: str = "", comandi: str = "") -> bool:
         trigger = {"id": "lettura", "from_state": Stato(f"VMGH,{da},0"), "to_state": Stato(f"VMGH,{a},0")}
         # 10.3.13: i comandi e i tasti in viaggio verso la VMC («VELOCITA'@ORA», dall'aiutante) e il primo con la
         # velocità letta
         hass.states.async_set("input_text.vmc_master_comandi_in_viaggio", in_viaggio)
+        # quattro scelte Q6 (Q6C-6): un comando dell'automazione in viaggio ha la sua ora anche negli ultimi comandi
+        # dell'automazione (il Registro le scrive tutte e due al comando senza utente); senza, è un tasto
+        hass.states.async_set(COMANDI, comandi)
         variabili = {"trigger": trigger, "ora": 1000.0}
-        for nome in ("latenza", "in_viaggio", "spiegata"):   # in_viaggio usa la latenza (scadenza a latenza + 10 s)
-            variabili[nome] = Template(registro["variables"][nome], hass).async_render(variabili)
+        # quattro scelte Q6 (Q6C-6): tutte le variabili del Registro nel loro ordine, come Home Assistant (salvo «ora»,
+        # fissata): «spiegata» usa anche «comandi», «letture», «ultima», «latenza_su_tasto» e «troppo_presto», resi prima
+        # di lei (quattro scelte Q5, Q5A-2: «comandi» anche fuori dal giro sulle letture); prima solo «latenza»,
+        # «in_viaggio» e «spiegata», con le altre non definite (UndefinedError: 'comandi' is undefined)
+        for nome, testo in registro["variables"].items():
+            if nome != "ora":
+                variabili[nome] = Template(str(testo), hass).async_render(variabili)
         return result_as_boolean(condizione.async_render(variabili))
 
     assert scelta_app("00002", "00004") is True
     assert scelta_app("00002", "00002") is False  # codice uguale
-    assert scelta_app("00002", "00004", "|4@985.0") is False  # comando (o tasto) di Velocità 4 15 s prima: è il suo
-    assert scelta_app("00002", "00004", "|4@980.0") is True  # 20 s prima: non è più il suo
-    assert scelta_app("00002", "00004", "|3@990.0") is True  # in viaggio solo un'altra velocità
+    # comando dell'automazione di Velocità 4 15 s prima: è il suo
+    assert scelta_app("00002", "00004", "|4@985.0", "0|0|0|0|985.0|0|0|0") is False
+    # quattro scelte Q6 (Q6C-6): tasto di Velocità 4 12,9 s prima: è il suo; 15 s prima è già eseguito (Q5A-2: oltre 13 s
+    # un tasto non spiega più la lettura della sua velocità) e la lettura è una scelta dall'App; prima il tasto di 15 s
+    # prima la spiegava come un comando (fino a 20 s)
+    assert scelta_app("00002", "00004", "|4@987.1") is False
+    assert scelta_app("00002", "00004", "|4@985.0") is True
+    assert scelta_app("00002", "00004", "|4@980.0", "0|0|0|0|980.0|0|0|0") is True  # 20 s prima: non è più il suo
+    assert scelta_app("00002", "00004", "|3@990.0", "0|0|0|990.0|0|0|0|0") is True  # in viaggio solo un'altra velocità
 
 
 async def test_rimando_comandi_in_viaggio(hass: HomeAssistant) -> None:

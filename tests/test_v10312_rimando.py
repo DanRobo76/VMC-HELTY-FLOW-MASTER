@@ -554,8 +554,12 @@ def test_registro_guarda_anche_le_letture_dopo_letture_fallite() -> None:
     assert "not_from" not in lettura and lettura["not_to"] == ["unavailable", "unknown"]
 
 
-def _variabili_registro(hass: HomeAssistant, trigger: dict, letture: list[float], in_viaggio: str = "") -> dict:
-    variabili = {"trigger": trigger, "ora": _ora(), "comandi": [0.0] * 8, "letture": letture}
+def _variabili_registro(hass: HomeAssistant, trigger: dict, letture: list[float], in_viaggio: str = "",
+                        comandi: list[float] | None = None) -> dict:
+    # quattro scelte Q6 (Q6C-7): ``comandi`` = le ore degli ultimi comandi dell'automazione (un comando dell'automazione
+    # in viaggio ha la sua ora anche lì: il Registro le scrive tutte e due al comando senza utente; con 0 la voce in
+    # viaggio è un tasto della finestra Telecomando); prima sempre 0
+    variabili = {"trigger": trigger, "ora": _ora(), "comandi": list(comandi or [0.0] * 8), "letture": letture}
     if "ultima" in _registro()["variables"]:   # sulla 10.3.11 la variabile non c'è (le prove «controllo» girano anche lì)
         variabili["ultima"] = int(_rendi(hass, _registro()["variables"]["ultima"], variabili))
     # 10.3.13 (audit della 10.3.12 pubblicata, B1-N4, B1-N5, B1-N2): al posto delle ore dell'ultimo comando per velocità
@@ -618,15 +622,20 @@ def _condizione_scelta_dall_app() -> str:
     ("unavailable", 3, "0", True, 15, None, False),     # comando dell'automazione di Velocità 3 15 s prima
     ("unavailable", 3, "0", True, 25, None, True),      # 25 s prima: non è più il suo
     ("unavailable", 3, "0", True, None, 10, False),     # tasto Velocità 3 della finestra Telecomando 10 s prima
+    # quattro scelte Q6 (Q6C-7): il tasto Velocità 3 15 s prima è già eseguito (quattro scelte Q5, Q5A-2: con il tempo
+    # della VMC non noto un tasto spiega la lettura della sua velocità solo fino a 13 s dall'invio, QC13 B; Foglio
+    # Logiche A27 N.B. «UNA VELOCITA' SCELTA DALL'APP AIR GUARD O DAL TELECOMANDO DELLA VMC CONTA DAL MOMENTO IN CUI E'
+    # SCELTA»): la lettura è una scelta dall'App
+    ("unavailable", 3, "0", True, None, 15, True),
 ])
 async def test_registro_scelta_dopo_letture_fallite(hass: HomeAssistant, freezer, prima: str, letta: int, fase: str,
                                                     interruzione_dopo_fase: bool, comando: int | None,
                                                     tasto: int | None, scelta: bool) -> None:
     """Prima velocità letta dopo letture fallite, diversa dall'ultima letta prima (Velocità 2): è una scelta
     dall'App Air Guard o dal telecomando della VMC, con le regole di sempre (niente comando dell'automazione o tasto
-    della finestra Telecomando della stessa velocità in viaggio, mandato negli ultimi 20 s: 10.3.13), salvo la
-    Velocità 1 e salvo le letture fallite iniziate prima della fine del riallineamento delle allerte dopo un avvio di
-    Home Assistant."""
+    della finestra Telecomando della stessa velocità in viaggio, mandato negli ultimi 20 s: 10.3.13; quattro scelte
+    Q5, Q5A-2: il tasto, con il tempo della VMC non noto, negli ultimi 13 s), salvo la Velocità 1 e salvo le letture
+    fallite iniziate prima della fine del riallineamento delle allerte dopo un avvio di Home Assistant."""
     if not interruzione_dopo_fase:
         interruzione = dt_util.utcnow()
         freezer.tick(timedelta(seconds=5))
@@ -640,7 +649,13 @@ async def test_registro_scelta_dopo_letture_fallite(hass: HomeAssistant, freezer
                "to_state": State(GREZZA, _ventola(letta))}
     # 10.3.13: il comando o il tasto della stessa velocità è in viaggio verso la VMC (se mandato da meno di 20 s)
     in_viaggio = "".join(f"|{letta}@{round(_ora() - s, 1)}" for s in (comando, tasto) if s is not None)
-    variabili = _variabili_registro(hass, trigger, [0.0, 0.0, _ora() - 40, 0.0, 0.0, 0.0, 0.0, 0.0], in_viaggio)
+    # quattro scelte Q6 (Q6C-7): il comando dell'automazione ha la sua ora anche negli ultimi comandi dell'automazione
+    # (prima 0: per il Registro era un tasto, che dalla Q5A-2 oltre 13 s non spiega più la lettura)
+    comandi = [0.0] * 8
+    if comando is not None:
+        comandi[letta] = round(_ora() - comando, 1)
+    variabili = _variabili_registro(hass, trigger, [0.0, 0.0, _ora() - 40, 0.0, 0.0, 0.0, 0.0, 0.0], in_viaggio,
+                                    comandi)
     assert _vero(hass, _condizione_scelta_dall_app(), variabili) is scelta
 
 
