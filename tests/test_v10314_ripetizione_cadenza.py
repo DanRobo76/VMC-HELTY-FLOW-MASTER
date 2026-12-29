@@ -160,10 +160,28 @@ def _e_passo_aggiunto(passo: Any) -> bool:
             and "shell_command." not in str(passo) and "update_entity" not in str(passo))
 
 
+ALIAS_RILETTURA_AGGIUNTA = "Rilettura della velocità allo scadere dell'attesa della Velocità 0 scelta di nuovo"
+
+
+def _e_rilettura_aggiunta(passo: Any) -> bool:
+    """Quattro scelte Q6 (Q6C-3): il passo aggiunto da quattro scelte Q4 (G2) dopo l'attesa della Velocità 0 scelta di
+    nuovo, nel ciclo della velocità di avvio dell'Umidità (ramo ``umidita_velocita_0``): ``if`` (giro oltre 5,1 s
+    dall'invio) con la rilettura della velocità e l'attesa della lettura nuova, senza comandi [Foglio Logiche A27 N.B.
+    «ALLO SCADERE DELL'ATTESA LA VELOCITA' VIENE RILETTA»]. Come i passi aggiunti, non fa parte del giro (prima del
+    G2 il ciclo finiva con l'attesa aggiunta e non c'era)."""
+    if not isinstance(passo, dict) or set(passo) != {"alias", "if", "then"}:
+        return False
+    return (str(passo["alias"]).startswith(ALIAS_RILETTURA_AGGIUNTA) and "shell_command." not in str(passo)
+            and [p.get("action") for p in passo["then"]][:1] == ["homeassistant.update_entity"]
+            and "wait_template" in passo["then"][-1])
+
+
 def _senza_aggiunti(passi: list[Any]) -> list[Any]:
-    """I passi del giro fino all'attesa finale (senza al massimo 3 passi aggiunti dopo)."""
+    """I passi del giro fino all'attesa finale (senza al massimo 3 passi aggiunti dopo; quattro scelte Q6, Q6C-3: anche
+    la rilettura aggiunta del G2 dei quattro scelte Q4)."""
     fine = len(passi)
-    while fine > len(passi) - 3 and fine > 0 and _e_passo_aggiunto(passi[fine - 1]):
+    while fine > len(passi) - 3 and fine > 0 and (_e_passo_aggiunto(passi[fine - 1])
+                                                    or _e_rilettura_aggiunta(passi[fine - 1])):
         fine -= 1
     return passi[:fine]
 
@@ -260,8 +278,10 @@ def test_forma_di_tutti_i_cicli_del_package(nome: str, attese: dict[int, int], c
         trovati = list(_comandi(passi[1:-2]))
         assert trovati and all(azione.get("response_variable") == ESITO for azione in trovati), trovati
         contati += len(trovati)
-        # i nomi nuovi non entrano in conflitto con le altre variabili del ciclo
-        assert str(ripeti).count("ora_invio_comando") == 2
+        # i nomi nuovi non entrano in conflitto con le altre variabili del ciclo (quattro scelte Q6, Q6C-3: + 1 nella
+        # condizione della rilettura aggiunta del G2, che guarda il tempo dall'invio)
+        aggiunte = sum(1 for passo in ripeti["sequence"] if _e_rilettura_aggiunta(passo))
+        assert str(ripeti).count("ora_invio_comando") == 2 + aggiunte
         assert str(ripeti).count(ESITO) == 2 + len(trovati)
     assert conta == attese
     assert contati == comandi
@@ -282,6 +302,20 @@ def _corpi_nativi() -> tuple[dict[str, str], list[str]]:
 
 def _righe(corpo: str) -> list[str]:
     return [r.strip() for r in corpo.strip().split("\n") if r.strip() and not r.strip().startswith("#")]
+
+
+def _e_rilettura_aggiunta_nativa(righe: list[str], corpi: dict[str, str]) -> bool:
+    """Quattro scelte Q6 (Q6C-3): il corpo finisce con la rilettura aggiunta del G2 dei quattro scelte Q4 (come
+    ``_e_rilettura_aggiunta`` nel package): ``if r.prova(...)`` con un corpo che rilegge la velocità e aspetta la lettura
+    nuova all'Ultima Lettura Valida, senza comandi."""
+    sotto = re.fullmatch(r"await r\.sotto\((s\d+)\)", righe[-1])
+    if sotto is None or not re.fullmatch(r"if r\.prova\(\((k\d+), \)\):", righe[-2]):
+        return False
+    dentro = _righe(corpi[sotto.group(1)])
+    return (len(dentro) == 4 and dentro[2].startswith(
+        "await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}")
+            and dentro[3].startswith("await r.attendi(") and "alias=\"Lettura nuova arrivata all'Ultima Lettura Valida" in
+            dentro[3] and "shell_command" not in corpi[sotto.group(1)])
 
 
 def _modello(testo: str):
@@ -309,6 +343,10 @@ def test_forma_dei_corpi_del_motore_nativo() -> None:
             continue
         righe = _righe(corpo)
         assert righe[1] == "c, V = r.c, r.V" and righe[2].startswith(variabile), nome
+        # quattro scelte Q6 (Q6C-3): senza la rilettura aggiunta del G2 dei quattro scelte Q4 in fondo al corpo (come nel
+        # package: «if» con un corpo a parte che rilegge la velocità e aspetta la lettura nuova, senza comandi)
+        if _e_rilettura_aggiunta_nativa(righe, corpi):
+            righe = righe[:-3] if righe[-3] == "r.verifica()" else righe[:-2]
         # senza le attese aggiunte dopo l'attesa finale (con un altro modello e il loro alias), come nel package
         for _ in range(3):
             aggiunta = re.fullmatch(r"await r\.pausa\(\{'seconds': Modello\(M\.(m\d+)\)\}, alias=.*\)", righe[-1])

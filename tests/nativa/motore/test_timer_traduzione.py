@@ -159,8 +159,13 @@ from .traduci_jinja import NonTraducibile
 # Quattro scelte Q4 (g2): + 1 nell'Automazione VMC Master (la condizione della rilettura allo scadere dell'attesa della
 # Velocità 0 scelta di nuovo, dopo m0924 in ordine di testo): gli ultimi tre instradati si spostano di 1; stessi 20
 # modelli instradati (lista presa dalla traduzione con timer_motore).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0430", "m0438", "m0440", "m0444", "m0445", "m0450", "m0452",
-              "m0454", "m0478", "m0495", "m0700", "m0702", "m0924", "m1086", "m1090", "m1270"]
+# Quattro scelte Q6 (Q6C-4): l'unione dei giri Q4 (80543a3) ha tenuto la lista di un solo ramo: con U1 (+ 1 prima di
+# m1085) e g2 (+ 1 dopo m0924) insieme gli ultimi tre instradati si spostano di 2 (m1087, m1091, m1271). Quattro scelte
+# Q5 (Q5b FM): + 1 nel Registro Comandi e Scelte (il valore dell'ultima scelta nel ramo della velocità letta, prima di
+# m0368): gli instradati da m0430 si spostano di 1; stessi 20 modelli instradati (lista presa dalla traduzione con
+# timer_motore sull'unione fa35a8f; prima m0430 ... m0924, m1086, m1090, m1270).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0431", "m0439", "m0441", "m0445", "m0446", "m0451", "m0453",
+              "m0455", "m0479", "m0496", "m0701", "m0703", "m0925", "m1088", "m1092", "m1272"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

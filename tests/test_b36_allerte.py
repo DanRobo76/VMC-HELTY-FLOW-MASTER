@@ -78,6 +78,7 @@ SET_UMIDITA = "input_select.vmc_master_speed_umidita"
 INT_UMIDITA = "input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita"
 SPIA_U0_MANTENUTA = "input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0"
 SPIA_U_FREE = "input_boolean.vmc_master_spia_umidita_velocita_freecooling"
+AVVIO_IN_MOTO = "input_text.vmc_master_avvio_umidita_in_moto"   # quattro scelte Q4 (U1)
 MEMORIE_UMIDITA = [SPIA_U0, SPIA_U0_MANTENUTA] + [
     f"input_boolean.vmc_master_spia_umidita_velocita_{s}" for s in SUFFISSI[1:]]
 CALENDARIO = [f"input_boolean.vmc_master_spia_calendario_{g}_{n}"
@@ -94,7 +95,9 @@ VELOCITA = {"Velocità 0": "velocita_0", "Velocità 1": "velocita_1", "Velocità
 
 async def _esegui(hass: HomeAssistant, sequenza: list[dict[str, Any]], stati: dict[str, str], attesa: float = 1.5,
                   variabili: dict[str, Any] | None = None) -> list[str]:
-    """Come in test_b35_allerte, con le variabili della corsa (per esempio «trigger»)."""
+    """Come in test_b35_allerte, con le variabili della corsa (per esempio «trigger»). Quattro scelte Q6 (Q6C-1): anche
+    ``input_text.set_value``, che scrive il valore nello stato (il passo «Ora dell'avvio dell'Umidità partita in moto»
+    del ramo ``spia_umidita_on``, quattro scelte Q4 U1)."""
     comandi: list[str] = []
 
     def _entita(call: ServiceCall) -> list[str]:
@@ -117,9 +120,18 @@ async def _esegui(hass: HomeAssistant, sequenza: list[dict[str, Any]], stati: di
     async def _niente(call: ServiceCall) -> None:
         return None
 
+    async def _scrivi(call: ServiceCall) -> None:
+        for entita in _entita(call):
+            hass.states.async_set(entita, str(call.data.get("value", "")))
+
     hass.services.async_register("input_boolean", "turn_on", _accendi)
     hass.services.async_register("input_boolean", "turn_off", _spegni)
     hass.services.async_register("homeassistant", "update_entity", _niente)
+    # Quattro scelte Q6 (Q6C-1): il ramo «spia_umidita_on» scrive per primo, dopo la spia, l'ora dell'avvio dell'Umidità
+    # partita in moto (quattro scelte Q4 U1, aiutante input_text.vmc_master_avvio_umidita_in_moto): senza il servizio lo
+    # script si fermava a quel passo («Action input_text.set_value not found») prima di ogni comando (prima nessun
+    # input_text nel ramo)
+    hass.services.async_register("input_text", "set_value", _scrivi)
     for nome in COMANDI:
         registra_comando(hass, f"vmc_master_{nome}", _comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     _imposta(hass, stati)
@@ -352,6 +364,8 @@ async def test_c4_4_set_0_con_la_free_sospesa_la_vmc_resta_ferma(hass: HomeAssis
     comandi = await _esegui(hass, _ramo("spia_umidita_on")["sequence"], _stati_avvio_umidita(), attesa=0.5)
     assert comandi[:1] == ["vmc_master_velocita_0"]
     assert _stato(hass, SPIA_UMIDITA) == "on"
+    # quattro scelte Q6 (Q6C-1): VMC letta a Velocità 0 all'avvio, l'Umidità non è partita in moto (Q4 U1: ora 0)
+    assert _stato(hass, AVVIO_IN_MOTO) == "0"
     assert _stato(hass, SPIA_U0) == "on" and _stato(hass, SPIA_U0_MANTENUTA) == "off"
     assert _stato(hass, SPIA_U_FREE) == "off"
     assert _stato(hass, FREE_C) == "on"  # la ripresa Free resta in attesa
