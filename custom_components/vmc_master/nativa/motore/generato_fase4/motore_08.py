@@ -13,14 +13,63 @@ from ..definizioni import Automazione, Comando, Script
 from ..esecuzione import Annulla, Ferma, Modello
 from . import modelli as M
 from .motore_01 import (
-    k0085, k0887, k0888, k0889, k0890, k0891, k0892, k0893, k0894, k0897,
-    k0899, k0901, k0902, k0905, k0907, k0908, k0910, k0911, k0913, k0914,
-    k0916, k0917, k0919, k0920, k0922, k0923, k0925, k0926, k0933, k0934,
-    k0936, k0937,
+    k0085, k0884, k0885, k0886, k0887, k0888, k0889, k0890, k0891, k0892,
+    k0893, k0894, k0897, k0899, k0901, k0902, k0905, k0907, k0908, k0910,
+    k0911, k0913, k0914, k0916, k0917, k0919, k0920, k0922, k0923, k0925,
+    k0926, k0933, k0934, k0936, k0937,
 )
 from .motore_09 import (
-    s2120, s2122, s2125, s2128, s2131, s2144, s2157, s2210, s2277, s2330,
+    s2116, s2118, s2131, s2144, s2157, s2210, s2277, s2330,
 )
+
+
+async def s1724(r):
+    # script vmc_master_bottone_panico
+    c, V = r.c, r.V
+    await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
+    await r.servizio('motore_timer.start', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_panic_button')]})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_accendi_spegni_avvisi'), c.N('switch.vmc_master_notifica_status_vmc'), c.N('switch.vmc_master_notifica_audio'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc'), c.N('binary_sensor.vmc_master_avvio_home_assistant_in_corso_per_audio')]})
+    await r.attendi(M.m1277, timeout=timedelta(days=0, seconds=60, microseconds=0))
+    await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]})
+    r.variabili({'delta_in_corso': Modello(M.m1278), 'congelamento_in_corso': Modello(M.m1279)})
+    await r.servizio(c.N('script.vmc_master_azzera_booleans'), {})
+    r.verifica()
+    if r.prova((k0884, )):
+        await r.sotto(s1725)
+    r.verifica()
+    if r.prova((k0885, )):
+        await r.sotto(s1726)
+    await r.attendi(M.m1282, timeout=timedelta(days=0, seconds=10, microseconds=0))
+    r.verifica()
+    if r.prova((k0886, )):
+        await r.sotto(s1727)
+    await r.servizio('motore_timer.cancel', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_panic_button')]})
+
+
+async def s1725(r):
+    # script vmc_master_bottone_panico > 9 then
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', None, {'entity_id': [c.N('binary_sensor.vmc_master_delta_temp_verifica_soglia_valore_spia'), c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore')]})
+
+
+async def s1726(r):
+    # script vmc_master_bottone_panico > 10 then
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', None, {'entity_id': [c.N('binary_sensor.vmc_master_congelamento_verifica_soglia_valore_spia'), c.N('binary_sensor.vmc_master_spia_velocita_0_congelamento')]})
+
+
+async def s1727(r):
+    # script vmc_master_bottone_panico > 12 then
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', None, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0')]})
+
+
+async def s1728(r):
+    # script vmc_master_calendario_fascia_1_o_2_off
+    c, V = r.c, r.V
+    await r.servizio(c.N('script.vmc_master_azzera_booleans'), {'mantieni_pannelli': True})
 
 
 async def s1729(r):
@@ -3544,43 +3593,3 @@ async def s2115(r):
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
     r.verifica()
     await r.ripeti_finche(s2116, (k0891, ))
-
-
-async def s2116(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 3 > 1 repeat
-    c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0459), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(c.N('shell_command.vmc_master_velocita_0'), {}, None, risposta='esito_invio_comando')
-    r.verifica()
-    if r.prova((k0085, )):
-        await r.sotto(s2117)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0466), 'milliseconds': 0})
-
-
-async def s2117(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 3 > 1 repeat > 2 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-
-
-async def s2118(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0890, )):
-        await r.sotto(s2119)
-    elif r.prova((k0892, )):
-        await r.sotto(s2122)
-    elif r.prova((k0893, )):
-        await r.sotto(s2125)
-    elif r.prova((k0894, )):
-        await r.sotto(s2128)
-
-
-async def s2119(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 1 > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
-    r.verifica()
-    await r.ripeti_finche(s2120, (k0891, ))
