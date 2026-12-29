@@ -48,7 +48,8 @@ def _qc1(hass: HomeAssistant, vero: float, memoria: float, fonte: str = "scheda"
     hass.states.async_set("input_number.vmc_master_attesa_pdr_ripristino", "16.0")
     da = State(SCELTA, f"00003|{tv}|{fonte}", last_changed=datetime.fromtimestamp(tv + vero, timezone.utc))
     variabili = {"trigger": {"from_state": da, "to_state": _Stato(f"00000|{round(adesso, 1)}|scheda")},
-                 "codice": "00000", "ts_scelta": round(adesso, 1), "allerta_scelta": "pdr"}
+                 "codice": "00000", "ts_scelta": round(adesso, 1), "allerta_scelta": "pdr",
+                 "repeat": {"first": True, "index": 1}}   # quattro scelte Q7 (FZ): il primo giro del ciclo della regola QC1
     return _rendi(hass, _modello_qc1(), variabili).strip()
 
 

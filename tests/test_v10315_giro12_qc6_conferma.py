@@ -127,7 +127,9 @@ async def test_qc6_dopo_la_memoria_controllo_fine_allerta(hass: HomeAssistant) -
 
 
 # ------------------------------------------------------------------------------------------------ cicli di conferma
-_ESCLUSE = re.compile(r"split\('\|'\)\[0\] not in \['0000(\d)', '0000(\d)'\]\)")
+# quattro scelte Q7 (FZ-C): nel ramo «Velocità 0» del Congelamento la seconda velocità esclusa è
+# «arrivo_tasto_prima_dello_zero or '00000'» (anche la velocità letta del tasto arrivato dopo lo 0 non ferma il ciclo)
+_ESCLUSE = re.compile(r"split\('\|'\)\[0\] not in \['0000(\d)', (?:arrivo_tasto_prima_dello_zero or )?'0000(\d)'\]\)")
 
 
 def _cicli_delle_allerte() -> list[str]:
@@ -175,7 +177,7 @@ async def test_cicli_scelta_della_velocita_dell_allerta(hass: HomeAssistant, qua
         hass.states.async_set(SCELTA, f"0000{codice}|{adesso + 0.5}|scheda")
         hass.states.async_set("binary_sensor.vmc_master_black_out_rilevato", "off")
         variabili = {"vel_prima_del_comando": "Velocità 3" if memorizzata != "3" else "Velocità 6",
-                     "ora_prima_del_comando": adesso}
+                     "ora_prima_del_comando": adesso, "arrivo_tasto_prima_dello_zero": ""}
         reso = _rendi(hass, testo, variabili).strip()
         ferma = quale == "altra"
         if testo.strip().startswith("{{ not ("):     # condizione del Comando non eseguito: il contrario

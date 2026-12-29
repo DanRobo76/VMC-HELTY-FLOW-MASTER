@@ -219,7 +219,13 @@ def test_n1_forma_dei_cicli_delle_allerte() -> None:
         if _memorizzata(c) is not None:
             # 10.3.15 giro 12 (g12-c): salvo anche la velocità dell'allerta
             allerta = "00001" if c["famiglia"] == "delta" else "00000"
-            assert all(t.count(_scelta_salvo_allerta(CODICI[_memorizzata(c)], allerta)) == 1 for t in testi), c["ids"]
+            # quattro scelte Q7 (FZ-C): nel ciclo della Velocità 0 del Congelamento salvo anche la velocità letta
+            # dell'arrivo di un tasto mandato prima del tasto 0 («arrivo_tasto_prima_dello_zero or '00000'»)
+            if c["ids"] == ("Congelamento ON", "spia_velocita_0_congelamento"):
+                allerta = "arrivo_tasto_prima_dello_zero or '00000'"
+            salvo = (_scelta_salvo_allerta(CODICI[_memorizzata(c)], allerta) if "arrivo" not in allerta else
+                     _scelta_salvo_allerta(CODICI[_memorizzata(c)], "X").replace("'X'", allerta))
+            assert all(t.count(salvo) == 1 for t in testi), c["ids"]
             assert all(t.count(SCELTA_DOPO) == 1 + zero_free for t in testi), c["ids"]
         else:
             assert c["ids"][0].startswith("PdR Vel. 0 con Spia Free"), c["ids"]
