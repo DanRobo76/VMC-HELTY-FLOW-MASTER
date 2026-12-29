@@ -171,6 +171,10 @@ from .traduci_jinja import NonTraducibile
 # m0433) e + 2 nell'Automazione VMC Master (FZ-C, prima di m0927): gli instradati da m0433 si spostano di 10, da m0927
 # di 12; stessi 20 modelli instradati (lista presa dalla traduzione con timer_motore sul ramo t9/q7a; prima m0433 ...
 # m0705, m0927 ... m1274).
+# Quattro scelte Q7 (Q7B-1): + 1 nel Rimando della Scelta (la variabile «avvio_umidita_alla_scelta», prima di m0481 in
+# ordine di testo): gli instradati da m0481 si spostano di 1; stessi 20 modelli instradati (lista presa dalla
+# traduzione con timer_motore; prima m0481 ... m1274).
+# UNIONE_Q7_DA_RIFARE
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0443", "m0451", "m0453", "m0457", "m0458", "m0463", "m0465",
               "m0467", "m0491", "m0508", "m0713", "m0715", "m0939", "m1102", "m1106", "m1286"]
 

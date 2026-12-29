@@ -26,7 +26,8 @@ def test_rilievo_velocita_di_avvio_con_comando_in_viaggio() -> None:
     testo = (PKG / "vmc_master.yaml").read_text(encoding="utf-8")
     # quattro scelte Q6 (Q6C-10): solo se il rimando parte prima della fine dell'Umidità (l'attesa dell'arrivo, 8 s
     # dall'ultimo invio, finisce almeno 1 s prima: tests/test_q6c_r2u_rimando_e_fine_umidita.py); prima con ogni comando
-    # in viaggio
-    assert testo.count("or copia_dopo_lo_scadere or avvio_umidita and in_viaggio | length > 0 and ((invio_in_viaggio"
-                       " | float(0)) + 8 - fine_umidita) | round(1) < -1 or not ((allerta_scelta") == 1
+    # in viaggio; quattro scelte Q7 (Q7B-3): e il rimando non parte prima del passo («as_timestamp(now())»: con l'attesa
+    # dell'arrivo già finita alla scelta parte adesso); prima «((invio_in_viaggio | float(0)) + 8 - fine_umidita)»
+    assert testo.count("or copia_dopo_lo_scadere or avvio_umidita and in_viaggio | length > 0 and ([(invio_in_viaggio"
+                       " | float(0)) + 8, as_timestamp(now())] | max - fine_umidita) | round(1) < -1 or not ((allerta_scelta") == 1
     assert testo.count("or copia_dopo_lo_scadere or not ((allerta_scelta") == 0

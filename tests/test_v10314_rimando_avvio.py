@@ -66,7 +66,7 @@ def _imposta(hass: HomeAssistant, entity_id: str, stato: str, ora: float) -> Non
 def _rimanda(hass: HomeAssistant, *, avvio: str = "Velocità 1", codice: str = "00001", spia: str = "on",
              allerta: str = "Nessuna Allerta", u0: tuple[str, float] = ("off", -60), mantenuta: float = -1000,
              rientrata: float = -20, scelta: float = -2, allerta_scelta: str = "", in_viaggio: tuple[int, ...] = (),
-             invio: float = 0.0) -> bool:
+             invio: float = 0.0, spia_alla_scelta: str | None = None) -> bool:
     """Umidità iniziata 100 s fa, umidità rientrata ``rientrata`` s fa (sensore non più in «Allerta»); Spia Velocità 0
     ``u0`` (stato, ora del cambio: -60 = spenta 60 s fa dalla memoria di una velocità scelta durante l'Umidità), Velocità
     0 mantenuta cambiata ``mantenuta`` s fa; scelta ``codice`` fatta ``scelta`` s fa. Vero = la condizione lascia
@@ -87,6 +87,15 @@ def _rimanda(hass: HomeAssistant, *, avvio: str = "Velocità 1", codice: str = "
     variabili = {"allerta_scelta": allerta_scelta, "codice": codice, "indice": int(codice),
                  "ts_scelta": round(adesso + scelta, 1), "qc5_dopo_lo_scadere": "", "in_viaggio": list(in_viaggio),
                  "invio_in_viaggio": adesso + invio if in_viaggio else 0}
+    # quattro scelte Q7 (Q7B-1): «avvio_umidita_alla_scelta» (variabile dell'automazione, resa alla scelta prima della
+    # condizione) con gli stati della scelta; ``spia_alla_scelta`` = la Spia Umidità alla scelta, se diversa da adesso
+    # (Umidità finita fra la scelta e la condizione)
+    if spia_alla_scelta is not None:
+        _imposta(hass, SPIA_UMIDITA, spia_alla_scelta, adesso - 100)
+    variabili["avvio_umidita_alla_scelta"] = _rendi(
+        hass, str(_rimando()["variables"]["avvio_umidita_alla_scelta"]), variabili).strip().lower() == "true"
+    if spia_alla_scelta is not None:
+        _imposta(hass, SPIA_UMIDITA, spia, adesso - 0.5)
     return _rendi(hass, _condizione(), variabili).strip().lower() == "true"
 
 

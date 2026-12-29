@@ -644,14 +644,19 @@ def _fine_umidita_da_zero() -> tuple[str, str]:
     return str(variabili["variables"]["scelta_negli_ultimi_secondi"]), str(condizione["value_template"])
 
 
-async def _scelta_negli_ultimi_secondi(hass: HomeAssistant, avvio: str, scelta: str, letta: str) -> tuple[str, bool]:
+async def _scelta_negli_ultimi_secondi(hass: HomeAssistant, avvio: str, scelta: str, letta: str,
+                                      velocita_di_avvio: str = "avvio_da_0") -> tuple[str, bool]:
+    """Quattro scelte Q7 (Q7B-4): ``velocita_di_avvio`` = la variabile «umidita_velocita_di_avvio» dell'automazione
+    (resa prima, all'evento «Spia Umidità OFF»: «avvio_da_0» con l'Umidità partita da Velocità 0, «cambiata» partita in
+    moto); prima non passata (la condizione non la leggeva)."""
     variabile, condizione = _fine_umidita_da_zero()
     hass.states.async_set("input_select.vmc_master_speed_umidita", avvio)
     hass.states.async_set("select.vmc_master_speed_umidita", avvio)          # lo stesso aiutante nel motore nativo
     hass.states.async_set("input_number.vmc_master_attesa_umidita_memoria", "4")
     hass.states.async_set(SCELTA, scelta)
     valore = _rendi(hass, variabile, {}).strip()
-    variabili = {"vel_prima_del_comando": letta, "scelta_negli_ultimi_secondi": valore}
+    variabili = {"vel_prima_del_comando": letta, "scelta_negli_ultimi_secondi": valore,
+                 "umidita_velocita_di_avvio": velocita_di_avvio, "ora_prima_del_comando": round(_ora(), 1)}
     return valore, _rendi(hass, condizione, variabili).strip().lower() == "true"
 
 
