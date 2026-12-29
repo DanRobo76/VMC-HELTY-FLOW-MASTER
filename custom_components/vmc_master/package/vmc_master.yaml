@@ -4019,7 +4019,7 @@ input_text:
     initial: ""
     max: 255
     icon: mdi:gesture-tap-button
-  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 24 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 44 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, POI (10.3.15 GIRO 22) L'ORA DELL'ULTIMA DECISIONE DELL'AUTOMAZIONE DI OGNI VELOCITA' (COMANDO DI UNA VELOCITA' DIVERSA DALL'ULTIMA SCELTA DELL'UTENTE; 0 SE L'ULTIMO COMANDO DI QUELLA VELOCITA' RIPETE L'ULTIMA SCELTA), SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 25 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 44 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, POI (10.3.15 GIRO 22) L'ORA DELL'ULTIMA DECISIONE DELL'AUTOMAZIONE DI OGNI VELOCITA' (COMANDO DI UNA VELOCITA' DIVERSA DALL'ULTIMA SCELTA DELL'UTENTE; 0 SE L'ULTIMO COMANDO DI QUELLA VELOCITA' RIPETE L'ULTIMA SCELTA), SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Ultimi Comandi di Velocità dell'Automazione"
     initial: ""
     max: 255
@@ -5409,7 +5409,7 @@ input_boolean:
     name: "Spia Umidità Velocità 0"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 13 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 91 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
+  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 13 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 92 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
     name: "Spia Umidità Velocità 0 Mantenuta"
     icon: mdi:memory
 
@@ -5532,7 +5532,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare UMIDITA' ############################
 
-  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 53 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 118 RICHIAMI] SENSORE TRACCIAMENTO umidità
+  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 54 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 118 RICHIAMI] SENSORE TRACCIAMENTO umidità
     name: "Spia VMC Umidità"
     icon: mdi:memory
 
@@ -37104,7 +37104,10 @@ automation:
       Velocità 0 non si rimanda.
       Non rimanda la velocità dell'allerta (Velocità 1 del Δ Temp., Velocità 0 del Lim. Δ Punto di Rugiada senza Inquinanti in corso, velocità
       di avvio dell'Umidità partita da Velocità 0) scelta nell'attesa della fine allerta: non cambia nulla e il
-      ripristino di fine allerta tiene la velocità scelta durante l'allerta (per l'Umidità anche già memorizzata). Un
+      ripristino di fine allerta tiene la velocità scelta durante l'allerta (per l'Umidità anche già memorizzata; vale
+      anche quando l'Umidità finisce subito dopo la scelta, per esempio con la velocità letta proprio allo scadere
+      dell'attesa della fine, prima del ripristino: conta l'istante della scelta [Foglio Logiche A27 N.B. «CONTA DAL
+      MOMENTO IN CUI E' SCELTA»]). Un
       tasto della finestra Telecomando premuto nello stesso istante in cui parte il ripristino di fine allerta invece
       vale, per tutte le allerte e anche con la velocità dell'allerta (conta l'ultimo tasto premuto). Lo stesso per il
       tasto premuto dopo lo scadere dell'attesa di un evento dell'automazione (avvio, memoria, riavvio o fine di
@@ -37210,7 +37213,7 @@ automation:
           {%- endif -%}
         {%- endfor -%}
         {{ '' if ns.allerta == 'pdr' and qp_zero_per_gli_inquinanti else ns.allerta }}
-      nell_attesa_alla_scelta: >-                                               # 10.3.15 (PUNTO 7): VELOCITA' DELL'ALLERTA SCELTA NELL'ATTESA DELLA FINE, VISTA ALLA SCELTA: SI GUARDA DI NUOVO DOPO 1 SECONDO ANCHE CON UN ALTRO COMANDO GIA' IN VIAGGIO (IL RIPRISTINO DI FINE ALLERTA DELLO STESSO DECIMO PUO' PARTIRE SUBITO DOPO LA SCELTA); SOLO CON IL TASTO DELLA FINESTRA TELECOMANDO
+      avvio_umidita_alla_scelta: >-                                         # QUATTRO SCELTE Q7 (Q7B-1): VELOCITA' DI AVVIO DELL'UMIDITA' PARTITA DA VELOCITA' 0 SCELTA NELL'ATTESA DELLA FINE, VISTA ALL'ISTANTE DELLA SCELTA (LE SPIE DELL'UMIDITA' COME ERANO QUANDO LA SCELTA E' STATA SCRITTA, PRIMA DELLA FINE DELLO STESSO ISTANTE); PRIMA SOLO DENTRO nell_attesa_alla_scelta, PER IL TASTO DELLA FINESTRA TELECOMANDO
         {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
         {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
         {%- set avvio_umidita = is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on')
@@ -37220,6 +37223,9 @@ automation:
           and (is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and not (is_state('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'on') and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1)
           or (as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1
           and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1)) -%}
+        {{ avvio_umidita }}
+      nell_attesa_alla_scelta: >-                                               # QUATTRO SCELTE Q7 (Q7B-1): LA VELOCITA' DI AVVIO DELL'UMIDITA' VISTA ALLA SCELTA ORA NELLA VARIABILE avvio_umidita_alla_scelta (STESSA ESPRESSIONE); PRIMA SCRITTA QUI; 10.3.15 (PUNTO 7): VELOCITA' DELL'ALLERTA SCELTA NELL'ATTESA DELLA FINE, VISTA ALLA SCELTA: SI GUARDA DI NUOVO DOPO 1 SECONDO ANCHE CON UN ALTRO COMANDO GIA' IN VIAGGIO (IL RIPRISTINO DI FINE ALLERTA DELLO STESSO DECIMO PUO' PARTIRE SUBITO DOPO LA SCELTA); SOLO CON IL TASTO DELLA FINESTRA TELECOMANDO
+        {%- set avvio_umidita = avvio_umidita_alla_scelta -%}
         {{ (codice == '00001' and allerta_scelta == 'delta' and not is_state('sensor.vmc_master_delta_temp_verifica_soglia', 'Si')
         or codice == '00000' and allerta_scelta == 'pdr'
         and not is_state('sensor.vmc_master_punto_di_rugiada_verifica_confronto', "Se ne sconsiglia l'impiego")
@@ -37487,7 +37493,10 @@ automation:
           Rugiada spenta nello stesso decimo): il tasto vale come premuto subito dopo il ripristino, che lo cancella, e si
           rimanda (vale l'ultimo tasto premuto, come con il Congelamento, gli Inquinanti e l'Umidità) [Foglio Logiche A27
           N.B.]; la velocità scelta con l'App o con il telecomando della VMC e letta nello stesso decimo è quella letta allo
-          scadere dell'attesa, prima del comando di ripristino: è scelta nell'attesa e non cambia nulla; non con il tasto
+          scadere dell'attesa, prima del comando di ripristino: è scelta nell'attesa e non cambia nulla (per l'Umidità
+          si guarda la velocità di avvio come era all'istante della scelta, anche se questo passo, 1 secondo dopo, vede
+          l'Umidità già finita; lo stesso per il tasto premuto prima della fine) [Foglio Logiche A21, A27 N.B. «CONTA DAL
+          MOMENTO IN CUI E' SCELTA»]; non con il tasto
           della finestra Telecomando premuto dopo lo scadere dell'attesa della fine, prima che parta il ripristino (QC5,
           proposta A): conta dopo il ripristino e si rimanda [Foglio Logiche A27 N.B.]; non con la velocità di avvio
           dell'Umidità premuta dopo lo scadere di una memoria dell'Umidità di un'altra velocità non ancora decisa: la copia
@@ -37497,14 +37506,14 @@ automation:
           dell'Umidità scelta con un comando dell'automazione con un'altra velocità ancora in viaggio (la copia della
           memoria o il rimando di una scelta di prima): arriva dopo la scelta e la cancella, e la scelta si rimanda
           quando è arrivato [Foglio Logiche A27 N.B.], se il rimando parte prima della fine dell'Umidità (l'attesa
-          dell'arrivo, 8 secondi dall'ultimo invio dei comandi in viaggio, finisce almeno 1 secondo prima della fine
-          dell'Umidità, che arriva il suo TIMING dopo il rientro); altrimenti, anche con il ripristino di fine Umidità
+          dell'arrivo, 8 secondi dall'ultimo invio dei comandi in viaggio, e questo passo, che viene dopo la scelta,
+          finiscono almeno 1 secondo prima della fine dell'Umidità, che arriva il suo TIMING dopo il rientro); altrimenti, anche con il ripristino di fine Umidità
           in viaggio, niente da rimandare: decide il ripristino, che tiene la velocità memorizzata [Foglio Logiche A21
           «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA, ANCHE SUBITO DOPO UN'ALTRA SCELTA: QUELLA VIENE MEMORIZZATA
           LO STESSO; ANCHE DOPO CHE UN'ALTRA VELOCITA' E' STATA MEMORIZZATA: A FINE UMIDITA' RESTA LA VELOCITA'
           MEMORIZZATA»]
         condition: template
-        value_template: >-                                                      # QUATTRO SCELTE Q6 (Q6C-10): LA VELOCITA' DI AVVIO DELL'UMIDITA' SCELTA NELL'ATTESA DELLA FINE CON UN COMANDO IN VIAGGIO SI RIMANDA (Q5 FA) SOLO SE L'ATTESA DEL SUO ARRIVO (8 SECONDI DALL'ULTIMO INVIO, invio_in_viaggio) FINISCE ALMENO 1 SECONDO PRIMA DELLA FINE DELL'UMIDITA' (fine_umidita: RIENTRO PIU' IL SUO TIMING, input_number.vmc_master_attesa_umidita_fine): DOPO, O CON IL RIPRISTINO DI FINE UMIDITA' IN VIAGGIO, IL RIMANDO PARTIVA CON O DOPO IL RIPRISTINO E LA VMC FINIVA ALLA VELOCITA' DI AVVIO INVECE CHE ALLA VELOCITA' MEMORIZZATA (A21; LA REGRESSIONE DEL RILIEVO R2-U DELLA 10.3.14: X|UMID|S0|A1|L3.7|PRESS|2|70.0|PRESS|1|79.0 FINIVA A 1, ATTESO 2, GIUSTO SU 80543A3); PRIMA BASTAVA UN COMANDO IN VIAGGIO; QUATTRO SCELTE Q5 (FA): ANCHE LA VELOCITA' DI AVVIO DELL'UMIDITA' PARTITA DA VELOCITA' 0 SCELTA NELL'ATTESA DELLA FINE CON UN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' ANCORA IN VIAGGIO (in_viaggio, PER ESEMPIO LA COPIA DELLA MEMORIA O IL RIMANDO DI UNA SCELTA DI PRIMA) SI RIMANDA QUANDO IL COMANDO E' ARRIVATO (A27 N.B.): LA VMC TORNA ALLA VELOCITA' DELL'ALLERTA E A FINE UMIDITA' IL RIPRISTINO TIENE LA VELOCITA' SCELTA PRIMA; PRIMA NON SI RIMANDAVA, LA VMC RESTAVA ALLA VELOCITA' DEL COMANDO ARRIVATO DOPO LA SCELTA E A FINE UMIDITA' TORNAVA LA SUA MEMORIA INVECE DELLA VELOCITA' SCELTA PRIMA (X|UMID|S0|A6|L3.7|CARD_U|0|44.0|PRESS|1|49.2|PRESS|3|56.3|PRESS|6|58.9 FINIVA A 1, ATTESO 3); QUATTRO SCELTE Q2 (R1): CON L'EVENTO GENERICO DI UNA MEMORIA DELL'UMIDITA' DI UN'ALTRA VELOCITA' NON ANCORA DECISA (LA SUA COPIA ARRIVA DOPO IL TASTO E LO CANCELLA: copia_dopo_lo_scadere) LA VELOCITA' DI AVVIO SCELTA NELL'ATTESA DELLA FINE SI RIMANDA; PRIMA NON SI RIMANDAVA E LA VMC RESTAVA ALLA COPIA FINO A FINE UMIDITA'; QUATTRO SCELTE Q2 (D2): L'EVENTO GENERICO ('evento') NON BASTA: LA VELOCITA' DELL'ALLERTA SCELTA NELL'ATTESA DELLA FINE NON CAMBIA NULLA ANCHE DOPO LO SCADERE DI UN'ALTRA ATTESA (LA FINE E' DEI QUATTRO EVENTI DEL QC5); PRIMA OGNI QC5; 10.3.14 (R2-U): ANCHE LA VELOCITA' DI AVVIO DELL'UMIDITA' PARTITA DA VELOCITA' 0, SCELTA NELL'ATTESA DELLA FINE (STESSA REGOLA DEL RIPRISTINO DI FINE UMIDITA'); 10.3.15 (PUNTO 7): NON CON IL RIPRISTINO DI FINE Δ TEMP. O LIM. Δ PDR NELLO STESSO DECIMO DEL TASTO DELLA FINESTRA TELECOMANDO
+        value_template: >-                                                      # QUATTRO SCELTE Q7 (Q7B-3): IL RIMANDO NON PARTE PRIMA DI QUESTO PASSO: CON LA SCELTA LETTA PIU' DI 8 SECONDI DOPO L'ULTIMO INVIO DEL COMANDO IN VIAGGIO (UNA LETTURA GUARDA I COMANDI DEGLI ULTIMI 13 SECONDI) L'ATTESA DELL'ARRIVO E' GIA' FINITA E IL RIMANDO PARTE ADESSO, NON 8 SECONDI DOPO L'INVIO: SI RIMANDA SOLO SE ADESSO E' ALMENO 1 SECONDO PRIMA DELLA FINE DELL'UMIDITA' (A21, A27 N.B.); PRIMA SI GUARDAVA SOLO L'INVIO PIU' 8 SECONDI E LA VELOCITA' DI AVVIO LETTA NELL'ULTIMO SECONDO PRIMA DELLA FINE SI RIMANDAVA DOPO IL RIPRISTINO (X|UMID|S0|A1|L0.5|PRESS|2|66.0|PRESS|1|85.0 FINIVA A 1, ATTESO 2); QUATTRO SCELTE Q7 (Q7B-1): avvio_umidita ANCHE COME ERA ALLA SCELTA (avvio_umidita_alla_scelta) CON L'UMIDITA' FINITA FRA LA SCELTA E QUESTO PASSO (LETTURA DELLO STESSO ISTANTE DELLA FINE, PRIMA DEL RIPRISTINO, O TASTO PREMUTO MENO DI 1 SECONDO PRIMA: QUESTO PASSO SI GUARDA 1 SECONDO DOPO, CON LE SPIE GIA' SPENTE): NON CAMBIA NULLA, DECIDE IL RIPRISTINO (A21, QC4 A); PRIMA SI GUARDAVANO SOLO LE SPIE DI ADESSO E LA SCELTA SI RIMANDAVA DOPO IL RIPRISTINO (X|UMID|S0|A1|L0.5|PRESS|0|80.0|PRESS|1|84.0 FINIVA A 1, ATTESO 0); QUATTRO SCELTE Q6 (Q6C-10): LA VELOCITA' DI AVVIO DELL'UMIDITA' SCELTA NELL'ATTESA DELLA FINE CON UN COMANDO IN VIAGGIO SI RIMANDA (Q5 FA) SOLO SE L'ATTESA DEL SUO ARRIVO (8 SECONDI DALL'ULTIMO INVIO, invio_in_viaggio) FINISCE ALMENO 1 SECONDO PRIMA DELLA FINE DELL'UMIDITA' (fine_umidita: RIENTRO PIU' IL SUO TIMING, input_number.vmc_master_attesa_umidita_fine): DOPO, O CON IL RIPRISTINO DI FINE UMIDITA' IN VIAGGIO, IL RIMANDO PARTIVA CON O DOPO IL RIPRISTINO E LA VMC FINIVA ALLA VELOCITA' DI AVVIO INVECE CHE ALLA VELOCITA' MEMORIZZATA (A21; LA REGRESSIONE DEL RILIEVO R2-U DELLA 10.3.14: X|UMID|S0|A1|L3.7|PRESS|2|70.0|PRESS|1|79.0 FINIVA A 1, ATTESO 2, GIUSTO SU 80543A3); PRIMA BASTAVA UN COMANDO IN VIAGGIO; QUATTRO SCELTE Q5 (FA): ANCHE LA VELOCITA' DI AVVIO DELL'UMIDITA' PARTITA DA VELOCITA' 0 SCELTA NELL'ATTESA DELLA FINE CON UN COMANDO DELL'AUTOMAZIONE CON UN'ALTRA VELOCITA' ANCORA IN VIAGGIO (in_viaggio, PER ESEMPIO LA COPIA DELLA MEMORIA O IL RIMANDO DI UNA SCELTA DI PRIMA) SI RIMANDA QUANDO IL COMANDO E' ARRIVATO (A27 N.B.): LA VMC TORNA ALLA VELOCITA' DELL'ALLERTA E A FINE UMIDITA' IL RIPRISTINO TIENE LA VELOCITA' SCELTA PRIMA; PRIMA NON SI RIMANDAVA, LA VMC RESTAVA ALLA VELOCITA' DEL COMANDO ARRIVATO DOPO LA SCELTA E A FINE UMIDITA' TORNAVA LA SUA MEMORIA INVECE DELLA VELOCITA' SCELTA PRIMA (X|UMID|S0|A6|L3.7|CARD_U|0|44.0|PRESS|1|49.2|PRESS|3|56.3|PRESS|6|58.9 FINIVA A 1, ATTESO 3); QUATTRO SCELTE Q2 (R1): CON L'EVENTO GENERICO DI UNA MEMORIA DELL'UMIDITA' DI UN'ALTRA VELOCITA' NON ANCORA DECISA (LA SUA COPIA ARRIVA DOPO IL TASTO E LO CANCELLA: copia_dopo_lo_scadere) LA VELOCITA' DI AVVIO SCELTA NELL'ATTESA DELLA FINE SI RIMANDA; PRIMA NON SI RIMANDAVA E LA VMC RESTAVA ALLA COPIA FINO A FINE UMIDITA'; QUATTRO SCELTE Q2 (D2): L'EVENTO GENERICO ('evento') NON BASTA: LA VELOCITA' DELL'ALLERTA SCELTA NELL'ATTESA DELLA FINE NON CAMBIA NULLA ANCHE DOPO LO SCADERE DI UN'ALTRA ATTESA (LA FINE E' DEI QUATTRO EVENTI DEL QC5); PRIMA OGNI QC5; 10.3.14 (R2-U): ANCHE LA VELOCITA' DI AVVIO DELL'UMIDITA' PARTITA DA VELOCITA' 0, SCELTA NELL'ATTESA DELLA FINE (STESSA REGOLA DEL RIPRISTINO DI FINE UMIDITA'); 10.3.15 (PUNTO 7): NON CON IL RIPRISTINO DI FINE Δ TEMP. O LIM. Δ PDR NELLO STESSO DECIMO DEL TASTO DELLA FINESTRA TELECOMANDO
           {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
           {%- set nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'] -%}
           {%- set avvio_umidita = is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'on')
@@ -37514,6 +37523,7 @@ automation:
             and (is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and not (is_state('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'on') and as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1)
             or (as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1
             and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1)) -%}
+          {%- set avvio_umidita = avvio_umidita or avvio_umidita_alla_scelta and is_state('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia', 'off') -%}
           {%- if allerta_scelta == 'delta' -%}
             {%- set memorie = [states.input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore, states.input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore] -%}
           {%- elif allerta_scelta == 'pdr' -%}
@@ -37532,7 +37542,7 @@ automation:
           {%- set copia_dopo_lo_scadere = qc5_dopo_lo_scadere == 'evento' and avvio_umidita and e[2] in memorie_umidita and memorie_umidita[e[2]] != indice
                 and not (e[2] == 'umidita_velocita_0' and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on') and is_state('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'off')) -%}
           {%- set fine_umidita = as_timestamp(states.sensor.vmc_master_alert_monitoraggio_umidita.last_changed, 0) + (states('input_number.vmc_master_attesa_umidita_fine') | float(28)) -%}
-          {{ qc5_dopo_lo_scadere not in ['', 'evento'] or copia_dopo_lo_scadere or avvio_umidita and in_viaggio | length > 0 and ((invio_in_viaggio | float(0)) + 8 - fine_umidita) | round(1) < -1 or not ((allerta_scelta == 'delta' and codice == '00001' and not is_state('sensor.vmc_master_delta_temp_verifica_soglia', 'Si')
+          {{ qc5_dopo_lo_scadere not in ['', 'evento'] or copia_dopo_lo_scadere or avvio_umidita and in_viaggio | length > 0 and ([(invio_in_viaggio | float(0)) + 8, as_timestamp(now())] | max - fine_umidita) | round(1) < -1 or not ((allerta_scelta == 'delta' and codice == '00001' and not is_state('sensor.vmc_master_delta_temp_verifica_soglia', 'Si')
           or allerta_scelta == 'pdr' and codice == '00000'
           and not is_state('sensor.vmc_master_punto_di_rugiada_verifica_confronto', "Se ne sconsiglia l'impiego"))
           and not ripristino_nello_stesso_decimo
@@ -37597,7 +37607,9 @@ automation:
                 velocità, salvo la Velocità 0 dopo l'avvio degli Inquinanti e la Velocità 1 durante il Δ Temp. in corso) prima che parta l'evento: i comandi che l'evento
                 manda dopo la scelta, fino al suo avvio (allerta finita, Umidità iniziata, decisione dell'evento), sono
                 decisi allo scadere, prima del tasto: sono in viaggio come quelli mandati prima (anche con la VMC già alla
-                loro velocità, fino al loro arrivo) e le loro ripetizioni restano il comando in viaggio; finché l'evento non
+                loro velocità, fino al loro arrivo; anche con la velocità di un comando già in viaggio alla scelta, per esempio
+                il ripristino di fine Umidità della velocità memorizzata con la sua copia ancora in viaggio: non è una velocità
+                nuova e la scelta si rimanda quando è arrivato) e le loro ripetizioni restano il comando in viaggio; finché l'evento non
                 parte (al massimo 15 secondi) l'attesa continua [Foglio Logiche A27 N.B.]
               variables:
                 qc5_ora_dell_evento: >-                                           # QUATTRO SCELTE Q2 (D2): CON L'EVENTO GENERICO ('evento') L'ORA DELLA DECISIONE SCRITTA DALL'AUTOMAZIONE VMC MASTER (O L'ORA DELLO SCADERE DI UN EVENTO NUOVO PARTITO DOPO LA SCELTA: LA DECISIONE DI QUELLO DI PRIMA ERA GIA' PRESA); PRIMA SOLO I QUATTRO EVENTI; 10.3.15 GIRO 11 (QC5 A): ORA IN CUI E' PARTITO L'EVENTO DECISO ALLO SCADERE (0 = NON ANCORA)
@@ -37628,7 +37640,14 @@ automation:
                   {%- endfor -%}
                   {{ ns.l }}
                 in_viaggio: "{{ in_viaggio + qc5_comandi_dell_evento }}"
-                pari_alla_scelta: "{{ pari_alla_scelta + qc5_comandi_dell_evento }}"
+                pari_alla_scelta: >-                                              # QUATTRO SCELTE Q7 (Q7B-2): ANCHE I COMANDI DELL'EVENTO DECISO ALLO SCADERE (QC5) CON LA VELOCITA' DI UN COMANDO GIA' IN VIAGGIO ALLA SCELTA (PER ESEMPIO IL RIPRISTINO DI FINE UMIDITA' DELLA VELOCITA' MEMORIZZATA CON LA SUA COPIA ANCORA IN VIAGGIO): SONO DECISI ALLO SCADERE, PRIMA DELLA SCELTA, E NON SONO UNA VELOCITA' NUOVA (A27 N.B., QC5 A); PRIMA SOLO QUELLI DI UN'ALTRA VELOCITA' E IL RIPRISTINO ERA UNA DECISIONE NUOVA: LA SCELTA NON SI RIMANDAVA (X|UMID|S0|A1|L0.5|PRESS|2|76.0|PRESS|1|88.0 FINIVA A 2, ATTESO 1)
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set ns = namespace(l=pari_alla_scelta + qc5_comandi_dell_evento) -%}
+                  {%- for t in (c[:8] if c | length >= 8 and qc5_dopo_lo_scadere != '' else []) -%}
+                    {%- if loop.index0 != indice and loop.index0 in in_viaggio and loop.index0 not in ns.l and (t | float(0)) > ts_scelta - 0.05
+                        and (qc5_ora_dell_evento | float(0) == 0 or (t | float(0)) <= (qc5_ora_dell_evento | float(0)) + 0.15) -%}{%- set ns.l = ns.l + [loop.index0] -%}{%- endif -%}
+                  {%- endfor -%}
+                  {{ ns.l }}
                 invio_in_viaggio: "{{ [invio_in_viaggio | float(0), as_timestamp(now())] | max if qc5_dopo_lo_scadere != '' and qc5_ora_dell_evento | float(0) == 0 and repeat.index <= 15 else invio_in_viaggio }}"   # 10.3.15 GIRO 11 (QC5 A): L'ATTESA CONTINUA FINCHE' L'EVENTO NON PARTE
           until:
             - condition: template

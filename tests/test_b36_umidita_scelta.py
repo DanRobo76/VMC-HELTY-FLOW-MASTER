@@ -105,13 +105,18 @@ def test_condizioni_velocita_0_e_free_cooling() -> None:
     (c0,) = _blocco("0")[1]["if"]
     # 10.3.14 (audit C1-N6, gemella nell'Umidità, unione con F2): anche la velocità di avvio letta con una velocità
     # scelta dall'utente negli ultimi secondi (``scelta_negli_ultimi_secondi``, cancellata dal comando della velocità di
-    # avvio ancora in viaggio) è un cambio: niente ritorno a Velocità 0, il Rimando della Scelta la rimanda
+    # avvio ancora in viaggio) è un cambio: niente ritorno a Velocità 0, il Rimando della Scelta la rimanda; quattro
+    # scelte Q7 (Q7B-4): anche la velocità di avvio letta con l'Umidità partita in moto («umidita_velocita_di_avvio» =
+    # «cambiata») con la Velocità 0 mantenuta (spenta adesso dal ripristino: la Velocità 0 è una memoria scelta
+    # dall'utente); prima «and scelta_negli_ultimi_secondi != '')»
     assert c0["value_template"] == (
         "{{ vel_prima_del_comando in ['Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Notturna', "
         "'Iperventilazione', 'Free Cooling'] and vel_prima_del_comando not in (['Free Cooling', 'Velocità 1'] if "
         f"states('{SET_UMIDITA}') == 'Free Cool./Heat.' else [states('{SET_UMIDITA}')]) or (vel_prima_del_comando in "
         f"(['Free Cooling', 'Velocità 1'] if states('{SET_UMIDITA}') == 'Free Cool./Heat.' else "
-        f"[states('{SET_UMIDITA}')]) and scelta_negli_ultimi_secondi != '') }}}}")
+        f"[states('{SET_UMIDITA}')]) and (scelta_negli_ultimi_secondi != '' or umidita_velocita_di_avvio == 'cambiata' "
+        "and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) >= "
+        "ora_prima_del_comando - 1)) }}")
     (cf,) = _blocco("freecooling")[1]["if"]
     # 10.3.15 giro 7 (g7-d, D-G3, Foglio A21, A27 N.B., G14-G18): la Velocità 1 è scartata come velocità dell'Umidità
     # [Nota 3] solo con la Free sospesa durante l'Umidità (variabile ``velocita_1_della_free_sospesa``); con la VMC in

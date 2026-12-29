@@ -244,7 +244,9 @@ def test_memoria_velocita_0_mantenuta_dell_umidita():
     # da Velocità 0 (tasto_avvio_al_riavvio) solo con la Velocità 0 non mantenuta
     # quattro scelte Q3 (c4, 26-12-2026): +8, il TIMING degli 8 trigger «Umidità ON Vel. X» contato anche dalla velocità
     # scelta prima (la Velocità 0 mantenuta nel segno «partita in moto», come in «umidita_partita_in_moto»)
-    assert testo.count(SPIA_U0_MANTENUTA) == 91
+    # quattro scelte Q7 (Q7B-4): +1, la Velocità 0 mantenuta (spenta adesso dal ripristino) nella condizione della
+    # velocità di avvio letta a fine Umidità con l'Umidità partita in moto
+    assert testo.count(SPIA_U0_MANTENUTA) == 92
 
 
 def test_memoria_velocita_0_mantenuta_nel_package_e_nella_scheda():
