@@ -231,7 +231,9 @@ async def test_registro_scelta_dall_app(hass: HomeAssistant) -> None:
     (10.3.13, audit della 10.3.12 pubblicata: ancora in viaggio verso la VMC; i casi con comandi già eseguiti sono in
     tests/test_v10313_registro.py)."""
     registro = _auto("VMC Master - Registro Comandi e Scelte")
-    condizione = Template(registro["actions"][1]["choose"][2]["conditions"][0]["value_template"], hass)
+    # quattro scelte Q6 (FG-b): il passo con «choose» (prima c'è il ramo nuovo della scelta di prima riscritta)
+    passo = next(a for a in registro["actions"] if "choose" in a)
+    condizione = Template(passo["choose"][2]["conditions"][0]["value_template"], hass)
 
     class Stato:
         def __init__(self, s: str) -> None:

@@ -603,7 +603,9 @@ async def test_registro_ora_delle_letture_dopo_letture_fallite(hass: HomeAssista
 
 
 def _condizione_scelta_dall_app() -> str:
-    return _registro()["actions"][1]["choose"][2]["conditions"][0]["value_template"]
+    # quattro scelte Q6 (FG-b): il passo con «choose» (prima c'è il ramo nuovo della scelta di prima riscritta)
+    passo = next(a for a in _registro()["actions"] if "choose" in a)
+    return passo["choose"][2]["conditions"][0]["value_template"]
 
 
 @pytest.mark.parametrize(("prima", "letta", "fase", "interruzione_dopo_fase", "comando", "tasto", "scelta"), [

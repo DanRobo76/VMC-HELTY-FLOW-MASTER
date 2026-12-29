@@ -253,6 +253,11 @@ def letture_press(caso, F, t_c, c):
     in_viaggio = F.comando_in_viaggio(t_c, L)
     in_viaggio_let = F.comando_in_viaggio(t_vis, L) if t_vis is not None else set()
     tasti_viaggio = _tasti_in_viaggio(F, t_c, L) | (_tasti_in_viaggio(F, t_vis, L) if t_vis is not None else set())
+    if t_vis is not None and _tasti_non_letti(F, t_vis, c):
+        # Quattro scelte Q6 (D1 del giro Q5a, variante C): un tasto della sua velocita' eseguito e mai letto e' ancora in
+        # viaggio per Home Assistant, che puo' prendere la lettura per il suo arrivo. PRIMA solo con il tempo di risposta
+        # della VMC non noto (_tasti_in_viaggio)
+        tasti_viaggio = tasti_viaggio | {c}
     _, t_a, _, t_e = _tempi(caso)
     certe = [x for x in F.letture_veloci() if t_c + 0.1 < x < t_fine - 0.1]
     for x, T in ((t_a, M.T_ON[caso['A']]), (t_e, M.T_OFF[caso['A']])):
@@ -298,13 +303,33 @@ def rilettura_zero(caso, F, t_c, c, t_vis):
     SCELTA DALL'APP AIR GUARD O DAL TELECOMANDO DELLA VMC CONTA DAL MOMENTO IN CUI E' SCELTA, ANCHE SE HOME ASSISTANT
     LA LEGGE DOPO»]. Il momento vero (t_c) resta ammesso: Home Assistant non distingue, valgono le due. Istante della
     rilettura (r0 + 8 s) o None. Esempio: X|CO2|s0|a2|L0.5|press|0|24.3|card_u|3|28.6|press|0|32.0|card_u|1|37.8
-    (rilettura a 33,0, riavvio a 41,0: il tasto 1 di 37,8 trova la VMC ferma, QC6 A)."""
-    if caso['A'] != 'CO2' or c != 0 or t_vis is not None or _vista_ha(F, t_c) != 0:
+    (rilettura a 33,0, riavvio a 41,0: il tasto 1 di 37,8 trova la VMC ferma, QC6 A).
+    Quattro scelte Q6 (D2 del giro Q5a, famiglia F12, proposta A decisa dal coordinatore il 28-12-2026 come la D3 del
+    giro Q2): lo stesso con la Velocita' 0 letta (t_vis) mentre per Home Assistant e' l'arrivo di un tasto della
+    Velocita' 0 mandato prima, eseguito e mai letto (_tasti_non_letti), seguito da un tasto di un'altra velocita'
+    mandato prima della lettura ma, per il tempo della VMC che Home Assistant conosce alla lettura meno 1 secondo
+    (come la variabile «attesa_nuova_velocita_0» dell'automazione), eseguito dopo: Home Assistant non vede la
+    Velocita' 0 dall'App come un cambio e il primo istante che conosce e' la rilettura allo scadere (t_vis + 8 s). Es.
+    T4|CO2|s0|a2|L0.5|card_u|1|24.0|card_u|0|24.6|card_u|3|25.7|press|0|26.3 (lettura 26,7:0 presa per il tasto 0,
+    tempo 2,1 s, tasto 3 eseguito per Home Assistant a 26,8; rilettura a 34,7, riavvio a 42,7 dopo il rientro). PRIMA
+    la Velocita' 0 letta contava solo dal suo istante vero."""
+    if caso['A'] != 'CO2' or c != 0:
         return None
-    zeri = [tt for tt, x in F.raw if tt < t_c - 1e-9 and x == 0]
-    if not zeri:
-        return None
-    r0 = zeri[-1]
+    dopo_let = 0.0          # Quattro scelte Q6 (D2): tempo dopo l'invio da cui il tasto e' eseguito dopo la lettura
+    if t_vis is None:
+        if _vista_ha(F, t_c) != 0:
+            return None
+        zeri = [tt for tt, x in F.raw if tt < t_c - 1e-9 and x == 0]
+        if not zeri:
+            return None
+        r0 = zeri[-1]
+    else:
+        k0 = [tt for tt in _tasti_non_letti(F, t_vis, 0) if tt < t_c - EPS and t_vis - tt < 8.0 - EPS]
+        if not k0:
+            return None
+        r0 = t_vis
+        lam = _latenza_ha(F, t_vis + 0.01)
+        dopo_let = max((lam if lam is not None else 0.0) - 1.0, 0.0)
     te = r0 + T_RIAV['CO2']
     dopo = t_c >= te - EPS
     if dopo and t_c > te + 12.0 + EPS or any(r0 + 1e-9 < tt <= te + EPS for tt, _ in F.raw):
@@ -312,8 +337,12 @@ def rilettura_zero(caso, F, t_c, c, t_vis):
     prima = F.prima_della_scelta(t_c, c)
     # Quattro scelte Q2 (Q4B-1): anche un tasto premuto prima della lettura della Velocita' 0 ed eseguito dopo (VMC
     # lenta: la lettura e' l'arrivo del tasto di prima); prima solo un tasto premuto dopo la lettura
+    # Quattro scelte Q6 (D2): con la lettura presa per l'arrivo del tasto della Velocita' 0 (t_vis), anche un tasto mandato
+    # dopo quello e prima della lettura, eseguito dopo la lettura per il tempo che Home Assistant conosce meno 1 secondo
+    # (la VMC esegue in ordine); PRIMA solo con la Velocita' 0 dall'App mai letta
     tasti = [(tt, v) for tt, v, src in F.cmd if src == 'user' and tt < t_c
-             and (tt > r0 or (F.esecuzione_tasto(tt, v) or 0) > r0 + 1e-9)]
+             and (tt > r0 or (F.esecuzione_tasto(tt, v) or 0) > r0 + 1e-9
+                  or t_vis is not None and tt > k0[0] + EPS and tt + dopo_let > r0 + EPS)]
     if not tasti or prima == 0 or tasti[-1][1] != prima:
         return None
     e = F.esecuzione_tasto(tasti[-1][0], prima)
@@ -356,6 +385,35 @@ def _tasti_in_viaggio(F, t, L):
                 and (t - tt < 8.0 - EPS
                      or (t - tt < 13.0 - EPS and not any(tt + 8.0 - EPS <= tr < t - 1e-9 and x != v for tr, x in F.raw)))
                 and not any(tt < tr < t - 1e-9 and x == v for tr, x in F.raw)}
+    return out
+
+
+def _tasti_non_letti(F, t_vis, c):
+    """Quattro scelte Q6 (D1 del giro Q5a, famiglia F2, variante C decisa dal coordinatore il 28-12-2026 come
+    conseguenza di QC13 B e della regola del giro 12): istanti dei tasti della finestra Telecomando della velocita' c
+    mandati prima della lettura t_vis, eseguiti dalla VMC prima di t_vis con la VMC a un'altra velocita' e mai letti:
+    nessuna lettura della velocita' c fra l'invio e t_vis e nessuna lettura di un'altra velocita' fra l'esecuzione e
+    t_vis. Home Assistant ha le letture di una VMC che ha eseguito il tasto e lo legge per la prima volta a t_vis: per
+    lui il tasto e' ancora in viaggio, e una scelta dall'App della stessa velocita' letta a t_vis puo' essere presa per
+    il suo arrivo (si perde, e il Rimando della Scelta rimanda la scelta di prima). Foglio 25-12 A27 N.B. «... O LA
+    STESSA VELOCITA' DI UN COMANDO DELL'AUTOMAZIONE O DI UN TASTO DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO (ANCHE
+    PARTITO DOPO LA SCELTA, MA PRIMA CHE HOME ASSISTANT LA LEGGA)» (QC13 = B). Le stesse letture:
+    T4|CO2|s0|a2|L3.7|card_u|1|24.0|press|6|24.6|press|3|27.7|press|1|28.3 (tasto 1 eseguito a 27,7 e cambiato subito
+    dalle Velocita' 3 e 1 dall'App, attesi 1 e 6) e X|CO2|s0|a2|L3.7|card_u|1|23.9|press|6|24.5 (tasto 1 eseguito a 27,6
+    e letto a 28,95, atteso 6): letture 22,0:1 25,0:6 28,95:1, tasto annotato a 24,0 in tutti e due. Prima un tasto
+    eseguito era in viaggio solo con il tempo di risposta della VMC non noto (_tasti_in_viaggio)."""
+    out = []
+    for tt, v, src in F.cmd:
+        if src != 'user' or v != c or tt > t_vis + 1e-9:
+            continue
+        e = F.esecuzione_tasto(tt, c)
+        if e is None or e > t_vis + EPS or F.vel_a(e, prima=True) == c:
+            continue
+        if any(tt < tr < t_vis - 1e-9 and x == c for tr, x in F.raw):
+            continue
+        if any(e - 1e-9 <= tr < t_vis - 1e-9 and x != c for tr, x in F.raw):
+            continue
+        out.append(tt)
     return out
 
 
@@ -416,13 +474,34 @@ def arrivi_tasto_latenza(caso, F, scelte, i):
         if src_k != 'card_u' or c_k == c or t_k > t_c + EPS:
             continue
         e = F.esecuzione_tasto(t_k, c_k)
-        if e is None or e <= t_vis + EPS or t_vis - t_k < lam - EPS or F.vel_a(e, prima=True) == c_k:
+        if e is None or e <= t_vis + EPS or F.vel_a(e, prima=True) == c_k:
+            continue
+        if t_vis - t_k < lam - EPS and not _riletta_dopo_il_tasto(F, t_k, t_vis, e, lam):
+            # Quattro scelte Q6 (G12-S3, decisa dal coordinatore: opzione A, regola del giro 12): anche con la scelta
+            # dall'App letta meno di quel tempo dopo l'invio del tasto, se la sua velocita' e' riletta almeno quel tempo
+            # piu' 1 secondo dopo l'invio, prima del vero arrivo (regola S4-2 del Registro: per Home Assistant il tasto
+            # era gia' eseguito). PRIMA solo con il tasto mandato da almeno quel tempo alla lettura della scelta
             continue
         r = F.lettura(e, c_k)
         if r is None or r - t_k < lam + 1.0 - EPS:
             continue
         out.append((k, e))
     return out
+
+
+def _riletta_dopo_il_tasto(F, t_k, t_vis, e, lam):
+    """Quattro scelte Q6 (G12-S3, opzione A decisa dal coordinatore il 28-12-2026, regola del giro 12): la velocita'
+    letta a t_vis (la scelta dall'App) e' riletta da una lettura certa (ogni secondo dopo un comando dell'automazione)
+    almeno il tempo di risposta noto a Home Assistant (lam) piu' 1 secondo dopo l'invio del tasto mandato a t_k, prima
+    della sua esecuzione e (e senza cambi letti in mezzo). Per il Registro Comandi e Scelte (variabile «spiegata», regola
+    S4-2 con la rilettura almeno il tempo piu' 1 secondo dopo l'invio, Q5A-9) il tasto era gia' eseguito: il suo vero
+    arrivo, letto dopo, e' una scelta nuova. Le due letture uguali: T4|CO2|s3|a2|L3.7|press|0|24.0|press|1|35.5|card_u|
+    1|36.6|press|0|37.9 (tempo 2,0 misurato sulla Velocita' 1 dall'App uguale al riavvio, vero 3,7; arrivo del tasto 1
+    letto a 41,0) e X|CO2|s3|a2|L1.2|press|0|24.0|card_u|1|36.6|press|0|37.9|press|1|40.3 (Velocita' 1 dall'App vera):
+    stesse letture e stessi comandi, valgono le due."""
+    return any(x - t_k >= lam + 1.0 - EPS and t_vis - EPS <= x < e - EPS
+               and not any(t_vis + EPS < tr <= x + EPS for tr, _ in F.raw)
+               for x in F.letture_veloci())
 
 
 def qc11(caso, F, t_c, c):
