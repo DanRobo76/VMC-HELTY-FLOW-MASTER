@@ -87,7 +87,10 @@ def _scelta_salvo_allerta(codice: str, allerta: str) -> str:
 
 
 def _salvo_delle_allerte() -> list[str]:
-    return [_scelta_salvo_allerta(x, z) for x in CODICI for z in ("00000", "00001")]
+    # quattro scelte Q7 (FZ-C): nel ciclo della Velocità 0 del Congelamento la velocità dell'allerta è
+    # «arrivo_tasto_prima_dello_zero or '00000'» (anche la velocità letta dell'arrivo di un tasto mandato prima del tasto 0)
+    return [_scelta_salvo_allerta(x, z) for x in CODICI for z in ("00000", "00001")] + [
+        _scelta_salvo_allerta("00000", "X").replace("'X'", "arrivo_tasto_prima_dello_zero or '00000'")]
 
 
 COMANDO = re.compile(r"^shell_command\.vmc_master_(velocita_[0-4]|notturna|freecooling|iperventilazione|\{\{.*\}\})$")

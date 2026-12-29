@@ -167,8 +167,12 @@ from .traduci_jinja import NonTraducibile
 # Quattro scelte Q6 (unione Q6a, Q6b, Q6c): + 2 nel Registro Comandi e Scelte (Q6b FG-b: la condizione e il valore del
 # ramo nuovo che riscrive uguale la scelta di prima, prima di m0431): gli instradati da m0431 si spostano di 2; stessi
 # 20 modelli instradati (lista presa dalla traduzione con timer_motore sull'unione; prima m0431 ... m1272).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0433", "m0441", "m0443", "m0447", "m0448", "m0453", "m0455",
-              "m0457", "m0481", "m0498", "m0703", "m0705", "m0927", "m1090", "m1094", "m1274"]
+# Quattro scelte Q7 (giro Q7a): + 10 modelli nel Rimando della Scelta (FZ, W4: la regola QC1 in un ciclo, prima di
+# m0433) e + 2 nell'Automazione VMC Master (FZ-C, prima di m0927): gli instradati da m0433 si spostano di 10, da m0927
+# di 12; stessi 20 modelli instradati (lista presa dalla traduzione con timer_motore sul ramo t9/q7a; prima m0433 ...
+# m0705, m0927 ... m1274).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0443", "m0451", "m0453", "m0457", "m0458", "m0463", "m0465",
+              "m0467", "m0491", "m0508", "m0713", "m0715", "m0939", "m1102", "m1106", "m1286"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

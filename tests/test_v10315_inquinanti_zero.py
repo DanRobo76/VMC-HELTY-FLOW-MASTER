@@ -205,8 +205,9 @@ def _scelta_della_velocita_del_congelamento() -> list[dict[str, Any]]:
 
 
 def test_punto1_struttura_dell_opzione_velocita_0() -> None:
-    """L'opzione Velocità 0 del Congelamento ha due condizioni in più delle sue gemelle (l'arrivo di un comando
-    degli Inquinanti e, dal giro 7, la ripartenza della VMC dopo un'interruzione): per questo esce dalla famiglia di test_controlli_gemelli, qui si controllano le sue condizioni.
+    """L'opzione Velocità 0 del Congelamento ha tre condizioni in più delle sue gemelle (l'arrivo di un comando
+    degli Inquinanti, dal giro 7 la ripartenza della VMC dopo un'interruzione e dal giro Q7a l'arrivo letto di un tasto
+    mandato prima del tasto 0): per questo esce dalla famiglia di test_controlli_gemelli, qui si controllano le sue condizioni.
     Le altre 7 opzioni hanno le 2 condizioni di sempre (trigger della velocità, inizio del Congelamento a quella
     velocità)."""
     opzioni = _scelta_della_velocita_del_congelamento()
@@ -215,8 +216,10 @@ def test_punto1_struttura_dell_opzione_velocita_0() -> None:
     assert condizioni[0][0]["id"] == ["spia_velocita_0_congelamento"]
     assert "== 'Velocità 0'" in condizioni[0][1]["value_template"]
     assert condizioni[0][2]["value_template"] == "{{ arrivo_comando_inquinanti }}"
+    # quattro scelte Q7 (FZ-C): anche l'arrivo letto di un tasto mandato prima del tasto 0 (prima 4 condizioni)
+    assert condizioni[0][3]["value_template"] == "{{ arrivo_tasto_prima_dello_zero != '' }}"
     # 10.3.15 giro 7 (D-F4): anche la ripartenza della VMC dopo un'interruzione della corrente (vale come un Black-Out)
-    assert condizioni[0][3]["value_template"] == "{{ ripartenza_vmc }}"
-    assert len(condizioni[0]) == 4
+    assert condizioni[0][4]["value_template"] == "{{ ripartenza_vmc }}"
+    assert len(condizioni[0]) == 5
     assert all(len(c) == 2 for c in condizioni[1:])
     assert condizioni[1][0]["id"] == ["spia_velocita_1_congelamento"]

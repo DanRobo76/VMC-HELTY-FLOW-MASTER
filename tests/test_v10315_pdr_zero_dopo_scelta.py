@@ -26,8 +26,8 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.template import Template
 
-from .test_v10312_rimando import Contesto, TimerDelMotore, _rendi, _rimando, _Stato, modelli_nativi
-from .test_v10315_scelta_dopo_scelta import CHIAVI, _imposta, _modello_qc1
+from .test_v10312_rimando import Contesto, TimerDelMotore, _rendi, _Stato, modelli_nativi
+from .test_v10315_scelta_dopo_scelta import CHIAVI, _imposta, _modello_qc1, _passi_rimando
 
 PDR = "sensor.vmc_master_punto_di_rugiada_verifica_confronto"
 SCONSIGLIA = "Se ne sconsiglia l'impiego"
@@ -61,7 +61,8 @@ def _qc1_pdr(hass: HomeAssistant, memoria: int, prima: str, codice: str = "00000
     v, ora, *resto = prima.split("|")
     da = f"0000{v}|{round(inizio + float(ora), 1)}|" + "|".join(resto)
     variabili = {"trigger": {"from_state": _Stato(da), "to_state": _Stato(f"{codice}|{round(adesso, 1)}|scheda")},
-                 "codice": codice, "ts_scelta": round(adesso, 1), "allerta_scelta": allerta}
+                 "codice": codice, "ts_scelta": round(adesso, 1), "allerta_scelta": allerta,
+                 "repeat": {"first": True, "index": 1}}   # quattro scelte Q7 (FZ): il primo giro del ciclo della regola QC1
     reso = _rendi(hass, _modello_qc1(), variabili).strip()
     # confronto esatto con il codice tradotto della modalità nativa (_rendi confronta esatti solo i risultati vero/falso)
     (funzione,) = [f for f in vars(modelli_nativi).values()
@@ -107,7 +108,7 @@ async def test_controllo_zero_durante_il_pdr_senza_correzione(hass: HomeAssistan
 
 
 def _passo_pdr() -> dict:
-    passi = [p for p in _rimando()["actions"] if "if" in p and "then" in p
+    passi = [p for p in _passi_rimando() if "if" in p and "then" in p
              and any("allerta_scelta == 'pdr'" in c.get("value_template", "") and "qc1_scelta_prima_dello_zero"
                      in c.get("value_template", "") for c in p["if"])]
     assert len(passi) == 1, "manca il passo QC1 del Lim. Δ PdR nel Rimando della Scelta"
@@ -131,7 +132,7 @@ async def test_rilievo_passo_memoria_del_pdr(hass: HomeAssistant) -> None:
 
 async def test_rilievo_passo_del_congelamento_solo_con_il_congelamento(hass: HomeAssistant) -> None:
     """Il passo QC1 del Congelamento (giro 7) non tocca le memorie del Congelamento con il Lim. Δ PdR."""
-    passi = [p for p in _rimando()["actions"] if "if" in p and "then" in p
+    passi = [p for p in _passi_rimando() if "if" in p and "then" in p
              and any("qc1_scelta_prima_dello_zero" in c.get("value_template", "") for c in p["if"])]
     gelo = [p for p in passi if "_congelamento" in p["then"][0]["target"]["entity_id"]]
     assert len(gelo) == 1

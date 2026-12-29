@@ -52,8 +52,18 @@ def _imposta(hass: HomeAssistant, entita: str, stato: str, quando: float) -> Non
     hass.states.async_set(entita.replace("input_boolean.", "binary_sensor."), stato, timestamp=quando)
 
 
+def _passi_rimando() -> list:
+    """I passi del Rimando della Scelta, con quelli dentro un ciclo (quattro scelte Q7, FZ: la regola QC1 è in un ciclo)."""
+    passi = []
+    for p in _rimando()["actions"]:
+        passi.append(p)
+        if "repeat" in p:
+            passi.extend(p["repeat"]["sequence"])
+    return passi
+
+
 def _modello_qc1() -> str:
-    blocchi = [p["variables"] for p in _rimando()["actions"] if "variables" in p]
+    blocchi = [p["variables"] for p in _passi_rimando() if "variables" in p]
     trovati = [b["qc1_scelta_prima_dello_zero"] for b in blocchi if "qc1_scelta_prima_dello_zero" in b]
     assert trovati, "manca la variabile qc1_scelta_prima_dello_zero del Rimando della Scelta"
     return trovati[0]
@@ -76,7 +86,8 @@ def _qc1(hass: HomeAssistant, memoria: int, prima: str, codice: str = "00000", l
     hass.states.async_set(LETTURE, "|".join(str(ore[i]) for i in range(8)))
     variabili = {"trigger": {"from_state": _Stato(f"0000{v}|{round(inizio + float(ora), 1)}|{fonte}"),
                              "to_state": _Stato(f"{codice}|{round(adesso, 1)}|scheda")},
-                 "codice": codice, "ts_scelta": round(adesso, 1), "allerta_scelta": allerta}
+                 "codice": codice, "ts_scelta": round(adesso, 1), "allerta_scelta": allerta,
+                 "repeat": {"first": True, "index": 1}}   # quattro scelte Q7 (FZ): il primo giro del ciclo della regola QC1
     return _rendi(hass, _modello_qc1(), variabili).strip()
 
 
