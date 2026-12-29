@@ -213,9 +213,22 @@ def test_n2_le_due_condizioni_della_scelta() -> None:
     ("K", [("lettura", 16.0, 1), ("comando", 21.0, 1), ("comando", 28.0, 3), ("lettura", 28.5, 3),
            ("lettura", 30.0, 1)], True),
     # controllo: il comando 1 e la sua copia (il ciclo lo ripete), la lettura 1 è della prima; poi la VMC passa a 2
-    # prima che sia passata la latenza (4,5 s) dalla copia: la lettura 1 è la copia, ancora in viaggio verso una VMC lenta
+    # prima che sia passata la latenza (4,5 s) dalla copia: la lettura 1 è la copia, ancora in viaggio verso una VMC lenta.
+    # Quattro scelte Q6 (Q6C-2): la lettura 1 a 29,9 s, 7,9 s dopo la copia: la copia, ultimo comando dell'automazione
+    # della Velocità 1, spiega la lettura della sua velocità fino a 8 secondi dall'invio (quattro scelte Q4 C1, regola
+    # degli 8 secondi del tempo non noto: la latenza di 4,5 s può essere misurata su una scelta dall'App uguale al
+    # comando, letta prima del suo arrivo); prima la lettura 1 era a 30,0 s, che dalla Q4 C1 è una scelta (caso sotto)
     ("controllo eseguito lui", [("lettura", 0.0, 3), ("comando", 18.0, 1), ("comando", 22.0, 1), ("lettura", 22.5, 1),
-                                ("lettura", 26.0, 2), ("lettura", 30.0, 1)], False),
+                                ("lettura", 26.0, 2), ("lettura", 29.9, 1)], False),
+    # Quattro scelte Q6 (Q6C-2): la stessa lettura 1 a 30,0 s, 8,0 s dopo la copia, è una scelta (quattro scelte Q4 C1:
+    # la copia, ultimo comando dell'automazione della sua velocità, è eseguita da 8 secondi). Home Assistant non distingue
+    # una Velocità 1 scelta dopo la Velocità 2 dall'arrivo in ritardo della copia [Foglio Logiche A27 N.B. «UNA VELOCITA'
+    # SCELTA DALL'APP AIR GUARD O DAL TELECOMANDO DELLA VMC UGUALE A QUELLA DI UN COMANDO DELL'AUTOMAZIONE MANDATO PRIMA DI
+    # UN'ALTRA SCELTA DALL'APP PUO' ESSERE PRESA PER L'ARRIVO DI QUEL COMANDO: PUO' RESTARE LA SCELTA O ESSERE RIMANDATA LA
+    # SCELTA DI PRIMA», QC11 C deciso il 24-12-2026: valgono le due]; prima (10.3.13, regola R3) la Velocità 2 letta prima
+    # della latenza dalla copia la lasciava in viaggio fino alla latenza più 10 secondi: non era una scelta (False)
+    ("eseguito lui da 8 s", [("lettura", 0.0, 3), ("comando", 18.0, 1), ("comando", 22.0, 1), ("lettura", 22.5, 1),
+                             ("lettura", 26.0, 2), ("lettura", 30.0, 1)], True),
     # 10.3.14 (correzione R1 del Registro, classe R3 forma b): la VMC passa a 2 quando la latenza dalla copia è già
     # passata (22 + 4,5 <= 27): la copia era già arrivata (senza effetto, la VMC era già a 1), quindi la Velocità 1 a
     # 30 s è una scelta
