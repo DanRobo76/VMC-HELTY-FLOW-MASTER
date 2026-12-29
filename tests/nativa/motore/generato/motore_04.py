@@ -23,12 +23,29 @@ from .motore_01 import (
     k0474, k0475, k0476, k0477, k0478, k0479, k0480, k0481, k0482, k0483,
     k0484, k0485, k0486, k0487, k0488, k0489, k0490, k0491, k0492, k0493,
     k0494, k0495, k0496, k0497, k0498, k0499, k0500, k0502, k0503, k0504,
-    k0505, k0506, k0507, k0508, k0509, k0510, k0511, k0512, k0513, k0514,
-    k0519,
+    k0505, k0508, k0509, k0510, k0511, k0512, k0513, k0514, k0519,
 )
 from .motore_05 import (
-    s0944, s0950, s0951, s0959, s0967, s0975, s0983, s0991,
+    s0940, s0943, s0951, s0959, s0967, s0975, s0983, s0991,
 )
+
+
+async def s0615(r):
+    # automazione Automazione VMC Master > 11 choose 84 > 2 then > 1 repeat
+    c, V = r.c, r.V
+    r.variabili({'ora_invio_comando': Modello(M.m0457), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    await r.servizio(Modello(M.m0706), {}, None, risposta='esito_invio_comando')
+    r.verifica()
+    if r.prova((k0084, )):
+        await r.sotto(s0616)
+    await r.attendi(M.m0707, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0464), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+
+
+async def s0616(r):
+    # automazione Automazione VMC Master > 11 choose 84 > 2 then > 1 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
 
 
 async def s0617(r):
@@ -3016,39 +3033,3 @@ async def s0939(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_1'), c.N('input_boolean.vmc_master_spia_velocita_2'), c.N('input_boolean.vmc_master_spia_velocita_3'), c.N('input_boolean.vmc_master_spia_velocita_4'), c.N('input_boolean.vmc_master_spia_velocita_notturna'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione'), c.N('input_boolean.vmc_master_spia_velocita_freecooling')]})
-
-
-async def s0940(r):
-    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 0 > 0 choose 1
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_co2_o_voc'), c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr'), c.N('input_boolean.vmc_master_spia_velocita_0_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_2_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_3_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_4_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_notturna_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_co2_o_voc'), c.N('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio')]})
-    r.verifica()
-    if r.prova((k0506, )):
-        await r.sotto(s0941)
-    r.verifica()
-    if r.prova((k0507, )):
-        await r.sotto(s0942)
-
-
-async def s0941(r):
-    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 0 > 0 choose 1 > 1 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore')]})
-
-
-async def s0942(r):
-    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 0 > 0 choose 1 > 2 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0_congelamento')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_1_congelamento')]})
-
-
-async def s0943(r):
-    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 1
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0290, )):
-        await r.sotto(s0944)
-    elif r.prova((k0291, )):
-        await r.sotto(s0950)

@@ -15,19 +15,40 @@ from . import modelli as M
 from .motore_01 import (
     k0084, k0203, k0204, k0210, k0211, k0213, k0214, k0216, k0217, k0219,
     k0220, k0224, k0225, k0230, k0231, k0236, k0237, k0238, k0244, k0248,
-    k0251, k0254, k0257, k0268, k0281, k0354, k0356, k0358, k0360, k0362,
-    k0364, k0366, k0627, k0628, k0629, k0633, k0635, k0637, k0639, k0641,
-    k0643, k0645, k0761, k0762, k0768, k0770, k0771, k0772, k0773, k0774,
-    k0781, k0783, k0784, k0785, k0786, k0787, k0790, k0791, k0792, k0793,
-    k0794, k0795, k0798, k0799, k0800, k0803, k0804, k0805, k0808, k0809,
-    k0810, k0813, k0814, k0815, k0818, k0819, k0820, k0823, k0824, k0825,
-    k0828, k0831, k0832, k0833, k0834, k0835, k0836, k0837, k0838, k0839,
-    k0840, k0841, k0842, k0843, k0844, k0845, k0846, k0847, k0848, k0849,
-    k0850, k0851, k0852, k0853, k0854, k0855, k0856, k0857, k0858, k0859,
-    k0860, k0861, k0862, k0863, k0864, k0865, k0866, k0867, k0868, k0869,
-    k0870, k0871, k0872, k0873, k0874, k0875, k0876, k0877, k0878, k0879,
-    k0880, k0881, k0882,
+    k0251, k0254, k0257, k0268, k0281, k0351, k0354, k0356, k0358, k0360,
+    k0362, k0364, k0366, k0627, k0628, k0629, k0633, k0635, k0637, k0639,
+    k0641, k0643, k0645, k0761, k0762, k0767, k0768, k0770, k0771, k0772,
+    k0773, k0774, k0781, k0783, k0784, k0785, k0786, k0787, k0790, k0791,
+    k0792, k0793, k0794, k0795, k0798, k0799, k0800, k0803, k0804, k0805,
+    k0808, k0809, k0810, k0813, k0814, k0815, k0818, k0819, k0820, k0823,
+    k0824, k0825, k0828, k0831, k0832, k0833, k0834, k0835, k0836, k0837,
+    k0838, k0839, k0840, k0841, k0842, k0843, k0844, k0845, k0846, k0847,
+    k0848, k0849, k0850, k0851, k0852, k0853, k0854, k0855, k0856, k0857,
+    k0858, k0859, k0860, k0861, k0862, k0863, k0864, k0865, k0866, k0867,
+    k0868, k0869, k0870, k0871, k0872, k0873, k0874, k0875, k0876, k0877,
+    k0878, k0879, k0880, k0881, k0882,
 )
+
+
+async def s1478(r):
+    # automazione Automazione VMC Master > 11 choose 188 > 2 else
+    c, V = r.c, r.V
+    if not r.passo_condizione(k0767, "Solo con uno stato precedente valido, cioè Velocità 0 scelta dall'utente - con la lettura appena tornata disponibile (stato precedente OFF-Line o Non disponibile) nessuna memoria cambiata (B4-4); vale anche a Umidità finita con la Spia Umidità ancora accesa, per esempio la Velocità 0 scelta dall'utente durante gli Inquinanti o il Δ Temp. e ripristinata alla loro fine (la Velocità 0 resta)"):
+        return
+    r.variabili({'memoria_umidita_gia_uguale': Modello(M.m1039)}, alias="Memoria dell'Umidità prima dell'evento (già Velocità 0, nessuna memoria cambiata; anche con l'Umidità partita con la [Set Velocità Umidità di Avvio] su Velocità 0, dove la VMC resta ferma e la Velocità 0 è la stessa velocità di avvio, che non cambia nulla [Foglio Logiche A21])")
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_umidita_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0')]})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_umidita_velocita_1'), c.N('input_boolean.vmc_master_spia_umidita_velocita_2'), c.N('input_boolean.vmc_master_spia_umidita_velocita_3'), c.N('input_boolean.vmc_master_spia_umidita_velocita_4'), c.N('input_boolean.vmc_master_spia_umidita_velocita_notturna'), c.N('input_boolean.vmc_master_spia_umidita_velocita_iperventilazione'), c.N('input_boolean.vmc_master_spia_umidita_velocita_freecooling')]})
+    r.verifica()
+    if r.prova((k0768, )):
+        await r.sotto(s1479)
+
+
+async def s1479(r):
+    # automazione Automazione VMC Master > 11 choose 188 > 2 else > 4 then
+    c, V = r.c, r.V
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0377)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.verifica()
+    await r.ripeti_finche(s1480, (k0351, ))
 
 
 async def s1480(r):
@@ -2300,26 +2321,3 @@ async def s1721(r):
     await r.servizio('input_number.set_value', {'entity_id': [c.N('input_number.vmc_master_umidita_avvio')], 'value': 75})
     await r.servizio('input_select.select_option', {'option': 'Iperventilazione'}, {'entity_id': [c.N('input_select.vmc_master_speed_umidita')]})
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita')]})
-
-
-async def s1722(r):
-    # script vmc_master_profilo_inizializzazione
-    c, V = r.c, r.V
-    await r.servizio('timer.start', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_inizializzazione')]})
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc')]})
-    await r.servizio(c.N('script.vmc_master_azzera_booleans'), {})
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_offset_sensori')]})
-    await r.servizio(c.N('script.vmc_master_azzera_offset_sensors'), {})
-    await r.servizio(c.N('script.vmc_master_profilo_calendario'), {})
-    await r.servizio(c.N('script.vmc_master_profilo_free_heating_cooling'), {})
-    await r.servizio(c.N('script.vmc_master_profilo_pdr'), {})
-    await r.servizio(c.N('script.vmc_master_profilo_umidita'), {})
-    await r.servizio(c.N('script.vmc_master_audio_profilo'), {})
-    await r.servizio(c.N('script.vmc_master_ripristina_tempi_attesa'), {})
-    await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
-    await r.pausa(timedelta(days=0, seconds=5, microseconds=0))
-    await r.servizio(c.N('shell_command.vmc_master_sensori_off'))
-    await r.pausa(timedelta(days=0, seconds=5, microseconds=0))
-    await r.servizio(c.N('shell_command.vmc_master_pannello_led_on'))
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_avvisi'), c.N('input_boolean.vmc_master_notifica_status_vmc'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc')]})
-    await r.servizio('timer.cancel', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_inizializzazione')]})

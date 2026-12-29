@@ -96,7 +96,7 @@ def m0409(c, V):
 def m0410(c, V):
     # {%- set avvio = states('input_select.vmc_master_speed_umidita') -%} {%- set nomi = ['Ve...
     v_memorie = V.get('memorie', J.MANCANTE)
-    v_avvio = v_nomi = v_avvio_umidita = v_ns = v_ripristino_nello_stesso_decimo = v_e = v_memorie_umidita = v_copia_dopo_lo_scadere = J.MANCANTE
+    v_avvio = v_nomi = v_avvio_umidita = v_ns = v_ripristino_nello_stesso_decimo = v_e = v_memorie_umidita = v_copia_dopo_lo_scadere = v_fine_umidita = J.MANCANTE
     _o = []
     v_avvio = c.states(c.N('select.vmc_master_speed_umidita'))
     v_nomi = ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling']
@@ -117,7 +117,8 @@ def m0410(c, V):
     v_e = J.elemento((J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_evento_allo_scadere')), 'split'), '|') + ['0', '0', '']), slice(None, 3, None))
     v_memorie_umidita = {'umidita_velocita_0': 0, 'umidita_velocita_1': 1, 'umidita_velocita_2': 2, 'umidita_velocita_3': 3, 'umidita_velocita_4': 4, 'umidita_velocita_iperventilazione': 5, 'umidita_velocita_notturna': 6, 'umidita_velocita_free_cooling': 7}
     v_copia_dopo_lo_scadere = (((((V['qc5_dopo_lo_scadere'] == 'evento') and J.leggi(v_avvio_umidita, 'avvio_umidita')) and (J.elemento(J.leggi(v_e, 'e'), 2) in J.leggi(v_memorie_umidita, 'memorie_umidita'))) and (J.elemento(J.leggi(v_memorie_umidita, 'memorie_umidita'), J.elemento(J.leggi(v_e, 'e'), 2)) != V['indice'])) and (not (((J.elemento(J.leggi(v_e, 'e'), 2) == 'umidita_velocita_0') and c.is_state(c.N('binary_sensor.vmc_master_spia_umidita_velocita_0'), 'on')) and c.is_state(c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), 'off'))))
-    _o.append(J.testo(((((V['qc5_dopo_lo_scadere'] not in ['', 'evento']) or J.leggi(v_copia_dopo_lo_scadere, 'copia_dopo_lo_scadere')) or (J.leggi(v_avvio_umidita, 'avvio_umidita') and (J.f_length(V['in_viaggio']) > 0))) or (not ((((((V['allerta_scelta'] == 'delta') and (V['codice'] == '00001')) and (not c.is_state(c.N('sensor.vmc_master_delta_temp_verifica_soglia'), 'Si'))) or (((V['allerta_scelta'] == 'pdr') and (V['codice'] == '00000')) and (not c.is_state(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto'), "Se ne sconsiglia l'impiego")))) and (not J.leggi(v_ripristino_nello_stesso_decimo, 'ripristino_nello_stesso_decimo'))) or J.leggi(v_avvio_umidita, 'avvio_umidita'))))))
+    v_fine_umidita = (J.as_timestamp(J.attributo(c.oggetto(c.N('sensor.vmc_master_alert_monitoraggio_umidita')), 'last_changed'), 0) + J.f_float(c.states(c.N('input_number.vmc_master_attesa_umidita_fine')), 28))
+    _o.append(J.testo(((((V['qc5_dopo_lo_scadere'] not in ['', 'evento']) or J.leggi(v_copia_dopo_lo_scadere, 'copia_dopo_lo_scadere')) or ((J.leggi(v_avvio_umidita, 'avvio_umidita') and (J.f_length(V['in_viaggio']) > 0)) and (J.f_round(((J.f_float(V['invio_in_viaggio'], 0) + 8) - J.leggi(v_fine_umidita, 'fine_umidita')), 1) < (-1)))) or (not ((((((V['allerta_scelta'] == 'delta') and (V['codice'] == '00001')) and (not c.is_state(c.N('sensor.vmc_master_delta_temp_verifica_soglia'), 'Si'))) or (((V['allerta_scelta'] == 'pdr') and (V['codice'] == '00000')) and (not c.is_state(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto'), "Se ne sconsiglia l'impiego")))) and (not J.leggi(v_ripristino_nello_stesso_decimo, 'ripristino_nello_stesso_decimo'))) or J.leggi(v_avvio_umidita, 'avvio_umidita'))))))
     return ''.join(_o)
 
 

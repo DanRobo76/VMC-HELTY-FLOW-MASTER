@@ -68,10 +68,10 @@ Automazioni e script validati
       23  nome del servizio
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   23225  states
+   23226  states
     5753  is_state
     4070  now
-    2771  as_timestamp
+    2772  as_timestamp
      835  state_attr
      270  strptime
      174  namespace
@@ -83,17 +83,17 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31585
+  totale: 31587
   per tipo di lettura:
-     22703  states()
+     22704  states()
       5652  is_state()
-      2195  states.dominio.oggetto
+      2196  states.dominio.oggetto
        833  state_attr()
        182  expand()
         10  device_name()
         10  entity_name()
   per posizione del modello:
-     18717  condizione
+     18719  condizione
      10383  trigger
       1076  variabili
        447  attesa
@@ -104,9 +104,9 @@ Letture nei modelli (entity_id costante)
          9  nome del servizio
   per entità letta:
      16166  aiutanti: input_boolean
-      7425  altre entità del package: template sensor
+      7426  altre entità del package: template sensor
       2825  altre entità del package: sensor tcp
-      2288  aiutanti: input_number
+      2289  aiutanti: input_number
       1445  aiutanti: input_text
        850  altre entità del package: template binary_sensor
        303  aiutanti: input_select
@@ -271,21 +271,21 @@ Per tipo di oggi e dominio di domani
            0  in un trigger (di stato o a modello)
            0  lette da un'attesa (wait_template)
            0  in una condizione di stato
-           7  lette da una condizione a modello
+           8  lette da una condizione a modello
           32  scritte da un servizio
            8  id costante altrove
           24  indicabili da un nome composto
            0  mai toccate
-    letture: 1146  (states()=1146)
-      per posizione: azioni=75; condizione=934; trigger (for)=137
+    letture: 1147  (states()=1147)
+      per posizione: azioni=75; condizione=935; trigger (for)=137
       usi del valore letto:
           1110  states() | int
-            36  states() | float
+            37  states() | float
     trigger di stato: 0
     trigger a modello che le leggono: 0
     attese che le leggono: 0
     condizioni di stato: 0
-    condizioni a modello che le leggono: 571
+    condizioni a modello che le leggono: 572
     servizi chiamati: 73
           40  recorder.purge_entities [keep_days=<costante>]
           33  input_number.set_value [value=<costante>]
@@ -844,8 +844,8 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 2233  (context=14; last_changed=1446; last_reported=773)
-      1002  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
+  usi: 2234  (context=14; last_changed=1447; last_reported=773)
+      1003  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
        716  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
        102  last_changed in variabili: s.last_changed
         93  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
@@ -914,7 +914,7 @@ Contesto e istanti
         56  last_changed: sensor.vmc_master_status_ventola_lettura_codice_interpretato
         41  last_changed: input_boolean.vmc_master_umidita_verifica_soglia_valore_spia
         37  last_changed: sensor.vmc_master_delta_temp_verifica_soglia
-        29  last_changed: sensor.vmc_master_alert_monitoraggio_umidita
+        30  last_changed: sensor.vmc_master_alert_monitoraggio_umidita
         29  last_changed: sensor.vmc_master_punto_di_rugiada_verifica_confronto
         25  last_changed: sensor.vmc_master_congelamento_verifica_soglia
         20  last_changed: input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0

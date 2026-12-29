@@ -13,23 +13,35 @@ from ..definizioni import Automazione, Comando, Script
 from ..esecuzione import Annulla, Ferma, Modello
 from . import modelli as M
 from .motore_01 import (
-    k0084, k0203, k0204, k0236, k0237, k0238, k0244, k0290, k0291, k0326,
-    k0327, k0328, k0330, k0331, k0332, k0343, k0346, k0347, k0348, k0349,
-    k0350, k0354, k0356, k0358, k0360, k0362, k0364, k0366, k0388, k0389,
-    k0390, k0391, k0392, k0395, k0396, k0397, k0398, k0400, k0403, k0404,
-    k0405, k0406, k0407, k0408, k0409, k0411, k0412, k0413, k0416, k0417,
-    k0418, k0423, k0428, k0433, k0438, k0443, k0448, k0458, k0459, k0460,
-    k0461, k0462, k0463, k0464, k0465, k0466, k0467, k0468, k0469, k0470,
-    k0471, k0472, k0473, k0474, k0475, k0476, k0477, k0478, k0479, k0480,
-    k0481, k0482, k0483, k0484, k0485, k0486, k0487, k0488, k0489, k0490,
-    k0491, k0492, k0493, k0494, k0495, k0496, k0497, k0498, k0499, k0500,
-    k0502, k0503, k0504, k0505, k0506, k0507, k0508, k0509, k0510, k0511,
-    k0512, k0513, k0514, k0519,
+    k0084, k0236, k0237, k0238, k0290, k0291, k0326, k0327, k0328, k0330,
+    k0331, k0332, k0343, k0346, k0347, k0348, k0349, k0350, k0354, k0356,
+    k0358, k0360, k0362, k0364, k0366, k0388, k0389, k0390, k0391, k0392,
+    k0395, k0396, k0397, k0398, k0400, k0403, k0404, k0405, k0406, k0407,
+    k0408, k0409, k0411, k0412, k0413, k0416, k0417, k0418, k0423, k0428,
+    k0433, k0438, k0443, k0448, k0458, k0459, k0460, k0461, k0462, k0463,
+    k0464, k0465, k0466, k0467, k0468, k0469, k0470, k0471, k0472, k0473,
+    k0474, k0475, k0476, k0477, k0478, k0479, k0480, k0481, k0482, k0483,
+    k0484, k0485, k0486, k0487, k0488, k0489, k0490, k0491, k0492, k0493,
+    k0494, k0495, k0496, k0497, k0498, k0499, k0500, k0502, k0503, k0504,
+    k0505, k0506, k0507, k0508, k0509, k0510, k0511, k0512, k0513, k0514,
+    k0519,
 )
 from .motore_05 import (
-    s0945, s0947, s0948, s0949, s0950, s0951, s0959, s0967, s0975, s0983,
-    s0991,
+    s0942, s0943, s0951, s0959, s0967, s0975, s0983, s0991,
 )
+
+
+async def s0616(r):
+    # automazione Automazione VMC Master > 11 choose 84 > 2 then > 1 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
+async def s0617(r):
+    # automazione Automazione VMC Master > 11 choose 84 > 2 then > 2 then
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1'), c.N('binary_sensor.vmc_master_spia_velocita_2'), c.N('binary_sensor.vmc_master_spia_velocita_3'), c.N('binary_sensor.vmc_master_spia_velocita_4'), c.N('binary_sensor.vmc_master_spia_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione')]})
 
 
 async def s0618(r):
@@ -3030,36 +3042,3 @@ async def s0941(r):
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore')]})
-
-
-async def s0942(r):
-    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 0 > 0 choose 1 > 2 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0_congelamento')]})
-    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_1_congelamento')]})
-
-
-async def s0943(r):
-    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 1
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0290, )):
-        await r.sotto(s0944)
-    elif r.prova((k0291, )):
-        await r.sotto(s0950)
-
-
-async def s0944(r):
-    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 1 > 0 choose 0
-    c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0377)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
-    r.verifica()
-    await r.ripeti_finche(s0945, (k0203, ))
-    r.verifica()
-    if r.prova((k0204, )):
-        await r.sotto(s0947)
-    else:
-        await r.sotto(s0948)
-    r.verifica()
-    if r.prova((k0244, )):
-        await r.sotto(s0949)
