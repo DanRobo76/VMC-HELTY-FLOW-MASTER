@@ -51,8 +51,11 @@ async def test_rilievo_qc2_tasto_nello_stesso_decimo(hass: HomeAssistant) -> Non
 async def test_controllo_qc2_come_prima(hass: HomeAssistant) -> None:
     # tasto 1 annotato prima del tasto 6 (un decimo prima): già prima era la scelta di prima
     assert _qc2(hass, _caso_3(prima_ora=45.7)) == 1
-    # scelta di prima letta (App) nello stesso decimo: come prima, conta la lettura di prima
-    assert _qc2(hass, _caso_3(prima_fonte="lettura")) == 3
+    # scelta di prima letta (App) nello stesso decimo: Quattro scelte Q10 (Q10A-2), anche lei è la velocità scelta prima
+    # (A21 «LA STESSA VELOCITA' DI AVVIO NON CAMBIA NULLA, ANCHE SUBITO DOPO UN'ALTRA SCELTA: QUELLA VIENE MEMORIZZATA LO
+    # STESSO»: il Registro l'ha annotata prima del tasto; con l'altro ordine l'ultima scelta è lei, QC2 A); prima 3, la
+    # Velocità 3 letta (T4|UMID|s0|a6|L3.7|press|0|44.0|card_u|0|50.2|card_u|6|53.9|press|1|54.0 finiva a 0, atteso 1)
+    assert _qc2(hass, _caso_3(prima_fonte="lettura")) == 1
     # la Velocità 6 dall'App (lettura) con un tasto nello stesso decimo: come prima
     assert _qc2(hass, _caso_3(scelta_fonte="lettura")) == 3
 
