@@ -58,10 +58,11 @@ async def test_controllo_tasto_ultima_scelta(hass: HomeAssistant, freezer) -> No
 
 async def test_controllo_tempo_gia_noto(hass: HomeAssistant, freezer) -> None:
     """Con il tempo già noto (comando 0 a 1,0 letto a 4,0) il tempo dopo la lettura del tasto 1 resta senza la «t», come
-    prima (3,5 s, la misura nuova)."""
+    prima. Quattro scelte Q9 (Q9A-3): con il tempo già noto la lettura dell'arrivo di un tasto (letta ogni 5 secondi)
+    non lo allunga, lo può solo accorciare: resta 3,0; prima 3,5 s, la misura nuova."""
     eventi = [("lettura", 0.0, 3), ("comando", 1.0, 0), ("lettura", 4.0, 0), ("tasto", 5.0, 1), ("tasto", 7.8, 6),
               ("lettura", 8.5, 1)]
-    assert _tempo(_sequenza(hass, freezer, eventi)[-1]) == "3.5"
+    assert _tempo(_sequenza(hass, freezer, eventi)[-1]) == "3.0"
 
 
 async def test_controllo_comando_dell_automazione(hass: HomeAssistant, freezer) -> None:

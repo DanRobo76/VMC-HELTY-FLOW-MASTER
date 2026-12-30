@@ -93,9 +93,10 @@ async def test_rilievo_quello_mandato_dopo_troppo_presto(hass: HomeAssistant, fr
 
 async def test_controllo_in_dubbio_con_la_latenza_nota(hass: HomeAssistant, freezer) -> None:
     """Il comando 3 delle 3,0, in dubbio dopo la Notturna dall'App: la lettura del 3 delle 8,0 è l'arrivo del tasto 3
-    delle 6,5 (come prima)."""
+    delle 6,5 (come prima). Quattro scelte Q9 (Q9A-3): con il tempo già noto (1,0) la lettura dell'arrivo del tasto
+    non lo allunga: resta 1,0; prima 1,5."""
     dopo = _sequenza(hass, freezer, NOTA)
-    assert dopo[-1][IN_VIAGGIO] == "1.5"
+    assert dopo[-1][IN_VIAGGIO] == "1.0"
 
 
 async def test_controllo_otto_secondi_con_la_latenza_non_nota(hass: HomeAssistant, freezer) -> None:

@@ -48,7 +48,10 @@ def test_rilievo_arrivo_del_tasto_preso_per_una_scelta() -> None:
     ("gemello L1.2, finale 1", GEMELLO_L12, None, 'giusto'),
     ("gemello L1.2, finale 3", GEMELLO_L12, 3, 'sbagliato'),
     ("un decimo prima del bordo, finale 0", PRIMA_DEL_BORDO, None, 'giusto'),
-    ("un decimo prima del bordo, finale 1", PRIMA_DEL_BORDO, 1, 'sbagliato'),
+    # Quattro scelte Q9 (Q9A-8, _scelta_prima_del_tempo): la Velocita' 0 dall'App letta 1,85 s dopo il tasto, nell'ultimo
+    # secondo prima del tempo 2,0: per il Registro (Q9A-6) il tasto puo' essere gia' eseguito e nascosto, vale anche 1
+    # (il codice del giro Q9a finisce a 1); prima 'sbagliato'
+    ("un decimo prima del bordo, finale 1", PRIMA_DEL_BORDO, 1, 'giusto'),
 ])
 def test_controllo(nome: str, g: dict, finale: int | None, esito: str) -> None:
     assert _esito(g, finale) == esito, nome

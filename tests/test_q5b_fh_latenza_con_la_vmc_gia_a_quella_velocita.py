@@ -48,9 +48,10 @@ async def test_controllo_comando_che_cambia_la_velocita(hass: HomeAssistant, fre
 async def test_controllo_tasto_dopo_un_tasto_ancora_in_viaggio(hass: HomeAssistant, freezer) -> None:
     """VMC letta a 1, tasto 0 a 24,0, tasto 1 a 27,2 (VMC ancora letta a 1), tasto 3 a 29,0, Velocità 0 letta a 29,0
     (arrivo del tasto 0), Velocità 1 letta a 34,0 (presa per l'arrivo del tasto 1): niente scelta dall'App letta dopo
-    l'invio del tasto 1, il tempo si misura come prima (6,8; 41cef00: restava 5,0)."""
+    l'invio del tasto 1, il tempo si misura come prima (6,8; 41cef00: restava 5,0). Quattro scelte Q9 (Q9A-3): con
+    il tempo già noto (4,0) le letture dell'arrivo dei tasti 0 e 1 non lo allungano: resta 4,0; prima 5,0 e 6,8."""
     eventi = [("lettura", 0.0, 0), ("comando", 18.0, 1), ("lettura", 22.0, 1), ("tasto", 24.0, 0), ("tasto", 27.2, 1),
               ("tasto", 29.0, 3), ("lettura", 29.0, 0), ("lettura", 34.0, 1)]
     dopo = _sequenza(hass, freezer, eventi)
-    assert dopo[-2][IN_VIAGGIO].split("|")[0] == "5.0"
-    assert dopo[-1][IN_VIAGGIO].split("|")[0] == "6.8"
+    assert dopo[-2][IN_VIAGGIO].split("|")[0] == "4.0"
+    assert dopo[-1][IN_VIAGGIO].split("|")[0] == "4.0"

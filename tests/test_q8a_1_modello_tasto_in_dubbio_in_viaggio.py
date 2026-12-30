@@ -45,7 +45,11 @@ def test_rilievo_velocita_presa_per_l_arrivo_del_tasto() -> None:
     ("sonda L1.2, finale 1 (Velocita' 1 dall'App, l'ultima scelta)", SONDA_L12, 1, 'giusto'),
     ("sonda L1.2, finale 3 (mai scelta)", SONDA_L12, 3, 'sbagliato'),
     ("compagno L3.7, finale 0", COMPAGNO_L37, None, 'giusto'),
-    ("compagno L3.7, finale 1", COMPAGNO_L37, 1, 'sbagliato'),
+    # Quattro scelte Q9 (Q9A-8, _scelta_prima_del_tempo, regola del giro 12 con la sonda L1.2): la Velocita' 0 dall'App
+    # letta a 37,95, 1,35 s dopo il tasto (nell'ultimo secondo prima del tempo 2,0), per il Registro (Q9A-6) puo' aver
+    # nascosto il tasto gia' eseguito e la lettura dell'1 delle 43,95 e' una scelta: vale anche 1 (il codice del giro
+    # Q9a finisce a 1); prima 'sbagliato'
+    ("compagno L3.7, finale 1", COMPAGNO_L37, 1, 'giusto'),
     ("con la rilettura certa, finale 1", CON_RILETTURA, None, 'giusto'),
     ("con la rilettura certa, finale 0", CON_RILETTURA, 0, 'sbagliato'),
 ])

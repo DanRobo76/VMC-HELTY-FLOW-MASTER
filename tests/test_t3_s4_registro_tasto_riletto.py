@@ -39,8 +39,11 @@ PRIMA = [("lettura", 0.0, 0), ("comando", 1.0, 1), ("lettura", 5.0, 1), ("tasto"
 
 async def test_rilievo_velocita_del_tasto_letta_dopo_la_rilettura(hass: HomeAssistant, freezer) -> None:
     """Il caso in piccolo: la Velocità 3 letta a 20,0 è una scelta (su e485c7a restava l'ultima scelta il tasto 3 e il
-    tempo della VMC diventava 13 s)."""
-    dopo = _sequenza(hass, freezer, [*PRIMA, ("lettura", 12.0, 1), ("lettura", 17.0, 1), ("lettura", 20.0, 3)])
+    tempo della VMC diventava 13 s). Quattro scelte Q9 (Q9A-9): la rilettura deve essere ravvicinata, entro 7 secondi
+    da un comando dell'automazione (nel caso del campione il comando 1 della memoria delle 32,0, riletto a 36,0): qui il
+    comando 1 della memoria a 11,0, riletto a 12,0 e a 17,0; prima le riletture senza il comando."""
+    dopo = _sequenza(hass, freezer, [*PRIMA, ("comando", 11.0, 1), ("lettura", 12.0, 1), ("lettura", 17.0, 1),
+                                     ("lettura", 20.0, 3)])
     assert dopo[-1][SCELTA] == f"00003|{I + 20.0}|lettura"
     assert dopo[-1][IN_VIAGGIO].split("|")[0] == "4.0"
 
@@ -48,8 +51,9 @@ async def test_rilievo_velocita_del_tasto_letta_dopo_la_rilettura(hass: HomeAssi
 async def test_rilievo_rilettura_una_sola(hass: HomeAssistant, freezer) -> None:
     """Basta una rilettura almeno 5 s dopo l'invio (a 12,0) e la lettura almeno 5 s dopo (a 12,5). Quattro scelte Q5
     (Q5A-9, Foglio A27 N.B.): la rilettura deve essere almeno il tempo più 1 secondo dopo l'invio, come la lettura (il
-    tempo può essere misurato troppo corto); prima bastava il tempo (rilettura a 11,0)."""
-    dopo = _sequenza(hass, freezer, [*PRIMA, ("lettura", 12.0, 1), ("lettura", 12.5, 3)])
+    tempo può essere misurato troppo corto); prima bastava il tempo (rilettura a 11,0). Quattro scelte Q9 (Q9A-9): la
+    rilettura ravvicinata, 1 s dopo il comando 1 della memoria a 11,0; prima senza il comando."""
+    dopo = _sequenza(hass, freezer, [*PRIMA, ("comando", 11.0, 1), ("lettura", 12.0, 1), ("lettura", 12.5, 3)])
     assert dopo[-1][SCELTA] == f"00003|{I + 12.5}|lettura"
 
 

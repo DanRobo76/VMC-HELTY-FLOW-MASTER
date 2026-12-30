@@ -41,7 +41,9 @@ async def test_controllo_arrivo_di_un_tasto_piu_vecchio(hass: HomeAssistant, fre
     """La Velocità 0 letta fra l'invio del tasto 1 e la sua lettura è l'arrivo del tasto 0 premuto prima (non una scelta
     dall'App): il tempo si misura sul tasto 1, come sulla base 80543a3. Regressione della prima versione di Q5A-7 nella
     non regressione: X|CO2|s0|a2|L3.7|card_u|0|24.0|card_u|1|27.1|card_u|3|28.9|press|1|33.9 (senza la misura, 5,0 s
-    invece di 6,8, a fine allerta il tasto 3 mai letto sembrava portato dalla memoria e la VMC si fermava; atteso 1 o 3)."""
+    invece di 6,8, a fine allerta il tasto 3 mai letto sembrava portato dalla memoria e la VMC si fermava; atteso 1 o 3).
+    Quattro scelte Q9 (Q9A-3): con il tempo già noto (4,0) la lettura dell'arrivo di un tasto non lo allunga, lo può
+    solo accorciare: resta 4,0 e il caso resta giusto (finale 1, giro Q9a); prima 6,8."""
     dopo = _sequenza(hass, freezer, [("lettura", 0.0, 0), ("comando", 18.0, 1), ("lettura", 22.0, 1), ("tasto", 24.0, 0),
                                      ("tasto", 27.2, 1), ("lettura", 29.0, 0), ("tasto", 29.0, 3), ("lettura", 34.0, 1)])
-    assert dopo[-1][IN_VIAGGIO].split("|")[0] == "6.8"
+    assert dopo[-1][IN_VIAGGIO].split("|")[0] == "4.0"
