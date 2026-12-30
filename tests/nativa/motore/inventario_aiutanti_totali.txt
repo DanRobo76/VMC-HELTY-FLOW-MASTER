@@ -74,7 +74,7 @@ Automazioni e script validati
     2797  as_timestamp
      835  state_attr
      270  strptime
-     187  namespace
+     188  namespace
       22  expand
       11  device_name
       11  entity_name
