@@ -120,8 +120,10 @@ def _condizione_finale_del_rimando() -> str:
 async def test_rimando_non_rimanda_la_scelta_annullata_dalla_fascia(hass: HomeAssistant, stato: str,
                                                                     rimanda: bool) -> None:
     hass.states.async_set(SCELTA, stato)
+    # quattro scelte Q10 (Q10B-3): anche la variabile ``velocita_1_durante_il_delta`` dell'automazione (Velocità 3:
+    # falsa; tests/test_q10b_rimando.py)
     variabili = {"allerta": "", "memoria": "", "interruttore_spento_dopo_la_scelta": False,
-                 "trigger": {"to_state": _Stato("00003|1768517860.0|lettura")}}
+                 "trigger": {"to_state": _Stato("00003|1768517860.0|lettura")}, "velocita_1_durante_il_delta": False}
     assert result_as_boolean(_rendi(hass, _condizione_finale_del_rimando(), variabili)) is rimanda
 
 

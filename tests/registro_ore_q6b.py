@@ -43,6 +43,10 @@ class _ModoOre(_Modo):
                     if all(self._vera(c["value_template"], variabili) for c in ramo["conditions"]):
                         self._esegui(ramo["sequence"], variabili)
                         break
+            elif "variables" in azione or azione["action"] in ("input_boolean.turn_on", "input_boolean.turn_off"):
+                # quattro scelte Q10 (Q10B-2): il passo «variables» del Registro (la memoria dell'allerta per l'ultima
+                # scelta) e le memorie accese e spente, come in ``test_v10313_registro._Modo._esegui``
+                super()._esegui([azione], variabili)
             else:
                 assert azione["action"] == "input_text.set_value"
                 entita = azione["target"]["entity_id"]

@@ -190,7 +190,9 @@ async def test_tutto_il_package_con_la_mappa(hass: HomeAssistant) -> None:
     # unione del giro 10: + 8 turn_off di g10-f (spie del Black-Out spente nel passo nuovo degli 8 rami del ripristino)
     # giro 25 (g25-d): +1 turn_on e +1 turn_off, il passo nuovo del Rimando che accende la memoria della Velocità 1 del
     # Δ Temp. scelta prima dell'inizio e spegne le altre
-    for servizio, quante in (("turn_on", 591), ("turn_off", 604), ("toggle", 0)):
+    # quattro scelte Q10 (Q10B-2): +1 turn_on e +1 turn_off, il passo nuovo del Registro Comandi e Scelte che accende la
+    # memoria del Lim. Δ PdR o del Δ Temp. dell'ultima scelta e spegne le altre
+    for servizio, quante in (("turn_on", 592), ("turn_off", 605), ("toggle", 0)):
         assert motore_oggi.count(f"'input_boolean.{servizio}'") == quante
         assert motore.count(f"'nativa_prova.{servizio}'") == quante
 
