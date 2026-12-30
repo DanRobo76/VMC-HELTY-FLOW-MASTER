@@ -585,13 +585,19 @@ def arrivi_tasto_latenza(caso, F, scelte, i):
         # Quattro scelte Q7 (Q8A-3): i secondi dall'invio come il Registro li conta (_da_invio_ha: l'ora del tasto
         # annotata al decimo puo' farlo sembrare mandato 0,05 s prima); PRIMA t_vis - t_k, con l'ora vera
         nascosto = _scelta_prima_del_tempo(F, t_k, t_vis, c, lam)
-        if _da_invio_ha(t_vis, t_k) < lam - EPS and not _riletta_dopo_il_tasto(F, t_k, t_vis, e, lam) and not nascosto:
+        if (_da_invio_ha(t_vis, t_k) < lam - EPS and not _riletta_dopo_il_tasto(F, t_k, t_vis, e, lam) and not nascosto
+                and not _altra_letta_dopo_la_scelta(F, t_k, t_vis, e, c_k, lam,
+                                                    [x[0] for x in scelte if x[1] == 'press' and x[0] > t_c + EPS])):
             # Quattro scelte Q6 (G12-S3, decisa dal coordinatore: opzione A, regola del giro 12): anche con la scelta
             # dall'App letta meno di quel tempo dopo l'invio del tasto, se la sua velocita' e' riletta almeno quel tempo
             # piu' 1 secondo dopo l'invio, prima del vero arrivo (regola S4-2 del Registro: per Home Assistant il tasto
-            # era gia' eseguito). PRIMA solo con il tasto mandato da almeno quel tempo alla lettura della scelta
+            # era gia' eseguito). PRIMA solo con il tasto mandato da almeno quel tempo alla lettura della scelta.
             # Quattro scelte Q9 (Q9A-8): anche con la scelta dall'App letta nell'ultimo secondo prima di quel tempo
-            # (_scelta_prima_del_tempo, regola Q9A-6 del Registro, parte A della regola Q9U-1)
+            # (_scelta_prima_del_tempo, regola Q9A-6 del Registro, parte A della regola Q9U-1).
+            # Quattro scelte Q10 (Q10A-8, regola del giro 12): anche con un'altra velocita' letta dopo la scelta, prima
+            # del vero arrivo, piu' del tempo noto meno 1,05 s dopo l'invio (_altra_letta_dopo_la_scelta); PRIMA no.
+            # Quattro scelte Q10 (unione del giro Q10): le due estensioni insieme, come i due rami (Q9A-8 del ramo
+            # Q9a, Q10A-8 del ramo Q10a); PRIMA una sola per ramo
             continue
         r = F.lettura(e, c_k)
         # Q9A-8: con la sola regola Q9A-6 la lettura vale da quel tempo dopo l'invio (come nel Registro), non da quel
@@ -639,6 +645,31 @@ def _scelta_prima_del_tempo(F, t_k, t_vis, c, lam):
     if not (lam - 1.0 - EPS <= d < lam - EPS):
         return False
     return not any(v == c and tt < t_vis - EPS and t_vis - tt < 20.0 for tt, v, _s in F.cmd)
+
+
+def _altra_letta_dopo_la_scelta(F, t_k, t_vis, e, c_k, lam, app_dopo):
+    """Quattro scelte Q10 (Q10A-8, giro Q10a, regola del giro 12 con i due id, estensione di QC13 B come Q8A-1 e Q9B-1):
+    dopo la scelta dall'App letta a t_vis, prima del vero arrivo del tasto della finestra Telecomando (mandato a t_k,
+    eseguito a e, velocita' c_k), Home Assistant legge un cambio a un'altra velocita' piu' del tempo noto (lam) meno
+    1,05 s dopo l'invio. Con le letture ogni secondo dopo un comando dell'automazione il tempo misurato e' al piu' 1 s
+    (piu' 0,05 di arrotondamento) piu' lungo di quello vero: una VMC con un tempo vero piu' corto puo' aver eseguito il
+    tasto subito prima di quel cambio, nascosto da una scelta dall'App della velocita' letta (Foglio 25-12 A27 N.B. «VA
+    PERSA SOLO SE DURA MENO DI UN SECONDO»), e una scelta dall'App della velocita' del tasto letta dopo e' una scelta
+    nuova. Il Registro Comandi e Scelte (regole R3, S4-2 e dell'ordine di esecuzione di «spiegata», Q10A-5) prende per
+    eseguito il tasto e il suo vero arrivo, letto dopo, per una scelta nuova: Home Assistant non distingue i due casi.
+    Le due letture uguali (stesse letture, comandi e trigger fino alla decisione, strumenti/vista_g12_v4.py del giro
+    Q10a): X|UMID|s0|a6|L6.0|press|6|41.7|press|0|44.0|card_u|1|50.5|press|6|51.7|press|0|52.5 (arrivo del tasto 1
+    delle 50,5 letto alle 57,05 dopo la Velocita' 6 letta alle 54,0, arrivo del comando delle 48,0; atteso prima [0]) e
+    X|UMID|s0|a6|L3.46|press|0|44.0|card_u|1|50.5|press|0|52.5|press|6|53.98|press|1|56.8 (tasto 1 eseguito a 53,96 e
+    nascosto dalla Velocita' 6 dall'App, Velocita' 1 dall'App vera alle 56,8: atteso [1]) hanno le letture 42.0:6
+    44.0:0 52.0:6 53.0:0 54.0:6 57.05:1 e i comandi 38.0:6 48.0:6 50.5:1 (tasto) 53.05:6: valgono le due (8 gemelli
+    Umidita' del giro Q10a, elenchi/gemelli_g12_v5.txt). Senza (il cambio letto non piu' di quel tempo dopo l'invio)
+    una VMC con il tempo misurato esegue il tasto dopo il cambio: la lettura e' il suo arrivo e il Registro la da'. Non
+    con un'altra scelta dall'App (istanti app_dopo) fra la scelta e il cambio: il cambio e' quella scelta, e il tasto
+    nascosto da lei e' gia' coperto da Q9B-1 nell'altro verso (il gemello X|UMID|s0|a6|L5.0|press|6|41.7|press|0|44.0|
+    card_u|1|51.1|press|6|51.7|press|0|54.5 resta con il solo 0, tests/test_q9b_1_modello_tasto_nascosto_in_dubbio.py)."""
+    return any(t_vis + EPS < tr < e - EPS and x != c_k and tr - t_k > lam - 1.05 + EPS
+               and not any(t < tr + EPS for t in app_dopo) for tr, x in F.raw)
 
 
 def _da_invio_ha(t, t_k):

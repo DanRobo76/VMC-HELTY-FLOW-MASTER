@@ -19,7 +19,9 @@ from __future__ import annotations
 from pathlib import Path
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
-R2B = "p[2] == 'lettura' and s[2] == 'scheda' and ((p[1] | float(0)) - ts) | round(1) > 0"
+# Quattro scelte Q10 (Q10A-2): anche la scelta di prima letta nello stesso decimo del tasto («>= 0»; prima «> 0», solo
+# dopo: T4|UMID|s0|a6|L3.7|press|0|44.0|card_u|0|50.2|card_u|6|53.9|press|1|54.0 finiva a 0, atteso 1)
+R2B = "p[2] == 'lettura' and s[2] == 'scheda' and ((p[1] | float(0)) - ts) | round(1) >= 0"
 
 
 def test_rilievo_memoria_della_velocita_di_avvio() -> None:

@@ -117,8 +117,13 @@ def test_rilettura_prima_della_guardia_per_tutte_le_attese() -> None:
     for pezzo in ("repeat.index <= 6", "scelta[2] == 'scheda'", "< 12", SCELTA, COMANDI, LETTURE,
                   "('0000' ~ ns.i) != letta", "r[ns.i] < ns.ts"):
         assert pezzo in attesa, pezzo
-    assert ciclo["sequence"][0]["delay"]["seconds"] == 2
-    assert ciclo["sequence"][1]["action"] == "homeassistant.update_entity"
+    # quattro scelte Q10 (Q10A-6): a ogni giro la velocità letta (variabili), l'attesa di una lettura nuova (al più 2 s) e
+    # la rilettura solo senza una lettura nuova; PRIMA un ritardo fisso di 2 s e la rilettura
+    assert "qc5_codice_al_giro" in ciclo["sequence"][0]["variables"]
+    assert "qc5_codice_al_giro" in ciclo["sequence"][1]["wait_template"]
+    assert ciclo["sequence"][1]["timeout"]["seconds"] == 2 and ciclo["sequence"][1]["continue_on_timeout"] is True
+    assert ciclo["sequence"][2]["if"][0]["value_template"] == "{{ not wait.completed }}"
+    assert ciclo["sequence"][2]["then"][0]["action"] == "homeassistant.update_entity"
     assert "sensor.vmc_master_status_ventola_memorizzata" in passi[3]["wait_template"]
     assert passi[3]["timeout"]["seconds"] == 2 and passi[3]["continue_on_timeout"] is True
     # 10.3.15 giro 12 (QC5 A): alla fine la velocità con cui decide l'avvio (vuota senza rilettura)
@@ -205,9 +210,10 @@ def test_nuove_entita_nelle_copie_gemelle() -> None:
 def test_letture_ravvicinate_dopo_ogni_comando_dell_automazione() -> None:
     """Un trigger per OGNI shell_command di velocità; solo i comandi senza utente (dell'automazione) con la VMC ON-Line
     (dalla 10.3.12 anche con la velocità leggibile); 7 letture, una al secondo, interrotte se la VMC va OFF-Line (dalla
-    10.3.12 con la velocità non leggibile); un nuovo comando fa ripartire le letture (restart)."""
+    10.3.12 con la velocità non leggibile); dalla Q10 (Q10A-1) ogni comando ha le sue 7 letture (parallel), prima un
+    nuovo comando faceva ripartire le letture (restart)."""
     letture = _auto("VMC Master - Letture Ravvicinate")
-    assert letture["mode"] == "restart"
+    assert letture["mode"] == "parallel"
     eventi = letture["triggers"]
     assert sorted(t["event_data"]["service"] for t in eventi) == sorted(_servizi_velocita())
     assert all(t["trigger"] == "event" and t["event_type"] == "call_service"

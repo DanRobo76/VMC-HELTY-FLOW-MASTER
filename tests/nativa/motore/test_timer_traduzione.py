@@ -177,8 +177,12 @@ from .traduci_jinja import NonTraducibile
 # Unione Q7 (Q7a + Q7b): da m0481 di Q6 si sommano i +10 di Q7a e il +1 di Q7B-1 (m0492, m0509, m0714, m0716), da
 # m0927 anche i +2 di Q7a (m0940 ... m1287); stessi 20 modelli instradati (lista presa dalla traduzione con
 # timer_motore sull'unione).
+# Quattro scelte Q10 (Q10A-6): + 2 nell'Automazione VMC Master (l'attesa di una lettura nuova e la condizione della
+# rilettura senza lettura nuova nella rilettura allo scadere, prima di m0714 in ordine di testo): gli instradati da
+# m0714 si spostano di 2; stessi 20 modelli instradati (lista presa dalla traduzione con timer_motore sul ramo
+# t12/q10a; prima m0714, m0716, m0940, m1103, m1107, m1287).
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0443", "m0451", "m0453", "m0457", "m0458", "m0463", "m0465",
-              "m0467", "m0492", "m0509", "m0714", "m0716", "m0940", "m1103", "m1107", "m1287"]
+              "m0467", "m0492", "m0509", "m0716", "m0718", "m0942", "m1105", "m1109", "m1289"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

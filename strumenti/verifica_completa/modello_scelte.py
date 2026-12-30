@@ -795,7 +795,21 @@ SCELTE = {
                '(atteso [1]) e X|CO2|s3|a2|L7.1|press|0|24.0|card_u|1|35.1|press|1|37.7|press|3|38.9 (atteso prima '
                'solo [3]), uguali per tutto il caso: valgono le due. Prima 72 gemelli s3 del giro Q9a sbagliati. Dove '
                'valgono insieme Q9B-1 (c\' durata 1,15 s con una lettura ravvicinata) e Q9A-8 (c\' letta nell\'ultimo '
-               'secondo prima del tempo noto) il modello ammette le due velocita\' e il Registro da\' la scelta (Q9U-1)',
+               'secondo prima del tempo noto) il modello ammette le due velocita\' e il Registro da\' la scelta (Q9U-1).'
+               ' Estensione del giro «quattro scelte» Q10a (30-12-2026, Q10A-8, conseguenza di QC13 B e della regola '
+               'del giro 12 come Q8A-1 e Q9B-1; non e\' una domanda nuova): dopo la scelta dall\'App letta mentre un '
+               'tasto della finestra Telecomando di un\'altra velocita\' e\' ancora in viaggio, Home Assistant legge un '
+               'cambio a una terza velocita\' piu\' del tempo noto meno 1,05 s dopo l\'invio (il tempo misurato con le '
+               'letture ogni secondo e\' al piu\' 1 s piu\' lungo del vero): una VMC con il tempo vero piu\' corto puo\' '
+               'aver eseguito il tasto subito prima di quel cambio, nascosto, e il vero arrivo del tasto, letto dopo, '
+               'puo\' valere come scelta nuova (modello_c._altra_letta_dopo_la_scelta in arrivi_tasto_latenza, regola '
+               'RC_latenza_tasto). Le due letture uguali: X|UMID|s0|a6|L6.0|press|6|41.7|press|0|44.0|card_u|1|50.5|'
+               'press|6|51.7|press|0|52.5 (atteso prima [0]) e X|UMID|s0|a6|L3.46|press|0|44.0|card_u|1|50.5|press|0|'
+               '52.5|press|6|53.98|press|1|56.8 (atteso [1]) hanno le stesse letture (42.0:6 44.0:0 52.0:6 53.0:0 '
+               '54.0:6 57.05:1), gli stessi comandi (38.0:6 48.0:6 50.5:1 tasto 53.05:6) e trigger fino alla '
+               'decisione: valgono le due (8 gemelli Umidita\' L6.0 del giro Q10a, sbagliati anche sulla base).'
+               ' Nell\'unione del giro Q10 (Q10U) le estensioni Q9A-8 e Q10A-8 valgono insieme in '
+               'arrivi_tasto_latenza, come nei due rami',
         opzioni={'A': 'la scelta dall\'App conta sempre (A27 N.B. «CONTA DAL MOMENTO IN CUI E\' SCELTA»)',
                  'B': 'puo\' andare persa, come la stessa velocita\' di un comando dell\'automazione ancora in viaggio '
                       '(Home Assistant la prende per l\'arrivo del tasto); allora il vero arrivo del tasto, letto dopo, '
