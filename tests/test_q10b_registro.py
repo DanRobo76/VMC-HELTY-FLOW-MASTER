@@ -235,6 +235,9 @@ def test_descrizione_dice_le_regole() -> None:
             "Scelta: la VMC lo aveva già eseguito)") in descrizione
     assert ("l'ultima scelta diventa subito la velocità memorizzata: la lettura può essere l'arrivo del tasto, che "
             "cancella la scelta, o una scelta dall'App della velocità dell'allerta, che non cambia nulla") in descrizione
-    assert ("da una lettura ravvicinata, entro 7 secondi da un comando dell'automazione, o da un'altra rilettura almeno 8 "
-            "secondi dopo l'invio (per esempio la rilettura allo scadere di un'attesa, che dopo 8 secondi non aspetta più "
-            "il tasto)") in descrizione
+    # Quattro scelte Q10 (Q10U-4, unione del giro Q10): nella frase della regola S4-2 fra la lettura ravvicinata e
+    # l'altra rilettura c'è la condizione di Q10A-5 per un tasto in dubbio, e l'altra rilettura vale anche per lui;
+    # PRIMA il testo del ramo q10b, «... da un comando dell'automazione, o da un'altra rilettura ... il tasto)»
+    assert "da una lettura ravvicinata, entro 7 secondi da un comando dell'automazione (un tasto in dubbio solo" in descrizione
+    assert ("dopo quella lettura), o da un'altra rilettura almeno 8 secondi dopo l'invio (per esempio la rilettura allo "
+            "scadere di un'attesa, che dopo 8 secondi non aspetta più il tasto; anche per un tasto in dubbio)") in descrizione
