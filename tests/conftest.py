@@ -32,6 +32,20 @@ def auto_enable_custom_integrations(enable_custom_integrations):
     yield
 
 
+@pytest.fixture(autouse=True, scope="session")
+def pacchetto_gia_letto():
+    """Il pacchetto (vmc_master.yaml) letto una volta prima delle prove: le prove che mettono gli stati con l'ora di
+    adesso (time.time()) e confrontano a 0,1 s con now() nelle condizioni (per esempio «il rimando parte almeno 1
+    secondo prima della fine») non devono contare la prima lettura del file e delle variabili dell'automazione (circa 0,2-0,3 s), che arriva
+    nella prima prova di ogni processo e la faceva fallire al bordo (Q7B-3 «bordo: 1,1 s prima della fine» su GitHub)."""
+    from tests.test_b35_allerte import variabili_automazione
+    from tests.test_v10312_rimando import _package
+
+    _package()
+    variabili_automazione()
+    yield
+
+
 @pytest.fixture(autouse=True)
 def cartella_config_temporanea(hass, tmp_path):
     """Ogni test scrive packages e backup in una cartella sua."""
