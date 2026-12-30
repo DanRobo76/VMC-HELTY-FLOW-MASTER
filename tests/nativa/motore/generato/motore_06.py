@@ -32,6 +32,13 @@ from .motore_07 import (
 )
 
 
+async def s1201(r):
+    # automazione Automazione VMC Master > 11 choose 145 > 5 choose 4 > 5 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
 async def s1202(r):
     # automazione Automazione VMC Master > 11 choose 145 > 5 choose 4 > 6 then
     c, V = r.c, r.V

@@ -442,18 +442,18 @@ def m0359(c, V):
 
 def m0360(c, V):
     # {%- set eseguito = spiegata >= 0 and ora - in_viaggio[spiegata][1] >= 0.05 -%} {%- set ...
-    v_eseguito = v_dopo_lettura_valida = v_s = v_p = v_tasto_scelto = v_ns = v_gia = v_nl = J.MANCANTE
+    v_eseguito = v_dopo_lettura_valida = v_s = v_p = v_tasto_scelto = v_ns = v_gia = v_nl = v_nc = J.MANCANTE
     _o = []
     v_eseguito = ((V['spiegata'] >= 0) and ((V['ora'] - J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1)) >= 0.05))
     v_dopo_lettura_valida = ((((V['spiegata'] < 0) and (V['latenza'] >= 0)) and (not J.t_none(J.attributo(V['trigger'], 'from_state')))) and (J.f_length(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'from_state'), 'state'), 'split'), ',')) > 1))
     v_s = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|')
     v_p = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_scelta_di_prima')), 'split'), '|')
-    v_tasto_scelto = (J.leggi(v_eseguito, 'eseguito') and (((((J.f_length(J.leggi(v_s, 's')) > 2) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.elemento(J.leggi(v_s, 's'), 0) == J.concat('0000', J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)))) and (J.f_abs((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0))) < 0.05)) or ((((J.f_length(J.leggi(v_p, 'p')) > 2) and (J.elemento(J.leggi(v_p, 'p'), 2) == 'scheda')) and (J.elemento(J.leggi(v_p, 'p'), 0) == J.concat('0000', J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)))) and (J.f_abs((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_p, 'p'), 1), 0))) < 0.05))))
+    v_tasto_scelto = (J.leggi(v_eseguito, 'eseguito') and (((((J.f_length(J.leggi(v_s, 's')) > 2) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.elemento(J.leggi(v_s, 's'), 0) == J.concat('0000', J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)))) and ((J.f_abs((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0))) < 0.05) or (((J.f_abs((J.elemento(V['comandi'], J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)) - J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1))) >= 0.05) and (J.f_round((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)), 2) < 0)) and ((J.f_length(J.leggi(v_p, 'p')) < 3) or (J.f_round((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_p, 'p'), 1), 0)), 2) > 0))))) or ((((J.f_length(J.leggi(v_p, 'p')) > 2) and (J.elemento(J.leggi(v_p, 'p'), 2) == 'scheda')) and (J.elemento(J.leggi(v_p, 'p'), 0) == J.concat('0000', J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)))) and (J.f_abs((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_p, 'p'), 1), 0))) < 0.05))))
     v_ns = J.namespace(l=[], lat=V['latenza'], testa=True, su_tasto=V['latenza_su_tasto'])
     for v_e_1, v_loop_1 in J.LoopContext(V['in_viaggio'], J.Indefinito):
         v_copia_1 = v_tasto_mai_letto_1 = J.MANCANTE
         v_copia_1 = (((((V['spiegata'] < 0) and J.attributo(J.leggi(v_ns, 'ns'), 'testa')) and (V['latenza'] >= 0)) and (not V['latenza_su_tasto'])) and (J.elemento(v_e_1, 0) == V['ultima']))
-        v_tasto_mai_letto_1 = ((((((J.leggi(v_eseguito, 'eseguito') and (J.attributo(v_loop_1, 'index0') < V['spiegata'])) and (V['latenza'] < 0)) and ((J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05) or J.leggi(v_tasto_scelto, 'tasto_scelto'))) and (J.elemento(v_e_1, 0) != J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0))) and (J.f_round((J.elemento(V['letture'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1)), 1) <= 0)) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) < 8))
+        v_tasto_mai_letto_1 = ((((((J.leggi(v_eseguito, 'eseguito') and (J.attributo(v_loop_1, 'index0') < V['spiegata'])) and (V['latenza'] < 0)) and (((J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05) and (J.f_abs((J.elemento(V['comandi'], J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)) - J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1))) >= 0.05)) or J.leggi(v_tasto_scelto, 'tasto_scelto'))) and (J.elemento(v_e_1, 0) != J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0))) and (J.f_round((J.elemento(V['letture'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1)), 1) <= 0)) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) < 8))
         if ((not (J.leggi(v_copia_1, 'copia') and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= J.f_round(((V['latenza'] + 1) if (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05) else J.f_max([(V['latenza'] + 1), 8])), 1)))) and (not ((J.leggi(v_eseguito, 'eseguito') and (J.attributo(v_loop_1, 'index0') <= V['spiegata'])) and (not J.leggi(v_tasto_mai_letto_1, 'tasto_mai_letto'))))):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [[J.elemento(v_e_1, 0), J.elemento(v_e_1, 1), (((J.elemento(v_e_1, 2) or J.leggi(v_copia_1, 'copia')) or J.leggi(v_dopo_lettura_valida, 'dopo_lettura_valida')) or J.leggi(v_tasto_mai_letto_1, 'tasto_mai_letto'))]]))
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'testa', J.leggi(v_copia_1, 'copia'))
@@ -476,7 +476,14 @@ def m0360(c, V):
             v_y_1 = J.chiama(J.attributo(v_x_1, 'split'), '|')
             if (((J.f_length(J.leggi(v_y_1, 'y')) > 2) and (J.elemento(J.leggi(v_y_1, 'y'), 2) == 'lettura')) and (J.f_round((J.f_float(J.elemento(J.leggi(v_y_1, 'y'), 1), 0) - J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1)), 1) > 0)):
                 J.imposta_ns(J.leggi(v_nl, 'nl'), 'app', True)
-    if (((J.leggi(v_eseguito, 'eseguito') and (J.f_round((V['ora'] - J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1)), 1) <= 8)) and (not J.attributo(J.leggi(v_gia, 'gia'), 'altra'))) and (not ((J.attributo(J.leggi(v_nl, 'nl'), 'v') == J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)) and J.attributo(J.leggi(v_nl, 'nl'), 'app')))):
+    v_nc = J.namespace(copia=False, vista=False)
+    if (J.leggi(v_eseguito, 'eseguito') and (not J.leggi(v_tasto_scelto, 'tasto_scelto'))):
+        for v_f_1 in J.elemento(V['in_viaggio'], slice((V['spiegata'] + 1), None, None)):
+            if ((J.attributo(J.leggi(v_nc, 'nc'), 'vista') and (J.elemento(v_f_1, 0) != J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0))) and (J.f_round((V['ora'] - J.elemento(v_f_1, 1)), 1) >= 0)):
+                J.imposta_ns(J.leggi(v_nc, 'nc'), 'copia', True)
+            if (((J.elemento(v_f_1, 0) == J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_f_1, 0)) - J.elemento(v_f_1, 1))) < 0.05)) and (J.f_round((V['ora'] - J.elemento(v_f_1, 1)), 1) > 0)):
+                J.imposta_ns(J.leggi(v_nc, 'nc'), 'vista', True)
+    if (((((J.leggi(v_eseguito, 'eseguito') and (J.f_round((V['ora'] - J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1)), 1) <= 8)) and (not J.attributo(J.leggi(v_gia, 'gia'), 'altra'))) and (not ((J.attributo(J.leggi(v_nl, 'nl'), 'v') == J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)) and J.attributo(J.leggi(v_nl, 'nl'), 'app')))) and (not ((((V['latenza'] >= 0) and (not V['latenza_su_tasto'])) and (J.f_abs((J.elemento(V['comandi'], J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)) - J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1))) >= 0.05)) and (J.f_round((V['ora'] - J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1)), 1) > J.f_round(V['latenza'], 1))))) and (not J.attributo(J.leggi(v_nc, 'nc'), 'copia'))):
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'lat', J.f_round((V['ora'] - J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1)), 1))
         J.imposta_ns(J.leggi(v_ns, 'ns'), 'su_tasto', (J.leggi(v_tasto_scelto, 'tasto_scelto') and ((V['latenza'] < 0) or V['latenza_su_tasto'])))
     _o.append(J.testo((J.concat(J.attributo(J.leggi(v_ns, 'ns'), 'lat'), ('t' if J.attributo(J.leggi(v_ns, 'ns'), 'su_tasto') else '')) if (J.attributo(J.leggi(v_ns, 'ns'), 'lat') >= 0) else '')))
@@ -736,8 +743,14 @@ def m0386(c, V):
     v_a = (J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), ',') if ((J.attributo(V['trigger'], 'id') == 'lettura') and (not J.t_none(J.attributo(V['trigger'], 'to_state')))) else [])
     v_ns = J.namespace(l=[])
     for v_e_1 in V['in_viaggio']:
+        v_nt_1 = V.get('nt', J.MANCANTE)
         if (((((J.f_length(J.leggi(v_a, 'a')) > 1) and (J.f_int(J.elemento(J.leggi(v_a, 'a'), 1), (-1)) == J.elemento(v_e_1, 0))) and (V['latenza'] >= 0)) and (not V['latenza_su_tasto'])) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) < J.f_round((V['latenza'] - 1), 1))):
-            J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [v_e_1]))
+            v_nt_1 = J.namespace(copia=False)
+            for v_c_2 in V['in_viaggio']:
+                if (((((((J.elemento(v_c_2, 0) != J.elemento(v_e_1, 0)) and (not J.elemento(v_c_2, 2))) and (J.f_round((J.elemento(v_e_1, 1) - J.elemento(v_c_2, 1)), 1) > 0)) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_c_2, 0)) - J.elemento(v_c_2, 1))) < 0.05)) and (J.f_round((J.elemento(V['letture'], J.elemento(v_c_2, 0)) - J.elemento(v_c_2, 1)), 1) > 0)) and (J.f_round((J.elemento(V['letture'], J.elemento(v_c_2, 0)) - J.elemento(v_c_2, 1)), 1) < J.f_round((V['latenza'] - 1), 1))) and (J.f_round((J.elemento(v_e_1, 1) - J.elemento(V['letture'], J.elemento(v_c_2, 0))), 1) >= 0)):
+                    J.imposta_ns(J.leggi(v_nt_1, 'nt'), 'copia', True)
+            if (not J.attributo(J.leggi(v_nt_1, 'nt'), 'copia')):
+                J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [v_e_1]))
     _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'l')))
     return ''.join(_o)
 
@@ -755,6 +768,8 @@ def m0387(c, V):
     v_ns = J.namespace(i=(-1), eseguito=False)
     for v_e_1, v_loop_1 in J.LoopContext(V['in_viaggio'], J.Indefinito):
         v_u_1 = V.get('u', J.MANCANTE)
+        v_q_1 = V.get('q', J.MANCANTE)
+        v_nr2_1 = V.get('nr2', J.MANCANTE)
         v_nq_1 = V.get('nq', J.MANCANTE)
         v_nv_1 = V.get('nv', J.MANCANTE)
         if (((J.attributo(J.leggi(v_ns, 'ns'), 'i') < 0) and (J.f_length(J.leggi(v_a, 'a')) > 1)) and (J.f_int(J.elemento(J.leggi(v_a, 'a'), 1), (-1)) == J.elemento(v_e_1, 0))):
@@ -762,6 +777,25 @@ def m0387(c, V):
             if ((((J.elemento(v_e_1, 2) and (V['latenza'] >= 0)) and (not V['latenza_su_tasto'])) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05)) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= J.f_round((V['latenza'] + 1), 1))):
                 for v_t_2, v_loop_2 in J.LoopContext(V['letture'], J.Indefinito):
                     if ((J.attributo(v_loop_2, 'index0') != J.elemento(v_e_1, 0)) and (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) >= J.f_round(V['latenza'], 1))):
+                        J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
+            if ((((J.elemento(v_e_1, 2) and (V['latenza'] >= 0)) and (not V['latenza_su_tasto'])) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05)) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= J.f_round(V['latenza'], 1))):
+                v_u_1 = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|')
+                v_q_1 = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_scelta_di_prima')), 'split'), '|')
+                for v_t_2, v_loop_2 in J.LoopContext(V['letture'], J.Indefinito):
+                    v_nv_2 = v_nv_1
+                    v_vt_2 = J.MANCANTE
+                    v_vt_2 = J.attributo(v_loop_2, 'index0')
+                    v_nv_2 = J.namespace(dopo=False)
+                    for v_f_3 in V['in_viaggio']:
+                        if ((((J.elemento(v_f_3, 0) != J.elemento(v_e_1, 0)) and (J.elemento(v_f_3, 0) != J.leggi(v_vt_2, 'vt'))) and (J.f_round((J.elemento(v_f_3, 1) - J.elemento(v_e_1, 1)), 1) > 0)) and (J.f_round((V['ora'] - J.elemento(v_f_3, 1)), 1) >= J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1))):
+                            J.imposta_ns(J.leggi(v_nv_2, 'nv'), 'dopo', True)
+                    if ((((((J.leggi(v_vt_2, 'vt') != J.elemento(v_e_1, 0)) and (not J.attributo(J.leggi(v_nv_2, 'nv'), 'dopo'))) and (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) >= J.f_round((V['latenza'] - 1), 1))) and (J.f_round((v_t_2 - J.elemento(v_e_1, 1)), 1) < J.f_round(V['latenza'], 1))) and (J.f_round((V['ora'] - v_t_2), 1) > 0)) and (((((J.f_length(J.leggi(v_u_1, 'u')) > 2) and (J.elemento(J.leggi(v_u_1, 'u'), 2) == 'lettura')) and (J.elemento(J.leggi(v_u_1, 'u'), 0) == J.concat('0000', J.leggi(v_vt_2, 'vt')))) and (J.f_abs((J.f_float(J.elemento(J.leggi(v_u_1, 'u'), 1), 0) - v_t_2)) < 0.05)) or ((((J.f_length(J.leggi(v_q_1, 'q')) > 2) and (J.elemento(J.leggi(v_q_1, 'q'), 2) == 'lettura')) and (J.elemento(J.leggi(v_q_1, 'q'), 0) == J.concat('0000', J.leggi(v_vt_2, 'vt')))) and (J.f_abs((J.f_float(J.elemento(J.leggi(v_q_1, 'q'), 1), 0) - v_t_2)) < 0.05)))):
+                        J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
+            if ((((J.elemento(v_e_1, 2) and (V['latenza'] >= 0)) and (not V['latenza_su_tasto'])) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05)) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= J.f_round(V['latenza'], 1))):
+                v_u_1 = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|')
+                v_q_1 = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_scelta_di_prima')), 'split'), '|')
+                for v_f_2 in V['in_viaggio']:
+                    if (((((((((J.elemento(v_f_2, 0) != J.elemento(v_e_1, 0)) and J.elemento(v_f_2, 2)) and (J.f_round((J.elemento(v_e_1, 1) - J.elemento(v_f_2, 1)), 1) > 0)) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_f_2, 0)) - J.elemento(v_f_2, 1))) >= 0.05)) and (J.f_round((J.elemento(V['letture'], J.elemento(v_f_2, 0)) - J.elemento(v_e_1, 1)), 1) > 0)) and (J.f_round((J.elemento(V['letture'], J.elemento(v_f_2, 0)) - J.elemento(v_e_1, 1)), 1) < J.f_round(V['latenza'], 1))) and (J.f_round((J.elemento(V['letture'], J.elemento(v_f_2, 0)) - J.elemento(v_f_2, 1)), 1) <= 8)) and (J.f_round((V['ora'] - J.elemento(V['letture'], J.elemento(v_f_2, 0))), 1) > 0)) and (((((J.f_length(J.leggi(v_u_1, 'u')) > 2) and (J.elemento(J.leggi(v_u_1, 'u'), 2) == 'lettura')) and (J.elemento(J.leggi(v_u_1, 'u'), 0) == J.concat('0000', J.elemento(v_f_2, 0)))) and (J.f_abs((J.f_float(J.elemento(J.leggi(v_u_1, 'u'), 1), 0) - J.elemento(V['letture'], J.elemento(v_f_2, 0)))) < 0.05)) or ((((J.f_length(J.leggi(v_q_1, 'q')) > 2) and (J.elemento(J.leggi(v_q_1, 'q'), 2) == 'lettura')) and (J.elemento(J.leggi(v_q_1, 'q'), 0) == J.concat('0000', J.elemento(v_f_2, 0)))) and (J.f_abs((J.f_float(J.elemento(J.leggi(v_q_1, 'q'), 1), 0) - J.elemento(V['letture'], J.elemento(v_f_2, 0)))) < 0.05)))):
                         J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
             if (((J.elemento(v_e_1, 2) and (V['latenza'] >= 0)) and (not V['latenza_su_tasto'])) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05)):
                 v_u_1 = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|')
@@ -772,7 +806,11 @@ def m0387(c, V):
                 for v_f_2, v_loop_2 in J.LoopContext(J.elemento(V['in_viaggio'], slice((J.attributo(v_loop_1, 'index0') + 1), None, None)), J.Indefinito):
                     if (((J.elemento(v_f_2, 0) == V['ultima']) and ((J.f_round((J.as_timestamp(c.now()) - J.leggi(v_tv, 'tv')), 2) >= J.f_round(V['latenza'], 1)) if (((J.leggi(v_tv, 'tv') > 0) and (J.concat('0000', J.elemento(v_f_2, 0)) == J.elemento(J.leggi(v_su, 'su'), 0))) and (J.f_abs((J.elemento(v_f_2, 1) - J.f_float(J.elemento(J.leggi(v_su, 'su'), 1), 0))) < 0.05)) else (J.f_round((V['ora'] - J.elemento(v_f_2, 1)), 1) >= J.f_round(V['latenza'], 1)))) or (((J.elemento(v_f_2, 0) != J.elemento(v_e_1, 0)) and (not J.elemento(v_f_2, 2))) and (J.f_round((V['ora'] - J.elemento(v_f_2, 1)), 1) > J.f_round(V['latenza'], 1)))):
                         J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
-            if (((((((V['latenza'] >= 0) and (not V['latenza_su_tasto'])) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05)) and (J.leggi(v_riletta, 'riletta') > 0)) and (J.f_int(J.elemento(J.leggi(v_da, 'da'), 1), (-1)) != J.elemento(v_e_1, 0))) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= J.f_round((V['latenza'] + 1), 1))) and (J.f_round((J.leggi(v_riletta, 'riletta') - J.elemento(v_e_1, 1)), 1) >= J.f_round((V['latenza'] + 1), 1))):
+            v_nr2_1 = J.namespace(certa=False)
+            for v_k_2 in V['comandi']:
+                if (((v_k_2 > 0) and (J.f_round((J.leggi(v_riletta, 'riletta') - v_k_2), 1) > 0)) and (J.f_round((J.leggi(v_riletta, 'riletta') - v_k_2), 1) <= 7.1)):
+                    J.imposta_ns(J.leggi(v_nr2_1, 'nr2'), 'certa', True)
+            if ((((((((V['latenza'] >= 0) and (not V['latenza_su_tasto'])) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05)) and (J.leggi(v_riletta, 'riletta') > 0)) and J.attributo(J.leggi(v_nr2_1, 'nr2'), 'certa')) and (J.f_int(J.elemento(J.leggi(v_da, 'da'), 1), (-1)) != J.elemento(v_e_1, 0))) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= J.f_round((V['latenza'] + 1), 1))) and (J.f_round((J.leggi(v_riletta, 'riletta') - J.elemento(v_e_1, 1)), 1) >= J.f_round((V['latenza'] + 1), 1))):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)
             if ((((V['latenza'] < 0) or V['latenza_su_tasto']) or (J.elemento(v_e_1, 2) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) < 0.05))) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= 8)):
                 if ((J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) >= 13) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05)):
@@ -818,80 +856,4 @@ def m0388(c, V):
             if (((J.concat('0000', J.elemento(v_e_1, 0)) == J.elemento(J.leggi(v_s, 's'), 0)) and (J.f_round((J.elemento(v_e_1, 1) - J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)), 2) >= 0.05)) and (J.f_round((J.elemento(v_e_1, 1) - J.elemento(V['comandi'], J.elemento(v_e_1, 0))), 2) >= 0.05)):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'i', J.attributo(v_loop_1, 'index0'))
     _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'i')))
-    return ''.join(_o)
-
-
-def m0389(c, V):
-    # {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%} {%- set...
-    v_s = v_ns = v_tt = v_us = v_tv = v_riportata_dopo = v_cong = v_t_cong = v_zero_nel_congelamento = J.MANCANTE
-    _o = []
-    v_s = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|')
-    v_ns = J.namespace(t=False)
-    v_tt = (J.elemento(J.elemento(V['in_viaggio'], J.f_int(V['tasto_ripetuto'])), 1) if (J.f_int(V['tasto_ripetuto'], (-1)) >= 0) else (J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0) if (J.f_length(J.leggi(v_s, 's')) > 2) else 0))
-    v_us = c.oggetto(c.N('input_text.vmc_master_ultima_scelta_utente'))
-    v_tv = (J.f_round(J.as_timestamp(J.attributo(J.leggi(v_us, 'us'), 'last_changed'), 0), 2) if (((((J.f_int(V['tasto_ripetuto'], (-1)) < 0) and (not J.t_none(J.leggi(v_us, 'us')))) and (J.f_length(J.leggi(v_s, 's')) > 2)) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.f_abs((J.as_timestamp(J.attributo(J.leggi(v_us, 'us'), 'last_changed'), 0) - J.leggi(v_tt, 'tt'))) < 0.06)) else (-1))
-    v_riportata_dopo = ((((J.attributo(V['trigger'], 'id') == 'lettura') and (not J.t_none(J.attributo(V['trigger'], 'from_state')))) and (J.f_length(J.leggi(v_s, 's')) > 2)) and ((J.f_round((J.as_timestamp(J.attributo(J.attributo(V['trigger'], 'from_state'), 'last_reported'), 0) - J.leggi(v_tv, 'tv')), 2) > 0.05) if (J.leggi(v_tv, 'tv') > 0) else (J.f_round((J.as_timestamp(J.attributo(J.attributo(V['trigger'], 'from_state'), 'last_reported'), 0) - J.leggi(v_tt, 'tt')), 2) >= 0.05)))
-    v_cong = c.oggetto(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia'))
-    v_t_cong = (J.f_round(J.as_timestamp(J.attributo(J.leggi(v_cong, 'cong'), 'last_changed'), 0), 1) if (not J.t_none(J.leggi(v_cong, 'cong'))) else 0)
-    v_zero_nel_congelamento = ((((J.f_length(J.leggi(v_s, 's')) > 2) and (J.elemento(J.leggi(v_s, 's'), 0) == '00000')) and (not J.t_none(J.leggi(v_cong, 'cong')))) and (((J.attributo(J.leggi(v_cong, 'cong'), 'state') == 'on') and (J.leggi(v_t_cong, 't_cong') <= J.leggi(v_tt, 'tt'))) or ((J.attributo(J.leggi(v_cong, 'cong'), 'state') == 'off') and (J.leggi(v_t_cong, 't_cong') > J.leggi(v_tt, 'tt')))))
-    if (((((J.f_length(J.leggi(v_s, 's')) > 2) and ((J.elemento(J.leggi(v_s, 's'), 2) == 'scheda') or (J.f_int(V['tasto_ripetuto'], (-1)) >= 0))) and (V['latenza'] >= 0)) and (not J.leggi(v_riportata_dopo, 'riportata_dopo'))) and (not J.leggi(v_zero_nel_congelamento, 'zero_nel_congelamento'))):
-        for v_e_1 in V['in_viaggio']:
-            if (((J.concat('0000', J.elemento(v_e_1, 0)) == J.elemento(J.leggi(v_s, 's'), 0)) and (J.f_abs((J.elemento(v_e_1, 1) - J.leggi(v_tt, 'tt'))) < 0.05)) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) < J.f_round(V['latenza'], 1))):
-                J.imposta_ns(J.leggi(v_ns, 'ns'), 't', True)
-    _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 't')))
-    return ''.join(_o)
-
-
-def m0390(c, V):
-    # {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to...
-    v_i = V.get('i', J.MANCANTE)
-    v_t = V.get('t', J.MANCANTE)
-    v_ts = V.get('ts', J.MANCANTE)
-    v_p = V.get('p', J.MANCANTE)
-    v_tp = V.get('tp', J.MANCANTE)
-    v_nt = V.get('nt', J.MANCANTE)
-    v_a = v_s = J.MANCANTE
-    _o = []
-    v_a = (J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), ',') if ((J.attributo(V['trigger'], 'id') == 'lettura') and (not J.t_none(J.attributo(V['trigger'], 'to_state')))) else [])
-    v_s = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|')
-    if ((((J.f_length(J.leggi(v_a, 'a')) > 1) and (J.elemento(J.leggi(v_a, 'a'), 1) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) and (J.f_length(J.leggi(v_s, 's')) > 2)) and (J.elemento(J.leggi(v_s, 's'), 0) != J.elemento(J.leggi(v_a, 'a'), 1))):
-        v_i = J.f_int(J.elemento(J.leggi(v_a, 'a'), 1))
-        v_t = J.elemento(V['comandi'], J.leggi(v_i, 'i'))
-        v_ts = J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)
-        v_p = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_scelta_di_prima')), 'split'), '|')
-        v_tp = (J.f_float(J.elemento(J.leggi(v_p, 'p'), 1), 0) if (((J.f_length(J.leggi(v_p, 'p')) > 2) and (J.elemento(J.leggi(v_p, 'p'), 2) == 'scheda')) and (J.elemento(J.leggi(v_p, 'p'), 0) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) else 0)
-        v_nt = J.namespace(tasto=False)
-        for v_e_1 in V['in_viaggio']:
-            if ((J.f_round((J.elemento(v_e_1, 1) - J.leggi(v_t, 't')), 2) >= 0.05) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_e_1, 0)) - J.elemento(v_e_1, 1))) >= 0.05)):
-                J.imposta_ns(J.leggi(v_nt, 'nt'), 'tasto', True)
-        _o.append(J.testo((((((((((J.leggi(v_t, 't') > 0) and (not J.attributo(J.leggi(v_nt, 'nt'), 'tasto'))) and (0 < J.f_round((V['ora'] - J.leggi(v_t, 't')), 1) <= 6)) and (J.f_round((J.elemento(V['letture'], J.leggi(v_i, 'i')) - J.leggi(v_t, 't')), 2) >= 0.05)) and (J.leggi(v_ts, 'ts') >= J.elemento(V['letture'], J.leggi(v_i, 'i')))) and (J.f_round((J.leggi(v_ts, 'ts') - J.leggi(v_t, 't')), 1) <= 13)) and (not ((J.elemento(J.leggi(v_s, 's'), 2) == 'scheda') and ((J.f_round((J.elemento(V['letture'], J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) - J.leggi(v_ts, 'ts')), 2) >= 0.05) or (((V['latenza'] >= 0) and (not V['latenza_su_tasto'])) and (J.f_round((V['ora'] - J.leggi(v_ts, 'ts')), 1) >= J.f_round(V['latenza'], 1))))))) and (not ((J.leggi(v_tp, 'tp') > 0) and (J.f_round((J.leggi(v_tp, 'tp') - J.leggi(v_t, 't')), 2) >= 0.05)))) and (not ((((J.f_length(J.leggi(v_p, 'p')) > 2) and (J.elemento(J.leggi(v_p, 'p'), 0) == J.elemento(J.leggi(v_a, 'a'), 1))) and (J.elemento(J.leggi(v_p, 'p'), 2) == 'lettura')) and (J.f_abs((J.f_float(J.elemento(J.leggi(v_p, 'p'), 1), 0) - J.elemento(V['letture'], J.leggi(v_i, 'i')))) < 0.05))))))
-    else:
-        _o.append(J.testo(False))
-    return ''.join(_o)
-
-
-def m0391(c, V):
-    # {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') -%} {%- set...
-    v_i = V.get('i', J.MANCANTE)
-    v_ts = V.get('ts', J.MANCANTE)
-    v_ns = V.get('ns', J.MANCANTE)
-    v_c = V.get('c', J.MANCANTE)
-    v_rimandata = V.get('rimandata', J.MANCANTE)
-    v_s = v_inquinanti = v_umidita_da_0 = J.MANCANTE
-    _o = []
-    v_s = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|')
-    v_inquinanti = (c.is_state(c.N('input_boolean.vmc_master_spia_co2_o_voc'), 'on') and (c.is_state(c.N('sensor.vmc_master_alert_monitoraggio_co2'), 'Allerta') or c.is_state(c.N('sensor.vmc_master_alert_monitoraggio_voc'), 'Allerta')))
-    v_umidita_da_0 = (((c.is_state(c.N('input_boolean.vmc_master_umidita_verifica_soglia_valore_spia'), 'on') and c.is_state(c.N('sensor.vmc_master_alert_monitoraggio_umidita'), 'Allerta')) and c.is_state(c.N('input_boolean.vmc_master_spia_umidita_velocita_0'), 'on')) and c.is_state(c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), 'off'))
-    if (((((J.attributo(V['trigger'], 'id') == 'comando') and (not J.t_none(J.attributo(J.attributo(J.attributo(V['trigger'], 'event'), 'context'), 'user_id')))) and (J.leggi(v_inquinanti, 'inquinanti') or (J.leggi(v_umidita_da_0, 'umidita_da_0') and (J.attributo(J.attributo(J.attributo(V['trigger'], 'event'), 'data'), 'service') == c.N('vmc_master_velocita_0'))))) and (J.f_length(J.leggi(v_s, 's')) == 3)) and (J.elemento(J.leggi(v_s, 's'), 2) in ['scheda', 'lettura'])):
-        v_i = J.elemento(V['codici'], J.attributo(J.attributo(J.attributo(V['trigger'], 'event'), 'data'), 'service'))
-        v_ts = J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)
-        v_ns = J.namespace(dopo=False)
-        for v_t_1, v_loop_1 in J.LoopContext(V['comandi'], J.Indefinito):
-            if ((J.attributo(v_loop_1, 'index0') != J.leggi(v_i, 'i')) and (J.f_round((v_t_1 - J.leggi(v_ts, 'ts')), 1) > 0)):
-                J.imposta_ns(J.leggi(v_ns, 'ns'), 'dopo', True)
-        v_c = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultimi_comandi_automazione')), 'split'), '|')
-        v_rimandata = (((J.f_length(J.leggi(v_c, 'c')) == 16) and (J.f_round((J.elemento(V['comandi'], J.leggi(v_i, 'i')) - J.leggi(v_ts, 'ts')), 1) > 0)) and (J.f_float(J.elemento(J.leggi(v_c, 'c'), (8 + J.leggi(v_i, 'i'))), 0) == 0))
-        _o.append(J.testo(((((J.elemento(J.leggi(v_s, 's'), 0) == J.concat('0000', J.leggi(v_i, 'i'))) and (J.leggi(v_ts, 'ts') > 0)) and (not J.attributo(J.leggi(v_ns, 'ns'), 'dopo'))) and ((((V['ultima'] == J.leggi(v_i, 'i')) and (J.f_round((J.elemento(V['letture'], J.leggi(v_i, 'i')) - J.leggi(v_ts, 'ts')), 1) >= 0)) and (J.f_round((V['ora'] - J.elemento(V['letture'], J.leggi(v_i, 'i'))), 1) <= 8)) or (J.leggi(v_rimandata, 'rimandata') and (J.f_round((V['ora'] - J.elemento(V['comandi'], J.leggi(v_i, 'i'))), 1) <= 8))))))
-    else:
-        _o.append(J.testo(False))
     return ''.join(_o)

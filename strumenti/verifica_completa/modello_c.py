@@ -518,21 +518,72 @@ def arrivi_tasto_latenza(caso, F, scelte, i):
         if src_k != 'card_u' or c_k == c or t_k > t_c + EPS:
             continue
         e = F.esecuzione_tasto(t_k, c_k)
-        if e is None or e <= t_vis + EPS or F.vel_a(e, prima=True) == c_k:
+        if e is None or e <= t_vis + EPS:
             continue
+        if F.vel_a(e, prima=True) == c_k:
+            # Quattro scelte Q9 (Q9A-8, regola del giro 12): il cambio alla velocita' del tasto puo' farlo, prima del
+            # tasto, il comando dell'automazione della stessa velocita' mandato prima di lui ed eseguito dopo la lettura
+            # (la VMC li esegue in ordine: Home Assistant vede un cambio solo, il vero arrivo). PRIMA solo il tasto
+            e = _comando_prima_del_tasto(caso, F, t_k, c_k, t_vis, e)
+            if e is None:
+                continue
         # Quattro scelte Q7 (Q8A-3): i secondi dall'invio come il Registro li conta (_da_invio_ha: l'ora del tasto
         # annotata al decimo puo' farlo sembrare mandato 0,05 s prima); PRIMA t_vis - t_k, con l'ora vera
-        if _da_invio_ha(t_vis, t_k) < lam - EPS and not _riletta_dopo_il_tasto(F, t_k, t_vis, e, lam):
+        nascosto = _scelta_prima_del_tempo(F, t_k, t_vis, c, lam)
+        if _da_invio_ha(t_vis, t_k) < lam - EPS and not _riletta_dopo_il_tasto(F, t_k, t_vis, e, lam) and not nascosto:
             # Quattro scelte Q6 (G12-S3, decisa dal coordinatore: opzione A, regola del giro 12): anche con la scelta
             # dall'App letta meno di quel tempo dopo l'invio del tasto, se la sua velocita' e' riletta almeno quel tempo
             # piu' 1 secondo dopo l'invio, prima del vero arrivo (regola S4-2 del Registro: per Home Assistant il tasto
             # era gia' eseguito). PRIMA solo con il tasto mandato da almeno quel tempo alla lettura della scelta
+            # Quattro scelte Q9 (Q9A-8): anche con la scelta dall'App letta nell'ultimo secondo prima di quel tempo
+            # (_scelta_prima_del_tempo, regola Q9A-6 del Registro)
             continue
         r = F.lettura(e, c_k)
-        if r is None or _da_invio_ha(r, t_k) < lam + 1.0 - EPS:   # Q8A-3; PRIMA r - t_k
+        # Q9A-8: con la sola regola Q9A-6 la lettura vale da quel tempo dopo l'invio (come nel Registro), non da quel
+        # tempo piu' 1 secondo (W-5)
+        if r is None or _da_invio_ha(r, t_k) < lam + (0.0 if nascosto and _da_invio_ha(t_vis, t_k) < lam - EPS
+                                                     else 1.0) - EPS:   # Q8A-3; PRIMA r - t_k
             continue
         out.append((k, e))
     return out
+
+
+def _comando_prima_del_tasto(caso, F, t_k, c_k, t_vis, e):
+    """Quattro scelte Q9 (Q9A-8, regola del giro 12 con i due id): istante in cui la VMC esegue, dopo la lettura t_vis e
+    non dopo il tasto della finestra Telecomando mandato a t_k (eseguito a e), un comando dell'automazione della
+    velocita' c_k del tasto mandato prima del tasto (il riavvio), cambiando la VMC da un'altra velocita'; None se non
+    c'e'. Il tempo di risposta noto a Home Assistant e' misurato sulla scelta dall'App uguale al riavvio, letta prima del
+    suo arrivo (troppo corto, A27 N.B. «... PUO' ESSERE PRESA PER L'ARRIVO DI QUEL COMANDO»): per Home Assistant il
+    riavvio e' gia' arrivato, e il suo vero arrivo, con il tasto ancora dietro di lui, ha le letture dell'arrivo del
+    tasto (arrivi_tasto_latenza). Le due letture uguali (stesse letture e stessi comandi, strumenti/coppie.py del giro
+    Q9a): X|CO2|s3|a2|L3.7|press|0|24.0|card_u|1|35.1|press|3|38.9|press|1|41.2 (Velocita' 1 dall'App vera letta a
+    43,95: atteso 1) e X|CO2|s3|a2|L7.1|press|0|24.0|card_u|1|35.1|press|1|37.7|press|3|38.9 (Velocita' 1 dall'App letta
+    a 38,0 per l'arrivo del riavvio delle 34,0: tempo 4,0, vero 7,1; riavvio eseguito a 41,1 e tasto a 42,2, letti a
+    43,95: atteso prima solo 3): valgono le due."""
+    for t_x, x, src in F.vel:
+        if src == 'cmd_ha' and x == c_k and t_vis + EPS < t_x <= e + EPS and F.vel_a(t_x, prima=True) != c_k \
+                and any(s == 'ha' and v == c_k and tt < t_k - EPS and abs(tt + caso['L'] - t_x) <= M.TOL + EPS
+                        for tt, v, s in F.cmd):
+            return t_x
+    return None
+
+
+def _scelta_prima_del_tempo(F, t_k, t_vis, c, lam):
+    """Quattro scelte Q9 (Q9A-8, regola del giro 12 con i due id): la scelta dall'App c, letta a t_vis dopo l'invio del
+    tasto della finestra Telecomando mandato a t_k nell'ultimo secondo prima del tempo di risposta noto a Home Assistant
+    (lam, contato come il Registro: _da_invio_ha) e senza un comando o un tasto della velocita' c in viaggio (il Registro
+    la annota come scelta): per il Registro (variabile «spiegata», regola Q9A-6) la VMC puo' aver gia' eseguito il tasto
+    e averlo nascosto con quella scelta, e la lettura della velocita' del tasto da quel tempo dopo l'invio e' una scelta
+    nuova. Le due letture uguali (stesse letture e stessi comandi fino a dopo la decisione, strumenti/coppie.py del giro
+    Q9a): T4|CO2|s3|a2|L3.7|press|0|24.0|card_u|1|35.2|press|3|38.9|press|1|40.8 (tasto 1 eseguito a 38,9 e nascosto
+    dalla Velocita' 3 dall'App letta a 38,95, Velocita' 1 dall'App vera letta a 41,0: atteso 1) e
+    X|CO2|s3|a2|L6.2|press|0|24.0|card_u|1|35.2|press|1|37.7|press|3|38.9 (Velocita' 1 dall'App letta a 38,0 per
+    l'arrivo del riavvio delle 34,0: tempo 4,0, vero 6,2; riavvio eseguito a 40,2 e letto a 41,0, tasto ancora in
+    viaggio: atteso prima solo 3): valgono le due."""
+    d = _da_invio_ha(t_vis, t_k)
+    if not (lam - 1.0 - EPS <= d < lam - EPS):
+        return False
+    return not any(v == c and tt < t_vis - EPS and t_vis - tt < 20.0 for tt, v, _s in F.cmd)
 
 
 def _da_invio_ha(t, t_k):
@@ -1261,6 +1312,19 @@ def _prevedi(caso, F, fino_al_cambio):
             # una scelta dall'App persa cambia la VMC finche' Home Assistant non la rilegge: niente controllo prima
             # del rientro se e' l'ultima
             s0_.t_ult, s0_.marg = max(perse), M.RS + L + GIRO + MARG
+        # Quattro scelte Q9 (Q9A-2): un tasto della finestra Telecomando eseguito dalla VMC dopo una scelta presa piu'
+        # tarda (premuta dopo il tasto e prima del suo arrivo) cambia la VMC alla sua velocita' finche' Home Assistant non
+        # legge il suo arrivo (ogni 5 secondi) e il Rimando della Scelta rimanda l'ultima scelta: niente controllo prima
+        # del rientro fino al suo arrivo (Foglio 25-12 A27 N.B. «CONTA L'ULTIMO TASTO PREMUTO», «HOME ASSISTANT LEGGE LA
+        # VELOCITA' DELLA VMC OGNI 5 SECONDI», «QUANDO IL COMANDO E' ARRIVATO LA SCELTA VIENE RIMANDATA»). Es.
+        # T4|CO2|s0|a2|L3.7|card_u|1|24.0|card_u|0|24.9|card_u|0|30.3|press|3|31.2 (tasto 0 delle 30,3 eseguito a 34,0
+        # dopo la Velocita' 3 dall'App delle 31,2, letto a 38,9 e rimandata la 3 alle 38,9: VMC a 0 al rientro delle 42,0).
+        # PRIMA il controllo contava solo dall'ultima scelta
+        tardi = [e for (t_k, src_k, c_k), x in zip(scelte, combo) if src_k == 'card_u' and abs(x[0] - t_k) < EPS
+                 for e in [F.esecuzione_tasto(t_k, c_k)] if e is not None and e < t_off - 0.05 - EPS
+                 and F.vel_a(e, prima=True) != c_k and any(y[3] and t_k + EPS < y[0] < e - EPS for y in combo)]
+        if tardi and max(tardi) + M.RS + L + GIRO + MARG > s0_.t_ult + s0_.marg:
+            s0_.t_ult, s0_.marg = max(tardi), M.RS + L + GIRO + MARG
         # QC11: la scelta presa per l'arrivo del comando lascia la VMC alla sua velocita' fino al Rimando della scelta di
         # prima (8 s dall'invio del comando): niente controllo prima del rientro fino al suo arrivo
         arr = [qc11(caso, F, sc[0], sc[2]) for sc, x in zip(scelte, combo) if x[4] == 'RC_arrivo']
@@ -1305,6 +1369,8 @@ def _prevedi(caso, F, fino_al_cambio):
                         s.t_ult, s.marg = max(perse), M.RS + L + GIRO + MARG
                     if arr and max(arr) + 8 + L + GIRO + MARG > s.t_ult + s.marg:
                         s.t_ult, s.marg = max(arr) + 8, L + GIRO + MARG
+                    if tardi and max(tardi) + M.RS + L + GIRO + MARG > s.t_ult + s.marg:
+                        s.t_ult, s.marg = max(tardi), M.RS + L + GIRO + MARG       # Quattro scelte Q9 (Q9A-2)
                     s.v_rientro = s.v_a(t_off - 0.05) if s.t_ult + s.marg < t_off - 0.05 else None
                     _fine_durante(s)
         for s in stati:
