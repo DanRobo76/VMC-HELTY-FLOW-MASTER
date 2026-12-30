@@ -13,7 +13,8 @@ Q9A-3 .. Q9A-7, Q9A-9 e Q9A-11 della scrittura dei comandi in viaggio alla lettu
 - Q9A-6: regola R3 anche con l'altra velocita' letta nell'ultimo secondo prima del tempo noto e annotata come
   scelta (T4|CO2|s0|a2|L3.7|press|0|24.0|card_u|1|28.2|press|6|31.9|press|1|32.1), ma non se un comando o un tasto di
   un'altra velocita' mandato dopo di lui, ancora in viaggio, con quel tempo sarebbe gia' arrivato
-  (X|CO2|s0|a2|L3.7|card_u|1|24.0|card_u|1|34.0|card_u|0|35.9|press|3|36.4, giusto su 5d70857).
+  (X|CO2|s0|a2|L3.7|card_u|1|24.0|card_u|1|34.0|card_u|0|35.9|press|3|36.4, giusto su 5d70857). Nell'unione del giro
+  Q9 e' la parte A della regola unica Q9U-1, con la Q9B-2 come parte B (test_q9u_1_regola_unica_tasto_nascosto.py).
 - Q9A-7: tasto_scelto anche per il tasto della velocita' dell'ultima scelta mandato prima di lei, dopo la scelta di prima
   (T4|CO2|s3|a2|L3.7|press|1|24.0|card_u|0|35.0|card_u|0|36.3|press|0|37.0).
 - Q9A-9: regola S4-2 solo con la velocita' di prima riletta da una lettura ravvicinata (entro 7 secondi da un comando
@@ -123,8 +124,15 @@ async def test_rilievo_q9a6_tasto_nascosto_dalla_scelta(hass: HomeAssistant, fre
 
 async def test_controllo_q9a6_scelta_letta_prima(hass: HomeAssistant, freezer) -> None:
     """Notturna letta 2,3 s dopo il tasto (prima dell'ultimo secondo): la Velocita' 1 letta dopo e' l'arrivo del tasto e
-    l'ultima scelta resta la Notturna, come prima."""
-    dopo = _sequenza(hass, freezer, [*NASCOSTO, ("lettura", 14.5, 6), ("lettura", 17.0, 1)])
+    l'ultima scelta resta la Notturna, come prima.
+
+    Quattro scelte Q9 (Q9U-1, unione del giro Q9): con un comando 0 dell'automazione alle 10,0 (VMC gia' a 0) la
+    Notturna e' letta da una lettura ravvicinata e puo' durare 1,15 s come arrivo del tasto: non vale nemmeno la parte B
+    della regola (gia' Q9B-2). PRIMA senza il comando: la Notturna letta una volta fuori dalle letture ravvicinate,
+    con la parte B la Velocita' 1 e' una scelta
+    (test_q9u_1_regola_unica_tasto_nascosto.py::test_rilievo_parte_b_fuori_dalle_letture_ravvicinate)."""
+    dopo = _sequenza(hass, freezer, [*NASCOSTO[:4], ("comando", 10.0, 0), *NASCOSTO[4:], ("lettura", 14.5, 6),
+                                     ("lettura", 17.0, 1)])
     assert dopo[-1][SCELTA] == f"00006|{I + 14.5}|lettura"
 
 

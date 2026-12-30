@@ -34,11 +34,12 @@ async def test_rilievo_scelta_letta_prima_della_latenza(hass: HomeAssistant, fre
     assert dopo[-1][SCELTA] == f"00000|{I + 11.5}|lettura"
 
 
-async def test_controllo_lettura_mezzo_secondo_dopo(hass: HomeAssistant, freezer) -> None:
-    """La Velocità 0 letta 0,5 s dopo la Velocità 3 (non nello stesso decimo): è l'arrivo del tasto, l'ultima scelta
-    resta la Velocità 3, come prima."""
+async def test_lettura_mezzo_secondo_dopo(hass: HomeAssistant, freezer) -> None:
+    """Quattro scelte Q9 (Q9B-2): la Velocità 0 letta 0,5 s dopo la Velocità 3 (non nello stesso decimo), letta una volta
+    fuori dalle letture ravvicinate: come arrivo del tasto la Velocità 3 sarebbe persa, la Velocità 0 è una scelta.
+    PRIMA era l'arrivo del tasto e l'ultima scelta restava la Velocità 3 (prova «controllo» del giro Q8a)."""
     dopo = _sequenza(hass, freezer, [*PRIMA, ("lettura", 11.3, 3), ("lettura", 11.8, 0)])
-    assert dopo[-1][SCELTA] == f"00003|{I + 11.3}|lettura"
+    assert dopo[-1][SCELTA] == f"00000|{I + 11.8}|lettura"
 
 
 async def test_controllo_altra_velocita_arrivo_di_un_comando(hass: HomeAssistant, freezer) -> None:
