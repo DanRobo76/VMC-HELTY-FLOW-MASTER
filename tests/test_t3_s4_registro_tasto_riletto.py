@@ -19,7 +19,8 @@ Correzione (``vmc_master.yaml``, Registro Comandi e Scelte, variabile ``spiegata
 lettura di prima): come la regola R3 dei comandi e tasti in dubbio, con una rilettura della velocità di prima al posto
 della lettura di un'altra velocità. Restano come prima: un comando dell'automazione, il tempo non noto o con la «t»,
 la lettura arrivata prima di quel tempo più 1 secondo dall'invio (il suo arrivo) e la rilettura più vecchia di quel
-tempo dopo l'invio.
+tempo dopo l'invio. Quattro scelte Q10: con il tempo non noto o con la «t» conta la rilettura almeno 8 secondi dopo
+l'invio (Q10B-1), e con il tempo noto anche una rilettura non ravvicinata almeno 8 secondi dopo l'invio (Q10B-4).
 
 Le sequenze passano per il Registro nei due modi (Home Assistant e motore nativo, ``_sequenza``: stessi aiutanti). Le
 prove «rilievo» falliscono sul codice e485c7a e passano dopo; le prove «controllo» passano su tutti e due.
@@ -92,6 +93,9 @@ async def test_controllo_comando_dell_automazione(hass: HomeAssistant, freezer) 
 
 
 async def test_controllo_tempo_non_noto(hass: HomeAssistant, freezer) -> None:
-    """Con il tempo della VMC non noto vale la regola dei 13 secondi (S1-TASTO), come prima."""
-    eventi = [("lettura", 0.0, 1), ("tasto", 7.0, 3), ("lettura", 12.0, 1), ("lettura", 17.0, 1), ("lettura", 19.5, 3)]
+    """Con il tempo della VMC non noto vale la regola dei 13 secondi (S1-TASTO), come prima. Quattro scelte Q10 (Q10B-1):
+    con le riletture meno di 8 secondi dopo l'invio (a 12,0 e 14,9); prima a 12,0 e 17,0, ma la rilettura a 17,0 (10 s
+    dopo l'invio) ora fa della lettura a 19,5 una scelta (S1-TASTO «A MENO CHE UN'ALTRA VELOCITA' SIA LETTA ALMENO 8
+    SECONDI DOPO L'INVIO», tests/test_q10b_registro.py)."""
+    eventi = [("lettura", 0.0, 1), ("tasto", 7.0, 3), ("lettura", 12.0, 1), ("lettura", 14.9, 1), ("lettura", 19.5, 3)]
     assert _sequenza(hass, freezer, eventi)[-1][SCELTA] == f"00003|{I + 7.0}|scheda"

@@ -177,8 +177,13 @@ from .traduci_jinja import NonTraducibile
 # Unione Q7 (Q7a + Q7b): da m0481 di Q6 si sommano i +10 di Q7a e il +1 di Q7B-1 (m0492, m0509, m0714, m0716), da
 # m0927 anche i +2 di Q7a (m0940 ... m1287); stessi 20 modelli instradati (lista presa dalla traduzione con
 # timer_motore sull'unione).
-INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0443", "m0451", "m0453", "m0457", "m0458", "m0463", "m0465",
-              "m0467", "m0492", "m0509", "m0714", "m0716", "m0940", "m1103", "m1107", "m1287"]
+# Quattro scelte Q10 (giro Q10b): + 5 modelli nel Registro Comandi e Scelte (Q10B-2, passo nuovo della memoria
+# dell'allerta per l'ultima scelta, prima di m0443 in ordine di testo) e + 1 nel Rimando della Scelta (Q10B-3, la
+# variabile «velocita_1_durante_il_delta», prima di m0492): gli instradati da m0443 si spostano di 5, da m0492 di 6;
+# stessi 20 modelli instradati (lista presa dalla traduzione con timer_motore sul ramo t12/q10b; prima m0443 ... m0467,
+# m0492 ... m1287).
+INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0448", "m0456", "m0458", "m0462", "m0463", "m0468", "m0470",
+              "m0472", "m0498", "m0515", "m0720", "m0722", "m0946", "m1109", "m1113", "m1293"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

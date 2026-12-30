@@ -51,7 +51,7 @@ from custom_components.vmc_master.nativa.motore.esecuzione import Modello, rendi
 from custom_components.vmc_master.nativa.motore.generato_fase4 import modelli as modelli_nativi
 from custom_components.vmc_master.nativa.motore.memoria_interna import INTERNI
 from custom_components.vmc_master.nativa.motore.timer import TimerDelMotore
-from custom_components.vmc_master.nativa.tabelle import IMPOSTAZIONI
+from custom_components.vmc_master.nativa.tabelle import DOMANI, IMPOSTAZIONI
 
 from .test_v10312_rimando import (
     COMANDI,
@@ -72,6 +72,15 @@ TESTI = (SCELTA, COMANDI, LETTURE, IN_VIAGGIO)
 INIZIO = 1797000000.0   # ora finta dell'inizio di ogni sequenza (secondi interi)
 
 
+def _del_package(entity_id: str) -> str:
+    """Il nome del package di un input_boolean che la modalità nativa chiama con un altro dominio (binary_sensor o
+    switch, il codice tradotto scrive quello)."""
+    dominio, nome = entity_id.strip().split(".", 1)
+    if dominio != "input_boolean" and DOMANI.get(f"input_boolean.{nome.removeprefix('vmc_master_')}") == dominio:
+        return f"input_boolean.{nome}"
+    return entity_id.strip()
+
+
 def _nativa(testo: str):
     """La funzione del motore tradotto con lo stesso testo del modello del package."""
     (funzione,) = [f for f in vars(modelli_nativi).values()
@@ -86,6 +95,7 @@ class _Modo:
     def __init__(self, hass: HomeAssistant, nativo: bool) -> None:
         self.hass, self.nativo = hass, nativo
         self.testi = dict.fromkeys(TESTI, "")
+        self.spie: list[tuple[str, tuple[str, ...]]] = []
         self.contesto = Contesto(hass) if nativo else None
 
     def _vera(self, testo: str, variabili: dict) -> bool:
@@ -108,6 +118,16 @@ class _Modo:
                     if all(self._vera(c["value_template"], variabili) for c in ramo["conditions"]):
                         self._esegui(ramo["sequence"], variabili)
                         break
+            elif "variables" in azione:
+                # quattro scelte Q10 (Q10B-2): il passo «variables» del Registro (la memoria dell'allerta per l'ultima
+                # scelta) vale per i passi dopo di lui
+                for nome, testo in azione["variables"].items():
+                    variabili[nome] = self._valore(testo, variabili)
+            elif azione["action"] in ("input_boolean.turn_on", "input_boolean.turn_off"):
+                # quattro scelte Q10 (Q10B-2): le memorie dell'allerta accese e spente dal Registro, annotate in ordine
+                # (non scritte negli stati: i due modi restano separati)
+                bersagli = str(self._valore(azione["target"]["entity_id"], variabili))
+                self.spie.append((azione["action"], tuple(sorted(_del_package(b) for b in bersagli.split(",") if b))))
             else:
                 assert azione["action"] == "input_text.set_value"
                 self.testi[azione["target"]["entity_id"]] = str(self._valore(azione["data"]["value"], variabili))
@@ -163,7 +183,8 @@ def _sequenza(hass: HomeAssistant, freezer, eventi: list[tuple]) -> list[dict[st
             package.giro(trigger)
             nativo.giro(trigger)
         assert package.testi == nativo.testi, (tipo, secondi, velocita)
-        dopo.append(dict(package.testi))
+        assert package.spie == nativo.spie, (tipo, secondi, velocita)
+        dopo.append(dict(package.testi, spie=list(package.spie)))
     return dopo
 
 

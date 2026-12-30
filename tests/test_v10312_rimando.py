@@ -400,7 +400,10 @@ async def test_rimando_modelli_del_segno(hass: HomeAssistant, allerta: str) -> N
     # la Velocità 0 durante il Congelamento non si segna, tests/test_v10315_allerta_sopra_scelta_non_letta.py)
     v = {"allerta": allerta, "memoria": memoria, "trigger": {"to_state": _Stato("00003|100.0|scheda")},
          "repeat": {"index": 1}, "superiore": "", "interruttore_spento_dopo_la_scelta": False,
-         "indice": 3, "ts_scelta": 100.0}
+         "indice": 3, "ts_scelta": 100.0,
+         # quattro scelte Q10 (Q10B-3): la condizione del rimando guarda anche ``velocita_1_durante_il_delta``, la
+         # variabile dell'automazione (qui la Velocità 3: falsa; tests/test_q10b_rimando.py)
+         "velocita_1_durante_il_delta": False}
     _allerta_in_corso(hass, allerta, IMPOSTA[allerta])
     assert _vero(hass, m["se"], v) is True
     assert _vero(hass, m["se"], {**v, "allerta": ""}) is False
