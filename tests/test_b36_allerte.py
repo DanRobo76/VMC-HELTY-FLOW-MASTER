@@ -26,6 +26,7 @@ import time
 from typing import Any
 
 import pytest
+from freezegun.api import freeze_factories
 from homeassistant.core import Context, HomeAssistant, ServiceCall
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.script import Script
@@ -139,7 +140,8 @@ async def _esegui(hass: HomeAssistant, sequenza: list[dict[str, Any]], stati: di
     stati_messi = time.monotonic()
     script = Script(hass, cv.SCRIPT_SCHEMA(sequenza), "Prova b36", "test_b36_allerte")
     variabili = {**variabili_automazione(), **(variabili or {})}
-    await asyncio.sleep(max(0.0, ASSESTAMENTO - (time.monotonic() - stati_messi)))  # Unione Q9U (test_b35_allerte)
+    if not freeze_factories:  # Unione Q9U (test_b35_allerte)
+        await asyncio.sleep(max(0.0, ASSESTAMENTO - (time.monotonic() - stati_messi)))
     corsa = hass.async_create_task(script.async_run(run_variables=variabili, context=Context()))
     finite, _ = await asyncio.wait({corsa}, timeout=attesa)
     if not finite:

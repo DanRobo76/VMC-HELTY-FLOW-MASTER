@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from freezegun.api import freeze_factories
 from homeassistant.core import Context, HomeAssistant, ServiceCall
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.script import Script
@@ -165,7 +166,9 @@ def _imposta(hass: HomeAssistant, stati: dict[str, str]) -> None:
 # compilazione veloce falliva). Ora la compilazione costa poco (il codice dei modelli una volta per processo,
 # tests/conftest.py) e la corsa parte ASSESTAMENTO secondi dopo gli stati, come su una macchina dove la compilazione
 # dura 2 s: in mezzo a «almeno 1 s» e «meno di 8 s», per ogni macchina (più tardi solo se la compilazione dura
-# di più).
+# di più). Con il tempo fermo (fixture freezer, per esempio test_v10315_umidita_rimando::
+# test_rilievo_evento_in_coda_della_lettura_vecchia) niente attesa: gli stati e la corsa restano nello stesso istante,
+# come vuole la prova (e con il tempo fermo l'attesa non finirebbe).
 ASSESTAMENTO = 2.0
 
 
@@ -205,7 +208,8 @@ async def _esegui(hass: HomeAssistant, sequenza: list[dict[str, Any]], stati: di
     stati_messi = time.monotonic()
     script = Script(hass, cv.SCRIPT_SCHEMA(sequenza), "Prova b35", "test_b35_allerte")
     variabili = variabili_automazione()
-    await asyncio.sleep(max(0.0, ASSESTAMENTO - (time.monotonic() - stati_messi)))  # Unione Q9U (vedi ASSESTAMENTO)
+    if not freeze_factories:  # Unione Q9U (vedi ASSESTAMENTO)
+        await asyncio.sleep(max(0.0, ASSESTAMENTO - (time.monotonic() - stati_messi)))
     corsa = hass.async_create_task(script.async_run(run_variables=variabili, context=Context()))
     finite, _ = await asyncio.wait({corsa}, timeout=attesa)
     if not finite:
