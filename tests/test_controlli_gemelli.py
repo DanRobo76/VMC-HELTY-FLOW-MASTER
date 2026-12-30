@@ -1017,14 +1017,21 @@ def test_fine_congelamento_e_fine_delta_gemelli() -> None:
     dell'inizio; il testo del passo ha una riga in più: A6 C=1 31 -> 32.
     Giro 24 (g24-u): nello stesso passo anche la scelta fatta prima dell'inizio con un comando dell'automazione in viaggio,
     segnata per il Congelamento dal Rimando della Scelta e non memorizzata (la Velocità 0), diventa la memoria: due pezzi
-    in più nella condizione («or s[3] == …» e «and 0 < ora <= t_inizio)»): A6 C=1 32 -> 34."""
+    in più nella condizione («or s[3] == …» e «and 0 < ora <= t_inizio)»): A6 C=1 32 -> 34.
+    Quattro scelte Q8 (Q8B-1): nello stesso passo anche la Velocità 0 del tasto della finestra Telecomando premuto nello
+    stesso decimo della fine («or s[2] == 'scheda' and (ora - …) >= 0», con il ripristino partito anche dopo il giro di
+    conferma del comando già partito): il pezzo «or s[2]=='scheda'» c'è due volte nel passo, A6 C=2 2 -> 3.
+    Quattro scelte Q8 (Q8B-4): nello stesso passo, per il tasto premuto prima dell'inizio «mai letto», non conta la
+    lettura nello stesso decimo del tasto né quella della velocità del tasto della scelta di prima (la riga «set p» e
+    i pezzi nuovi della condizione della lettura) né quella arrivata meno del tempo della VMC dopo il tasto (la riga
+    «set tempo_vmc» e il pezzo nuovo della condizione): A6 C=1 34 -> 42."""
     gelo, delta = _membri_fine_allerta()
     gruppi = raggruppa(confronta([gelo, delta], ALLERTA))
     misurati = {tuple(sorted(g["conti"].items())): len(g["voci"]) for g in gruppi if g["tipo"] == "riga"}
     assert all(g["tipo"] == "riga" for g in gruppi)
     assert misurati == {(("C", 1), ("D", 2)): 9, (("C", 8), ("D", 0)): 20, (("C", 0), ("D", 1)): 21,
-                        (("C", 0), ("D", 8)): 10, (("C", 0), ("D", 2)): 2, (("C", 1), ("D", 0)): 34,
-                        (("C", 2), ("D", 0)): 2, (("C", 3), ("D", 0)): 1}, misurati
+                        (("C", 0), ("D", 8)): 10, (("C", 0), ("D", 2)): 2, (("C", 1), ("D", 0)): 42,
+                        (("C", 2), ("D", 0)): 3, (("C", 3), ("D", 0)): 1}, misurati
     passo = _righe_del_passo_c3_1(delta)
     (a3,) = [g for g in gruppi if g["conti"] == {"C": 0, "D": 1}]
     (a5,) = [g for g in gruppi if g["conti"] == {"C": 0, "D": 2}]

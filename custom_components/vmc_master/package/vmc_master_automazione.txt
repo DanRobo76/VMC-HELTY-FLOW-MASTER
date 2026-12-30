@@ -404,7 +404,8 @@ description: >-
   ancora che la VMC esegua un tasto premuto prima. Un tasto della finestra
   Telecomando premuto nello stesso istante in cui parte il ripristino di fine
   allerta invece vale, per tutte le allerte e anche con la Velocità dell'allerta
-  (conta l'ultimo tasto premuto). Un tasto della finestra
+  (conta l'ultimo tasto premuto), anche quando il ripristino parte più tardi, alla
+  fine del giro di conferma del comando già partito. Un tasto della finestra
   Telecomando premuto durante un'allerta Δ Temp., Lim. Δ PdR, Umidità o
   Inquinanti, partita da qualsiasi Velocità (e non ancora memorizzato), o
   nell'attesa della sua fine vale
@@ -40973,7 +40974,7 @@ actions:
                         - input_boolean.vmc_master_spia_velocita_freecooling_congelamento
                   - stop: Ripresa lasciata al Calendario (comando del Calendario in sospeso)
           - variables:
-              scelta_fine_congelamento: >-                                     # 10.3.15 (G1-D1, GIRO 2 PUNTO 7): ANCHE IL TASTO DELLA FINESTRA TELECOMANDO PREMUTO NEI 12 SECONDI PRIMA DELL'INIZIO DEL CONGELAMENTO E MAI LETTO PRIMA DELL'INIZIO, ANCHE LA VELOCITA' 0 SE NON PREMUTA NELLO STESSO DECIMO DELL'INIZIO (ORA DEL TASTO AL DECIMO, ORA DELL'INIZIO ESATTA: CONFRONTO AL DECIMO); 10.3.15 GIRO 21 (DQ4): UNA LETTURA NELLO STESSO ISTANTE DELL'INIZIO (MENO DI 0,05 SECONDI PRIMA) NON E' UNA LETTURA PRIMA DELL'INIZIO (PRIMA IL TASTO 0 ESEGUITO E LETTO PROPRIO ALL'INIZIO, CON L'UMIDITA' IN CORSO, NON DIVENTAVA LA VELOCITA' IN USO); 10.3.15 GIRO 24 (G24-U): ANCHE LA SCELTA FATTA PRIMA DELL'INIZIO CON UN COMANDO DELL'AUTOMAZIONE IN VIAGGIO, SEGNATA PER IL CONGELAMENTO DAL RIMANDO DELLA SCELTA E NON MEMORIZZATA (LA VELOCITA' 0, CHE I TRIGGER DEL CONGELAMENTO NON MEMORIZZANO): PRIMA IL RIPRISTINO RIMETTEVA LA VELOCITA' MEMORIZZATA NELLO STESSO ISTANTE DEL RIMANDO DELLA SCELTA E IL SUO CICLO DI CONFERMA LA RIPETEVA DOPO LA SCELTA ESEGUITA
+              scelta_fine_congelamento: >-                                     # QUATTRO SCELTE Q8 (Q8B-4): PER IL TASTO DELLA FINESTRA TELECOMANDO PREMUTO PRIMA DELL'INIZIO «MAI LETTO» NON CONTA LA LETTURA NELLO STESSO DECIMO DEL TASTO (ORE AL DECIMO: PUO' ESSERE DI PRIMA, COME NEL REGISTRO, 10.3.13) NE' LA LETTURA DELLA VELOCITA' DELLA SCELTA DI PRIMA SE E' UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO PRIMA DI LUI (E' IL SUO ARRIVO: LA VMC LI ESEGUE IN ORDINE E IL TASTO E' ANCORA IN VIAGGIO), NE' LA LETTURA ARRIVATA MENO DEL TEMPO DELLA VMC DOPO IL TASTO (LATENZA DEI COMANDI IN VIAGGIO, ANCHE CON LA «t»: LA VMC NON PUO' ANCORA AVERLO ESEGUITO; C6 «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO PRIMA DEL CONGELAMENTO E' LA VELOCITA' IN USO ANCHE SE LA VMC LO ESEGUE DOPO L'INIZIO DELL'ALLERTA»); PRIMA BASTAVA UNA LETTURA DALL'ORA DEL TASTO ALL'INIZIO: LA VELOCITA' 1 DALL'APP LETTA A 8,95 (ANNOTATA ALLE 9,0) CON IL TASTO 0 DELLE 9,0, O L'ARRIVO DEL TASTO 1 DELLE 7,0 LETTO A 8,95 CON IL TASTO 0 DELLE 8,5, FACEVANO RIMETTERE A FINE ALLERTA LA VELOCITA' 1 MEMORIZZATA ALL'INIZIO (X|CONG|S0|A2|L0.5|PRESS|1|8.5|CARD_U|0|9.0 E X|CONG|S0|A2|L0.5|CARD_U|1|7.0|CARD_U|0|8.5 FINIVANO A 1, ATTESO 0; 15 GEMELLI s0/s3, L0.5/L3.7); QUATTRO SCELTE Q8 (Q8B-1): ANCHE LA VELOCITA' 0 CON IL TASTO DELLA FINESTRA TELECOMANDO PREMUTO NELLO STESSO DECIMO DELLA FINE DEL CONGELAMENTO (VALE COME PREMUTO DOPO, A27 N.B. «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO NELLO STESSO ISTANTE IN CUI PARTE IL RIPRISTINO DI FINE ALLERTA INVECE VALE, PER TUTTE LE ALLERTE E ANCHE CON LA VELOCITA' DELL'ALLERTA»), ANCHE QUANDO IL RIPRISTINO PARTE DOPO, ALLA FINE DEL GIRO DI CONFERMA DEL COMANDO GIA' PARTITO (A27 N.B. «PUO' PARTIRE FINO A CIRCA 5 SECONDI DOPO IL SUO TIMING»); PRIMA LA VELOCITA' 0 VALEVA SOLO DOPO IL DECIMO DELLA FINE: CON LA COPIA 0 DELLE 23,95 IN CONFERMA FINO ALLE 28,0, IL RIMANDO DELLA SCELTA (ALLE 27,0) NON VEDEVA NESSUN COMANDO IN VIAGGIO E IL RIPRISTINO RIMETTEVA LA VELOCITA' MEMORIZZATA (X|CONG|S0|A2|L0.5|PRESS|2|20.0|CARD_U|0|26.0 FINIVA A 2, ATTESO 0); 10.3.15 (G1-D1, GIRO 2 PUNTO 7): ANCHE IL TASTO DELLA FINESTRA TELECOMANDO PREMUTO NEI 12 SECONDI PRIMA DELL'INIZIO DEL CONGELAMENTO E MAI LETTO PRIMA DELL'INIZIO, ANCHE LA VELOCITA' 0 SE NON PREMUTA NELLO STESSO DECIMO DELL'INIZIO (ORA DEL TASTO AL DECIMO, ORA DELL'INIZIO ESATTA: CONFRONTO AL DECIMO); 10.3.15 GIRO 21 (DQ4): UNA LETTURA NELLO STESSO ISTANTE DELL'INIZIO (MENO DI 0,05 SECONDI PRIMA) NON E' UNA LETTURA PRIMA DELL'INIZIO (PRIMA IL TASTO 0 ESEGUITO E LETTO PROPRIO ALL'INIZIO, CON L'UMIDITA' IN CORSO, NON DIVENTAVA LA VELOCITA' IN USO); 10.3.15 GIRO 24 (G24-U): ANCHE LA SCELTA FATTA PRIMA DELL'INIZIO CON UN COMANDO DELL'AUTOMAZIONE IN VIAGGIO, SEGNATA PER IL CONGELAMENTO DAL RIMANDO DELLA SCELTA E NON MEMORIZZATA (LA VELOCITA' 0, CHE I TRIGGER DEL CONGELAMENTO NON MEMORIZZANO): PRIMA IL RIPRISTINO RIMETTEVA LA VELOCITA' MEMORIZZATA NELLO STESSO ISTANTE DEL RIMANDO DELLA SCELTA E IL SUO CICLO DI CONFERMA LA RIPETEVA DOPO LA SCELTA ESEGUITA
                 {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0'] -%}
                 {%- set chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling'] -%}
                 {%- set inizio = states.input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia -%}
@@ -40982,16 +40983,18 @@ actions:
                 {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
                 {%- set t_inizio = as_timestamp(inizio.last_changed, 0) if inizio is not none else 0 -%}
                 {%- set ns = namespace(memoria='', letta=false) -%}
+                {%- set p = states('input_text.vmc_master_scelta_di_prima').split('|') + ['', '0', ''] -%}
+                {%- set tempo_vmc = states('input_text.vmc_master_comandi_in_viaggio').split('|')[0].rstrip('t') | float(-1) -%}
                 {%- for k in chiavi -%}
                   {%- if is_state('input_boolean.vmc_master_spia_velocita_' ~ k ~ '_congelamento', 'on') -%}{%- set ns.memoria = k -%}{%- endif -%}
                 {%- endfor -%}
                 {%- for x in (r if r | length == 8 else []) -%}
-                  {%- if ora <= x | float(0) < t_inizio and t_inizio - x | float(0) >= 0.05 -%}{%- set ns.letta = true -%}{%- endif -%}
+                  {%- if (x | float(0) - ora) | round(2) >= 0.05 and x | float(0) < t_inizio and t_inizio - x | float(0) >= 0.05 and not (p[2] == 'scheda' and p[0] == '0000' ~ loop.index0 and 0 < (p[1] | float(0)) < ora) and not (tempo_vmc > 0 and (x | float(0) - ora) | round(1) < tempo_vmc | round(1)) -%}{%- set ns.letta = true -%}{%- endif -%}
                 {%- endfor -%}
                 {%- if s[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
                     and chiavi[s[0] | int] != ns.memoria and inizio is not none and inizio.state == 'on'
                     and (ora > t_inizio
-                    and (s[0] != '00000' or (fine is not none and ora > as_timestamp(fine.last_changed, 0)))
+                    and (s[0] != '00000' or (fine is not none and (ora > as_timestamp(fine.last_changed, 0) or s[2] == 'scheda' and (ora - (as_timestamp(fine.last_changed, 0) | round(1))) | round(1) >= 0)))
                     or s[2] == 'scheda' and (s[0] != '00000' or ora < t_inizio | round(1)) and 0 < ora <= t_inizio and t_inizio - ora <= 12 and not ns.letta
                     or s[3] == 'congelamento' and 0 < ora <= t_inizio) -%}
                   {{ chiavi[s[0] | int] }}
@@ -41002,11 +41005,19 @@ actions:
               Congelamento, diverso dalla velocità memorizzata all'inizio, senza nessuna lettura della velocità fra il tasto
               e l'inizio (la VMC lo ha eseguito poco prima del comando del Congelamento, o durante, senza che Home Assistant
               lo leggesse prima del comando: è la velocità in uso, che Home Assistant vede subito; una lettura nello stesso
-              istante dell'inizio non conta, l'inizio non l'ha vista), anche la Velocità 0 (a
+              istante dell'inizio non conta, l'inizio non l'ha vista; nemmeno una lettura nello stesso decimo di secondo del
+              tasto, che può essere di prima, o la lettura della velocità del tasto della finestra Telecomando premuto prima
+              di lui, che la VMC esegue prima, o una lettura arrivata meno del tempo impiegato dalla VMC dopo il tasto, che la
+              VMC non può ancora aver eseguito), anche la Velocità 0 (a
               fine allerta la VMC resta ferma) se non premuta nello stesso decimo di secondo dell'inizio (nello stesso
-              istante vale come scelta durante l'allerta, che con la Velocità 0 non cambia nulla) [Foglio Logiche C6 «A
+              istante vale come scelta durante l'allerta, che con la Velocità 0 non cambia nulla); dopo la fine anche la
+              Velocità 0, e con il tasto della finestra Telecomando anche premuto nello stesso decimo di secondo della fine:
+              vale come premuto dopo, anche quando il ripristino parte più tardi, alla fine del giro di conferma del comando
+              già partito [Foglio Logiche C6 «A
               FINE ALLERTA: RIPRISTINO DELLA VELOCITA' IN USO», A27 N.B. «UNA VELOCITA' SCELTA NEGLI ULTIMI SECONDI DI
-              UN'ATTESA VALE ANCHE SE NON E' ANCORA STATA LETTA»; punto 7 del giro 2, proposta A: il tasto premuto prima del
+              UN'ATTESA VALE ANCHE SE NON E' ANCORA STATA LETTA», «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO NELLO STESSO
+              ISTANTE IN CUI PARTE IL RIPRISTINO DI FINE ALLERTA INVECE VALE, PER TUTTE LE ALLERTE E ANCHE CON LA VELOCITA'
+              DELL'ALLERTA», «PUO' PARTIRE FINO A CIRCA 5 SECONDI DOPO IL SUO TIMING»; punto 7 del giro 2, proposta A: il tasto premuto prima del
               Congelamento è la velocità in uso anche se è la Velocità 0 e la VMC lo esegue durante l'allerta]; oppure la
               velocità scelta prima dell'inizio mentre un comando dell'automazione era ancora in viaggio verso la VMC (per
               esempio il comando d'avvio dell'Umidità), segnata dal Rimando della Scelta per il Congelamento e non ancora
@@ -41018,7 +41029,8 @@ actions:
           - alias: >-
               Velocità scelta dall'utente durante il Congelamento e non memorizzata (comando dell'utente ancora in viaggio a
               fine allerta, o scelta letta mentre l'automazione eseguiva ancora il comando 0), o scelta dopo la fine
-              dell'allerta e prima del ripristino, o tasto della finestra Telecomando premuto poco prima dell'inizio e mai
+              dell'allerta e prima del ripristino (anche la Velocità 0 con il tasto della finestra Telecomando premuto nello
+              stesso decimo di secondo della fine, con il ripristino partito anche più tardi), o tasto della finestra Telecomando premuto poco prima dell'inizio e mai
               letto prima dell'inizio, o scelta fatta prima dell'inizio con un comando dell'automazione in viaggio e segnata
               per il Congelamento senza essere memorizzata -> diventa la velocità memorizzata, che il ripristino rimette (la memoria
               nuova si accende prima di spegnere le altre: nessun nuovo «Congelamento OFF») [Foglio Logiche C6: a fine

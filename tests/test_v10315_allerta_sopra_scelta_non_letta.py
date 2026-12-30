@@ -214,9 +214,13 @@ def test_rilievo_testi() -> None:
 
 def test_rilievo_prova_della_lettura_nello_stesso_istante() -> None:
     """La prova della lettura prima dell'inizio del Congelamento esclude la lettura dello stesso istante (meno di 0,05
-    secondi prima) in tutti e tre i punti (fine del Congelamento, due copie QC1 del Rimando) e nessuna copia vecchia."""
-    nuova = "{%- if ora <= x | float(0) < t_inizio and t_inizio - x | float(0) >= 0.05 -%}"
+    secondi prima) in tutti e tre i punti (fine del Congelamento, due copie QC1 del Rimando) e nessuna copia vecchia.
+    Quattro scelte Q8 (Q8B-4): la lettura conta dal decimo dopo il tasto (non più dall'ora del tasto, ``ora <= x``) e non
+    conta quella arrivata meno del tempo della VMC dopo il tasto (prove in
+    ``test_q8b_tasto_prima_del_congelamento_letto``): il pezzo dello stesso istante dell'inizio resta nei tre punti."""
+    nuova = "x | float(0) < t_inizio and t_inizio - x | float(0) >= 0.05"
     vecchia = "{%- if ora <= x | float(0) < t_inizio -%}"
     testi = str(_automazione()["actions"]) + str(_rimando()["actions"])
     assert testi.count(nuova) == 3
     assert vecchia not in testi
+    assert "ora <= x | float(0) < t_inizio" not in testi
