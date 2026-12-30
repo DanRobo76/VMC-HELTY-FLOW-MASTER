@@ -25,10 +25,10 @@ from .motore_01 import (
     k0726, k0727, k0728, k0729, k0730, k0731, k0732, k0733, k0734, k0736,
     k0739, k0740, k0741, k0742, k0743, k0744, k0745, k0746, k0747, k0748,
     k0749, k0750, k0751, k0752, k0753, k0754, k0755, k0756, k0757, k0758,
-    k0759, k0760, k0761, k0762, k0763, k0766, k0767, k0769, k0770, k0771,
+    k0759, k0760, k0761, k0762, k0763, k0766, k0767, k0770, k0771,
 )
 from .motore_07 import (
-    s1479, s1482,
+    s1478, s1482,
 )
 
 
@@ -376,7 +376,7 @@ async def s1237(r):
         await r.sotto(s1239)
     else:
         await r.sotto(s1240)
-    r.variabili({'scelta_fine_congelamento': Modello(M.m0944)}, alias="Ultima Scelta di Velocità dell'Utente registrata dopo l'inizio del Congelamento e diversa dalla velocità memorizzata; oppure il tasto della finestra Telecomando premuto nei 12 secondi prima dell'inizio del Congelamento, diverso dalla velocità memorizzata all'inizio, senza nessuna lettura della velocità fra il tasto e l'inizio (la VMC lo ha eseguito poco prima del comando del Congelamento, o durante, senza che Home Assistant lo leggesse prima del comando: è la velocità in uso, che Home Assistant vede subito; una lettura nello stesso istante dell'inizio non conta, l'inizio non l'ha vista), anche la Velocità 0 (a fine allerta la VMC resta ferma) se non premuta nello stesso decimo di secondo dell'inizio (nello stesso istante vale come scelta durante l'allerta, che con la Velocità 0 non cambia nulla) [Foglio Logiche C6 «A FINE ALLERTA: RIPRISTINO DELLA VELOCITA' IN USO», A27 N.B. «UNA VELOCITA' SCELTA NEGLI ULTIMI SECONDI DI UN'ATTESA VALE ANCHE SE NON E' ANCORA STATA LETTA»; punto 7 del giro 2, proposta A: il tasto premuto prima del Congelamento è la velocità in uso anche se è la Velocità 0 e la VMC lo esegue durante l'allerta]; oppure la velocità scelta prima dell'inizio mentre un comando dell'automazione era ancora in viaggio verso la VMC (per esempio il comando d'avvio dell'Umidità), segnata dal Rimando della Scelta per il Congelamento e non ancora memorizzata, come la Velocità 0, che il Congelamento non memorizza: è la velocità in uso, che il Rimando della Scelta rimanda a fine allerta; il ripristino la rimette lui, così non manda nello stesso istante la velocità di prima e il suo ciclo di conferma non la ripete dopo la scelta [Foglio Logiche A27 N.B. «UNA VELOCITA' SCELTA MENTRE UN COMANDO DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO LA VMC NON VIENE CANCELLATA: QUANDO IL COMANDO E' ARRIVATO LA SCELTA VIENE RIMANDATA», C6, G7]")
+    r.variabili({'scelta_fine_congelamento': Modello(M.m0944)}, alias="Ultima Scelta di Velocità dell'Utente registrata dopo l'inizio del Congelamento e diversa dalla velocità memorizzata; oppure il tasto della finestra Telecomando premuto nei 12 secondi prima dell'inizio del Congelamento, diverso dalla velocità memorizzata all'inizio, senza nessuna lettura della velocità fra il tasto e l'inizio (la VMC lo ha eseguito poco prima del comando del Congelamento, o durante, senza che Home Assistant lo leggesse prima del comando: è la velocità in uso, che Home Assistant vede subito; una lettura nello stesso istante dell'inizio non conta, l'inizio non l'ha vista; nemmeno una lettura nello stesso decimo di secondo del tasto, che può essere di prima, o la lettura della velocità del tasto della finestra Telecomando premuto prima di lui, che la VMC esegue prima, o una lettura arrivata meno del tempo impiegato dalla VMC dopo il tasto, che la VMC non può ancora aver eseguito), anche la Velocità 0 (a fine allerta la VMC resta ferma) se non premuta nello stesso decimo di secondo dell'inizio (nello stesso istante vale come scelta durante l'allerta, che con la Velocità 0 non cambia nulla); dopo la fine anche la Velocità 0, e con il tasto della finestra Telecomando anche premuto nello stesso decimo di secondo della fine: vale come premuto dopo, anche quando il ripristino parte più tardi, alla fine del giro di conferma del comando già partito [Foglio Logiche C6 «A FINE ALLERTA: RIPRISTINO DELLA VELOCITA' IN USO», A27 N.B. «UNA VELOCITA' SCELTA NEGLI ULTIMI SECONDI DI UN'ATTESA VALE ANCHE SE NON E' ANCORA STATA LETTA», «UN TASTO DELLA FINESTRA TELECOMANDO PREMUTO NELLO STESSO ISTANTE IN CUI PARTE IL RIPRISTINO DI FINE ALLERTA INVECE VALE, PER TUTTE LE ALLERTE E ANCHE CON LA VELOCITA' DELL'ALLERTA», «PUO' PARTIRE FINO A CIRCA 5 SECONDI DOPO IL SUO TIMING»; punto 7 del giro 2, proposta A: il tasto premuto prima del Congelamento è la velocità in uso anche se è la Velocità 0 e la VMC lo esegue durante l'allerta]; oppure la velocità scelta prima dell'inizio mentre un comando dell'automazione era ancora in viaggio verso la VMC (per esempio il comando d'avvio dell'Umidità), segnata dal Rimando della Scelta per il Congelamento e non ancora memorizzata, come la Velocità 0, che il Congelamento non memorizza: è la velocità in uso, che il Rimando della Scelta rimanda a fine allerta; il ripristino la rimette lui, così non manda nello stesso istante la velocità di prima e il suo ciclo di conferma non la ripete dopo la scelta [Foglio Logiche A27 N.B. «UNA VELOCITA' SCELTA MENTRE UN COMANDO DELL'AUTOMAZIONE E' ANCORA IN VIAGGIO VERSO LA VMC NON VIENE CANCELLATA: QUANDO IL COMANDO E' ARRIVATO LA SCELTA VIENE RIMANDATA», C6, G7]")
     r.verifica()
     if r.prova((k0635, )):
         await r.sotto(s1242)
@@ -2528,12 +2528,3 @@ async def s1477(r):
         await r.sotto(s1478)
     else:
         await r.sotto(s1482)
-
-
-async def s1478(r):
-    # automazione Automazione VMC Master > 11 choose 188 > 2 then
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': [c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0')]}, alias="La Velocità 0 non è più mantenuta (la VMC riparte con la velocità dell'Umidità)")
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0379), 'free_con_allerte': Modello(M.m0685), 'vel_avvio': Modello(M.m0686), 'comando_avvio': Modello(M.m1046)}, alias="Velocità di avvio come nell'opzione 175 (programmata; Velocità 1 se è programmata Free Cool./Heat. con allerte Free); una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui l'Umidità riporta comunque la VMC alla velocità di avvio [Foglio Logiche A21, A27]")
-    r.verifica()
-    await r.ripeti_finche(s1479, (k0769, ))

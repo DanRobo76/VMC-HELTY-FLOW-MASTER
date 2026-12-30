@@ -17,17 +17,26 @@ from .motore_01 import (
     k0224, k0228, k0229, k0234, k0235, k0240, k0241, k0242, k0248, k0252,
     k0255, k0258, k0261, k0272, k0285, k0355, k0358, k0360, k0362, k0364,
     k0366, k0368, k0370, k0632, k0633, k0634, k0638, k0640, k0642, k0644,
-    k0646, k0648, k0650, k0766, k0767, k0768, k0772, k0773, k0775, k0776,
-    k0777, k0778, k0779, k0786, k0788, k0789, k0790, k0791, k0792, k0795,
-    k0796, k0797, k0798, k0799, k0800, k0803, k0804, k0805, k0808, k0809,
-    k0810, k0813, k0814, k0815, k0818, k0819, k0820, k0823, k0824, k0825,
-    k0828, k0829, k0830, k0833, k0836, k0837, k0838, k0839, k0840, k0841,
-    k0842, k0843, k0844, k0845, k0846, k0847, k0848, k0849, k0850, k0851,
-    k0852, k0853, k0854, k0855, k0856, k0857, k0858, k0859, k0860, k0861,
-    k0862, k0863, k0864, k0865, k0866, k0867, k0868, k0869, k0870, k0871,
-    k0872, k0873, k0874, k0875, k0876, k0877, k0878, k0879, k0880, k0881,
-    k0882, k0883, k0884, k0885, k0886, k0887,
+    k0646, k0648, k0650, k0766, k0767, k0768, k0769, k0772, k0773, k0775,
+    k0776, k0777, k0778, k0779, k0786, k0788, k0789, k0790, k0791, k0792,
+    k0795, k0796, k0797, k0798, k0799, k0800, k0803, k0804, k0805, k0808,
+    k0809, k0810, k0813, k0814, k0815, k0818, k0819, k0820, k0823, k0824,
+    k0825, k0828, k0829, k0830, k0833, k0836, k0837, k0838, k0839, k0840,
+    k0841, k0842, k0843, k0844, k0845, k0846, k0847, k0848, k0849, k0850,
+    k0851, k0852, k0853, k0854, k0855, k0856, k0857, k0858, k0859, k0860,
+    k0861, k0862, k0863, k0864, k0865, k0866, k0867, k0868, k0869, k0870,
+    k0871, k0872, k0873, k0874, k0875, k0876, k0877, k0878, k0879, k0880,
+    k0881, k0882, k0883, k0884, k0885, k0886, k0887,
 )
+
+
+async def s1478(r):
+    # automazione Automazione VMC Master > 11 choose 188 > 2 then
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_off', None, {'entity_id': [c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0')]}, alias="La Velocità 0 non è più mantenuta (la VMC riparte con la velocità dell'Umidità)")
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0379), 'free_con_allerte': Modello(M.m0685), 'vel_avvio': Modello(M.m0686), 'comando_avvio': Modello(M.m1046)}, alias="Velocità di avvio come nell'opzione 175 (programmata; Velocità 1 se è programmata Free Cool./Heat. con allerte Free); una scelta dell'utente dopo il comando ferma il ciclo di conferma, salvo la scelta della Velocità 0, con cui l'Umidità riporta comunque la VMC alla velocità di avvio [Foglio Logiche A21, A27]")
+    r.verifica()
+    await r.ripeti_finche(s1479, (k0769, ))
 
 
 async def s1479(r):
@@ -2324,21 +2333,3 @@ async def s1722(r):
     await r.servizio('input_select.select_option', {'option': 'Velocità 1'}, {'entity_id': [c.N('input_select.vmc_master_speed_1_fascia_calendario')]})
     await r.servizio('input_select.select_option', {'option': 'Velocità 1'}, {'entity_id': [c.N('input_select.vmc_master_speed_2_fascia_calendario')]})
     await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')]})
-
-
-async def s1723(r):
-    # script vmc_master_profilo_free_heating_cooling
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling')]})
-    await r.servizio('input_select.select_option', {'entity_id': c.N('input_select.vmc_master_mese_1_fascia_freeheating'), 'option': 'Ottobre'})
-    await r.servizio('input_select.select_option', {'entity_id': c.N('input_select.vmc_master_mese_2_fascia_freeheating'), 'option': 'Giugno'})
-    await r.servizio('input_select.select_option', {'entity_id': c.N('input_select.vmc_master_mese_1_fascia_freecooling'), 'option': 'Luglio'})
-    await r.servizio('input_select.select_option', {'entity_id': c.N('input_select.vmc_master_mese_2_fascia_freecooling'), 'option': 'Settembre'})
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('input_select.vmc_master_mese_1_fascia_freeheating'), c.N('input_select.vmc_master_mese_2_fascia_freeheating'), c.N('input_select.vmc_master_mese_1_fascia_freecooling'), c.N('input_select.vmc_master_mese_2_fascia_freecooling')]})
-
-
-async def s1724(r):
-    # script vmc_master_profilo_pdr
-    c, V = r.c, r.V
-    await r.servizio('input_number.set_value', {'entity_id': [c.N('input_number.vmc_master_offset_verifica_impiego_vmc')], 'value': 0})
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr')]})
