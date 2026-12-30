@@ -258,6 +258,12 @@ def letture_press(caso, F, t_c, c):
         # viaggio per Home Assistant, che puo' prendere la lettura per il suo arrivo. PRIMA solo con il tempo di risposta
         # della VMC non noto (_tasti_in_viaggio)
         tasti_viaggio = tasti_viaggio | {c}
+    if t_vis is not None and _tasti_in_dubbio_in_viaggio(F, t_vis, c):
+        # Quattro scelte Q7 (Q8A-1, regola del giro 12): un tasto della sua velocita' mandato con la VMC gia' a quella
+        # velocita' (in dubbio) e mai letto e' ancora in viaggio per il Registro anche con il tempo di risposta noto, che
+        # puo' essere troppo corto: Home Assistant puo' prendere la lettura per il suo arrivo. PRIMA solo con la VMC a
+        # un'altra velocita' all'esecuzione (D1, _tasti_non_letti)
+        tasti_viaggio = tasti_viaggio | {c}
     _, t_a, _, t_e = _tempi(caso)
     certe = [x for x in F.letture_veloci() if t_c + 0.1 < x < t_fine - 0.1]
     for x, T in ((t_a, M.T_ON[caso['A']]), (t_e, M.T_OFF[caso['A']])):
@@ -417,6 +423,44 @@ def _tasti_non_letti(F, t_vis, c):
     return out
 
 
+def _tasti_in_dubbio_in_viaggio(F, t_vis, c):
+    """Quattro scelte Q7 (Q8A-1, giro Q8a, regola del giro 12 con i due id, estensione di QC13 B come D1 e G12-S3):
+    istanti dei tasti della finestra Telecomando della velocita' c mandati prima della lettura t_vis con la VMC gia' a
+    quella velocita' per Home Assistant (in dubbio: la VMC li esegue senza cambiare nulla) e mai letti dopo l'invio, che
+    con il tempo di risposta noto a Home Assistant (lam, _latenza_ha) il Registro Comandi e Scelte tiene ancora in viaggio
+    a t_vis (variabili «in_viaggio» e «spiegata»):
+    - mandati da meno di lam + 10 s (e di 20 s): un comando o tasto in dubbio resta in viaggio fino a quel tempo;
+    - con la lettura almeno lam + 1 s dopo l'invio, nessuna lettura di un'altra velocita' arrivata almeno lam dopo
+      l'invio (regola R3 forma b e copia in testa: la VMC lo aveva gia' eseguito) e nessuna rilettura certa (ogni
+      secondo dopo un comando dell'automazione) almeno lam + 1 s dopo l'invio (regola S4-2, come _riletta_dopo_il_tasto).
+    Il tempo noto puo' essere troppo corto, misurato su una scelta dall'App uguale a un comando in viaggio (Foglio 25-12
+    A27 N.B. «... PUO' ESSERE PRESA PER L'ARRIVO DI QUEL COMANDO»): per Home Assistant il tasto puo' arrivare ora, e una
+    scelta dall'App della velocita' c letta a t_vis puo' essere presa per il suo arrivo (si perde, e il Rimando della
+    Scelta rimanda la scelta di prima). Le due letture uguali: X|CO2|s3|a2|L1.2|press|0|23.8|card_u|1|36.6|press|0|37.9|
+    press|1|40.3 (tasto 1 eseguito a 37,8 con la VMC gia' a 1, Velocita' 1 dall'App vera letta a 43,95: prima atteso solo
+    1) e X|CO2|s3|a2|L3.7|press|0|23.8|press|1|33.5|card_u|1|36.6|press|0|37.9 (Velocita' 1 dall'App letta a 33,95 per
+    l'arrivo del riavvio: tempo 2,0, vero 3,7; tasto 1 eseguito a 40,3 e letto a 43,95: atteso 0) hanno le stesse letture
+    (23.95:0 33.95:1 37.95:0 43.95:1) e gli stessi comandi (31.95:1 riavvio, 36.6:1 tasto) fino alla decisione: valgono
+    le due. Prima un tasto eseguito senza cambiare la VMC non era in viaggio con il tempo noto."""
+    lam = _latenza_ha(F, t_vis)
+    if lam is None:
+        return []
+    out = []
+    for tt, v, src in F.cmd:
+        if src != 'user' or v != c or tt > t_vis + 1e-9 or _vista_ha(F, tt) != c:
+            continue
+        eta = t_vis - tt
+        if eta >= min(lam + 10.0, 20.0) - EPS:
+            continue
+        if any(tt < tr < t_vis - 1e-9 and x == c for tr, x in F.raw):
+            continue
+        if eta >= lam + 1.0 - EPS and (any(tt < tr < t_vis - 1e-9 and tr - tt >= lam - EPS for tr, x in F.raw)
+                                       or any(tt + lam + 1.0 - EPS <= x < t_vis - EPS for x in F.letture_veloci())):
+            continue
+        out.append(tt)
+    return out
+
+
 def arrivi_tasto(caso, F, scelte, i):
     """Quattro scelte Q2 (D1, estensione di QC13 = B): per la scelta dall'App i persa (RC_tasto_viaggio, o RC_persa se
     dura meno di 1 s) che Home Assistant legge mentre un tasto della finestra Telecomando della stessa velocita' e'
@@ -476,17 +520,35 @@ def arrivi_tasto_latenza(caso, F, scelte, i):
         e = F.esecuzione_tasto(t_k, c_k)
         if e is None or e <= t_vis + EPS or F.vel_a(e, prima=True) == c_k:
             continue
-        if t_vis - t_k < lam - EPS and not _riletta_dopo_il_tasto(F, t_k, t_vis, e, lam):
+        # Quattro scelte Q7 (Q8A-3): i secondi dall'invio come il Registro li conta (_da_invio_ha: l'ora del tasto
+        # annotata al decimo puo' farlo sembrare mandato 0,05 s prima); PRIMA t_vis - t_k, con l'ora vera
+        if _da_invio_ha(t_vis, t_k) < lam - EPS and not _riletta_dopo_il_tasto(F, t_k, t_vis, e, lam):
             # Quattro scelte Q6 (G12-S3, decisa dal coordinatore: opzione A, regola del giro 12): anche con la scelta
             # dall'App letta meno di quel tempo dopo l'invio del tasto, se la sua velocita' e' riletta almeno quel tempo
             # piu' 1 secondo dopo l'invio, prima del vero arrivo (regola S4-2 del Registro: per Home Assistant il tasto
             # era gia' eseguito). PRIMA solo con il tasto mandato da almeno quel tempo alla lettura della scelta
             continue
         r = F.lettura(e, c_k)
-        if r is None or r - t_k < lam + 1.0 - EPS:
+        if r is None or _da_invio_ha(r, t_k) < lam + 1.0 - EPS:   # Q8A-3; PRIMA r - t_k
             continue
         out.append((k, e))
     return out
+
+
+def _da_invio_ha(t, t_k):
+    """Quattro scelte Q7 (Q8A-3, regola del giro 12): secondi dall'invio del tasto della finestra Telecomando mandato a
+    t_k alla lettura t (a x,95 del banco: un secondo intero di Home Assistant) come il Registro Comandi e Scelte li conta
+    nelle regole R3, S4-2 e W-5 di «spiegata» («(t - e[1]) | round(1) >= latenza | round(1)»): l'ora del tasto e'
+    annotata al decimo, e un tasto a un decimo esatto del banco (x,x5 di Home Assistant) puo' essere annotato 0,05 s
+    prima (966,35 annotato 966,3, come nella regola FT; in virgola mobile capita in tutti e due i versi). Qui il verso
+    con 0,05 s in piu': con 0,05 s in meno vale l'ora vera, gia' coperta (con un'altra velocita' letta meno del tempo
+    noto dopo l'ora vera il tasto resta in viaggio, _tasti_in_dubbio_in_viaggio, Q8A-1). Le due letture uguali:
+    X|CO2|s3|a2|L3.7|press|0|23.4|press|1|33.2|card_u|1|36.0|press|0|37.3 (tempo 2,0 misurato sulla Velocita' 1
+    dall'App uguale al riavvio, vero 3,7; tasto 1 in dubbio delle 36,0, annotato 947,0, con la Velocita' 0
+    letta a 38,0 di Home Assistant, 1,95 s veri: per il Registro era gia' eseguito e il suo vero arrivo, letto a 43,95,
+    e' una scelta; atteso prima solo 0) e X|CO2|s3|a2|L1.2|press|0|23.4|card_u|1|36.0|press|0|37.3|press|1|39.7
+    (Velocita' 1 dall'App vera, atteso 1): stesse letture e stessi comandi, valgono le due."""
+    return round(t - t_k + (0.05 if abs(t_k * 10.0 - round(t_k * 10.0)) < 1e-6 else 0.0), 2)
 
 
 def _riletta_dopo_il_tasto(F, t_k, t_vis, e, lam):
@@ -499,7 +561,7 @@ def _riletta_dopo_il_tasto(F, t_k, t_vis, e, lam):
     1|36.6|press|0|37.9 (tempo 2,0 misurato sulla Velocita' 1 dall'App uguale al riavvio, vero 3,7; arrivo del tasto 1
     letto a 41,0) e X|CO2|s3|a2|L1.2|press|0|24.0|card_u|1|36.6|press|0|37.9|press|1|40.3 (Velocita' 1 dall'App vera):
     stesse letture e stessi comandi, valgono le due."""
-    return any(x - t_k >= lam + 1.0 - EPS and t_vis - EPS <= x < e - EPS
+    return any(_da_invio_ha(x, t_k) >= lam + 1.0 - EPS and t_vis - EPS <= x < e - EPS   # Q8A-3; PRIMA x - t_k
                and not any(t_vis + EPS < tr <= x + EPS for tr, _ in F.raw)
                for x in F.letture_veloci())
 
