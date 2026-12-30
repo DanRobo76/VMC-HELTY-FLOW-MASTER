@@ -441,13 +441,40 @@ def _tasti_in_dubbio_in_viaggio(F, t_vis, c):
     1) e X|CO2|s3|a2|L3.7|press|0|23.8|press|1|33.5|card_u|1|36.6|press|0|37.9 (Velocita' 1 dall'App letta a 33,95 per
     l'arrivo del riavvio: tempo 2,0, vero 3,7; tasto 1 eseguito a 40,3 e letto a 43,95: atteso 0) hanno le stesse letture
     (23.95:0 33.95:1 37.95:0 43.95:1) e gli stessi comandi (31.95:1 riavvio, 36.6:1 tasto) fino alla decisione: valgono
-    le due. Prima un tasto eseguito senza cambiare la VMC non era in viaggio con il tempo noto."""
+    le due. Prima un tasto eseguito senza cambiare la VMC non era in viaggio con il tempo noto.
+
+    Quattro scelte Q9 (Q9B-1, giro Q9b, regola del giro 12 con i due id, estensione di QC13 B come Q8A-1): in dubbio e'
+    anche il tasto della velocita' c mandato con la VMC a un'altra velocita', quando dopo l'invio Home Assistant legge
+    un'altra velocita' c' (con il tempo noto a quella lettura: per il Registro, variabile «dopo_lettura_valida», la VMC puo'
+    averlo eseguito prima di quella scelta dall'App, nascosto, o eseguirlo dopo) in una serie di letture ravvicinate (A27
+    N.B. «DOPO OGNI COMANDO DELL'AUTOMAZIONE LA VELOCITA' SI LEGGE OGNI SECONDO PER 7 SECONDI») e, con il tasto davvero in
+    viaggio, c' puo' essere durata almeno 1,15 s (_altra_riletta_certa): allora c' non va persa («VA PERSA SOLO SE DURA
+    MENO DI UN SECONDO»), Home Assistant non distingue il tasto nascosto dal tasto arrivato tardi, e la scelta dall'App
+    della velocita' c letta dopo puo' essere presa per il suo arrivo (resta c'). Le due letture uguali (stesse letture,
+    comandi e trigger fino alla decisione, strumenti/gruppi_ha.py del giro Q9b):
+    T4|UMID|s0|a6|L3.7|press|0|44.0|card_u|1|51.1|press|0|55.0|press|1|56.1 (tasto 1 eseguito a 54,8 e nascosto dalla
+    Velocita' 0 dall'App, letta a 55,0, ultima lettura ravvicinata del comando delle 48,0; Velocita' 1 dall'App vera letta a
+    58,95: prima atteso solo 1) e X|UMID|s0|a6|L5.0|press|6|41.7|press|0|44.0|card_u|1|51.1|press|6|51.7|press|0|54.5
+    (tasto 1 eseguito a 56,1 dopo la Velocita' 0 dall'App delle 54,5, letta a 55,0: atteso 0) hanno le letture 42.0:6
+    44.0:0 52.0:6 55.0:0 58.95:1 e i comandi 38.0:6 48.0:6 51.1:1 (tasto) fino alla decisione (59,0: 0): valgono le due;
+    cosi' anche T4|UMID|s0|a6|L3.7|press|0|44.0|card_u|1|50.2|press|0|53.9|press|1|55.5 (Velocita' 0 riletta a 54,0 e
+    55,0) con X|UMID|s0|a6|L5.3|press|6|41.7|press|0|44.0|card_u|1|50.2|press|6|51.7|press|0|53.6 (atteso 0), e
+    T4|UMID|s0|a6|L3.7|press|0|44.0|card_u|1|49.3|press|0|53.0|press|1|53.3 (tasto 1,3 s dopo il comando delle 48,0) con
+    X|UMID|s0|a6|L4.2|press|6|41.7|press|0|44.0|card_u|1|49.3|press|6|51.7|press|0|52.3 (atteso 0). Senza (c' letta fuori
+    dalle letture ravvicinate, o meno di 1,15 s fra la lettura ravvicinata prima di c' e la lettura di c, o il tasto
+    mandato meno di 1,15 s dopo l'ultimo comando dell'automazione: la VMC li esegue in ordine) i gemelli col tasto davvero
+    in viaggio ammettono c (c' persa): li' vale c e la Q9B-2 del Registro la da'. PRIMA solo il tasto mandato con la VMC
+    gia' alla sua velocita'."""
     lam = _latenza_ha(F, t_vis)
     if lam is None:
         return []
     out = []
     for tt, v, src in F.cmd:
-        if src != 'user' or v != c or tt > t_vis + 1e-9 or _vista_ha(F, tt) != c:
+        if src != 'user' or v != c or tt > t_vis + 1e-9:
+            continue
+        # Q9B-1: anche in dubbio con la VMC a un'altra velocita', se dopo l'invio un'altra velocita' e' letta e riletta per
+        # l'ultima volta con una lettura ravvicinata almeno 1,15 s prima (PRIMA solo _vista_ha(F, tt) == c)
+        if _vista_ha(F, tt) != c and not _altra_riletta_certa(F, tt, t_vis, c):
             continue
         eta = t_vis - tt
         if eta >= min(lam + 10.0, 20.0) - EPS:
@@ -459,6 +486,34 @@ def _tasti_in_dubbio_in_viaggio(F, t_vis, c):
             continue
         out.append(tt)
     return out
+
+
+def _altra_riletta_certa(F, tt, t_vis, c):
+    """Quattro scelte Q9 (Q9B-1): l'ultima velocita' letta prima di t_vis e' un'altra velocita' c', letta (a tr) dopo
+    l'invio del tasto (a tt) con il tempo della VMC noto, in una serie di letture ravvicinate (entro 7 s da un comando
+    dell'automazione, o riletta da una lettura ravvicinata: A27 N.B. «DOPO OGNI COMANDO DELL'AUTOMAZIONE LA VELOCITA' SI
+    LEGGE OGNI SECONDO PER 7 SECONDI»), e con il tasto davvero in viaggio c' puo' essere durata almeno 1,15 s
+    (modello.RL): scelta dopo l'ultima lettura ravvicinata prima di tr e dopo l'arrivo dell'ultimo comando
+    dell'automazione mandato prima del tasto (la VMC li esegue in ordine), finita prima di t_vis. Allora c' non va persa
+    («VA PERSA SOLO SE DURA MENO DI UN SECONDO») e Home Assistant non distingue i due casi. Come il Registro (Q9B-2)."""
+    prima = [(tr, x) for tr, x in F.raw if tr < t_vis - 1e-9]
+    if not prima:
+        return False
+    tr, x = prima[-1]
+    if x == c or tr <= tt + 1e-9 or _latenza_ha(F, tr) is None:
+        return False
+    ks = [t0 for t0, _v, s in F.cmd if s == 'ha']
+    certa = (any(0 < tr - k <= 7.05 for k in ks)
+             or any(tr - EPS <= y < t_vis - EPS for y in F.letture_veloci()))
+    if not certa:
+        return False
+    k = max([k for k in ks if k < tr - 1e-9], default=None)
+    n = int(tr - k - 0.01) if k is not None else 0
+    t_prima = k + n if 1 <= n <= 7 else tr - M.RS
+    k_tasto = max([k for k in ks if k < tt - 1e-9], default=None)
+    dk = tt - k_tasto if k_tasto is not None else 1000.0
+    # l'ora del tasto nel Registro e' annotata al decimo e puo' essere fino a 0,1 s dopo l'invio (come Q8A-3)
+    return t_vis - t_prima >= M.RL - EPS and dk >= M.RL - 0.1 - EPS
 
 
 def arrivi_tasto(caso, F, scelte, i):
