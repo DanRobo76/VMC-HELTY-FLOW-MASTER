@@ -51,6 +51,11 @@ from tests.test_v10314_rimando_registro import _fine_umidita_da_zero
 from tests.test_v10315_qc2_qc5 import COMANDI, _metti, _ore
 from tests.test_v10315_qc5_giro11 import SPIA_DELTA, _passo_qc5
 
+# Unione Q9U: il tempo fermo (tests/conftest.py, ora_ferma): gli stati con l'ora di adesso e le condizioni con now() a
+# 0,1 s (i bordi Q7B-3) si guardano nello stesso istante, su ogni macchina (prima su GitHub «bordo: 1,1 s prima della
+# fine» falliva: fra time.time() e la condizione resa passavano più di 0,1 s)
+pytestmark = pytest.mark.usefixtures("ora_ferma")
+
 
 def _rimanda_dopo_la_fine(hass: HomeAssistant, *, avvio: str, codice: str, u0: tuple[str, float],
                           spia_alla_scelta: str = "on", spia_al_passo: str = "off", scelta: float = -1.0,

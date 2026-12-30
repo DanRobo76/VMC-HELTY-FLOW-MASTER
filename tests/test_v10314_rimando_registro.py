@@ -78,6 +78,12 @@ from .test_v10312_rimando import (
 )
 from .test_v10313_registro import IN_VIAGGIO, INIZIO, SCELTA, _scelta, _scelte_lette, _sequenza
 
+# Unione Q9U: il tempo fermo (tests/conftest.py, ora_ferma): gli stati con l'ora di adesso e le condizioni con
+# now() resi subito dopo si guardano nello stesso istante, su ogni macchina (con now() 0,5 s avanti, come su una
+# macchina lenta, fallivano 5 prove a ora vera, C1-N2 e C1-N6, a 0,1 s dal TIMING; le prove con freezer restano
+# come erano)
+pytestmark = pytest.mark.usefixtures("ora_ferma")
+
 # ------------------------------------------------------------------------------------------------ C2-N3
 # VMC a 3; comando 1 dell'automazione eseguito in 0,8 s (latenza 0,8); la copia del ciclo di conferma a 1,2 s, eseguita
 # senza cambiare la velocità; Velocità 2 dall'App letta ESATTAMENTE 1,8 s dopo la copia (la copia è eseguita e tolta),

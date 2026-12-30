@@ -35,6 +35,11 @@ from homeassistant.core import HomeAssistant
 from tests.test_v10312_rimando import _rendi, _rimando
 from tests.test_v10314_rimando_registro import _cerca
 
+# Unione Q9U: il tempo fermo (tests/conftest.py, ora_ferma): gli stati con l'ora di adesso e le condizioni con
+# now() resi subito dopo si guardano nello stesso istante, su ogni macchina (con now() 0,5 s avanti, come su una
+# macchina lenta, i due test_rilievo_riavvio_e_ritorno_velocita_0_nello_stesso_decimo, a 0,4 s, fallivano)
+pytestmark = pytest.mark.usefixtures("ora_ferma")
+
 SPIA_UMIDITA = "input_boolean.vmc_master_umidita_verifica_soglia_valore_spia"
 SPIA_U0 = "input_boolean.vmc_master_spia_umidita_velocita_0"
 MANTENUTA = "input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0"

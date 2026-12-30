@@ -16,9 +16,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from homeassistant.core import HomeAssistant
 
 from .test_v10315_giro14_rimando_tasto_arrivato import _caso
+
+# Unione Q9U: il tempo fermo (tests/conftest.py, ora_ferma): gli stati con l'ora di adesso e le condizioni con
+# now() resi subito dopo si guardano nello stesso istante, su ogni macchina (con now() 0,5 s avanti, come su una
+# macchina lenta, test_controllo_comando_della_stessa_velocita_del_tasto falliva: comando 7,5 s fa contro 8 s)
+pytestmark = pytest.mark.usefixtures("ora_ferma")
 
 PKG = Path(__file__).parent.parent / "custom_components" / "vmc_master" / "package"
 

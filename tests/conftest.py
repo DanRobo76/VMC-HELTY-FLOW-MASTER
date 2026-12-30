@@ -21,7 +21,13 @@ if not hasattr(_logger, "_clear_logger_overwrites"):
 
     _logger._clear_logger_overwrites = _logger_helpers._clear_logger_overwrites
 
+import math  # noqa: E402
+import time  # noqa: E402
+from datetime import datetime, timezone  # noqa: E402
+from types import CodeType  # noqa: E402
+
 import pytest  # noqa: E402
+from homeassistant.helpers.template import TemplateEnvironment  # noqa: E402
 
 pytest_plugins = ["pytest_homeassistant_custom_component.plugins"]
 
@@ -29,6 +35,67 @@ pytest_plugins = ["pytest_homeassistant_custom_component.plugins"]
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations):
     """Abilita le integrazioni personalizzate in tutti i test."""
+    yield
+
+
+# Unione Q9U: il codice dei modelli Jinja compilato una volta per processo. Home Assistant tiene il codice compilato
+# di un modello solo nell'ambiente dei modelli del suo hass (template_cache): ogni prova ha un hass nuovo e
+# cv.SCRIPT_SCHEMA ricompilava ogni volta tutti i modelli della sequenza. Per la sequenza dell'automazione dopo la
+# guardia sono 601 modelli: qui circa 1-4 s, su GitHub con la copertura circa 8 s, fra gli stati messi da _esegui
+# (test_b35_allerte, test_b36_allerte) con l'ora di adesso e la corsa (run 52668924387 della b3489b7: la prova della
+# NOTE di test_v10315_umidita_inquinanti trovava gli Inquinanti già finiti da 8 s, Attesa Fine Inquinanti). Lo stesso
+# testo dà lo stesso codice in ogni ambiente (Jinja lo lega all'ambiente solo quando lo carica, come con la sua
+# cache del bytecode): il codice si tiene qui per testo (e ambiente limitato o no) e la compilazione dei modelli del
+# pacchetto si fa una volta prima delle prove (modelli_gia_compilati), così la compilazione non conta più nel tempo
+# delle prove. Le compilazioni con argomenti non soliti passano com'erano (Home Assistant non le tiene).
+_CODICE: dict[tuple[bool, str], CodeType] = {}
+_COMPILA = TemplateEnvironment.compile
+
+
+def _compila_una_volta(self, source, name=None, filename=None, raw=False, defer_init=False):
+    if name is not None or filename is not None or raw is not False or defer_init is not False \
+            or not isinstance(source, str):
+        return _COMPILA(self, source, name, filename, raw, defer_init)
+    chiave = (bool(self.limited), source)
+    if (codice := _CODICE.get(chiave)) is None:
+        codice = _CODICE[chiave] = _COMPILA(self, source)
+    self.template_cache[source] = codice
+    self.compiled_code_pin[source] = codice
+    return codice
+
+
+TemplateEnvironment.compile = _compila_una_volta
+
+
+def _modelli(valore):
+    """I testi con un modello Jinja dentro un valore letto da un file YAML."""
+    if isinstance(valore, str):
+        if "{{" in valore or "{%" in valore:
+            yield str(valore)
+    elif isinstance(valore, dict):
+        for v in valore.values():
+            yield from _modelli(v)
+    elif isinstance(valore, list):
+        for v in valore:
+            yield from _modelli(v)
+
+
+@pytest.fixture(autouse=True, scope="session")
+def modelli_gia_compilati():
+    """Unione Q9U: i modelli del pacchetto (vmc_master.yaml, vmc_master_automazione.txt) compilati una volta prima delle
+    prove (vedi _compila_una_volta): le prove a tempo non contano la loro compilazione (circa 7 s qui per gli 874
+    modelli, una volta per processo)."""
+    from homeassistant.util import yaml as hay
+
+    from tests.test_b35_allerte import PKG
+
+    ambiente = TemplateEnvironment(None)
+    for nome in ("vmc_master.yaml", "vmc_master_automazione.txt"):
+        for testo in set(_modelli(hay.load_yaml(str(PKG / nome)))):
+            try:
+                ambiente.compile(testo)
+            except Exception:  # noqa: BLE001 - un modello che non compila lo dice la sua prova, non questa
+                pass
     yield
 
 
@@ -44,6 +111,22 @@ def pacchetto_gia_letto():
     _package()
     variabili_automazione()
     yield
+
+
+@pytest.fixture
+def ora_ferma(hass, freezer):
+    """Unione Q9U: il tempo fermo (freezegun, fixture «freezer») per le prove che mettono gli stati con l'ora di
+    adesso (time.time() o async_set senza ora) e li confrontano con now() in una condizione resa subito dopo, con
+    margini piccoli (per esempio Q7B-3 «bordo: 1,1 s prima della fine», 0,1 s): la prova guarda la regola nell'istante
+    in cui mette gli stati e non dipende più dalla velocità della macchina. La lettura del pacchetto una volta sola
+    (pacchetto_gia_letto) non bastava: su GitHub, con la copertura, rendere i modelli dopo gli stati costava ancora più
+    di 0,1 s e la Q7B-3 falliva al bordo (run 52668924387 della b3489b7). Solo per le prove che non aspettano il tempo
+    (asyncio.sleep, il timeout di una corsa: con il tempo fermo non passa); si usa con
+    ``pytestmark = pytest.mark.usefixtures("ora_ferma")`` o come argomento della prova. Il tempo si ferma al secondo
+    intero successivo (non prima di adesso: gli stati già messi non vengono dal futuro), così anche gli arrotondamenti
+    al decimo (round(time.time(), 1)) sono gli stessi a ogni giro."""
+    freezer.move_to(datetime.fromtimestamp(math.ceil(time.time()), timezone.utc))
+    yield freezer
 
 
 @pytest.fixture(autouse=True)

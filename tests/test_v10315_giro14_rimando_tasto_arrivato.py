@@ -34,6 +34,12 @@ from homeassistant.core import HomeAssistant
 from .test_v10312_rimando import _rendi, _rimando, _Stato
 from .test_v10315_qc2_qc5 import COMANDI, _metti, _ore
 
+# Unione Q9U: il tempo fermo (tests/conftest.py, ora_ferma): gli stati con l'ora di adesso e le condizioni con
+# now() resi subito dopo si guardano nello stesso istante, su ogni macchina (con now() 0,5 s avanti, come su una
+# macchina lenta, l'aiutante _caso, usato anche da test_q5b_fc, faceva fallire là il controllo a 0,5 s dagli
+# 8 s; qui i bordi sono a 0,2 s)
+pytestmark = pytest.mark.usefixtures("ora_ferma")
+
 LETTA = "sensor.vmc_master_status_ventola_lettura_codice_interpretato"
 NOMI = ["Velocità 0", "Velocità 1", "Velocità 2", "Velocità 3", "Velocità 4", "Iperventilazione", "Notturna",
         "Free Cooling"]

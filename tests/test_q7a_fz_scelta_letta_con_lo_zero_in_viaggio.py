@@ -27,6 +27,11 @@ from .test_v10312_rimando import IN_VIAGGIO, _rendi, _rimando, _Stato
 from .test_v10315_pdr_zero_dopo_scelta import INQ_PDR, INQ_ZERO, PDR, SCONSIGLIA, _memoria_pdr
 from .test_v10315_scelta_dopo_scelta import _imposta, _modello_qc1
 
+# Unione Q9U: il tempo fermo (tests/conftest.py, ora_ferma): gli stati con l'ora di adesso e le condizioni con
+# now() resi subito dopo si guardano nello stesso istante, su ogni macchina (con now() 0,5 s avanti, come su una
+# macchina lenta, test_rilievo_attesa_dell_annotazione_del_tasto[3.7|1@1.0|3@2.0-True-0.0-scheda-pdr-True] falliva)
+pytestmark = pytest.mark.usefixtures("ora_ferma")
+
 SCELTA_DI_PRIMA = "input_text.vmc_master_scelta_di_prima"
 
 

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -155,6 +156,19 @@ def _imposta(hass: HomeAssistant, stati: dict[str, str]) -> None:
         hass.states.async_set(entita, stato)
 
 
+# Unione Q9U: secondi fra gli stati messi da _esegui e la corsa della sequenza, sempre gli stessi. Prima fra le due
+# cose c'era solo la compilazione della sequenza (cv.SCRIPT_SCHEMA), che durava quanto voleva la macchina: per la
+# sequenza dell'automazione dopo la guardia qui circa 1-4 s, su GitHub con la copertura circa 8 s. Le prove ci
+# contavano senza dirlo: la NOTE di test_v10315_umidita_inquinanti vuole gli Inquinanti finiti da meno di 8 s (su
+# GitHub falliva: run 52668924387 della b3489b7), altre vogliono la velocità letta da almeno 1 s circa (per esempio
+# test_v10315_umidita_inquinanti::test_nuovo_nota_senza_inquinanti_non_parte, il ramo «Spia Umidità OFF», che con la
+# compilazione veloce falliva). Ora la compilazione costa poco (il codice dei modelli una volta per processo,
+# tests/conftest.py) e la corsa parte ASSESTAMENTO secondi dopo gli stati, come su una macchina dove la compilazione
+# dura 2 s: in mezzo a «almeno 1 s» e «meno di 8 s», per ogni macchina (più tardi solo se la compilazione dura
+# di più).
+ASSESTAMENTO = 2.0
+
+
 async def _esegui(hass: HomeAssistant, sequenza: list[dict[str, Any]], stati: dict[str, str],
                   attesa: float = 1.5) -> list[str]:
     """Esegue una sequenza dell'automazione con servizi finti: gli input_boolean cambiano stato davvero, i comandi alla
@@ -188,8 +202,11 @@ async def _esegui(hass: HomeAssistant, sequenza: list[dict[str, Any]], stati: di
     for nome in COMANDI:
         registra_comando(hass, f"vmc_master_{nome}", _comando)  # 10.3.14 (C2-N5): risponde come lo shell_command
     _imposta(hass, stati)
+    stati_messi = time.monotonic()
     script = Script(hass, cv.SCRIPT_SCHEMA(sequenza), "Prova b35", "test_b35_allerte")
-    corsa = hass.async_create_task(script.async_run(run_variables=variabili_automazione(), context=Context()))
+    variabili = variabili_automazione()
+    await asyncio.sleep(max(0.0, ASSESTAMENTO - (time.monotonic() - stati_messi)))  # Unione Q9U (vedi ASSESTAMENTO)
+    corsa = hass.async_create_task(script.async_run(run_variables=variabili, context=Context()))
     finite, _ = await asyncio.wait({corsa}, timeout=attesa)
     if not finite:
         await script.async_stop()
