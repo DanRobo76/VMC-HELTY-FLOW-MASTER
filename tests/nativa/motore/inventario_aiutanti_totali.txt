@@ -68,10 +68,10 @@ Automazioni e script validati
       23  nome del servizio
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   23243  states
+   23247  states
     5754  is_state
     4075  now
-    2794  as_timestamp
+    2795  as_timestamp
      835  state_attr
      270  strptime
      183  namespace
@@ -83,9 +83,9 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31611
+  totale: 31615
   per tipo di lettura:
-     22721  states()
+     22725  states()
       5653  is_state()
       2202  states.dominio.oggetto
        833  state_attr()
@@ -95,7 +95,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      18724  condizione
      10383  trigger
-      1091  variabili
+      1095  variabili
        450  attesa
        297  trigger (for)
        229  pausa
@@ -107,7 +107,7 @@ Letture nei modelli (entity_id costante)
       7426  altre entità del package: template sensor
       2825  altre entità del package: sensor tcp
       2289  aiutanti: input_number
-      1466  aiutanti: input_text
+      1470  aiutanti: input_text
        850  altre entità del package: template binary_sensor
        303  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -436,11 +436,11 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1457  (states()=1449; states.dominio.oggetto=8)
-      per posizione: attesa=33; azioni=314; condizione=993; trigger=61; trigger (for)=56
+    letture: 1461  (states()=1453; states.dominio.oggetto=8)
+      per posizione: attesa=33; azioni=318; condizione=993; trigger=61; trigger (for)=56
       states.dominio.oggetto: (oggetto)=4; last_changed=4
       usi del valore letto:
-          1374  states() .split('|')
+          1378  states() .split('|')
             22  states() scritto {{ }}
             18  states() assegnato a una variabile
             18  states() | float
@@ -819,7 +819,7 @@ Entity_id e nomi di servizio dinamici
   catene da trigger/this/repeat/wait/context:
        251  trigger.id
         31  trigger.to_state.state
-        28  trigger.from_state
+        29  trigger.from_state
         28  trigger.to_state.state.split
         26  trigger.to_state.last_changed
         25  trigger.entity_id
@@ -827,7 +827,7 @@ Entity_id e nomi di servizio dinamici
         15  trigger.platform
         14  repeat.index
         13  trigger.from_state.state.split
-         9  trigger.from_state.state
+        10  trigger.from_state.state
          8  repeat.item
          7  trigger.from_state.attributes.options
          7  trigger.to_state.attributes.options
@@ -846,7 +846,7 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 2251  (context=14; last_changed=1459; last_reported=778)
+  usi: 2252  (context=14; last_changed=1460; last_reported=778)
       1004  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
        716  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
        102  last_changed in variabili: s.last_changed
@@ -882,6 +882,7 @@ Contesto e istanti
          3  last_reported in variabili: trigger.from_state.last_reported
          2  last_changed in bersaglio del servizio: expand(['input_boolean.vmc_master_opzioni_free_heating_o_free_cooling', 'inpu...
          2  last_changed in condizione: m.last_changed
+         2  last_changed in variabili: fine.last_changed
          2  last_changed in variabili: trigger.from_state.last_changed
          2  last_changed in variabili: um.last_changed
          1  context in dati del servizio: context.id
@@ -903,7 +904,6 @@ Contesto e istanti
          1  last_changed in variabili: e.last_changed
          1  last_changed in variabili: fc.last_changed
          1  last_changed in variabili: fh.last_changed
-         1  last_changed in variabili: fine.last_changed
          1  last_changed in variabili: inizio_delta.last_changed
          1  last_changed in variabili: l.last_changed
          1  last_changed in variabili: pr.last_changed
@@ -921,7 +921,7 @@ Contesto e istanti
         37  last_changed: sensor.vmc_master_delta_temp_verifica_soglia
         30  last_changed: sensor.vmc_master_alert_monitoraggio_umidita
         29  last_changed: sensor.vmc_master_punto_di_rugiada_verifica_confronto
-        25  last_changed: sensor.vmc_master_congelamento_verifica_soglia
+        26  last_changed: sensor.vmc_master_congelamento_verifica_soglia
         21  last_changed: input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0
         16  last_changed: input_boolean.vmc_master_spia_umidita_velocita_0
         15  last_changed: sensor.vmc_master_alert_monitoraggio_co2

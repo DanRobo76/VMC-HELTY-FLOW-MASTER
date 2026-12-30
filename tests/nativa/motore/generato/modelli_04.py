@@ -797,7 +797,7 @@ def m0387(c, V):
                 for v_f_2, v_loop_2 in J.LoopContext(J.elemento(V['in_viaggio'], slice((J.attributo(v_loop_1, 'index0') + 1), None, None)), J.Indefinito):
                     if (J.elemento(v_f_2, 0) == J.elemento(v_e_1, 0)):
                         for v_t_3, v_loop_3 in J.LoopContext(V['letture'], J.Indefinito):
-                            if (((J.attributo(v_loop_3, 'index0') != J.elemento(v_e_1, 0)) and (v_t_3 > J.elemento(V['letture'], J.elemento(v_e_1, 0)))) and (J.f_round((v_t_3 - J.elemento(v_f_2, 1)), 1) <= 0)):
+                            if (((((J.attributo(v_loop_3, 'index0') != J.elemento(v_e_1, 0)) and (v_t_3 > J.elemento(V['letture'], J.elemento(v_e_1, 0)))) and (J.f_round((v_t_3 - J.elemento(v_f_2, 1)), 1) <= 0)) and (v_f_2 not in V['troppo_presto'])) and (J.elemento(v_e_1, 2) or ((J.f_round((v_t_3 - J.elemento(v_e_1, 1)), 1) > J.f_round(V['latenza'], 1)) if ((V['latenza'] >= 0) and (not V['latenza_su_tasto'])) else (J.f_round((v_t_3 - J.elemento(v_e_1, 1)), 1) >= 8)))):
                                 J.imposta_ns(J.leggi(v_nv_1, 'nv'), 'dopo', True)
             if J.attributo(J.leggi(v_nv_1, 'nv'), 'dopo'):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'eseguito', True)

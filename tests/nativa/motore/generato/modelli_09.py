@@ -1168,7 +1168,7 @@ def m0943(c, V):
 
 def m0944(c, V):
     # {%- set s = states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0']...
-    v_s = v_chiavi = v_inizio = v_fine = v_ora = v_r = v_t_inizio = v_ns = J.MANCANTE
+    v_s = v_chiavi = v_inizio = v_fine = v_ora = v_r = v_t_inizio = v_ns = v_p = v_tempo_vmc = J.MANCANTE
     _o = []
     v_s = (J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|') + ['', '0'])
     v_chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling']
@@ -1178,13 +1178,15 @@ def m0944(c, V):
     v_r = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultime_letture_velocita')), 'split'), '|')
     v_t_inizio = (J.as_timestamp(J.attributo(J.leggi(v_inizio, 'inizio'), 'last_changed'), 0) if (not J.t_none(J.leggi(v_inizio, 'inizio'))) else 0)
     v_ns = J.namespace(memoria='', letta=False)
+    v_p = (J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_scelta_di_prima')), 'split'), '|') + ['', '0', ''])
+    v_tempo_vmc = J.f_float(J.chiama(J.attributo(J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), 0), 'rstrip'), 't'), (-1))
     for v_k_1 in J.leggi(v_chiavi, 'chiavi'):
         if c.is_state(J.concat(c.N('input_boolean.vmc_master_spia_velocita_'), v_k_1, '_congelamento'), 'on'):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'memoria', v_k_1)
-    for v_x_1 in (J.leggi(v_r, 'r') if (J.f_length(J.leggi(v_r, 'r')) == 8) else []):
-        if ((J.leggi(v_ora, 'ora') <= J.f_float(v_x_1, 0) < J.leggi(v_t_inizio, 't_inizio')) and ((J.leggi(v_t_inizio, 't_inizio') - J.f_float(v_x_1, 0)) >= 0.05)):
+    for v_x_1, v_loop_1 in J.LoopContext((J.leggi(v_r, 'r') if (J.f_length(J.leggi(v_r, 'r')) == 8) else []), J.Indefinito):
+        if (((((J.f_round((J.f_float(v_x_1, 0) - J.leggi(v_ora, 'ora')), 2) >= 0.05) and (J.f_float(v_x_1, 0) < J.leggi(v_t_inizio, 't_inizio'))) and ((J.leggi(v_t_inizio, 't_inizio') - J.f_float(v_x_1, 0)) >= 0.05)) and (not (((J.elemento(J.leggi(v_p, 'p'), 2) == 'scheda') and (J.elemento(J.leggi(v_p, 'p'), 0) == J.concat('0000', J.attributo(v_loop_1, 'index0')))) and (0 < J.f_float(J.elemento(J.leggi(v_p, 'p'), 1), 0) < J.leggi(v_ora, 'ora'))))) and (not ((J.leggi(v_tempo_vmc, 'tempo_vmc') > 0) and (J.f_round((J.f_float(v_x_1, 0) - J.leggi(v_ora, 'ora')), 1) < J.f_round(J.leggi(v_tempo_vmc, 'tempo_vmc'), 1))))):
             J.imposta_ns(J.leggi(v_ns, 'ns'), 'letta', True)
-    if (((((J.elemento(J.leggi(v_s, 's'), 0) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']) and (J.elemento(J.leggi(v_chiavi, 'chiavi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) != J.attributo(J.leggi(v_ns, 'ns'), 'memoria'))) and (not J.t_none(J.leggi(v_inizio, 'inizio')))) and (J.attributo(J.leggi(v_inizio, 'inizio'), 'state') == 'on')) and ((((J.leggi(v_ora, 'ora') > J.leggi(v_t_inizio, 't_inizio')) and ((J.elemento(J.leggi(v_s, 's'), 0) != '00000') or ((not J.t_none(J.leggi(v_fine, 'fine'))) and (J.leggi(v_ora, 'ora') > J.as_timestamp(J.attributo(J.leggi(v_fine, 'fine'), 'last_changed'), 0))))) or (((((J.elemento(J.leggi(v_s, 's'), 2) == 'scheda') and ((J.elemento(J.leggi(v_s, 's'), 0) != '00000') or (J.leggi(v_ora, 'ora') < J.f_round(J.leggi(v_t_inizio, 't_inizio'), 1)))) and (0 < J.leggi(v_ora, 'ora') <= J.leggi(v_t_inizio, 't_inizio'))) and ((J.leggi(v_t_inizio, 't_inizio') - J.leggi(v_ora, 'ora')) <= 12)) and (not J.attributo(J.leggi(v_ns, 'ns'), 'letta')))) or ((J.elemento(J.leggi(v_s, 's'), 3) == 'congelamento') and (0 < J.leggi(v_ora, 'ora') <= J.leggi(v_t_inizio, 't_inizio'))))):
+    if (((((J.elemento(J.leggi(v_s, 's'), 0) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']) and (J.elemento(J.leggi(v_chiavi, 'chiavi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))) != J.attributo(J.leggi(v_ns, 'ns'), 'memoria'))) and (not J.t_none(J.leggi(v_inizio, 'inizio')))) and (J.attributo(J.leggi(v_inizio, 'inizio'), 'state') == 'on')) and ((((J.leggi(v_ora, 'ora') > J.leggi(v_t_inizio, 't_inizio')) and ((J.elemento(J.leggi(v_s, 's'), 0) != '00000') or ((not J.t_none(J.leggi(v_fine, 'fine'))) and ((J.leggi(v_ora, 'ora') > J.as_timestamp(J.attributo(J.leggi(v_fine, 'fine'), 'last_changed'), 0)) or ((J.elemento(J.leggi(v_s, 's'), 2) == 'scheda') and (J.f_round((J.leggi(v_ora, 'ora') - J.f_round(J.as_timestamp(J.attributo(J.leggi(v_fine, 'fine'), 'last_changed'), 0), 1)), 1) >= 0)))))) or (((((J.elemento(J.leggi(v_s, 's'), 2) == 'scheda') and ((J.elemento(J.leggi(v_s, 's'), 0) != '00000') or (J.leggi(v_ora, 'ora') < J.f_round(J.leggi(v_t_inizio, 't_inizio'), 1)))) and (0 < J.leggi(v_ora, 'ora') <= J.leggi(v_t_inizio, 't_inizio'))) and ((J.leggi(v_t_inizio, 't_inizio') - J.leggi(v_ora, 'ora')) <= 12)) and (not J.attributo(J.leggi(v_ns, 'ns'), 'letta')))) or ((J.elemento(J.leggi(v_s, 's'), 3) == 'congelamento') and (0 < J.leggi(v_ora, 'ora') <= J.leggi(v_t_inizio, 't_inizio'))))):
         _o.append(J.testo(J.elemento(J.leggi(v_chiavi, 'chiavi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0)))))
     return ''.join(_o)
 
