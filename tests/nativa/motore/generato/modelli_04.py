@@ -448,7 +448,7 @@ def m0360(c, V):
     v_dopo_lettura_valida = ((((V['spiegata'] < 0) and (V['latenza'] >= 0)) and (not J.t_none(J.attributo(V['trigger'], 'from_state')))) and (J.f_length(J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'from_state'), 'state'), 'split'), ',')) > 1))
     v_s = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|')
     v_p = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_scelta_di_prima')), 'split'), '|')
-    v_tasto_scelto = (J.leggi(v_eseguito, 'eseguito') and (((((J.f_length(J.leggi(v_s, 's')) > 2) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.elemento(J.leggi(v_s, 's'), 0) == J.concat('0000', J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)))) and ((J.f_abs((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0))) < 0.05) or ((((J.f_abs((J.elemento(V['comandi'], J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)) - J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1))) >= 0.05) and (J.f_round((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)), 2) < 0)) and (J.f_round((V['ora'] - J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)), 1) < 1.15)) and ((J.f_length(J.leggi(v_p, 'p')) < 3) or (J.f_round((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_p, 'p'), 1), 0)), 2) > 0))))) or ((((J.f_length(J.leggi(v_p, 'p')) > 2) and (J.elemento(J.leggi(v_p, 'p'), 2) == 'scheda')) and (J.elemento(J.leggi(v_p, 'p'), 0) == J.concat('0000', J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)))) and (J.f_abs((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_p, 'p'), 1), 0))) < 0.05))))
+    v_tasto_scelto = (J.leggi(v_eseguito, 'eseguito') and (((((J.f_length(J.leggi(v_s, 's')) > 2) and (J.elemento(J.leggi(v_s, 's'), 2) == 'scheda')) and (J.elemento(J.leggi(v_s, 's'), 0) == J.concat('0000', J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)))) and ((J.f_abs((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0))) < 0.05) or ((((J.f_round((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.elemento(V['comandi'], J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0))), 2) >= 0.05) and (J.f_round((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)), 2) < 0)) and (J.f_round((V['ora'] - J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0)), 1) < 1.15)) and ((J.f_length(J.leggi(v_p, 'p')) < 3) or (J.f_round((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_p, 'p'), 1), 0)), 2) > 0))))) or ((((J.f_length(J.leggi(v_p, 'p')) > 2) and (J.elemento(J.leggi(v_p, 'p'), 2) == 'scheda')) and (J.elemento(J.leggi(v_p, 'p'), 0) == J.concat('0000', J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0)))) and ((J.f_abs((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_p, 'p'), 1), 0))) < 0.05) or (((J.f_round((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.elemento(V['comandi'], J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 0))), 2) >= 0.05) and (J.f_round((J.elemento(J.elemento(V['in_viaggio'], V['spiegata']), 1) - J.f_float(J.elemento(J.leggi(v_p, 'p'), 1), 0)), 2) < 0)) and (J.f_round((V['ora'] - J.f_float(J.elemento(J.leggi(v_p, 'p'), 1), 0)), 1) < 1.15))))))
     v_ns = J.namespace(l=[], lat=V['latenza'], testa=True, su_tasto=V['latenza_su_tasto'])
     for v_e_1, v_loop_1 in J.LoopContext(V['in_viaggio'], J.Indefinito):
         v_copia_1 = v_tasto_mai_letto_1 = J.MANCANTE
@@ -626,6 +626,70 @@ def m0373(c, V):
 
 
 def m0374(c, V):
+    # {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to...
+    v_a = v_da = v_e = v_s = v_chiavi = v_ns = v_confronto = v_allerta_pdr = v_allerta_delta = v_v = v_memoria = v_t_memoria = v_ts = J.MANCANTE
+    _o = []
+    v_a = (J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'to_state'), 'state'), 'split'), ',') if ((J.attributo(V['trigger'], 'id') == 'lettura') and (not J.t_none(J.attributo(V['trigger'], 'to_state')))) else [])
+    v_da = (J.chiama(J.attributo(J.attributo(J.attributo(V['trigger'], 'from_state'), 'state'), 'split'), ',') if ((J.attributo(V['trigger'], 'id') == 'lettura') and (not J.t_none(J.attributo(V['trigger'], 'from_state')))) else [])
+    v_e = (J.elemento(V['in_viaggio'], V['spiegata']) if (V['spiegata'] >= 0) else [])
+    v_s = J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_ultima_scelta_utente')), 'split'), '|')
+    v_chiavi = ['0', '1', '2', '3', '4', 'iperventilazione', 'notturna', 'freecooling']
+    v_ns = J.namespace(congelamento=False, delta=(-1), t_delta=0, pdr=(-1), t_pdr=0)
+    for v_m_1 in [c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_0_congelamento')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_1_congelamento')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_2_congelamento')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_3_congelamento')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_4_congelamento')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_congelamento')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_notturna_congelamento')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_freecooling_congelamento'))]:
+        if ((not J.t_none(v_m_1)) and (J.attributo(v_m_1, 'state') == 'on')):
+            J.imposta_ns(J.leggi(v_ns, 'ns'), 'congelamento', True)
+    for v_m_1, v_loop_1 in J.LoopContext([c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore'))], J.Indefinito):
+        if ((not J.t_none(v_m_1)) and (J.attributo(v_m_1, 'state') == 'on')):
+            J.imposta_ns(J.leggi(v_ns, 'ns'), 'delta', J.attributo(v_loop_1, 'index0'))
+            J.imposta_ns(J.leggi(v_ns, 'ns'), 't_delta', J.as_timestamp(J.attributo(v_m_1, 'last_changed'), 0))
+    for v_m_1, v_loop_1 in J.LoopContext([c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio')), c.oggetto(c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio'))], J.Indefinito):
+        if ((not J.t_none(v_m_1)) and (J.attributo(v_m_1, 'state') == 'on')):
+            J.imposta_ns(J.leggi(v_ns, 'ns'), 'pdr', J.attributo(v_loop_1, 'index0'))
+            J.imposta_ns(J.leggi(v_ns, 'ns'), 't_pdr', J.as_timestamp(J.attributo(v_m_1, 'last_changed'), 0))
+    v_confronto = c.oggetto(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto'))
+    v_allerta_pdr = (((((((((((not J.attributo(J.leggi(v_ns, 'ns'), 'congelamento')) and (J.attributo(J.leggi(v_ns, 'ns'), 'delta') < 0)) and (J.attributo(J.leggi(v_ns, 'ns'), 'pdr') >= 0)) and c.is_state(c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), 'on')) and c.is_state(c.N('input_boolean.vmc_master_spia_co2_o_voc'), 'off')) and c.is_state(c.N('input_boolean.vmc_master_spia_velocita_1_co2_o_voc_pdr'), 'off')) and c.is_state(c.N('input_boolean.vmc_master_spia_co2_o_voc_partenza_ritorno_velocita_0'), 'off')) and c.is_state(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia'), 'off')) and c.is_state(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia'), 'off')) and (not J.t_none(J.leggi(v_confronto, 'confronto')))) and ((J.attributo(J.leggi(v_confronto, 'confronto'), 'state') == "Se ne sconsiglia l'impiego") or (J.f_round((V['ora'] - J.as_timestamp(J.attributo(J.leggi(v_confronto, 'confronto'), 'last_changed'), 0)), 1) < J.f_int(c.states(c.N('input_number.vmc_master_attesa_pdr_ripristino')), 16))))
+    v_allerta_delta = ((((not J.attributo(J.leggi(v_ns, 'ns'), 'congelamento')) and (J.attributo(J.leggi(v_ns, 'ns'), 'delta') >= 0)) and c.is_state(c.N('input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia'), 'on')) and c.is_state(c.N('input_boolean.vmc_master_congelamento_verifica_soglia_valore_spia'), 'off'))
+    v_v = (0 if J.leggi(v_allerta_pdr, 'allerta_pdr') else (1 if J.leggi(v_allerta_delta, 'allerta_delta') else (-1)))
+    v_memoria = (J.attributo(J.leggi(v_ns, 'ns'), 'pdr') if J.leggi(v_allerta_pdr, 'allerta_pdr') else J.attributo(J.leggi(v_ns, 'ns'), 'delta'))
+    v_t_memoria = (J.attributo(J.leggi(v_ns, 'ns'), 't_pdr') if J.leggi(v_allerta_pdr, 'allerta_pdr') else J.attributo(J.leggi(v_ns, 'ns'), 't_delta'))
+    v_ts = (J.f_float(J.elemento(J.leggi(v_s, 's'), 1), 0) if (J.f_length(J.leggi(v_s, 's')) > 1) else 0)
+    if (((((((((((((((((((J.leggi(v_v, 'v') >= 0) and (J.f_length(J.leggi(v_a, 'a')) > 1)) and (J.f_length(J.leggi(v_da, 'da')) > 1)) and (J.elemento(J.leggi(v_a, 'a'), 1) == J.concat('0000', J.leggi(v_v, 'v')))) and (J.elemento(J.leggi(v_da, 'da'), 1) != J.elemento(J.leggi(v_a, 'a'), 1))) and (J.f_length(J.leggi(v_e, 'e')) == 3)) and (J.elemento(J.leggi(v_e, 'e'), 0) == J.leggi(v_v, 'v'))) and (J.f_abs((J.elemento(V['comandi'], J.elemento(J.leggi(v_e, 'e'), 0)) - J.elemento(J.leggi(v_e, 'e'), 1))) >= 0.05)) and (J.f_round((V['ora'] - J.elemento(J.leggi(v_e, 'e'), 1)), 2) >= 0.05)) and (J.f_length(J.leggi(v_s, 's')) in [3, 4])) and (J.elemento(J.leggi(v_s, 's'), 2) in ['scheda', 'lettura'])) and ((J.f_length(J.leggi(v_s, 's')) == 3) or (J.elemento(J.leggi(v_s, 's'), 3) == ('pdr' if J.leggi(v_allerta_pdr, 'allerta_pdr') else 'delta')))) and (J.elemento(J.leggi(v_s, 's'), 0) in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'])) and (J.elemento(J.leggi(v_s, 's'), 0) != J.elemento(J.leggi(v_a, 'a'), 1))) and (J.elemento(J.leggi(v_da, 'da'), 1) == J.elemento(J.leggi(v_s, 's'), 0))) and (J.f_int(J.elemento(J.leggi(v_s, 's'), 0)) != J.leggi(v_memoria, 'memoria'))) and (J.f_round((J.elemento(J.leggi(v_e, 'e'), 1) - J.leggi(v_ts, 'ts')), 2) <= (-0.05))) and (J.f_round((V['ora'] - J.leggi(v_ts, 'ts')), 1) > 0)) and (J.leggi(v_ts, 'ts') > J.f_round(J.leggi(v_t_memoria, 't_memoria'), 1))):
+        _o.append(J.testo(J.concat(c.N('input_boolean.vmc_master_spia_velocita_'), J.elemento(J.leggi(v_chiavi, 'chiavi'), J.f_int(J.elemento(J.leggi(v_s, 's'), 0))), ('_un_solo_avvio' if J.leggi(v_allerta_pdr, 'allerta_pdr') else '_delta_temp_verifica_soglia_valore'))))
+    return ''.join(_o)
+
+
+def m0375(c, V):
+    # {%- if memoria_dell_ultima_scelta.endswith('_un_solo_avvio') -%} {{ (['input_boolean.vm...
+    _o = []
+    if J.chiama(J.attributo(V['memoria_dell_ultima_scelta'], 'endswith'), '_un_solo_avvio'):
+        _o.append(J.testo(J.f_join(J.f_reject(([c.N('input_boolean.vmc_master_spia_velocita_0_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_1_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_2_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_3_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_4_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_notturna_un_solo_avvio'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio')] + [c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]), c.test('eq'), V['memoria_dell_ultima_scelta']), ',')))
+    elif (V['memoria_dell_ultima_scelta'] != ''):
+        _o.append(J.testo(J.f_join(J.f_reject(([c.N('input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore'), c.N('input_boolean.vmc_master_spia_velocita_1_delta_temp_verifica_soglia_valore'), c.N('input_boolean.vmc_master_spia_velocita_2_delta_temp_verifica_soglia_valore'), c.N('input_boolean.vmc_master_spia_velocita_3_delta_temp_verifica_soglia_valore'), c.N('input_boolean.vmc_master_spia_velocita_4_delta_temp_verifica_soglia_valore'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione_delta_temp_verifica_soglia_valore'), c.N('input_boolean.vmc_master_spia_velocita_notturna_delta_temp_verifica_soglia_valore'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_delta_temp_verifica_soglia_valore')] + ([c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'), c.N('input_boolean.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')] if (V['memoria_dell_ultima_scelta'] == c.N('input_boolean.vmc_master_spia_velocita_0_delta_temp_verifica_soglia_valore')) else [])), c.test('eq'), V['memoria_dell_ultima_scelta']), ',')))
+    return ''.join(_o)
+
+
+def m0376(c, V):
+    # {{ memoria_dell_ultima_scelta }}
+    _o = []
+    _o.append(J.testo(V['memoria_dell_ultima_scelta']))
+    return ''.join(_o)
+
+
+def m0377(c, V):
+    # {{ memorie_da_spegnere }}
+    _o = []
+    _o.append(J.testo(V['memorie_da_spegnere']))
+    return ''.join(_o)
+
+
+def m0378(c, V):
+    # {{ memoria_dell_ultima_scelta != '' }}
+    _o = []
+    _o.append(J.testo((V['memoria_dell_ultima_scelta'] != '')))
+    return ''.join(_o)
+
+
+def m0379(c, V):
     # {%- set i = trigger.from_state.state.split(',')[1] | int -%} {%- set quando = as_timest...
     v_i = v_quando = v_ns = J.MANCANTE
     _o = []
@@ -638,7 +702,7 @@ def m0374(c, V):
     return ''.join(_o)
 
 
-def m0375(c, V):
+def m0380(c, V):
     # {%- set da = trigger.from_state.state.split(',') if trigger.id == 'lettura_fallita' and...
     v_da = J.MANCANTE
     _o = []
@@ -647,7 +711,7 @@ def m0375(c, V):
     return ''.join(_o)
 
 
-def m0376(c, V):
+def m0381(c, V):
     # {{ (latenza ~ ('t' if latenza_su_tasto else '')) if latenza >= 0 else '' }}{%- for e in...
     _o = []
     _o.append(J.testo((J.concat(V['latenza'], ('t' if V['latenza_su_tasto'] else '')) if (V['latenza'] >= 0) else '')))
@@ -656,28 +720,28 @@ def m0376(c, V):
     return ''.join(_o)
 
 
-def m0377(c, V):
+def m0382(c, V):
     # {{ trigger.id == 'comando' }}
     _o = []
     _o.append(J.testo((J.attributo(V['trigger'], 'id') == 'comando')))
     return ''.join(_o)
 
 
-def m0378(c, V):
+def m0383(c, V):
     # {{ {'vmc_master_velocita_0': 0, 'vmc_master_velocita_1': 1, 'vmc_master_velocita_2': 2,...
     _o = []
     _o.append(J.testo({c.N('vmc_master_velocita_0'): 0, c.N('vmc_master_velocita_1'): 1, c.N('vmc_master_velocita_2'): 2, c.N('vmc_master_velocita_3'): 3, c.N('vmc_master_velocita_4'): 4, c.N('vmc_master_iperventilazione'): 5, c.N('vmc_master_notturna'): 6, c.N('vmc_master_freecooling'): 7}))
     return ''.join(_o)
 
 
-def m0379(c, V):
+def m0384(c, V):
     # {{ as_timestamp(now()) | round(1) }}
     _o = []
     _o.append(J.testo(J.f_round(J.as_timestamp(c.now()), 1)))
     return ''.join(_o)
 
 
-def m0380(c, V):
+def m0385(c, V):
     # {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%} {...
     v_c = J.MANCANTE
     _o = []
@@ -686,7 +750,7 @@ def m0380(c, V):
     return ''.join(_o)
 
 
-def m0381(c, V):
+def m0386(c, V):
     # {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%} {{ (...
     v_r = J.MANCANTE
     _o = []
@@ -695,7 +759,7 @@ def m0381(c, V):
     return ''.join(_o)
 
 
-def m0382(c, V):
+def m0387(c, V):
     # {%- set ns = namespace(i=-1, ts=0) -%} {%- for t in letture -%}{%- if t > ns.ts -%}{%- ...
     v_ns = J.MANCANTE
     _o = []
@@ -708,21 +772,21 @@ def m0382(c, V):
     return ''.join(_o)
 
 
-def m0383(c, V):
+def m0388(c, V):
     # {{ states('input_text.vmc_master_comandi_in_viaggio').split('|')[0].rstrip('t') | float...
     _o = []
     _o.append(J.testo(J.f_float(J.chiama(J.attributo(J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), 0), 'rstrip'), 't'), (-1))))
     return ''.join(_o)
 
 
-def m0384(c, V):
+def m0389(c, V):
     # {{ states('input_text.vmc_master_comandi_in_viaggio').split('|')[0].endswith('t') }}
     _o = []
     _o.append(J.testo(J.chiama(J.attributo(J.elemento(J.chiama(J.attributo(c.states(c.N('input_text.vmc_master_comandi_in_viaggio')), 'split'), '|'), 0), 'endswith'), 't')))
     return ''.join(_o)
 
 
-def m0385(c, V):
+def m0390(c, V):
     # {%- set ns = namespace(l=[]) -%} {%- for e in states('input_text.vmc_master_comandi_in_...
     v_ns = J.MANCANTE
     _o = []
@@ -736,7 +800,7 @@ def m0385(c, V):
     return ''.join(_o)
 
 
-def m0386(c, V):
+def m0391(c, V):
     # {%- set a = trigger.to_state.state.split(',') if trigger.id == 'lettura' and trigger.to...
     v_a = v_ns = J.MANCANTE
     _o = []
