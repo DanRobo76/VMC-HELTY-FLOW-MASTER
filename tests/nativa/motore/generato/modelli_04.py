@@ -808,11 +808,17 @@ def m0391(c, V):
     v_ns = J.namespace(l=[])
     for v_e_1 in V['in_viaggio']:
         v_nt_1 = V.get('nt', J.MANCANTE)
-        if (((((J.f_length(J.leggi(v_a, 'a')) > 1) and (J.f_int(J.elemento(J.leggi(v_a, 'a'), 1), (-1)) == J.elemento(v_e_1, 0))) and (V['latenza'] >= 0)) and (not V['latenza_su_tasto'])) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) < J.f_round((V['latenza'] - 1), 1))):
+        if (((((J.f_length(J.leggi(v_a, 'a')) > 1) and (J.f_int(J.elemento(J.leggi(v_a, 'a'), 1), (-1)) == J.elemento(v_e_1, 0))) and (V['latenza'] >= 0)) and (not V['latenza_su_tasto'])) and (J.f_round((V['ora'] - J.elemento(v_e_1, 1)), 1) <= J.f_round((V['latenza'] - 1), 1))):
             v_nt_1 = J.namespace(copia=False)
             for v_c_2 in V['in_viaggio']:
+                v_nk_2 = V.get('nk', J.MANCANTE)
                 if (((((((J.elemento(v_c_2, 0) != J.elemento(v_e_1, 0)) and (not J.elemento(v_c_2, 2))) and (J.f_round((J.elemento(v_e_1, 1) - J.elemento(v_c_2, 1)), 1) > 0)) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_c_2, 0)) - J.elemento(v_c_2, 1))) < 0.05)) and (J.f_round((J.elemento(V['letture'], J.elemento(v_c_2, 0)) - J.elemento(v_c_2, 1)), 1) > 0)) and (J.f_round((J.elemento(V['letture'], J.elemento(v_c_2, 0)) - J.elemento(v_c_2, 1)), 1) < J.f_round((V['latenza'] - 1), 1))) and (J.f_round((J.elemento(v_e_1, 1) - J.elemento(V['letture'], J.elemento(v_c_2, 0))), 1) >= 0)):
-                    J.imposta_ns(J.leggi(v_nt_1, 'nt'), 'copia', True)
+                    v_nk_2 = J.namespace(tasto=False)
+                    for v_t_3 in V['in_viaggio']:
+                        if (((((J.elemento(v_t_3, 0) != J.elemento(v_e_1, 0)) and (not J.elemento(v_t_3, 2))) and (J.f_abs((J.elemento(V['comandi'], J.elemento(v_t_3, 0)) - J.elemento(v_t_3, 1))) >= 0.05)) and (J.f_round((J.elemento(v_t_3, 1) - J.elemento(V['letture'], J.elemento(v_c_2, 0))), 1) > 0)) and (J.f_round((J.elemento(v_e_1, 1) - J.elemento(v_t_3, 1)), 1) > 0)):
+                            J.imposta_ns(J.leggi(v_nk_2, 'nk'), 'tasto', True)
+                    if (not J.attributo(J.leggi(v_nk_2, 'nk'), 'tasto')):
+                        J.imposta_ns(J.leggi(v_nt_1, 'nt'), 'copia', True)
             if (not J.attributo(J.leggi(v_nt_1, 'nt'), 'copia')):
                 J.imposta_ns(J.leggi(v_ns, 'ns'), 'l', (J.attributo(J.leggi(v_ns, 'ns'), 'l') + [v_e_1]))
     _o.append(J.testo(J.attributo(J.leggi(v_ns, 'ns'), 'l')))

@@ -41,8 +41,10 @@ async def test_rilievo_arrivo_del_primo_tasto_non_e_una_scelta(hass: HomeAssista
 
 
 @pytest.mark.parametrize(("nome", "eventi", "in_viaggio"), [
-    # letta almeno la latenza meno 1 secondo dopo il tasto: è il suo arrivo, come prima (via anche il tasto 0)
-    ("letta dopo 3 secondi", [*PRIMA, ("lettura", 48.5, 1)], []),
+    # letta più della latenza meno 1 secondo dopo il tasto: è il suo arrivo, come prima (via anche il tasto 0); quattro
+    # scelte Q11 (Q11B-1): letta proprio a 3,0 s (la latenza meno 1 secondo) è troppo presto, come prima di quel tempo;
+    # PRIMA la prova leggeva a 3,0 s (48,5)
+    ("letta dopo 3,1 secondi", [*PRIMA, ("lettura", 48.6, 1)], []),
     # latenza non nota: come prima (QC13 B, il tasto spiega la lettura); tre scelte T2 (r2-C1): il tasto 0 mandato
     # prima e mai letto resta in viaggio in dubbio (prima tolto: il suo arrivo sembrava una scelta dall'App,
     # T|UMID|s3|a6|L3.7|card_u|0|44.0|card_u|1|45.5|press|1|47.1, tests/test_t2_r2_c1_latenza_non_nota.py)

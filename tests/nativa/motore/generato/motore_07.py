@@ -17,17 +17,47 @@ from .motore_01 import (
     k0226, k0230, k0231, k0236, k0237, k0242, k0243, k0244, k0250, k0254,
     k0257, k0260, k0263, k0274, k0287, k0357, k0360, k0362, k0364, k0366,
     k0368, k0370, k0372, k0634, k0635, k0636, k0640, k0642, k0644, k0646,
-    k0648, k0650, k0652, k0768, k0769, k0770, k0771, k0772, k0773, k0774,
-    k0775, k0777, k0778, k0779, k0780, k0781, k0788, k0790, k0791, k0792,
-    k0793, k0794, k0797, k0798, k0799, k0800, k0801, k0802, k0805, k0806,
-    k0807, k0810, k0811, k0812, k0815, k0816, k0817, k0820, k0821, k0822,
-    k0825, k0826, k0827, k0830, k0831, k0832, k0835, k0838, k0839, k0840,
-    k0841, k0842, k0843, k0844, k0845, k0846, k0847, k0848, k0849, k0850,
-    k0851, k0852, k0853, k0854, k0855, k0856, k0857, k0858, k0859, k0860,
-    k0861, k0862, k0863, k0864, k0865, k0866, k0867, k0868, k0869, k0870,
-    k0871, k0872, k0873, k0874, k0875, k0876, k0877, k0878, k0879, k0880,
-    k0881, k0882, k0883, k0884, k0885, k0886, k0887, k0888, k0889,
+    k0648, k0650, k0652, k0763, k0764, k0768, k0769, k0770, k0771, k0772,
+    k0773, k0774, k0775, k0777, k0778, k0779, k0780, k0781, k0788, k0790,
+    k0791, k0792, k0793, k0794, k0797, k0798, k0799, k0800, k0801, k0802,
+    k0805, k0806, k0807, k0810, k0811, k0812, k0815, k0816, k0817, k0820,
+    k0821, k0822, k0825, k0826, k0827, k0830, k0831, k0832, k0835, k0838,
+    k0839, k0840, k0841, k0842, k0843, k0844, k0845, k0846, k0847, k0848,
+    k0849, k0850, k0851, k0852, k0853, k0854, k0855, k0856, k0857, k0858,
+    k0859, k0860, k0861, k0862, k0863, k0864, k0865, k0866, k0867, k0868,
+    k0869, k0870, k0871, k0872, k0873, k0874, k0875, k0876, k0877, k0878,
+    k0879, k0880, k0881, k0882, k0883, k0884, k0885, k0886, k0887, k0888,
+    k0889,
 )
+
+
+async def s1472(r):
+    # automazione Automazione VMC Master > 11 choose 187 > 1 choose 6 > 4 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
+async def s1473(r):
+    # automazione Automazione VMC Master > 11 choose 187 > 1 choose 6 > 6 then
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': Modello(M.m0655)})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': Modello(M.m0656)})
+
+
+async def s1474(r):
+    # automazione Automazione VMC Master > 11 choose 187 > 1 choose 7
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_umidita_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0'), c.N('input_boolean.vmc_master_spia_umidita_velocita_1'), c.N('input_boolean.vmc_master_spia_umidita_velocita_2'), c.N('input_boolean.vmc_master_spia_umidita_velocita_3'), c.N('input_boolean.vmc_master_spia_umidita_velocita_4'), c.N('input_boolean.vmc_master_spia_umidita_velocita_freecooling'), c.N('input_boolean.vmc_master_spia_umidita_velocita_notturna'), c.N('input_boolean.vmc_master_spia_umidita_velocita_iperventilazione')]})
+    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0384)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
+    r.verifica()
+    if r.prova((k0763, )):
+        await r.sotto(s1475)
+    r.verifica()
+    await r.ripeti_finche(s1476, (k0372, ))
+    r.verifica()
+    if r.prova((k0764, )):
+        await r.sotto(s1478)
 
 
 async def s1475(r):

@@ -51,9 +51,11 @@ async def test_rilievo_q9a3_tasto_letto_tardi_non_allunga_il_tempo(hass: HomeAss
 
 
 async def test_controllo_q9a3_tasto_letto_prima_accorcia_il_tempo(hass: HomeAssistant, freezer) -> None:
-    """Tasto 3 letto 3,0 s dopo l'invio: il tempo diventa 3,0, come prima."""
-    dopo = _sequenza(hass, freezer, [*NOTO, ("lettura", 10.0, 3)])
-    assert dopo[-1][IN_VIAGGIO].split("|")[0] == "3.0"
+    """Tasto 3 letto 3,5 s dopo l'invio: il tempo diventa 3,5, come prima. Quattro scelte Q11 (Q11B-1): letto proprio
+    3,0 s dopo (il tempo noto meno 1 secondo) e' troppo presto per essere il suo arrivo e il tempo resta 4,0; PRIMA la
+    prova leggeva a 3,0 s e il tempo diventava 3,0."""
+    dopo = _sequenza(hass, freezer, [*NOTO, ("lettura", 10.5, 3)])
+    assert dopo[-1][IN_VIAGGIO].split("|")[0] == "3.5"
 
 
 # Q9A-4: latenza non nota; Velocita' 0 dall'App, tasto 0 a 9,4, riavvio 1 a 10,0, Notturna dall'App letta a 11,0,
