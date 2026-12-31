@@ -258,6 +258,11 @@ def letture_press(caso, F, t_c, c):
         # viaggio per Home Assistant, che puo' prendere la lettura per il suo arrivo. PRIMA solo con il tempo di risposta
         # della VMC non noto (_tasti_in_viaggio)
         tasti_viaggio = tasti_viaggio | {c}
+    if t_vis is not None and _tasto_ripetuto_in_viaggio(F, t_vis, c):
+        # Quattro scelte Q12 (Q12A-2, regola del giro 12): il tasto ripetuto della sua velocita', con il tempo misurato
+        # sul tasto di prima che il Registro conosce senza la «t», e' ancora in viaggio per il Registro anche se la VMC
+        # l'ha gia' eseguito senza cambiare nulla: Home Assistant puo' prendere la lettura per il suo arrivo. PRIMA no
+        tasti_viaggio = tasti_viaggio | {c}
     if t_vis is not None and _tasti_in_dubbio_in_viaggio(F, t_vis, c):
         # Quattro scelte Q7 (Q8A-1, regola del giro 12): un tasto della sua velocita' mandato con la VMC gia' a quella
         # velocita' (in dubbio) e mai letto e' ancora in viaggio per il Registro anche con il tempo di risposta noto, che
@@ -483,6 +488,63 @@ def _tasti_in_dubbio_in_viaggio(F, t_vis, c):
             continue
         if eta >= lam + 1.0 - EPS and (any(tt < tr < t_vis - 1e-9 and tr - tt >= lam - EPS for tr, x in F.raw)
                                        or any(tt + lam + 1.0 - EPS <= x < t_vis - EPS for x in F.letture_veloci())):
+            continue
+        out.append(tt)
+    return out
+
+
+def _tasto_ripetuto_in_viaggio(F, t_vis, c):
+    """Quattro scelte Q12 (Q12A-2, giro Q12a, regola del giro 12 con i due id, estensione di QC13 B come Q11A-5 e
+    Q8A-1): istanti dei tasti della finestra Telecomando della velocita' c mandati dopo un altro tasto della stessa
+    velocita' e prima della lettura del suo arrivo (tasti ripetuti), con il tempo di risposta misurato su quella lettura
+    che il Registro Comandi e Scelte conosce senza la «t» (_latenza_tasto_ripetuto: l'ultima scelta e' il tasto
+    ripetuto), che il Registro tiene ancora in viaggio alla lettura t_vis (variabili «in_viaggio» e «spiegata»): la
+    velocita' c non e' piu' letta dopo quella lettura, t_vis e' piu' di quel tempo meno 1 secondo dopo l'invio (non
+    troppo presto, Q11B-1 del Registro) e meno di quel tempo piu' 1 secondo, e nessun'altra velocita' e' letta almeno
+    quel tempo dopo l'invio (regola R3). Prima della lettura che misura il tempo non ci sono le letture ogni secondo
+    (nessun comando dell'automazione nei 7 secondi prima, fino alla lettura nell'istante del comando): il tempo misurato
+    puo' essere piu' lungo del vero di piu' di 1 secondo, e la VMC puo' aver gia' eseguito il tasto ripetuto con la
+    VMC gia' alla sua velocita' (senza cambiare nulla, non letto). Una scelta dall'App della velocita' c letta a t_vis
+    puo' allora essere presa per il suo arrivo (si perde, resta la scelta di prima; Foglio 25-12 A27 N.B. «... O LA
+    STESSA VELOCITA' DI UN COMANDO DELL'AUTOMAZIONE O DI UN TASTO DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO»,
+    QC13 = B). Le due letture uguali (stesse letture 28.0:1 28.95:2 30.0:1, stessi comandi 23.0:1 25.1:1 tasti e
+    28.0:0, stessi trigger fino a dopo la decisione, 30,0; poi 32.0:0 contro 33.0:0):
+    X|PDR|s0|a2|L3.5|card_u|1|23.0|card_u|1|25.1|press|2|28.9|press|1|29.5 (tasto 1 ripetuto eseguito a 28,6 con la VMC
+    gia' a 1, Velocita' 2 e 1 dall'App vere: atteso prima solo [1]) e
+    X|PDR|s0|a2|L4.8|card_u|1|23.0|card_u|1|25.1|press|2|28.7 (tasto 1 ripetuto eseguito a 29,9 dopo la Velocita' 2
+    dall'App e letto a 30,0: atteso [2]): valgono le due. Con le letture ogni secondo prima della lettura che misura il
+    tempo il tempo vero e' al piu' 1 secondo piu' corto e il gemello che esegue il tasto ripetuto dopo la scelta non ha
+    le stesse letture (X|CONG|s3|a2|L3.5|card_u|1|7.0|card_u|1|9.1|press|2|12.9|press|1|13.5 resta con il solo 1). Non
+    con la scelta dall'App di un'altra velocita' letta nell'ultimo secondo prima di quel tempo dall'invio del tasto
+    ripetuto, anche proprio a quel tempo meno 1 secondo: per il Registro (parte A della regola Q9U-1 con Q12A-1) la VMC
+    puo' averlo gia' eseguito e nascosto, e la lettura e' una scelta, come vuole il gemello con la scelta vera
+    (X|PDR|s0|a2|L4.0|card_u|1|23.0|card_u|1|24.9|press|2|28.9|press|1|29.5 resta con il solo 1: con la coppia di
+    Q11A-5 la velocita' 1 e' in comune, e la da' il codice)."""
+    lam = _latenza_tasto_ripetuto(F, t_vis)
+    if lam is None:
+        return []
+    ks = [k for k, _v, s in F.cmd if s == 'ha']
+    out = []
+    for tt, v, src in F.cmd:
+        if src != 'user' or v != c or tt > t_vis - EPS:
+            continue
+        tr = F.lettura(tt + 1e-3, c, fino=t_vis - 1e-3)
+        if tr is None or any(tr + 1e-9 < x < t_vis - 1e-9 and y == c for x, y in F.raw):
+            continue
+        if not any(s0 == 'user' and v0 == c and t0 < tt - EPS and abs(tr - t0 - lam) <= EPS for t0, v0, s0 in F.cmd):
+            continue
+        if any(0.0 <= tr - 1.0 - k <= 6.0 + 0.06 for k in ks):
+            continue
+        if not (lam - 1.0 + 0.1 - EPS <= t_vis - tt < lam + 1.0 - EPS):
+            continue
+        if any(tt + lam - EPS <= x < t_vis - 1e-9 and y != c for x, y in F.raw):
+            continue
+        if any(tt < x < t_vis - 1e-9 and y != c and x - tt - 0.05 >= lam - 1.0 - EPS and x - tt + 0.05 < lam - EPS
+               and any(abs(t_y - x) < 1.15 and t_y <= x + EPS and F.lettura(t_y, y) == x for t_y, y, _old in F.tasti)
+               for x, y in F.raw):
+            # la scelta dall'App di un'altra velocita' letta nell'ultimo secondo prima di quel tempo dall'invio, anche
+            # proprio a quel tempo meno 1 secondo (parte A della regola Q9U-1 con Q12A-1 del Registro): per il Registro
+            # la VMC ha gia' eseguito il tasto ripetuto, nascosto da quella scelta, e la lettura e' una scelta
             continue
         out.append(tt)
     return out
