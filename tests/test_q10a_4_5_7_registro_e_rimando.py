@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import time
 
+import pytest
 from homeassistant.core import HomeAssistant
 
 from .test_v10312_rimando import _rendi, _rimando, _Stato
@@ -161,12 +162,18 @@ def _attesa_finita(hass: HomeAssistant, letta_da: float) -> bool:
     return _rendi(hass, attesa["repeat"]["until"][0]["value_template"], valori).strip() == "True"
 
 
+# Quattro scelte Q10 (unione del giro Q10): le due prove dell'attesa del Rimando mettono gli stati con l'ora di
+# adesso (time.time()) e rendono subito dopo una condizione con now() (gli 8 s dall'invio del tasto, mandato 6,9 s
+# prima): con il tempo fermo (tests/conftest.py, ora_ferma, regola dell'unione Q9U) non dipendono più dalla velocità
+# della macchina. PRIMA senza: con now() 2 s avanti (macchina lenta finta, LENTA_ORA=2) il controllo falliva.
+@pytest.mark.usefixtures("ora_ferma")
 async def test_rilievo_q10a7_tasto_letto_nello_stesso_decimo_dopo_la_scelta(hass: HomeAssistant) -> None:
     """La Velocità 1 del tasto letta 0,05 s dopo la scelta: il tasto è arrivato, l'attesa finisce (sulla base si
     aspettavano 8 s dall'invio del tasto: 6,9 s)."""
     assert _attesa_finita(hass, -4.95)
 
 
+@pytest.mark.usefixtures("ora_ferma")
 async def test_controllo_q10a7_tasto_letto_prima_della_scelta(hass: HomeAssistant) -> None:
     """La Velocità 1 letta 0,05 s prima della scelta non è l'arrivo del tasto: si aspetta (come prima)."""
     assert not _attesa_finita(hass, -5.05)
