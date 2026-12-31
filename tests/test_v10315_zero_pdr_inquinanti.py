@@ -173,10 +173,15 @@ async def test_qp_modello_del_ripristino_uguale_nel_motore_nativo(hass: HomeAssi
 # ------------------------------------------------------------------------------------------------ G1
 def _vmc_ferma_con_pdr_della_velocita_1(adesso: float) -> dict[str, str]:
     """Lim. Δ PdR partito da Velocità 1 (memoria 1), Inquinanti arrivati durante l'allerta (la VMC era tornata a
-    Velocità 1, memoria Inquinanti spenta), poi Velocità 0 scelta: la VMC legge Velocità 0 da 8 s."""
+    Velocità 1, memoria Inquinanti spenta), poi Velocità 0 scelta: la VMC legge Velocità 0 da 8 s.
+
+    Quattro scelte Q11 (Q11A-2): anche le ultime letture della descrizione (Velocità 1 letta dopo il comando 1 delle
+    -20 s, Velocità 0 letta 8 s fa). PRIMA le ultime letture erano vuote, cioè la VMC mai letta. Con Q11A-2 il riavvio
+    di una Velocità 0 mai letta dopo il comando 1 si conta dal tasto 0: 8 s più il tempo della VMC."""
     return {**_comuni("Velocità 0"), SPIA_CO2: "on", "input_boolean.vmc_master_spia_velocita_1_un_solo_avvio": "on",
             "sensor.vmc_master_alert_monitoraggio_co2": "Allerta",
-            SCELTA: f"00000|{round(adesso - 9, 1)}|scheda", ULTIMI: _letture(v0=adesso - 40, v1=adesso - 20)}
+            SCELTA: f"00000|{round(adesso - 9, 1)}|scheda", ULTIMI: _letture(v0=adesso - 40, v1=adesso - 20),
+            "input_text.vmc_master_ultime_letture_velocita": _letture(v0=adesso - 8, v1=adesso - 19)}
 
 
 async def test_g1_riavvio_con_il_pdr_della_velocita_1_a_fine_inquinanti_velocita_0(hass: HomeAssistant) -> None:
