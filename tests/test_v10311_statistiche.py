@@ -37,7 +37,7 @@ import pytest
 from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.recorder import Recorder, get_instance
 from homeassistant.components.recorder.statistics import statistics_during_period
-from homeassistant.core import Context, HomeAssistant
+from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.setup import async_setup_component
 
 import custom_components.vmc_master  # noqa: F401  # prima delle fixture (vedi conftest)
@@ -245,12 +245,16 @@ async def test_package_totale_a_zero_in_un_cambio(
     )
     await hass.async_block_till_done()
     stati: list[str] = []
+    # @callback: i cambi nell'ordine del bus (una funzione normale girerebbe in un thread
+    # dell'esecutore, un cambio per thread, in ordine qualsiasi)
     hass.bus.async_listen(
         "state_changed",
-        lambda e: (
-            stati.append(e.data["new_state"].state)
-            if e.data["entity_id"] == TOTALE
-            else None
+        callback(
+            lambda e: (
+                stati.append(e.data["new_state"].state)
+                if e.data["entity_id"] == TOTALE
+                else None
+            )
         ),
     )
 

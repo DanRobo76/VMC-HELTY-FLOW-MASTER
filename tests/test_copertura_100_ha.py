@@ -19,7 +19,7 @@ import pytest
 from homeassistant import config_entries
 from homeassistant.components import persistent_notification
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import (
     EVENT_DATA_ENTRY_FLOW_PROGRESS_UPDATE,
     FlowResultType,
@@ -369,8 +369,8 @@ async def test_elimina_dalla_rete_con_la_voce_gia_eliminata(hass: HomeAssistant)
     voce = await _voce_sala(hass)
     risultato = await _apri_elimina(hass, voce)
     avanzamenti: list[float] = []
-    hass.bus.async_listen(
-        EVENT_DATA_ENTRY_FLOW_PROGRESS_UPDATE, lambda evento: avanzamenti.append(evento.data["progress"])
+    hass.bus.async_listen(  # @callback: nel ciclo, non in un thread dell'esecutore
+        EVENT_DATA_ENTRY_FLOW_PROGRESS_UPDATE, callback(lambda evento: avanzamenti.append(evento.data["progress"]))
     )
     via = threading.Event()
 

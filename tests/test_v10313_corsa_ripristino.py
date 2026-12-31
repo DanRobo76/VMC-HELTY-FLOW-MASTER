@@ -33,7 +33,7 @@ from datetime import timedelta
 from typing import Any
 
 import pytest
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
@@ -100,6 +100,9 @@ async def _corsa(hass: HomeAssistant, freezer, ordine: str, memoria: bool = True
     coda: list[int] = []
     resta = {"ripristino": ordine in ("dopo", "prima")}
 
+    # @callback: nel ciclo all'istante del timer (una funzione normale girerebbe in un thread
+    # dell'esecutore, che scriverebbe gli stati fuori dal ciclo e in un ordine qualsiasi)
+    @callback
     def esegui(_ora_vmc: Any) -> None:     # la VMC esegue i comandi nell'ordine in cui arrivano
         v = coda.pop(0)
         hass.states.async_set(GREZZA, _ventola(v))

@@ -46,7 +46,7 @@ from unittest.mock import patch
 
 import pytest
 import yaml
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import event as ha_event
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
@@ -271,6 +271,9 @@ async def test_il_secondo_delle_00_00_00_va_al_giorno_che_finisce(
     await _avvia(hass, freezer, us_orario, us_secondo, _roma(3, 23, 59, 30))
     valori: dict[str, list[tuple[str, str]]] = {TOT_N: [], TOT_P: []}
 
+    # @callback: ora e ordine di quando il bus consegna il cambio (una funzione normale
+    # girerebbe dopo, in un thread dell'esecutore, con l'ora di quel momento)
+    @callback
     def annota(evento: Any) -> None:
         entita = evento.data["entity_id"]
         if entita in valori and evento.data["new_state"] is not None:
@@ -313,6 +316,9 @@ async def test_cambio_di_velocita_nel_secondo_delle_00_00_00(
     await _avvia(hass, freezer, us_orario, us_secondo, _roma(3, 23, 59, 30))
     valori: dict[str, list[tuple[str, str]]] = {TOT_N: [], TOT_P: []}
 
+    # @callback: ora e ordine di quando il bus consegna il cambio (una funzione normale
+    # girerebbe dopo, in un thread dell'esecutore, con l'ora di quel momento)
+    @callback
     def annota(evento: Any) -> None:
         entita = evento.data["entity_id"]
         if entita in valori and evento.data["new_state"] is not None:

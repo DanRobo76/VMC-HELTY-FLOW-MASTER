@@ -152,7 +152,9 @@ async def _giro(hass: HomeAssistant, freezer, ripeti: dict, conferma: float | No
     hass.services.async_register("homeassistant", "update_entity", nulla)
     for servizio in ("turn_on", "turn_off"):
         hass.services.async_register("input_boolean", servizio, nulla)
-    hass.bus.async_listen(FINE, lambda _evento: fine.append(dt_util.utcnow().timestamp()))
+    # @callback: l'ora di quando il bus consegna l'evento, non di quando un thread dell'esecutore
+    # farebbe girare una funzione normale
+    hass.bus.async_listen(FINE, callback(lambda _evento: fine.append(dt_util.utcnow().timestamp())))
     freezer.move_to("2026-12-15 10:00:00+00:00")
     hass.states.async_set(BLACK_OUT, "off")
     hass.states.async_set(GREZZA, "00002")

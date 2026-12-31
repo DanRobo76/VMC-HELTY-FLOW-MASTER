@@ -45,7 +45,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from homeassistant.core import Event, HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
 from tests.test_v10312_rimando import (
@@ -239,6 +239,7 @@ async def test_decisione_nuova_resta_con_le_ripetizioni_del_suo_ciclo(hass: Home
     chiamati = await _prepara_rimando(hass, "delta")
     valori: list[str] = []
 
+    @callback  # nel ciclo, non in un thread dell'esecutore
     def annota(evento: Event) -> None:
         if evento.data["entity_id"] == SCELTA and evento.data["new_state"] is not None:
             valori.append(evento.data["new_state"].state)

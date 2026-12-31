@@ -37,7 +37,7 @@ from homeassistant.components.persistent_notification import (
 )
 from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.const import EVENT_STATE_CHANGED
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
@@ -171,6 +171,9 @@ async def test_r1_status_vmc_non_passa_on_line_scaricando(
             assert hass.states.get(STATUS_VMC).state == "OFF-Line"
             visti: list[str] = []
 
+            # @callback: nel ciclo, quando il bus consegna il cambio; una funzione normale
+            # girerebbe in un thread dell'esecutore e i cambi arriverebbero in ordine qualsiasi
+            @callback
             def _annota(evento) -> None:
                 if evento.data["entity_id"] == STATUS_VMC and evento.data["new_state"]:
                     visti.append(evento.data["new_state"].state)
