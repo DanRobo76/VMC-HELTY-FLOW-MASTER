@@ -457,7 +457,9 @@ description: >-
   scelta dall'App Air Guard o dal telecomando della VMC uguale a quella di un
   comando dell'automazione mandato prima di un'altra scelta dall'App può essere
   presa per l'arrivo di quel comando: può restare la scelta o essere rimandata
-  la scelta di prima.
+  la scelta di prima. Non c'è un limite alle velocità scelte di seguito dalla
+  finestra Telecomando, dall'App Air Guard o dal telecomando della VMC: vale
+  sempre l'ultima scelta, con le regole sopra.
 
 
   CAMBIO DI VELOCITÀ DURANTE UN'ALLERTA (comportamento misurato):
