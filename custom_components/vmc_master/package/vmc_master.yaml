@@ -36654,7 +36654,10 @@ automation:
       prima dell'ultima scelta, con la VMC letta prima alla velocità dell'ultima scelta non ancora memorizzata
       dall'allerta, l'ultima scelta diventa subito la velocità memorizzata: la lettura può essere l'arrivo del tasto, che
       cancella la scelta, o una scelta dall'App della velocità dell'allerta, che non cambia nulla, e in tutti e due i casi
-      a fine allerta torna l'ultima scelta. Serve all'Automazione VMC Master, che allo
+      a fine allerta torna l'ultima scelta.
+      Non c'è un limite al numero di velocità scelte di seguito dalla finestra Telecomando, dall'App Air Guard o dal
+      telecomando della VMC: vale sempre l'ultima scelta, con le regole sopra [Foglio Logiche A27 N.B.].
+      Serve all'Automazione VMC Master, che allo
       scadere di un'attesa aspetta che la VMC esegua un comando ancora in viaggio, e al Rimando della Scelta. È separata
       dall'Automazione VMC Master per non accodarle un evento (mode: queued) a ogni comando.
     mode: queued
@@ -37232,6 +37235,8 @@ automation:
       comando della Velocità 0 di fine Fascia, anche letta proprio all'uscita, o segnata per un'allerta che non l'ha
       ancora memorizzata): l'uscita dalla Fascia la annulla («CODICE|ORA|FONTE|calendario»), la VMC si arresta e a fine
       Congelamento, Δ Temp. o Lim. Δ Punto di Rugiada decide il Calendario (QE4 = A, QE6 = A).
+      Non c'è un limite al numero di velocità scelte di seguito dalla finestra Telecomando, dall'App Air Guard o dal
+      telecomando della VMC: vale sempre l'ultima scelta, con le regole sopra [Foglio Logiche A27 N.B.].
       I tempi dell'automazione non cambiano.
     mode: restart
     triggers:

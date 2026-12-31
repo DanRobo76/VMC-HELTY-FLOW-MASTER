@@ -396,6 +396,20 @@ def _intestazione(testo: str) -> list[str]:
     return righe[: next(i for i, r in enumerate(righe) if not r.startswith("#"))]
 
 
+def test_nota_a27_scelte_di_seguito(traduzione) -> None:
+    """Nota A27 del Foglio Logiche del 31-12-2026 (approvata da Vuby il 28-12-2026, solo la prima
+    frase il 29-12-2026): la voce 17 della scheda tradotta la ha come la scheda di oggi, una volta,
+    in fondo al cambio manuale (stesso testo: nessuna parola da tradurre)."""
+    nota = (
+        "Non c'è un limite alle velocità scelte di seguito dalla finestra Telecomando, dall'App Air "
+        "Guard o dal telecomando della VMC: vale sempre l'ultima scelta, con le regole sopra."
+    )
+    fine = f"può restare la scelta o essere rimandata la scelta di prima. {nota}<br>"
+    for testo in (scheda_master(), traduzione.testo):
+        assert testo.count(nota) == 1
+        assert testo.count(fine) == 1
+
+
 def test_link_al_repository_nuovo(traduzione) -> None:
     """Nel file della scheda tradotta, commenti compresi, ogni link al repository
     dell'integrazione va a VMC-HELTY-FLOW-MASTER (il proprietario rinomina

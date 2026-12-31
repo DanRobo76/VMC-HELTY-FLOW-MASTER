@@ -36,6 +36,14 @@ QC10 = ("una Velocità 0 scelta di nuovo con la VMC già ferma, prima del riavvi
         "dalla prima Velocità 0")
 QC12 = ("scegliere Velocità 1 con la VMC già a Velocità 1 per una Velocità 1 cambiata scelta poco prima non cambia "
         "nulla: quella viene memorizzata lo stesso e mantenuta anche a fine allerta")
+# nota A27 (Foglio «Versione del 31-12-2026», approvata da Vuby il 28-12-2026, solo la prima frase il 29-12-2026)
+NOTA_A27 = ("Non c'è un limite alle velocità scelte di seguito dalla finestra Telecomando, dall'App Air Guard o dal "
+            "telecomando della VMC: vale sempre l'ultima scelta, con le regole sopra.")
+NOTA_A27_EN = ("There is no limit to the number of speeds chosen in a row from the Telecomando window, the Air Guard App "
+               "or the unit's own remote: the last choice always counts, following the rules above.")
+NOTA_A27_DESCRIZIONI = ("Non c'è un limite al numero di velocità scelte di seguito dalla finestra Telecomando, dall'App "
+                        "Air Guard o dal telecomando della VMC: vale sempre l'ultima scelta, con le regole sopra "
+                        "[Foglio Logiche A27 N.B.].")
 VIETATE = ("vmc_master", "master", "input_", "sensor.", "999.999", "clona")
 
 
@@ -263,6 +271,9 @@ FRASI_17 = [
     ("Home Assistant non può sapere quale è venuta prima. Una Velocità scelta dall'App Air Guard o dal telecomando "
      "della VMC uguale a quella di un comando dell'automazione mandato prima di un'altra scelta dall'App può essere "
      "presa per l'arrivo di quel comando: può restare la scelta o essere rimandata la scelta di prima.", 1),
+    # nota A27 (Foglio del 31-12-2026): in fondo al cambio manuale, dopo le regole delle scelte
+    (f"può restare la scelta o essere rimandata la scelta di prima. {NOTA_A27}", 1),
+    (NOTA_A27, 1),
     # b35 C3-3: interruttore spento nei primi secondi dell'allerta
     ("- se in quel momento la sua funzione sta comandando la VMC (allerta in corso, anche appena iniziata, o Velocità "
      "impostata da quell'allerta), la VMC si ferma subito (Velocità 0, in 0 Secondi)", 1),
@@ -505,6 +516,32 @@ def test_descrizione_del_countdown_attese() -> None:
     assert ("per il ritorno della corrente durante una Fascia del Calendario il timer parte quando la VMC è di nuovo "
             "ON-Line con la velocità leggibile e solo se valgono anche le condizioni del ramo dell'automazione") in testo
     assert "vmc_master" not in testo and " master" not in testo
+
+
+# ------------------------------------------------------------------------------------------- nota A27
+def test_nota_a27_nelle_descrizioni_del_registro_e_del_rimando() -> None:
+    """Nota A27 del Foglio del 31-12-2026: una frase nelle descrizioni del Registro Comandi e Scelte e del Rimando della
+    Scelta (con la citazione del Foglio), solo la prima frase approvata (niente «25 secondi», niente «di nuovo la
+    prima»), senza entity_id né IP."""
+    descrizioni = {a["id"]: _norm(a["description"]) for a in _pacchetto()["automation"]}
+    for nome in ("vmc_master_registro_comandi_e_scelte", "vmc_master_rimando_della_scelta"):
+        assert descrizioni[nome].count(NOTA_A27_DESCRIZIONI) == 1, nome
+    assert sum(d.count("velocità scelte di seguito") for d in descrizioni.values()) == 2
+    assert descrizioni["vmc_master_rimando_della_scelta"].endswith(
+        f"{NOTA_A27_DESCRIZIONI} I tempi dell'automazione non cambiano.")
+    assert (f"a fine allerta torna l'ultima scelta. {NOTA_A27_DESCRIZIONI} Serve all'Automazione VMC Master"
+            in descrizioni["vmc_master_registro_comandi_e_scelte"])
+    for testo in (_descrizione(), _voce_17(), *descrizioni.values()):
+        assert "di nuovo la prima" not in testo and "25 secondi" not in testo.lower()
+
+
+@pytest.mark.parametrize("nome", ["README.md", ".github/README.md"])
+def test_readme_nota_a27(nome: str) -> None:
+    """Nota A27 del Foglio del 31-12-2026, IT ed EN, una volta, nella Nota sotto le regole delle scelte."""
+    testo = (RADICE / nome).read_text(encoding="utf-8")
+    assert testo.count(f"che Home Assistant vede subito. {NOTA_A27}</sub>") == 1
+    assert testo.count(f"which Home Assistant sees at once. {NOTA_A27_EN}</sub>") == 1
+    assert testo.count("scelte di seguito") == 1 and testo.count("in a row") == 1
 
 
 # ------------------------------------------------------------------------------------------------- README
