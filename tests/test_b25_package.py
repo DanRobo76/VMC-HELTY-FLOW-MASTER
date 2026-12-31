@@ -246,7 +246,9 @@ def test_memoria_velocita_0_mantenuta_dell_umidita():
     # scelta prima (la Velocità 0 mantenuta nel segno «partita in moto», come in «umidita_partita_in_moto»)
     # quattro scelte Q7 (Q7B-4): +1, la Velocità 0 mantenuta (spenta adesso dal ripristino) nella condizione della
     # velocità di avvio letta a fine Umidità con l'Umidità partita in moto
-    assert testo.count(SPIA_U0_MANTENUTA) == 92
+    # quattro scelte Q10 (Q10U-6): +2, la copia gemella della condizione del ciclo della rilettura allo scadere nella
+    # variabile «qc5_secondi_al_giro» (i secondi del giro, non oltre 12 dall'invio); PRIMA 92
+    assert testo.count(SPIA_U0_MANTENUTA) == 94
 
 
 def test_memoria_velocita_0_mantenuta_nel_package_e_nella_scheda():

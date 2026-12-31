@@ -250,18 +250,23 @@ async def test_regola_velocita_allo_scadere_ripristino_confermato_scelta_dopo(ha
 
 def test_rilievo_forma_nel_package() -> None:
     """La regola nuova sta nei due modelli della rilettura che guardano il comando «non ancora letto» (il ciclo e la
-    velocità allo scadere), con la stessa forma; nessun'altra copia."""
+    velocità allo scadere), con la stessa forma, e nella copia gemella del ciclo che dà i secondi del giro
+    («qc5_secondi_al_giro», quattro scelte Q10, Q10U-6); nessun'altra copia."""
     testo = (PKG / "vmc_master_automazione.txt").read_text(encoding="utf-8")
-    assert testo.count("{%- set eseguito_senza_cambio = ns.i >= 0 and not nv.in_viaggio") == 2
+    # quattro scelte Q10 (Q10U-6): 3, anche la copia gemella della condizione del ciclo nella variabile
+    # «qc5_secondi_al_giro» (stesso comando o tasto aspettato, stesso ns.ts); PRIMA 2
+    assert testo.count("{%- set eseguito_senza_cambio = ns.i >= 0 and not nv.in_viaggio") == 3
     # 10.3.15 giro 21 (g21-r2): «non ancora letto» anche con il comando ancora in viaggio (non in dubbio) e la sua
     # velocità letta dopo l'invio per l'arrivo di un comando uguale di prima, nei due modelli
     assert testo.count("and (r[ns.i] < ns.ts or nv.non_in_dubbio and r[ns.i] - ns.ts >= 0.05) and not eseguito_senza_cambio") == 2
-    assert testo.count("as_timestamp(states.input_text.vmc_master_comandi_in_viaggio.last_changed, 0) > ns.ts + 0.05") == 2
+    # quattro scelte Q10 (Q10U-6): 3, anche nella copia gemella «qc5_secondi_al_giro»; PRIMA 2
+    assert testo.count("as_timestamp(states.input_text.vmc_master_comandi_in_viaggio.last_changed, 0) > ns.ts + 0.05") == 3
     assert "and ns.ts < r[letta | int] < qc5_ora_dello_scadere | float(0) -%}" in _variabile("qc5_velocita_allo_scadere")
     assert "and ns.ts < r[letta | int] -%}" in _rilettura()
     assert "not eseguito_senza_cambio and not ripristino_confermato" in _rilettura()
-    assert testo.count("{%- set ripristino_confermato = ns.i >= 0") == 2
-    assert testo.count("and -0.05 <= spente - ns.ts <= 4.15 and nr.prima > 0 and r[ns.i] == nr.prima and not nr.altra") == 2
+    # quattro scelte Q10 (Q10U-6): 3, anche nella copia gemella «qc5_secondi_al_giro»; PRIMA 2
+    assert testo.count("{%- set ripristino_confermato = ns.i >= 0") == 3
+    assert testo.count("and -0.05 <= spente - ns.ts <= 4.15 and nr.prima > 0 and r[ns.i] == nr.prima and not nr.altra") == 3
 
 
 def test_rilievo_testo_dei_passi() -> None:

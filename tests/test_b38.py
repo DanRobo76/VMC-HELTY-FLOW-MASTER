@@ -121,7 +121,11 @@ def test_rilettura_prima_della_guardia_per_tutte_le_attese() -> None:
     # la rilettura solo senza una lettura nuova; PRIMA un ritardo fisso di 2 s e la rilettura
     assert "qc5_codice_al_giro" in ciclo["sequence"][0]["variables"]
     assert "qc5_codice_al_giro" in ciclo["sequence"][1]["wait_template"]
-    assert ciclo["sequence"][1]["timeout"]["seconds"] == 2 and ciclo["sequence"][1]["continue_on_timeout"] is True
+    # quattro scelte Q10 (Q10U-6): l'attesa del giro dura al più 2 s e non oltre 12 s dall'invio del comando o del tasto
+    # aspettato (variabile «qc5_secondi_al_giro», tests/test_q10u_6_attesa_non_oltre_12_secondi.py); PRIMA 2 s fissi
+    # (timeout {"seconds": 2})
+    assert "qc5_secondi_al_giro" in ciclo["sequence"][0]["variables"]
+    assert ciclo["sequence"][1]["timeout"] == "{{ qc5_secondi_al_giro }}" and ciclo["sequence"][1]["continue_on_timeout"] is True
     assert ciclo["sequence"][2]["if"][0]["value_template"] == "{{ not wait.completed }}"
     assert ciclo["sequence"][2]["then"][0]["action"] == "homeassistant.update_entity"
     assert "sensor.vmc_master_status_ventola_memorizzata" in passi[3]["wait_template"]

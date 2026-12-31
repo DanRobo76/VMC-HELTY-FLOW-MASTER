@@ -38,7 +38,9 @@ def test_qc5_in_un_posto() -> None:
     # quattro scelte Q2 (D2): il tasto dopo lo scadere non si aspetta con ogni velocità (prima solo con quella che
     # l'allerta impone, «scelta[0] in codici_imposti»)
     assert testo.count("scelta[0] in codici_imposti") == 0
-    assert testo.count("set tasto_dopo_lo_scadere = ora_scadere > 0 and ") == 1
+    # quattro scelte Q10 (Q10U-6): 2, la condizione del ciclo della rilettura allo scadere e la sua copia gemella nella
+    # variabile «qc5_secondi_al_giro» (i secondi del giro, non oltre 12 dall'invio); PRIMA 1
+    assert testo.count("set tasto_dopo_lo_scadere = ora_scadere > 0 and ") == 2
 
 
 @pytest.mark.parametrize(("nome", "evento", "letta", "prima", "dopo", "qc5", "atteso"), [
