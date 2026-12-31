@@ -8212,7 +8212,7 @@ actions:
           entity_id: sensor.vmc_master_status_ventola
         continue_on_error: true
       - variables:
-          qc5_velocita_allo_scadere: >-                                         # QUATTRO SCELTE Q5 (Q5A-9): IL TASTO E' GIA' SUPERATO (tasto_gia_superato) SOLO CON LA VMC RILETTA ALMENO IL TEMPO NOTO PIU' 1 SECONDO DOPO IL TASTO, COME LA REGOLA S4-2 DEL REGISTRO (IL TEMPO NOTO PUO' ESSERE MISURATO TROPPO CORTO SU UNA SCELTA DALL'APP UGUALE A UN COMANDO IN VIAGGIO, A27 N.B.); PRIMA BASTAVA IL TEMPO NOTO; TRE SCELTE T3 (S4-1): COME NELLA RILETTURA, NON IL TASTO MAI LETTO MANDATO DA ALMENO IL TEMPO NOTO DELLA VMC PIU' 1 SECONDO, E DA ALMENO 8 SECONDI, CON LA VMC RILETTA A UN'ALTRA VELOCITA' ALMENO QUEL TEMPO DOPO L'INVIO (tasto_gia_superato): VALE LA VELOCITA' LETTA; PRIMA IL TASTO FINO A 12 SECONDI DALL'INVIO; 10.3.15 GIRO 17: UN COMANDO GIA' TOLTO DAL VIAGGIO DAL REGISTRO (ESEGUITO SENZA CAMBIARE LA VELOCITA' LETTA) CON LA SCELTA LETTA PRIMA DELLO SCADERE NON E' PIU' LA VELOCITA' ALLO SCADERE, COME IL COMANDO DEL RIPRISTINO DEL BLACK-OUT CONFERMATO DALLA VMC; 10.3.15 GIRO 12 (QC5 A): VELOCITA' ALLO SCADERE DELL'ATTESA DELL'AVVIO (ULTIMO COMANDO O TASTO MANDATO FINO ALLO SCADERE E ANCORA IN VIAGGIO, ALTRIMENTI LA VELOCITA' LETTA): CON UNA SCELTA FATTA DOPO LO SCADERE L'EVENTO DECIDE CON QUESTA, NON CON LA LETTURA DOPO LA SCELTA ('' = ALTRI EVENTI O «qc5» = 'B'); 10.3.15 GIRO 22 (G21-R2 §6 PUNTO 2, STRADA A, COME IL CICLO QUI SOTTO): SOLO CON LA VELOCITA' LETTA ALMENO UN DECIMO DI SECONDO DOPO L'INVIO; 10.3.15 GIRO 21 (R2 DI G20-V, GEMELLA DEL CICLO QUI SOTTO): ANCHE L'ULTIMO COMANDO CHE IL REGISTRO TIENE ANCORA IN VIAGGIO (NON IN DUBBIO) CON LA SUA VELOCITA' GIA' LETTA DOPO L'INVIO PER L'ARRIVO DI UN COMANDO UGUALE MANDATO PRIMA E' LA VELOCITA' ALLO SCADERE
+          qc5_velocita_allo_scadere: >-                                         # QUATTRO SCELTE Q11 (Q11B-4): CON IL TASTO VELOCITA' 0 DELLA FINESTRA TELECOMANDO PREMUTO NELLO STESSO ISTANTE DELLO SCADERE DELL'AVVIO DEGLI INQUINANTI O DELL'UMIDITA' E LA VMC ANCORA LETTA FERMA, LA VELOCITA' ALLO SCADERE E' IL TASTO DI PRIMA (LA SCELTA DI PRIMA, UN TASTO CON UNA VELOCITA' DIVERSA DA 0 MANDATO DOPO L'ULTIMO COMANDO DELL'AUTOMAZIONE, FINO ALLO SCADERE, MAI LETTO E ANCORA IN VIAGGIO NON IN DUBBIO, DA MENO DI 12 SECONDI: zero_con_tasto_in_viaggio), COME CON LA VMC GIA' LETTA A QUELLA VELOCITA' (zero_all_avvio): FOGLIO A27 N.B. «UNA VELOCITA' SCELTA NEGLI ULTIMI SECONDI DI UN'ATTESA VALE ANCHE SE NON E' ANCORA STATA LETTA» E «ANCHE LA VELOCITA' 0 SCELTA NELLO STESSO ISTANTE IN CUI PARTONO GLI INQUINANTI O L'UMIDITA' (ANCHE CON LA VMC GIA' IN MOTO, SENZA COMANDO DI AVVIO) VALE COME SCELTA SUBITO DOPO L'AVVIO: CON L'UMIDITA' E LA VMC GIA' IN MOTO LA VELOCITA' 0 VIENE MEMORIZZATA E LA VMC RESTA FERMA»; PRIMA LA VELOCITA' ALLO SCADERE ERA LO 0 DEL TASTO, UGUALE ALLA LETTURA, E L'UMIDITA' PARTIVA DA VELOCITA' 0: LA VMC SI FERMAVA E RIPARTIVA ALLA NOTTURNA (C01|UMID|S0|A6|L0.5|CARD_U|1|37.6|CARD_U|0|38.0, CON I TASTI 1, 3 E 6 ALLE 37,6-37,8: 9 CASI, FINIVANO CON LA NOTTURNA, ATTESO LA VELOCITA' 0 MEMORIZZATA); QUATTRO SCELTE Q5 (Q5A-9): IL TASTO E' GIA' SUPERATO (tasto_gia_superato) SOLO CON LA VMC RILETTA ALMENO IL TEMPO NOTO PIU' 1 SECONDO DOPO IL TASTO, COME LA REGOLA S4-2 DEL REGISTRO (IL TEMPO NOTO PUO' ESSERE MISURATO TROPPO CORTO SU UNA SCELTA DALL'APP UGUALE A UN COMANDO IN VIAGGIO, A27 N.B.); PRIMA BASTAVA IL TEMPO NOTO; TRE SCELTE T3 (S4-1): COME NELLA RILETTURA, NON IL TASTO MAI LETTO MANDATO DA ALMENO IL TEMPO NOTO DELLA VMC PIU' 1 SECONDO, E DA ALMENO 8 SECONDI, CON LA VMC RILETTA A UN'ALTRA VELOCITA' ALMENO QUEL TEMPO DOPO L'INVIO (tasto_gia_superato): VALE LA VELOCITA' LETTA; PRIMA IL TASTO FINO A 12 SECONDI DALL'INVIO; 10.3.15 GIRO 17: UN COMANDO GIA' TOLTO DAL VIAGGIO DAL REGISTRO (ESEGUITO SENZA CAMBIARE LA VELOCITA' LETTA) CON LA SCELTA LETTA PRIMA DELLO SCADERE NON E' PIU' LA VELOCITA' ALLO SCADERE, COME IL COMANDO DEL RIPRISTINO DEL BLACK-OUT CONFERMATO DALLA VMC; 10.3.15 GIRO 12 (QC5 A): VELOCITA' ALLO SCADERE DELL'ATTESA DELL'AVVIO (ULTIMO COMANDO O TASTO MANDATO FINO ALLO SCADERE E ANCORA IN VIAGGIO, ALTRIMENTI LA VELOCITA' LETTA): CON UNA SCELTA FATTA DOPO LO SCADERE L'EVENTO DECIDE CON QUESTA, NON CON LA LETTURA DOPO LA SCELTA ('' = ALTRI EVENTI O «qc5» = 'B'); 10.3.15 GIRO 22 (G21-R2 §6 PUNTO 2, STRADA A, COME IL CICLO QUI SOTTO): SOLO CON LA VELOCITA' LETTA ALMENO UN DECIMO DI SECONDO DOPO L'INVIO; 10.3.15 GIRO 21 (R2 DI G20-V, GEMELLA DEL CICLO QUI SOTTO): ANCHE L'ULTIMO COMANDO CHE IL REGISTRO TIENE ANCORA IN VIAGGIO (NON IN DUBBIO) CON LA SUA VELOCITA' GIA' LETTA DOPO L'INVIO PER L'ARRIVO DI UN COMANDO UGUALE MANDATO PRIMA E' LA VELOCITA' ALLO SCADERE
             {%- set evento = (trigger.id | string) if trigger.id is defined else '' -%}
             {%- if qc5_ora_dello_scadere | float(0) > 0 and evento in ['delta_temp_ON', 'PdR Avvio -> Imposta Velocità 0', 'inquinanti_co2_voc_on', 'spia_umidita_on'] -%}
               {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
@@ -8226,10 +8226,22 @@ actions:
               {%- set zero_all_avvio = evento in ['inquinanti_co2_voc_on', 'spia_umidita_on'] and scelta[2] == 'scheda' and scelta[0] == '00000'
                     and letta in ['00001', '00002', '00003', '00004', '00005', '00006', '00007']
                     and (as_timestamp(now()) - as_timestamp(states.input_text.vmc_master_ultima_scelta_utente.last_changed, 0)) | abs < 0.05 -%}
-              {%- if scelta[2] == 'scheda' and not zero_all_avvio and scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+              {%- set p = (states('input_text.vmc_master_scelta_di_prima').split('|') + ['', '0', ''])[:3] -%}
+              {%- set nz = namespace(in_viaggio=false) -%}
+              {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
+                {%- set x = e.split('@') -%}
+                {%- if x | length == 2 and ('0000' ~ x[0]) == p[0] and ((x[1] | float(0)) - (p[1] | float(0))) | abs < 0.05 -%}{%- set nz.in_viaggio = true -%}{%- endif -%}
+              {%- endfor -%}
+              {%- set zero_con_tasto_in_viaggio = evento in ['inquinanti_co2_voc_on', 'spia_umidita_on'] and scelta[2] == 'scheda' and scelta[0] == '00000' and letta == '00000'
+                    and (as_timestamp(now()) - as_timestamp(states.input_text.vmc_master_ultima_scelta_utente.last_changed, 0)) | abs < 0.05
+                    and p[2] == 'scheda' and p[0] in ['00001', '00002', '00003', '00004', '00005', '00006', '00007'] and nz.in_viaggio
+                    and ns.ts < (p[1] | float(0)) <= qc5_ora_dello_scadere | float(0) and r[p[0] | int] < (p[1] | float(0))
+                    and (as_timestamp(now()) - (p[1] | float(0))) < 12 -%}
+              {%- if scelta[2] == 'scheda' and not zero_all_avvio and not zero_con_tasto_in_viaggio and scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
                     and ((scelta[1] | float(0)) > ns.ts or (scelta[0] == '00000' and ((scelta[1] | float(0)) - ns.ts) | round(1) == 0)) -%}
                 {%- set ns.i = scelta[0] | int -%}{%- set ns.ts = scelta[1] | float(0) -%}
               {%- endif -%}
+              {%- if zero_con_tasto_in_viaggio -%}{%- set ns.i = p[0] | int -%}{%- set ns.ts = p[1] | float(0) -%}{%- endif -%}
               {%- set nv = namespace(in_viaggio=false, non_in_dubbio=false) -%}
               {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
                 {%- set x = e.split('@') -%}
@@ -8271,7 +8283,11 @@ actions:
           o non lo esegue più),
           altrimenti la velocità letta allo scadere. È la velocità in uso all'avvio: una velocità scelta dopo lo scadere
           (dall'App o dal telecomando della VMC, o un tasto della finestra Telecomando) conta dopo l'avvio [Foglio Logiche
-          A27 N.B.]
+          A27 N.B.]. Con il tasto Velocità 0 della finestra Telecomando premuto nello stesso istante dello scadere
+          dell'avvio degli Inquinanti o dell'Umidità, la velocità in uso è quella del tasto premuto prima (un'altra
+          velocità, mandato fino allo scadere e ancora in viaggio, non ancora letto: con la VMC ancora letta ferma vale
+          come già eseguito) e la Velocità 0 vale come scelta subito dopo l'avvio con la VMC in moto [Foglio Logiche A27
+          N.B. «UNA VELOCITA' SCELTA NEGLI ULTIMI SECONDI DI UN'ATTESA VALE ANCHE SE NON E' ANCORA STATA LETTA»]
       - alias: >-                                                                 # QUATTRO SCELTE Q2 (D2): NESSUN TASTO PREMUTO DOPO LO SCADERE SI ASPETTA, DI OGNI EVENTO E CON OGNI VELOCITA'; PRIMA LA DESCRIZIONE DICEVA SOLO LA VELOCITA' DELL'ALLERTA; TRE SCELTE T3 (S4-1): ANCHE IL TASTO MAI LETTO GIA' SUPERATO NON SI ASPETTA; PRIMA SI ASPETTAVA FINO A 12 SECONDI
           Ultimo comando mandato alla VMC (tasto della finestra Telecomando o comando dell'automazione; la Velocità 0 della
           finestra Telecomando conta come ultimo comando anche se scelta nello stesso decimo di secondo di un comando
@@ -8528,7 +8544,7 @@ actions:
           milliseconds: 0
         continue_on_timeout: true
       - variables:
-          qc5_lettura_dell_evento: >-                                           # TRE SCELTE T2 (R1-CS): IL REGISTRO DELLE LETTURE VUOTO (NESSUNA LETTURA DOPO UN AVVIO DI HOME ASSISTANT) VALE COME 8 ORE A 0, COME NEL RESTO DEL PUNTO QC5: IL TASTO DELLA FINESTRA TELECOMANDO MANDATO PRIMA DELLO SCADERE E MAI LETTO DECIDE L'AVVIO ANCHE SE LA VMC NON HA MAI CAMBIATO VELOCITA' DALL'AVVIO DI HOME ASSISTANT; PRIMA LA CONDIZIONE «8 ORE NEL REGISTRO» LO SCARTAVA E L'AVVIO MEMORIZZAVA LA VELOCITA' DELL'ALLERTA (C|DELTA|S1|A2|L3.7|CARD_U|0|13.0|PRESS|1|16.7, FINE A 1 INVECE DI 0); 10.3.15 GIRO 12 (QC5 A): PRIMA L'AVVIO DECIDEVA CON LA LETTURA FINALE DELLA RILETTURA ANCHE SE MOSTRAVA LA VELOCITA' DELL'ALLERTA SCELTA DOPO LO SCADERE (DALL'APP, O CON IL TASTO DI PRIMA MAI LETTO): L'ALLERTA MEMORIZZAVA QUELLA INVECE DELLA VELOCITA' ALLO SCADERE ('' = DECIDE LA LETTURA)
+          qc5_lettura_dell_evento: >-                                           # QUATTRO SCELTE Q11 (Q11B-4): CON LA VELOCITA' ALLO SCADERE DEL TASTO DI PRIMA ANCORA IN VIAGGIO E IL TASTO VELOCITA' 0 NELLO STESSO ISTANTE DELLO SCADERE DELL'AVVIO DEGLI INQUINANTI O DELL'UMIDITA' (VMC ANCORA LETTA FERMA: zero_con_tasto_in_viaggio, COME NELLA VELOCITA' ALLO SCADERE) L'EVENTO DECIDE CON LA VELOCITA' ALLO SCADERE, LA VMC IN MOTO, E LA VELOCITA' 0 CONTA DOPO L'AVVIO; PRIMA DECIDEVA CON LA LETTURA (VMC FERMA) E L'UMIDITA' PARTIVA DA VELOCITA' 0; TRE SCELTE T2 (R1-CS): IL REGISTRO DELLE LETTURE VUOTO (NESSUNA LETTURA DOPO UN AVVIO DI HOME ASSISTANT) VALE COME 8 ORE A 0, COME NEL RESTO DEL PUNTO QC5: IL TASTO DELLA FINESTRA TELECOMANDO MANDATO PRIMA DELLO SCADERE E MAI LETTO DECIDE L'AVVIO ANCHE SE LA VMC NON HA MAI CAMBIATO VELOCITA' DALL'AVVIO DI HOME ASSISTANT; PRIMA LA CONDIZIONE «8 ORE NEL REGISTRO» LO SCARTAVA E L'AVVIO MEMORIZZAVA LA VELOCITA' DELL'ALLERTA (C|DELTA|S1|A2|L3.7|CARD_U|0|13.0|PRESS|1|16.7, FINE A 1 INVECE DI 0); 10.3.15 GIRO 12 (QC5 A): PRIMA L'AVVIO DECIDEVA CON LA LETTURA FINALE DELLA RILETTURA ANCHE SE MOSTRAVA LA VELOCITA' DELL'ALLERTA SCELTA DOPO LO SCADERE (DALL'APP, O CON IL TASTO DI PRIMA MAI LETTO): L'ALLERTA MEMORIZZAVA QUELLA INVECE DELLA VELOCITA' ALLO SCADERE ('' = DECIDE LA LETTURA)
             {%- set v = (qc5_velocita_allo_scadere | string) if qc5_velocita_allo_scadere is defined else '' -%}
             {%- if v in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] -%}
               {%- set evento = trigger.id | string -%}
@@ -8545,10 +8561,14 @@ actions:
               {%- set r = r if r | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0'] -%}
               {%- set dopo_lo_scadere = ora_scadere > 0 and scelta[2] in ['scheda', 'lettura'] and (scelta[1] | float(0)) > ora_scadere
                     and (scelta[0] in imposti or evento == 'spia_umidita_on' and scelta[0] == '00000' and v != '00000') -%}
+              {%- set p = (states('input_text.vmc_master_scelta_di_prima').split('|') + ['', '0', ''])[:3] -%}
+              {%- set zero_con_tasto_in_viaggio = evento in ['inquinanti_co2_voc_on', 'spia_umidita_on'] and v != '00000' and letta == '00000'
+                    and scelta[2] == 'scheda' and scelta[0] == '00000' and ((scelta[1] | float(0)) - ora_scadere) | round(1) == 0
+                    and p[2] == 'scheda' and p[0] == v and 0 < (p[1] | float(0)) <= ora_scadere -%}
               {%- set mai_letto = ora_scadere > 0 and scelta[2] == 'scheda' and scelta[0] == v and 0 < (scelta[1] | float(0)) <= ora_scadere
                     and (r[v | int] | float(0)) < (scelta[1] | float(0))
                     and letta == (qc5_letta_allo_scadere | string) and letta in imposti -%}
-              {{ ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'][v | int] if (dopo_lo_scadere or mai_letto) and v != letta else '' }}
+              {{ ['Velocità 0', 'Velocità 1', 'Velocità 2', 'Velocità 3', 'Velocità 4', 'Iperventilazione', 'Notturna', 'Free Cooling'][v | int] if (dopo_lo_scadere or mai_letto or zero_con_tasto_in_viaggio) and v != letta else '' }}
             {%- endif -%}
         alias: >-
           Punto QC5, scelta A: velocità con cui decide l'avvio del Δ Temp., del Lim. Δ Punto di Rugiada, degli Inquinanti o
@@ -8561,7 +8581,10 @@ actions:
           mandato prima dello scadere non è mai stato letto in 12 secondi (anche senza letture registrate dopo un avvio di
           Home Assistant) e la VMC è ancora alla velocità letta allo scadere, che è quella dell'allerta: la VMC lo ha
           eseguito e una scelta fatta dopo con la velocità dell'allerta
-          (che Home Assistant non vede: la velocità letta non cambia) l'ha riportata indietro [Foglio Logiche A27 N.B.]
+          (che Home Assistant non vede: la velocità letta non cambia) l'ha riportata indietro [Foglio Logiche A27 N.B.].
+          Lo stesso con il tasto Velocità 0 premuto nello stesso istante dello scadere dell'avvio degli Inquinanti o
+          dell'Umidità e il tasto di prima ancora in viaggio, con la VMC ancora letta ferma: l'evento decide con la VMC in
+          moto alla velocità del tasto di prima e la Velocità 0 conta dopo l'avvio [Foglio Logiche A27 N.B.]
     else:
       - variables:
           qc5_lettura_dell_evento: ''                                           # 10.3.15 GIRO 12 (QC5 A): SENZA RILETTURA DECIDE LA LETTURA

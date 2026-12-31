@@ -544,6 +544,69 @@ def arrivi_tasto(caso, F, scelte, i):
     return out
 
 
+def arrivi_tasto_comando(caso, F, scelte, i):
+    """Quattro scelte Q11 (Q11B-5, giro Q11b, regola del giro 12 con i due id, estensione di QC13 B come D1): per la
+    scelta dall'App i persa, letta a t_vis come l'arrivo di un comando dell'automazione della stessa velocita' c ancora in
+    viaggio (il primo della sua velocita' non ancora letto, mandato da al piu' 8 s, con il tempo di risposta della VMC
+    non noto a Home Assistant o con la lettura piu' di quel tempo meno 1 secondo dopo l'invio, _preso_per_arrivato:
+    Foglio 25-12 A27 N.B. «UNA VELOCITA' SCELTA DALL'APP AIR GUARD O DAL TELECOMANDO DELLA VMC
+    ... PUO' ESSERE PRESA PER L'ARRIVO DI QUEL COMANDO»), i tasti k della finestra Telecomando di un'altra velocita'
+    mandati prima di quel comando, mai letti, eseguiti dalla VMC dopo la lettura con la VMC a un'altra velocita' e con
+    la loro velocita' letta come primo cambio dopo l'esecuzione: lista di (k, istante dell'esecuzione). Per il Registro
+    Comandi e Scelte (variabile «spiegata») la VMC ha eseguito il comando e, perche' li esegue in ordine, anche i tasti
+    mandati prima di lui, che escono dal viaggio: il vero arrivo del tasto, letto dopo senza nessun comando in viaggio
+    della sua velocita', ha le letture di una scelta dall'App fatta in quell'istante e puo' valere come scelta nuova
+    (come D1, arrivi_tasto, che lo fa per i tasti della stessa velocita' della scelta). Le due letture uguali (stesse
+    letture, comandi e trigger fino alla fine del Congelamento, strumenti/vista.py del giro Q11b):
+    X|CONG|s3|a2|L3.7|card_u|1|8.5|card_u|3|9.5|press|0|12.0 (Velocita' 0 dall'App letta a 12,0 per l'arrivo del comando
+    0 delle 10,0; tasto 1 eseguito a 12,2 e letto a 13,0; atteso prima [3]) e
+    X|CONG|s3|a2|L1.5|card_u|1|8.5|card_u|3|9.5|press|1|12.1|press|0|13.5 (tasti eseguiti a 10,0 e 11,0, comando a 11,5,
+    Velocita' 1 dall'App vera a 12,1: atteso [1]) hanno le letture 12.0:0 13.0:1 13.95:0 e i comandi 8.5:1 9.5:3 (tasti)
+    10.0:0 18.0:0 26.0:1: valgono le due."""
+    t_c, src, c = scelte[i]
+    if src != 'press':
+        return []
+    t_vis = F.lettura(t_c, c)
+    if t_vis is None:
+        return []
+    cmd = [tt for tt, v, s in F.cmd if s == 'ha' and v == c and tt < t_vis - EPS and t_vis - tt <= 8.0 + EPS
+           and F.lettura(tt + 0.05, c, fino=t_vis - 0.05) is None]
+    if not cmd or not _preso_per_arrivato(F, min(cmd), c, t_vis):
+        return []
+    t_cmd = min(cmd)
+    if any(s == 'user' and v == c and tt < t_cmd + EPS and t_vis - tt < 13.0 - EPS
+           and F.lettura(tt + 0.05, c, fino=t_vis - 0.05) is None for tt, v, s in F.cmd):
+        # il Registro prende la lettura per l'arrivo del tasto della sua velocita' mandato prima (D1, arrivi_tasto)
+        return []
+    out = []
+    for k, (t_k, src_k, c_k) in enumerate(scelte):
+        if src_k != 'card_u' or c_k == c or t_k > t_cmd - EPS:
+            continue
+        if F.lettura(t_k + 0.05, c_k, fino=t_vis - 0.05) is not None:
+            continue
+        e = F.esecuzione_tasto(t_k, c_k)
+        if e is None or e <= t_vis + EPS or F.vel_a(e, prima=True) == c_k:
+            continue
+        dopo = [x for tr, x in F.raw if tr > e - EPS]
+        if not dopo or dopo[0] != c_k:
+            continue
+        out.append((k, e))
+    return out
+
+
+def _preso_per_arrivato(F, t_cmd, c, t_vis):
+    """Quattro scelte Q11 (Q11B-5): la lettura t_vis della velocita' c puo' essere presa per l'arrivo del comando
+    dell'automazione mandato a t_cmd: con il tempo di risposta della VMC non noto (_latenza_ha) o con la lettura piu' di
+    quel tempo meno 1 secondo dopo l'invio (Q11B-1 del Registro: a quel tempo meno 1 secondo la VMC non puo' ancora
+    averlo eseguito). Non con la regola Q9A-12 del Registro (una copia di un'altra velocita' letta prima del tempo noto
+    meno 1 secondo): i gemelli con le stesse letture (X|CONG|s3|a2|L4.5|card_u|0|25.0|press|3|26.5, atteso [3], e
+    X|CONG|s3|a2|L4.5|card_u|0|25.0|press|3|26.5|press|0|29.4 o X|CONG|s3|a2|L0.5|press|3|10.9|card_u|0|25.0|press|0|
+    29.5|press|3|30.7, atteso [0, 3]) hanno la velocita' 3 in comune: niente regola del giro 12, il Registro la da'
+    (Q11B-6)."""
+    lam = _latenza_ha(F, t_vis)
+    return lam is None or t_vis - t_cmd > lam - 1.0 + 0.05 + EPS
+
+
 def arrivi_tasto_latenza(caso, F, scelte, i):
     """Quattro scelte Q2 (Q4B-3, come D1): per la scelta dall'App i, letta a t_vis mentre un tasto k della finestra
     Telecomando di un'altra velocita', premuto prima della scelta, e' ancora in viaggio, con il tempo di risposta della
@@ -1343,6 +1406,19 @@ def _prevedi(caso, F, fino_al_cambio):
                 opz[k] = opz[k] + [(te7, 'press', scelte[k][2], True, 'RC_arrivo_tasto', None, ph,
                                     S.lettura('QC7', 'B', 'C') if dopo else S.lettura('QC7', 'C'))
                                    for ph in fasi(caso, t_j)]
+    # Quattro scelte Q11 (Q11B-5, regola del giro 12, come D1): con la scelta dall'App i persa, letta come l'arrivo di un
+    # comando dell'automazione della sua velocita' (tempo non noto o lettura piu' di quel tempo meno 1 secondo dopo
+    # l'invio, _preso_per_arrivato), il vero arrivo del tasto k di un'altra velocita',
+    # mandato prima del comando ed eseguito dopo la lettura, puo' valere come una scelta nuova dall'App all'istante
+    # dell'esecuzione (arrivi_tasto_comando). PRIMA il tasto contava solo al suo istante
+    for i in viaggio:
+        for k, e in arrivi_tasto_comando(caso, F, scelte, i):
+            if k in dip:
+                dip[k].add(i)
+                continue
+            dip[k] = {i}
+            opz[k] = opz[k] + [(e, 'press', scelte[k][2], True, 'RC_arrivo_tasto', None, ph, S.lettura('QC13', 'B'))
+                               for ph in fasi(caso, e)]
     # Quattro scelte Q2 (Q4B-3): con il tempo di risposta della VMC noto a Home Assistant piu' corto di quello vero, il
     # vero arrivo del tasto k in viaggio alla lettura della scelta dall'App i puo' valere come una scelta nuova dall'App
     # (arrivi_tasto_latenza; non distingue: valgono le due). Prima il tasto contava solo al suo istante
