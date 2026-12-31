@@ -18,8 +18,60 @@ from .motore_01 import (
     k0917, k0919, k0920, k0922, k0923, k0925, k0926, k0928, k0942, k0943,
 )
 from .motore_09 import (
-    s2107, s2335,
+    s2097, s2098, s2101, s2104, s2107, s2335,
 )
+
+
+async def s1723(r):
+    # script vmc_master_upgrade_sensors
+    c, V = r.c, r.V
+    await r.servizio('timer.start', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_agg_sensori')]})
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ip')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola'), c.N('sensor.vmc_master_status_sensori_lettura_codice_interpretato'), c.N('sensor.vmc_master_status_led_pannello_lettura_codice_interpretato'), c.N('sensor.vmc_master_status_calcolo_portata_ventola'), c.N('sensor.vmc_master_status_portata_ventola_lettura_codice_interpretato'), c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_sensori')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_nome'), c.N('sensor.vmc_master_nome_status')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_lan')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_versione_repository')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_co2_status')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_voc_status')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_esterna'), {})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_interna'), {})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_umidita_esterna'), {})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_umidita_interna'), {})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_co2_interna'), {})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo'), {})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_media_player'), {})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_esterna')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_interna')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_umidita_esterna')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_umidita_interna')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_co2_interna')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_media_player')]})
+    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_spia_pannello_alert_monitoraggio_totale'), c.N('sensor.vmc_master_temperatura_esterna_selezionata'), c.N('sensor.vmc_master_temperatura_interna_selezionata'), c.N('sensor.vmc_master_umidita_esterna_selezionata'), c.N('sensor.vmc_master_umidita_interna_selezionata'), c.N('sensor.vmc_master_co2_interna_selezionata'), c.N('input_select.vmc_master_selected_temp_external_entity'), c.N('input_select.vmc_master_selected_temp_internal_entity'), c.N('input_select.vmc_master_selected_humidity_external_entity'), c.N('input_select.vmc_master_selected_humidity_internal_entity'), c.N('input_select.vmc_master_selected_co2_internal_entity'), c.N('input_select.vmc_master_selected_notification_device'), c.N('input_select.vmc_master_selected_media_player_entity'), c.N('input_text.vmc_master_last_temp_external_entity'), c.N('input_text.vmc_master_last_temp_internal_entity'), c.N('input_text.vmc_master_last_humidity_external_entity'), c.N('input_text.vmc_master_last_humidity_internal_entity'), c.N('input_text.vmc_master_last_co2_internal_entity'), c.N('input_text.vmc_master_last_notification_device'), c.N('input_text.vmc_master_last_media_player_entity')]})
+    await r.servizio('timer.cancel', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_agg_sensori')]})
 
 
 async def s1724(r):
@@ -89,11 +141,11 @@ async def s1729(r):
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
     await r.servizio('timer.start', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_panic_button')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_opzioni_accendi_spegni_avvisi'), c.N('input_boolean.vmc_master_notifica_status_vmc'), c.N('input_boolean.vmc_master_notifica_audio'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'), c.N('input_boolean.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc'), c.N('input_boolean.vmc_master_avvio_home_assistant_in_corso_per_audio')]})
-    await r.attendi(M.m1300, timeout=timedelta(days=0, seconds=60, microseconds=0))
+    await r.attendi(M.m1307, timeout=timedelta(days=0, seconds=60, microseconds=0))
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]})
-    r.variabili({'delta_in_corso': Modello(M.m1301), 'congelamento_in_corso': Modello(M.m1302)})
+    r.variabili({'delta_in_corso': Modello(M.m1308), 'congelamento_in_corso': Modello(M.m1309)})
     await r.servizio(c.N('script.vmc_master_azzera_booleans'), {})
     r.verifica()
     if r.prova((k0890, )):
@@ -101,7 +153,7 @@ async def s1729(r):
     r.verifica()
     if r.prova((k0891, )):
         await r.sotto(s1731)
-    await r.attendi(M.m1305, timeout=timedelta(days=0, seconds=10, microseconds=0))
+    await r.attendi(M.m1312, timeout=timedelta(days=0, seconds=10, microseconds=0))
     r.verifica()
     if r.prova((k0892, )):
         await r.sotto(s1732)
@@ -141,7 +193,7 @@ async def s1734(r):
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0384)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     if not r.passo_condizione(k0893, 'Ritorno della VMC dopo un comando non eseguito: la Fascia riparte solo se la velocità della VMC non è cambiata nel frattempo (una velocità scelta, per esempio con il telecomando della VMC, si rispetta); controllo fatto dopo i 5 s, con le letture già aggiornate'):
         return
-    r.variabili({'pdr_avviata': Modello(M.m1308), 'inquinanti_avviati': Modello(M.m1309), 'congelamento_o_delta_partiti_nell_attesa': Modello(M.m1310)}, alias="Allerte avviate (un'allerta conta per le altre logiche dal suo avvio, allo scadere del suo TIMING, non da quando il sensore supera la soglia): Lim. Δ PdR avviato (memoria del PdR accesa, oppure Punto di Rugiada sfavorevole con l'interruttore acceso da almeno 16 s, 12 s con gli Inquinanti in corso), Inquinanti avviati (CO₂ o VOC oltre soglia con l'allerta in corso, oppure da almeno 8 s con l'interruttore acceso), Congelamento (TIMING 0 s) o Δ Temp. (TIMING 4 s) partiti durante l'attesa di 5 s e non ancora gestiti dall'Automazione, che aspetta la fine dello script [Foglio Logiche C7, D7, E7, F6, F7]")
+    r.variabili({'pdr_avviata': Modello(M.m1315), 'inquinanti_avviati': Modello(M.m1316), 'congelamento_o_delta_partiti_nell_attesa': Modello(M.m1317)}, alias="Allerte avviate (un'allerta conta per le altre logiche dal suo avvio, allo scadere del suo TIMING, non da quando il sensore supera la soglia): Lim. Δ PdR avviato (memoria del PdR accesa, oppure Punto di Rugiada sfavorevole con l'interruttore acceso da almeno 16 s, 12 s con gli Inquinanti in corso), Inquinanti avviati (CO₂ o VOC oltre soglia con l'allerta in corso, oppure da almeno 8 s con l'interruttore acceso), Congelamento (TIMING 0 s) o Δ Temp. (TIMING 4 s) partiti durante l'attesa di 5 s e non ancora gestiti dall'Automazione, che aspetta la fine dello script [Foglio Logiche C7, D7, E7, F6, F7]")
     r.verifica()
     if r.prova((k0894, )):
         await r.sotto(s1735)
@@ -3434,85 +3486,3 @@ async def s2096(r):
     if r.prova((k0089, )):
         await r.sotto(s2097)
     await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0})
-
-
-async def s2097(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 6 > 1 choose 3 > 0 choose 0 > 0 repeat > 2 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-
-
-async def s2098(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 6 > 1 choose 3 > 0 choose 1
-    c, V = r.c, r.V
-    r.verifica()
-    await r.ripeti_finche(s2099, (k0926, ))
-
-
-async def s2099(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 6 > 1 choose 3 > 0 choose 1 > 0 repeat
-    c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0474), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
-    r.verifica()
-    if r.prova((k0089, )):
-        await r.sotto(s2100)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0})
-
-
-async def s2100(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 6 > 1 choose 3 > 0 choose 1 > 0 repeat > 2 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-
-
-async def s2101(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 6 > 1 choose 3 > 0 choose 2
-    c, V = r.c, r.V
-    r.verifica()
-    await r.ripeti_finche(s2102, (k0926, ))
-
-
-async def s2102(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 6 > 1 choose 3 > 0 choose 2 > 0 repeat
-    c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0474), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
-    r.verifica()
-    if r.prova((k0089, )):
-        await r.sotto(s2103)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0})
-
-
-async def s2103(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 6 > 1 choose 3 > 0 choose 2 > 0 repeat > 2 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
-
-
-async def s2104(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 6 > 1 choose 3 > 0 choose 3
-    c, V = r.c, r.V
-    r.verifica()
-    await r.ripeti_finche(s2105, (k0926, ))
-
-
-async def s2105(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 6 > 1 choose 3 > 0 choose 3 > 0 repeat
-    c, V = r.c, r.V
-    r.variabili({'ora_invio_comando': Modello(M.m0474), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
-    r.verifica()
-    if r.prova((k0089, )):
-        await r.sotto(s2106)
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0})
-
-
-async def s2106(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 6 > 1 choose 3 > 0 choose 3 > 0 repeat > 2 then
-    c, V = r.c, r.V
-    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")

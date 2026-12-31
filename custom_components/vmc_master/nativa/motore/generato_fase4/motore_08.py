@@ -15,13 +15,24 @@ from . import modelli as M
 from .motore_01 import (
     k0089, k0890, k0891, k0892, k0893, k0894, k0895, k0896, k0897, k0898,
     k0899, k0900, k0903, k0905, k0907, k0908, k0911, k0913, k0914, k0916,
-    k0917, k0919, k0920, k0922, k0923, k0925, k0926, k0928, k0929, k0931,
-    k0932, k0939, k0940, k0942, k0943,
+    k0917, k0919, k0920, k0922, k0923, k0925, k0926, k0928, k0932, k0939,
+    k0940, k0942, k0943,
 )
 from .motore_09 import (
-    s2112, s2114, s2117, s2120, s2123, s2136, s2149, s2162, s2215, s2282,
-    s2335,
+    s2108, s2215, s2282, s2335,
 )
+
+
+async def s1724(r):
+    # script vmc_master_profilo_calendario
+    c, V = r.c, r.V
+    await r.servizio('input_datetime.set_datetime', {'time': '00:30'}, {'entity_id': [c.N('time.vmc_master_accensione_lunedi'), c.N('time.vmc_master_accensione_martedi'), c.N('time.vmc_master_accensione_mercoledi'), c.N('time.vmc_master_accensione_giovedi'), c.N('time.vmc_master_accensione_venerdi'), c.N('time.vmc_master_accensione_sabato'), c.N('time.vmc_master_accensione_domenica')]})
+    await r.servizio('input_datetime.set_datetime', {'time': '06:00'}, {'entity_id': [c.N('time.vmc_master_spegnimento_lunedi'), c.N('time.vmc_master_spegnimento_martedi'), c.N('time.vmc_master_spegnimento_mercoledi'), c.N('time.vmc_master_spegnimento_giovedi'), c.N('time.vmc_master_spegnimento_venerdi'), c.N('time.vmc_master_spegnimento_sabato'), c.N('time.vmc_master_spegnimento_domenica')]})
+    await r.servizio('input_datetime.set_datetime', {'time': '20:00'}, {'entity_id': [c.N('time.vmc_master_accensione_lunedi_2'), c.N('time.vmc_master_accensione_martedi_2'), c.N('time.vmc_master_accensione_mercoledi_2'), c.N('time.vmc_master_accensione_giovedi_2'), c.N('time.vmc_master_accensione_venerdi_2'), c.N('time.vmc_master_accensione_sabato_2'), c.N('time.vmc_master_accensione_domenica_2')]})
+    await r.servizio('input_datetime.set_datetime', {'time': '23:30'}, {'entity_id': [c.N('time.vmc_master_spegnimento_lunedi_2'), c.N('time.vmc_master_spegnimento_martedi_2'), c.N('time.vmc_master_spegnimento_mercoledi_2'), c.N('time.vmc_master_spegnimento_giovedi_2'), c.N('time.vmc_master_spegnimento_venerdi_2'), c.N('time.vmc_master_spegnimento_sabato_2'), c.N('time.vmc_master_spegnimento_domenica_2')]})
+    await r.servizio('input_select.select_option', {'option': 'Velocità 1'}, {'entity_id': [c.N('select.vmc_master_speed_1_fascia_calendario')]})
+    await r.servizio('input_select.select_option', {'option': 'Velocità 1'}, {'entity_id': [c.N('select.vmc_master_speed_2_fascia_calendario')]})
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')]})
 
 
 async def s1725(r):
@@ -79,11 +90,11 @@ async def s1729(r):
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
     await r.servizio('motore_timer.start', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_panic_button')]})
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('switch.vmc_master_opzioni_accendi_spegni_avvisi'), c.N('switch.vmc_master_notifica_status_vmc'), c.N('switch.vmc_master_notifica_audio'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_pdr'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_umidita'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'), c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_co2_e_voc'), c.N('binary_sensor.vmc_master_avvio_home_assistant_in_corso_per_audio')]})
-    await r.attendi(M.m1300, timeout=timedelta(days=0, seconds=60, microseconds=0))
+    await r.attendi(M.m1307, timeout=timedelta(days=0, seconds=60, microseconds=0))
     await r.servizio(c.N('shell_command.vmc_master_velocita_0'))
     await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
     await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]})
-    r.variabili({'delta_in_corso': Modello(M.m1301), 'congelamento_in_corso': Modello(M.m1302)})
+    r.variabili({'delta_in_corso': Modello(M.m1308), 'congelamento_in_corso': Modello(M.m1309)})
     await r.servizio(c.N('script.vmc_master_azzera_booleans'), {})
     r.verifica()
     if r.prova((k0890, )):
@@ -91,7 +102,7 @@ async def s1729(r):
     r.verifica()
     if r.prova((k0891, )):
         await r.sotto(s1731)
-    await r.attendi(M.m1305, timeout=timedelta(days=0, seconds=10, microseconds=0))
+    await r.attendi(M.m1312, timeout=timedelta(days=0, seconds=10, microseconds=0))
     r.verifica()
     if r.prova((k0892, )):
         await r.sotto(s1732)
@@ -131,7 +142,7 @@ async def s1734(r):
     r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0384)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
     if not r.passo_condizione(k0893, 'Ritorno della VMC dopo un comando non eseguito: la Fascia riparte solo se la velocità della VMC non è cambiata nel frattempo (una velocità scelta, per esempio con il telecomando della VMC, si rispetta); controllo fatto dopo i 5 s, con le letture già aggiornate'):
         return
-    r.variabili({'pdr_avviata': Modello(M.m1308), 'inquinanti_avviati': Modello(M.m1309), 'congelamento_o_delta_partiti_nell_attesa': Modello(M.m1310)}, alias="Allerte avviate (un'allerta conta per le altre logiche dal suo avvio, allo scadere del suo TIMING, non da quando il sensore supera la soglia): Lim. Δ PdR avviato (memoria del PdR accesa, oppure Punto di Rugiada sfavorevole con l'interruttore acceso da almeno 16 s, 12 s con gli Inquinanti in corso), Inquinanti avviati (CO₂ o VOC oltre soglia con l'allerta in corso, oppure da almeno 8 s con l'interruttore acceso), Congelamento (TIMING 0 s) o Δ Temp. (TIMING 4 s) partiti durante l'attesa di 5 s e non ancora gestiti dall'Automazione, che aspetta la fine dello script [Foglio Logiche C7, D7, E7, F6, F7]")
+    r.variabili({'pdr_avviata': Modello(M.m1315), 'inquinanti_avviati': Modello(M.m1316), 'congelamento_o_delta_partiti_nell_attesa': Modello(M.m1317)}, alias="Allerte avviate (un'allerta conta per le altre logiche dal suo avvio, allo scadere del suo TIMING, non da quando il sensore supera la soglia): Lim. Δ PdR avviato (memoria del PdR accesa, oppure Punto di Rugiada sfavorevole con l'interruttore acceso da almeno 16 s, 12 s con gli Inquinanti in corso), Inquinanti avviati (CO₂ o VOC oltre soglia con l'allerta in corso, oppure da almeno 8 s con l'interruttore acceso), Congelamento (TIMING 0 s) o Δ Temp. (TIMING 4 s) partiti durante l'attesa di 5 s e non ancora gestiti dall'Automazione, che aspetta la fine dello script [Foglio Logiche C7, D7, E7, F6, F7]")
     r.verifica()
     if r.prova((k0894, )):
         await r.sotto(s1735)
@@ -3519,49 +3530,3 @@ async def s2107(r):
         await r.sotto(s2215)
     elif r.prova((k0940, )):
         await r.sotto(s2282)
-
-
-async def s2108(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 7 > 1 choose 0
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0929, )):
-        await r.sotto(s2109)
-    elif r.prova((k0931, )):
-        await r.sotto(s2162)
-
-
-async def s2109(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 7 > 1 choose 0 > 0 choose 0
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0903, )):
-        await r.sotto(s2110)
-    elif r.prova((k0905, )):
-        await r.sotto(s2123)
-    elif r.prova((k0907, )):
-        await r.sotto(s2136)
-    elif r.prova((k0908, )):
-        await r.sotto(s2149)
-
-
-async def s2110(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0
-    c, V = r.c, r.V
-    r.verifica()
-    if r.prova((k0896, )):
-        await r.sotto(s2111)
-    elif r.prova((k0898, )):
-        await r.sotto(s2114)
-    elif r.prova((k0899, )):
-        await r.sotto(s2117)
-    elif r.prova((k0900, )):
-        await r.sotto(s2120)
-
-
-async def s2111(r):
-    # script vmc_master_calendario_fascia_1_on > 7 choose 7 > 1 choose 0 > 0 choose 0 > 0 choose 0 > 0 choose 0
-    c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio'), c.N('binary_sensor.vmc_master_spia_velocita_1_co2_o_voc'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating')]})
-    r.verifica()
-    await r.ripeti_finche(s2112, (k0895, ))

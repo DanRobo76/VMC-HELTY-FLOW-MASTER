@@ -13,21 +13,20 @@ from ..definizioni import Automazione, Comando, Script
 from ..esecuzione import Annulla, Ferma, Modello
 from . import modelli as M
 from .motore_01 import (
-    k0089, k0242, k0243, k0244, k0296, k0297, k0332, k0333, k0334, k0336,
-    k0337, k0338, k0349, k0352, k0353, k0354, k0355, k0356, k0360, k0362,
-    k0364, k0366, k0368, k0370, k0372, k0394, k0395, k0396, k0397, k0398,
-    k0401, k0402, k0403, k0404, k0406, k0409, k0410, k0411, k0412, k0413,
-    k0414, k0415, k0417, k0418, k0419, k0422, k0423, k0424, k0429, k0434,
-    k0439, k0444, k0449, k0454, k0464, k0465, k0466, k0467, k0468, k0469,
-    k0470, k0471, k0472, k0473, k0474, k0475, k0476, k0477, k0478, k0479,
-    k0480, k0481, k0482, k0483, k0484, k0485, k0486, k0487, k0488, k0489,
-    k0490, k0491, k0492, k0493, k0494, k0495, k0496, k0497, k0498, k0499,
-    k0500, k0501, k0502, k0503, k0504, k0505, k0506, k0508, k0509, k0510,
-    k0511, k0514, k0515, k0516, k0517, k0518, k0519, k0520, k0525,
+    k0089, k0296, k0297, k0332, k0333, k0334, k0336, k0337, k0338, k0349,
+    k0352, k0353, k0354, k0355, k0356, k0360, k0362, k0364, k0366, k0368,
+    k0370, k0372, k0394, k0395, k0396, k0397, k0398, k0401, k0402, k0403,
+    k0404, k0406, k0409, k0410, k0411, k0412, k0413, k0414, k0415, k0417,
+    k0418, k0419, k0422, k0423, k0424, k0429, k0434, k0439, k0444, k0449,
+    k0454, k0464, k0465, k0466, k0467, k0468, k0469, k0470, k0471, k0472,
+    k0473, k0474, k0475, k0476, k0477, k0478, k0479, k0480, k0481, k0482,
+    k0483, k0484, k0485, k0486, k0487, k0488, k0489, k0490, k0491, k0492,
+    k0493, k0494, k0495, k0496, k0497, k0498, k0499, k0500, k0501, k0502,
+    k0503, k0504, k0505, k0506, k0508, k0509, k0510, k0511, k0514, k0515,
+    k0516, k0517, k0518, k0519, k0520, k0525,
 )
 from .motore_05 import (
-    s0941, s0943, s0944, s0945, s0946, s0949, s0957, s0965, s0973, s0981,
-    s0989, s0997,
+    s0940, s0946, s0949, s0957, s0965, s0973, s0981, s0989, s0997,
 )
 
 
@@ -2968,7 +2967,7 @@ async def s0934(r):
     # automazione Automazione VMC Master > 11 choose 136
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc')]})
-    r.variabili({'tasto_mai_letto_inquinanti': Modello(M.m0838)}, alias="Tasto della finestra Telecomando premuto durante l'allerta Inquinanti, dopo la memoria dell'allerta, o nell'attesa della fine, e mai letto dopo l'invio (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6], salvo se il Registro ha annotato come scelta di prima una velocità letta dopo il tasto e scelta prima che la VMC lo eseguisse: il tasto la cambia [Foglio Logiche A27 N.B. «HOME ASSISTANT NON PUO' SAPERE QUALE E' STATO SCELTO PER ULTIMO: PUO' RESTARE L'UNO O L'ALTRA»], o come scelta di prima un tasto di un'altra velocità premuto prima, meno di 8 secondi prima dell'ultima lettura della velocità del tasto (per Home Assistant ancora in viaggio a quella lettura, come per il Rimando della Scelta), e mai letto fra il suo invio e il tasto: la VMC non era più a quella velocità [Foglio Logiche E6 «VALE COME SCELTA ANCHE SE HOME ASSISTANT NON L'HA LETTO»]), con la VMC letta alla velocità che l'allerta tiene (riportata lì dal telecomando della VMC prima della lettura: Home Assistant non lo vede; non con la VMC portata lì da una decisione dell'automazione mandata almeno il tempo di risposta della VMC già noto più 1 secondo dopo il tasto, con la VMC letta passare lì almeno quel tempo dopo il tasto (Home Assistant l'ha vista), per esempio il riavvio a Velocità 1 degli Inquinanti partiti da Velocità 0: il tasto era già superato): con l'allerta partita da VMC ferma (memoria della ripresa a Velocità 0) la Velocità 1, e il tasto di una velocità diversa da 0 e 1; altrimenti la velocità memorizzata (quella in uso all'avvio o una velocità scelta e memorizzata; non la Velocità 1 o la Free Cool./Heat. con la Free Cool./Heat. sospesa o la Velocità 1 imposta da un altro ramo), e il tasto di ogni altra velocità, anche la Velocità 0 (decisione del proprietario del 16-12-2026, punto 13: la stessa regola per tutte le allerte); con l'allerta partita da VMC ferma anche il tasto della Velocità 1 premuto durante l'allerta subito dopo il tasto di un'altra velocità (anche la Velocità 0), mai letti tutti e due perché la VMC li esegue fra due letture, anche quando il tasto di prima è solo la scelta di prima del Registro Comandi e Scelte, e anche con un comando dell'automazione della Velocità 1 annotato nello stesso decimo del tasto di prima se la VMC non è letta a Velocità 1 fra il comando e il tasto della Velocità 1 (non nell'attesa della fine, dove la Velocità 1 scelta resta già senza un comando, passo qui sotto; lo stesso controllo dei tasti in viaggio del Punto QC6, scelta A, variabile «qc6» delle variabili dell'automazione: la Velocità 1 con la VMC a un'altra velocità è una velocità cambiata, memorizzata e mantenuta anche a fine allerta; con «qc6» = 'B' questo caso non c'è) [Foglio Logiche E6, E7 NOTA 1] (vuota: nessun tasto da tenere)")
+    r.variabili({'tasto_mai_letto_inquinanti': Modello(M.m0838)}, alias="Tasto della finestra Telecomando premuto durante l'allerta Inquinanti, dopo la memoria dell'allerta, o nell'attesa della fine, e mai letto dopo l'invio (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6], salvo se il Registro ha annotato come scelta di prima una velocità letta dopo il tasto e scelta prima che la VMC lo eseguisse: il tasto la cambia [Foglio Logiche A27 N.B. «HOME ASSISTANT NON PUO' SAPERE QUALE E' STATO SCELTO PER ULTIMO: PUO' RESTARE L'UNO O L'ALTRA»], o come scelta di prima un tasto di un'altra velocità premuto prima, meno di 8 secondi prima dell'ultima lettura della velocità del tasto (per Home Assistant ancora in viaggio a quella lettura, come per il Rimando della Scelta), e mai letto fra il suo invio e il tasto: la VMC non era più a quella velocità [Foglio Logiche E6 «VALE COME SCELTA ANCHE SE HOME ASSISTANT NON L'HA LETTO»]), con la VMC letta alla velocità che l'allerta tiene (riportata lì dal telecomando della VMC prima della lettura: Home Assistant non lo vede; non con la VMC portata lì da una decisione dell'automazione mandata almeno il tempo di risposta della VMC già noto più 1 secondo dopo il tasto, con la VMC letta passare lì almeno quel tempo dopo il tasto (Home Assistant l'ha vista), per esempio il riavvio a Velocità 1 degli Inquinanti partiti da Velocità 0: il tasto era già superato): con l'allerta partita da VMC ferma (memoria della ripresa a Velocità 0) la Velocità 1, e il tasto di una velocità diversa da 0 e 1; altrimenti la velocità memorizzata (quella in uso all'avvio o una velocità scelta e memorizzata; non la Velocità 1 o la Free Cool./Heat. con la Free Cool./Heat. sospesa o la Velocità 1 imposta da un altro ramo), e il tasto di ogni altra velocità, anche la Velocità 0 (decisione del proprietario del 16-12-2026, punto 13: la stessa regola per tutte le allerte); con l'allerta partita da VMC ferma anche il tasto della Velocità 1 premuto durante l'allerta subito dopo il tasto di un'altra velocità (anche la Velocità 0), mai letti tutti e due perché la VMC li esegue fra due letture, anche quando il tasto di prima è solo la scelta di prima del Registro Comandi e Scelte, e anche con un comando dell'automazione della Velocità 1 annotato nello stesso decimo del tasto di prima se la VMC non è letta a Velocità 1 fra il comando e il tasto della Velocità 1 (o se il comando è l'avvio degli Inquinanti e il tasto di prima è la Velocità 0), ma non con la VMC letta a Velocità 1 dopo il tasto di prima almeno il tempo di risposta della VMC già noto più 1 secondo (8 secondi se non è noto) e prima della Velocità 1, per esempio il riavvio degli Inquinanti, anche se il Registro ha annotato dopo un altro comando della Velocità 1 come la memoria degli 8 secondi (la Velocità 1 è scelta con la VMC già a Velocità 1 e non cambia nulla, Foglio Logiche E6) (non nell'attesa della fine, dove la Velocità 1 scelta resta già senza un comando, passo qui sotto; lo stesso controllo dei tasti in viaggio del Punto QC6, scelta A, variabile «qc6» delle variabili dell'automazione: la Velocità 1 con la VMC a un'altra velocità è una velocità cambiata, memorizzata e mantenuta anche a fine allerta; con «qc6» = 'B' questo caso non c'è) [Foglio Logiche E6, E7 NOTA 1] (vuota: nessun tasto da tenere)")
     r.verifica()
     if r.prova((k0508, )):
         await r.sotto(s0935)
@@ -3036,19 +3035,3 @@ async def s0939(r):
         await r.sotto(s0940)
     elif r.prova((k0297, )):
         await r.sotto(s0946)
-
-
-async def s0940(r):
-    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 0 > 0 choose 0
-    c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0384)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
-    r.verifica()
-    await r.ripeti_finche(s0941, (k0242, ))
-    r.verifica()
-    if r.prova((k0243, )):
-        await r.sotto(s0943)
-    else:
-        await r.sotto(s0944)
-    r.verifica()
-    if r.prova((k0244, )):
-        await r.sotto(s0945)
