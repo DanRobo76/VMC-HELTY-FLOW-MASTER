@@ -193,8 +193,11 @@ from .traduci_jinja import NonTraducibile
 # dell'attesa di una lettura nuova nella rilettura allo scadere, prima di m0722 in ordine di testo): gli instradati da
 # m0722 si spostano di 2; stessi 20 modelli instradati (lista presa dalla traduzione con timer_motore; prima m0722,
 # m0724, m0948, m1111, m1115, m1295).
+# Quattro scelte Q11 (Q11A-4): + 7 testi nuovi nell'Automazione VMC Master (il TIMING dei 7 trigger della memoria del
+# Lim. Δ PdR, prima di m1297 in ordine di testo): l'ultimo instradato si sposta di 7; stessi 20 modelli instradati
+# (lista presa dalla traduzione con timer_motore; prima m1297).
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0448", "m0456", "m0458", "m0462", "m0463", "m0468", "m0470",
-              "m0472", "m0498", "m0515", "m0724", "m0726", "m0950", "m1113", "m1117", "m1297"]
+              "m0472", "m0498", "m0515", "m0724", "m0726", "m0950", "m1113", "m1117", "m1304"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:

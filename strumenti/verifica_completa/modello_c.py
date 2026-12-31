@@ -567,12 +567,26 @@ def arrivi_tasto_latenza(caso, F, scelte, i):
         return []
     lam = _latenza_ha(F, t_vis)
     if lam is None:
+        # Quattro scelte Q11 (Q11A-5, regola del giro 12): anche con il tempo misurato su un tasto seguito da un tasto
+        # ripetuto della sua velocita', che il Registro conosce senza la «t» (_latenza_tasto_ripetuto); PRIMA no
+        lam = _latenza_tasto_ripetuto(F, t_vis)
+        rip = lam is not None
+    else:
+        rip = False
+    if lam is None:
         return []
     out = []
     for k, (t_k, src_k, c_k) in enumerate(scelte):
         if src_k != 'card_u' or c_k == c or t_k > t_c + EPS:
             continue
         e = F.esecuzione_tasto(t_k, c_k)
+        if rip and e is not None and e <= t_vis + EPS and any(
+                x[1] == 'card_u' and x[2] == c_k and x[0] < t_k - EPS and F.esecuzione_tasto(x[0], c_k) == e
+                for x in scelte):
+            # Quattro scelte Q11 (Q11A-5): il primo cambio alla sua velocita' dopo l'invio del tasto ripetuto e'
+            # l'arrivo del tasto di prima, letto prima della scelta (il tempo e' misurato su di lui): la VMC esegue il
+            # tasto ripetuto al cambio dopo la lettura della scelta; PRIMA valeva il primo cambio
+            e = F.esecuzione_tasto(t_vis + EPS, c_k)
         if e is None or e <= t_vis + EPS:
             continue
         if F.vel_a(e, prima=True) == c_k:
@@ -751,6 +765,41 @@ def _latenza_ha(F, t):
         if ult is None or tr > ult[0]:
             ult = (tr, tr - tt)
     return ult[1] if ult is not None and su_comando else None
+
+
+def _latenza_tasto_ripetuto(F, t):
+    """Quattro scelte Q11 (Q11A-5, giro Q11a, regola del giro 12 con i due id, estensione di QC13 B come Q9A-8): tempo
+    di risposta della VMC che il Registro Comandi e Scelte conosce prima di t senza la «t» anche se misurato solo su
+    tasti della finestra Telecomando (per _latenza_ha non e' noto): la lettura della velocita' v e' l'arrivo del primo
+    tasto in viaggio di v, e l'ultima scelta e' un tasto ripetuto di v mandato dopo di lui, almeno 1,15 s prima della
+    lettura e senza una scelta dall'App in mezzo (vmc_master.yaml, Registro Comandi e Scelte, variabile «tasto_scelto»:
+    il tasto letto non e' l'ultima scelta, e la latenza non ha la «t»). Con quel tempo il Registro usa le regole del
+    tempo noto (R3, S4-2, parte A della regola Q9U-1) e una scelta dall'App di un'altra velocita' letta nell'ultimo
+    secondo prima di quel tempo dall'invio del tasto ripetuto puo' averlo nascosto (_scelta_prima_del_tempo): il vero
+    arrivo del tasto, letto dopo, ha le letture di una scelta dall'App della sua velocita' fatta subito prima e puo'
+    valere come scelta nuova. Le due letture uguali (stesse letture 28.0:1 28.95:2 30.0:1 33.0:0 79.0:1 e stessi
+    comandi 23.0:1 24.9:1 tasti, 28.0:0 32.05:0 74.0:1 78.05:1 per tutto il caso):
+    X|PDR|s0|a2|L5.0|card_u|1|23.0|card_u|1|24.9|press|2|28.3 (tasto 1 delle 24,9 eseguito a 29,9 dopo la Velocita' 2
+    dall'App letta a 28,95: atteso prima solo 2, il codice finisce a 1) e
+    X|PDR|s0|a2|L5.0|card_u|1|23.0|card_u|1|24.9|press|2|28.3|press|1|29.5 (Velocita' 1 dall'App vera prima
+    dell'arrivo: attesi 1 e 2): valgono le due. None se non c'e'."""
+    arrivi = {}
+    for tt, v, src in F.cmd:
+        tr = F.lettura(tt + 1e-3, v)
+        if tr is None or tr >= t - EPS or tr - tt > 8.0 + EPS or F.vel_a(tt, prima=True) == v:
+            continue
+        if (tr, v) not in arrivi or tt < arrivi[(tr, v)][0]:
+            arrivi[(tr, v)] = (tt, src)
+    ult, noto = None, False
+    for (tr, v), (tt, src) in arrivi.items():
+        if src != 'ha':
+            sc = [x for x in F.cmd if x[2] == 'user' and x[0] < tr - EPS]
+            app = [x[0] for x in F.tasti if sc and sc[-1][0] - EPS < x[0] <= tr + EPS]
+            if sc and sc[-1][1] == v and sc[-1][0] > tt + EPS and tr - sc[-1][0] >= 1.15 - EPS and not app:
+                noto = True
+        if ult is None or tr > ult[0]:
+            ult = (tr, tr - tt)
+    return ult[1] if ult is not None and noto else None
 
 
 def _finestra_arrivo(F, tt, c, t_x, t_vis):

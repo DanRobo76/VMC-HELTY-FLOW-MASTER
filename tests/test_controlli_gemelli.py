@@ -619,6 +619,10 @@ CLASSE_A = {
     # del PdR a Velocità 1 in quel caso: la ripartenza della VMC dopo un'interruzione è sempre a Velocità 1
     "[ramo d'azione] PdR Vel. X -> Imposta Velocità 0": 18,
     "[ramo d'azione] PdR Vel. X se Spia Inquinanti ON": 18,
+    # quattro scelte Q11 (Q11A-4, Foglio F6 e A27 N.B.): il TIMING («for») dei 7 trigger della memoria del Lim. Δ PdR,
+    # contato dalla scelta rimandata, ha nelle copie speciali Velocità 1 e Free Cool./Heat. il codice e gli indici della
+    # loro velocità ('00001', c[1], c[9]; '00007', c[7], c[15]): 2 gruppi, come nelle copie normali (CLASSE_B)
+    "[trigger] PdR Vel. X -> Imposta Velocità 0": 2,
     "[trigger] Rip. Vel. X No PdR": 2,
     # 10.3.15 giro 5 (g5-qb9, QB9 proposta A): 22 -> 19, tolto dai 7 rami (non dalla Velocità 0, che non l'aveva) il
     # passo «Umidità partita da Velocità 0 e già finita -> nessun ripristino» (alias, condizione e spegnimento delle
@@ -660,7 +664,12 @@ CLASSE_A = {
     # LETTO»): 80 -> 82, nella sola copia Velocità 0 la variabile «attesa_nuova_velocita_0» ha in più il primo tasto
     # della Velocità 0 ancora in viaggio da cui si conta il riavvio (``c`` e ``z``) e il ramo -1 del tasto di un'altra
     # velocità premuto nell'attesa dopo lo scadere
-    "[ramo d'azione] Spia Velocità X CO2/VOC": 82,
+    # quattro scelte Q11 (Q11A-2, Foglio F6 «GLI INQUINANTI LA RIAVVIANO A VELOCITA' 1 DOPO 8 SECONDI» ed E6 «IL RIAVVIO SI
+    # CONTA DALLA PRIMA VELOCITA' 0»): 82 -> 84, nella sola copia Velocità 0 la variabile «attesa_nuova_velocita_0» ha in
+    # più il ramo del tasto 0 premuto dopo il comando d'avvio mai letto (con il primo tasto 0 dopo il comando, ``z1``) e
+    # la condizione dopo l'attesa vale anche con un tasto 0 premuto di nuovo (Q11A-1 e Q11A-3 cambiano righe che sono già
+    # solo della copia Velocità 1 o della fine allerta)
+    "[ramo d'azione] Spia Velocità X CO2/VOC": 84,
     # 10.3.12 (A1-R1): +1 nel Congelamento e 1 nel Δ Temp., la scelta segnata per l'allerta dal Rimando della Scelta
     # («['0000<codice>', '<allerta>']») nei trigger di memoria: manca solo nella copia della velocità dell'allerta
     # (Velocità 0 nel Congelamento, Velocità 1 nel Δ, Foglio C6/D6), che l'allerta non memorizza come scelta
@@ -729,6 +738,13 @@ CLASSE_B = {
     # testo contiene anche il nome della velocità della copia, che il confronto sostituisce (3 gruppi, 3 pezzi: il
     # bersaglio da accendere e quello da spegnere nelle copie normali): nessuna differenza vera tra le copie
     "[ramo d'azione] Umidità ON Vel. X": (3, 3),
+    # quattro scelte Q11 (Q11A-4, Foglio F6 «AL PIU' TARDI QUANDO LA NUOVA VELOCITA' E' MEMORIZZATA, 16 SECONDI» e A27
+    # N.B. «CONTA DAL MOMENTO IN CUI E' SCELTA»): nei 7 trigger della memoria del Lim. Δ PdR il TIMING («for») si conta
+    # dalla scelta rimandata, con lo stesso testo in tutti: il codice della velocità della copia nell'ultima scelta
+    # ('0000k') e gli indici del suo comando e della sua decisione nel Registro (c[k], c[8 + k]) cambiano con la copia e
+    # il confronto non li sostituisce (5 gruppi, 15 pezzi: 3 nelle copie normali V2, V3, V4, Notturna,
+    # Iperventilazione): nessuna differenza vera tra le copie
+    "[trigger] PdR Vel. X -> Imposta Velocità 0": (5, 15),
     # b39: 1 -> 2 pezzi, il passo dopo il ciclo che memorizza il Comando non eseguito ripete l'«until» (con la stessa spia
     # «per programmazione» in più della copia Free Cooling): stessa differenza B1, nessuna nuova
     "[ramo d'azione] TeVsTi Free-X e Spia Inquinanti ON": (1, 2),

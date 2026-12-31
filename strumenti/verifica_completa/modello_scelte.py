@@ -809,7 +809,18 @@ SCELTE = {
                '54.0:6 57.05:1), gli stessi comandi (38.0:6 48.0:6 50.5:1 tasto 53.05:6) e trigger fino alla '
                'decisione: valgono le due (8 gemelli Umidita\' L6.0 del giro Q10a, sbagliati anche sulla base).'
                ' Nell\'unione del giro Q10 (Q10U) le estensioni Q9A-8 e Q10A-8 valgono insieme in '
-               'arrivi_tasto_latenza, come nei due rami',
+               'arrivi_tasto_latenza, come nei due rami.'
+               ' Estensione del giro «quattro scelte» Q11a (31-12-2026, Q11A-5, conseguenza di QC13 B e della regola '
+               'del giro 12 come Q9A-8; non e\' una domanda nuova): la regola Q9A-8 (_scelta_prima_del_tempo) vale anche '
+               'con il tempo misurato sull\'arrivo di un tasto della finestra Telecomando seguito da un tasto ripetuto '
+               'della sua velocita\', che il Registro Comandi e Scelte conosce senza la «t» (il tasto letto non e\' '
+               'l\'ultima scelta: modello_c._latenza_tasto_ripetuto), e la VMC esegue il tasto ripetuto al cambio dopo '
+               'la lettura della scelta dall\'App (il primo cambio dopo l\'invio e\' l\'arrivo del tasto di prima). Le '
+               'due letture uguali: X|PDR|s0|a2|L5.0|card_u|1|23.0|card_u|1|24.9|press|2|28.3 (atteso prima solo [2]) '
+               'e X|PDR|s0|a2|L4.0|card_u|1|23.0|card_u|1|24.9|press|2|28.9|press|1|29.5 (tasto 1 eseguito a 28,9 e '
+               'nascosto dalla Velocita\' 2 dall\'App, Velocita\' 1 dall\'App vera: atteso [1]) hanno le letture '
+               '28.0:1 28.95:2 30.0:1 e i comandi 23.0:1 24.9:1 (tasti) 28.0:0 fino a dopo la decisione (30,0): '
+               'valgono le due (12 gemelli PDR L5.0 del giro Q11a, sbagliati anche sulla base)',
         opzioni={'A': 'la scelta dall\'App conta sempre (A27 N.B. «CONTA DAL MOMENTO IN CUI E\' SCELTA»)',
                  'B': 'puo\' andare persa, come la stessa velocita\' di un comando dell\'automazione ancora in viaggio '
                       '(Home Assistant la prende per l\'arrivo del tasto); allora il vero arrivo del tasto, letto dopo, '
