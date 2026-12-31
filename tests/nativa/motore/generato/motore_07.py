@@ -30,6 +30,31 @@ from .motore_01 import (
 )
 
 
+async def s1475(r):
+    # automazione Automazione VMC Master > 11 choose 187 > 1 choose 7 > 2 then
+    c, V = r.c, r.V
+    r.verifica()
+    raise Ferma("Velocità scelta dall'utente durante l'allerta Umidità mantenuta")
+
+
+async def s1476(r):
+    # automazione Automazione VMC Master > 11 choose 187 > 1 choose 7 > 3 repeat
+    c, V = r.c, r.V
+    r.variabili({'ora_invio_comando': Modello(M.m0474), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 5,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
+    await r.servizio(c.N('shell_command.vmc_master_iperventilazione'), {}, None, risposta='esito_invio_comando')
+    r.verifica()
+    if r.prova((k0089, )):
+        await r.sotto(s1477)
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0718), 'milliseconds': 0})
+
+
+async def s1477(r):
+    # automazione Automazione VMC Master > 11 choose 187 > 1 choose 7 > 3 repeat > 2 then
+    c, V = r.c, r.V
+    await r.pausa(timedelta(days=0, seconds=1, microseconds=0))
+    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola')]}, alias="Rilettura immediata della velocità (la velocità non ancora aggiornata non va presa per una scelta dell'utente)")
+
+
 async def s1478(r):
     # automazione Automazione VMC Master > 11 choose 187 > 1 choose 7 > 4 then
     c, V = r.c, r.V
@@ -2290,55 +2315,3 @@ async def s1722(r):
     await r.servizio('input_text.set_value', {'entity_id': c.N('input_text.vmc_master_tempo_mancante_reset'), 'value': 'reset'})
     await r.pausa(timedelta(days=0, seconds=30, microseconds=0))
     await r.servizio('recorder.purge_entities', {'keep_days': 0, 'entity_id': [c.N('sensor.vmc_master_status_calcolo_aria_scambiata_totale'), c.N('sensor.vmc_master_cicli_ricambio_aria')]})
-
-
-async def s1723(r):
-    # script vmc_master_upgrade_sensors
-    c, V = r.c, r.V
-    await r.servizio('timer.start', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_agg_sensori')]})
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ip')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_status_ventola'), c.N('sensor.vmc_master_status_sensori_lettura_codice_interpretato'), c.N('sensor.vmc_master_status_led_pannello_lettura_codice_interpretato'), c.N('sensor.vmc_master_status_calcolo_portata_ventola'), c.N('sensor.vmc_master_status_portata_ventola_lettura_codice_interpretato'), c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato_interfaccia')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_sensori')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_nome'), c.N('sensor.vmc_master_nome_status')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_lan')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_versione_repository')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_co2_status')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_voc_status')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_esterna'), {})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_interna'), {})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_umidita_esterna'), {})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_umidita_interna'), {})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_co2_interna'), {})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo'), {})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio(c.N('script.vmc_master_aggiorna_elenco_entita_media_player'), {})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_esterna')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_temperatura_interna')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_umidita_esterna')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_umidita_interna')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_co2_interna')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_notifica_dispositivo')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('script.turn_on', None, {'entity_id': [c.N('script.vmc_master_aggiorna_elenco_entita_media_player')]})
-    await r.pausa(timedelta(days=0, seconds=2, microseconds=0))
-    await r.servizio('homeassistant.update_entity', None, {'entity_id': [c.N('sensor.vmc_master_spia_pannello_alert_monitoraggio_totale'), c.N('sensor.vmc_master_temperatura_esterna_selezionata'), c.N('sensor.vmc_master_temperatura_interna_selezionata'), c.N('sensor.vmc_master_umidita_esterna_selezionata'), c.N('sensor.vmc_master_umidita_interna_selezionata'), c.N('sensor.vmc_master_co2_interna_selezionata'), c.N('input_select.vmc_master_selected_temp_external_entity'), c.N('input_select.vmc_master_selected_temp_internal_entity'), c.N('input_select.vmc_master_selected_humidity_external_entity'), c.N('input_select.vmc_master_selected_humidity_internal_entity'), c.N('input_select.vmc_master_selected_co2_internal_entity'), c.N('input_select.vmc_master_selected_notification_device'), c.N('input_select.vmc_master_selected_media_player_entity'), c.N('input_text.vmc_master_last_temp_external_entity'), c.N('input_text.vmc_master_last_temp_internal_entity'), c.N('input_text.vmc_master_last_humidity_external_entity'), c.N('input_text.vmc_master_last_humidity_internal_entity'), c.N('input_text.vmc_master_last_co2_internal_entity'), c.N('input_text.vmc_master_last_notification_device'), c.N('input_text.vmc_master_last_media_player_entity')]})
-    await r.servizio('timer.cancel', None, {'entity_id': [c.N('timer.vmc_master_countdown_script_agg_sensori')]})

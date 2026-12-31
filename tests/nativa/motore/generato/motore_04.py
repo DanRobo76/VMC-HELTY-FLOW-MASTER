@@ -13,22 +13,28 @@ from custom_components.vmc_master.nativa.motore.definizioni import Automazione, 
 from custom_components.vmc_master.nativa.motore.esecuzione import Annulla, Ferma, Modello
 from . import modelli as M
 from .motore_01 import (
-    k0089, k0242, k0243, k0244, k0296, k0297, k0332, k0333, k0334, k0336,
-    k0337, k0338, k0349, k0352, k0353, k0354, k0355, k0356, k0360, k0362,
-    k0364, k0366, k0368, k0370, k0372, k0394, k0395, k0396, k0397, k0398,
-    k0401, k0402, k0403, k0404, k0406, k0409, k0410, k0411, k0412, k0413,
-    k0414, k0415, k0417, k0418, k0419, k0422, k0423, k0424, k0429, k0434,
-    k0439, k0444, k0449, k0454, k0464, k0465, k0466, k0467, k0468, k0469,
-    k0470, k0471, k0472, k0473, k0474, k0475, k0476, k0477, k0478, k0479,
-    k0480, k0481, k0482, k0483, k0484, k0485, k0486, k0487, k0488, k0489,
-    k0490, k0491, k0492, k0493, k0494, k0495, k0496, k0497, k0498, k0499,
-    k0500, k0501, k0502, k0503, k0504, k0505, k0506, k0508, k0509, k0510,
-    k0511, k0514, k0515, k0516, k0517, k0518, k0519, k0520, k0525,
+    k0089, k0296, k0297, k0332, k0333, k0334, k0336, k0337, k0338, k0349,
+    k0352, k0353, k0354, k0355, k0356, k0360, k0362, k0364, k0366, k0368,
+    k0370, k0372, k0394, k0395, k0396, k0397, k0398, k0401, k0402, k0403,
+    k0404, k0406, k0409, k0410, k0411, k0412, k0413, k0414, k0415, k0417,
+    k0418, k0419, k0422, k0423, k0424, k0429, k0434, k0439, k0444, k0449,
+    k0454, k0464, k0465, k0466, k0467, k0468, k0469, k0470, k0471, k0472,
+    k0473, k0474, k0475, k0476, k0477, k0478, k0479, k0480, k0481, k0482,
+    k0483, k0484, k0485, k0486, k0487, k0488, k0489, k0490, k0491, k0492,
+    k0493, k0494, k0495, k0496, k0497, k0498, k0499, k0500, k0501, k0502,
+    k0503, k0504, k0505, k0506, k0508, k0509, k0510, k0511, k0514, k0515,
+    k0516, k0517, k0518, k0519, k0520, k0525,
 )
 from .motore_05 import (
-    s0941, s0943, s0944, s0945, s0946, s0949, s0957, s0965, s0973, s0981,
-    s0989, s0997,
+    s0940, s0946, s0949, s0957, s0965, s0973, s0981, s0989, s0997,
 )
+
+
+async def s0615(r):
+    # automazione Automazione VMC Master > 11 choose 83 > 0 choose 1
+    c, V = r.c, r.V
+    await r.servizio('input_boolean.turn_on', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_1')]})
+    await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('input_boolean.vmc_master_spia_velocita_0'), c.N('input_boolean.vmc_master_spia_velocita_2'), c.N('input_boolean.vmc_master_spia_velocita_3'), c.N('input_boolean.vmc_master_spia_velocita_4'), c.N('input_boolean.vmc_master_spia_velocita_notturna'), c.N('input_boolean.vmc_master_spia_velocita_iperventilazione'), c.N('input_boolean.vmc_master_spia_velocita_freecooling')]})
 
 
 async def s0616(r):
@@ -3036,19 +3042,3 @@ async def s0939(r):
         await r.sotto(s0940)
     elif r.prova((k0297, )):
         await r.sotto(s0946)
-
-
-async def s0940(r):
-    # automazione Automazione VMC Master > 11 choose 136 > 5 choose 0 > 0 choose 0
-    c, V = r.c, r.V
-    r.variabili({'vel_prima_del_comando': Modello(M.m0001), 'ora_prima_del_comando': Modello(M.m0384)}, alias="Memorizza la velocità e l'ora prima del comando (un cambio o una scelta dell'utente dopo il comando ferma il ciclo di conferma)")
-    r.verifica()
-    await r.ripeti_finche(s0941, (k0242, ))
-    r.verifica()
-    if r.prova((k0243, )):
-        await r.sotto(s0943)
-    else:
-        await r.sotto(s0944)
-    r.verifica()
-    if r.prova((k0244, )):
-        await r.sotto(s0945)

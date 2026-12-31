@@ -68,13 +68,13 @@ Automazioni e script validati
       23  nome del servizio
        2  ripetizione (for_each)
   funzioni chiamate nei modelli:
-   23266  states
+   23269  states
     5775  is_state
-    4079  now
-    2819  as_timestamp
+    4081  now
+    2822  as_timestamp
      835  state_attr
      270  strptime
-     193  namespace
+     196  namespace
       22  expand
       11  device_name
       11  entity_name
@@ -83,11 +83,11 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31696
+  totale: 31700
   per tipo di lettura:
-     22744  states()
+     22747  states()
       5674  is_state()
-      2243  states.dominio.oggetto
+      2244  states.dominio.oggetto
        833  state_attr()
        182  expand()
         10  device_name()
@@ -95,7 +95,7 @@ Letture nei modelli (entity_id costante)
   per posizione del modello:
      18724  condizione
      10383  trigger
-      1175  variabili
+      1179  variabili
        451  attesa
        297  trigger (for)
        229  pausa
@@ -107,7 +107,7 @@ Letture nei modelli (entity_id costante)
       7428  altre entità del package: template sensor
       2831  altre entità del package: sensor tcp
       2290  aiutanti: input_number
-      1485  aiutanti: input_text
+      1489  aiutanti: input_text
        850  altre entità del package: template binary_sensor
        304  aiutanti: input_select
        270  aiutanti: input_datetime
@@ -438,16 +438,16 @@ Per tipo di oggi e dominio di domani
            0  id costante altrove
           22  indicabili da un nome composto
            0  mai toccate
-    letture: 1476  (states()=1465; states.dominio.oggetto=11)
-      per posizione: attesa=33; azioni=333; condizione=993; trigger=61; trigger (for)=56
-      states.dominio.oggetto: (oggetto)=4; last_changed=7
+    letture: 1480  (states()=1468; states.dominio.oggetto=12)
+      per posizione: attesa=33; azioni=337; condizione=993; trigger=61; trigger (for)=56
+      states.dominio.oggetto: (oggetto)=4; last_changed=8
       usi del valore letto:
-          1390  states() .split('|')
+          1393  states() .split('|')
             22  states() scritto {{ }}
             18  states() assegnato a una variabile
             18  states() | float
              8  states() .split()
-             7  states.dominio.oggetto argomento di as_timestamp()
+             8  states.dominio.oggetto argomento di as_timestamp()
              4  states.dominio.oggetto assegnato a una variabile
              3  states() == <espressione>
              2  states() in una lista o dizionario
@@ -465,7 +465,7 @@ Per tipo di oggi e dominio di domani
           14  homeassistant.update_entity [(senza dati)]
            3  input_text.set_value [value=<costante>]
     nomi composti che possono indicarle: 66
-    istanti letti: last_changed=15; last_reported=4
+    istanti letti: last_changed=16; last_reported=4
   input_text -> sensor: 1 voci
     voci:
            1  lette in un modello
@@ -850,10 +850,10 @@ Entity_id e nomi di servizio dinamici
 
 Contesto e istanti
 ------------------
-  usi: 2272  (context=14; last_changed=1479; last_reported=779)
+  usi: 2273  (context=14; last_changed=1480; last_reported=779)
       1004  last_changed in condizione: states.<dominio>.<oggetto>.last_changed
        716  last_reported in condizione: states.<dominio>.<oggetto>.last_reported
-       108  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
+       109  last_changed in variabili: states.<dominio>.<oggetto>.last_changed
        102  last_changed in variabili: s.last_changed
         48  last_changed in trigger (for): m.last_changed
         30  last_reported in attesa: states.<dominio>.<oggetto>.last_reported
@@ -936,7 +936,7 @@ Contesto e istanti
         11  last_changed: input_number.vmc_master_fase_riallineamento_al_riavvio
         10  last_changed: input_boolean.vmc_master_delta_temp_verifica_soglia_valore_spia
          9  last_changed: input_boolean.vmc_master_spia_co2_o_voc
-         7  last_changed: input_text.vmc_master_ultima_scelta_utente
+         8  last_changed: input_text.vmc_master_ultima_scelta_utente
          4  last_changed: input_boolean.vmc_master_spia_velocita_0
          4  last_changed: input_boolean.vmc_master_spia_velocita_1
          4  last_changed: input_boolean.vmc_master_spia_velocita_2
