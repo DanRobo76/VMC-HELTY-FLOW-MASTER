@@ -372,10 +372,15 @@ async def test_timer_e_sensore_della_scadenza(
     scadenza = ScadenzaNativa("sensor.t")
     await _prepara(hass, {"timer": {"t": {"duration": "00:01:00"}}}, [scadenza])
     eventi: list[tuple[str, dict[str, Any]]] = []
+
+    # @callback: annota l'evento quando il bus lo consegna; una funzione normale girerebbe
+    # in un thread dell'esecutore e due eventi potrebbero arrivare in ordine scambiato
+    @callback
+    def annota(evento: Event) -> None:
+        eventi.append((evento.event_type, dict(evento.data)))
+
     for nome in ("started", "restarted", "cancelled", "finished", "paused"):
-        hass.bus.async_listen(
-            f"timer.{nome}", lambda e: eventi.append((e.event_type, dict(e.data)))
-        )
+        hass.bus.async_listen(f"timer.{nome}", annota)
     assert _stato(hass, "timer.t") == "idle"
     assert _stato(hass, "sensor.t") == "unknown"
 
@@ -430,7 +435,10 @@ async def test_timer_contesto_alla_scadenza(
     freezer.move_to(T0)
     await _prepara(hass, {"timer": {"t": {}}}, [])
     contesti: list[Context] = []
-    hass.bus.async_listen("timer.finished", lambda e: contesti.append(e.context))
+    # @callback: nel ciclo, quando il bus consegna l'evento (non in un thread dell'esecutore)
+    hass.bus.async_listen(
+        "timer.finished", callback(lambda evento: contesti.append(evento.context))
+    )
     avvio = await _chiama(hass, "timer.start", "timer.t", duration=durata)
     assert hass.states.get("timer.t").context is avvio
     freezer.move_to(T0 + timedelta(seconds=durata))

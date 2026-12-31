@@ -565,18 +565,35 @@ async def test_cambi_interni_regole(hass: HomeAssistant) -> None:
     assert stato_di(hass, "input_number.y").state == "1"  # type: ignore[union-attr]
     assert stato_di(hass, "input_number.z") is None
     visti: list[str] = []
-    togli = segui_cambi(
-        hass, ["input_number.x", "input_number.y"], lambda e: visti.append(e.data["entity_id"])
+    nell_esecutore: list[str] = []
+
+    # @callback, come i seguaci del motore: Home Assistant lo chiama nel ciclo, nel punto
+    # del canale, e ``visti`` ha l'ordine del canale. Una funzione normale (la lambda
+    # sotto) è un HassJob «Executor», come con Home Assistant: riceve gli stessi cambi,
+    # ognuno in un thread dell'esecutore, nell'ordine in cui il sistema fa partire i
+    # thread (non quello del canale): di lei conta solo che cosa riceve.
+    @callback
+    def segui(evento: Event[Any]) -> None:
+        visti.append(evento.data["entity_id"])
+
+    togli = segui_cambi(hass, ["input_number.x", "input_number.y"], segui)
+    togli_esecutore = segui_cambi(
+        hass,
+        ["input_number.x", "input_number.y"],
+        lambda e: nell_esecutore.append(e.data["entity_id"]),
     )
     hass.states.async_set("input_number.x", "9")  # un'entità vera con lo stesso nome
     fonte.imposta("input_number.x", "6.0")
     hass.states.async_set("input_number.y", "2")
     await hass.async_block_till_done()
     assert visti == ["input_number.x", "input_number.y"]
+    assert sorted(nell_esecutore) == ["input_number.x", "input_number.y"]
     togli()
+    togli_esecutore()
     fonte.imposta("input_number.x", "7.0")
     await hass.async_block_till_done()
     assert visti == ["input_number.x", "input_number.y"]
+    assert sorted(nell_esecutore) == ["input_number.x", "input_number.y"]
     for annulla in fonte.annulla:
         annulla()
     assert not interni.contiene("input_number.x")
