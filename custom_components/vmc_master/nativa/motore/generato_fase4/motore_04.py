@@ -37,7 +37,7 @@ async def s0616(r):
     r.verifica()
     if r.prova((k0353, )):
         await r.sotto(s0617)
-    r.variabili({'comando_fine_allerta': Modello(M.m0725), 'nome_fine_allerta': Modello(M.m0726)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
+    r.variabili({'comando_fine_allerta': Modello(M.m0727), 'nome_fine_allerta': Modello(M.m0728)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
     r.verifica()
     if r.prova((k0356, )):
         await r.sotto(s0620)
@@ -92,11 +92,11 @@ async def s0621(r):
     # automazione Automazione VMC Master > 11 choose 84 > 2 then > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0474), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(Modello(M.m0727), {}, None, risposta='esito_invio_comando')
+    await r.servizio(Modello(M.m0729), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0622)
-    await r.attendi(M.m0728, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0730, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0622(r):
@@ -120,7 +120,7 @@ async def s0624(r):
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0625)
-    await r.attendi(M.m0734, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0736, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0625(r):
@@ -143,7 +143,7 @@ async def s0627(r):
     r.verifica()
     if r.prova((k0353, )):
         await r.sotto(s0628)
-    r.variabili({'comando_fine_allerta': Modello(M.m0725), 'nome_fine_allerta': Modello(M.m0726)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
+    r.variabili({'comando_fine_allerta': Modello(M.m0727), 'nome_fine_allerta': Modello(M.m0728)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
     r.verifica()
     if r.prova((k0356, )):
         await r.sotto(s0631)
@@ -198,11 +198,11 @@ async def s0632(r):
     # automazione Automazione VMC Master > 11 choose 86 > 2 then > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0474), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(Modello(M.m0727), {}, None, risposta='esito_invio_comando')
+    await r.servizio(Modello(M.m0729), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0633)
-    await r.attendi(M.m0728, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0730, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0633(r):
@@ -226,7 +226,7 @@ async def s0635(r):
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0636)
-    await r.attendi(M.m0736, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0738, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0636(r):
@@ -249,7 +249,7 @@ async def s0638(r):
     r.verifica()
     if r.prova((k0353, )):
         await r.sotto(s0639)
-    r.variabili({'comando_fine_allerta': Modello(M.m0725), 'nome_fine_allerta': Modello(M.m0726)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
+    r.variabili({'comando_fine_allerta': Modello(M.m0727), 'nome_fine_allerta': Modello(M.m0728)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
     r.verifica()
     if r.prova((k0356, )):
         await r.sotto(s0642)
@@ -304,11 +304,11 @@ async def s0643(r):
     # automazione Automazione VMC Master > 11 choose 88 > 2 then > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0474), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(Modello(M.m0727), {}, None, risposta='esito_invio_comando')
+    await r.servizio(Modello(M.m0729), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0644)
-    await r.attendi(M.m0728, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0730, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0644(r):
@@ -332,7 +332,7 @@ async def s0646(r):
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0647)
-    await r.attendi(M.m0738, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0740, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0647(r):
@@ -355,7 +355,7 @@ async def s0649(r):
     r.verifica()
     if r.prova((k0353, )):
         await r.sotto(s0650)
-    r.variabili({'comando_fine_allerta': Modello(M.m0725), 'nome_fine_allerta': Modello(M.m0726)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
+    r.variabili({'comando_fine_allerta': Modello(M.m0727), 'nome_fine_allerta': Modello(M.m0728)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
     r.verifica()
     if r.prova((k0356, )):
         await r.sotto(s0653)
@@ -410,11 +410,11 @@ async def s0654(r):
     # automazione Automazione VMC Master > 11 choose 90 > 2 then > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0474), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(Modello(M.m0727), {}, None, risposta='esito_invio_comando')
+    await r.servizio(Modello(M.m0729), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0655)
-    await r.attendi(M.m0728, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0730, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0655(r):
@@ -438,7 +438,7 @@ async def s0657(r):
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0658)
-    await r.attendi(M.m0740, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0742, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0658(r):
@@ -461,7 +461,7 @@ async def s0660(r):
     r.verifica()
     if r.prova((k0353, )):
         await r.sotto(s0661)
-    r.variabili({'comando_fine_allerta': Modello(M.m0725), 'nome_fine_allerta': Modello(M.m0726)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
+    r.variabili({'comando_fine_allerta': Modello(M.m0727), 'nome_fine_allerta': Modello(M.m0728)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
     r.verifica()
     if r.prova((k0356, )):
         await r.sotto(s0664)
@@ -516,11 +516,11 @@ async def s0665(r):
     # automazione Automazione VMC Master > 11 choose 92 > 2 then > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0474), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(Modello(M.m0727), {}, None, risposta='esito_invio_comando')
+    await r.servizio(Modello(M.m0729), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0666)
-    await r.attendi(M.m0728, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0730, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0666(r):
@@ -544,7 +544,7 @@ async def s0668(r):
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0669)
-    await r.attendi(M.m0742, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0744, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0669(r):
@@ -567,7 +567,7 @@ async def s0671(r):
     r.verifica()
     if r.prova((k0353, )):
         await r.sotto(s0672)
-    r.variabili({'comando_fine_allerta': Modello(M.m0725), 'nome_fine_allerta': Modello(M.m0726)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
+    r.variabili({'comando_fine_allerta': Modello(M.m0727), 'nome_fine_allerta': Modello(M.m0728)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
     r.verifica()
     if r.prova((k0356, )):
         await r.sotto(s0675)
@@ -622,11 +622,11 @@ async def s0676(r):
     # automazione Automazione VMC Master > 11 choose 94 > 2 then > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0474), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(Modello(M.m0727), {}, None, risposta='esito_invio_comando')
+    await r.servizio(Modello(M.m0729), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0677)
-    await r.attendi(M.m0728, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0730, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0677(r):
@@ -650,7 +650,7 @@ async def s0679(r):
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0680)
-    await r.attendi(M.m0746, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0748, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0680(r):
@@ -673,7 +673,7 @@ async def s0682(r):
     r.verifica()
     if r.prova((k0353, )):
         await r.sotto(s0683)
-    r.variabili({'comando_fine_allerta': Modello(M.m0725), 'nome_fine_allerta': Modello(M.m0726)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
+    r.variabili({'comando_fine_allerta': Modello(M.m0727), 'nome_fine_allerta': Modello(M.m0728)}, alias="Allerta finita durante il Black-Out (sensore rientrato e attesa della fine scaduta prima del ripristino, punto QF4 = A) o che stava già finendo quando è arrivata l'interruzione della corrente (D-F6): la velocità di fine allerta, cioè la velocità memorizzata dall'allerta (Umidità, Inquinanti, Lim. Δ PdR, Congelamento o Δ Temp., una sola allerta in corso, senza Free Cool./Heat. programmato; vuota: nessuna allerta finita, ripristino come sempre). Avvio a cavallo del taglio, comando d'avvio mai eseguito o memoria non ancora fatta: per l'Umidità senza memoria vale la velocità memorizzata dal Black-Out (letta prima del taglio) se non è la [Set Velocità Umidità di Avvio] [Foglio Logiche A23 «SE IL BLACK-OUT ARRIVA MENTRE UN'ALLERTA STA FINENDO, TORNA ALLA VELOCITA' DI FINE ALLERTA», «LA VELOCITA' MEMORIZZATA TORNA A FINE ALLERTA»]")
     r.verifica()
     if r.prova((k0356, )):
         await r.sotto(s0686)
@@ -689,7 +689,7 @@ async def s0682(r):
         await r.sotto(s0699)
     else:
         await r.sotto(s0702)
-    await r.attendi(M.m0751, timeout=timedelta(days=0, seconds=12, microseconds=0), alias='Ripristino dopo il Black-Out: attende che la VMC esegua il comando (al massimo 12 s) prima di spegnere le spie, così le allerte in attesa della fine del Black-Out memorizzano la velocità ripristinata (non attende se è iniziata una Fascia del Calendario con la velocità della VMC non leggibile)')
+    await r.attendi(M.m0753, timeout=timedelta(days=0, seconds=12, microseconds=0), alias='Ripristino dopo il Black-Out: attende che la VMC esegua il comando (al massimo 12 s) prima di spegnere le spie, così le allerte in attesa della fine del Black-Out memorizzano la velocità ripristinata (non attende se è iniziata una Fascia del Calendario con la velocità della VMC non leggibile)')
     if not r.passo_condizione(k0355, 'Fascia del Calendario iniziata con la velocità della VMC non leggibile (ripristino non confermato): la memoria del Black-Out resta e la spegne lo script della Fascia quando la Fascia parte (subito, se Home Assistant vede ancora la VMC ON-Line, altrimenti al suo ritorno); se la Fascia finisce prima di partire, al ritorno della VMC avviene il ripristino [Foglio Logiche A23 e A25]'):
         return
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_velocita_0'), c.N('binary_sensor.vmc_master_spia_velocita_1'), c.N('binary_sensor.vmc_master_spia_velocita_2'), c.N('binary_sensor.vmc_master_spia_velocita_3'), c.N('binary_sensor.vmc_master_spia_velocita_4'), c.N('binary_sensor.vmc_master_spia_velocita_notturna'), c.N('binary_sensor.vmc_master_spia_velocita_freecooling'), c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione')]})
@@ -738,11 +738,11 @@ async def s0687(r):
     # automazione Automazione VMC Master > 11 choose 96 > 2 then > 1 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0474), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(Modello(M.m0727), {}, None, risposta='esito_invio_comando')
+    await r.servizio(Modello(M.m0729), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0688)
-    await r.attendi(M.m0728, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0730, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0688(r):
@@ -774,7 +774,7 @@ async def s0691(r):
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0692)
-    await r.attendi(M.m0744, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0746, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0692(r):
@@ -800,7 +800,7 @@ async def s0694(r):
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0695)
-    await r.attendi(M.m0744, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0746, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0695(r):
@@ -826,7 +826,7 @@ async def s0697(r):
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0698)
-    await r.attendi(M.m0744, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0746, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0698(r):
@@ -852,7 +852,7 @@ async def s0700(r):
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0701)
-    await r.attendi(M.m0734, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0736, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0701(r):
@@ -888,7 +888,7 @@ async def s0704(r):
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0705)
-    await r.attendi(M.m0734, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0736, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0705(r):
@@ -914,7 +914,7 @@ async def s0707(r):
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0708)
-    await r.attendi(M.m0744, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
+    await r.attendi(M.m0746, timeout={'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0481), 'milliseconds': 0}, alias="Attesa del resto del giro (fino a 4,05 Secondi dall'invio), che finisce appena la VMC conferma il ripristino o l'utente sceglie un'altra velocità (la memoria del Black-Out non resta accesa dopo la conferma) [Foglio Logiche A23 e A27]")
 
 
 async def s0708(r):
@@ -1026,7 +1026,7 @@ async def s0719(r):
 async def s0720(r):
     # automazione Automazione VMC Master > 11 choose 100
     c, V = r.c, r.V
-    r.variabili({'comando_non_eseguito_dalle': Modello(M.m0763)}, alias='Memorizza quando il Calendario non ha potuto comandare la VMC (accensione della Spia Comando non eseguito del Calendario)')
+    r.variabili({'comando_non_eseguito_dalle': Modello(M.m0765)}, alias='Memorizza quando il Calendario non ha potuto comandare la VMC (accensione della Spia Comando non eseguito del Calendario)')
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_comando_non_eseguito')]}, alias='Spia Comando non eseguito del Calendario OFF (il ritorno della VMC si gestisce una sola volta)')
     if not r.passo_condizione(k0409, "VMC ON-Line senza Black-Out del Calendario e velocità della VMC disponibile (l'interruttore del Calendario serve solo per far ripartire la Fascia: la Velocità 0, o 1, dello spegnimento del Calendario si ripete anche spento)"):
         return
@@ -1044,13 +1044,13 @@ async def s0720(r):
 async def s0721(r):
     # automazione Automazione VMC Master > 11 choose 100 > 3 choose 0
     c, V = r.c, r.V
-    await r.servizio(c.N('script.vmc_master_calendario_fascia_1_on'), {'comando_non_eseguito_dalle': Modello(M.m0765)}, alias='Lo script della Fascia riparte solo se la velocità della VMC non è cambiata da quando la Fascia non ha potuto comandarla (controllo dopo i 5 s dello script, con le letture già aggiornate)')
+    await r.servizio(c.N('script.vmc_master_calendario_fascia_1_on'), {'comando_non_eseguito_dalle': Modello(M.m0767)}, alias='Lo script della Fascia riparte solo se la velocità della VMC non è cambiata da quando la Fascia non ha potuto comandarla (controllo dopo i 5 s dello script, con le letture già aggiornate)')
 
 
 async def s0722(r):
     # automazione Automazione VMC Master > 11 choose 100 > 3 choose 1
     c, V = r.c, r.V
-    await r.servizio(c.N('script.vmc_master_calendario_fascia_2_on'), {'comando_non_eseguito_dalle': Modello(M.m0765)}, alias='Lo script della Fascia riparte solo se la velocità della VMC non è cambiata da quando la Fascia non ha potuto comandarla (controllo dopo i 5 s dello script, con le letture già aggiornate)')
+    await r.servizio(c.N('script.vmc_master_calendario_fascia_2_on'), {'comando_non_eseguito_dalle': Modello(M.m0767)}, alias='Lo script della Fascia riparte solo se la velocità della VMC non è cambiata da quando la Fascia non ha potuto comandarla (controllo dopo i 5 s dello script, con le letture già aggiornate)')
 
 
 async def s0723(r):
@@ -1148,7 +1148,7 @@ async def s0732(r):
 async def s0733(r):
     # automazione Automazione VMC Master > 11 choose 101
     c, V = r.c, r.V
-    r.variabili({'comando_non_eseguito': Modello(M.m0771), 'velocita_del_comando': Modello(M.m0772), 'comando_non_eseguito_dalle': Modello(M.m0773), 'comando_vmc': Modello(M.m0774)}, alias='Velocità del comando non eseguito e ora in cui il ciclo di conferma si è fermato')
+    r.variabili({'comando_non_eseguito': Modello(M.m0773), 'velocita_del_comando': Modello(M.m0774), 'comando_non_eseguito_dalle': Modello(M.m0775), 'comando_vmc': Modello(M.m0776)}, alias='Velocità del comando non eseguito e ora in cui il ciclo di conferma si è fermato')
     await r.servizio('input_text.set_value', {'value': ''}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]}, alias='Comando non eseguito cancellato (il ritorno della velocità si gestisce una sola volta)')
     if not r.passo_condizione(k0417, "VMC ON-Line senza Black-Out del Calendario (con il Black-Out la Fascia riparte dal ritorno della corrente e le allerte dopo di lei), velocità disponibile, diversa da quella del comando e non cambiata da quando il comando non è stato eseguito (scelta dell'utente, altro comando o Fascia ripartita prima: il trigger aspetta il comando del Calendario in sospeso, salvo con Congelamento o Δ Temp. in corso, che hanno la precedenza)"):
         return
@@ -1166,7 +1166,7 @@ async def s0734(r):
     # automazione Automazione VMC Master > 11 choose 101 > 4 repeat
     c, V = r.c, r.V
     r.variabili({'ora_invio_comando': Modello(M.m0474), 'esito_invio_comando': {}}, alias="Memorizza l'ora dell'invio del comando (dopo la rilettura si aspetta solo il tempo che manca a 4,05 Secondi dall'invio, così il comando si ripete ogni 4-5 Secondi anche se la VMC non risponde o la sua velocità non si legge) [Foglio Logiche A27]")
-    await r.servizio(Modello(M.m0698), {}, None, risposta='esito_invio_comando')
+    await r.servizio(Modello(M.m0700), {}, None, risposta='esito_invio_comando')
     r.verifica()
     if r.prova((k0089, )):
         await r.sotto(s0735)
@@ -1183,7 +1183,7 @@ async def s0735(r):
 async def s0736(r):
     # automazione Automazione VMC Master > 11 choose 101 > 5 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0777)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0779)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0737(r):
@@ -1203,7 +1203,7 @@ async def s0739(r):
     # automazione Automazione VMC Master > 11 choose 103
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_lunedi_1')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     if not r.passo_condizione(k0422, 'Allerta a cavallo delle due fasce: se la 2° Fascia di Lunedì è già in corso non si ferma la VMC (la comanda la 2° Fascia) e non si azzerano le spie: si evita il comando Velocità 0 subito seguito dalla velocità della 2° Fascia'):
         return
     r.verifica()
@@ -1227,7 +1227,7 @@ async def s0739(r):
 async def s0740(r):
     # automazione Automazione VMC Master > 11 choose 103 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0741(r):
@@ -1278,7 +1278,7 @@ async def s0747(r):
     # automazione Automazione VMC Master > 11 choose 105
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_lunedi_2')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     r.verifica()
     if r.prova((k0423, )):
         await r.sotto(s0748)
@@ -1300,7 +1300,7 @@ async def s0747(r):
 async def s0748(r):
     # automazione Automazione VMC Master > 11 choose 105 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0749(r):
@@ -1351,7 +1351,7 @@ async def s0755(r):
     # automazione Automazione VMC Master > 11 choose 107
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_martedi_1')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     if not r.passo_condizione(k0429, 'Allerta a cavallo delle due fasce: se la 2° Fascia di Martedì è già in corso non si ferma la VMC (la comanda la 2° Fascia) e non si azzerano le spie: si evita il comando Velocità 0 subito seguito dalla velocità della 2° Fascia'):
         return
     r.verifica()
@@ -1375,7 +1375,7 @@ async def s0755(r):
 async def s0756(r):
     # automazione Automazione VMC Master > 11 choose 107 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0757(r):
@@ -1426,7 +1426,7 @@ async def s0763(r):
     # automazione Automazione VMC Master > 11 choose 109
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_martedi_2')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     r.verifica()
     if r.prova((k0423, )):
         await r.sotto(s0764)
@@ -1448,7 +1448,7 @@ async def s0763(r):
 async def s0764(r):
     # automazione Automazione VMC Master > 11 choose 109 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0765(r):
@@ -1499,7 +1499,7 @@ async def s0771(r):
     # automazione Automazione VMC Master > 11 choose 111
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_mercoledi_1')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     if not r.passo_condizione(k0434, 'Allerta a cavallo delle due fasce: se la 2° Fascia di Mercoledì è già in corso non si ferma la VMC (la comanda la 2° Fascia) e non si azzerano le spie: si evita il comando Velocità 0 subito seguito dalla velocità della 2° Fascia'):
         return
     r.verifica()
@@ -1523,7 +1523,7 @@ async def s0771(r):
 async def s0772(r):
     # automazione Automazione VMC Master > 11 choose 111 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0773(r):
@@ -1574,7 +1574,7 @@ async def s0779(r):
     # automazione Automazione VMC Master > 11 choose 113
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_mercoledi_2')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     r.verifica()
     if r.prova((k0423, )):
         await r.sotto(s0780)
@@ -1596,7 +1596,7 @@ async def s0779(r):
 async def s0780(r):
     # automazione Automazione VMC Master > 11 choose 113 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0781(r):
@@ -1647,7 +1647,7 @@ async def s0787(r):
     # automazione Automazione VMC Master > 11 choose 115
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_giovedi_1')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     if not r.passo_condizione(k0439, 'Allerta a cavallo delle due fasce: se la 2° Fascia di Giovedì è già in corso non si ferma la VMC (la comanda la 2° Fascia) e non si azzerano le spie: si evita il comando Velocità 0 subito seguito dalla velocità della 2° Fascia'):
         return
     r.verifica()
@@ -1671,7 +1671,7 @@ async def s0787(r):
 async def s0788(r):
     # automazione Automazione VMC Master > 11 choose 115 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0789(r):
@@ -1722,7 +1722,7 @@ async def s0795(r):
     # automazione Automazione VMC Master > 11 choose 117
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_giovedi_2')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     r.verifica()
     if r.prova((k0423, )):
         await r.sotto(s0796)
@@ -1744,7 +1744,7 @@ async def s0795(r):
 async def s0796(r):
     # automazione Automazione VMC Master > 11 choose 117 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0797(r):
@@ -1795,7 +1795,7 @@ async def s0803(r):
     # automazione Automazione VMC Master > 11 choose 119
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_venerdi_1')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     if not r.passo_condizione(k0444, 'Allerta a cavallo delle due fasce: se la 2° Fascia di Venerdì è già in corso non si ferma la VMC (la comanda la 2° Fascia) e non si azzerano le spie: si evita il comando Velocità 0 subito seguito dalla velocità della 2° Fascia'):
         return
     r.verifica()
@@ -1819,7 +1819,7 @@ async def s0803(r):
 async def s0804(r):
     # automazione Automazione VMC Master > 11 choose 119 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0805(r):
@@ -1870,7 +1870,7 @@ async def s0811(r):
     # automazione Automazione VMC Master > 11 choose 121
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_venerdi_2')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     r.verifica()
     if r.prova((k0423, )):
         await r.sotto(s0812)
@@ -1892,7 +1892,7 @@ async def s0811(r):
 async def s0812(r):
     # automazione Automazione VMC Master > 11 choose 121 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0813(r):
@@ -1943,7 +1943,7 @@ async def s0819(r):
     # automazione Automazione VMC Master > 11 choose 123
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_sabato_1')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     if not r.passo_condizione(k0449, 'Allerta a cavallo delle due fasce: se la 2° Fascia di Sabato è già in corso non si ferma la VMC (la comanda la 2° Fascia) e non si azzerano le spie: si evita il comando Velocità 0 subito seguito dalla velocità della 2° Fascia'):
         return
     r.verifica()
@@ -1967,7 +1967,7 @@ async def s0819(r):
 async def s0820(r):
     # automazione Automazione VMC Master > 11 choose 123 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0821(r):
@@ -2018,7 +2018,7 @@ async def s0827(r):
     # automazione Automazione VMC Master > 11 choose 125
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_sabato_2')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     r.verifica()
     if r.prova((k0423, )):
         await r.sotto(s0828)
@@ -2040,7 +2040,7 @@ async def s0827(r):
 async def s0828(r):
     # automazione Automazione VMC Master > 11 choose 125 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0829(r):
@@ -2091,7 +2091,7 @@ async def s0835(r):
     # automazione Automazione VMC Master > 11 choose 127
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_domenica_1')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     if not r.passo_condizione(k0454, 'Allerta a cavallo delle due fasce: se la 2° Fascia di Domenica è già in corso non si ferma la VMC (la comanda la 2° Fascia) e non si azzerano le spie: si evita il comando Velocità 0 subito seguito dalla velocità della 2° Fascia'):
         return
     r.verifica()
@@ -2115,7 +2115,7 @@ async def s0835(r):
 async def s0836(r):
     # automazione Automazione VMC Master > 11 choose 127 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0837(r):
@@ -2166,7 +2166,7 @@ async def s0843(r):
     # automazione Automazione VMC Master > 11 choose 129
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_calendario_domenica_2')]})
-    r.variabili({'black_out_durante_la_fascia': Modello(M.m0779)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
+    r.variabili({'black_out_durante_la_fascia': Modello(M.m0781)}, alias='Memorizza se la Spia Black-Out del Calendario è accesa (Black-Out durante la Fascia, finita prima del ritorno della corrente): la spengono le spie azzerate a fine Fascia')
     r.verifica()
     if r.prova((k0423, )):
         await r.sotto(s0844)
@@ -2188,7 +2188,7 @@ async def s0843(r):
 async def s0844(r):
     # automazione Automazione VMC Master > 11 choose 129 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0781)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0783)}, {'entity_id': [c.N('input_text.vmc_master_ultima_scelta_utente')]})
 
 
 async def s0845(r):
@@ -2265,7 +2265,7 @@ async def s0854(r):
 async def s0855(r):
     # automazione Automazione VMC Master > 11 choose 135
     c, V = r.c, r.V
-    r.variabili({'attesa_dalla_scelta': Modello(M.m0791), 'ritorno_a_0_da_tenere': Modello(M.m0792)}, alias="Velocità 0 scelta dall'utente dopo il ritorno della VMC ON-Line o lo spegnimento delle spie del Black-Out (l'evento da cui la logica Inquinanti in corso riparte dopo 8 Secondi) e meno di 8 Secondi fa: secondi che mancano agli 8 Secondi contati dalla scelta (0: nessuna attesa) [Foglio Logiche A23 «CON UN'ALLERTA IN CORSO LA SCELTA E' GESTITA SUBITO DALL'ALLERTA, CON IL SUO TIMING DALLA SCELTA», E6]; Inquinanti già in corso con «Partenza e Ritorno a Velocità 0» accesa e la VMC a Velocità 1 (la velocità degli Inquinanti, ripristinata dall'allerta finita o letta al ritorno della VMC ON-Line): la ripresa non è una partenza con la VMC in moto e il ritorno a Velocità 0 resta [Foglio Logiche A27 «GLI INQUINANTI ANCORA PRESENTI, CHE RIAVVIANO A VELOCITA' 1 (TIMING 8 SECONDI) LA VMC FERMATA A VELOCITA' 0», C6/D6 «A FINE ALLERTA: RIPRISTINO DELLA VELOCITA' IN USO», E7 NOTA 1; decisione del proprietario 1]")
+    r.variabili({'attesa_dalla_scelta': Modello(M.m0793), 'ritorno_a_0_da_tenere': Modello(M.m0794)}, alias="Velocità 0 scelta dall'utente dopo il ritorno della VMC ON-Line o lo spegnimento delle spie del Black-Out (l'evento da cui la logica Inquinanti in corso riparte dopo 8 Secondi) e meno di 8 Secondi fa: secondi che mancano agli 8 Secondi contati dalla scelta (0: nessuna attesa) [Foglio Logiche A23 «CON UN'ALLERTA IN CORSO LA SCELTA E' GESTITA SUBITO DALL'ALLERTA, CON IL SUO TIMING DALLA SCELTA», E6]; Inquinanti già in corso con «Partenza e Ritorno a Velocità 0» accesa e la VMC a Velocità 1 (la velocità degli Inquinanti, ripristinata dall'allerta finita o letta al ritorno della VMC ON-Line): la ripresa non è una partenza con la VMC in moto e il ritorno a Velocità 0 resta [Foglio Logiche A27 «GLI INQUINANTI ANCORA PRESENTI, CHE RIAVVIANO A VELOCITA' 1 (TIMING 8 SECONDI) LA VMC FERMATA A VELOCITA' 0», C6/D6 «A FINE ALLERTA: RIPRISTINO DELLA VELOCITA' IN USO», E7 NOTA 1; decisione del proprietario 1]")
     r.verifica()
     if r.prova((k0465, )):
         await r.sotto(s0856)
@@ -2310,7 +2310,7 @@ async def s0855(r):
 async def s0856(r):
     # automazione Automazione VMC Master > 11 choose 135 > 1 then
     c, V = r.c, r.V
-    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0793), 'milliseconds': 0})
+    await r.pausa({'hours': 0, 'minutes': 0, 'seconds': Modello(M.m0795), 'milliseconds': 0})
     if not r.passo_condizione(k0464, 'template'):
         return
 
@@ -2361,7 +2361,7 @@ async def s0861(r):
 async def s0862(r):
     # automazione Automazione VMC Master > 11 choose 135 > 5 choose 0 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0599)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0601)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0863(r):
@@ -2430,7 +2430,7 @@ async def s0869(r):
 async def s0870(r):
     # automazione Automazione VMC Master > 11 choose 135 > 5 choose 1 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0606)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0608)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0871(r):
@@ -2499,7 +2499,7 @@ async def s0877(r):
 async def s0878(r):
     # automazione Automazione VMC Master > 11 choose 135 > 5 choose 2 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0609)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0611)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0879(r):
@@ -2568,7 +2568,7 @@ async def s0885(r):
 async def s0886(r):
     # automazione Automazione VMC Master > 11 choose 135 > 5 choose 3 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0612)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0614)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0887(r):
@@ -2637,7 +2637,7 @@ async def s0893(r):
 async def s0894(r):
     # automazione Automazione VMC Master > 11 choose 135 > 5 choose 4 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0615)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0617)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0895(r):
@@ -2706,7 +2706,7 @@ async def s0901(r):
 async def s0902(r):
     # automazione Automazione VMC Master > 11 choose 135 > 5 choose 5 > 3 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0626)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0628)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0903(r):
@@ -2749,7 +2749,7 @@ async def s0906(r):
 async def s0907(r):
     # automazione Automazione VMC Master > 11 choose 135 > 5 choose 6 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0620)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0622)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0908(r):
@@ -2792,7 +2792,7 @@ async def s0911(r):
 async def s0912(r):
     # automazione Automazione VMC Master > 11 choose 135 > 5 choose 7 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0599)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0601)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0913(r):
@@ -2901,7 +2901,7 @@ async def s0925(r):
 async def s0926(r):
     # automazione Automazione VMC Master > 11 choose 135 > 5 choose 12 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0599)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0601)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0927(r):
@@ -2949,7 +2949,7 @@ async def s0930(r):
 async def s0931(r):
     # automazione Automazione VMC Master > 11 choose 135 > 5 choose 13 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_text.set_value', {'value': Modello(M.m0599)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
+    await r.servizio('input_text.set_value', {'value': Modello(M.m0601)}, {'entity_id': [c.N('sensor.vmc_master_comando_non_eseguito')]})
 
 
 async def s0932(r):
@@ -2968,11 +2968,11 @@ async def s0934(r):
     # automazione Automazione VMC Master > 11 choose 136
     c, V = r.c, r.V
     await r.servizio('input_boolean.turn_off', {}, {'entity_id': [c.N('binary_sensor.vmc_master_spia_co2_o_voc')]})
-    r.variabili({'tasto_mai_letto_inquinanti': Modello(M.m0836)}, alias="Tasto della finestra Telecomando premuto durante l'allerta Inquinanti, dopo la memoria dell'allerta, o nell'attesa della fine, e mai letto dopo l'invio (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6], salvo se il Registro ha annotato come scelta di prima una velocità letta dopo il tasto e scelta prima che la VMC lo eseguisse: il tasto la cambia [Foglio Logiche A27 N.B. «HOME ASSISTANT NON PUO' SAPERE QUALE E' STATO SCELTO PER ULTIMO: PUO' RESTARE L'UNO O L'ALTRA»], o come scelta di prima un tasto di un'altra velocità premuto prima, meno di 8 secondi prima dell'ultima lettura della velocità del tasto (per Home Assistant ancora in viaggio a quella lettura, come per il Rimando della Scelta), e mai letto fra il suo invio e il tasto: la VMC non era più a quella velocità [Foglio Logiche E6 «VALE COME SCELTA ANCHE SE HOME ASSISTANT NON L'HA LETTO»]), con la VMC letta alla velocità che l'allerta tiene (riportata lì dal telecomando della VMC prima della lettura: Home Assistant non lo vede; non con la VMC portata lì da una decisione dell'automazione mandata almeno il tempo di risposta della VMC già noto più 1 secondo dopo il tasto, con la VMC letta passare lì almeno quel tempo dopo il tasto (Home Assistant l'ha vista), per esempio il riavvio a Velocità 1 degli Inquinanti partiti da Velocità 0: il tasto era già superato): con l'allerta partita da VMC ferma (memoria della ripresa a Velocità 0) la Velocità 1, e il tasto di una velocità diversa da 0 e 1; altrimenti la velocità memorizzata (quella in uso all'avvio o una velocità scelta e memorizzata; non la Velocità 1 o la Free Cool./Heat. con la Free Cool./Heat. sospesa o la Velocità 1 imposta da un altro ramo), e il tasto di ogni altra velocità, anche la Velocità 0 (decisione del proprietario del 16-12-2026, punto 13: la stessa regola per tutte le allerte); con l'allerta partita da VMC ferma anche il tasto della Velocità 1 premuto durante l'allerta subito dopo il tasto di un'altra velocità (anche la Velocità 0), mai letti tutti e due perché la VMC li esegue fra due letture, anche quando il tasto di prima è solo la scelta di prima del Registro Comandi e Scelte, e anche con un comando dell'automazione della Velocità 1 annotato nello stesso decimo del tasto di prima se la VMC non è letta a Velocità 1 fra il comando e il tasto della Velocità 1 (non nell'attesa della fine, dove la Velocità 1 scelta resta già senza un comando, passo qui sotto; lo stesso controllo dei tasti in viaggio del Punto QC6, scelta A, variabile «qc6» delle variabili dell'automazione: la Velocità 1 con la VMC a un'altra velocità è una velocità cambiata, memorizzata e mantenuta anche a fine allerta; con «qc6» = 'B' questo caso non c'è) [Foglio Logiche E6, E7 NOTA 1] (vuota: nessun tasto da tenere)")
+    r.variabili({'tasto_mai_letto_inquinanti': Modello(M.m0838)}, alias="Tasto della finestra Telecomando premuto durante l'allerta Inquinanti, dopo la memoria dell'allerta, o nell'attesa della fine, e mai letto dopo l'invio (anche senza letture registrate dopo un avvio di Home Assistant; non il tasto della velocità già in uso quando è stato premuto, per esempio quella del Congelamento o del Δ Temp. in corso, che non cambia nulla [Foglio Logiche C6, D6], salvo se il Registro ha annotato come scelta di prima una velocità letta dopo il tasto e scelta prima che la VMC lo eseguisse: il tasto la cambia [Foglio Logiche A27 N.B. «HOME ASSISTANT NON PUO' SAPERE QUALE E' STATO SCELTO PER ULTIMO: PUO' RESTARE L'UNO O L'ALTRA»], o come scelta di prima un tasto di un'altra velocità premuto prima, meno di 8 secondi prima dell'ultima lettura della velocità del tasto (per Home Assistant ancora in viaggio a quella lettura, come per il Rimando della Scelta), e mai letto fra il suo invio e il tasto: la VMC non era più a quella velocità [Foglio Logiche E6 «VALE COME SCELTA ANCHE SE HOME ASSISTANT NON L'HA LETTO»]), con la VMC letta alla velocità che l'allerta tiene (riportata lì dal telecomando della VMC prima della lettura: Home Assistant non lo vede; non con la VMC portata lì da una decisione dell'automazione mandata almeno il tempo di risposta della VMC già noto più 1 secondo dopo il tasto, con la VMC letta passare lì almeno quel tempo dopo il tasto (Home Assistant l'ha vista), per esempio il riavvio a Velocità 1 degli Inquinanti partiti da Velocità 0: il tasto era già superato): con l'allerta partita da VMC ferma (memoria della ripresa a Velocità 0) la Velocità 1, e il tasto di una velocità diversa da 0 e 1; altrimenti la velocità memorizzata (quella in uso all'avvio o una velocità scelta e memorizzata; non la Velocità 1 o la Free Cool./Heat. con la Free Cool./Heat. sospesa o la Velocità 1 imposta da un altro ramo), e il tasto di ogni altra velocità, anche la Velocità 0 (decisione del proprietario del 16-12-2026, punto 13: la stessa regola per tutte le allerte); con l'allerta partita da VMC ferma anche il tasto della Velocità 1 premuto durante l'allerta subito dopo il tasto di un'altra velocità (anche la Velocità 0), mai letti tutti e due perché la VMC li esegue fra due letture, anche quando il tasto di prima è solo la scelta di prima del Registro Comandi e Scelte, e anche con un comando dell'automazione della Velocità 1 annotato nello stesso decimo del tasto di prima se la VMC non è letta a Velocità 1 fra il comando e il tasto della Velocità 1 (non nell'attesa della fine, dove la Velocità 1 scelta resta già senza un comando, passo qui sotto; lo stesso controllo dei tasti in viaggio del Punto QC6, scelta A, variabile «qc6» delle variabili dell'automazione: la Velocità 1 con la VMC a un'altra velocità è una velocità cambiata, memorizzata e mantenuta anche a fine allerta; con «qc6» = 'B' questo caso non c'è) [Foglio Logiche E6, E7 NOTA 1] (vuota: nessun tasto da tenere)")
     r.verifica()
     if r.prova((k0508, )):
         await r.sotto(s0935)
-    r.variabili({'vel_fine_inquinanti': Modello(M.m0001), 'velocita_1_scelta_nell_attesa': Modello(M.m0840), 'velocita_1_cambiata_non_memorizzata': Modello(M.m0841), 'vel_ripristino_inquinanti': Modello(M.m0842), 'scelta_nell_attesa': Modello(M.m0843)}, alias="Velocità letta a fine allerta Inquinanti e velocità che il ripristino qui sotto rimanderebbe (stesso ordine delle opzioni; Free Cooling per la Free Cool./Heat. memorizzata con le spie «per programmazione» spente; vuota per la Free Cool./Heat. sospesa da un'allerta, che ha la sua ripresa, e quando nessuna opzione vale); Velocità 1 cambiata (punto QC6, scelta A, stesso controllo della memoria della Velocità 1) scelta durante l'allerta prima del rientro, letta da non più del TIMING della memoria e quindi non ancora memorizzata")
+    r.variabili({'vel_fine_inquinanti': Modello(M.m0001), 'velocita_1_scelta_nell_attesa': Modello(M.m0842), 'velocita_1_cambiata_non_memorizzata': Modello(M.m0843), 'vel_ripristino_inquinanti': Modello(M.m0844), 'scelta_nell_attesa': Modello(M.m0845)}, alias="Velocità letta a fine allerta Inquinanti e velocità che il ripristino qui sotto rimanderebbe (stesso ordine delle opzioni; Free Cooling per la Free Cool./Heat. memorizzata con le spie «per programmazione» spente; vuota per la Free Cool./Heat. sospesa da un'allerta, che ha la sua ripresa, e quando nessuna opzione vale); Velocità 1 cambiata (punto QC6, scelta A, stesso controllo della memoria della Velocità 1) scelta durante l'allerta prima del rientro, letta da non più del TIMING della memoria e quindi non ancora memorizzata")
     r.verifica()
     if r.prova((k0511, )):
         await r.sotto(s0936)
@@ -2998,8 +2998,8 @@ async def s0934(r):
 async def s0935(r):
     # automazione Automazione VMC Master > 11 choose 136 > 2 then
     c, V = r.c, r.V
-    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m0837)})
-    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0838)})
+    await r.servizio('input_boolean.turn_on', None, {'entity_id': Modello(M.m0839)})
+    await r.servizio('input_boolean.turn_off', None, {'entity_id': Modello(M.m0840)})
 
 
 async def s0936(r):

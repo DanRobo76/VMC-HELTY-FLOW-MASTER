@@ -53,9 +53,12 @@ async def test_rilievo_q10a6_attesa_di_una_lettura_nuova() -> None:
     """A ogni giro la velocità letta, l'attesa di una lettura nuova al più 2 s e la rilettura solo senza una lettura
     nuova (sulla base un ritardo fisso di 2 s e sempre la rilettura)."""
     passi = _ciclo_della_rilettura()["sequence"]
-    assert list(passi[0]["variables"]) == ["qc5_codice_al_giro"]
+    # Quattro scelte Q10 (Q10U-6, unione del giro Q10): con la velocità al giro anche i secondi del giro (al più 2 e non
+    # oltre i 12 s dall'invio, tests/test_q10u_6_attesa_non_oltre_12_secondi.py); PRIMA solo ["qc5_codice_al_giro"] e
+    # un tempo fisso di 2 s
+    assert list(passi[0]["variables"]) == ["qc5_codice_al_giro", "qc5_secondi_al_giro"]
     assert "wait_template" in passi[1] and "delay" not in passi[1]
-    assert passi[1]["timeout"] == {"hours": 0, "minutes": 0, "seconds": 2, "milliseconds": 0}
+    assert passi[1]["timeout"] == "{{ qc5_secondi_al_giro }}"
     assert passi[1]["continue_on_timeout"] is True
     assert passi[2]["if"][0]["value_template"] == "{{ not wait.completed }}"
     assert passi[2]["then"][0]["action"] == "homeassistant.update_entity"

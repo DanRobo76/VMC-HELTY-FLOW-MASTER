@@ -1,0 +1,1435 @@
+"""Modelli Jinja del package, tradotti in Python (parte 14 di 14).
+
+Generato da tests/nativa/motore/traduci.py dal package della b42: non modificare a mano.
+"""
+
+# ruff: noqa
+# fmt: off
+
+from .. import jinja as J
+
+
+def m1479(c, V):
+    # {%- set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] ...
+    v_c1 = V.get('c1', J.MANCANTE)
+    v_c2 = V.get('c2', J.MANCANTE)
+    v_c3 = V.get('c3', J.MANCANTE)
+    v_stati = v_temp = v_hum = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    v_temp = J.f_float(c.states(c.N('sensor.vmc_master_temp_interna_media_12w')), None)
+    _o.append('\n  ')
+    v_hum = J.f_float(c.states(c.N('sensor.vmc_master_hum_interna_media_12w')), None)
+    _o.append('\n  ')
+    if (J.t_none(J.leggi(v_temp, 'temp')) or J.t_none(J.leggi(v_hum, 'hum'))):
+        _o.append('\n    [Non Calcolabile]\n  ')
+    else:
+        _o.append('\n    ')
+        v_c1 = J.elemento(J.f_sort([72, ((20 * (2.718281828459045 ** ((-0.15) * J.leggi(v_temp, 'temp')))) + 73), 100]), 1)
+        _o.append('\n    ')
+        v_c2 = J.elemento(J.f_sort([79, ((17 * (2.718281828459045 ** ((-0.11) * J.leggi(v_temp, 'temp')))) + 80), 100]), 1)
+        _o.append('\n    ')
+        v_c3 = J.elemento(J.f_sort([84, ((15 * (2.718281828459045 ** ((-0.1) * J.leggi(v_temp, 'temp')))) + 85), 100]), 1)
+        _o.append('\n\n    ')
+        if ((J.leggi(v_temp, 'temp') < 0) or (J.leggi(v_temp, 'temp') > 50)):
+            _o.append('\n      Rischio assente (condizioni estreme)\n    ')
+        elif (J.leggi(v_hum, 'hum') <= J.leggi(v_c1, 'c1')):
+            _o.append('\n      Liv.\u202f0: nessuna crescita di muffa\n    ')
+        elif (J.leggi(v_hum, 'hum') <= J.leggi(v_c2, 'c2')):
+            _o.append('\n      Liv.\u202f1: crescita possibile in\u202f>\u202f8\u202fSettimane\n    ')
+        elif (J.leggi(v_hum, 'hum') <= J.leggi(v_c3, 'c3')):
+            _o.append('\n      Liv.\u202f2: crescita possibile in\u202f4–8\u202fSettimane\n    ')
+        else:
+            _o.append('\n      Liv.\u202f3: crescita possibile in\u202f<\u202f4\u202fSettimane\n    ')
+        _o.append('\n  ')
+    return ''.join(_o)
+
+
+def m1480(c, V):
+    # {%- set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] ...
+    v_stati = v_map = v_s12 = v_s8 = v_s4 = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    v_map = {'Rischio assente (condizioni estreme)': 0, 'Liv.\u202f0: nessuna crescita di muffa': 0, 'Liv.\u202f1: crescita possibile in\u202f>\u202f8\u202fSettimane': 1, 'Liv.\u202f2: crescita possibile in\u202f4–8\u202fSettimane': 2, 'Liv.\u202f3: crescita possibile in\u202f<\u202f4\u202fSettimane': 3}
+    _o.append('\n  ')
+    v_s12 = J.chiama(J.attributo(J.leggi(v_map, 'map'), 'get'), c.states(c.N('sensor.vmc_master_calcolo_rischio_muffa_12w')), None)
+    _o.append('\n  ')
+    v_s8 = J.chiama(J.attributo(J.leggi(v_map, 'map'), 'get'), c.states(c.N('sensor.vmc_master_calcolo_rischio_muffa_8w')), None)
+    _o.append('\n  ')
+    v_s4 = J.chiama(J.attributo(J.leggi(v_map, 'map'), 'get'), c.states(c.N('sensor.vmc_master_calcolo_rischio_muffa_4w')), None)
+    _o.append('\n\n  ')
+    if ((J.t_none(J.leggi(v_s12, 's12')) or J.t_none(J.leggi(v_s8, 's8'))) or J.t_none(J.leggi(v_s4, 's4'))):
+        _o.append('\n    [Non Calcolabile]\n  ')
+    elif ((J.leggi(v_s4, 's4') == J.leggi(v_s12, 's12')) and (J.leggi(v_s4, 's4') != J.leggi(v_s8, 's8'))):
+        _o.extend(('\n    Stabile a Liv. ', J.testo(J.leggi(v_s4, 's4')), ' con Oscillazione\n  '))
+    elif (J.leggi(v_s4, 's4') > J.leggi(v_s8, 's8')):
+        _o.extend(('\n    Peggioramento - Rischio Aumentato a Liv. ', J.testo(J.leggi(v_s4, 's4')), '\n  '))
+    elif (J.leggi(v_s4, 's4') < J.leggi(v_s8, 's8')):
+        _o.extend(('\n    Miglioramento - Rischio Diminuito a Liv. ', J.testo(J.leggi(v_s4, 's4')), '\n  '))
+    else:
+        _o.extend(('\n    Stabile a Liv. ', J.testo(J.leggi(v_s4, 's4')), '\n  '))
+    return ''.join(_o)
+
+
+def m1481(c, V):
+    # {%- set stati = ["sconosciuto","unknown","","unavailable",none,"Non disponibile", "[Non...
+    v_m = V.get('m', J.MANCANTE)
+    v_stati = v_txt = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', 'unavailable', None, 'Non disponibile', '[Non Calcolabile]']
+    v_txt = c.states(c.N('sensor.vmc_master_trend_muffa'))
+    if (J.leggi(v_txt, 'txt') in J.leggi(v_stati, 'stati')):
+        _o.append('[Non Calcolabile]')
+    else:
+        v_m = {'Stabile a Liv. 0': 0, 'Stabile a Liv. 0 con Oscillazione': 0, 'Stabile a Liv. 1': 1, 'Stabile a Liv. 1 con Oscillazione': 1, 'Stabile a Liv. 2': 2, 'Stabile a Liv. 2 con Oscillazione': 2, 'Stabile a Liv. 3': 3, 'Stabile a Liv. 3 con Oscillazione': 3, 'Peggioramento - Rischio Aumentato a Liv. 1': 1, 'Peggioramento - Rischio Aumentato a Liv. 2': 2, 'Peggioramento - Rischio Aumentato a Liv. 3': 3, 'Miglioramento - Rischio Diminuito a Liv. 0': 0, 'Miglioramento - Rischio Diminuito a Liv. 1': 1, 'Miglioramento - Rischio Diminuito a Liv. 2': 2}
+        _o.append(J.testo(J.chiama(J.attributo(J.leggi(v_m, 'm'), 'get'), J.leggi(v_txt, 'txt'), '[Non Calcolabile]')))
+    return ''.join(_o)
+
+
+def m1482(c, V):
+    # {% set v = states('sensor.vmc_master_trend_muffa_level') | float(none) %} {{ v if v is ...
+    v_v = J.MANCANTE
+    _o = []
+    v_v = J.f_float(c.states(c.N('sensor.vmc_master_trend_muffa_level')), None)
+    _o.extend((' ', J.testo((J.leggi(v_v, 'v') if (not J.t_none(J.leggi(v_v, 'v'))) else None))))
+    return ''.join(_o)
+
+
+def m1483(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_componenti = V.get('componenti', J.MANCANTE)
+    v_codice = V.get('codice', J.MANCANTE)
+    v_codici = V.get('codici', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_status_ventola_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_componenti = J.chiama(J.attributo(c.states(c.N('sensor.vmc_master_status_ventola_memorizzata')), 'split'), ',')
+        _o.append('\n  ')
+        if (J.f_length(J.leggi(v_componenti, 'componenti')) > 1):
+            _o.append('\n    ')
+            v_codice = J.elemento(J.leggi(v_componenti, 'componenti'), 1)
+            _o.append('\n    ')
+            v_codici = {'00000': '-', '00001': '10', '00002': '17', '00003': '26', '00004': '37', '00005': '42', '00006': '10', '00007': '26'}
+            _o.extend(('\n    ', J.testo(J.chiama(J.attributo(J.leggi(v_codici, 'codici'), 'get'), J.leggi(v_codice, 'codice'), 'Non disponibile')), '\n  '))
+        else:
+            _o.append('\n    -\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1484(c, V):
+    # {% set stati_invalidi = ["sconosciuto", "unknown", "", none, "unavailable", "Non dispon...
+    v_portata = V.get('portata', J.MANCANTE)
+    v_volume = V.get('volume', J.MANCANTE)
+    v_tempo_sec = V.get('tempo_sec', J.MANCANTE)
+    v_ore = V.get('ore', J.MANCANTE)
+    v_minuti = V.get('minuti', J.MANCANTE)
+    v_secondi = V.get('secondi', J.MANCANTE)
+    v_stati_invalidi = v_portata_str = v_volume_str = J.MANCANTE
+    _o = []
+    v_stati_invalidi = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    v_portata_str = c.states(c.N('sensor.vmc_master_status_portata_ventola_lettura_codice_interpretato'))
+    _o.append(' ')
+    v_volume_str = c.states(c.N('number.vmc_master_volume_da_inserire'))
+    _o.append(' ')
+    if ((J.leggi(v_portata_str, 'portata_str') in J.leggi(v_stati_invalidi, 'stati_invalidi')) or (J.leggi(v_volume_str, 'volume_str') in J.leggi(v_stati_invalidi, 'stati_invalidi'))):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_portata = J.f_float(J.leggi(v_portata_str, 'portata_str'), 0)
+        _o.append('\n  ')
+        v_volume = J.f_float(J.leggi(v_volume_str, 'volume_str'), 0)
+        _o.append('\n  ')
+        if ((J.leggi(v_portata, 'portata') <= 0) or (J.leggi(v_volume, 'volume') <= 0)):
+            _o.append('\n    -\n  ')
+        else:
+            _o.append('\n    ')
+            v_tempo_sec = J.f_round(((J.leggi(v_volume, 'volume') / J.leggi(v_portata, 'portata')) * 3600), 0)
+            _o.append('\n    ')
+            v_ore = (J.leggi(v_tempo_sec, 'tempo_sec') // 3600)
+            _o.append('\n    ')
+            v_minuti = ((J.leggi(v_tempo_sec, 'tempo_sec') % 3600) // 60)
+            _o.append('\n    ')
+            v_secondi = (J.leggi(v_tempo_sec, 'tempo_sec') % 60)
+            _o.append('\n    ')
+            if (J.leggi(v_ore, 'ore') > 0):
+                _o.extend(('\n      ', J.testo(J.leggi(v_ore, 'ore')), ' ', J.testo(('ora' if (J.leggi(v_ore, 'ore') == 1) else 'ore')), J.testo((', ' if ((J.leggi(v_minuti, 'minuti') > 0) or (J.leggi(v_secondi, 'secondi') > 0)) else '')), J.testo((J.concat(J.leggi(v_minuti, 'minuti'), (' minuto' if (J.leggi(v_minuti, 'minuti') == 1) else ' minuti')) if (J.leggi(v_minuti, 'minuti') > 0) else '')), J.testo((' e ' if ((J.leggi(v_secondi, 'secondi') > 0) and (J.leggi(v_minuti, 'minuti') > 0)) else '')), J.testo((J.concat(J.leggi(v_secondi, 'secondi'), (' secondo' if (J.leggi(v_secondi, 'secondi') == 1) else ' secondi')) if (J.leggi(v_secondi, 'secondi') > 0) else '')), '\n    '))
+            elif (J.leggi(v_minuti, 'minuti') > 0):
+                _o.extend(('\n      ', J.testo(J.leggi(v_minuti, 'minuti')), ' ', J.testo(('minuto' if (J.leggi(v_minuti, 'minuti') == 1) else 'minuti')), J.testo((' e ' if (J.leggi(v_secondi, 'secondi') > 0) else '')), J.testo((J.concat(J.leggi(v_secondi, 'secondi'), (' secondo' if (J.leggi(v_secondi, 'secondi') == 1) else ' secondi')) if (J.leggi(v_secondi, 'secondi') > 0) else '')), '\n    '))
+            else:
+                _o.extend(('\n      ', J.testo(J.leggi(v_secondi, 'secondi')), ' ', J.testo(('secondo' if (J.leggi(v_secondi, 'secondi') == 1) else 'secondi')), '\n    '))
+            _o.append('\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1485(c, V):
+    # {% set totale = ( states('input_number.vmc_master_aria_scambiata_v1') | float(0) + stat...
+    v_totale = v_prima = J.MANCANTE
+    _o = []
+    v_totale = J.f_round(((((((J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v1')), 0) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v2')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v3')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_v4')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_iperventilazione')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_notte')), 0)) + J.f_float(c.states(c.N('input_number.vmc_master_aria_scambiata_freecooling')), 0)), 3)
+    _o.append('\n')
+    v_prima = J.f_float(c.states(c.N('sensor.vmc_master_status_calcolo_aria_scambiata_totale')), 0)
+    _o.extend((' ', J.testo((J.leggi(v_totale, 'totale') if ((J.leggi(v_totale, 'totale') == 0) or (J.leggi(v_totale, 'totale') >= J.leggi(v_prima, 'prima'))) else J.leggi(v_prima, 'prima')))))
+    return ''.join(_o)
+
+
+def m1486(c, V):
+    # {% set volume = states('input_number.vmc_master_volume_da_inserire') | float(1) %} {% s...
+    v_volume = v_aria_totale = J.MANCANTE
+    _o = []
+    v_volume = J.f_float(c.states(c.N('number.vmc_master_volume_da_inserire')), 1)
+    _o.append(' ')
+    v_aria_totale = J.f_float(c.states(c.N('sensor.vmc_master_status_calcolo_aria_scambiata_totale')), 0)
+    _o.append(' ')
+    if (J.leggi(v_volume, 'volume') > 0):
+        _o.extend(('\n  ', J.testo(J.f_round((J.leggi(v_aria_totale, 'aria_totale') / J.leggi(v_volume, 'volume')), 2)), '\n'))
+    else:
+        _o.append('\n  0\n')
+    return ''.join(_o)
+
+
+def m1487(c, V):
+    # {% set portata_str = states('sensor.vmc_master_status_portata_ventola_lettura_codice_in...
+    v_portata = V.get('portata', J.MANCANTE)
+    v_volume = V.get('volume', J.MANCANTE)
+    v_ricambiato = V.get('ricambiato', J.MANCANTE)
+    v_residuo = V.get('residuo', J.MANCANTE)
+    v_tempo_sec_float = V.get('tempo_sec_float', J.MANCANTE)
+    v_tempo_sec = V.get('tempo_sec', J.MANCANTE)
+    v_ore = V.get('ore', J.MANCANTE)
+    v_minuti = V.get('minuti', J.MANCANTE)
+    v_secondi = V.get('secondi', J.MANCANTE)
+    v_portata_str = v_volume_str = v_ricambiato_str = v_reset = v_invalidi = J.MANCANTE
+    _o = []
+    v_portata_str = c.states(c.N('sensor.vmc_master_status_portata_ventola_lettura_codice_interpretato'))
+    _o.append(' ')
+    v_volume_str = c.states(c.N('number.vmc_master_volume_da_inserire'))
+    _o.append(' ')
+    v_ricambiato_str = c.states(c.N('input_number.vmc_master_aria_scambiata_ricomincio'))
+    _o.append(' ')
+    v_reset = (c.states(c.N('input_text.vmc_master_tempo_mancante_reset')) == 'reset')
+    _o.append(' ')
+    v_invalidi = ['unknown', 'unavailable', '', 'none', None, 'Non disponibile']
+    _o.append('\n')
+    if (((J.leggi(v_portata_str, 'portata_str') in J.leggi(v_invalidi, 'invalidi')) or (J.leggi(v_volume_str, 'volume_str') in J.leggi(v_invalidi, 'invalidi'))) or (J.leggi(v_ricambiato_str, 'ricambiato_str') in J.leggi(v_invalidi, 'invalidi'))):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_portata = J.f_float(J.leggi(v_portata_str, 'portata_str'), 0)
+        _o.append('\n  ')
+        v_volume = J.f_float(J.leggi(v_volume_str, 'volume_str'), 0)
+        _o.append('\n  ')
+        v_ricambiato = J.f_float(J.leggi(v_ricambiato_str, 'ricambiato_str'), 0)
+        _o.append('\n  ')
+        v_residuo = (J.leggi(v_volume, 'volume') - J.leggi(v_ricambiato, 'ricambiato'))
+        _o.append('\n  ')
+        if (J.leggi(v_residuo, 'residuo') < 0):
+            _o.append('\n    ')
+            v_residuo = 0
+            _o.append('\n  ')
+        _o.append('\n\n  ')
+        if ((J.leggi(v_portata, 'portata') <= 0) or (J.leggi(v_volume, 'volume') <= 0)):
+            _o.append('\n    -\n  ')
+        else:
+            _o.append('\n    ')
+            if (J.leggi(v_reset, 'reset') or (J.leggi(v_residuo, 'residuo') == 0)):
+                _o.append('\n      ')
+                v_tempo_sec_float = ((J.leggi(v_volume, 'volume') / J.leggi(v_portata, 'portata')) * 3600)
+                _o.append('\n    ')
+            else:
+                _o.append('\n      ')
+                v_tempo_sec_float = ((J.leggi(v_residuo, 'residuo') / J.leggi(v_portata, 'portata')) * 3600)
+                _o.append('\n    ')
+            _o.append('\n\n    ')
+            v_tempo_sec = J.f_int(J.f_round(J.leggi(v_tempo_sec_float, 'tempo_sec_float'), 0))
+            _o.append('\n    ')
+            v_ore = (J.leggi(v_tempo_sec, 'tempo_sec') // 3600)
+            _o.append('\n    ')
+            v_minuti = ((J.leggi(v_tempo_sec, 'tempo_sec') % 3600) // 60)
+            _o.append('\n    ')
+            v_secondi = (J.leggi(v_tempo_sec, 'tempo_sec') % 60)
+            _o.append('\n\n    ')
+            if ((J.leggi(v_ore, 'ore') == 0) and (J.leggi(v_minuti, 'minuti') == 0)):
+                _o.extend(('\n      ', J.testo(J.leggi(v_secondi, 'secondi')), ' ', J.testo(('secondo' if (J.leggi(v_secondi, 'secondi') == 1) else 'secondi')), '\n    '))
+            elif (J.leggi(v_ore, 'ore') == 0):
+                _o.extend(('\n      ', J.testo(J.leggi(v_minuti, 'minuti')), ' ', J.testo(('minuto' if (J.leggi(v_minuti, 'minuti') == 1) else 'minuti')), '\n    '))
+            elif (J.leggi(v_minuti, 'minuti') == 0):
+                _o.extend(('\n      ', J.testo(J.leggi(v_ore, 'ore')), ' ', J.testo(('ora' if (J.leggi(v_ore, 'ore') == 1) else 'ore')), '\n    '))
+            else:
+                _o.extend(('\n      ', J.testo(J.leggi(v_ore, 'ore')), ' ', J.testo(('ora' if (J.leggi(v_ore, 'ore') == 1) else 'ore')), ' e ', J.testo(J.leggi(v_minuti, 'minuti')), ' ', J.testo(('minuto' if (J.leggi(v_minuti, 'minuti') == 1) else 'minuti')), '\n    '))
+            _o.append('\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1488(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_umidità = V.get('umidità', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_umidità = c.states(c.N('sensor.vmc_master_umidita_interna_status_verifica_soglia'))
+        _o.append('\n  ')
+        if ((J.leggi(v_umidità, 'umidità') == 'Possibile Secchezza, Disidratazione') or (J.leggi(v_umidità, 'umidità') == 'Possibile Muffe, Batteri')):
+            _o.append('\n    Allerta\n  ')
+        else:
+            _o.append('\n    Nessuna Allerta\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1489(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_co2 = V.get('co2', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_co2 = c.states(c.N('sensor.vmc_master_co2_status_verifica_soglia'))
+        _o.append('\n  ')
+        if (((J.leggi(v_co2, 'co2') == 'Moderata Concentrazione') or (J.leggi(v_co2, 'co2') == 'Alta Concentrazione')) or (J.leggi(v_co2, 'co2') == 'Pessima Concentrazione')):
+            _o.append('\n    Allerta\n  ')
+        else:
+            _o.append('\n    Nessuna Allerta\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1490(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_voc = V.get('voc', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_voc = c.states(c.N('sensor.vmc_master_voc_status_verifica_soglia'))
+        _o.append('\n  ')
+        if ((J.leggi(v_voc, 'voc') == 'Moderata Concentrazione') or (J.leggi(v_voc, 'voc') == 'Pessima Concentrazione')):
+            _o.append('\n    Allerta\n  ')
+        else:
+            _o.append('\n    Nessuna Allerta\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1491(c, V):
+    # {% set stati_non_validi = ["sconosciuto", "unknown", "", none, "unavailable", "Non disp...
+    v_stati_non_validi = v_PdRvc = J.MANCANTE
+    _o = []
+    v_stati_non_validi = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    v_PdRvc = c.states(c.N('sensor.vmc_master_punto_di_rugiada_verifica_confronto'))
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati_non_validi, 'stati_non_validi')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        if (J.leggi(v_PdRvc, 'PdRvc') == "Se ne sconsiglia l'impiego"):
+            _o.append('\n    Allerta\n  ')
+        elif (J.leggi(v_PdRvc, 'PdRvc') in ['[Non Calcolabile]', 'Non disponibile']):
+            _o.extend(('\n    ', J.testo(J.leggi(v_PdRvc, 'PdRvc')), '\n  '))
+        else:
+            _o.append('\n    Nessuna Allerta\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1492(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_congelamento = V.get('congelamento', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_congelamento = c.states(c.N('sensor.vmc_master_congelamento_verifica_soglia'))
+        _o.append('            \n  ')
+        if (J.leggi(v_congelamento, 'congelamento') == 'Si'):
+            _o.append('\n    Allerta\n  ')
+        else:
+            _o.append('\n    Nessuna Allerta\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1493(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_delta = V.get('delta', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_delta = c.states(c.N('sensor.vmc_master_delta_temp_verifica_soglia'))
+        _o.append('\n  ')
+        if (J.leggi(v_delta, 'delta') == 'Si'):
+            _o.append('\n    Allerta\n  ')
+        else:
+            _o.append('\n    Nessuna Allerta\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1494(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_automazione_free_cooling = V.get('automazione_free_cooling', J.MANCANTE)
+    v_automazione_free_heating = V.get('automazione_free_heating', J.MANCANTE)
+    v_tipologia = V.get('tipologia', J.MANCANTE)
+    v_velocita = V.get('velocita', J.MANCANTE)
+    v_temp_interna_str = V.get('temp_interna_str', J.MANCANTE)
+    v_temp_esterna_str = V.get('temp_esterna_str', J.MANCANTE)
+    v_temp_interna = V.get('temp_interna', J.MANCANTE)
+    v_temp_esterna = V.get('temp_esterna', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_automazione_free_cooling = c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'))
+        _o.append('\n  ')
+        v_automazione_free_heating = c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'))
+        _o.append('\n  ')
+        v_tipologia = c.states(c.N('sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling'))
+        _o.append('\n  ')
+        v_velocita = c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
+        _o.append('\n  ')
+        v_temp_interna_str = c.states(c.N('sensor.vmc_master_temp_interna_status'))
+        _o.append('\n  ')
+        v_temp_esterna_str = c.states(c.N('sensor.vmc_master_temp_esterna_status'))
+        _o.extend(('\n\n  ', '\n  '))
+        if ((J.leggi(v_tipologia, 'tipologia') == 'Non disponibile') or (J.leggi(v_velocita, 'velocita') == 'Non disponibile')):
+            _o.append('\n    Non disponibile\n  ')
+        else:
+            _o.extend(('\n    ', '\n    ', '\n    '))
+            if ((J.leggi(v_temp_interna_str, 'temp_interna_str') in ['Non disponibile', '[Non Calcolabile]']) or (J.leggi(v_temp_esterna_str, 'temp_esterna_str') in ['Non disponibile', '[Non Calcolabile]'])):
+                _o.append('\n      [Non Calcolabile]\n    ')
+            else:
+                _o.extend(('\n      ', '\n      '))
+                v_temp_interna = J.f_float(J.leggi(v_temp_interna_str, 'temp_interna_str'), default=None)
+                _o.append('\n      ')
+                v_temp_esterna = J.f_float(J.leggi(v_temp_esterna_str, 'temp_esterna_str'), default=None)
+                _o.append('\n\n      ')
+                if (J.t_none(J.leggi(v_temp_interna, 'temp_interna')) or J.t_none(J.leggi(v_temp_esterna, 'temp_esterna'))):
+                    _o.append('\n        [Non Calcolabile]\n      ')
+                else:
+                    _o.extend(('\n        ', '\n        '))
+                    if ((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') > J.leggi(v_temp_esterna, 'temp_esterna'))):
+                        _o.append('\n          Allerta Free Heating Programmato (Raffrescamento in atto)\n        ')
+                    elif (((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_interna, 'temp_interna') > J.leggi(v_temp_esterna, 'temp_esterna'))):
+                        _o.append('\n          Allerta Raffrescamento in atto\n        ')
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.leggi(v_temp_interna, 'temp_interna'))):
+                        _o.append('\n          Allerta Free Cooling Programmato (Riscaldamento in atto)\n        ')
+                    elif (((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.leggi(v_temp_interna, 'temp_interna'))):
+                        _o.append('\n          Allerta Riscaldamento in atto\n        ')
+                    elif (((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_interna, 'temp_interna') > J.leggi(v_temp_esterna, 'temp_esterna'))):
+                        _o.append('\n          Raffrescamento in atto\n        ')
+                    elif (((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.leggi(v_temp_interna, 'temp_interna'))):
+                        _o.append('\n          Riscaldamento in atto\n        ')
+                    else:
+                        _o.append('\n          Nessuna Allerta\n        ')
+                    _o.append('\n      ')
+                _o.append('\n    ')
+            _o.append('\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1495(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_spia_free_cooling = V.get('spia_free_cooling', J.MANCANTE)
+    v_spia_free_heating = V.get('spia_free_heating', J.MANCANTE)
+    v_co2 = V.get('co2', J.MANCANTE)
+    v_voc = V.get('voc', J.MANCANTE)
+    v_automazione_free_cooling = V.get('automazione_free_cooling', J.MANCANTE)
+    v_automazione_free_heating = V.get('automazione_free_heating', J.MANCANTE)
+    v_tipologia = V.get('tipologia', J.MANCANTE)
+    v_velocita = V.get('velocita', J.MANCANTE)
+    v_temp_interna_str = V.get('temp_interna_str', J.MANCANTE)
+    v_temp_esterna_str = V.get('temp_esterna_str', J.MANCANTE)
+    v_temp_interna = V.get('temp_interna', J.MANCANTE)
+    v_temp_esterna = V.get('temp_esterna', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_spia_free_cooling = c.states(c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freecooling'))
+        _o.append('\n  ')
+        v_spia_free_heating = c.states(c.N('binary_sensor.vmc_master_spia_velocita_freecooling_un_solo_avvio_per_programmazione_freeheating'))
+        _o.append('\n  ')
+        v_co2 = c.states(c.N('sensor.vmc_master_alert_monitoraggio_co2'))
+        _o.append('\n  ')
+        v_voc = c.states(c.N('sensor.vmc_master_alert_monitoraggio_voc'))
+        _o.append('\n  ')
+        v_automazione_free_cooling = c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'))
+        _o.append('\n  ')
+        v_automazione_free_heating = c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'))
+        _o.append('\n  ')
+        v_tipologia = c.states(c.N('sensor.vmc_master_status_mese_corrente_freeheating_o_freecooling'))
+        _o.append('\n  ')
+        v_velocita = c.states(c.N('sensor.vmc_master_status_ventola_lettura_codice_interpretato'))
+        _o.append('\n  ')
+        v_temp_interna_str = c.states(c.N('sensor.vmc_master_temp_interna_status'))
+        _o.append('\n  ')
+        v_temp_esterna_str = c.states(c.N('sensor.vmc_master_temp_esterna_status'))
+        _o.extend(('\n\n  ', '\n  '))
+        if ((J.leggi(v_tipologia, 'tipologia') in ['Non disponibile']) or (J.leggi(v_velocita, 'velocita') in ['Non disponibile'])):
+            _o.append('\n    Non disponibile\n  ')
+        else:
+            _o.extend(('\n    ', '\n    '))
+            if ((J.leggi(v_temp_interna_str, 'temp_interna_str') in ['Non disponibile', '[Non Calcolabile]']) or (J.leggi(v_temp_esterna_str, 'temp_esterna_str') in ['Non disponibile', '[Non Calcolabile]'])):
+                _o.append('\n      [Non Calcolabile]\n    ')
+            else:
+                _o.append('\n      ')
+                v_temp_interna = J.f_float(J.leggi(v_temp_interna_str, 'temp_interna_str'), default=None)
+                _o.append('\n      ')
+                v_temp_esterna = J.f_float(J.leggi(v_temp_esterna_str, 'temp_esterna_str'), default=None)
+                _o.append('\n\n      ')
+                if (J.t_none(J.leggi(v_temp_interna, 'temp_interna')) or J.t_none(J.leggi(v_temp_esterna, 'temp_esterna'))):
+                    _o.append('\n        [Non Calcolabile]\n      ')
+                else:
+                    _o.extend(('\n      \n        ', '\n        ', '\n        '))
+                    if ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Velocità 0')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and (J.leggi(v_spia_free_heating, 'spia_free_heating') == 'on')) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Heating Programmato (Raffrescamento Arrestato)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and (J.leggi(v_spia_free_heating, 'spia_free_heating') == 'on')) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Heating Programmato (Raffrescamento in atto, Presenza di Inquinanti)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Velocità 0')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and (J.leggi(v_spia_free_heating, 'spia_free_heating') == 'on')) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Heating Programmato (Raffrescamento Arrestato, Presenza di Inquinanti)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and (J.leggi(v_spia_free_heating, 'spia_free_heating') == 'on')) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Heating Programmato (Raffrescamento in atto)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and (J.leggi(v_spia_free_heating, 'spia_free_heating') == 'off')) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Heating Programmato (Raffrescamento in atto, Presenza di Inquinanti)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and (J.leggi(v_spia_free_heating, 'spia_free_heating') == 'off')) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Heating Programmato (Raffrescamento in atto)\n        ', '\n        '))
+                    elif (((((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') != 'Velocità 0')) and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and (J.leggi(v_spia_free_heating, 'spia_free_heating') == 'on')) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Heating Programmato (Raffrescamento Arrestato)\n        ', '\n        '))
+                    elif (((((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') != 'Velocità 0')) and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and (J.leggi(v_spia_free_heating, 'spia_free_heating') == 'on')) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Heating Programmato (Raffrescamento Arrestato, Presenza di Inquinanti)\n        ', '\n        '))
+                    elif (((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') <= J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta Free Heating Programmato\n        ', '\n        '))
+                    elif (((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') <= J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta Free Heating Programmato, Presenza di Inquinanti\n        ', '\n        '))
+                    elif (((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Velocità 0')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') <= J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta Free Heating Programmato\n        ', '\n        '))
+                    elif (((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') == 'Velocità 0')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') <= J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta Free Heating Programmato, Presenza di Inquinanti\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and (J.leggi(v_spia_free_heating, 'spia_free_heating') == 'off')) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Non Avviare in Velocità Free Heating Programmato (Allerta Raffrescamento)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and (J.leggi(v_spia_free_heating, 'spia_free_heating') == 'off')) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Non Avviare in Velocità Free Heating Programmato (Allerta Raffrescamento, Presenza di Inquinanti)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') != 'Velocità 0')) and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') <= J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta Free Heating Programmato\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Heating') and (J.leggi(v_velocita, 'velocita') != 'Velocità 0')) and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_automazione_free_heating, 'automazione_free_heating') == 'on')) and (J.leggi(v_temp_interna, 'temp_interna') <= J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta Free Heating Programmato, Presenza di Inquinanti\n\n        ', '\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Velocità 0')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and (J.leggi(v_spia_free_cooling, 'spia_free_cooling') == 'on')) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Cooling Programmato (Riscaldamento Arrestato)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and (J.leggi(v_spia_free_cooling, 'spia_free_cooling') == 'on')) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Cooling Programmato (Riscaldamento in atto, Presenza di Inquinanti)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Velocità 0')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and (J.leggi(v_spia_free_cooling, 'spia_free_cooling') == 'on')) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Cooling Programmato (Riscaldamento Arrestato, Presenza di Inquinanti)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and (J.leggi(v_spia_free_cooling, 'spia_free_cooling') == 'on')) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Cooling Programmato (Riscaldamento in atto)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and (J.leggi(v_spia_free_cooling, 'spia_free_cooling') == 'off')) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Cooling Programmato (Riscaldamento in atto, Presenza di Inquinanti)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and (J.leggi(v_spia_free_cooling, 'spia_free_cooling') == 'off')) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Cooling Programmato (Riscaldamento in atto)\n        ', '\n        '))
+                    elif (((((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') != 'Velocità 0')) and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and (J.leggi(v_spia_free_cooling, 'spia_free_cooling') == 'on')) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Cooling Programmato (Riscaldamento Arrestato)\n        ', '\n        '))
+                    elif (((((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') != 'Velocità 0')) and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and (J.leggi(v_spia_free_cooling, 'spia_free_cooling') == 'on')) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Allerta Free Cooling Programmato (Riscaldamento Arrestato, Presenza di Inquinanti)\n        ', '\n        '))
+                    elif (((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') <= J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta Free Cooling Programmato\n        ', '\n        '))
+                    elif (((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') <= J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta Free Cooling Programmato, Presenza di Inquinanti\n        ', '\n        '))
+                    elif (((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Velocità 0')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') <= J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta Free Cooling Programmato\n        ', '\n        '))
+                    elif (((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') == 'Velocità 0')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') <= J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta Free Cooling Programmato, Presenza di Inquinanti\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and (J.leggi(v_spia_free_cooling, 'spia_free_cooling') == 'off')) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Non Avviare in Velocità Free Cooling Programmato (Allerta Riscaldamento)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and (J.leggi(v_spia_free_cooling, 'spia_free_cooling') == 'off')) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Non Avviare in Velocità Free Cooling Programmato (Allerta Riscaldamento, Presenza di Inquinanti)\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') != 'Velocità 0')) and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') <= J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta Free Cooling Programmato\n        ', '\n        '))
+                    elif ((((((J.leggi(v_tipologia, 'tipologia') == 'Free Cooling') and (J.leggi(v_velocita, 'velocita') != 'Velocità 0')) and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_automazione_free_cooling, 'automazione_free_cooling') == 'on')) and (J.leggi(v_temp_esterna, 'temp_esterna') <= J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta Free Cooling Programmato, Presenza di Inquinanti\n\n\n        ', '\n        ', '\n        '))
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Allerta Raffrescamento in atto\n        ', '\n        '))
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Allerta Raffrescamento in atto, Presenza di Inquinanti\n        ', '\n        '))
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Allerta Riscaldamento in atto\n        ', '\n        '))
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Allerta Riscaldamento in atto, Presenza di Inquinanti\n        ', '\n        '))
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_interna, 'temp_interna') == J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta\n        ', '\n        '))
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') == 'Free Cooling')) and (J.leggi(v_temp_interna, 'temp_interna') == J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta, Presenza di Inquinanti\n        ', '\n        '))
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento)\n        ', '\n        '))
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_temp_interna, 'temp_interna') > J.f_float(J.leggi(v_temp_esterna, 'temp_esterna'), 0))) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento, Presenza di Inquinanti)\n        ', '\n        '))
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Se Avviata in Velocità Free Cool./Heat. (Allerta Riscaldamento)\n        ', '\n        '))
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_temp_esterna, 'temp_esterna') > J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.extend(('\n          Se Avviata in Velocità Free Cool./Heat. (Allerta Riscaldamento, Presenza di Inquinanti)\n        ', '\n        '))
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_temp_esterna, 'temp_esterna') == J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and ((J.leggi(v_co2, 'co2') != 'Allerta') and (J.leggi(v_voc, 'voc') != 'Allerta'))):
+                        _o.extend(('\n          Nessuna Allerta\n        ', '\n        '))
+                    elif ((((J.leggi(v_tipologia, 'tipologia') == 'Disabilitata') and (J.leggi(v_velocita, 'velocita') != 'Free Cooling')) and (J.leggi(v_temp_esterna, 'temp_esterna') == J.f_float(J.leggi(v_temp_interna, 'temp_interna'), 0))) and ((J.leggi(v_co2, 'co2') == 'Allerta') or (J.leggi(v_voc, 'voc') == 'Allerta'))):
+                        _o.append('\n          Nessuna Allerta, Presenza di Inquinanti\n        ')
+                    else:
+                        _o.append('\n          Nessuna Allerta\n        ')
+                    _o.append('\n      ')
+                _o.append('\n    ')
+            _o.append('\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1496(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_avviso_disabilitato = V.get('avviso_disabilitato', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_avviso_disabilitato = c.states(c.N('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_allert_interfaccia_avvisi'))
+        _o.append('\n  ')
+        if ((((((((((((((((((((J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Allerta Free Heating Programmato (Raffrescamento Arrestato)') or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Allerta Free Heating Programmato (Raffrescamento in atto)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Allerta Free Heating Programmato (Raffrescamento in atto, Presenza di Inquinanti)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Allerta Free Heating Programmato (Raffrescamento Arrestato, Presenza di Inquinanti)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Allerta Free Cooling Programmato (Riscaldamento in atto)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Allerta Free Cooling Programmato (Riscaldamento Arrestato)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Allerta Free Cooling Programmato (Riscaldamento Arrestato, Presenza di Inquinanti)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Allerta Free Cooling Programmato (Riscaldamento in atto, Presenza di Inquinanti)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Allerta Raffrescamento in atto')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Allerta Riscaldamento in atto')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Allerta Riscaldamento in atto, Presenza di Inquinanti')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Allerta Raffrescamento in atto, Presenza di Inquinanti')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Non Avviare in Velocità Free Heating Programmato (Allerta Raffrescamento)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Non Avviare in Velocità Free Heating Programmato (Allerta Raffrescamento, Presenza di Inquinanti)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Non Avviare in Velocità Free Cooling Programmato (Allerta Riscaldamento)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Non Avviare in Velocità Free Cooling Programmato (Allerta Riscaldamento, Presenza di Inquinanti)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Se Avviata in Velocità Free Cool./Heat. (Allerta Riscaldamento)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Se Avviata in Velocità Free Cool./Heat. (Allerta Raffrescamento, Presenza di Inquinanti)')) or (J.leggi(v_avviso_disabilitato, 'avviso_disabilitato') == 'Se Avviata in Velocità Free Cool./Heat. (Allerta Riscaldamento, Presenza di Inquinanti)')):
+            _o.append('\n    OK\n  ')
+        else:
+            _o.append('\n    NOT OK\n  ')
+        _o.append('   \n')
+    return ''.join(_o)
+
+
+def m1497(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_valore_minimo_temp_esterna = V.get('valore_minimo_temp_esterna', J.MANCANTE)
+    v_valore_minimo_temp_interna = V.get('valore_minimo_temp_interna', J.MANCANTE)
+    v_valore_minimo_umidita_esterna = V.get('valore_minimo_umidita_esterna', J.MANCANTE)
+    v_valore_minimo_umidita_interna = V.get('valore_minimo_umidita_interna', J.MANCANTE)
+    v_valore_minimo_co2 = V.get('valore_minimo_co2', J.MANCANTE)
+    v_valore_minimo_voc = V.get('valore_minimo_voc', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_valore_minimo_temp_esterna = J.f_float(c.state_attr(c.N('number.vmc_master_offset_temp_esterna'), 'min'), (-50))
+        _o.append('\n  ')
+        v_valore_minimo_temp_interna = J.f_float(c.state_attr(c.N('number.vmc_master_offset_temp_interna'), 'min'), (-50))
+        _o.append('\n  ')
+        v_valore_minimo_umidita_esterna = J.f_float(c.state_attr(c.N('number.vmc_master_offset_umidita_esterna'), 'min'), (-50))
+        _o.append('\n  ')
+        v_valore_minimo_umidita_interna = J.f_float(c.state_attr(c.N('number.vmc_master_offset_umidita_interna'), 'min'), (-50))
+        _o.append('\n  ')
+        v_valore_minimo_co2 = J.f_float(c.state_attr(c.N('number.vmc_master_offset_co2'), 'min'), (-50))
+        _o.append('\n  ')
+        v_valore_minimo_voc = J.f_float(c.state_attr(c.N('number.vmc_master_offset_voc'), 'min'), (-50))
+        _o.append('\n  ')
+        if ((((((J.f_float(c.states(c.N('number.vmc_master_offset_temp_interna')), 0) == J.leggi(v_valore_minimo_temp_interna, 'valore_minimo_temp_interna')) and (J.f_float(c.states(c.N('number.vmc_master_offset_temp_esterna')), 0) == J.leggi(v_valore_minimo_temp_esterna, 'valore_minimo_temp_esterna'))) and (J.f_float(c.states(c.N('number.vmc_master_offset_umidita_interna')), 0) == J.leggi(v_valore_minimo_umidita_interna, 'valore_minimo_umidita_interna'))) and (J.f_float(c.states(c.N('number.vmc_master_offset_umidita_esterna')), 0) == J.leggi(v_valore_minimo_umidita_esterna, 'valore_minimo_umidita_esterna'))) and (J.f_float(c.states(c.N('number.vmc_master_offset_co2')), 0) == J.leggi(v_valore_minimo_co2, 'valore_minimo_co2'))) and (J.f_float(c.states(c.N('number.vmc_master_offset_voc')), 0) == J.leggi(v_valore_minimo_voc, 'valore_minimo_voc'))):
+            _o.append('\n    NOT OK\n  ')
+        else:
+            _o.append('\n    OK\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1498(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        if (((((((((c.states(c.N('sensor.vmc_master_status_ip_interfaccia')) == 'OFF-Line') or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_0'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_1'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_2'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_3'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_4'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_notturna'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_freecooling'), 'on')) or c.is_state(c.N('binary_sensor.vmc_master_spia_velocita_iperventilazione'), 'on')):
+            _o.append('\n    Rilevato\n  ')
+        else:
+            _o.append('\n    Non Rilevato\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1499(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_umidità = V.get('umidità', J.MANCANTE)
+    v_umidità_non_calcolabile = V.get('umidità_non_calcolabile', J.MANCANTE)
+    v_umidità_esterna_non_calcolabile = V.get('umidità_esterna_non_calcolabile', J.MANCANTE)
+    v_co2 = V.get('co2', J.MANCANTE)
+    v_voc = V.get('voc', J.MANCANTE)
+    v_PdRvc = V.get('PdRvc', J.MANCANTE)
+    v_congelamento = V.get('congelamento', J.MANCANTE)
+    v_limite_congelamento = V.get('limite_congelamento', J.MANCANTE)
+    v_delta = V.get('delta', J.MANCANTE)
+    v_limite_delta = V.get('limite_delta', J.MANCANTE)
+    v_offset = V.get('offset', J.MANCANTE)
+    v_freeheating_freecooling = V.get('freeheating_freecooling', J.MANCANTE)
+    v_black_out = V.get('black_out', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_umidità = c.states(c.N('sensor.vmc_master_alert_monitoraggio_umidita'))
+        _o.append('\n  ')
+        v_umidità_non_calcolabile = c.states(c.N('sensor.vmc_master_umidita_interna_status'))
+        _o.append('\n  ')
+        v_umidità_esterna_non_calcolabile = c.states(c.N('sensor.vmc_master_umidita_esterna_status'))
+        _o.append('\n  ')
+        v_co2 = c.states(c.N('sensor.vmc_master_alert_monitoraggio_co2'))
+        _o.append('\n  ')
+        v_voc = c.states(c.N('sensor.vmc_master_alert_monitoraggio_voc'))
+        _o.append('            \n  ')
+        v_PdRvc = c.states(c.N('sensor.vmc_master_alert_monitoraggio_pdr'))
+        _o.append('\n  ')
+        v_congelamento = c.states(c.N('sensor.vmc_master_alert_monitoraggio_congelamento'))
+        _o.append('\n  ')
+        v_limite_congelamento = c.states(c.N('sensor.vmc_master_congelamento_verifica_soglia'))
+        _o.append('\n  ')
+        v_delta = c.states(c.N('sensor.vmc_master_alert_monitoraggio_delta'))
+        _o.append('\n  ')
+        v_limite_delta = c.states(c.N('sensor.vmc_master_delta_temp_verifica_soglia'))
+        _o.append('\n  ')
+        v_offset = c.states(c.N('sensor.vmc_master_alert_monitoraggio_offset_tutti_min'))
+        _o.append('\n  ')
+        v_freeheating_freecooling = c.states(c.N('sensor.vmc_master_alert_monitoraggio_free_heating_o_free_cooling_disabilitato'))
+        _o.append('\n  ')
+        v_black_out = c.states(c.N('sensor.vmc_master_alert_monitoraggio_black_out'))
+        _o.append('\n  ')
+        if (((((((((((((J.leggi(v_black_out, 'black_out') == 'Rilevato') or (J.leggi(v_umidità, 'umidità') == 'Allerta')) or (J.leggi(v_umidità_non_calcolabile, 'umidità_non_calcolabile') == '[Non Calcolabile]')) or (J.leggi(v_umidità_esterna_non_calcolabile, 'umidità_esterna_non_calcolabile') == '[Non Calcolabile]')) or (J.leggi(v_co2, 'co2') == 'Allerta')) or (J.leggi(v_voc, 'voc') == 'Allerta')) or (J.leggi(v_PdRvc, 'PdRvc') == 'Allerta')) or (J.leggi(v_congelamento, 'congelamento') == 'Allerta')) or (J.leggi(v_limite_congelamento, 'limite_congelamento') == '[No ma Prossimo]')) or (J.leggi(v_delta, 'delta') == 'Allerta')) or (J.leggi(v_limite_delta, 'limite_delta') == '[No ma Prossimo]')) or (J.leggi(v_freeheating_freecooling, 'freeheating_freecooling') == 'OK')) or (J.leggi(v_offset, 'offset') == 'NOT OK')):
+            _o.append('\n    Allerta\n  ')
+        else:
+            _o.append('\n    Nessuna Allerta\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1500(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_monitoraggio = V.get('monitoraggio', J.MANCANTE)
+    v_spia_avvisi = V.get('spia_avvisi', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_monitoraggio = c.states(c.N('sensor.vmc_master_alert_monitoraggio_totale'))
+        _o.append('\n  ')
+        v_spia_avvisi = c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_avvisi'))
+        _o.append('\n  ')
+        if (J.leggi(v_monitoraggio, 'monitoraggio') == 'Nessuna Allerta'):
+            _o.append('\n    Non Presenti\n  ')
+        elif ((J.leggi(v_monitoraggio, 'monitoraggio') == 'Allerta') and (J.leggi(v_spia_avvisi, 'spia_avvisi') == 'on')):
+            _o.append('\n    Presenti\n  ')
+        elif ((J.leggi(v_monitoraggio, 'monitoraggio') == 'Allerta') and (J.leggi(v_spia_avvisi, 'spia_avvisi') == 'off')):
+            _o.append('\n    Presenti ma Disabilitati\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1501(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_weekday = V.get('weekday', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('        \n  ')
+        v_weekday = J.chiama(J.attributo(c.now(), 'weekday'))
+        _o.append('\n  ')
+        if ((((((((((((J.leggi(v_weekday, 'weekday') == 0) and (c.states(c.N('time.vmc_master_accensione_lunedi')) < c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) != c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) < c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) != c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) < c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) < c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) != c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) != c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) != c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) > c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Lunedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_lunedi')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 1) and (c.states(c.N('time.vmc_master_accensione_martedi')) < c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) != c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) < c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) != c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) < c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) < c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) != c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) != c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) != c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) > c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Martedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_martedi')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 2) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) < c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) != c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) != c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) > c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Mercoledi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_mercoledi')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 3) and (c.states(c.N('time.vmc_master_accensione_giovedi')) < c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) != c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) < c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) != c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) < c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) < c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) != c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) != c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) != c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) > c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Giovedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_giovedi')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 4) and (c.states(c.N('time.vmc_master_accensione_venerdi')) < c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) != c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) < c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) != c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) < c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) < c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) != c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) != c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) != c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) > c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Venerdi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_venerdi')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 5) and (c.states(c.N('time.vmc_master_accensione_sabato')) < c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) != c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) < c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) != c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) < c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) < c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) != c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) != c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) != c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) > c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Sabato, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_sabato')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 6) and (c.states(c.N('time.vmc_master_accensione_domenica')) < c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) != c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) < c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) != c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) < c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) < c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) != c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) != c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) != c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) > c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Domenica, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_domenica')), slice(0, 5, None))), '\n    '))
+        else:
+            _o.append('\n      Disabilitata\n    ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1502(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_weekday = V.get('weekday', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('        \n  ')
+        v_weekday = J.chiama(J.attributo(c.now(), 'weekday'))
+        _o.append('\n  ')
+        if ((((((((((((J.leggi(v_weekday, 'weekday') == 0) and (c.states(c.N('time.vmc_master_accensione_lunedi')) < c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) != c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) < c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) != c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) < c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) < c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) != c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) != c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) != c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) > c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Lunedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_lunedi_2')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 1) and (c.states(c.N('time.vmc_master_accensione_martedi')) < c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) != c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) < c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) != c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) < c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) < c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) != c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) != c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) != c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) > c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Martedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_martedi_2')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 2) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) < c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) != c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) != c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) > c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Mercoledi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_mercoledi_2')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 3) and (c.states(c.N('time.vmc_master_accensione_giovedi')) < c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) != c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) < c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) != c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) < c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) < c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) != c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) != c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) != c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) > c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Giovedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_giovedi_2')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 4) and (c.states(c.N('time.vmc_master_accensione_venerdi')) < c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) != c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) < c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) != c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) < c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) < c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) != c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) != c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) != c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) > c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Venerdi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_venerdi_2')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 5) and (c.states(c.N('time.vmc_master_accensione_sabato')) < c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) != c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) < c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) != c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) < c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) < c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) != c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) != c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) != c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) > c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Sabato, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_sabato_2')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 6) and (c.states(c.N('time.vmc_master_accensione_domenica')) < c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) != c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) < c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) != c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) < c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) < c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) != c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) != c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) != c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) > c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Domenica, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_accensione_domenica_2')), slice(0, 5, None))), '\n    '))
+        else:
+            _o.append('\n      Disabilitata\n    ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1503(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_weekday = V.get('weekday', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('        \n  ')
+        v_weekday = J.chiama(J.attributo(c.now(), 'weekday'))
+        _o.append('\n  ')
+        if ((((((((((((J.leggi(v_weekday, 'weekday') == 0) and (c.states(c.N('time.vmc_master_accensione_lunedi')) < c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) != c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) < c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) != c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) < c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) < c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) != c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) != c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) != c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) > c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Lunedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_lunedi')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 1) and (c.states(c.N('time.vmc_master_accensione_martedi')) < c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) != c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) < c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) != c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) < c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) < c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) != c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) != c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) != c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) > c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Martedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_martedi')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 2) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) < c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) != c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) != c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) > c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Mercoledi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_mercoledi')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 3) and (c.states(c.N('time.vmc_master_accensione_giovedi')) < c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) != c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) < c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) != c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) < c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) < c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) != c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) != c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) != c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) > c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Giovedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_giovedi')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 4) and (c.states(c.N('time.vmc_master_accensione_venerdi')) < c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) != c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) < c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) != c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) < c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) < c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) != c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) != c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) != c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) > c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Venerdi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_venerdi')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 5) and (c.states(c.N('time.vmc_master_accensione_sabato')) < c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) != c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) < c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) != c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) < c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) < c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) != c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) != c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) != c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) > c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Sabato, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_sabato')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 6) and (c.states(c.N('time.vmc_master_accensione_domenica')) < c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) != c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) < c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) != c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) < c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) < c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) != c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) != c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) != c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) > c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Domenica, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_domenica')), slice(0, 5, None))), '\n    '))
+        else:
+            _o.append('\n      Disabilitata\n    ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1504(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_weekday = V.get('weekday', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('        \n  ')
+        v_weekday = J.chiama(J.attributo(c.now(), 'weekday'))
+        _o.append('\n  ')
+        if ((((((((((((J.leggi(v_weekday, 'weekday') == 0) and (c.states(c.N('time.vmc_master_accensione_lunedi')) < c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) != c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) < c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) != c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) < c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) < c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) != c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) != c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) != c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) > c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Lunedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_lunedi_2')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 1) and (c.states(c.N('time.vmc_master_accensione_martedi')) < c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) != c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) < c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) != c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) < c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) < c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) != c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) != c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) != c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) > c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Martedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_martedi_2')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 2) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) < c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) != c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) != c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) > c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Mercoledi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 3) and (c.states(c.N('time.vmc_master_accensione_giovedi')) < c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) != c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) < c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) != c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) < c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) < c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) != c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) != c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) != c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) > c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Giovedi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_giovedi_2')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 4) and (c.states(c.N('time.vmc_master_accensione_venerdi')) < c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) != c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) < c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) != c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) < c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) < c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) != c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) != c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) != c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) > c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Venerdi, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_venerdi_2')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 5) and (c.states(c.N('time.vmc_master_accensione_sabato')) < c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) != c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) < c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) != c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) < c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) < c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) != c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) != c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) != c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) > c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Sabato, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_sabato_2')), slice(0, 5, None))), '\n  '))
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 6) and (c.states(c.N('time.vmc_master_accensione_domenica')) < c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) != c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) < c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) != c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) < c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) < c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) != c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) != c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) != c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) > c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.extend(('\n    Domenica, ', J.testo(J.elemento(c.states(c.N('time.vmc_master_spegnimento_domenica_2')), slice(0, 5, None))), '\n    '))
+        else:
+            _o.append('\n      Disabilitata\n    ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1505(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_weekday = V.get('weekday', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('        \n  ')
+        v_weekday = J.chiama(J.attributo(c.now(), 'weekday'))
+        _o.append('\n  ')
+        if ((((((((((((J.leggi(v_weekday, 'weekday') == 0) and (c.states(c.N('time.vmc_master_accensione_lunedi')) < c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) != c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) < c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) != c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) < c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) < c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi')) != c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) != c.states(c.N('time.vmc_master_spegnimento_lunedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_lunedi')) != c.states(c.N('time.vmc_master_accensione_lunedi_2')))) and (c.states(c.N('time.vmc_master_accensione_lunedi_2')) > c.states(c.N('time.vmc_master_spegnimento_lunedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.append('\n    Lunedi\n  ')
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 1) and (c.states(c.N('time.vmc_master_accensione_martedi')) < c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) != c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) < c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) != c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) < c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) < c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi')) != c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) != c.states(c.N('time.vmc_master_spegnimento_martedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_martedi')) != c.states(c.N('time.vmc_master_accensione_martedi_2')))) and (c.states(c.N('time.vmc_master_accensione_martedi_2')) > c.states(c.N('time.vmc_master_spegnimento_martedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.append('\n    Martedi\n  ')
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 2) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) < c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) < c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi')) != c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) != c.states(c.N('time.vmc_master_spegnimento_mercoledi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_mercoledi')) != c.states(c.N('time.vmc_master_accensione_mercoledi_2')))) and (c.states(c.N('time.vmc_master_accensione_mercoledi_2')) > c.states(c.N('time.vmc_master_spegnimento_mercoledi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.append('\n    Mercoledi\n  ')
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 3) and (c.states(c.N('time.vmc_master_accensione_giovedi')) < c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) != c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) < c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) != c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) < c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) < c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi')) != c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) != c.states(c.N('time.vmc_master_spegnimento_giovedi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_giovedi')) != c.states(c.N('time.vmc_master_accensione_giovedi_2')))) and (c.states(c.N('time.vmc_master_accensione_giovedi_2')) > c.states(c.N('time.vmc_master_spegnimento_giovedi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.append('\n    Giovedi\n  ')
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 4) and (c.states(c.N('time.vmc_master_accensione_venerdi')) < c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) != c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) < c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) != c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) < c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) < c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi')) != c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) != c.states(c.N('time.vmc_master_spegnimento_venerdi_2')))) and (c.states(c.N('time.vmc_master_spegnimento_venerdi')) != c.states(c.N('time.vmc_master_accensione_venerdi_2')))) and (c.states(c.N('time.vmc_master_accensione_venerdi_2')) > c.states(c.N('time.vmc_master_spegnimento_venerdi')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.append('\n    Venerdi\n  ')
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 5) and (c.states(c.N('time.vmc_master_accensione_sabato')) < c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) != c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) < c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) != c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) < c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) < c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato')) != c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) != c.states(c.N('time.vmc_master_spegnimento_sabato_2')))) and (c.states(c.N('time.vmc_master_spegnimento_sabato')) != c.states(c.N('time.vmc_master_accensione_sabato_2')))) and (c.states(c.N('time.vmc_master_accensione_sabato_2')) > c.states(c.N('time.vmc_master_spegnimento_sabato')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.append('\n    Sabato\n  ')
+        elif ((((((((((((J.leggi(v_weekday, 'weekday') == 6) and (c.states(c.N('time.vmc_master_accensione_domenica')) < c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) != c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) < c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) != c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) < c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) < c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica')) != c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) != c.states(c.N('time.vmc_master_spegnimento_domenica_2')))) and (c.states(c.N('time.vmc_master_spegnimento_domenica')) != c.states(c.N('time.vmc_master_accensione_domenica_2')))) and (c.states(c.N('time.vmc_master_accensione_domenica_2')) > c.states(c.N('time.vmc_master_spegnimento_domenica')))) and (c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_calendario')) == 'on')):
+            _o.append('\n    Domenica\n    ')
+        else:
+            _o.append('\n      Disabilitata\n    ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1506(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_input1 = V.get('input1', J.MANCANTE)
+    v_input2 = V.get('input2', J.MANCANTE)
+    v_input3 = V.get('input3', J.MANCANTE)
+    v_input4 = V.get('input4', J.MANCANTE)
+    v_month_numbers = V.get('month_numbers', J.MANCANTE)
+    v_month_number1 = V.get('month_number1', J.MANCANTE)
+    v_month_number2 = V.get('month_number2', J.MANCANTE)
+    v_month_number3 = V.get('month_number3', J.MANCANTE)
+    v_month_number4 = V.get('month_number4', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_input1 = c.states(c.N('sensor.vmc_master_mese_1_fascia_freeheating'))
+        _o.append('\n  ')
+        v_input2 = c.states(c.N('sensor.vmc_master_mese_2_fascia_freeheating'))
+        _o.append('\n  ')
+        v_input3 = c.states(c.N('sensor.vmc_master_mese_1_fascia_freecooling'))
+        _o.append('\n  ')
+        v_input4 = c.states(c.N('sensor.vmc_master_mese_2_fascia_freecooling'))
+        _o.append('\n  ')
+        if ((((J.leggi(v_input1, 'input1') in J.leggi(v_stati, 'stati')) or (J.leggi(v_input2, 'input2') in J.leggi(v_stati, 'stati'))) or (J.leggi(v_input3, 'input3') in J.leggi(v_stati, 'stati'))) or (J.leggi(v_input4, 'input4') in J.leggi(v_stati, 'stati'))):
+            _o.append('\n    Non disponibile\n  ')
+        else:
+            _o.append('      \n    ')
+            if (J.leggi(v_input1, 'input1') == 'Gennaio'):
+                _o.append('\n      ')
+                v_month_numbers = {'Gennaio': 1, 'Febbraio': 2, 'Marzo': 3, 'Aprile': 4, 'Maggio': 5, 'Giugno': 6, 'Luglio': 7, 'Agosto': 8, 'Settembre': 9, 'Ottobre': 10, 'Novembre': 11, 'Dicembre': 12}
+                _o.append('\n      ')
+                v_month_number1 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input1, 'input1')), 0)
+                _o.append('\n      ')
+                v_month_number2 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input2, 'input2')), 0)
+                _o.append('\n      ')
+                v_month_number3 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input3, 'input3')), 0)
+                _o.append('\n      ')
+                v_month_number4 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input4, 'input4')), 0)
+                _o.append('\n    ')
+            elif (J.leggi(v_input1, 'input1') == 'Febbraio'):
+                _o.append('   \n      ')
+                v_month_numbers = {'Gennaio': 12, 'Febbraio': 1, 'Marzo': 2, 'Aprile': 3, 'Maggio': 4, 'Giugno': 5, 'Luglio': 6, 'Agosto': 7, 'Settembre': 8, 'Ottobre': 9, 'Novembre': 10, 'Dicembre': 11}
+                _o.append(' \n      ')
+                v_month_number1 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input1, 'input1')), 0)
+                _o.append('\n      ')
+                v_month_number2 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input2, 'input2')), 0)
+                _o.append('\n      ')
+                v_month_number3 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input3, 'input3')), 0)
+                _o.append('\n      ')
+                v_month_number4 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input4, 'input4')), 0)
+                _o.append('\n    ')
+            elif (J.leggi(v_input1, 'input1') == 'Marzo'):
+                _o.append('   \n      ')
+                v_month_numbers = {'Gennaio': 11, 'Febbraio': 12, 'Marzo': 1, 'Aprile': 2, 'Maggio': 3, 'Giugno': 4, 'Luglio': 5, 'Agosto': 6, 'Settembre': 7, 'Ottobre': 8, 'Novembre': 9, 'Dicembre': 10}
+                _o.append('   \n      ')
+                v_month_number1 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input1, 'input1')), 0)
+                _o.append('\n      ')
+                v_month_number2 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input2, 'input2')), 0)
+                _o.append('\n      ')
+                v_month_number3 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input3, 'input3')), 0)
+                _o.append('\n      ')
+                v_month_number4 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input4, 'input4')), 0)
+                _o.append('\n    ')
+            elif (J.leggi(v_input1, 'input1') == 'Aprile'):
+                _o.append('   \n      ')
+                v_month_numbers = {'Gennaio': 10, 'Febbraio': 11, 'Marzo': 12, 'Aprile': 1, 'Maggio': 2, 'Giugno': 3, 'Luglio': 4, 'Agosto': 5, 'Settembre': 6, 'Ottobre': 7, 'Novembre': 8, 'Dicembre': 9}
+                _o.append('  \n      ')
+                v_month_number1 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input1, 'input1')), 0)
+                _o.append('\n      ')
+                v_month_number2 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input2, 'input2')), 0)
+                _o.append('\n      ')
+                v_month_number3 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input3, 'input3')), 0)
+                _o.append('\n      ')
+                v_month_number4 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input4, 'input4')), 0)
+                _o.append('\n    ')
+            elif (J.leggi(v_input1, 'input1') == 'Maggio'):
+                _o.append('   \n      ')
+                v_month_numbers = {'Gennaio': 9, 'Febbraio': 10, 'Marzo': 11, 'Aprile': 12, 'Maggio': 1, 'Giugno': 2, 'Luglio': 3, 'Agosto': 4, 'Settembre': 5, 'Ottobre': 6, 'Novembre': 7, 'Dicembre': 8}
+                _o.append('  \n      ')
+                v_month_number1 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input1, 'input1')), 0)
+                _o.append('\n      ')
+                v_month_number2 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input2, 'input2')), 0)
+                _o.append('\n      ')
+                v_month_number3 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input3, 'input3')), 0)
+                _o.append('\n      ')
+                v_month_number4 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input4, 'input4')), 0)
+                _o.append('\n    ')
+            elif (J.leggi(v_input1, 'input1') == 'Giugno'):
+                _o.append('   \n      ')
+                v_month_numbers = {'Gennaio': 8, 'Febbraio': 9, 'Marzo': 10, 'Aprile': 11, 'Maggio': 12, 'Giugno': 1, 'Luglio': 2, 'Agosto': 3, 'Settembre': 4, 'Ottobre': 5, 'Novembre': 6, 'Dicembre': 7}
+                _o.append('  \n      ')
+                v_month_number1 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input1, 'input1')), 0)
+                _o.append('\n      ')
+                v_month_number2 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input2, 'input2')), 0)
+                _o.append('\n      ')
+                v_month_number3 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input3, 'input3')), 0)
+                _o.append('\n      ')
+                v_month_number4 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input4, 'input4')), 0)
+                _o.append('\n    ')
+            elif (J.leggi(v_input1, 'input1') == 'Luglio'):
+                _o.append('   \n      ')
+                v_month_numbers = {'Gennaio': 7, 'Febbraio': 8, 'Marzo': 9, 'Aprile': 10, 'Maggio': 11, 'Giugno': 12, 'Luglio': 1, 'Agosto': 2, 'Settembre': 3, 'Ottobre': 4, 'Novembre': 5, 'Dicembre': 6}
+                _o.append('  \n      ')
+                v_month_number1 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input1, 'input1')), 0)
+                _o.append('\n      ')
+                v_month_number2 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input2, 'input2')), 0)
+                _o.append('\n      ')
+                v_month_number3 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input3, 'input3')), 0)
+                _o.append('\n      ')
+                v_month_number4 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input4, 'input4')), 0)
+                _o.append('\n    ')
+            elif (J.leggi(v_input1, 'input1') == 'Agosto'):
+                _o.append('   \n      ')
+                v_month_numbers = {'Gennaio': 6, 'Febbraio': 7, 'Marzo': 8, 'Aprile': 9, 'Maggio': 10, 'Giugno': 11, 'Luglio': 12, 'Agosto': 1, 'Settembre': 2, 'Ottobre': 3, 'Novembre': 4, 'Dicembre': 5}
+                _o.append('  \n      ')
+                v_month_number1 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input1, 'input1')), 0)
+                _o.append('\n      ')
+                v_month_number2 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input2, 'input2')), 0)
+                _o.append('\n      ')
+                v_month_number3 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input3, 'input3')), 0)
+                _o.append('\n      ')
+                v_month_number4 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input4, 'input4')), 0)
+                _o.append('\n    ')
+            elif (J.leggi(v_input1, 'input1') == 'Settembre'):
+                _o.append('   \n      ')
+                v_month_numbers = {'Gennaio': 5, 'Febbraio': 6, 'Marzo': 7, 'Aprile': 8, 'Maggio': 9, 'Giugno': 10, 'Luglio': 11, 'Agosto': 12, 'Settembre': 1, 'Ottobre': 2, 'Novembre': 3, 'Dicembre': 4}
+                _o.append('  \n      ')
+                v_month_number1 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input1, 'input1')), 0)
+                _o.append('\n      ')
+                v_month_number2 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input2, 'input2')), 0)
+                _o.append('\n      ')
+                v_month_number3 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input3, 'input3')), 0)
+                _o.append('\n      ')
+                v_month_number4 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input4, 'input4')), 0)
+                _o.append('\n    ')
+            elif (J.leggi(v_input1, 'input1') == 'Ottobre'):
+                _o.append('   \n      ')
+                v_month_numbers = {'Gennaio': 4, 'Febbraio': 5, 'Marzo': 6, 'Aprile': 7, 'Maggio': 8, 'Giugno': 9, 'Luglio': 10, 'Agosto': 11, 'Settembre': 12, 'Ottobre': 1, 'Novembre': 2, 'Dicembre': 3}
+                _o.append('  \n      ')
+                v_month_number1 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input1, 'input1')), 0)
+                _o.append('\n      ')
+                v_month_number2 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input2, 'input2')), 0)
+                _o.append('\n      ')
+                v_month_number3 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input3, 'input3')), 0)
+                _o.append('\n      ')
+                v_month_number4 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input4, 'input4')), 0)
+                _o.append('\n    ')
+            elif (J.leggi(v_input1, 'input1') == 'Novembre'):
+                _o.append('   \n      ')
+                v_month_numbers = {'Gennaio': 3, 'Febbraio': 4, 'Marzo': 5, 'Aprile': 6, 'Maggio': 7, 'Giugno': 8, 'Luglio': 9, 'Agosto': 10, 'Settembre': 11, 'Ottobre': 12, 'Novembre': 1, 'Dicembre': 2}
+                _o.append('  \n      ')
+                v_month_number1 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input1, 'input1')), 0)
+                _o.append('\n      ')
+                v_month_number2 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input2, 'input2')), 0)
+                _o.append('\n      ')
+                v_month_number3 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input3, 'input3')), 0)
+                _o.append('\n      ')
+                v_month_number4 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input4, 'input4')), 0)
+                _o.append('\n    ')
+            elif (J.leggi(v_input1, 'input1') == 'Dicembre'):
+                _o.append('   \n      ')
+                v_month_numbers = {'Gennaio': 2, 'Febbraio': 3, 'Marzo': 4, 'Aprile': 5, 'Maggio': 6, 'Giugno': 7, 'Luglio': 8, 'Agosto': 9, 'Settembre': 10, 'Ottobre': 11, 'Novembre': 12, 'Dicembre': 1}
+                _o.append(' \n      ')
+                v_month_number1 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input1, 'input1')), 0)
+                _o.append('\n      ')
+                v_month_number2 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input2, 'input2')), 0)
+                _o.append('\n      ')
+                v_month_number3 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input3, 'input3')), 0)
+                _o.append('\n      ')
+                v_month_number4 = J.f_int(J.chiama(J.attributo(J.leggi(v_month_numbers, 'month_numbers'), 'get'), J.leggi(v_input4, 'input4')), 0)
+                _o.append('\n    ')
+            _o.append('\n    ')
+            if ((((((J.leggi(v_month_number1, 'month_number1') != J.leggi(v_month_number2, 'month_number2')) and (J.leggi(v_month_number2, 'month_number2') != J.leggi(v_month_number3, 'month_number3'))) and (J.leggi(v_month_number3, 'month_number3') != J.leggi(v_month_number4, 'month_number4'))) and (J.leggi(v_month_number1, 'month_number1') < J.leggi(v_month_number2, 'month_number2'))) and (J.leggi(v_month_number2, 'month_number2') < J.leggi(v_month_number3, 'month_number3'))) and (J.leggi(v_month_number3, 'month_number3') < J.leggi(v_month_number4, 'month_number4'))):
+                _o.append('\n      OK\n    ')
+            else:
+                _o.append('\n      NOT OK\n    ')
+            _o.append('\n  ')
+        _o.append('\n')
+    return ''.join(_o)
+
+
+def m1507(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_input1_freeheating = V.get('input1_freeheating', J.MANCANTE)
+    v_input2_freeheating = V.get('input2_freeheating', J.MANCANTE)
+    v_check = V.get('check', J.MANCANTE)
+    v_mese_corrente = V.get('mese_corrente', J.MANCANTE)
+    v_months_freeheating = V.get('months_freeheating', J.MANCANTE)
+    v_interval_1_freeheating = V.get('interval_1_freeheating', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_input1_freeheating = c.states(c.N('sensor.vmc_master_mese_1_fascia_freeheating'))
+        _o.append('\n  ')
+        v_input2_freeheating = c.states(c.N('sensor.vmc_master_mese_2_fascia_freeheating'))
+        _o.append('\n  ')
+        v_check = c.states(c.N('sensor.vmc_master_status_check_freeheating_freecooling'))
+        _o.append('\n  ')
+        v_mese_corrente = J.elemento(['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'], (J.attributo(c.now(), 'month') - 1))
+        _o.append('\n  ')
+        if (((J.leggi(v_input1_freeheating, 'input1_freeheating') in J.leggi(v_stati, 'stati')) or (J.leggi(v_input2_freeheating, 'input2_freeheating') in J.leggi(v_stati, 'stati'))) or (J.leggi(v_check, 'check') in J.leggi(v_stati, 'stati'))):
+            _o.append('\n    Non disponibile\n  ')
+        else:
+            _o.append('      \n    ')
+            if (J.leggi(v_input1_freeheating, 'input1_freeheating') == 'Gennaio'):
+                _o.append('\n      ')
+                v_months_freeheating = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre']
+                _o.append('\n      ')
+                v_interval_1_freeheating = J.elemento(J.leggi(v_months_freeheating, 'months_freeheating'), slice(J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input1_freeheating, 'input1_freeheating')), (J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input2_freeheating, 'input2_freeheating')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freeheating, 'input1_freeheating') == 'Febbraio'):
+                _o.append('\n      ')
+                v_months_freeheating = ['Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio']
+                _o.append('\n      ')
+                v_interval_1_freeheating = J.elemento(J.leggi(v_months_freeheating, 'months_freeheating'), slice(J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input1_freeheating, 'input1_freeheating')), (J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input2_freeheating, 'input2_freeheating')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freeheating, 'input1_freeheating') == 'Marzo'):
+                _o.append('\n      ')
+                v_months_freeheating = ['Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio']
+                _o.append('\n      ')
+                v_interval_1_freeheating = J.elemento(J.leggi(v_months_freeheating, 'months_freeheating'), slice(J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input1_freeheating, 'input1_freeheating')), (J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input2_freeheating, 'input2_freeheating')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freeheating, 'input1_freeheating') == 'Aprile'):
+                _o.append('\n      ')
+                v_months_freeheating = ['Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo']
+                _o.append('\n      ')
+                v_interval_1_freeheating = J.elemento(J.leggi(v_months_freeheating, 'months_freeheating'), slice(J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input1_freeheating, 'input1_freeheating')), (J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input2_freeheating, 'input2_freeheating')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freeheating, 'input1_freeheating') == 'Maggio'):
+                _o.append('\n      ')
+                v_months_freeheating = ['Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile']
+                _o.append('\n      ')
+                v_interval_1_freeheating = J.elemento(J.leggi(v_months_freeheating, 'months_freeheating'), slice(J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input1_freeheating, 'input1_freeheating')), (J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input2_freeheating, 'input2_freeheating')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freeheating, 'input1_freeheating') == 'Giugno'):
+                _o.append('\n      ')
+                v_months_freeheating = ['Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio']
+                _o.append('\n      ')
+                v_interval_1_freeheating = J.elemento(J.leggi(v_months_freeheating, 'months_freeheating'), slice(J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input1_freeheating, 'input1_freeheating')), (J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input2_freeheating, 'input2_freeheating')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freeheating, 'input1_freeheating') == 'Luglio'):
+                _o.append('\n      ')
+                v_months_freeheating = ['Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno']
+                _o.append('\n      ')
+                v_interval_1_freeheating = J.elemento(J.leggi(v_months_freeheating, 'months_freeheating'), slice(J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input1_freeheating, 'input1_freeheating')), (J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input2_freeheating, 'input2_freeheating')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freeheating, 'input1_freeheating') == 'Agosto'):
+                _o.append('\n      ')
+                v_months_freeheating = ['Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio']
+                _o.append('\n      ')
+                v_interval_1_freeheating = J.elemento(J.leggi(v_months_freeheating, 'months_freeheating'), slice(J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input1_freeheating, 'input1_freeheating')), (J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input2_freeheating, 'input2_freeheating')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freeheating, 'input1_freeheating') == 'Settembre'):
+                _o.append('\n      ')
+                v_months_freeheating = ['Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto']
+                _o.append('\n      ')
+                v_interval_1_freeheating = J.elemento(J.leggi(v_months_freeheating, 'months_freeheating'), slice(J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input1_freeheating, 'input1_freeheating')), (J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input2_freeheating, 'input2_freeheating')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freeheating, 'input1_freeheating') == 'Ottobre'):
+                _o.append('\n      ')
+                v_months_freeheating = ['Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre']
+                _o.append('\n      ')
+                v_interval_1_freeheating = J.elemento(J.leggi(v_months_freeheating, 'months_freeheating'), slice(J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input1_freeheating, 'input1_freeheating')), (J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input2_freeheating, 'input2_freeheating')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freeheating, 'input1_freeheating') == 'Novembre'):
+                _o.append('\n      ')
+                v_months_freeheating = ['Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre']
+                _o.append('\n      ')
+                v_interval_1_freeheating = J.elemento(J.leggi(v_months_freeheating, 'months_freeheating'), slice(J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input1_freeheating, 'input1_freeheating')), (J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input2_freeheating, 'input2_freeheating')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freeheating, 'input1_freeheating') == 'Dicembre'):
+                _o.append('\n      ')
+                v_months_freeheating = ['Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre']
+                _o.append('\n      ')
+                v_interval_1_freeheating = J.elemento(J.leggi(v_months_freeheating, 'months_freeheating'), slice(J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input1_freeheating, 'input1_freeheating')), (J.chiama(J.attributo(J.leggi(v_months_freeheating, 'months_freeheating'), 'index'), J.leggi(v_input2_freeheating, 'input2_freeheating')) + 1), None))
+                _o.append('\n    ')
+            _o.append('\n    ')
+            if (J.leggi(v_check, 'check') == 'OK'):
+                _o.append('\n      ')
+                if (J.leggi(v_mese_corrente, 'mese_corrente') in J.leggi(v_interval_1_freeheating, 'interval_1_freeheating')):
+                    _o.append('\n        OK\n      ')
+                else:
+                    _o.append('\n        -\n      ')
+                _o.append('\n    ')
+            else:
+                _o.append('\n      NOT OK\n    ')
+            _o.append('\n  ')
+        _o.append('      \n')
+    return ''.join(_o)
+
+
+def m1508(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_input1_freecooling = V.get('input1_freecooling', J.MANCANTE)
+    v_input2_freecooling = V.get('input2_freecooling', J.MANCANTE)
+    v_check = V.get('check', J.MANCANTE)
+    v_mese_corrente = V.get('mese_corrente', J.MANCANTE)
+    v_months_freecooling = V.get('months_freecooling', J.MANCANTE)
+    v_interval_1_freecooling = V.get('interval_1_freecooling', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_input1_freecooling = c.states(c.N('sensor.vmc_master_mese_1_fascia_freecooling'))
+        _o.append('\n  ')
+        v_input2_freecooling = c.states(c.N('sensor.vmc_master_mese_2_fascia_freecooling'))
+        _o.append('\n  ')
+        v_check = c.states(c.N('sensor.vmc_master_status_check_freeheating_freecooling'))
+        _o.append('\n  ')
+        v_mese_corrente = J.elemento(['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'], (J.attributo(c.now(), 'month') - 1))
+        _o.append('\n  ')
+        if (((J.leggi(v_input1_freecooling, 'input1_freecooling') in J.leggi(v_stati, 'stati')) or (J.leggi(v_input2_freecooling, 'input2_freecooling') in J.leggi(v_stati, 'stati'))) or (J.leggi(v_check, 'check') in J.leggi(v_stati, 'stati'))):
+            _o.append('\n    Non disponibile\n  ')
+        else:
+            _o.append('      \n    ')
+            if (J.leggi(v_input1_freecooling, 'input1_freecooling') == 'Gennaio'):
+                _o.append('\n      ')
+                v_months_freecooling = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre']
+                _o.append('\n      ')
+                v_interval_1_freecooling = J.elemento(J.leggi(v_months_freecooling, 'months_freecooling'), slice(J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input1_freecooling, 'input1_freecooling')), (J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input2_freecooling, 'input2_freecooling')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freecooling, 'input1_freecooling') == 'Febbraio'):
+                _o.append('\n      ')
+                v_months_freecooling = ['Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio']
+                _o.append('\n      ')
+                v_interval_1_freecooling = J.elemento(J.leggi(v_months_freecooling, 'months_freecooling'), slice(J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input1_freecooling, 'input1_freecooling')), (J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input2_freecooling, 'input2_freecooling')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freecooling, 'input1_freecooling') == 'Marzo'):
+                _o.append('\n      ')
+                v_months_freecooling = ['Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio']
+                _o.append('\n      ')
+                v_interval_1_freecooling = J.elemento(J.leggi(v_months_freecooling, 'months_freecooling'), slice(J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input1_freecooling, 'input1_freecooling')), (J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input2_freecooling, 'input2_freecooling')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freecooling, 'input1_freecooling') == 'Aprile'):
+                _o.append('\n      ')
+                v_months_freecooling = ['Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo']
+                _o.append('\n      ')
+                v_interval_1_freecooling = J.elemento(J.leggi(v_months_freecooling, 'months_freecooling'), slice(J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input1_freecooling, 'input1_freecooling')), (J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input2_freecooling, 'input2_freecooling')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freecooling, 'input1_freecooling') == 'Maggio'):
+                _o.append('\n      ')
+                v_months_freecooling = ['Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile']
+                _o.append('\n      ')
+                v_interval_1_freecooling = J.elemento(J.leggi(v_months_freecooling, 'months_freecooling'), slice(J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input1_freecooling, 'input1_freecooling')), (J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input2_freecooling, 'input2_freecooling')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freecooling, 'input1_freecooling') == 'Giugno'):
+                _o.append('\n      ')
+                v_months_freecooling = ['Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio']
+                _o.append('\n      ')
+                v_interval_1_freecooling = J.elemento(J.leggi(v_months_freecooling, 'months_freecooling'), slice(J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input1_freecooling, 'input1_freecooling')), (J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input2_freecooling, 'input2_freecooling')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freecooling, 'input1_freecooling') == 'Luglio'):
+                _o.append('\n      ')
+                v_months_freecooling = ['Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno']
+                _o.append('\n      ')
+                v_interval_1_freecooling = J.elemento(J.leggi(v_months_freecooling, 'months_freecooling'), slice(J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input1_freecooling, 'input1_freecooling')), (J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input2_freecooling, 'input2_freecooling')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freecooling, 'input1_freecooling') == 'Agosto'):
+                _o.append('\n      ')
+                v_months_freecooling = ['Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio']
+                _o.append('\n      ')
+                v_interval_1_freecooling = J.elemento(J.leggi(v_months_freecooling, 'months_freecooling'), slice(J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input1_freecooling, 'input1_freecooling')), (J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input2_freecooling, 'input2_freecooling')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freecooling, 'input1_freecooling') == 'Settembre'):
+                _o.append('\n      ')
+                v_months_freecooling = ['Settembre', 'Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto']
+                _o.append('\n      ')
+                v_interval_1_freecooling = J.elemento(J.leggi(v_months_freecooling, 'months_freecooling'), slice(J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input1_freecooling, 'input1_freecooling')), (J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input2_freecooling, 'input2_freecooling')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freecooling, 'input1_freecooling') == 'Ottobre'):
+                _o.append('\n      ')
+                v_months_freecooling = ['Ottobre', 'Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre']
+                _o.append('\n      ')
+                v_interval_1_freecooling = J.elemento(J.leggi(v_months_freecooling, 'months_freecooling'), slice(J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input1_freecooling, 'input1_freecooling')), (J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input2_freecooling, 'input2_freecooling')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freecooling, 'input1_freecooling') == 'Novembre'):
+                _o.append('\n      ')
+                v_months_freecooling = ['Novembre', 'Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre']
+                _o.append('\n      ')
+                v_interval_1_freecooling = J.elemento(J.leggi(v_months_freecooling, 'months_freecooling'), slice(J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input1_freecooling, 'input1_freecooling')), (J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input2_freecooling, 'input2_freecooling')) + 1), None))
+                _o.append('\n    ')
+            elif (J.leggi(v_input1_freecooling, 'input1_freecooling') == 'Dicembre'):
+                _o.append('\n      ')
+                v_months_freecooling = ['Dicembre', 'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre']
+                _o.append('\n      ')
+                v_interval_1_freecooling = J.elemento(J.leggi(v_months_freecooling, 'months_freecooling'), slice(J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input1_freecooling, 'input1_freecooling')), (J.chiama(J.attributo(J.leggi(v_months_freecooling, 'months_freecooling'), 'index'), J.leggi(v_input2_freecooling, 'input2_freecooling')) + 1), None))
+                _o.append('\n    ')
+            _o.append('\n    ')
+            if (J.leggi(v_check, 'check') == 'OK'):
+                _o.append('\n      ')
+                if (J.leggi(v_mese_corrente, 'mese_corrente') in J.leggi(v_interval_1_freecooling, 'interval_1_freecooling')):
+                    _o.append('\n        OK\n      ')
+                else:
+                    _o.append('\n        -\n      ')
+                _o.append('\n    ')
+            else:
+                _o.append('\n      NOT OK\n    ')
+            _o.append('\n  ')
+        _o.append('      \n')
+    return ''.join(_o)
+
+
+def m1509(c, V):
+    # {% set stati = ["sconosciuto", "unknown", "", none, "unavailable", "Non disponibile"] %...
+    v_input1 = V.get('input1', J.MANCANTE)
+    v_input2 = V.get('input2', J.MANCANTE)
+    v_interruttore_freecooling = V.get('interruttore_freecooling', J.MANCANTE)
+    v_interruttore_freeheating = V.get('interruttore_freeheating', J.MANCANTE)
+    v_stati = J.MANCANTE
+    _o = []
+    v_stati = ['sconosciuto', 'unknown', '', None, 'unavailable', 'Non disponibile']
+    _o.append(' ')
+    if (c.states(c.N('sensor.vmc_master_sensori_memorizzata')) in J.leggi(v_stati, 'stati')):
+        _o.append('\n  Non disponibile\n')
+    else:
+        _o.append('\n  ')
+        v_input1 = c.states(c.N('sensor.vmc_master_status_freeheating'))
+        _o.append('\n  ')
+        v_input2 = c.states(c.N('sensor.vmc_master_status_freecooling'))
+        _o.append('\n  ')
+        v_interruttore_freecooling = c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freecooling'))
+        _o.append('\n  ')
+        v_interruttore_freeheating = c.states(c.N('switch.vmc_master_opzioni_accendi_spegni_vmc_vs_freeheating'))
+        _o.append('   \n  ')
+        if ((J.leggi(v_input1, 'input1') in J.leggi(v_stati, 'stati')) or (J.leggi(v_input2, 'input2') in J.leggi(v_stati, 'stati'))):
+            _o.append('\n    Non disponibile\n  ')
+        else:
+            _o.append('     \n    ')
+            if ((J.leggi(v_input1, 'input1') == 'OK') and (J.leggi(v_interruttore_freeheating, 'interruttore_freeheating') == 'on')):
+                _o.append('\n      Free Heating\n    ')
+            elif ((J.leggi(v_input2, 'input2') == 'OK') and (J.leggi(v_interruttore_freecooling, 'interruttore_freecooling') == 'on')):
+                _o.append('\n      Free Cooling\n    ')
+            else:
+                _o.append('\n      Disabilitata\n    ')
+            _o.append('\n  ')
+        _o.append('    \n')
+    return ''.join(_o)
+
+
+def m1510(c, V):
+    # {{ states('input_select.vmc_master_speed_1_fascia_calendario') | default('') }}
+    _o = []
+    _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_speed_1_fascia_calendario')), '')))
+    return ''.join(_o)
+
+
+def m1511(c, V):
+    # {{ states('input_select.vmc_master_speed_2_fascia_calendario') | default('') }}
+    _o = []
+    _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_speed_2_fascia_calendario')), '')))
+    return ''.join(_o)
+
+
+def m1512(c, V):
+    # {{ states('input_select.vmc_master_mese_1_fascia_freeheating') | default('') }}
+    _o = []
+    _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_mese_1_fascia_freeheating')), '')))
+    return ''.join(_o)
+
+
+def m1513(c, V):
+    # {{ states('input_select.vmc_master_mese_2_fascia_freeheating') | default('') }}
+    _o = []
+    _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_mese_2_fascia_freeheating')), '')))
+    return ''.join(_o)
+
+
+def m1514(c, V):
+    # {{ states('input_select.vmc_master_mese_1_fascia_freecooling') | default('') }}
+    _o = []
+    _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_mese_1_fascia_freecooling')), '')))
+    return ''.join(_o)
+
+
+def m1515(c, V):
+    # {{ states('input_select.vmc_master_mese_2_fascia_freecooling') | default('') }}
+    _o = []
+    _o.append(J.testo(J.f_default(c.states(c.N('select.vmc_master_mese_2_fascia_freecooling')), '')))
+    return ''.join(_o)

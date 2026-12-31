@@ -8423,14 +8423,91 @@ actions:
           sequence:
             - variables:                                                        # QUATTRO SCELTE Q10 (Q10A-6): PASSO NUOVO, LA VELOCITA' LETTA A OGNI GIRO DELL'ATTESA; PRIMA NON C'ERA
                 qc5_codice_al_giro: "{{ (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] }}"
-            - alias: >-                                                         # QUATTRO SCELTE Q10 (Q10A-6): L'ATTESA FINISCE ANCHE ALLA PRIMA LETTURA NUOVA (UNA VELOCITA' DIVERSA DA QUELLA DEL GIRO): CON IL COMANDO O IL TASTO ASPETTATO ESEGUITO L'EVENTO DECIDE CON LA LETTURA CHE LO MOSTRA, E UNA VELOCITA' SCELTA DOPO CONTA NELLA FASE DOPO (A27 N.B. «UNA VELOCITA' SCELTA DOPO LO SCADERE DI UN'ATTESA CONTA PER LA FASE IN CUI E' SCELTA, ANCHE SE L'AUTOMAZIONE ASPETTA ANCORA CHE LA VMC ESEGUA UN TASTO PREMUTO PRIMA»); PRIMA UN RITARDO FISSO DI 2 SECONDI: IL TASTO 1 PREMUTO ALLO SCADERE DELLA MEMORIA DELLA VELOCITA' 1 (48,0), LETTO ALLE 48,95, ERA COPERTO DALLA VELOCITA' 0 DALL'APP DELLE 50,0 PRIMA DELLA RILETTURA DELLE 50,0, L'EVENTO NON ERA PIU' VALIDO E LA VELOCITA' 1 NON SI MEMORIZZAVA (T4|UMID|S0|A6|L0.5|PRESS|1|44.0|CARD_U|6|46.0|CARD_U|1|48.0|PRESS|0|50.0 E T4|UMID|S0|A6|L0.5|PRESS|3|44.0|CARD_U|6|46.0|CARD_U|3|48.0|PRESS|0|50.0 FINIVANO A 0, ATTESI 1 E 3)
-                Attesa di una lettura nuova, al più 2 secondi
+                qc5_secondi_al_giro: >-                                                 # QUATTRO SCELTE Q10 (Q10U-6, UNIONE DEL GIRO Q10): PASSO NUOVO, I SECONDI DEL GIRO: AL PIU' 2 E NON OLTRE I 12 SECONDI DALL'INVIO DEL COMANDO O DEL TASTO ASPETTATO (ns.ts, COPIA GEMELLA DELLA CONDIZIONE DEL CICLO: SE LA SI MODIFICA VA MODIFICATA ANCHE QUI); PRIMA SEMPRE 2 SECONDI E IL CICLO FINIVA AL PRIMO GIRO DOPO I 12 SECONDI, FINO A 14 SECONDI DALL'INVIO: CON IL TASTO 1 DELLE 20,1 NASCOSTO DALLA VELOCITA' 3 DALL'APP DELLE 20,6 L'EVENTO DELLA MEMORIA 3 DEL Δ TEMP. (SCADERE ALLE 24,0, GIRI OGNI 2 S DOPO LA FINE PRESTO DELL'ATTESA DI PRIMA PER Q10A-6) DECIDEVA ALLE 34,0, A Δ TEMP. FINITO, E LA VMC RESTAVA A 3 (X|DELTA|s0|a2|L0.5|press|3|15.0|card_u|2|19.0|card_u|1|20.1|press|2|20.6, ATTESO 1 PRIMA DEL RIENTRO: GIUSTO SU t11/q9u E t12/q10b, DOVE DECIDEVA ALLE 33,0)
+                  {%- set scelta = (states('input_text.vmc_master_ultima_scelta_utente').split('|') + ['', '0', ''])[:3] -%}
+                  {%- set c = states('input_text.vmc_master_ultimi_comandi_automazione').split('|') -%}
+                  {%- set c = (c[:8] if c | length >= 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                  {%- set r = states('input_text.vmc_master_ultime_letture_velocita').split('|') -%}
+                  {%- set r = (r if r | length == 8 else ['0', '0', '0', '0', '0', '0', '0', '0']) | map('float', 0) | list -%}
+                  {%- set ns = namespace(i=-1, ts=0) -%}
+                  {%- for t in c -%}{%- if t > ns.ts -%}{%- set ns.i = loop.index0 -%}{%- set ns.ts = t -%}{%- endif -%}{%- endfor -%}
+                  {%- set trigger = trigger if trigger is defined else {} -%}
+                  {%- set evento = (trigger.id | string) if trigger.id is defined else '' -%}
+                  {%- set avvio = states('input_select.vmc_master_speed_umidita') -%}
+                  {%- set umidita_da_0 = is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')
+                        or (as_timestamp(states.input_boolean.vmc_master_spia_umidita_velocita_0.last_changed, 0) > as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1
+                        and as_timestamp(states.input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0.last_changed, 0) < as_timestamp(states.input_boolean.vmc_master_umidita_verifica_soglia_valore_spia.last_changed, 0) + 1) -%}
+                  {%- set codici_allerta = ['00001'] if evento == 'delta_temp_OFF'
+                        else (['00000'] if evento in ['Rip. Vel. 0 No PdR -> Spia PdR Velocità 0 OFF', 'Rip. Vel. 1 No PdR', 'Rip. Vel. 2 No PdR', 'Rip. Vel. 3 No PdR', 'Rip. Vel. 4 No PdR', 'Rip. Notturno No PdR', 'Rip. Iperventilazione No PdR', 'Rip. Free Cool./Heat. No PdR']
+                        else (['00000', '00001'] if evento in ['Rip. Vel. 1 No PdR se Spia Inquinanti ON', 'Rip. Vel. 2 No PdR se Spia Inquinanti ON', 'Rip. Vel. 3 No PdR  se Spia Inquinanti ON', 'Rip. Vel. 4 No PdR se Spia Inquinanti ON', 'Rip. Notturno No PdR se Spia Inquinanti ON', 'Rip. Iperventilazione No PdR se Spia Inquinanti ON', 'Rip. Free Cool./Heat. No PdR se Spia Inquinanti ON']
+                        else ((['00007', '00001'] if avvio == 'Free Cool./Heat.' else [{'Velocità 1': '00001', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006'}.get(avvio, '')])
+                        if evento == 'spia_umidita_off' and umidita_da_0 else []))) -%}
+                  {%- set tasto_nello_stesso_decimo = codici_allerta | length > 0 and scelta[2] == 'scheda' and scelta[0] in codici_allerta
+                        and ((scelta[1] | float(0)) - (as_timestamp(now()) | round(1))) | round(1) == 0 -%}
+                  {%- set zero_all_avvio = evento in ['inquinanti_co2_voc_on', 'spia_umidita_on'] and scelta[2] == 'scheda' and scelta[0] == '00000'
+                        and (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] in ['00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                        and (as_timestamp(now()) - as_timestamp(states.input_text.vmc_master_ultima_scelta_utente.last_changed, 0)) | abs < 0.05 -%}
+                  {%- set ora_scadere = qc5_ora_dello_scadere | float(0) if qc5_ora_dello_scadere is defined else 0 -%}
+                  {%- set letta_prima = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -%}
+                  {%- set codici_imposti = ['00001'] if evento in ['delta_temp_ON', 'spia_velocita_0_delta_temp', 'spia_velocita_1_delta_temp', 'spia_velocita_2_delta_temp', 'spia_velocita_3_delta_temp', 'spia_velocita_4_delta_temp', 'spia_velocita_notturna_delta_temp', 'spia_velocita_iperventilazione_delta_temp', 'spia_velocita_Free Cooling_delta_temp']
+                        else (['00000'] if evento in ['PdR Avvio -> Imposta Velocità 0', 'PdR Vel. 1-> Imposta Velocità 0', 'PdR Vel. 2-> Imposta Velocità 0', 'PdR Vel. 3-> Imposta Velocità 0', 'PdR Vel. 4-> Imposta Velocità 0', 'PdR Notturna -> Imposta Velocità 0', 'PdR Free-Cooling -> Imposta Velocità 0', 'PdR Iperventilazione -> Imposta Velocità 0']
+                        else (['00001'] if evento == 'inquinanti_co2_voc_on' and letta_prima == '00000'
+                        else ((['00007', '00001'] if avvio == 'Free Cool./Heat.' else [{'Velocità 1': '00001', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006'}.get(avvio, '')])
+                        if evento == 'spia_umidita_on' and letta_prima == '00000' else []))) -%}
+                  {%- set codici_fine = codici_allerta if codici_allerta != ['00000', '00001'] else [] -%}
+                  {%- set tasto_dopo_lo_scadere = ora_scadere > 0 and scelta[2] == 'scheda' and ((scelta[1] | float(0)) > ora_scadere
+                        or (scelta[1] | float(0)) >= ora_scadere and scelta[0] in codici_fine) -%}
+                  {%- if tasto_dopo_lo_scadere -%}
+                    {%- set ns.i = -1 -%}{%- set ns.ts = 0 -%}
+                    {%- for t in c -%}{%- if ora_scadere >= t > ns.ts -%}{%- set ns.i = loop.index0 -%}{%- set ns.ts = t -%}{%- endif -%}{%- endfor -%}
+                    {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
+                      {%- set x = e.split('@') -%}
+                      {%- if x | length == 2 and x[0] in ['0', '1', '2', '3', '4', '5', '6', '7'] and ora_scadere >= x[1] | float(0) > ns.ts -%}{%- set ns.i = x[0] | int -%}{%- set ns.ts = x[1] | float(0) -%}{%- endif -%}
+                    {%- endfor -%}
+                  {%- endif -%}
+                  {%- if not tasto_dopo_lo_scadere and scelta[2] == 'scheda' and not tasto_nello_stesso_decimo and not zero_all_avvio and scelta[0] in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                        and ((scelta[1] | float(0)) > ns.ts or (scelta[0] == '00000' and ((scelta[1] | float(0)) - ns.ts) | round(1) == 0)) -%}
+                    {%- set ns.i = scelta[0] | int -%}{%- set ns.ts = scelta[1] | float(0) -%}
+                  {%- endif -%}
+                  {%- set letta = (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] -%}
+                  {%- set memoria_della_scelta = (ns.i == 1 and evento in ['spia_velocita_0_delta_temp', 'spia_velocita_1_delta_temp', 'spia_velocita_2_delta_temp', 'spia_velocita_3_delta_temp', 'spia_velocita_4_delta_temp', 'spia_velocita_notturna_delta_temp', 'spia_velocita_iperventilazione_delta_temp', 'spia_velocita_Free Cooling_delta_temp'])
+                        or (ns.i == 0 and evento in ['PdR Vel. 1-> Imposta Velocità 0', 'PdR Vel. 2-> Imposta Velocità 0', 'PdR Vel. 3-> Imposta Velocità 0', 'PdR Vel. 4-> Imposta Velocità 0', 'PdR Notturna -> Imposta Velocità 0', 'PdR Free-Cooling -> Imposta Velocità 0', 'PdR Iperventilazione -> Imposta Velocità 0'])
+                        or (letta != '00000' and evento in ['umidita_velocita_1', 'umidita_velocita_2', 'umidita_velocita_3', 'umidita_velocita_4', 'umidita_velocita_notturna', 'umidita_velocita_iperventilazione', 'umidita_velocita_free_cooling']) -%}
+                  {%- set scelta_letta_dopo_il_comando = memoria_della_scelta and scelta[2] == 'lettura' and scelta[0] == letta
+                        and (scelta[1] | float(0)) > ns.ts -%}
+                  {%- set nv = namespace(in_viaggio=false, non_in_dubbio=false) -%}
+                  {%- for e in states('input_text.vmc_master_comandi_in_viaggio').split('|')[1:] -%}
+                    {%- set x = e.split('@') -%}
+                    {%- if x | length in [2, 3] and x[0] == (ns.i | string) and ((x[1] | float(0)) - ns.ts) | abs < 0.05 -%}{%- set nv.in_viaggio = true -%}{%- set nv.non_in_dubbio = nv.non_in_dubbio or x | length == 2 -%}{%- endif -%}
+                  {%- endfor -%}
+                  {%- set eseguito_senza_cambio = ns.i >= 0 and not nv.in_viaggio and letta in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                        and as_timestamp(states.input_text.vmc_master_comandi_in_viaggio.last_changed, 0) > ns.ts + 0.05
+                        and ns.ts < r[letta | int] -%}
+                  {%- set spente = [as_timestamp(states.input_boolean.vmc_master_spia_velocita_0.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_1.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_2.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_3.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_4.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_notturna.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_freecooling.last_changed, 0), as_timestamp(states.input_boolean.vmc_master_spia_velocita_iperventilazione.last_changed, 0)] | max -%}
+                  {%- set nr = namespace(prima=0, altra=false) -%}
+                  {%- for t in r -%}
+                    {%- if t < ns.ts and t > nr.prima -%}{%- set nr.prima = t -%}{%- endif -%}
+                    {%- if loop.index0 != ns.i and ns.ts < t <= spente + 0.05 -%}{%- set nr.altra = true -%}{%- endif -%}
+                  {%- endfor -%}
+                  {%- set ripristino_confermato = ns.i >= 0 and letta in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007']
+                        and is_state('input_boolean.vmc_master_spia_velocita_0', 'off') and is_state('input_boolean.vmc_master_spia_velocita_1', 'off') and is_state('input_boolean.vmc_master_spia_velocita_2', 'off') and is_state('input_boolean.vmc_master_spia_velocita_3', 'off') and is_state('input_boolean.vmc_master_spia_velocita_4', 'off') and is_state('input_boolean.vmc_master_spia_velocita_notturna', 'off') and is_state('input_boolean.vmc_master_spia_velocita_freecooling', 'off') and is_state('input_boolean.vmc_master_spia_velocita_iperventilazione', 'off')
+                        and -0.05 <= spente - ns.ts <= 4.15 and nr.prima > 0 and r[ns.i] == nr.prima and not nr.altra
+                        and spente + 0.05 < r[letta | int] -%}
+                  {%- set codici_avvio = ['00007', '00001'] if avvio == 'Free Cool./Heat.' else [{'Velocità 1': '00001', 'Velocità 2': '00002', 'Velocità 3': '00003', 'Velocità 4': '00004', 'Iperventilazione': '00005', 'Notturna': '00006'}.get(avvio, '')] -%}
+                  {%- set tasto_avvio_al_riavvio = evento == 'umidita_velocita_0' and is_state('input_boolean.vmc_master_spia_umidita_velocita_0', 'on')
+                        and is_state('input_boolean.vmc_master_spia_umidita_mantenuta_velocita_0', 'off') and scelta[2] == 'scheda'
+                        and ('0000' ~ ns.i) in codici_avvio and ((scelta[1] | float(0)) - ns.ts) | abs < 0.05 -%}
+                  {%- set lat = states('input_text.vmc_master_comandi_in_viaggio').split('|')[0] -%}
+                  {%- set latenza_nota = -1 if lat.endswith('t') else lat | float(-1) -%}
+                  {%- set tasto_gia_superato = ns.i >= 0 and (c[ns.i] - ns.ts) | abs >= 0.05 and latenza_nota >= 0
+                        and letta in ['00000', '00001', '00002', '00003', '00004', '00005', '00006', '00007'] and ('0000' ~ ns.i) != letta
+                        and ((as_timestamp(now()) | round(1)) - ns.ts) | round(1) >= ([latenza_nota + 1, 8] | max) | round(1)
+                        and ((as_timestamp(states.sensor.vmc_master_status_ventola.last_reported, 0) | round(1)) - ns.ts) | round(1) >= (latenza_nota + 1) | round(1) -%}
+                  {{ ([[(12.05 - (as_timestamp(now()) - ns.ts)) | round(2), 0] | max, 2] | min) if ns.i >= 0 and ns.ts > 0 else 2 }}
+            - alias: >-                                                         # QUATTRO SCELTE Q10 (Q10U-6, UNIONE DEL GIRO Q10): AL PIU' 2 SECONDI E NON OLTRE I 12 SECONDI DALL'INVIO (qc5_secondi_al_giro); PRIMA SEMPRE 2 SECONDI; QUATTRO SCELTE Q10 (Q10A-6): L'ATTESA FINISCE ANCHE ALLA PRIMA LETTURA NUOVA (UNA VELOCITA' DIVERSA DA QUELLA DEL GIRO): CON IL COMANDO O IL TASTO ASPETTATO ESEGUITO L'EVENTO DECIDE CON LA LETTURA CHE LO MOSTRA, E UNA VELOCITA' SCELTA DOPO CONTA NELLA FASE DOPO (A27 N.B. «UNA VELOCITA' SCELTA DOPO LO SCADERE DI UN'ATTESA CONTA PER LA FASE IN CUI E' SCELTA, ANCHE SE L'AUTOMAZIONE ASPETTA ANCORA CHE LA VMC ESEGUA UN TASTO PREMUTO PRIMA»); PRIMA UN RITARDO FISSO DI 2 SECONDI: IL TASTO 1 PREMUTO ALLO SCADERE DELLA MEMORIA DELLA VELOCITA' 1 (48,0), LETTO ALLE 48,95, ERA COPERTO DALLA VELOCITA' 0 DALL'APP DELLE 50,0 PRIMA DELLA RILETTURA DELLE 50,0, L'EVENTO NON ERA PIU' VALIDO E LA VELOCITA' 1 NON SI MEMORIZZAVA (T4|UMID|S0|A6|L0.5|PRESS|1|44.0|CARD_U|6|46.0|CARD_U|1|48.0|PRESS|0|50.0 E T4|UMID|S0|A6|L0.5|PRESS|3|44.0|CARD_U|6|46.0|CARD_U|3|48.0|PRESS|0|50.0 FINIVANO A 0, ATTESI 1 E 3)
+                Attesa di una lettura nuova, al più 2 secondi e non oltre 12 secondi dall'invio del comando o del tasto aspettato
               wait_template: "{{ (states('sensor.vmc_master_status_ventola').split(',') + ['', ''])[1] not in [qc5_codice_al_giro, ''] }}"
-              timeout:
-                hours: 0
-                minutes: 0
-                seconds: 2
-                milliseconds: 0
+              timeout: "{{ qc5_secondi_al_giro }}"
               continue_on_timeout: true
             - if:                                                               # QUATTRO SCELTE Q10 (Q10A-6): LA RILETTURA SOLO SENZA UNA LETTURA NUOVA NEI 2 SECONDI; PRIMA SEMPRE
                 - condition: template

@@ -231,7 +231,7 @@ command_line:
 ################### Inizio Creazione Sensori Principali della VMC  ########################################################################################################################################################
 sensor:
   - platform: tcp
-    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1842 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1582 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
+    name: vmc_master_status_ventola                                             # [CONFIGURAZIONE, 1842 RICHIAMI] [INTERFACCIA, 8 RICHIAMI] [AUTOMAZIONE, 1586 RICHIAMI] CREAZIONE DEL SENSORE LETTURA STATI DI VENTILAZIONE; N.b non tutti i valori sono identificabili
     host: 999.999.999.999                        # INDIRIZZO IP DELLA VMC MASTER
     port: 5001                                 # PORTA 5001 DELLA VMC IMPOSTAZIONE DI DEFAULT
     timeout: 3
@@ -4014,22 +4014,22 @@ input_text:
     icon: mdi:timer-sand
 ################### Fine Creazione Testi per il Countdown in Scheda delle Attese dell'Automazione ###################
 ################### Inizio Creazione Registro dei Comandi e delle Scelte di Velocità (9.0.0b38) ###################
-  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 420 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 812 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»; L'USCITA DALLA FASCIA DEL CALENDARIO AGGIUNGE «|calendario» A UNA SCELTA NON ANCORA CHIUSA (QE4 = A, QE6 = A: IL RIMANDO NON LA RIMANDA, NESSUNA ALLERTA LA MEMORIZZA)
+  vmc_master_ultima_scelta_utente:                               # [CONFIGURAZIONE, 420 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 814 RICHIAMI] ULTIMA VELOCITA' SCELTA DALL'UTENTE: «CODICE|ORA|FONTE» (FONTE scheda = TASTO DELLA FINESTRA TELECOMANDO, lettura = APP AIR GUARD O TELECOMANDO DELLA VMC), SCRITTA DA vmc_master_registro_comandi_e_scelte; vmc_master_rimando_della_scelta AGGIUNGE «|ALLERTA» (congelamento, delta O pdr: SCELTA DA MEMORIZZARE DA QUELL'ALLERTA, LETTA DAI SUOI TRIGGER DI MEMORIA DELLA VELOCITA') E POI «|memorizzata»; L'USCITA DALLA FASCIA DEL CALENDARIO AGGIUNGE «|calendario» A UNA SCELTA NON ANCORA CHIUSA (QE4 = A, QE6 = A: IL RIMANDO NON LA RIMANDA, NESSUNA ALLERTA LA MEMORIZZA)
     name: "Ultima Scelta di Velocità dell'Utente"
     initial: ""
     max: 255
     icon: mdi:gesture-tap-button
-  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 25 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 45 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, POI (10.3.15 GIRO 22) L'ORA DELL'ULTIMA DECISIONE DELL'AUTOMAZIONE DI OGNI VELOCITA' (COMANDO DI UNA VELOCITA' DIVERSA DALL'ULTIMA SCELTA DELL'UTENTE; 0 SE L'ULTIMO COMANDO DI QUELLA VELOCITA' RIPETE L'ULTIMA SCELTA), SCRITTA DA vmc_master_registro_comandi_e_scelte
+  vmc_master_ultimi_comandi_automazione:                         # [CONFIGURAZIONE, 25 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 46 RICHIAMI] ORA DELL'ULTIMO COMANDO DI OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING) MANDATO DA UN'AUTOMAZIONE O DA UNO SCRIPT SENZA UTENTE, POI (10.3.15 GIRO 22) L'ORA DELL'ULTIMA DECISIONE DELL'AUTOMAZIONE DI OGNI VELOCITA' (COMANDO DI UNA VELOCITA' DIVERSA DALL'ULTIMA SCELTA DELL'UTENTE; 0 SE L'ULTIMO COMANDO DI QUELLA VELOCITA' RIPETE L'ULTIMA SCELTA), SCRITTA DA vmc_master_registro_comandi_e_scelte
     name: "Ultimi Comandi di Velocità dell'Automazione"
     initial: ""
     max: 255
     icon: mdi:history
-  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 11 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 23 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
+  vmc_master_ultime_letture_velocita:                            # [CONFIGURAZIONE, 11 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 24 RICHIAMI] ORA DELL'ULTIMA LETTURA IN CUI LA VMC E' PASSATA A OGNI VELOCITA' (0, 1, 2, 3, 4, IPERVENTILAZIONE, NOTTURNA, FREE COOLING), SCRITTA DA vmc_master_registro_comandi_e_scelte: UN COMANDO NON ANCORA LETTO DOPO L'INVIO E' ANCORA IN VIAGGIO
     name: "Ultime Letture di Velocità della VMC"
     initial: ""
     max: 255
     icon: mdi:clipboard-text-clock
-  vmc_master_comandi_in_viaggio:                                 # [CONFIGURAZIONE, 20 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 36 RICHIAMI] 10.3.13: COMANDI E TASTI DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO VERSO LA VMC, NELL'ORDINE DI INVIO (LA VMC LI ESEGUE IN ORDINE): «LATENZA|VELOCITA'@ORA|...» (LATENZA = SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO; «@» IN FONDO = COPIA IN DUBBIO, IN VIAGGIO SOLO FINO A LATENZA + 10 SECONDI), SCRITTA DA vmc_master_registro_comandi_e_scelte; TRE SCELTE T1 (F3-E): «t» IN FONDO ALLA LATENZA = MISURATA SU UN TASTO DELLA FINESTRA TELECOMANDO (L'ULTIMA SCELTA) SENZA UNA LATENZA GIA' NOTA, PUO' ESSERE TROPPO CORTA; PRIMA SOLO IL NUMERO
+  vmc_master_comandi_in_viaggio:                                 # [CONFIGURAZIONE, 20 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 40 RICHIAMI] 10.3.13: COMANDI E TASTI DELLA FINESTRA TELECOMANDO ANCORA IN VIAGGIO VERSO LA VMC, NELL'ORDINE DI INVIO (LA VMC LI ESEGUE IN ORDINE): «LATENZA|VELOCITA'@ORA|...» (LATENZA = SECONDI TRA L'INVIO E LA LETTURA DELL'ULTIMO COMANDO ESEGUITO; «@» IN FONDO = COPIA IN DUBBIO, IN VIAGGIO SOLO FINO A LATENZA + 10 SECONDI), SCRITTA DA vmc_master_registro_comandi_e_scelte; TRE SCELTE T1 (F3-E): «t» IN FONDO ALLA LATENZA = MISURATA SU UN TASTO DELLA FINESTRA TELECOMANDO (L'ULTIMA SCELTA) SENZA UNA LATENZA GIA' NOTA, PUO' ESSERE TROPPO CORTA; PRIMA SOLO IL NUMERO
     name: "Comandi di Velocità in Viaggio verso la VMC"
     initial: ""
     max: 255
@@ -4716,7 +4716,7 @@ input_select:
       - Dicembre
     icon: mdi:calendar-month-outline  
 
-  vmc_master_speed_umidita:                                                     # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 29 RICHIAMI] [AUTOMAZIONE, 104 RICHIAMI] SENSORE DI MEMORIZZAZIONE DELLA VELOCITA' CHE SI DESIDERA IMPOSTARE NELLA VMC
+  vmc_master_speed_umidita:                                                     # [CONFIGURAZIONE, 28 RICHIAMI] [INTERFACCIA, 29 RICHIAMI] [AUTOMAZIONE, 105 RICHIAMI] SENSORE DI MEMORIZZAZIONE DELLA VELOCITA' CHE SI DESIDERA IMPOSTARE NELLA VMC
     name: "Set Velocità Umidità di Avvio"
     options:
       - Velocità 0
@@ -5269,35 +5269,35 @@ input_boolean:
     initial: false
     icon: mdi:human-handsup
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare la Velocità in caso di Black-Out e/o SUPERAMENTO DEL Set Lim. Δ Punto di Rugiada ##############################################################
-  vmc_master_spia_velocita_0:                                                   # [CONFIGURAZIONE, 221 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 405 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_0:                                                   # [CONFIGURAZIONE, 221 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 407 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 0, IN CASO DI BLACK-OUT
     name: "Spia Velocità 0"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_1:                                                   # [CONFIGURAZIONE, 210 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 399 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_1:                                                   # [CONFIGURAZIONE, 210 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 401 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 1, IN CASO DI BLACK-OUT
     name: "Spia Velocità 1"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_2:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 405 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_2:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 407 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 2, IN CASO DI BLACK-OUT
     name: "Spia Velocità 2"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_3:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 405 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_3:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 407 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 3, IN CASO DI BLACK-OUT
     name: "Spia Velocità 3"
     icon: mdi:memory
     
-  vmc_master_spia_velocita_4:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 405 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_4:                                                   # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 407 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' 4, IN CASO DI BLACK-OUT
     name: "Spia Velocità 4"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_iperventilazione:                                    # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 405 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_iperventilazione:                                    # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 407 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' IPERVENTILAZIONE, IN CASO DI BLACK-OUT
     name: "Spia Velocità Iperventilazione"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_notturna:                                            # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 405 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_notturna:                                            # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 407 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' NOTTURNA, IN CASO DI BLACK-OUT
     name: "Spia Velocità Notturna"
     icon: mdi:memory
 
-  vmc_master_spia_velocita_freecooling:                                         # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 405 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI BLACK-OUT
+  vmc_master_spia_velocita_freecooling:                                         # [CONFIGURAZIONE, 220 RICHIAMI] [INTERFACCIA, 24 RICHIAMI] [AUTOMAZIONE, 407 RICHIAMI] SENSORE TRACCIAMENTO VELOCITA' FREE-COOLING, IN CASO DI BLACK-OUT
     name: "Spia Velocità Free Cool./Heat."
     icon: mdi:memory    
 
@@ -5405,11 +5405,11 @@ input_boolean:
     name: "Spia su Programmazione Velocità Free Heating 1° Avvio"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 26 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 97 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
+  vmc_master_spia_umidita_velocita_0:                                           # [CONFIGURAZIONE, 26 RICHIAMI] [INTERFACCIA, 13 RICHIAMI] [AUTOMAZIONE, 100 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE PER IL RIPRISTINO DELLA VELOCITA' 0, IN CASO DI ALLERTA UMIDITA'
     name: "Spia Umidità Velocità 0"
     icon: mdi:memory
 
-  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 13 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 92 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
+  vmc_master_spia_umidita_mantenuta_velocita_0:                                 # [CONFIGURAZIONE, 13 RICHIAMI] [INTERFACCIA, 1 RICHIAMO] [AUTOMAZIONE, 94 RICHIAMI] SENSORE DI SUPPORTO NELL'AUTOMAZIONE, QUANDO DURANTE L'ALLERTA UMIDITA' LA VELOCITA' 0 VIENE MANTENUTA (DOPO UN RIAVVIO DI HOME ASSISTANT LA VMC RESTA A VELOCITA' 0)
     name: "Spia Umidità Velocità 0 Mantenuta"
     icon: mdi:memory
 
@@ -5532,7 +5532,7 @@ input_boolean:
 
 ################### Inizio Creazione Switch Booleani impiegati nell'Automazione, per valutare UMIDITA' ############################
 
-  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 54 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 118 RICHIAMI] SENSORE TRACCIAMENTO umidità
+  vmc_master_umidita_verifica_soglia_valore_spia:                               # [CONFIGURAZIONE, 54 RICHIAMI] [INTERFACCIA, 22 RICHIAMI] [AUTOMAZIONE, 120 RICHIAMI] SENSORE TRACCIAMENTO umidità
     name: "Spia VMC Umidità"
     icon: mdi:memory
 

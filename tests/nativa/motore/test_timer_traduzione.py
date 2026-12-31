@@ -189,8 +189,12 @@ from .traduci_jinja import NonTraducibile
 # rilettura senza lettura nuova nella rilettura allo scadere, prima di m0714 in ordine di testo): gli instradati da
 # m0714 si spostano di 2; stessi 20 modelli instradati (lista presa dalla traduzione con timer_motore sul ramo
 # t12/q10a; prima m0714, m0716, m0940, m1103, m1107, m1287).
+# Quattro scelte Q10 (Q10U-6): + 2 nell'Automazione VMC Master (la variabile «qc5_secondi_al_giro» e il tempo calcolato
+# dell'attesa di una lettura nuova nella rilettura allo scadere, prima di m0722 in ordine di testo): gli instradati da
+# m0722 si spostano di 2; stessi 20 modelli instradati (lista presa dalla traduzione con timer_motore; prima m0722,
+# m0724, m0948, m1111, m1115, m1295).
 INSTRADATI = ["m0012", "m0014", "m0350", "m0353", "m0448", "m0456", "m0458", "m0462", "m0463", "m0468", "m0470",
-              "m0472", "m0498", "m0515", "m0722", "m0724", "m0948", "m1111", "m1115", "m1295"]
+              "m0472", "m0498", "m0515", "m0724", "m0726", "m0950", "m1113", "m1117", "m1297"]
 
 
 async def test_il_package_con_i_timer_del_motore(hass: HomeAssistant) -> None:
