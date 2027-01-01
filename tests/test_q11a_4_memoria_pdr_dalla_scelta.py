@@ -1,6 +1,7 @@
 """Quattro scelte Q11 (giro Q11a, Q11A-4): TIMING della memoria del Lim. Δ PdR (trigger «PdR Vel. X -> Imposta
 Velocità 0», 16 secondi) con la scelta rimandata dal Rimando della Scelta: si conta dalla scelta (o dall'ultimo cambio
-delle condizioni del PdR, se dopo), non dalla lettura del rimando; subito se è già passato.
+delle condizioni del PdR, se dopo), non dalla lettura del rimando; subito se è già passato. Quattro scelte Q14 (Q14A-1):
+solo con il Rimando della Scelta in corso (qui sempre in corso).
 
 Foglio Logiche F6 «SE DURANTE L'ALLERTA SI CAMBIA VELOCITA', LA VMC VIENE RIPORTATA A VELOCITA' 0 (SUBITO O AL PIU'
 TARDI QUANDO LA NUOVA VELOCITA' E' MEMORIZZATA, 16 SECONDI) E LA NUOVA VELOCITA' VIENE MEMORIZZATA E RIPRISTINATA A FINE
@@ -60,6 +61,9 @@ def _attesa(hass: HomeAssistant, freezer, k: int = 1, *, scelta: str | None = No
     _stati(hass, {**{e: (v, I + condizioni) for e, v in zip(CONDIZIONI, VALORI)},
                   SCELTA: (scelta or f"0000{k}|{I + 45.0}|lettura", I + 45.0),
                   COMANDI: (comandi or _comandi(k, 52.0), I + 52.0)})
+    # quattro scelte Q14 (Q14A-1): il rimando è il comando del Rimando della Scelta, in corso alla lettura (senza il
+    # Rimando in corso 16 s: tests/test_q14a_1_timing_pdr_solo_rimando.py)
+    hass.states.async_set("automation.vmc_master_rimando_della_scelta", "on", {"current": 1})
     freezer.move_to(datetime.fromtimestamp(I + adesso, timezone.utc))
     return float(_rendi(hass, trigger["for"]["seconds"], {}))
 
