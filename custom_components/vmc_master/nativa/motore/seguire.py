@@ -120,7 +120,14 @@ class CambiInterni:
       riceverlo: ``_fine_consegna``), e passano prima dell'evento seguente;
     - una scrittura di un'entità dell'integrazione fatta mentre Home Assistant consegna un
       evento (il suo cambio aspetta nella coda del bus) lascia un segnaposto: gli annunci
-      fatti dopo aspettano il suo cambio (``scrivi``).
+      fatti dopo aspettano il suo cambio (``scrivi``);
+    - lo stesso per il rapporto (``state_reported``) di una scrittura senza cambio, se
+      qualcuno guarda gli state_reported nel canale: il rapporto si riconosce dal suo
+      ``last_reported`` (Home Assistant ne fa uno nuovo a ogni rapporto, anche nello stesso
+      istante del rapporto di prima), e gli annunci che lo aspettano passano quando è
+      arrivato a tutti quelli che lo seguono (gli state_reported non arrivano agli
+      ascoltatori di tutti gli eventi: un ascoltatore degli state_reported rimesso in fondo a
+      ogni segnaposto, ``_fine_rapporti``).
 
     Chi segue un valore interno: come i cambi delle entità in Home Assistant
     (``_KEYED_TRACK_STATE_CHANGE``), un elenco di ``HassJob`` per entity_id nell'ordine delle
@@ -160,6 +167,8 @@ class CambiInterni:
         self._guardato: Event[Any] | None = None
         self._ultima: _Voce | None = None
         self._fine: CALLBACK_TYPE | None = None
+        # l'ascoltatore della fine della consegna degli state_reported (in fondo)
+        self._fine_rapporti: CALLBACK_TYPE | None = None
         self._rete_programmata = False
 
     # --- sorgenti ---------------------------------------------------------------------------
@@ -472,7 +481,8 @@ class CambiInterni:
 
     @callback
     def _fine_consegna(self, evento: Event[Any]) -> None:
-        """Ascoltatore di tutti gli eventi (dopo quelli del loro tipo): l'evento che Home
+        """Ascoltatore di tutti gli eventi (dopo quelli del loro tipo; per gli
+        state_reported l'ultimo dei loro ascoltatori, ``_fine_rapporti``): l'evento che Home
         Assistant stava consegnando è arrivato a tutti quelli che lo seguono; gli annunci
         fatti intanto passano ora, prima dell'evento seguente."""
         if evento is not self._aperto or self._consegnando or not self._coda:
@@ -499,14 +509,16 @@ class CambiInterni:
             entita.async_write_ha_state()
             return
         prima = self.hass.states.get(entita.entity_id)
-        riportato = prima.last_reported_timestamp if prima is not None else None
+        riportato = prima.last_reported if prima is not None else None
         entita.async_write_ha_state()
         if (dopo := self.hass.states.get(entita.entity_id)) is None:
             return
         if dopo is not prima:
             tipo = EVENT_STATE_CHANGED
             dati: Mapping[str, Any] = {"new_state": dopo}
-        elif dopo.last_reported_timestamp != riportato and self._rapporti_guardati:
+        elif dopo.last_reported is not riportato and self._rapporti_guardati:
+            # un rapporto: Home Assistant mette in last_reported un datetime nuovo, lo
+            # stesso dell'evento, anche nello stesso istante del rapporto di prima
             tipo = EVENT_STATE_REPORTED
             dati = {"entity_id": dopo.entity_id, "last_reported": dopo.last_reported}
         else:
@@ -520,10 +532,27 @@ class CambiInterni:
             self._risolutori[tipo] = self.hass.bus.async_listen(
                 tipo, self._dal_bus_per(None), event_filter=atteso
             )
-        segnaposto = _Segnaposto(dopo)
+        segnaposto = _Segnaposto(dopo, dati)
         self._attese[_chiave_attesa(tipo, dati)] = segnaposto
         self._coda.append(segnaposto)
+        if tipo == EVENT_STATE_REPORTED:
+            self._fine_rapporti_in_fondo()
         self._programma_rete()
+
+    def _fine_rapporti_in_fondo(self) -> None:
+        """La fine della consegna di uno state_reported: Home Assistant non lo manda agli
+        ascoltatori di tutti gli eventi (``_fine``); lo vede un ascoltatore degli
+        state_reported rimesso adesso dopo tutti quelli che li seguono (il rapporto aspetta
+        nella coda del bus: lo riceve per ultimo)."""
+        if self._fine_rapporti is not None:
+            self._fine_rapporti()
+        self._fine_rapporti = self.hass.bus.async_listen(
+            EVENT_STATE_REPORTED, self._fine_consegna, event_filter=self._in_attesa
+        )
+
+    @callback
+    def _in_attesa(self, _dati: Any) -> bool:
+        return bool(self._coda)
 
     def _programma_rete(self) -> None:
         if not self._rete_programmata:
@@ -666,10 +695,12 @@ class _Voce:
 class _Segnaposto:
     """Il posto nel canale di un evento che Home Assistant ha in coda (``CambiInterni.scrivi``)."""
 
-    __slots__ = ("stato",)
+    __slots__ = ("dati", "stato")
 
-    def __init__(self, stato: State) -> None:
+    def __init__(self, stato: State, dati: Mapping[str, Any]) -> None:
         self.stato = stato
+        # i dati dell'evento atteso (tengono vivo il last_reported che lo riconosce)
+        self.dati = dati
 
     def __repr__(self) -> str:
         return f"<segnaposto {self.stato.entity_id}>"
@@ -677,11 +708,13 @@ class _Segnaposto:
 
 def _chiave_attesa(tipo: str, dati: Mapping[str, Any]) -> tuple[Any, ...]:
     """Come si riconosce l'evento di un segnaposto: il nuovo stato scritto (``state_changed``)
-    o l'entità e l'istante del rapporto (``state_reported``)."""
+    o l'entità e il ``last_reported`` del rapporto (``state_reported``: un datetime nuovo a
+    ogni rapporto, lo stesso nell'evento e nello stato; due rapporti nello stesso istante
+    restano due)."""
     if tipo == EVENT_STATE_CHANGED:
         return (tipo, id(dati["new_state"]))
     if tipo == EVENT_STATE_REPORTED:
-        return (tipo, dati["entity_id"], dati["last_reported"])
+        return (tipo, dati["entity_id"], id(dati["last_reported"]))
     return (tipo,)
 
 

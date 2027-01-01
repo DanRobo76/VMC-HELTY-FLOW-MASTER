@@ -32,7 +32,7 @@ from typing import Any
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.const import EVENT_STATE_CHANGED
+from homeassistant.const import EVENT_STATE_CHANGED, EVENT_STATE_REPORTED
 from homeassistant.core import (
     Context,
     CoreState,
@@ -701,6 +701,129 @@ async def test_canale_misto_valori_interni(freezer: FrozenDateTimeFactory) -> No
         "m_dopo",
         "dopo_solo",
     ]
+
+
+def _prepara_rapporti(due_volte: bool) -> Prepara:
+    """Chi guarda gli state_reported come il simulatore (nel canale prima di chi segue, e
+    con ``osserva`` dopo; con Home Assistant ascoltatori del bus) e un seguace che, durante
+    la consegna di Home Assistant, chiede un giro del ciclo, cambia un valore interno,
+    riscrive senza cambio due entità dell'integrazione (con ``due_volte`` la prima di nuovo,
+    nello stesso istante), cambia di nuovo il valore interno e chiede un altro giro; un
+    ascoltatore degli state_reported del bus iscritto dopo tutti."""
+
+    async def prepara(b: Banco) -> None:
+        await _prepara_rapporti_in(b, due_volte)
+
+    return prepara
+
+
+async def _prepara_rapporti_in(b: Banco, due_volte: bool) -> None:
+    hass, F = b.hass, b.F
+    entita: list[Entity] = []
+    for entity_id in ("sensor.riscritto", "sensor.riscritto_due"):
+        scritta = Entity()
+        scritta.hass = hass
+        scritta.entity_id = entity_id
+        scritta._no_platform_reported = True  # nessuna piattaforma
+        scritta._attr_state = "fermo"
+        scrivi_stato(scritta)
+        entita.append(scritta)
+
+    def rapporto(nome: str) -> Callable[[Event[Any]], None]:
+        @callback
+        def annota(evento: Event[Any]) -> None:
+            b.annota(nome, evento.data["entity_id"], evento.data["last_reported"])
+
+        return annota
+
+    if b.mio:
+        canale = cambi_interni(hass)
+        canale.osserva(EVENT_STATE_REPORTED, rapporto("prima"), prima_di_chi_segue=True)
+        canale.osserva(EVENT_STATE_REPORTED, rapporto("osserva"))
+    else:
+        sempre = callback(lambda _dati: True)
+        hass.bus.async_listen(EVENT_STATE_REPORTED, rapporto("prima"), event_filter=sempre)
+        hass.bus.async_listen(EVENT_STATE_REPORTED, rapporto("osserva"), event_filter=sempre)
+
+    @callback
+    def giro(nome: str) -> None:
+        b.annota("giro", nome)
+
+    @callback
+    def primo(evento: Event[Any]) -> None:
+        nuovo = evento.data["new_state"]
+        if nuovo is None or nuovo.state != "1":
+            return
+        b.annota("primo")
+        hass.loop.call_soon(giro, "prima")
+        b.scrivi("input_number.m", f"{b.istante()}-a")
+        for scritta in (*entita, entita[0]) if due_volte else entita:
+            scrivi_stato(scritta)  # stesso stato: state_reported
+        b.scrivi("input_number.m", f"{b.istante()}-b")
+        hass.loop.call_soon(giro, "dopo")
+
+    @callback
+    def segui_m(evento: Event[Any]) -> None:
+        b.annota("m", evento.data["new_state"].state)
+
+    F.segui(hass, "sensor.x", primo)
+    F.segui(hass, "input_number.m", segui_m)
+    hass.bus.async_listen(
+        EVENT_STATE_REPORTED,
+        rapporto("ultimo_del_bus"),
+        event_filter=callback(lambda _dati: True),
+    )
+
+
+# il primo cambio di sensor.x nell'istante delle prime scritture (tempo fermo), il secondo un
+# secondo dopo
+PASSI_RAPPORTI: list[tuple[Any, ...]] = [
+    ("stato", "sensor.x", "1"),
+    ("stato", "sensor.x", "0"),
+    ("attendi", 1.0),
+    ("stato", "sensor.x", "1"),
+]
+
+
+@pytest.mark.parametrize("due_volte", [False, True], ids=["una_volta", "due_volte"])
+async def test_rapporti_entita_vere(
+    freezer: FrozenDateTimeFactory, due_volte: bool
+) -> None:
+    """Gli state_reported delle entità dell'integrazione riscritte senza cambio durante la
+    consegna arrivano dopo l'evento consegnato, nell'ordine delle scritture, a tutti quelli
+    che li guardano; i giri del ciclo chiesti intanto vengono dopo."""
+    registro = await come_home_assistant(
+        freezer, _prepara_rapporti(due_volte), PASSI_RAPPORTI
+    )
+    assert len(etichette(registro, "ultimo_del_bus")) == (6 if due_volte else 4)
+
+
+@pytest.mark.parametrize("due_volte", [False, True], ids=["una_volta", "due_volte"])
+async def test_rapporti_valori_interni(
+    freezer: FrozenDateTimeFactory, due_volte: bool
+) -> None:
+    """Lo stesso con ``input_number.m`` valore interno e chi guarda gli state_reported nel
+    canale (come il simulatore): l'annuncio fatto dopo le riscritture aspetta i loro
+    state_reported e passa appena sono arrivati a tutti quelli che li guardano, anche
+    all'ascoltatore del bus iscritto per ultimo, prima dei giri del ciclo chiesti intanto
+    (non al giro dopo); anche nello stesso istante delle scritture di prima (tempo fermo:
+    il rapporto si riconosce lo stesso)."""
+    registro = await come_home_assistant(
+        freezer,
+        _prepara_rapporti(due_volte),
+        PASSI_RAPPORTI,
+        interni=("input_number.m",),
+    )
+    for inizio in (0, 1):
+        righe = [riga[1] for riga in registro if riga[0] == inizio and riga[1] != "fine"]
+        assert righe == [
+            "primo",
+            "m",
+            *["prima", "osserva", "ultimo_del_bus"] * (3 if due_volte else 2),
+            "m",
+            "giro",
+            "giro",
+        ]
 
 
 # --- traccia_modelli ------------------------------------------------------------------------
