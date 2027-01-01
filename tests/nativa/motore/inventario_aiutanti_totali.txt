@@ -72,7 +72,7 @@ Automazioni e script validati
     5775  is_state
     4089  now
     2879  as_timestamp
-     835  state_attr
+     842  state_attr
      270  strptime
      197  namespace
       22  expand
@@ -83,12 +83,12 @@ Automazioni e script validati
 
 Letture nei modelli (entity_id costante)
 ----------------------------------------
-  totale: 31766
+  totale: 31773
   per tipo di lettura:
      22764  states()
       5674  is_state()
       2293  states.dominio.oggetto
-       833  state_attr()
+       840  state_attr()
        182  expand()
         10  device_name()
         10  entity_name()
@@ -97,7 +97,7 @@ Letture nei modelli (entity_id costante)
      10383  trigger
       1181  variabili
        451  attesa
-       360  trigger (for)
+       367  trigger (for)
        229  pausa
        222  dati del servizio
        206  bersaglio del servizio
@@ -112,7 +112,7 @@ Letture nei modelli (entity_id costante)
        304  aiutanti: input_select
        270  aiutanti: input_datetime
         12  altre entità del package: sensor rest
-         1  altre entità del package: automation
+         8  altre entità del package: automation
 
 Per tipo di oggi e dominio di domani
 ------------------------------------
